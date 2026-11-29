@@ -376,7 +376,8 @@ export const kesslerV2Layer: CaseV2 = {
     // wave 10: two names on the door — Clara at 23:04 and Jonas's spare at 23:27. The who stays open overnight.
     { do: 'collect', evidence: 'ev-accesslog', fact: 'f-spare-2327' },
     { do: 'deduce', deduction: 'd-entry', fills: { who: 'clara', time: '23:04', proof: 'f-volvo-in', whose: 'jonas' } },
-    { do: 'lab', analysis: 'a-anchor' },
+    // the post-mortem runs overnight; the bar's card records go first thing tomorrow
+    { do: 'lab', analysis: 'a-autopsy' },
     { do: 'endDay' },
 
     // ── day 2: Jonas cleared, the lamp list, the owner in the morning, the maker after noon, the books in between
@@ -384,12 +385,10 @@ export const kesslerV2Layer: CaseV2 = {
     // until noon, which pushes the financial warrant past the end of the day — measured, see K.md)
     { do: 'nightChoice', option: 'fk-tonight' },
     { do: 'labCollect' },
-    { do: 'lab', analysis: 'a-autopsy' },
+    { do: 'lab', analysis: 'a-anchor' },
     { do: 'collect', evidence: 'ev-copyreport', fact: 'f-copy-jf' },
     { do: 'collect', evidence: 'ev-copyreport', fact: 'f-is-copy' },
-    { do: 'collect', evidence: 'ev-anchor', fact: 'f-anchor-2312' },
-    { do: 'collect', evidence: 'ev-anchor', fact: 'f-anchor-distance' },
-    { do: 'deduce', deduction: 'd-alibi', fills: { time: '23:12', distance: 'f-anchor-distance', hand: 'o-other' } },
+    { do: 'collect', evidence: 'ev-autopsy', fact: 'f-single-blow' },
     { do: 'interview', suspect: 'miriam' },
     { do: 'topic', suspect: 'miriam', topic: 't-evening' },
     { do: 'present', suspect: 'miriam', claim: 'c-miriam-home', item: 'f-jaguar-in' },
@@ -405,6 +404,10 @@ export const kesslerV2Layer: CaseV2 = {
     { do: 'detail', zone: 'z-files', detail: 'd-loan' },
     { do: 'inspect', zone: 'z-drawer' },
     { do: 'collect', evidence: 'ev-consignment', fact: 'f-notice' },
+    { do: 'labCollect' },
+    { do: 'collect', evidence: 'ev-anchor', fact: 'f-anchor-2312' },
+    { do: 'collect', evidence: 'ev-anchor', fact: 'f-anchor-distance' },
+    { do: 'deduce', deduction: 'd-alibi', fills: { time: '23:12', distance: 'f-anchor-distance', hand: 'o-other' } },
     { do: 'travel', to: 'loc-varga' },
     { do: 'inspect', zone: 'z-va-window' },
     { do: 'collect', evidence: 'ev-lightbook', fact: 'f-light-2339' },
@@ -428,7 +431,6 @@ export const kesslerV2Layer: CaseV2 = {
     { do: 'deduce', deduction: 'd-copy', fills: { what: 'o-copy', maker: 'jonas', client: 'clara' } },
     { do: 'lab', analysis: 'a-finance' },
     { do: 'labCollect' },
-    { do: 'collect', evidence: 'ev-autopsy', fact: 'f-single-blow' },
     { do: 'endDay' },
 
     // ── day 3: the money, Clara on the loan, then the prosecutor (the warrant ran overnight: no need to call Geneva)

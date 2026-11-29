@@ -103,7 +103,7 @@ export const analyses: CaseDefinition['analyses'] = [
     ),
     result: [L('Records received; bartender interviewed.', 'Kayıtlar geldi; barmenin ifadesi alındı.')],
     conclusion: L('Jonas Feld was at The Anchor from 22:30 to closing.', 'Jonas Feld 22:30’dan kapanışa kadar The Anchor’daydı.'),
-    v2: { minutes: 180, locked: true },
+    v2: { minutes: 150, locked: true },
   },
   {
     id: 'a-pawn', evidenceId: 'ev-bowcabinet', discipline: 'records', name: L('Pawn registry search', 'Rehin kaydı taraması'), reveals: ['ev-pawn'],
