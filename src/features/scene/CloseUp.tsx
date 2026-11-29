@@ -119,8 +119,13 @@ export function CloseUp({
               accessibilityRole="button"
               accessibilityLabel={tt('scene.hint.closeupTap')}
               onPress={(e) => {
-                const { locationX, locationY } = e.nativeEvent;
-                onTap(Math.min(1, Math.max(0, locationX / plate)), Math.min(1, Math.max(0, locationY / plate)));
+                // native: locationX/Y; web: the DOM event's offsetX/Y (the layer has no children, so it is the target)
+                const ne = e.nativeEvent as unknown as { locationX?: number; locationY?: number; offsetX?: number; offsetY?: number };
+                const num = (v?: number) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+                const lx = num(ne.locationX) ?? num(ne.offsetX);
+                const ly = num(ne.locationY) ?? num(ne.offsetY);
+                if (lx === undefined || ly === undefined) return;
+                onTap(Math.min(1, Math.max(0, lx / plate)), Math.min(1, Math.max(0, ly / plate)));
               }}
               style={{ position: 'absolute', left: 0, top: 0, width: plate, height: plate }}
             />

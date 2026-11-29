@@ -136,7 +136,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
         }
         else if (e.outcome === 'resist') { card('shake'); feel('light'); show('info', say('interview.fx.resist'), lab); }
         // wave 10: right item, no break route — caught in a lie: free, a flinch, the claim is marked for the finale
-        else if (e.outcome === 'caught') { card('nudge'); setReactKey(k); feel('medium'); show('good', say('interview.fx.caught'), e.message ?? lab); }
+        else if (e.outcome === 'caught') { card('nudge'); setReactKey(k); feel('medium'); show('good', e.message ?? say('interview.fx.caught'), lab); }
         else if (e.outcome === 'ended') { card('shake'); feel('warning'); show('bad', e.message ?? say('interview.fx.ended'), say('interview.reason.refused')); }
         else { card('shake'); feel('warning'); show('warn', say('interview.fx.wrong'), lab); }
         break;

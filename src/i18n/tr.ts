@@ -264,9 +264,9 @@ export const tr: Record<ShellKey, string> = {
   'desk.lab.locked': 'Arama kararı ya da bir ipucu gerekiyor',
   'desk.lab.results': 'Sonuçlar',
 
-  'desk.hint.title': 'Komiser yardımcısı',
+  'desk.hint.title': 'Nöbetçi amir',
   'desk.hint.ask': 'Bir yol göstermesini iste · {cost}',
-  'desk.hint.none': 'Komiser yardımcısının ekleyecek bir şeyi yok.',
+  'desk.hint.none': 'Nöbetçi amirin ekleyecek bir şeyi yok.',
 
   'desk.diary.title': 'Dosya günlüğü',
   'desk.diary.day': '{d}. gün raporu',

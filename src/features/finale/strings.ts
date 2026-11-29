@@ -98,6 +98,7 @@ const en = {
   'finale.debrief.done': 'Close the file',
 
   // wave 10: the prosecutor throws a wrong charge out; two-piece rounds; the accused's counter-move
+  'finale.confirm.noReturnFirst': 'Be sure',
   'finale.confirm.bodyFirst': 'If it is the right person, the investigation ends here and you face them with what is in your notebook. If not, the prosecutor throws the charge out: hours lost, the Proof star with them. A second wrong name closes the case.',
   'finale.intro.notYet': 'The prosecutor will not hear it yet',
   'finale.thrown.eyebrow': 'Prosecutor’s office',
@@ -216,6 +217,7 @@ const tr: Record<keyof typeof en, string> = {
   'finale.debrief.left': 'Kalan süre',
   'finale.debrief.done': 'Dosyayı kapat',
 
+  'finale.confirm.noReturnFirst': 'Emin ol',
   'finale.confirm.bodyFirst': 'Doğru kişiyse soruşturma burada biter; karşısına defterinde ne varsa onunla çıkarsın. Değilse savcı suçlamayı reddeder: saatler gider, Kanıt yıldızı da onlarla. İkinci yanlış isim dosyayı kapatır.',
   'finale.intro.notYet': 'Savcı henüz dinlemez',
   'finale.thrown.eyebrow': 'Savcılık',

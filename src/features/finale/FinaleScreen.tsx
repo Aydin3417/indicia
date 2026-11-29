@@ -516,7 +516,7 @@ function Confirm({ view, t, id, suspect, busy, error, onCharge, onBack }: {
       <Portrait s={suspect} name={name} />
       <Rise delay={100}><Text style={s.h1}>{fmt(t('finale.confirm.title'), { name })}</Text></Rise>
       <Rise delay={220} style={s.warn}>
-        <Text style={s.warnHead}>{t('finale.confirm.noReturn')}</Text>
+        <Text style={s.warnHead}>{t((view.prosecutor?.wrongChargesLeft ?? 1) > 1 ? 'finale.confirm.noReturnFirst' : 'finale.confirm.noReturn')}</Text>
         <Text style={s.warnBody}>{t((view.prosecutor?.wrongChargesLeft ?? 1) > 1 ? 'finale.confirm.bodyFirst' : 'finale.confirm.body')}</Text>
       </Rise>
       {error ? <Text style={s.error}>{error}</Text> : null}
