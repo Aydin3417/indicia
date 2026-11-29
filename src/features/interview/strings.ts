@@ -213,7 +213,7 @@ const tr: Record<InterviewStringKey, string> = {
   'interview.dayOverTeam': 'Bugünlük vaktin doldu. Masada “Bugünlük bu kadar” de; herkes bitirince gün kapanır.',
   'interview.heldBy': 'Sorguyu {name} yürütüyor. Sen tutanağı izliyorsun; sorular onun elinde.',
   'interview.reason.held': 'Bu görüşme bir ekip arkadaşında. İzleyebilir ya da başka birini sorgulayabilirsin.',
-  'interview.reason.private': 'Bu yalnız senin notlarında. Önce defterden ekibe oku; ücretsiz.',
+  'interview.reason.private': 'Bu yalnız senin notlarında. Önce defterden ekibe oku; bedava.',
   'interview.closedPhase': 'Sorgular kapandı. Bu tutanak artık dosyanın parçası.',
   'interview.lowTime': 'Bugün yalnızca {n} dk kaldı.',
 
@@ -237,11 +237,11 @@ const tr: Record<InterviewStringKey, string> = {
   'interview.reason.not_open': 'Önce görüşmeyi başlat.',
   'interview.reason.claim_closed': 'O iddia çoktan kapandı.',
   'interview.reason.not_owned': 'Bu senin defterinde yok.',
-  'interview.reason.not_host': 'Bunu yalnız baş müfettiş yapabilir.',
+  'interview.reason.not_host': 'Bunu yalnız Başkomiser yapabilir.',
   'interview.reason.phase': 'Soruşturma bu aşamayı geçti.',
   'interview.reason.locked': 'Buna henüz erişemezsin.',
   'interview.reason.already': 'Bu zaten yapıldı.',
-  'interview.reason.quota': 'Detective Plus günlük hakkı artırır.',
+  'interview.reason.quota': 'Dedektif Plus günlük hakkı artırır.',
 
   'interview.log.start': 'Görüşme başladı',
   'interview.log.leave': 'Görüşme bitti',

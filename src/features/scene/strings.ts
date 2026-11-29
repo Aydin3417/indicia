@@ -105,7 +105,7 @@ const tr: Record<SceneStringKey, string> = {
   'scene.h': '{h} sa',
   'scene.min': '{m} dk',
   'scene.spent': '−{m} dk',
-  'scene.free': 'ücretsiz',
+  'scene.free': 'bedava',
   'scene.notebook': 'Defter',
   'scene.zoomIn': 'Yakınlaştır',
   'scene.zoomOut': 'Uzaklaştır',
@@ -127,8 +127,8 @@ const tr: Record<SceneStringKey, string> = {
   'scene.cost.closeUp': 'Yakın plan',
   'scene.cost.probe': '{a}, bir şey çıkarsa {b}',
   'scene.cost.tool': 'Alet kullanımı',
-  'scene.cost.reopen': 'Bakılmıştı, açmak ücretsiz',
-  'scene.cost.look': 'Yakından bakmak · ücretsiz',
+  'scene.cost.reopen': 'Bakılmıştı, açmak bedava',
+  'scene.cost.look': 'Yakından bakmak · bedava',
 
   'scene.do.examine': 'İncele',
   'scene.do.open': 'Aç',
@@ -149,7 +149,7 @@ const tr: Record<SceneStringKey, string> = {
   'scene.msg.dayOver': 'Gün bitti. Olay yerinden çıkıp günü kapat.',
   'scene.msg.dayOverTeam': 'Bugünlük vaktin doldu. Olay yerinden çık ve “Bugünlük bu kadar” de.',
   'scene.msg.newFact': 'Yeni bulgu',
-  'scene.msg.newEvidence': 'Yeni delil',
+  'scene.msg.newEvidence': 'Yeni kanıt',
   'scene.msg.alreadyFound': 'Bu zaten sende.',
 
   'scene.err.generic': 'Olmadı. Bir daha dene.',

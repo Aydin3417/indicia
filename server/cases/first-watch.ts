@@ -76,8 +76,8 @@ export const firstWatch: CaseDefinition = {
       { time: '10 Feb', description: 'Ada signs out case key #2 "for cleaning".', actors: ['ada'] },
       { time: '00:30', description: 'Nils Brekke’s round: the chronometer is in its case.', actors: ['nils'] },
       { time: '01:10', description: 'Ada rings the bell, tells Nils she forgot her glasses, and is signed in. Her canvas bag is folded flat under her arm.', actors: ['ada', 'nils'] },
-      { time: '01:15', description: 'Ada opens the case with key #2, puts the chronometer in her bag and locks the case again. Her reading glasses stay on her bench.', actors: ['ada'] },
-      { time: '01:25', description: 'Ada leaves with the bag heavy on her shoulder.', actors: ['ada'] },
+      { time: '01:15', description: 'Ada opens the case with key #2, puts the chronometer in her bag and locks the case again. She never goes behind the screen to her bench: her glasses stay in their case, under the evening’s dust.', actors: ['ada'] },
+      { time: '01:25', description: 'Ada leaves with the bag heavy on her shoulder, patting her coat pocket for Nils: “Found them.”', actors: ['ada'] },
       { time: '01:40', description: 'Nils finds the case empty.', actors: ['nils'] },
     ],
     narrative: [
@@ -86,8 +86,8 @@ export const firstWatch: CaseDefinition = {
         'Ada Lund altı yıldır kronometrenin bakımını yapıyordu. 9 Şubat’ta bir koleksiyoncu ona yazdı: kırk bin avro, soru sorulmadan. Ertesi gün vitrinin anahtarını “temizlik için” teslim aldı.',
       ),
       L(
-        'At ten past one she rang the bell and told Nils she had forgotten her glasses. Five minutes later the chronometer was in her bag and the case was locked again. Her glasses never left her bench.',
-        'Biri on geçe zili çaldı ve Nils’e gözlüğünü unuttuğunu söyledi. Beş dakika sonra kronometre çantasındaydı, vitrin yeniden kilitlenmişti. Gözlüğü tezgâhından hiç kalkmadı.',
+        'At ten past one she rang the bell and told Nils she had forgotten her glasses. Five minutes later the chronometer was in her bag and the case was locked again. On her way out she patted her coat pocket for Nils — “Found them.” Her glasses were still in their case on her bench, under the evening’s dust.',
+        'Biri on geçe zili çaldı ve Nils’e gözlüğünü unuttuğunu söyledi. Beş dakika sonra kronometre çantasındaydı, vitrin yeniden kilitlenmişti. Çıkarken paltosunun cebine vurup Nils’e “Buldum” dedi. Oysa gözlüğü bütün gece kutusunun içinde, tezgâhının üstünde, akşamdan kalma tozun altında durdu.',
       ),
       L(
         'Nils wrote her in and out himself. That honest line in his log is what caught her.',
@@ -114,7 +114,7 @@ export const firstWatch: CaseDefinition = {
       portraitTone: '#4a3a4f',
       background: 'Six years at the museum. Careful hands, short temper with bureaucracy. Behind on the rent since the museum cut her hours.',
       personality: 'Brisk and confident until a detail she did not plan for appears; then she over-explains.',
-      speakingStyle: 'Quick, practical sentences; technical words about brass and lacquer; a little condescending to police.',
+      speakingStyle: 'Quick, practical sentences; technical words about brass, lacquer and tolerances; a little condescending to police. Tic: taps two fingers on a surface as if testing it.',
       vulnerabilities: 'Being seen as a thief by colleagues she respects.',
       publicProfile: L('Museum conservator for six years. Responsible for the chronometer’s care.', 'Altı yıldır müzenin restoratörü. Kronometrenin bakımından o sorumlu.'),
       claimedAlibi: L('Left at 18:00, home all night.', '18:00’de çıkmış, bütün gece evdeymiş.'),
@@ -122,22 +122,22 @@ export const firstWatch: CaseDefinition = {
       motive: 'A collector offered €40,000, no questions asked.',
       secrets: ['Took the chronometer at 01:15 with key #2', 'Has an email offer from a private collector'],
       knows: ['Where the chronometer is (her car)'],
-      doesNotKnow: ['That Nils wrote her into the log', 'That her glasses were seen on her bench'],
+      doesNotKnow: ['That Nils wrote her into the log', 'That the dust on her spectacle case shows nobody touched it all night'],
       baseline: { trust: 50, stress: 30 },
       shutdownStress: 85,
       opening: L('It’s the middle of the night, Detective. Let’s be quick.', 'Gecenin bu saatinde, Komiser… Çabuk olalım.'),
-      deflections: [L('I don’t follow.', 'Anlayamadım.'), L('Ask me something about the museum.', 'Bana müzeyle ilgili bir şey sorun.')],
+      deflections: [L('I don’t follow.', 'Neyi soruyorsunuz, anlamadım.'), L('Ask me something about the museum.', 'Müzeyle ilgili bir şey sorun.')],
       dismissals: [
-        L('That has nothing to do with me.', 'Bunun benimle ilgisi yok.'),
-        L('You’re guessing.', 'Tahmin yürütüyorsunuz.'),
+        L('(Two fingers tap the desk.) And?', '(İki parmağıyla masaya vurur.) Ee?'),
+        L('That’s a smudge, Detective. Not a story.', 'Bu bir leke, Komiser. Hikâye değil.'),
         L('(She folds her arms.) And what is that supposed to prove?', '(Kollarını kavuşturur.) Bu neyi kanıtlıyor şimdi?'),
-        L('I restore brass for a living, Detective. I know a loose screw when I see one.', 'Ben pirinç restore ederek geçiniyorum, Komiser. Gevşek vidayı görünce tanırım.'),
-        L('Is that really the best you have at three in the morning?', 'Sabahın üçünde elinizdeki en iyi şey bu mu?'),
-        L('Wrong drawer. Try another.', 'Yanlış çekmece. Başkasını deneyin.'),
+        L('I work to a tenth of a millimetre. That isn’t even close.', 'Ben milimetrenin onda biriyle çalışırım. Bu yanından bile geçmiyor.'),
+        L('Is that really the best you have at three in the morning?', 'Sabahın üçünde bulabildiğiniz bu mu?'),
+        L('Wrong drawer. Try another.', 'Yanlış çekmece. Başkasını açın.'),
       ],
       resists: [
-        L('(Her eyes stay on it a second too long.) That’s not enough, and you know it.', '(Gözü bir saniye fazla takılı kalır.) Bu yetmez, siz de biliyorsunuz.'),
-        L('Close. Not close enough.', 'Yaklaştınız. Ama yeterince değil.'),
+        L('(Her eyes stay on it a second too long.) Bring me something with my name on it.', '(Gözü bir saniye fazla takılı kalır.) Üstünde adım yazan bir şey getirin.'),
+        L('Out of tolerance, Detective. Measure again.', 'Ölçü tutmuyor, Komiser. Bir daha ölçün.'),
       ],
       pushback: [L('Don’t raise your voice at me.', 'Bana sesinizi yükseltmeyin.')],
       shutdownLines: [L('I’m done for tonight.', 'Bu gecelik bu kadar.')],
@@ -161,14 +161,44 @@ export const firstWatch: CaseDefinition = {
             {
               stance: 'lie', emotion: 'anxious', requires: { presentedAny: ['ev-logbook'] }, statements: ['s-ada-glasses'], stress: 20,
               line: L(
-                '(A short laugh.) Fine. I popped in for my glasses — I needed them for a report. Ten minutes. I never went near Gallery 2.',
-                '(Kısa bir gülüş.) Peki. Gözlüğüm için uğradım — bir rapor için lazımdı. On dakika. 2 numaralı salonun yanına bile gitmedim.',
+                '(A short laugh.) Fine. I popped in for my glasses — I needed them for a report. Ten minutes. I never went near the clock.',
+                '(Kısa bir gülüş.) Peki. Gözlüğüm için uğradım — bir rapor için lazımdı. On dakika. Saatin yanına bile gitmedim.',
               ),
-              facts: ['Now says she came back at about 01:10 for her glasses', 'Says she never went near Gallery 2'],
+              facts: ['Now says she came back at about 01:10 for her glasses', 'Says she never went near the chronometer'],
               claims: [
-                { id: 'c-ada-glasses', text: L('I only came back for my glasses.', 'Sadece gözlüğüm için geri geldim.'), anchor: L('I popped in for my glasses — I needed them for a report.', 'Gözlüğüm için uğradım — bir rapor için lazımdı.'), press: { line: L('Reading glasses. Tortoiseshell. I can’t read a word without them.', 'Okuma gözlüğü. Bağa çerçeve. Onlarsız tek kelime okuyamam.') } },
-                { id: 'c-ada-gallery', text: L('I never went near Gallery 2.', '2 numaralı salonun yanına gitmedim.') },
+                {
+                  id: 'c-ada-glasses', text: L('I only came back for my glasses.', 'Sadece gözlüğüm için geri geldim.'), anchor: L('I popped in for my glasses — I needed them for a report.', 'Gözlüğüm için uğradım — bir rapor için lazımdı.'),
+                  press: { line: L('Reading glasses. Tortoiseshell. Found them where I left them. (Her hand pats her coat pocket.)', 'Okuma gözlüğü. Bağa çerçeve. Bıraktığım yerde buldum. (Eli paltosunun cebine gider.)') },
+                  // the tutorial teaches that the right item works: the glasses on the bench break this lie here too
+                  breaks: [{ by: ['f-glasses-left', 'ev-glasses'] }],
+                },
+                {
+                  id: 'c-ada-gallery', text: L('I never went near the clock.', 'Saatin yanına bile gitmedim.'),
+                  press: { line: L('The clock stands in the middle of the room. My bench is behind the screen. (Two fingers tap the desk.)', 'Saat salonun ortasında duruyor. Benim tezgâhım paravanın arkasında. (İki parmağıyla masaya vurur.)') },
+                  breaks: [{ by: ['f-polish'] }],
+                },
               ],
+            },
+            {
+              stance: 'lie', emotion: 'irritated', stress: 15,
+              line: L(
+                '(The tapping stops.) All right. I looked in on the clock. I always look in on it — that lacquer cracks if the heating comes on. It was in its case when I left.',
+                '(Parmakları durur.) Peki. Saate bir göz attım. Her zaman atarım — kalorifer yanarsa o lake çatlar. Çıktığımda vitrinindeydi.',
+              ),
+              facts: ['Now admits she looked in on the chronometer', 'Says it was in its case when she left'],
+              claims: [{
+                id: 'c-ada-looked', text: L('It was in its case when I left.', 'Çıktığımda vitrinindeydi.'),
+                press: { line: L('I checked the lacquer and went. My bag was empty, if that’s what you’re asking.', 'Lakeye baktım, çıktım. Çantam boştu, onu soruyorsanız.') },
+                breaks: [{ by: ['f-bag-heavy'] }],
+              }],
+            },
+            {
+              stance: 'partial', emotion: 'hostile', stress: 20,
+              line: L(
+                '(She pulls the bag strap tight across her chest.) Whatever you think you have, say it in front of the director.',
+                '(Çantasının askısını göğsüne doğru sıkar.) Elinizde ne olduğunu sanıyorsanız müdürün önünde söyleyin.',
+              ),
+              facts: ['Refuses to say more until the director is present'],
             },
           ],
         },
@@ -216,24 +246,24 @@ export const firstWatch: CaseDefinition = {
       portraitTone: '#3c4652',
       background: 'Twenty years of night shifts. Writes everything down; trusts his log more than his memory.',
       personality: 'Slow, honest, embarrassed that it happened on his watch.',
-      speakingStyle: 'Plain, a little formal, refers to his log.',
+      speakingStyle: 'Plain, a little formal, refers to his log. Tic: turns the logbook round to face you.',
       vulnerabilities: 'Afraid he will be blamed for dozing.',
       publicProfile: L('Night guard for twenty years. Found the empty case at 01:40.', 'Yirmi yıldır gece bekçisi. Boş vitrini 01:40’ta buldu.'),
       claimedAlibi: L('At his desk all night except his rounds.', 'Turları dışında bütün gece masasındaymış.'),
       actualWhereabouts: 'At his desk; rounds at 00:30 and 01:40.',
       motive: 'None.',
       secrets: [],
-      knows: ['Ada came in at 01:10 and left at 01:25 with a heavy bag'],
+      knows: ['Ada came in at 01:10 and left at 01:25 with a heavy bag', 'She patted her coat pocket at the door: “Found them.”'],
       doesNotKnow: ['What was in the bag'],
       baseline: { trust: 60, stress: 35 },
       shutdownStress: 90,
-      opening: L('Twenty years and nothing ever went missing. Not on my watch. Ask me anything.', 'Yirmi yıldır hiçbir şey kaybolmadı. Benim nöbetimde değil. Ne isterseniz sorun.'),
+      opening: L('Twenty years, and not so much as a pin went missing. And now this, on my round. Ask me anything.', 'Yirmi yıldır buradan bir iğne kaybolmadı. Şimdi benim nöbetimde… Ne isterseniz sorun.'),
       deflections: [L('I’m not sure, Detective.', 'Emin değilim, Komiser.'), L('It’s all in my log.', 'Hepsi defterimde yazıyor.')],
       dismissals: [
         L('I don’t know about that.', 'Onu bilmem.'),
-        L('(He checks his log, then shakes his head.) Nothing here about that, Detective.', '(Defterine bakar, başını sallar.) Burada onunla ilgili bir şey yok, Komiser.'),
+        L('(He turns the log round so you can read it.) Nothing about that in here, Detective.', '(Defteri sana doğru çevirir.) Burada onunla ilgili bir şey yok, Komiser.'),
         L('I only know what I wrote down.', 'Ben yalnızca yazdığımı bilirim.'),
-        L('Sorry. That one means nothing to me.', 'Kusura bakmayın. Bu bana bir şey ifade etmiyor.'),
+        L('Sorry. I wouldn’t know what to make of that.', 'Kusura bakmayın, ben bundan bir şey çıkaramam.'),
       ],
       pushback: [L('I did my rounds. Both of them.', 'Turlarımı attım. İkisini de.')],
       shutdownLines: [L('I need a coffee.', 'Bir kahve lazım bana.')],
@@ -246,8 +276,8 @@ export const firstWatch: CaseDefinition = {
           tiers: [{
             stance: 'truth', emotion: 'calm', statements: ['s-nils-visitor'],
             line: L(
-              'Rounds at half past twelve and twenty to two. In between, only Ms Lund came in — she’d forgotten her glasses. I signed her in myself.',
-              'Turlarım yarımda ve ikiye yirmi kala. Arada sadece Lund Hanım geldi — gözlüğünü unutmuş. Girişini kendim yazdım.',
+              'Rounds at half past twelve and twenty to two. In between, only Ms Lund came in — she’d forgotten her glasses. I signed her in myself. She found them, she said.',
+              'Turlarım yarımda ve ikiye yirmi kala. Arada sadece Lund Hanım geldi — gözlüğünü unutmuş. Girişini kendim yazdım. Çıkarken bulduğunu söyledi.',
             ),
             facts: ['Rounds at 00:30 and 01:40', 'Only Ada Lund came in between, for her glasses'],
             claims: [
@@ -255,11 +285,15 @@ export const firstWatch: CaseDefinition = {
                 id: 'c-nils-visitor', text: L('Only Ms Lund came in, for her glasses.', 'Sadece Lund Hanım geldi, gözlüğü için.'),
                 press: {
                   line: L(
-                    'She came in with that big canvas bag folded flat under her arm. When she left at twenty-five past, it was on her shoulder — and heavy. I remember thinking: a lot of glasses.',
-                    'Geldiğinde o büyük bez çantası katlanmış, koltuğunun altındaydı. Biri yirmi beş geçe çıkarken omzundaydı — hem de ağır. “Amma çok gözlük” diye düşündüm.',
+                    'She came in with that big canvas bag folded flat under her arm. When she left at twenty-five past, it was on her shoulder — and heavy. I remember thinking: that’s a lot of glasses.',
+                    'Geldiğinde o büyük bez çantası katlanmış, koltuğunun altındaydı. Biri yirmi beş geçe çıkarken omzundaydı — hem de ağır. “Gözlük değil, taş taşıyor sanki” dedim içimden.',
                   ),
                   facts: ['f-bag-heavy'],
                 },
+              },
+              {
+                id: 'c-nils-found', text: L('She found her glasses and went.', 'Gözlüğünü bulup gitti.'), anchor: L('She found them, she said.', 'Çıkarken bulduğunu söyledi.'),
+                press: { line: L('At the door she patted her coat pocket. “Found them.” I never saw them, and I didn’t ask.', 'Kapıda paltosunun cebine vurdu. “Buldum.” Gözlüğü görmedim, ben de sormadım.'), facts: ['f-pocket-pat'] },
               },
               { id: 'c-nils-rounds', text: L('At half past twelve the chronometer was in its case.', 'Yarımdaki turda kronometre vitrinindeydi.'), anchor: L('Rounds at half past twelve and twenty to two.', 'Turlarım yarımda ve ikiye yirmi kala.') },
             ],
@@ -321,7 +355,7 @@ export const firstWatch: CaseDefinition = {
     {
       id: 'ev-glasses', code: 'T-04', name: L('Spectacle case', 'Gözlük kutusu'), kind: 'physical', role: 'decisive', reliability: 'confirmed', locationId: 'loc-gallery',
       foundAt: L('Conservator’s bench', 'Restoratör tezgâhı'), relatedPeople: ['ada'],
-      description: L('Tortoiseshell reading glasses, folded in their case on Ada Lund’s bench.', 'Ada Lund’un tezgâhında, kutusunda katlı duran bağa çerçeveli bir okuma gözlüğü.'),
+      description: L('Tortoiseshell reading glasses in their case on Ada Lund’s bench. A film of dust on the lid.', 'Ada Lund’un tezgâhında, kutusunun içinde bağa çerçeveli bir okuma gözlüğü. Kapağın üstünde ince bir toz tabakası.'),
     },
     {
       id: 'ev-email', code: 'T-05', name: L('Printed email', 'E-posta çıktısı'), kind: 'document', role: 'decisive', reliability: 'confirmed', locationId: 'loc-gallery',
@@ -338,7 +372,7 @@ export const firstWatch: CaseDefinition = {
   statements: [
     { id: 's-ada-home', speakerId: 'ada', lane: 'ada', time: '18:00', truthful: false, text: L('Ada: left at 18:00 and stayed home all night.', 'Ada: 18:00’de çıktı, bütün gece evdeydi.') },
     { id: 's-ada-nokey', speakerId: 'ada', lane: 'ada', truthful: false, text: L('Ada: only the guard has keys to the cases.', 'Ada: vitrinlerin anahtarı yalnızca bekçide.') },
-    { id: 's-ada-glasses', speakerId: 'ada', lane: 'ada', time: '01:10', truthful: false, text: L('Ada: came back only for her glasses; never went near Gallery 2.', 'Ada: sadece gözlüğü için döndü; 2 numaralı salona yaklaşmadı.') },
+    { id: 's-ada-glasses', speakerId: 'ada', lane: 'ada', time: '01:10', truthful: false, text: L('Ada: came back only for her glasses; never went near the chronometer.', 'Ada: sadece gözlüğü için döndü; kronometrenin yanına gitmedi.') },
     { id: 's-nils-visitor', speakerId: 'nils', lane: 'nils', time: '01:10', truthful: true, text: L('Nils: only Ada Lund came in during the night, at 01:10.', 'Nils: gece boyunca sadece Ada Lund geldi, 01:10’da.') },
   ],
 
@@ -389,10 +423,11 @@ export const firstWatch: CaseDefinition = {
       { id: 'f-lund-0110', text: L('Ada Lund was signed in at 01:10 and out at 01:25.', 'Ada Lund 01:10’da giriş, 01:25’te çıkış yapmış.'), time: '01:10', about: ['ada'] },
       { id: 'f-bag-heavy', text: L('Ada came in with her bag folded flat and left with it heavy on her shoulder.', 'Ada çantası katlanmış geldi, omzunda ağır bir çantayla çıktı.'), about: ['ada'] },
       { id: 'f-key-register', text: L('Key 2, for the chronometer case, was signed out to Ada Lund.', 'Kronometre vitrininin 2 numaralı anahtarını Ada Lund almış.'), about: ['ada'] },
-      { id: 'f-glasses-left', text: L('Ada’s reading glasses are still on her bench.', 'Ada’nın okuma gözlüğü hâlâ tezgâhında.'), about: ['ada'] },
+      { id: 'f-glasses-left', text: L('Ada’s reading glasses are still in their case on her bench, dust on the lid.', 'Ada’nın okuma gözlüğü hâlâ tezgâhında, kutusunda; kapağı tozlu.'), about: ['ada'] },
+      { id: 'f-pocket-pat', text: L('Leaving, Ada patted her coat pocket for Nils: “Found them.”', 'Ada çıkarken paltosunun cebine vurup Nils’e “Buldum” dedi.'), about: ['ada'] },
       // wave 7 (PLAYTEST_V4 §7.6): no `about` — found on the case, it would file the polish under Ada before she is a
       // suspect; the text already points at the bench, which is enough
-      { id: 'f-polish', text: L('Fresh brass polish by the keyhole of the case — the same as on the conservator’s bench.', 'Vitrinin anahtar deliğinin yanında taze pirinç cilası — restoratör tezgâhındakinin aynısı.') },
+      { id: 'f-polish', text: L('A thumbprint of fresh brass polish by the keyhole of the case.', 'Vitrinin anahtar deliğinin yanında taze pirinç cilasından bir başparmak izi.') },
       { id: 'f-offer', text: L('A collector offered Ada €40,000 for the chronometer, no questions asked.', 'Bir koleksiyoncu Ada’ya kronometre için 40.000 € teklif etmiş, soru sorulmadan.'), about: ['ada'] },
     ],
     scenes: [
@@ -405,7 +440,7 @@ export const firstWatch: CaseDefinition = {
             details: [
               { id: 'd-fw-lock', label: L('The lock', 'Kilit'), text: L('Not a scratch. Opened with a key, and locked again.', 'Tek çizik yok. Anahtarla açılmış, yeniden kilitlenmiş.'), x: 0.42, y: 0.67, facts: ['f-case-key'] },
               // optional (wave 4): a second way to answer "I can't open that case"
-              { id: 'd-fw-polish', label: L('Smear on the glass', 'Camdaki leke'), text: L('A thumbprint of brass polish by the keyhole, still tacky — the same tin as on the conservator’s bench.', 'Anahtar deliğinin yanında pirinç cilasından bir başparmak izi, hâlâ yapış yapış — restoratör tezgâhındaki kutunun aynısı.'), x: 0.7, y: 0.4, facts: ['f-polish'] },
+              { id: 'd-fw-polish', label: L('Smear on the glass', 'Camdaki leke'), text: L('A thumbprint of brass polish by the keyhole, still tacky.', 'Anahtar deliğinin yanında pirinç cilasından bir başparmak izi, hâlâ yapış yapış.'), x: 0.7, y: 0.4, facts: ['f-polish'] },
             ],
           },
           {
@@ -421,7 +456,7 @@ export const firstWatch: CaseDefinition = {
           {
             id: 'z-fw-bench', label: L('Conservator’s bench', 'Restoratör tezgâhı'), hotspotId: 'h-bench', shape: { kind: 'rect', x: 0.72, y: 0.14, w: 0.2, h: 0.16 },
             closeUp: { art: 'first-watch/bench', text: L('Brass polish, cotton gloves, a spectacle case, a printed email.', 'Pirinç cilası, pamuk eldivenler, bir gözlük kutusu, bir e-posta çıktısı.') },
-            details: [{ id: 'd-fw-glasses', label: L('Spectacle case', 'Gözlük kutusu'), text: L('Reading glasses, folded inside. Nobody came back for these.', 'İçinde katlı bir okuma gözlüğü. Bunun için kimse geri gelmemiş.'), x: 0.26, y: 0.41, facts: ['f-glasses-left'] }],
+            details: [{ id: 'd-fw-glasses', label: L('Spectacle case', 'Gözlük kutusu'), text: L('Reading glasses, folded inside. A film of dust on the lid, unbroken.', 'İçinde katlı bir okuma gözlüğü. Kapakta ince, el değmemiş bir toz tabakası.'), x: 0.26, y: 0.41, facts: ['f-glasses-left'] }],
           },
         ],
       },
@@ -431,8 +466,8 @@ export const firstWatch: CaseDefinition = {
         id: 'd-fw-who', kind: 'fill',
         title: L('Who opened the case', 'Vitrini kim açtı'),
         prompt: L(
-          'Between the rounds, {who} came in at {time} and left with a heavier bag: {proof}',
-          'İki tur arasında gelen: {who}; saat {time}. Çıkarken çantası ağırlaşmıştı: {proof}',
+          'Who opened the case between the rounds: {who}. In at {time}. What gives it away: {proof}',
+          'Vitrini iki tur arasında açan: {who}. Geliş saati: {time}. Onu ele veren: {proof}',
         ),
         blanks: [
           { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['ada'] },
@@ -464,7 +499,7 @@ export const firstWatch: CaseDefinition = {
           defence: L('I came back for my glasses. That’s all.', 'Gözlüğüm için döndüm. Hepsi bu.'),
           prompt: L('Show that she did not come for her glasses.', 'Gözlüğü için gelmediğini göster.'),
           accept: ['f-glasses-left', 'ev-glasses'], refutes: ['s-ada-glasses'],
-          win: L('… They’re still there? I — must have forgotten them twice.', '… Hâlâ orada mı? Ben — demek iki kere unutmuşum.'),
+          win: L('(Her hand goes to her empty pocket.) … I never even went to the bench.', '(Eli boş cebine gider.) … Tezgâha uğramadım bile.'),
           lose: L('I found them and I left. Simple.', 'Buldum ve çıktım. Bu kadar basit.'),
         },
         {
