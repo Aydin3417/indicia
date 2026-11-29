@@ -85,12 +85,26 @@ export const fennickV2Layer: CaseV2 = {
         id: 'r-fy-staging', kind: 'staging',
         defence: L('That old heater should have gone to the tip years ago. Every tenant in the yard told her so.', 'O eski ısıtıcı yıllar önce hurdaya gitmeliydi. Avludaki bütün kiracılar ona söyledi.'),
         prompt: L('Show that the heater was a stage prop.', 'Isıtıcının bir sahne aksesuarı olduğunu göster.'),
-        accept: ['d-staged', 'f-socket-off', 'f-heater-cold', 'f-heater-corner', 'f-warning-letter'],
+        // wave 10: two pieces — the conclusion and a fact that shows it
+        accept: ['d-staged'],
+        pair: {
+          accept: ['f-socket-off', 'f-heater-cold', 'f-heater-corner', 'f-warning-letter'],
+          half: L('(The solicitor leans in.) A theory, Detective. Show my client one thing in that room that bears it out.', '(Avukat öne eğilir.) Bir teori, Komiser. Müvekkilime o odada bunu doğrulayan tek bir şey gösterin.'),
+        },
         assist: ['d-staged'], refutes: ['s-oskar-heater'],
         win: L('… The switch was off? (For the first time he looks old.) I turned the dial all the way up.', '… Anahtar kapalı mıydı? (İlk kez yaşlı görünür.) Düğmeyi sonuna kadar çevirmiştim.'),
         lose: L('Heaters fail. Ask the fire service.', 'Isıtıcılar arızalanır. İtfaiyeye sorun.'),
       },
     ],
+    // wave 10: the accused's counter-move — the solicitor's taxi receipt, after the walk home is proven
+    counter: {
+      afterRound: 'r-fy-opportunity',
+      defence: L('(The solicitor slides a slip across the table.) My client kept his receipt. A man does not walk home with a taxi receipt in his pocket.', '(Avukat masanın üstünden bir fiş kaydırır.) Müvekkilim fişini saklamış. Cebinde taksi fişi olan bir adam eve yürümez.'),
+      exhibit: L('A taxi receipt: Ostkai Taxi, 01:30, Harbour Club → Strandvej, 14.50, no driver number.', 'Bir taksi fişi: Ostkai Taksi, 01:30, Harbour Club → Strandvej, 14,50, sürücü numarası yok.'),
+      accept: ['f-no-taxi', 'ev-taxibook', 'f-teo-foot', 'ev-teo'],
+      win: L('(Dahl does not look at the slip again.) … A souvenir. From another night.', '(Dahl fişe bir daha bakmaz.) … Bir hatıra. Başka bir geceden.'),
+      lose: L('(The solicitor smiles.) Then we agree my client was in a taxi at half past one.', '(Avukat gülümser.) O hâlde müvekkilimin bir buçukta taksideydiği konusunda anlaştık.'),
+    },
     confession: {
       line: L(
         'Twenty-two years I kept that yard standing, and she wanted nine more. The kiln was still ticking, the girl’s form lay on the bench — good, I thought, they’ll blame the kiln. I never felt the bottle leak. I only meant the racks. I never once thought about what was standing on them. … Forty pieces. She’ll make forty more. She always does.',
@@ -364,6 +378,6 @@ export const fennickV2Layer: CaseV2 = {
 
     // ── day 3 (Monday): the heater is the lab's business; straight to the prosecutor
     { do: 'nightChoice', option: 'fk-seal' },
-    { do: 'finale', accused: 'oskar', answers: ['d-timeline', 'f-inspection', 'd-motive', 'd-oil', 'd-staged'] },
+    { do: 'finale', accused: 'oskar', answers: ['d-timeline', 'f-no-taxi', 'f-inspection', 'd-motive', 'd-oil', 'd-staged', 'f-socket-off'] },
   ],
 };

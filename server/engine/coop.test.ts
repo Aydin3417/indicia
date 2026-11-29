@@ -75,7 +75,14 @@ test('only the lead investigator runs the finale; everyone sees the result', asy
   await s.joinRoom(GUEST, code);
   await assert.rejects(() => s.finaleStart(GUEST, sessionId, 'leo'), /lead investigator/);
   await assert.rejects(() => s.endDay(GUEST, sessionId), /lead investigator/);
-  await s.finaleStart(HOST, sessionId, 'leo');
+  // wave 10: a name with nothing behind it is refused while days remain; after the last day the meeting happens
+  await assert.rejects(() => s.finaleStart(HOST, sessionId, 'leo'), /at least one deduction/);
+  for (let d = 0; d < 3; d++) await s.endDay(HOST, sessionId);
+  // the first wrong charge is thrown out (the case stays open); the second closes it
+  const first = await s.finaleStart(HOST, sessionId, 'leo');
+  assert.equal(first.event.outcome, 'thrown_out');
+  assert.equal((await s.viewV2(GUEST, sessionId)).status === 'closed', false);
+  await s.finaleStart(HOST, sessionId, 'jonas');
   const v = await s.viewV2(GUEST, sessionId);
   assert.equal(v.status, 'closed');
   assert.equal(v.result?.outcome, 'wrongful');

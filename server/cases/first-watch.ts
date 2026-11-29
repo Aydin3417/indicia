@@ -155,7 +155,7 @@ export const firstWatch: CaseDefinition = {
               claims: [{
                 id: 'c-ada-home', text: L('I was home all night.', 'Bütün gece evdeydim.'),
                 press: { line: L('Home. Tea, a report, bed. (She glances at the guard’s desk, then away.)', 'Evdeydim. Çay, bir rapor, yatak. (Gözü bekçi masasına kayar, sonra kaçar.)') },
-                breaks: [{ by: ['f-lund-0110', 'ev-logbook'] }],
+                breaks: [{ by: ['f-lund-0110', 'ev-logbook', 'd-fw-who'] }],
               }],
             },
             {
@@ -216,6 +216,7 @@ export const firstWatch: CaseDefinition = {
                 press: { line: L('That’s his job, isn’t it? Keys and rounds. (She doesn’t look at the key cabinet.)', 'Onun işi bu, değil mi? Anahtar ve tur. (Anahtar dolabına bakmıyor.)') },
                 // optional (wave 4): one more lie to catch before the confrontation
                 breaks: [{ by: ['f-key-register', 'ev-keyregister'] }],
+                caught: L('(Her thumb rubs at nothing.) Polish is all over this building, Detective. That is not a key.', '(Başparmağıyla olmayan bir lekeyi ovalar.) Bu binanın her yeri cila, Komiser. O bir anahtar değil.'),
               }],
             },
             {

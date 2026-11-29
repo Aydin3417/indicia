@@ -42,6 +42,8 @@ export type LineRef =
   | { k: 'tier'; topic: string; tier: number }
   | { k: 'press'; claim: string }
   | { k: 'resist'; claim: string; b: number }
+  /** wave 10: a refuting item met a claim that cannot break on it — noted, free, never dismissed */
+  | { k: 'caught'; claim: string; n: number }
   | { k: 'dismiss'; n: number }
   | { k: 'deflect'; n: number }
   | { k: 'repeat'; topic: string; tier: number; n: number }
@@ -84,6 +86,19 @@ export interface FinaleRoundState {
   result: 'won' | 'lost' | null;
   attempts: number;
   firstTry: boolean;
+  /** wave 10: wrong pieces put to this round (first try = none) */
+  misses?: number;
+  /** wave 10: a two-piece round — the right pieces placed so far */
+  pieces?: string[];
+  /** wave 10: won, then overturned by the accused's counter-move */
+  overturned?: boolean;
+}
+
+/** Wave 10: the accused's counter-move (FinaleDef.counter) once it has come up. */
+export interface FinaleCounterState {
+  status: 'current' | 'won' | 'lost';
+  tries: number;
+  attempts: number;
 }
 
 export interface FinaleState {
@@ -92,6 +107,8 @@ export interface FinaleState {
   index: number;
   tries: number;
   rounds: FinaleRoundState[];
+  /** wave 10 */
+  counter?: FinaleCounterState;
   status: 'running' | 'done';
   outcome?: 'confession' | 'charged' | 'weak' | 'wrongful';
   stars?: { truth: boolean; proof: boolean; clock: boolean };
@@ -112,7 +129,8 @@ export interface V2State {
   details: string[];
   lab: LabJob[];
   interviews: Record<string, InterviewState>;
-  claims: Record<string, { pressed?: boolean; broken?: boolean }>;
+  /** caught (wave 10): a refuting item was put to the claim; it could not break it, the lie is on record */
+  claims: Record<string, { pressed?: boolean; broken?: boolean; caught?: boolean }>;
   deductions: Record<string, {
     confirmed: boolean; attempts: number; day?: number; fills?: Record<string, string>; order?: string[];
     /** wrong filings in a row; from the second one the player gets a directional nudge */
@@ -132,6 +150,15 @@ export interface V2State {
   reports: DayReportRecord[];
   dayStart: { visibleDeductions: string[] };
   finale?: FinaleState;
+  /**
+   * Wave 10: charges the prosecutor threw out (a wrong name, the first time). The investigation went on; the Proof star
+   * is gone. A second wrong charge closes the case.
+   */
+  thrownOut?: { accusedId: string; day: number; minute: number }[];
+  /** wave 10: assist level per player ('guided' when absent) */
+  assist?: Record<string, AssistLevel>;
+  /** wave 10: close-up taps that hit nothing, per zone (the first few are free) */
+  misses?: Record<string, number>;
   /** per viewer: highest seq already seen (for "new" marks) */
   seen: Record<string, number>;
   /** validator simulation: no daily limit, instant lab, everyone available */
@@ -145,6 +172,14 @@ export interface V2State {
   budget?: number;
   used?: number;
 }
+
+/**
+ * Wave 10 (gameplay review §4): how much the desk points at. guided = today's behaviour (rings, counts, labelled
+ * presses, marked phrases) · detective = nothing ringed or counted, presses unlabelled, any document line tappable.
+ */
+export type AssistLevel = 'guided' | 'detective';
+
+export const assistOf = (s: V2State, playerId: string | undefined): AssistLevel => (playerId && s.assist?.[playerId]) || 'guided';
 
 // ───────────────────────────────────────────── co-op (wave 5)
 

@@ -2,13 +2,15 @@
 // player (does everything once, unlimited time), then prints minutes used vs the budget.
 //   npm run simulate:budget            all cases
 //   npm run simulate:budget -- --steps show every step of the ideal path
+//   npm run simulate:budget -- --strict also fail on an empty day or a single-route gate (wave 10)
 import { ALL_CASES } from '../server/cases/index.ts';
-import { EXHAUSTIVE_MIN_SHARE, exhaustive, IDEAL_MAX_SHARE, runNewcomer, runPath } from '../server/engine/v2/validate.ts';
+import { budgetChecks, EXHAUSTIVE_MIN_SHARE, exhaustive, IDEAL_MAX_SHARE, runNewcomer, runPath } from '../server/engine/v2/validate.ts';
 import { claimsOf, clockLabel, hm, proofNeeds, totalBudget } from '../server/engine/v2/state.ts';
 import { runTeamPath } from '../server/engine/v2/teamsim.ts';
 import { budgetFor } from '../server/engine/v2/coop.ts';
 
 const showSteps = process.argv.includes('--steps');
+const strict = process.argv.includes('--strict');
 const pct = (n: number, d: number) => `${Math.round((n / d) * 100)}%`;
 let failed = false;
 
@@ -71,6 +73,19 @@ for (const def of ALL_CASES) {
       console.log(`    ${mode.padEnd(9)} ${daysTxt} · team spent ${run.st.v2!.spent} · ${f?.outcome ? `${f.outcome}, stars ${JSON.stringify(f.stars)}` : "finale not finished"}` +
         `${run.failures.length ? ` · ${run.failures.length} steps failed (first: ${run.failures[0].what} — ${run.failures[0].message})` : ''}`);
     }
+  }
+  // wave 10 (gameplay review §9): day 3 must hold real investigation, and no gate may hang on one interview window
+  const bc = budgetChecks(def);
+  const lastDay = v2.clock.days;
+  if (bc.emptyDays.length) {
+    console.log(`  ⚠ empty days    the ideal path spends 0 minutes of investigation on day ${bc.emptyDays.join(', ')}` +
+      `${bc.emptyDays.includes(lastDay) && lastDay > 1 ? ` — the last day is a walk to the prosecutor (aim: ≥ 25 % of the ideal minutes on day ${lastDay})` : ''}`);
+    if (strict) failed = true;
+  } else console.log(`  day ${lastDay}           ${bc.perDay[lastDay - 1]} min of investigation on the last day ✓`);
+  if (bc.singleRouteGates.length) {
+    console.log(`  ⚠ single route  ${bc.singleRouteGates.length} item(s) the ideal path needs come only from one suspect with set hours:`);
+    for (const g of bc.singleRouteGates) console.log(`      ${g.item} ← ${g.suspect} (${g.windows} window${g.windows === 1 ? '' : 's'}), needed by ${g.neededBy}`);
+    if (strict) failed = true;
   }
   if (ideal.failures.length) {
     failed = true;

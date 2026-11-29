@@ -20,6 +20,8 @@ export const facts: FactDef[] = [
   { id: 'f-agnes-doubt', text: L('Agnes thought half of her exhibition was tired work.', 'Agnes sergisinin yarısını yorgun iş buluyordu.'), about: ['p-agnes'] },
   { id: 'f-kiln-theory', text: L('The fire crew’s first theory: a kiln fault.', 'İtfaiyenin ilk teorisi: fırın arızası.') },
   { id: 'f-alarm-silent', text: L('The smoke alarm sent nothing to the monitoring company.', 'Duman alarmı izleme şirketine hiçbir sinyal göndermedi.') },
+  // wave 10 (gameplay review §9): a second route to Dahl's taxi story — the crew wrote it down when they rang him
+  { id: 'f-owner-taxi', text: L('Reached by phone at 03:05, the landlord told the crew he had come home by taxi from the Harbour Club at half past one.', 'Saat 03:05’te telefonla ulaşılan ev sahibi, ekibe Harbour Club’dan bir buçukta taksiyle eve döndüğünü söyledi.'), about: ['oskar'], records: ['s-oskar-taxi'] },
 
   // ── the studio
   { id: 'f-v-pattern', text: L('The V of soot starts at floor level, under the middle drying rack.', 'İsin çizdiği V, yer hizasında, ortadaki kurutma rafının altında başlıyor.') },

@@ -65,6 +65,7 @@ export const evidence: CaseDefinition['evidence'] = [
       L('Call 01:58. First appliance on scene 02:07; fire out 02:40. Seat of fire: drying room / glaze room, Unit 4.', 'İhbar 01:58. İlk araç olay yerinde 02:07; yangın 02:40’ta söndürüldü. Yangın yeri: 4 numara, kurutma odası / sır odası.'),
       L('Large electric kiln hot to the touch on arrival. {{f-kiln-theory|Working theory: kiln fault}}.', 'Büyük elektrikli fırın varışta sıcaktı. {{f-kiln-theory|Çalışma teorisi: fırın arızası}}.'),
       L('{{f-alarm-silent|The smoke alarm sent nothing to the monitoring company}}.', '{{f-alarm-silent|Duman alarmı izleme şirketine hiçbir sinyal göndermedi}}.'),
+      L('Owner O. Dahl reached by phone 03:05 {{?f-owner-taxi|— says he came home by taxi from the Harbour Club at 01:30}}; on site 03:40.', 'Mal sahibi O. Dahl’a 03:05’te telefonla ulaşıldı {{?f-owner-taxi|— Harbour Club’dan 01:30’da taksiyle eve döndüğünü söylüyor}}; olay yerine 03:40’ta geldi.'),
       L('Investigator’s note: I will not sign off a kiln fault until I have read the burn pattern in daylight. — I. Holm', 'Uzman notu: Yanık izlerini gün ışığında okumadan fırın arızası diye imza atmam. — I. Holm'),
     ],
   },

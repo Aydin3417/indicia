@@ -30,6 +30,12 @@ function upTo(def: CaseDefinition, stop: (s: PathStep) => boolean) {
   return { st: r.st, s: r.st.v2!, ctx };
 }
 
+/** The ideal path's confrontation answers (two-piece rounds and the counter-move included). */
+const idealAnswers = (def: CaseDefinition): string[] => {
+  const f = def.v2!.idealPath.find((x) => x.do === 'finale');
+  return f && f.do === 'finale' ? f.answers : [];
+};
+
 const nthStep = (pred: (s: PathStep) => boolean, n = 0) => {
   let seen = -1;
   return (s: PathStep) => pred(s) && ++seen === n;
@@ -74,7 +80,7 @@ test('the ideal run: a confession with three stars, inside the budget targets', 
 test('the result says arson: legacy `crime` for old clients, `offence` for new ones, wording for a fire in both languages', () => {
   const { ctx, st } = upTo(fennick, (x) => x.do === 'finale');
   A.finaleStart(ctx(), 'oskar');
-  for (const a of ['d-timeline', 'f-inspection', 'd-motive', 'd-oil', 'd-staged']) A.finaleAnswer(ctx(), a);
+  for (const a of idealAnswers(fennick)) A.finaleAnswer(ctx(), a);
   for (const locale of ['en', 'tr'] as const) {
     const v = projectV2(fennick, st, 'x', undefined, [], locale);
     assert.equal(v.result?.outcome, 'confession');
@@ -93,20 +99,24 @@ test('the result says arson: legacy `crime` for old clients, `offence` for new o
 });
 
 test('a wrong accusation collapses: Bram and Selma both have an alibi the defence will use', () => {
-  for (const accused of ['bram', 'selma']) {
+  for (const [first, second] of [['bram', 'selma'], ['selma', 'bram']]) {
     const st = newSessionState(fennick, 'h', 0);
     let now = 1;
     const ctx = (): A.Ctx => ({ def: fennick, st, now: now++, locale: 'tr' });
-    const e = A.finaleStart(ctx(), accused);
+    // wave 10: the end of the last day — the meeting happens; the first wrong name is thrown out, the second closes it
+    for (let d = 0; d < 3; d++) A.endDay(ctx());
+    assert.equal(A.finaleStart(ctx(), first).outcome, 'thrown_out');
+    const e = A.finaleStart(ctx(), second);
     assert.equal(e.outcome, 'wrongful');
     assert.equal(e.result!.starCount, 0);
     assert.ok(e.message && e.message.length > 40, 'the collapse is told');
     assert.match(e.result!.detail, /Yangını çıkaran/);
     assert.equal(st.result!.culpritCorrect, false);
   }
-  // even late, with the whole case in hand, the wrong name loses
+  // even late, with the whole case in hand, the wrong name loses (on the second try)
   const { ctx, st } = upTo(fennick, (x) => x.do === 'finale');
-  assert.equal(A.finaleStart(ctx(), 'bram').outcome, 'wrongful');
+  assert.equal(A.finaleStart(ctx(), 'bram').outcome, 'thrown_out');
+  assert.equal(A.finaleStart(ctx(), 'selma').outcome, 'wrongful');
   assert.equal(st.v2!.finale?.outcome, 'wrongful');
 });
 
@@ -114,12 +124,14 @@ test('the confrontation punishes guessing: wrong chips lose rounds and the Truth
   const { ctx } = upTo(fennick, (x) => x.do === 'finale');
   A.finaleStart(ctx(), 'oskar');
   assert.equal(A.finaleAnswer(ctx(), 'd-timeline').outcome, 'won');
+  assert.equal(A.finaleAnswer(ctx(), 'f-no-taxi').outcome, 'counter_won'); // wave 10: his taxi receipt, rebutted
   assert.equal(A.finaleAnswer(ctx(), 'f-call-0158').outcome, 'retry');
   assert.equal(A.finaleAnswer(ctx(), 'f-call-0158').outcome, 'lost'); // the lie round
   assert.equal(A.finaleAnswer(ctx(), 'd-motive').outcome, 'won');
   assert.equal(A.finaleAnswer(ctx(), 'f-call-0158').outcome, 'retry');
   assert.equal(A.finaleAnswer(ctx(), 'f-call-0158').outcome, 'lost'); // the means round
-  const e = A.finaleAnswer(ctx(), 'd-staged');
+  assert.equal(A.finaleAnswer(ctx(), 'd-staged').outcome, 'half'); // wave 10: the staging round needs two pieces
+  const e = A.finaleAnswer(ctx(), 'f-socket-off');
   assert.equal(e.result?.outcome, 'charged');
   assert.equal(e.result?.stars.truth, false, 'the means never landed');
 });

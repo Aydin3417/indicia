@@ -10,6 +10,7 @@ import { meets } from '../state.ts';
 import { runTeamPath } from './teamsim.ts';
 import { asPlayer, budgetFor } from './coop.ts';
 import * as T from './team.ts';
+import { breaksWith, lastTier, refutersOf } from './refute.ts';
 
 export interface V2Report {
   errors: string[];
@@ -53,6 +54,7 @@ export function contentTexts(def: CaseDefinition): { path: string; value: Text }
           add(`claim ${c.id}.text`, c.text);
           add(`claim ${c.id}.press.line`, c.press?.line);
           c.breaks?.forEach((br, j) => add(`claim ${c.id}.breaks[${j}].resist`, br.resist));
+          add(`claim ${c.id}.caught`, c.caught);
         }
       });
     }
@@ -90,7 +92,8 @@ export function contentTexts(def: CaseDefinition): { path: string; value: Text }
     }
     const f = v2.finale;
     add('finale.intro', f.intro); add('finale.confession', f.confession.line);
-    for (const r of f.rounds) { add(`round ${r.id}.defence`, r.defence); add(`round ${r.id}.prompt`, r.prompt); add(`round ${r.id}.win`, r.win); add(`round ${r.id}.lose`, r.lose); }
+    for (const r of f.rounds) { add(`round ${r.id}.defence`, r.defence); add(`round ${r.id}.prompt`, r.prompt); add(`round ${r.id}.win`, r.win); add(`round ${r.id}.lose`, r.lose); add(`round ${r.id}.pair.half`, r.pair?.half); }
+    if (f.counter) { add('finale.counter.defence', f.counter.defence); add('finale.counter.exhibit', f.counter.exhibit); add('finale.counter.win', f.counter.win); add('finale.counter.lose', f.counter.lose); }
     for (const [sid, x] of Object.entries(f.innocents)) { add(`innocent ${sid}.defence`, x.defence); add(`innocent ${sid}.collapse`, x.collapse); }
     for (const n of v2.nightEvents ?? []) {
       add(`night ${n.id}.title`, n.title); add(`night ${n.id}.text`, n.text); add(`night ${n.id}.choice.prompt`, n.choice?.prompt);
@@ -375,6 +378,77 @@ export function runPath(def: CaseDefinition, steps: PathStep[]): PathRun {
   return { st, failures, spent: s.spent, elapsed: elapsedOf(def.v2!, s), events };
 }
 
+// ───────────────────────────────────────────── day 3 and single-route gates (wave 10, gameplay review §9)
+
+export interface BudgetChecks {
+  /** ideal-path minutes of investigation per day (index 0 = day 1; the finale is not investigation) */
+  perDay: number[];
+  /** days of the clock on which the ideal path spends no minute of real investigation */
+  emptyDays: number[];
+  /**
+   * Items the ideal path needs (a fact it files, presents or answers with, a fact or statement some requirement asks
+   * for) whose every source is one suspect's interview while that suspect is only available in set windows — miss
+   * the window and the chain behind it moves (or collapses) into the last day.
+   */
+  singleRouteGates: { item: string; suspect: string; windows: number; neededBy: string }[];
+}
+
+export function budgetChecks(def: CaseDefinition): BudgetChecks {
+  const v2 = def.v2!;
+  const ideal = runPath(def, v2.idealPath);
+  const perDay = Array.from({ length: v2.clock.days }, () => 0);
+  for (const e of ideal.events) if (e.step.do !== 'finale' && e.day <= v2.clock.days) perDay[e.day - 1] += e.cost;
+  const emptyDays = perDay.flatMap((m, i) => (m === 0 ? [i + 1] : []));
+
+  // where each fact / statement can come from
+  const sources = new Map<string, Set<string>>();
+  const src = (id: string, from: string) => { const set = sources.get(id) ?? new Set<string>(); set.add(from); sources.set(id, set); };
+  for (const f of def.briefing.startingFacts ?? []) src(f, 'start');
+  for (const sc of v2.scenes) for (const z of sc.zones) {
+    z.facts?.forEach((f) => src(f, `scene:${z.id}`));
+    for (const d of z.details) d.facts?.forEach((f) => src(f, `scene:${z.id}`));
+  }
+  for (const e of def.evidence) e.body?.forEach((line) => markedFacts(tx(line, 'en')).forEach((f) => src(f, `document:${e.id}`)));
+  for (const a of def.analyses) a.v2?.facts?.forEach((f) => src(f, `lab:${a.id}`));
+  for (const d of v2.deductions) for (const e of d.effects ?? []) if (e.type === 'grant') e.facts?.forEach((f) => src(f, `deduction:${d.id}`));
+  for (const n of v2.nightEvents ?? []) {
+    n.grants?.facts?.forEach((f) => src(f, `night:${n.id}`));
+    for (const o of n.choice?.options ?? []) o.grants?.facts?.forEach((f) => src(f, `night:${n.id}`));
+  }
+  // a fact that puts a statement on record is another route to it (wherever the fact itself comes from)
+  for (const fd of v2.facts) fd.records?.forEach((x) => src(x, `fact:${fd.id}`));
+  for (const s of def.suspects) for (const t of s.topics) t.tiers.forEach((tier, i) => {
+    tier.statements?.forEach((x) => src(x, `suspect:${s.id}`));
+    for (const c of claimsOf(s, t, i)) { c.facts?.forEach((f) => src(f, `suspect:${s.id}`)); c.press?.facts?.forEach((f) => src(f, `suspect:${s.id}`)); }
+  });
+
+  // what the ideal path needs
+  const needed = new Map<string, string>();
+  const need = (id: string, by: string) => { if (!needed.has(id)) needed.set(id, by); };
+  const reqNeeds = (r: Requirement | undefined, by: string) => { r?.facts?.forEach((f) => need(f, by)); r?.statements?.forEach((x) => need(x, by)); };
+  for (const step of v2.idealPath) {
+    if (step.do === 'present') need(step.item, `present ${step.claim}`);
+    if (step.do === 'deduce') Object.values(step.fills ?? {}).forEach((x) => need(x, `deduction ${step.deduction}`));
+    if (step.do === 'finale') step.answers.forEach((x) => need(x, 'finale'));
+    if (step.do === 'deduce') reqNeeds(indexOf(def).deductions.get(step.deduction)?.requires, `deduction ${step.deduction}`);
+  }
+  for (const s of def.suspects) for (const t of s.topics) {
+    reqNeeds(t.v2?.requires, `topic ${s.id}/${t.id}`);
+    t.tiers.forEach((tier) => { tier.requires?.known?.facts?.forEach((f) => need(f, `topic ${s.id}/${t.id}`)); tier.requires?.known?.statements?.forEach((x) => need(x, `topic ${s.id}/${t.id}`)); });
+  }
+
+  const singleRouteGates: BudgetChecks['singleRouteGates'] = [];
+  for (const [id, by] of needed) {
+    const from = [...(sources.get(id) ?? [])];
+    if (from.length !== 1 || !from[0].startsWith('suspect:')) continue;
+    const suspect = from[0].slice('suspect:'.length);
+    const windows = v2.clock.availability?.[suspect];
+    if (!windows) continue;
+    singleRouteGates.push({ item: id, suspect, windows: windows.length, neededBy: by });
+  }
+  return { perDay, emptyDays, singleRouteGates };
+}
+
 // ───────────────────────────────────────────── the validator
 
 export function validateV2(def: CaseDefinition): V2Report {
@@ -422,6 +496,7 @@ export function validateV2(def: CaseDefinition): V2Report {
   }
   for (const [k, v] of Object.entries(costsOf(v2))) if (!(v >= 0)) errors.push(`clock.costs.${k} must be ≥ 0`);
   def.briefing.startingFacts?.forEach((f) => fact(f, 'briefing.startingFacts'));
+  for (const fd of v2.facts) fd.records?.forEach((x) => { if (!stIds.has(x)) errors.push(`fact ${fd.id}: records unknown statement "${x}"`); });
 
   // documents
   for (const e of def.evidence) e.body?.forEach((line, i) => {
@@ -450,6 +525,7 @@ export function validateV2(def: CaseDefinition): V2Report {
         for (const cl of claimsOf(s, t, i)) {
           const w = `claim ${cl.id}`;
           cl.facts?.forEach((f) => fact(f, w));
+          cl.refutedBy?.forEach((x) => item(x, `${w}.refutedBy`, true));
           if (cl.press) {
             cl.press.facts?.forEach((f) => fact(f, `${w}.press`));
             cl.press.evidence?.forEach((e) => ev(e, `${w}.press`));
@@ -458,7 +534,8 @@ export function validateV2(def: CaseDefinition): V2Report {
           }
           cl.breaks?.forEach((b, j) => {
             if (!b.by.length) errors.push(`${w}.breaks[${j}] has no items`);
-            b.by.forEach((x) => item(x, `${w}.breaks[${j}]`));
+            // wave 10: a confirmed deduction can be presented, so it can break a claim
+            b.by.forEach((x) => item(x, `${w}.breaks[${j}]`, true));
             reqRefs(b.requires, `${w}.breaks[${j}]`);
             const to = b.toTier ?? i + 1;
             if (!t.tiers[to] || to <= i) errors.push(`${w}.breaks[${j}] leads to missing tier ${to}`);
@@ -569,6 +646,22 @@ export function validateV2(def: CaseDefinition): V2Report {
     r.accept.forEach((a) => item(a, `round ${r.id}`, true));
     r.assist?.forEach((d) => { if (!dedIds.has(d)) errors.push(`round ${r.id}: unknown assist deduction ${d}`); });
     r.refutes?.forEach((x) => { if (!def.statements.some((st) => st.id === x && !st.truthful)) errors.push(`round ${r.id}: refutes "${x}", which is not a lie statement`); });
+    if (r.pair) {
+      if (!r.pair.accept.length) errors.push(`round ${r.id}: pair has no accepted piece`);
+      r.pair.accept.forEach((a) => item(a, `round ${r.id}.pair`, true));
+      if (r.pair.accept.some((a) => r.accept.includes(a))) errors.push(`round ${r.id}: a piece cannot be in both accept and pair.accept`);
+    }
+    r.decoys?.forEach((a) => { item(a, `round ${r.id}.decoys`, true); if (r.accept.includes(a) || r.pair?.accept.includes(a)) errors.push(`round ${r.id}: decoy "${a}" is an accepted answer`); });
+  }
+  // wave 10 (gameplay review §2): a full case's confrontation asks for at least one pair and has one counter-move
+  if (f.counter) {
+    if (!f.rounds.some((r) => r.id === f.counter!.afterRound)) errors.push(`finale.counter: unknown round ${f.counter.afterRound}`);
+    if (!f.counter.accept.length) errors.push('finale.counter: no accepted rebuttal');
+    f.counter.accept.forEach((a) => item(a, 'finale.counter', true));
+  }
+  if (!def.meta.tutorial) {
+    if (!f.rounds.some((r) => r.pair)) errors.push('finale: a full case needs at least one round that asks for two pieces (pair)');
+    if (!f.counter) errors.push('finale: a full case needs one counter-move by the accused (finale.counter)');
   }
   for (const s of def.suspects) {
     if (s.id === def.truth.killerId && f.innocents[s.id]) errors.push('finale.innocents lists the killer');
@@ -605,8 +698,24 @@ export function validateV2(def: CaseDefinition): V2Report {
   const xs = ex.st.v2!;
   for (const fd of v2.facts) if (!(fd.id in xs.facts)) errors.push(`fact ${fd.id} has no reachable source`);
   for (const d of v2.deductions) if (!xs.deductions[d.id]?.confirmed) errors.push(`deduction ${d.id} is unsolvable (prerequisites or accepted fills unreachable)`);
+  const reach = (a: string) => a in xs.facts || a in ex.st.evidence || !!xs.deductions[a]?.confirmed;
   for (const r of f.rounds) {
-    if (!r.accept.some((a) => a in xs.facts || a in ex.st.evidence || xs.deductions[a]?.confirmed)) errors.push(`round ${r.id}: no accepted answer is reachable`);
+    if (!r.accept.some(reach)) errors.push(`round ${r.id}: no accepted answer is reachable`);
+    if (r.pair && !r.pair.accept.some(reach)) errors.push(`round ${r.id}: no second piece (pair) is reachable`);
+  }
+  if (f.counter && !f.counter.accept.some(reach)) errors.push('finale.counter: no rebuttal is reachable');
+  // wave 10 (gameplay review §3): being right is never punished. An item the case itself says disproves a claim (a
+  // contradiction or a finale round refuting the tier's statement, or the claim's `refutedBy`) that the player can
+  // hold must break the claim — on this claim or a sibling of its tier — unless the lie is kept for later: the topic's
+  // last tier, or an authored `caught` line (the engine then answers it free, without losing patience).
+  let caughtOnly = 0;
+  for (const [id, ref] of ix.claims) {
+    const items = [...refutersOf(def, id)].filter((i) => reach(i) && !breaksWith(ref, i));
+    const siblings = claimsOf(ref.suspect, ref.topic, ref.tier).filter((c) => c.id !== id);
+    const open = items.filter((i) => !siblings.some((c) => (c.breaks ?? []).some((b) => b.by.includes(i))));
+    if (!open.length) continue;
+    if (lastTier(ref) || ref.claim.caught) { caughtOnly++; continue; }
+    errors.push(`claim ${id}: ${open.map((i) => `"${i}"`).join(', ')} disprove${open.length === 1 ? 's' : ''} it, but nothing breaks it and it has no "caught" line — being right must not be punished (add a breaks route, or a caught line if the lie is kept for later)`);
   }
   for (const sc of v2.scenes) for (const z of sc.zones) if (!xs.zones.includes(z.id)) warnings.push(`zone ${z.id} is unreachable`);
   for (const e of def.evidence) if (!(e.id in ex.st.evidence)) (e.role === 'decisive' ? errors : warnings).push(`evidence ${e.id} (${e.role}) is unreachable`);
@@ -688,6 +797,7 @@ export function validateV2(def: CaseDefinition): V2Report {
       idealElapsed: ideal.elapsed,
       exhaustiveSpent: ex.spent,
       missingTr: missing.length,
+      caughtOnlyClaims: caughtOnly,
       ...coopStats,
       ...(nr?.firstWin ? { newcomerFirstWinMinute: nr.firstWin.minute, newcomerFirstWinReal: nr.firstWin.realMinutes, newcomerDay1Confirmed: nr.day1Confirmed } : {}),
     },

@@ -270,6 +270,12 @@ export type ZoneShapeView =
   | { kind: 'circle'; x: number; y: number; r: number }
   | { kind: 'poly'; points: [number, number][] };
 
+/**
+ * Wave 10 (code review M1): only FOUND details carry their real id, label and text. In Guided play the unfound ones
+ * are listed with an opaque per-session token as `id` (send it back as `detailId`) and their x/y/r for the ring; in
+ * Detective play they are not listed at all — the player taps the card: POST /v2/detail { zoneId, x, y, tool? } and the
+ * server hit-tests (outcome 'miss' when nothing is there; the first misses per zone are free).
+ */
 export interface DetailView {
   id: string;
   /** position in the close-up card, 0..1 */
@@ -308,7 +314,11 @@ export interface SceneView {
   probeTools: ('uv' | 'dust')[];
 }
 
-/** A run of document text. Tappable when `key` is set: POST /v2/collect { evidenceId, key }. */
+/**
+ * A run of document text. Tappable when `key` is set: POST /v2/collect { evidenceId, key }.
+ * Wave 10: "<line>.<n>" = an underlined phrase (Guided); "<line>" = a tap on plain text anywhere in that line (every
+ * line, both levels; outcome 'nothing' when the line holds nothing — free). Unmarked phrases no longer carry their own key.
+ */
 export interface Segment {
   text: string;
   key?: string;
@@ -395,8 +405,12 @@ export interface ClaimView {
    * what a press would do, known before spending: yes = yields a finding (costs pressCost) · free = only their
    * colour, no finding (costs nothing) · later = something is behind it, know more first · none = nothing · done = pressed
    */
-  press: 'yes' | 'free' | 'later' | 'none' | 'done';
+  press: 'yes' | 'free' | 'later' | 'none' | 'done'
+    /** wave 10, Detective play: not said beforehand (pressCost is the most it can cost; a press that yields nothing is free) */
+    | 'unknown';
   pressCost: number;
+  /** wave 10: a refuting item was put to it; it could not break here, the lie is on record (free, no patience lost) */
+  caught?: boolean;
 }
 
 export interface TopicV2View {
@@ -569,6 +583,14 @@ export interface FinaleRoundView {
   firstTry?: boolean;
   /** chips brought forward because a linked deduction was confirmed */
   suggested: string[];
+  /**
+   * Wave 10: a two-piece round (2) — answer it with two POST /v2/finale/answer calls, one piece each; the first right
+   * piece returns outcome 'half' and the round stays current. `placed` = the right pieces already on the table.
+   */
+  pieces?: number;
+  placed?: string[];
+  /** wave 10: won, then overturned by the accused's counter-move */
+  overturned?: boolean;
   /** the accused's reaction once decided */
   reaction?: string;
 }
@@ -606,6 +628,12 @@ export interface FinaleView {
   /** wrong accused: their defence, then the collapse */
   collapse?: { defence: string; text: string };
   confession?: string;
+  /**
+   * Wave 10: the accused's counter-move, once it came up (after the round it follows is won). While `status` is
+   * 'current' the next POST /v2/finale/answer rebuts it (two tries; outcomes counter_won | counter_lost | retry); a lost
+   * counter overturns that round. `roundIndex` still points at the round it followed until it is settled.
+   */
+  counter?: { afterRound: string; defence: string; exhibit: string; status: 'current' | 'won' | 'lost'; triesLeft: number; reaction?: string };
   /** wave 5, co-op: what teammates suggest for the current round (POST /v2/finale/suggest), newest last */
   suggestions?: { by: { id: string; name: string; you: boolean }; itemId: string; label: string }[];
 }
@@ -645,8 +673,20 @@ export interface InvestigationView {
   hints: { used: string[]; available: boolean; cost: number };
   reports: DayReportView[];
   finale?: FinaleView;
-  /** who can be accused */
-  accusable: { id: string; name: string }[];
+  /** who can be accused (wave 10: `thrownOut` = a charge the prosecutor already threw out; cannot be charged again) */
+  accusable: { id: string; name: string; thrownOut?: boolean }[];
+  /**
+   * Wave 10 (gameplay review §5): the prosecutor's door. `open` false = refused right now (`reason`, free): a charge needs
+   * at least one confirmed deduction while days remain. The first wrong charge is thrown out (event outcome
+   * 'thrown_out': time lost, Proof star gone, the case stays open, nothing revealed); a second wrong one closes the case.
+   */
+  prosecutor?: { open: boolean; reason?: string; thrownOut: { id: string; name: string }[]; wrongChargesLeft: number };
+  /**
+   * Wave 10: the viewer's assist level. guided (default) = today's desk · detective = the UI shows no rings on zones
+   * or details, no "N marked" / "N spots" counts, no press labels; unfound details are not listed, document lines are all
+   * tappable (Segment.key "<line>"), underline marks only what is collected. Set with POST /v2/assist { level }.
+   */
+  assistLevel?: 'guided' | 'detective';
   /** the prosecutor's meeting text, shown before choosing whom to accuse */
   finaleIntro: string;
   result?: V2Result;
@@ -689,7 +729,9 @@ export type V2EventKind =
   | 'interview_start' | 'interview_leave' | 'topic' | 'press' | 'present' | 'ask'
   | 'deduce' | 'hint' | 'end_day' | 'finale_start' | 'finale_answer' | 'wait' | 'night_choice'
   /** wave 5 (co-op, all free) */
-  | 'intent' | 'done' | 'share' | 'draft' | 'suggest' | 'finale_suggest' | 'handover';
+  | 'intent' | 'done' | 'share' | 'draft' | 'suggest' | 'finale_suggest' | 'handover'
+  /** wave 10: POST /v2/assist { level } (free) */
+  | 'assist';
 
 export interface SpokenLine {
   speakerId: string;

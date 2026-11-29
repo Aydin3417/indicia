@@ -49,8 +49,14 @@ const schemas = {
   travel: z.object({ locationId: id }),
   inspect: z.object({ zoneId: id }),
   probe: z.object({ locationId: id, tool: z.enum(['uv', 'dust']), x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),
-  detail: z.object({ zoneId: id, detailId: id, tool: z.enum(['torch', 'uv', 'dust', 'camera']).optional() }),
-  collect: z.object({ evidenceId: id, key: z.string().regex(/^\d{1,3}\.\d{1,3}$/) }),
+  // wave 10 (W10-G, M1): a detail is found by a tap point (x, y) — or, in Guided play, by the view's id/token
+  detail: z.object({
+    zoneId: id, detailId: id.optional(), tool: z.enum(['torch', 'uv', 'dust', 'camera']).optional(),
+    x: z.number().min(0).max(1).optional(), y: z.number().min(0).max(1).optional(),
+  }).refine((b) => b.detailId !== undefined || (b.x !== undefined && b.y !== undefined), 'detailId or x and y'),
+  // wave 10 (W10-G): "<line>" taps a whole line of a document
+  collect: z.object({ evidenceId: id, key: z.string().regex(/^\d{1,3}(\.\d{1,3})?$/) }),
+  assist: z.object({ level: z.enum(['guided', 'detective']) }),
   labSubmit: z.object({ analysisId: id }),
   labCollect: z.object({ analysisId: id.optional() }),
   suspect: z.object({ suspectId: id }),
@@ -164,7 +170,7 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
   });
   app.post('/sessions/:id/v2/detail', async (c) => {
     const b = await body(c, schemas.detail);
-    return c.json(await service.inspectDetail(uid(c), sid(c), b.zoneId, b.detailId, b.tool, loc(c)));
+    return c.json(await service.inspectDetail(uid(c), sid(c), b.zoneId, b.detailId, b.tool, loc(c), b.x !== undefined && b.y !== undefined ? { x: b.x, y: b.y } : undefined));
   });
   app.post('/sessions/:id/v2/collect', async (c) => {
     const b = await body(c, schemas.collect);
@@ -198,6 +204,7 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
   app.post('/sessions/:id/v2/night-choice', async (c) => c.json(await service.nightChoice(uid(c), sid(c), (await body(c, schemas.nightChoice)).optionId, loc(c))));
   app.post('/sessions/:id/v2/hint',async (c) => c.json(await service.hintV2(uid(c), sid(c), loc(c))));
   app.post('/sessions/:id/v2/end-day', async (c) => c.json(await service.endDay(uid(c), sid(c), loc(c))));
+  app.post('/sessions/:id/v2/assist', async (c) => c.json(await service.setAssist(uid(c), sid(c), (await body(c, schemas.assist)).level, loc(c))));
   app.post('/sessions/:id/v2/finale', async (c) => c.json(await service.finaleStart(uid(c), sid(c), (await body(c, schemas.finaleStart)).accusedId, loc(c))));
   app.post('/sessions/:id/v2/finale/answer', async (c) => c.json(await service.finaleAnswer(uid(c), sid(c), (await body(c, schemas.finaleAnswer)).itemId, loc(c))));
   // ── wave 5: co-op team (CONTRACT_V2 §14)

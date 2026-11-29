@@ -195,6 +195,7 @@ test('co-op: a deduction draft is shared, teammates suggest, anyone files', asyn
 test('co-op: teammates suggest a chip for the round; the lead sees who; only the lead answers', async () => {
   const { s, sessionId } = await room();
   assert.equal(await reason(s.finaleSuggest(GUEST, sessionId, 'f-fobs')), 'phase');
+  for (let d = 0; d < 3; d++) await s.endDay(HOST, sessionId); // wave 10: no charge on an empty file while days remain
   await s.finaleStart(HOST, sessionId, 'clara');
   await s.finaleSuggest(GUEST, sessionId, 'f-fobs');
   await s.finaleSuggest(GUEST, sessionId, 'f-camera'); // replaces the guest's own suggestion for this round

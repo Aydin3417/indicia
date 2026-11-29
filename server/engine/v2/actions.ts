@@ -1,7 +1,7 @@
 // SERVER-ONLY. v2 player actions: pure and deterministic. Each mutates the session state and returns
 // a V2Event. Time is charged only when an action succeeds; refusals (ActionError) cost nothing.
 import type { CaseResult, CrimeKind, OffenceKind, V2Event } from '../../../shared/api.ts';
-import type { CaseDefinition, CaseV2, DeductionDef, Emotion, Locale, NightEventDef, NightOptionDef, Requirement, SuspectDef, TopicDef, ZoneDef } from '../types.ts';
+import type { CaseDefinition, CaseV2, DeductionDef, Emotion, FinaleRoundDef, Locale, NightEventDef, NightOptionDef, Requirement, SuspectDef, TopicDef, ZoneDef } from '../types.ts';
 import { buildDebrief } from '../evaluate.ts';
 import type { SessionState } from '../state.ts';
 import { clamp, hear, meets } from '../state.ts';
@@ -11,9 +11,10 @@ import { markedFacts, sys, SYS_KEYS, tx, type SysKey } from '../i18n.ts';
 import { COMPOSURE_STEPS, composureOf } from '../interrogation.ts';
 import type { Classification } from '../matcher.ts';
 import {
-  absNow, claimsOf, costsOf, deductionVisible, elapsedOf, indexOf, isUnlocked, locationOpen, patienceOf, proofNeeds,
-  remainingToday, shapeContains, totalBudget, zoneOpen, type FactSource, type LineRef, type LogEntry, type V2State,
+  absNow, claimsOf, costsOf, type FinaleRoundState, deductionVisible, elapsedOf, indexOf, isUnlocked, locationOpen, patienceOf, proofNeeds,
+  remainingToday, shapeContains, totalBudget, zoneOpen, assistOf, type AssistLevel, type FactSource, type LineRef, type LogEntry, type V2State,
 } from './state.ts';
+import { refutersOf } from './refute.ts';
 import {
   budgetOf, dropFromNotes, ensureNotes, holdsPrivately, membersOf, notesOf, privacyOn, privateEvidence, privateLocation, refreshBudget, syncActive,
 } from './coop.ts';
@@ -104,6 +105,9 @@ export function addFacts(ctx: Ctx, s: V2State, ids: string[] | undefined, src: F
     s.facts[id] = { day: s.day, minute: s.minute, seq: s.seq, src };
     dropFromNotes(ctx.st, id);
     fresh.push(id);
+    // wave 10: a fact can put a statement on record (a second route to it)
+    const rec = ctx.def.v2?.facts.find((f) => f.id === id)?.records; // (not indexOf: unfrozen test defs rebuild it per call)
+    if (rec?.length) hear(ctx.st, rec, ctx.now);
   }
   return fresh;
 }
@@ -267,22 +271,63 @@ export function probe(ctx: Ctx, locationId: string, tool: 'uv' | 'dust', x: numb
   return { kind: 'probe', ok: true, cost, outcome: 'hit', zoneId: z.id, ...openZone(ctx, z) };
 }
 
-export function detail(ctx: Ctx, zoneId: string, detailId: string, tool?: string): V2Event {
+/** Taps on empty parts of a close-up that are free, per zone; after that each miss costs `costs.tool` (wave 10, M1). */
+export const FREE_MISSES = 5;
+/** How far (0..1 of the card) outside a detail's radius a tap still counts. */
+const TAP_TOLERANCE = 0.03;
+
+/**
+ * Wave 10 (code review M1): the id the view gives an unfound detail — opaque and per session, so it names nothing and
+ * cannot be guessed for another session. Found details are listed by their real id.
+ */
+export function detailToken(st: SessionState, zoneId: string, detailId: string): string {
+  let h = 0x811c9dc5;
+  for (const ch of `${st.startedAt}|${zoneId}|${detailId}`) { h ^= ch.charCodeAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+  return `t${h.toString(36)}`;
+}
+
+/**
+ * Look at a detail inside an inspected close-up. Either a tap point (`at`, 0..1 of the card — the server hit-tests it)
+ * or, in Guided play, a detail id (the real id or the view's token). In Detective play an unfound detail can only be
+ * found by a tap: nothing in the view says where it is. A tap that hits nothing is free for the first FREE_MISSES per
+ * zone, then costs the tool minutes (a scripted sweep of the card is not free); with a tool it always costs the tool.
+ */
+export function detail(ctx: Ctx, zoneId: string, detailId: string | undefined, tool?: string, at?: { x: number; y: number }): V2Event {
   const { v2, s } = need(ctx);
   assertInvestigating(ctx, s);
   const z = zoneHere(ctx, zoneId);
   if (!s.zones.includes(z.id)) fail(ctx, 'locked', 'conflict', 'locked');
-  const d = z.details.find((x) => x.id === detailId);
-  if (!d) fail(ctx, 'unknown', 'not_found', 'locked');
+  const c = costsOf(v2);
+  let d: ZoneDef['details'][number] | undefined;
+  if (detailId) {
+    d = z.details.find((x) => x.id === detailId || detailToken(ctx.st, z.id, x.id) === detailId);
+    if (!d) fail(ctx, 'unknown', 'not_found', 'locked');
+    const found = s.details.includes(`${z.id}/${d.id}`);
+    if (!found && assistOf(s, ctx.actorId) === 'detective') fail(ctx, 'unknown', 'not_found', 'locked');
+  } else if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) {
+    // nearest unfound detail under the tap the tool can show (a tool-only detail stays invisible to a bare tap)
+    const hits = z.details
+      .filter((x) => !s.details.includes(`${z.id}/${x.id}`) && (!x.tool || x.tool === tool))
+      .map((x) => ({ x, dist: Math.hypot(x.x - at.x, x.y - at.y) - (x.r ?? 0.08) }))
+      .filter((h) => h.dist <= TAP_TOLERANCE)
+      .sort((a, b) => a.dist - b.dist);
+    d = hits[0]?.x;
+    if (!d) {
+      const misses = (s.misses ??= {});
+      const cost = tool || (misses[z.id] ?? 0) >= FREE_MISSES ? spend(ctx, v2, s, c.tool) : 0;
+      misses[z.id] = (misses[z.id] ?? 0) + 1;
+      return { kind: 'detail', ok: true, cost, outcome: 'miss', zoneId, message: sys('detail_miss', ctx.locale) };
+    }
+  } else fail(ctx, 'bad_fill', 'bad_request', 'bad_fill');
   const key = `${z.id}/${d.id}`;
-  if (s.details.includes(key)) return { kind: 'detail', ok: true, cost: 0, outcome: 'already', zoneId, detailId };
+  if (s.details.includes(key)) return { kind: 'detail', ok: true, cost: 0, outcome: 'already', zoneId, detailId: d.id };
   if (d.tool && tool !== d.tool) fail(ctx, 'needs_tool', 'bad_request', 'needs_tool');
-  const cost = d.tool ? spend(ctx, v2, s, costsOf(v2).tool) : 0;
+  const cost = d.tool ? spend(ctx, v2, s, c.tool) : 0;
   s.details.push(key);
   const priv = privateLocation(ctx.def, indexOf(ctx.def).zones.get(z.id)?.locationId);
   const newEvidence = addEvidence(ctx, s, d.evidence, priv);
   const newFacts = addFacts(ctx, s, d.facts, { type: 'scene', ref: key }, priv);
-  return { kind: 'detail', ok: true, cost, zoneId, detailId, newFacts, newEvidence };
+  return { kind: 'detail', ok: true, cost, zoneId, detailId: d.id, newFacts, newEvidence };
 }
 
 /** Tap a marked phrase in a document. `key` = "<line>.<n>" (n-th marked phrase of that line). Free. */
@@ -293,11 +338,23 @@ export function collect(ctx: Ctx, evidenceId: string, key: string): V2Event {
   const mine = !(evidenceId in ctx.st.evidence) && !!notesOf(ctx.st, ctx.actorId)?.evidence[evidenceId];
   if (!(evidenceId in ctx.st.evidence) && !mine) fail(ctx, 'not_owned', 'bad_request', 'not_owned');
   const e = ctx.def.evidence.find((x) => x.id === evidenceId);
+  const has = (f: string) => f in s.facts || (mine && f in (notesOf(ctx.st, ctx.actorId)?.facts ?? {}));
+  // wave 10: "<line>" = a tap anywhere on a line of plain text (any line can be tapped; one with nothing in it says so)
+  const whole = /^(\d+)$/.exec(key);
+  if (whole) {
+    const line = e?.body?.[Number(whole[1])];
+    if (line === undefined) fail(ctx, 'unknown', 'not_found', 'locked');
+    const ids = markedFacts(tx(line, 'en'));
+    if (!ids.length) return { kind: 'collect', ok: true, cost: 0, outcome: 'nothing', message: sys('collect_nothing', ctx.locale) };
+    if (ids.every(has)) return { kind: 'collect', ok: true, cost: 0, outcome: 'already' };
+    const newFacts = addFacts(ctx, s, ids.filter((f) => !has(f)), { type: 'document', ref: evidenceId }, mine);
+    return { kind: 'collect', ok: true, cost: 0, newFacts };
+  }
   const m = /^(\d+)\.(\d+)$/.exec(key);
   const line = e?.body?.[Number(m?.[1] ?? -1)];
   const factId = m && line !== undefined ? markedFacts(tx(line, 'en'))[Number(m[2])] : undefined;
   if (!factId) fail(ctx, 'unknown', 'not_found', 'locked');
-  if (factId in s.facts || (mine && factId in (notesOf(ctx.st, ctx.actorId)?.facts ?? {}))) return { kind: 'collect', ok: true, cost: 0, outcome: 'already' };
+  if (has(factId)) return { kind: 'collect', ok: true, cost: 0, outcome: 'already' };
   const newFacts = addFacts(ctx, s, [factId], { type: 'document', ref: evidenceId }, mine);
   return { kind: 'collect', ok: true, cost: 0, newFacts };
 }
@@ -578,14 +635,33 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
   const iv = interviewOpen(ctx, suspectId);
   const { suspect, topic, tier, claim } = activeClaim(ctx, suspectId, claimId);
   assertShared(ctx, itemId);
-  if (!owns(ctx, itemId)) fail(ctx, 'not_owned', 'bad_request', 'not_owned');
-  const cost = spend(ctx, v2, s, costsOf(v2).present);
+  // wave 10: a confirmed deduction can be put to a suspect too
+  if (!owns(ctx, itemId, true)) fail(ctx, 'not_owned', 'bad_request', 'not_owned');
+  const bi = (claim.breaks ?? []).findIndex((b) => b.by.includes(itemId));
+  const brk = bi >= 0 ? claim.breaks![bi] : undefined;
+  const breaking = !!brk && meets(brk.requires, ctx.st);
+  // wave 10 (gameplay review §3): being right is never punished. Only a break and a wrong item cost the present
+  // minutes; the right item too early (resist) and an item the case says refutes the claim (caught) are free.
+  const refutes = !brk && refutersOf(ctx.def, claimId).has(itemId);
+  const cost = breaking || (!brk && !refutes) ? spend(ctx, v2, s, costsOf(v2).present) : 0;
   const ss = ctx.st.suspects[suspectId];
   if (itemId in ctx.st.evidence && !ss.presented.includes(itemId)) ss.presented.push(itemId);
   log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'present', claimId, itemId, actorId: ctx.actorId });
-  const bi = (claim.breaks ?? []).findIndex((b) => b.by.includes(itemId));
-  const brk = bi >= 0 ? claim.breaks![bi] : undefined;
-  if (brk && meets(brk.requires, ctx.st)) {
+  if (refutes) {
+    const cs = (s.claims[claimId] ??= {});
+    const first = !cs.caught;
+    cs.caught = true;
+    // a flinch, not a break: the first time it lands, the pressure shows a little
+    if (first) ss.stress = clamp(ss.stress + 5);
+    const n = s.log.filter((e) => e.suspectId === suspectId && e.ref.k === 'caught').length;
+    const ref: LineRef = { k: 'caught', claim: claimId, n };
+    log(s, { suspectId, from: 'suspect', ref, claimId, outcome: 'caught' });
+    return {
+      kind: 'present', ok: true, cost: 0, outcome: 'caught', claimId, patience: iv.patience, message: sys('caught_note', ctx.locale),
+      line: spoken(ctx, suspect, caughtText(ctx.def, suspect, ref, ctx.locale), topic.tiers[tier].emotion),
+    };
+  }
+  if (breaking && brk) {
     s.claims[claimId] = { ...(s.claims[claimId] ?? {}), broken: true };
     const target = brk.toTier ?? tier + 1;
     const from = composureOf(ss);
@@ -617,6 +693,13 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
   return { kind: 'present', ok: true, cost, outcome: 'wrong', claimId, patience: iv.patience, line: spoken(ctx, suspect, text, 'irritated') };
 }
 
+/** The words of a caught lie: the claim's own `caught` line, else the suspect's rotating resist lines. */
+export function caughtText(def: CaseDefinition, suspect: SuspectDef, ref: { claim: string; n: number }, locale: Locale): string {
+  const c = indexOf(def).claims.get(ref.claim)?.claim.caught;
+  if (c) return tx(c, locale);
+  return resistText(def, suspect, { claim: ref.claim, b: -1 - ref.n }, locale);
+}
+
 /** The words of a resist: the break's own line, or (b < 0) the suspect's rotating resist lines. */
 export function resistText(def: CaseDefinition, suspect: SuspectDef, ref: { claim: string; b: number }, locale: Locale): string {
   if (ref.b >= 0) {
@@ -635,9 +718,15 @@ export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classificati
   assertInvestigating(ctx, s);
   const suspect = suspectOf(ctx, suspectId);
   interviewOpen(ctx, suspectId);
-  const cost = spend(ctx, v2, s, costsOf(v2).freeQuestion);
-  log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'ask', text, actorId: ctx.actorId });
+  // wave 10 (gameplay review §8): a question that reaches no topic costs nothing — offline the keyword matcher often
+  // misses an on-topic question, and the player must not pay for the engine's deafness. Check first, charge later.
   const ss = ctx.st.suspects[suspectId];
+  const hits = cls.topicIds.some((id) => {
+    const topic = suspect.topics.find((t) => t.id === id);
+    return !!topic && ((ss.tiers[topic.id] ?? -1) >= 0 || topicAvailable(ctx, suspect, topic));
+  });
+  const cost = hits ? spend(ctx, v2, s, costsOf(v2).freeQuestion) : 0;
+  log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'ask', text, actorId: ctx.actorId });
   for (const id of cls.topicIds) {
     const topic = suspect.topics.find((t) => t.id === id);
     if (!topic) continue;
@@ -656,7 +745,7 @@ export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classificati
   }
   const n = s.log.length;
   log(s, { suspectId, from: 'suspect', ref: { k: 'deflect', n }, outcome: 'deflect' });
-  return { kind: 'ask', ok: true, cost, outcome: 'deflect', line: spoken(ctx, suspect, tx(suspect.deflections[n % suspect.deflections.length], ctx.locale), 'guarded') };
+  return { kind: 'ask', ok: true, cost, outcome: 'deflect', message: sys('ask_free', ctx.locale), line: spoken(ctx, suspect, tx(suspect.deflections[n % suspect.deflections.length], ctx.locale), 'guarded') };
 }
 
 // ───────────────────────────────────────────── deductions
@@ -806,6 +895,16 @@ export function hint(ctx: Ctx): V2Event {
   const cost = spend(ctx, v2, s, costsOf(v2).hint);
   ctx.st.hintsUsed.push(h.id);
   return { kind: 'hint', ok: true, cost, message: tx(h.text, ctx.locale) };
+}
+
+/** Wave 10: choose how much the desk points at, for the acting player (free, any time). */
+export function setAssist(ctx: Ctx, level: AssistLevel): V2Event {
+  const { s } = need(ctx);
+  if (level !== 'guided' && level !== 'detective') fail(ctx, 'bad_fill', 'bad_request', 'bad_fill');
+  const who = ctx.actorId ?? ctx.st.hostId;
+  (s.assist ??= {})[who] = level;
+  s.seq += 1;
+  return { kind: 'assist', ok: true, cost: 0, outcome: level };
 }
 
 /** The shortest and longest deliberate wait (minutes). */
@@ -1010,18 +1109,49 @@ export function endDay(ctx: Ctx): V2Event {
 
 // ───────────────────────────────────────────── finale
 
+/** Minutes a charge the prosecutor throws out costs (wave 10): the morning's paperwork and an alibi to check. */
+export const THROWN_OUT_MINUTES = 180;
+
+/** Wave 10: whether the prosecutor will hear a charge now (and why not). */
+export function chargeOpen(ctx: Ctx): 'ok' | 'too_soon' {
+  const s = ctx.st.v2!;
+  // a name with nothing behind it is not a charge: at least one confirmed deduction first. After the last day the
+  // meeting happens whatever the file holds (the player cannot be stuck).
+  if (s.phase === 'investigating' && !Object.values(s.deductions).some((d) => d.confirmed)) return 'too_soon';
+  return 'ok';
+}
+
 export function finaleStart(ctx: Ctx, accusedId: string): V2Event {
   const { v2, s } = need(ctx);
   assertInvestigating(ctx, s, true);
   assertHost(ctx);
   const accused = suspectOf(ctx, accusedId);
-  for (const iv of Object.values(s.interviews)) iv.open = false;
+  if (chargeOpen(ctx) === 'too_soon') fail(ctx, 'charge_too_soon', 'conflict', 'charge_too_soon');
   const culprit = accused.id === ctx.def.truth.killerId;
+  const thrown = s.thrownOut ?? [];
+  if (thrown.some((t) => t.accusedId === accusedId)) fail(ctx, 'charge_repeat', 'conflict', 'already');
+  if (!culprit && !thrown.length) {
+    // wave 10 (gameplay review §5): the first wrong name does not end the case and reveals nothing. The prosecutor
+    // throws it out: hours lost, the Proof star gone, the investigation goes on. The innocent's collapse text (which can
+    // name the culprit) is kept for a final, wrongful verdict.
+    const cost = s.phase === 'investigating' ? Math.min(THROWN_OUT_MINUTES, s.sim ? THROWN_OUT_MINUTES : remainingToday(v2, s)) : 0;
+    charge(s, cost);
+    s.thrownOut = [...thrown, { accusedId, day: s.day, minute: s.minute }];
+    for (const iv of Object.values(s.interviews)) { iv.open = false; delete iv.by; }
+    s.seq += 1;
+    const inn = v2.finale.innocents[accusedId];
+    return {
+      kind: 'finale_start', ok: true, cost, outcome: 'thrown_out',
+      line: inn ? spoken(ctx, accused, tx(inn.defence, ctx.locale), 'hostile') : undefined,
+      message: sys('charge_thrown_out', ctx.locale, accused.name),
+    };
+  }
+  for (const iv of Object.values(s.interviews)) iv.open = false;
   s.phase = 'finale';
   if (s.team) s.team.finale = [];
   s.finale = {
     accusedId, culprit, index: 0, tries: 2, status: 'running',
-    rounds: culprit ? v2.finale.rounds.map((r) => ({ id: r.id, result: null, attempts: 0, firstTry: false })) : [],
+    rounds: culprit ? v2.finale.rounds.map((r) => ({ id: r.id, result: null, attempts: 0, firstTry: false, misses: 0 })) : [],
   };
   s.seq += 1;
   if (!culprit) {
@@ -1037,6 +1167,12 @@ export function finaleStart(ctx: Ctx, accusedId: string): V2Event {
   return { kind: 'finale_start', ok: true, cost: 0, message: tx(v2.finale.intro, ctx.locale), line: spoken(ctx, accused, tx(first.defence, ctx.locale), 'guarded') };
 }
 
+/** Wave 10: which of a two-piece round's sets still needs a piece ('a' = accept, 'b' = pair.accept). */
+export function piecesNeeded(def: FinaleRoundDef, rs: FinaleRoundState): { a: boolean; b: boolean } {
+  const placed = rs.pieces ?? [];
+  return { a: !placed.some((p) => def.accept.includes(p)), b: !!def.pair && !placed.some((p) => def.pair!.accept.includes(p)) };
+}
+
 export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
   const { v2, s } = need(ctx);
   if (s.phase !== 'finale' || !s.finale || s.finale.status !== 'running') fail(ctx, 'phase_closed', 'conflict', 'phase');
@@ -1045,34 +1181,89 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
   if (!owns(ctx, itemId, true)) fail(ctx, 'not_owned', 'bad_request', 'not_owned');
   const f = s.finale;
   const accused = suspectOf(ctx, f.accusedId);
+  s.seq += 1;
+  // ── the accused's counter-move (wave 10)
+  const cdef = v2.finale.counter;
+  if (cdef && f.counter?.status === 'current') {
+    const cs = f.counter;
+    cs.attempts += 1;
+    let text: string;
+    if (cdef.accept.includes(itemId)) {
+      cs.status = 'won';
+      text = tx(cdef.win, ctx.locale);
+    } else if (cs.tries > 1) {
+      cs.tries -= 1;
+      return { kind: 'finale_answer', ok: true, cost: 0, outcome: 'retry', message: sys('finale_counter_wrong', ctx.locale), line: spoken(ctx, accused, tx(cdef.defence, ctx.locale), 'guarded') };
+    } else {
+      cs.status = 'lost';
+      text = tx(cdef.lose, ctx.locale);
+      // he made it stick: the round his piece answers is overturned
+      const ri = v2.finale.rounds.findIndex((r) => r.id === cdef.afterRound);
+      const rs = f.rounds[ri];
+      if (rs?.result === 'won') { rs.result = 'lost'; rs.firstTry = false; rs.overturned = true; }
+    }
+    f.index += 1;
+    f.tries = 2;
+    return nextRound(ctx, text, cs.status === 'won' ? 'counter_won' : 'counter_lost');
+  }
   const def = v2.finale.rounds[f.index];
   const rs = f.rounds[f.index];
   rs.attempts += 1;
-  s.seq += 1;
+  const open = piecesNeeded(def, rs);
+  const right = (open.a && def.accept.includes(itemId)) || (open.b && !!def.pair?.accept.includes(itemId));
+  if (right && def.pair && open.a && open.b) {
+    // the first of two pieces: the round stays open for the second
+    rs.pieces = [...(rs.pieces ?? []), itemId];
+    return { kind: 'finale_answer', ok: true, cost: 0, outcome: 'half', message: sys('finale_half', ctx.locale), line: spoken(ctx, accused, tx(def.pair.half, ctx.locale), 'anxious') };
+  }
   let outcome: string;
   let text: string;
-  if (def.accept.includes(itemId)) {
+  if (right) {
+    if (def.pair) rs.pieces = [...(rs.pieces ?? []), itemId];
     rs.result = 'won';
-    rs.firstTry = rs.attempts === 1;
+    rs.firstTry = (rs.misses ?? 0) === 0;
     outcome = 'won';
     text = tx(def.win, ctx.locale);
   } else if (f.tries > 1) {
     f.tries -= 1;
-    return { kind: 'finale_answer', ok: true, cost: 0, outcome: 'retry', message: sys('finale_wrong', ctx.locale), line: spoken(ctx, accused, tx(def.defence, ctx.locale), 'guarded') };
+    rs.misses = (rs.misses ?? 0) + 1;
+    // wave 10 (gameplay review §2): what to prove is only said after a miss
+    return {
+      kind: 'finale_answer', ok: true, cost: 0, outcome: 'retry',
+      message: `${sys('finale_wrong', ctx.locale)} ${tx(def.prompt, ctx.locale)}`.trim(),
+      line: spoken(ctx, accused, tx(def.defence, ctx.locale), 'guarded'),
+    };
   } else {
+    rs.misses = (rs.misses ?? 0) + 1;
     rs.result = 'lost';
     outcome = 'lost';
     text = tx(def.lose, ctx.locale);
   }
+  // a won round can bring the accused's counter-move
+  if (cdef && cdef.afterRound === def.id && rs.result === 'won' && !f.counter) {
+    f.counter = { status: 'current', tries: 2, attempts: 0 };
+    return {
+      kind: 'finale_answer', ok: true, cost: 0, outcome, message: tx(cdef.exhibit, ctx.locale),
+      line: spoken(ctx, accused, `${text} ${tx(cdef.defence, ctx.locale)}`.trim(), 'hostile'),
+    };
+  }
   f.index += 1;
   f.tries = 2;
+  return nextRound(ctx, text, outcome);
+}
+
+/** Move to the round at `finale.index`, or close the case when there is none. */
+function nextRound(ctx: Ctx, text: string, outcome: string): V2Event {
+  const { v2, s } = need(ctx);
+  const f = s.finale!;
+  const accused = suspectOf(ctx, f.accusedId);
   const next = v2.finale.rounds[f.index];
   if (!next) {
     const r = finish(ctx);
     const conf = r.outcome === 'confession' ? ` ${tx(v2.finale.confession.line, ctx.locale)}` : '';
     return { kind: 'finale_answer', ok: true, cost: 0, outcome, result: r, line: spoken(ctx, accused, `${text}${conf}`.trim(), r.outcome === 'confession' ? 'resigned' : 'hostile') };
   }
-  return { kind: 'finale_answer', ok: true, cost: 0, outcome, line: spoken(ctx, accused, `${text} ${tx(next.defence, ctx.locale)}`.trim(), 'anxious'), message: tx(next.prompt, ctx.locale) };
+  return { kind: 'finale_answer', ok: true, cost: 0, outcome, line: spoken(ctx, accused, `${text} ${tx(next.defence, ctx.locale)}`.trim(), 'anxious') };
 }
 
 /** Close the case: outcome, stars, and a v1-compatible CaseResult for profiles and history. */
@@ -1088,10 +1279,13 @@ function finish(ctx: Ctx): NonNullable<V2Event['result']> {
   const needs = proofNeeds(v2);
   const wonKind = (k: string) => v2.finale.rounds.every((r, i) => r.kind !== k || f.rounds[i].result === 'won');
   f.outcome = !f.culprit ? 'wrongful' : won === n ? 'confession' : won >= Math.ceil(n * 0.6) ? 'charged' : 'weak';
+  const sticks = f.outcome === 'confession' || f.outcome === 'charged';
   f.stars = {
     truth: f.culprit && wonKind('motive') && wonKind('means'),
-    proof: f.culprit && first >= needs.firstTry && confirmed >= needs.deductions,
-    clock: f.culprit && left >= totalBudget(v2, s) * (cfg.clockRemaining ?? 0.25),
+    // wave 10: a charge the prosecutor threw out costs the Proof star
+    proof: f.culprit && first >= needs.firstTry && confirmed >= needs.deductions && !s.thrownOut?.length,
+    // wave 10 (gameplay review §6): the Clock star only for a charge that sticks — a quick guess earns nothing
+    clock: f.culprit && sticks && left >= totalBudget(v2, s) * (cfg.clockRemaining ?? 0.25),
   };
   if (f.outcome === 'confession' && v2.finale.confession.statementId) hear(ctx.st, [v2.finale.confession.statementId], ctx.now);
   f.status = 'done';

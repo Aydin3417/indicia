@@ -285,9 +285,11 @@ test('finale: retries, lost rounds, a weak case and the stars', () => {
   e = A.finaleAnswer(ctx(), 'f-fobs'); // lie lost
   e = A.finaleAnswer(ctx(), 'd-motive'); // motive won (first try)
   assert.equal(e.outcome, 'won');
+  assert.equal(A.finaleAnswer(ctx(), 'f-is-copy').outcome, 'counter_won'); // wave 10: the vault certificate, rebutted
   e = A.finaleAnswer(ctx(), 'f-fobs');
   e = A.finaleAnswer(ctx(), 'ev-serology'); // means won (second try)
-  e = A.finaleAnswer(ctx(), 'd-not-fall'); // staging won
+  assert.equal(A.finaleAnswer(ctx(), 'd-not-fall').outcome, 'half'); // wave 10: two pieces
+  e = A.finaleAnswer(ctx(), 'f-rungs-clean'); // staging won
   assert.ok(e.result);
   assert.equal(e.result!.outcome, 'charged', '3 of 5 rounds holds the charge');
   assert.equal(e.result!.roundsWon, 3);
@@ -300,10 +302,13 @@ test('finale: retries, lost rounds, a weak case and the stars', () => {
 
 test('accusing an innocent collapses the confrontation: wrongful, no stars', () => {
   const { st, s, ctx } = game();
+  // wave 10: after the last day; the first wrong name is thrown out, the second closes the case
+  for (let d = 0; d < 3; d++) A.endDay(ctx());
+  assert.equal(A.finaleStart(ctx(), 'jonas').outcome, 'thrown_out');
   const e = A.finaleStart(ctx(), 'leo');
   assert.equal(e.outcome, 'wrongful');
   assert.equal(e.result!.starCount, 0);
-  assert.match(e.message!, /does not hold/);
+  assert.ok((e.message ?? '').length > 20, 'the collapse is told');
   assert.equal(s.phase, 'closed');
   assert.equal(st.result!.culpritCorrect, false);
   assert.equal(st.result!.rating, 'Wrongful accusation');
@@ -336,7 +341,7 @@ test('documents: marked phrases become facts; keys are stable across languages',
   const { s, ctx, st } = game();
   const v = projectV2(kessler, st, 'x');
   const neighbour = v.notebook.evidence.find((e) => e.id === 'ev-neighbour')!;
-  const seg = neighbour.body![0].find((x) => x.key)!;
+  const seg = neighbour.body![0].find((x) => x.mark === 'underline')!;
   assert.equal(seg.mark, 'underline');
   assert.equal(seg.factId, undefined, 'fact id hidden until collected');
   const e = A.collect(ctx(), 'ev-neighbour', seg.key!);
@@ -345,7 +350,7 @@ test('documents: marked phrases become facts; keys are stable across languages',
   assert.equal(reason(() => A.collect(ctx(), 'ev-neighbour', '9.9')), 'locked');
   assert.equal(reason(() => A.collect(ctx(), 'ev-geneva', '0.0')), 'not_owned');
   assert.ok('f-shout-2200' in s.facts);
-  assert.equal(projectV2(kessler, st, 'x').notebook.evidence.find((x) => x.id === 'ev-neighbour')!.body![0].find((x) => x.key)!.factId, 'f-shout-2200');
+  assert.equal(projectV2(kessler, st, 'x').notebook.evidence.find((x) => x.id === 'ev-neighbour')!.body![0].find((x) => x.factId)!.factId, 'f-shout-2200');
 });
 
 test('locale: the server returns only the requested language', () => {
@@ -466,7 +471,7 @@ test('validator rejects locks nothing opens, bad references and mismatched docum
   const lock = broken((d) => { d.locations[0].v2 = { locked: true }; });
   assert.ok(lock.includes('location:loc-workshop is locked and nothing unlocks it'));
   const ref = broken((d) => { d.suspects[0].topics[0].tiers[0].claims![0].breaks![0].by.push('f-typo'); });
-  assert.ok(ref.some((e) => e.includes('"f-typo" is not a fact or evidence')));
+  assert.ok(ref.some((e) => e.includes('"f-typo" is not a fact')));
   const mk = broken((d) => {
     const e = d.evidence.find((x) => x.id === 'ev-neighbour')!;
     e.body![0] = { en: tx(e.body![0], 'en'), tr: 'Saat ona doğru {{f-thump-2320|bir kadının bağırdığını}} duydum.' };

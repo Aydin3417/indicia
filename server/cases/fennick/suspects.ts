@@ -452,7 +452,7 @@ export const oskar: SuspectDef = {
             id: 'c-oskar-taxi', text: L('I took a taxi home at half past one.', 'Bir buçukta taksiyle eve döndüm.'),
             anchor: L('I took a taxi home at half past one and was asleep by two.', 'Bir buçukta taksiyle eve döndüm, ikide uyuyordum.'),
             press: { line: L('Ostkai Taxi. They always send the Mercedes. The grey one. Very comfortable.', 'Ostkai Taksi. Hep Mercedes’i gönderirler. Gri olanı. Çok rahattır.') },
-            breaks: [{ by: ['f-no-taxi', 'f-teo-foot', 'ev-taxibook', 'ev-teo'] }],
+            breaks: [{ by: ['f-no-taxi', 'f-teo-foot', 'ev-taxibook', 'ev-teo', 'f-walker-0131', 'f-ash-sole', 'f-oskar-knew', 'f-oskar-passed', 'f-oskar-inside', 'd-timeline', 'd-walk', 'd-shoes'] }],
           }],
         },
         {
@@ -481,6 +481,9 @@ export const oskar: SuspectDef = {
           facts: ['Admits he may have walked past the yard; denies going in'],
           claims: [{
             id: 'c-oskar-passed', text: L('I may have walked past the yard. I did not go in.', 'Avlunun önünden geçmiş olabilirim. İçeri girmedim.'), facts: ['f-oskar-passed'],
+            // wave 10: the 01:36 gate entry disproves it — caught (free), kept for the confrontation
+            refutedBy: ['f-gate-0136', 'f-buzz-0136'],
+            caught: L('(He puts the cup down very gently.) A gate opens, Detective. Gates do that. You will have to do better than a gate at the meeting.', '(Fincanı çok yavaşça bırakır.) Bir kapı açılır, Komiser. Kapılar açılır. Toplantıda bir kapıdan daha iyisini bulmanız gerekecek.'),
             // the house search (day 2–3) answers it: Unit 4's slip on his burned heel, oil on his cuff
             breaks: [{ by: ['f-ash-sole', 'f-coat-oil', 'ev-ashes', 'ev-coat'] }],
           }],
@@ -515,7 +518,7 @@ export const oskar: SuspectDef = {
           claims: [{
             id: 'c-oskar-notinside', text: L('I haven’t set foot in Agnes’s studio for months.', 'Aylardır Agnes’in atölyesine adım atmadım.'),
             press: { line: L('Her kingdom. (He says “Agnes” the way one says the name of a pet.)', 'Onun krallığı. (“Agnes” derken evdeki kedinin adını söyler gibi söylüyor.)') },
-            breaks: [{ by: ['f-inspection', 'ev-notice', 'f-selma-ladder', 'f-prints-oskar'] }],
+            breaks: [{ by: ['f-inspection', 'ev-notice', 'f-selma-ladder', 'f-prints-oskar', 'd-alarm'] }],
           }],
         },
         {
@@ -585,7 +588,8 @@ export const oskar: SuspectDef = {
           claims: [{
             id: 'c-oskar-openshed', text: L('That shed is open to every tenant.', 'O kulübe bütün kiracılara açık.'),
             press: { line: L('Help yourselves. (The keys on his belt clink as he spreads his hands.)', 'Buyurun alın. (Ellerini açarken kemerindeki anahtarlar şıngırdar.)') },
-            breaks: [{ by: ['f-shed-landlord'] }],
+            breaks: [{ by: ['f-shed-landlord', 'f-oskar-shedkey'] }],
+            caught: L('(He follows your hand with his eyes.) Oil, batteries, coats. A yard is full of them, Detective.', '(Gözleriyle elinizi izler.) Yağ, pil, palto. Bir avlu bunlarla dolu, Komiser.'),
           }],
         },
         {
@@ -616,7 +620,7 @@ export const oskar: SuspectDef = {
               line: L('Every night. Everyone knew. Here — my last letter to her. (He has a copy ready in his breast pocket.)', 'Her gece. Herkes bilirdi. Buyurun — ona yazdığım son mektup. (Kopyası göğüs cebinde hazır bekliyor.)'),
               evidence: ['ev-warning'],
             },
-            breaks: [{ by: ['f-heater-banned', 'f-heater-home', 'f-heater-corner'] }],
+            breaks: [{ by: ['f-heater-banned', 'f-heater-home', 'f-heater-corner', 'f-warning-letter', 'f-socket-off', 'f-heater-cold', 'd-staged'] }],
           }],
         },
         {
@@ -655,7 +659,7 @@ export const oskar: SuspectDef = {
           claims: [{
             id: 'c-oskar-notforsale', text: L('Fennick Yard is not for sale while I live.', 'Ben yaşadıkça Fennick Avlusu satılık değil.'),
             press: { line: L('My family, Detective. You don’t sell your family. (A pause half a second too long.)', 'Ailem, Komiser. İnsan ailesini satmaz. (Yarım saniye fazla süren bir duraklama.)') },
-            breaks: [{ by: ['f-norrhavn', 'ev-contract'] }],
+            breaks: [{ by: ['f-norrhavn', 'ev-contract', 'd-motive', 'f-clause14', 'f-margin', 'f-bridging', 'f-nyberg-monday'] }],
           }],
         },
         {
