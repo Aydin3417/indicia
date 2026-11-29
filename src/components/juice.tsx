@@ -53,7 +53,8 @@ function useDone() {
 /**
  * A rubber stamp that lands: drops from 2.2× with a slight over-rotation, settles with a thud, ink at 90 %.
  * Use for "CRACKED / ÇATLADI", "+1 FINDING", "CONFIRMED", the verdict word. Absolutely position it yourself
- * (via `style`) to put it over a portrait or card.
+ * (via `style`) to put it over a portrait or card. Until it has played it is invisible: render it with a falsy
+ * `trigger` and it appears the first time the trigger becomes truthy.
  */
 export function StampIn({ label, tint = color.stamp, rotate = -8, size = 'md', trigger, playOnMount = true, delay = 0, onDone, style }: {
   label: string; tint?: string; rotate?: number; size?: 'sm' | 'md' | 'lg';
@@ -130,8 +131,10 @@ export function CardSlam({ children, trigger, playOnMount = true, from = 1.25, s
   onImpact?: () => void; style?: StyleProp<ViewStyle>;
 }) {
   const ok = useMotionOK();
-  const scale = useSharedValue(ok && playOnMount ? from : 1);
-  const opacity = useSharedValue(ok && playOnMount ? 0 : 1);
+  // hidden at first only when it is about to play; otherwise the content is simply there until the next trigger
+  const entering = ok && playOnMount && !!(trigger ?? 1);
+  const scale = useSharedValue(entering ? from : 1);
+  const opacity = useSharedValue(entering ? 0 : 1);
   const x = useSharedValue(0);
   const lift = useSharedValue(0);
   const done = useDone();

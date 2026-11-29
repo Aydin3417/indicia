@@ -70,6 +70,9 @@ export default function Premium() {
   const [terms, setTerms] = useState(false);
   const tracked = useRef(false);
 
+  // opened straight from a link: load the catalogue so the hero can be the actual Plus case
+  useEffect(() => { if (!useHq.getState().cases) refreshHq().catch(() => undefined); }, [refreshHq]);
+
   useEffect(() => {
     (async () => {
       try {
@@ -151,7 +154,8 @@ export default function Premium() {
     <Screen texture="desk" noInset padded={false}>
       <View style={{ height: safe.top + heroH, overflow: 'hidden' }}>
         {hero ? (
-          <Image source={hero.src} style={{ position: 'absolute', left: 0, right: 0, top: 0, width: colW, height: colW * (hero.h / hero.w) }} resizeMode="cover"
+          // a cover's top 30 % is empty title space: frame the poster's subject (≈ 62 % down) in the banner instead
+          <Image source={hero.src} style={{ position: 'absolute', left: 0, width: colW, height: colW * (hero.h / hero.w), top: Math.min(0, safe.top + heroH * 0.55 - colW * (hero.h / hero.w) * 0.62) }} resizeMode="cover"
             accessibilityLabel={locale === 'tr' ? hero.alt.tr : hero.alt.en} />
         ) : null}
         <Scrim stops={[[0, 0.55], [0.45, 0.1], [0.7, 0.45], [1, 1]]} />

@@ -44,7 +44,7 @@ export default function Headquarters() {
       {/* the desk: a picture header the player's name sits on (DESK_ART is swappable in src/theme/keyArt.ts) */}
       <View style={[s.desk, { height: safe.top + Math.round(Math.min(w * 0.62, 280)) }]}>
         <Image source={DESK_ART.src} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel={locale === 'tr' ? DESK_ART.alt.tr : DESK_ART.alt.en} />
-        <Scrim stops={[[0, 0.85], [0.35, 0.35], [0.6, 0.45], [1, 1]]} />
+        <Scrim stops={[[0, 0.75], [0.28, 0.12], [0.5, 0.25], [0.78, 0.8], [1, 1]]} />
         <View style={[s.deskTop, { paddingTop: safe.top + space.md }]}>
           <Wordmark size={18} />
           {profile.plan === 'plus' ? (
@@ -56,11 +56,13 @@ export default function Headquarters() {
         <Animated.View entering={FadeIn.duration(400)} style={s.deskFoot}>
           <Eyebrow tint={color.amber}>{t('hq.eyebrow')}</Eyebrow>
           <T v="title" style={{ marginTop: 4, fontSize: 28, lineHeight: 33 }} numberOfLines={1}>{name}</T>
-          <View style={s.rankRow}>
-            <T v="small" style={{ color: color.text }}>{profile.rank}</T>
-            {next ? <Hint style={{ flexShrink: 1 }} >· {t('dossier.nextRank', { n: next.needed, rank: next.name })}</Hint> : null}
-          </View>
-          {next ? <View style={s.bar} accessibilityLabel={t('dossier.nextRank', { n: next.needed, rank: next.name })}><View style={[s.barFill, { width: `${Math.round(progress * 100)}%` }]} /></View> : null}
+          <T v="small" style={{ color: color.text, marginTop: 2 }}>{profile.rank}</T>
+          {next ? (
+            <View style={s.rankRow}>
+              <View style={s.bar}><View style={[s.barFill, { width: `${Math.round(progress * 100)}%` }]} /></View>
+              <Hint style={{ flexShrink: 1 }}>{t('dossier.nextRank', { n: next.needed, rank: next.name })}</Hint>
+            </View>
+          ) : null}
         </Animated.View>
       </View>
 
@@ -186,9 +188,9 @@ const s = StyleSheet.create({
   desk: { marginHorizontal: -space.lg, overflow: 'hidden', backgroundColor: color.bg },
   deskTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, minHeight: 44 },
   deskFoot: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.md },
-  rankRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6, marginTop: 2, flexWrap: 'wrap' },
-  bar: { height: 3, borderRadius: 2, backgroundColor: 'rgba(232,229,222,0.14)', marginTop: space.sm, overflow: 'hidden', maxWidth: 220 },
-  barFill: { height: 3, backgroundColor: color.amber },
+  rankRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 6 },
+  bar: { height: 4, width: 72, borderRadius: 2, backgroundColor: 'rgba(232,229,222,0.16)', overflow: 'hidden' },
+  barFill: { height: 4, backgroundColor: color.amber },
   body: { marginTop: space.md },
   stats: { flexDirection: 'row', marginTop: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
   stat: { flex: 1, paddingVertical: space.lg },

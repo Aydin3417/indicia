@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import type { InvestigationView } from '../../shared/api';
 import { CoverCard, FaceCrop } from '../art/components';
@@ -22,6 +22,8 @@ export function CaseBriefing({ view, first, onBegin }: { view: InvestigationView
   const { clock } = view;
   const [w, setW] = useState(343);
   const [more, setMore] = useState(!first);
+  // short phones (360×640): a shorter cover so the orders are on the first screen
+  const short = useWindowDimensions().height < 700;
 
   const rules: { icon: IconName; text: string }[] = [
     { icon: 'clock', text: t('desk.briefing.rule1', { n: clock.days, days: clock.days, hours: fmtMinutes(t, clock.minutesPerDay), start: clock.dayStart, end: clock.dayEnd }) },
@@ -39,7 +41,7 @@ export function CaseBriefing({ view, first, onBegin }: { view: InvestigationView
       <TopBar onBack={first ? false : undefined} eyebrow={view.case.caseNumber} />
 
       <Animated.View entering={first ? FadeIn.duration(500) : undefined} onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
-        <CoverCard caseId={view.case.id} width={w} height={Math.round(Math.min(w * 0.72, 300))} eyebrow={b.issuedBy} title={view.case.title} tagline={`${b.date} · ${b.location}`} />
+        <CoverCard caseId={view.case.id} width={w} height={Math.round(Math.min(w * (short ? 0.5 : 0.72), short ? 180 : 300))} eyebrow={b.issuedBy} title={view.case.title} tagline={`${b.date} · ${b.location}`} />
       </Animated.View>
 
       <Animated.View entering={enter(1)}>
