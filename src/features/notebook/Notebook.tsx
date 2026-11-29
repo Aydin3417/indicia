@@ -1,10 +1,14 @@
 // The notebook: facts (grouped by person / time / source), evidence documents with collectable phrases,
 // and people. In `pick` mode every fact / evidence / person row is a choice for `onPick` (the finale,
 // the interview's "present" and the deduction book use it as their picker).
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { itemArt, altOf } from '../../art';
-import { FaceCrop, Textured } from '../../art/components';
+import { FaceCrop, Textured, useArtReady } from '../../art/components';
+import { useCoachAnchor, useCollapseOnScroll } from '../desk/chrome';
+
+/** an index card's paper: the evidence drawings' own ground colour, so the drawing and the card are one sheet */
+const CARD_PAPER = '#F3EEE1';
 import type { ChipType, ChipView, EvidenceV2View, FactView, InvestigationView, Segment } from '../../../shared/api';
 import { color, font, radius, space } from '../../theme/tokens';
 import { Btn, Eyebrow, LangRoot, MoreText, NewDot, Rise, feel, fmt } from '../deduction/kit';
@@ -91,8 +95,10 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
 }
 
 function Scroller({ embedded, children }: { embedded?: boolean; children: ReactNode }) {
+  // on the desk tab, scrolling down folds the strip (wave 10); harmless in the pickers, where there is no strip
+  const onScroll = useCollapseOnScroll();
   if (embedded) return <View style={s.page}>{children}</View>;
-  return <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">{children}</ScrollView>;
+  return <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={32}>{children}</ScrollView>;
 }
 
 // ─────────────────────────────────────────────────────────── facts
@@ -194,39 +200,62 @@ function Pill({ label, on, onPress }: { label: string; on: boolean; onPress: () 
 
 // ─────────────────────────────────────────────────────────── evidence
 
+/**
+ * Evidence as physical index cards (wave 10, ui.md D5): a two-column grid, each card the item's drawing large on
+ * paper with its typed code under it. The drawing is multiplied onto the card so its own off-white ground melts
+ * into the card instead of sitting on it as a lighter square (D3).
+ */
 function EvidenceList({ view, act, t, onOpen, onPick }: { view: InvestigationView; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void }) {
   const list = [...view.notebook.evidence].sort((a, b) => Number(unread(view, b)) - Number(unread(view, a)));
+  // tutorial coach: the first document with a phrase still to note is what the notebook tip points at
+  const coachId = list.find((e) => (e.body ?? []).some((line) => line.some((x) => x.key && !x.collected && x.mark !== 'plain')))?.id;
   if (!list.length) return <Text style={s.empty}>{t('notebook.noEvidence')}</Text>;
   return (
-    <View style={{ gap: 6, marginTop: space.md }}>
-      {list.map((e) => {
-        const open = (e.body ?? []).flat().filter((x) => x.key && !x.collected && x.mark === 'underline').length;
-        return (
-          <View key={e.id} style={[s.evRow, e.private && s.private]}>
-            <Pressable onPress={() => { feel('light'); onOpen(e.id); }} accessibilityRole="button" accessibilityLabel={e.name} style={{ flex: 1, flexDirection: 'row', gap: space.md }}>
-              {itemArt(e.id, e.kind) ? (
-                <Image source={itemArt(e.id, e.kind)!.art.src} style={s.evThumb} resizeMode="cover" />
-              ) : <View style={s.evThumbEmpty}><Text style={s.evCodeIn}>{e.code}</Text></View>}
-              <View style={{ flex: 1 }}>
-                <Text style={s.evCode}>{e.code}</Text>
-                <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-                  <Text style={s.evName} numberOfLines={2}>{e.name}</Text>
-                  {unread(view, e) ? <NewDot label={t('notebook.new')} /> : null}
-                </View>
-                <Text style={s.factMeta}>
-                  {t(`notebook.kind.${e.kind}`)}
-                  {e.body?.length ? ` · ${t('notebook.document')}` : ''}
-                  {open ? ` · ${fmt(t('notebook.marked'), { n: open })}` : ''}
-                </Text>
-              </View>
-            </Pressable>
-            {e.private ? <PrivateMark id={e.id} act={act} t={t} compact /> : onPick ? <Btn small kind="secondary" label={t('notebook.use')} onPress={() => onPick({ type: 'evidence', id: e.id, label: `${e.code} ${e.name}` })} /> : null}
-          </View>
-        );
-      })}
+    <View style={s.grid}>
+      {list.map((e, i) => (
+        <Rise key={e.id} delay={Math.min(i, 8) * 30} style={s.gridCell}>
+          <EvidenceCard view={view} e={e} act={act} t={t} onOpen={onOpen} onPick={onPick} coach={e.id === coachId} />
+        </Rise>
+      ))}
     </View>
   );
 }
+
+function EvidenceCard({ view, e, act, t, onOpen, onPick, coach }: {
+  view: InvestigationView; e: EvidenceV2View; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; coach?: boolean;
+}) {
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  useCoachAnchor('coach-notebook', ref, !!coach);
+  // "N marked" only when the server marks phrases at all (assist level, stream G: Detective sends none)
+  const open = (e.body ?? []).flat().filter((x) => x.key && !x.collected && x.mark === 'underline').length;
+  const pic = itemArt(e.id, e.kind);
+  const fresh = unread(view, e);
+  const ready = useArtReady();
+  return (
+    <View ref={ref} collapsable={false} style={[s.evCard, fresh && s.evCardNew, e.private && s.private]} testID={`evidence-${e.id}`}>
+      <Pressable onPress={() => { feel('light'); onOpen(e.id); }} accessibilityRole="button" accessibilityLabel={`${e.code} ${e.name}`} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+        <View style={s.evArt}>
+          {pic ? (ready ? <Image source={pic.art.src} style={[s.evArtImg, pic.generic && s.evArtGeneric]} resizeMode="cover" {...noA11y} /> : null) : <Text style={s.evCodeBig}>{e.code}</Text>}
+          {fresh ? <View style={s.evNew}><NewDot label={t('notebook.new')} /></View> : null}
+        </View>
+        <View style={s.evLabel}>
+          <Text style={s.evCodeCard}>{e.code}</Text>
+          <Text style={s.evNameCard} numberOfLines={2}>{e.name}</Text>
+          <Text style={s.evMeta} numberOfLines={1}>
+            {t(`notebook.kind.${e.kind}`)}
+            {open ? ` · ${fmt(t('notebook.marked'), { n: open })}` : e.body?.length ? ` · ${t('notebook.document')}` : ''}
+          </Text>
+        </View>
+      </Pressable>
+      {e.private ? <View style={{ paddingHorizontal: 8, paddingBottom: 8 }}><PrivateMark id={e.id} act={act} t={t} compact /></View>
+        : onPick ? <Btn small kind="paper" label={t('notebook.use')} onPress={() => onPick({ type: 'evidence', id: e.id, label: `${e.code} ${e.name}` })} style={{ margin: 8, marginTop: 0 }} /> : null}
+    </View>
+  );
+}
+
+const noA11y = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
+/** the ink drawings sit on paper-white; multiplied, that white takes the card's own paper colour (ui.md D3) */
+const MULTIPLY = { mixBlendMode: 'multiply' } as const;
 
 function DocumentReader({ view, ev, act, t, onBack, onPick }: {
   view: InvestigationView; ev: EvidenceV2View; act: Act; t: Translate; onBack: () => void; onPick?: (c: ChipView) => void;
@@ -258,7 +287,7 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
         // the object on its index card (ART_BIBLE §7): the drawing at ~60 % width, a typed label under it. Items without
         // a picture of their own get their document / lab type's drawing (or the spot they were found at) instead.
         <Textured name="paper" style={s.card}>
-          <Image source={pic.art.src} style={[s.cardImg, pic.generic && s.cardImgGeneric]} resizeMode="contain" accessibilityLabel={altOf(pic.art, view.locale)} />
+          <Image source={pic.art.src} style={[s.cardImg, pic.generic && s.cardImgGeneric, MULTIPLY]} resizeMode="contain" accessibilityLabel={altOf(pic.art, view.locale)} />
           <View style={s.cardLabel}>
             <Text style={s.cardCode}>{ev.code}</Text>
             <Text style={s.cardName} numberOfLines={2}>{ev.name}</Text>
@@ -401,11 +430,22 @@ const s = StyleSheet.create({
   time: { fontFamily: font.monoMedium, fontSize: 12.5, lineHeight: 20, color: color.greenBright },
   factText: { flex: 1, fontFamily: font.sans, fontSize: 14.5, lineHeight: 20, color: color.text },
   factMeta: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 0.3, color: color.textFaint, marginTop: 2 },
-  evRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, backgroundColor: color.surface, borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, padding: space.md },
-  evCode: { fontFamily: font.monoMedium, fontSize: 10.5, letterSpacing: 0.8, color: color.amber, marginBottom: 2 },
-  evThumb: { width: 52, height: 52, borderRadius: radius.sm, backgroundColor: color.paper },
-  evThumbEmpty: { width: 52, height: 52, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, alignItems: 'center', justifyContent: 'center' },
-  evCodeIn: { fontFamily: font.monoMedium, fontSize: 11, color: color.amber },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.md, marginTop: space.md },
+  gridCell: { width: '48.5%' },
+  evCard: {
+    backgroundColor: CARD_PAPER, borderRadius: radius.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, overflow: 'hidden',
+    shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3,
+  },
+  evCardNew: { borderColor: color.burgundyBright, borderWidth: 1 },
+  evArt: { width: '100%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD_PAPER },
+  evArtImg: { width: '100%', height: '100%', ...MULTIPLY },
+  evArtGeneric: { width: '82%', height: '82%', opacity: 0.92 },
+  evCodeBig: { fontFamily: font.monoMedium, fontSize: 22, letterSpacing: 2, color: color.stamp },
+  evNew: { position: 'absolute', top: 6, right: 6 },
+  evLabel: { borderTopWidth: 1, borderTopColor: color.paperEdge, borderStyle: 'dashed', paddingHorizontal: 9, paddingTop: 7, paddingBottom: 9, gap: 2 },
+  evCodeCard: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 1, color: color.stamp },
+  evNameCard: { fontFamily: font.monoMedium, fontSize: 13, lineHeight: 17, color: color.ink },
+  evMeta: { fontFamily: font.mono, fontSize: 10, letterSpacing: 0.3, color: color.inkDim },
   card: { borderRadius: radius.sm, borderWidth: 1, borderColor: color.paperEdge, alignItems: 'center', paddingTop: space.lg, marginTop: space.sm },
   cardImg: { width: 212, height: 212 },
   cardImgGeneric: { width: 184, height: 184, borderRadius: 2 },

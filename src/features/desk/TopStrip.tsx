@@ -1,6 +1,8 @@
-// The strip that sits above every desk tab: day, wall clock, time left today, lab queue, and the way to the
-// prosecutor. Tapping the clock opens the day's ledger (costs + end the day).
-import { useState } from 'react';
+// The strip that sits above every desk tab: day, wall clock, time left today, the Clock star, lab queue, and the way
+// to the prosecutor. Tapping the clock opens the day's ledger (costs + end the day).
+// Wave 10 (ui.md B1): one row instead of two. The day sits beside the time, the Clock star is a chip that opens its
+// sentence on tap, and while a tab scrolls down the row slims to its essentials (useChrome().collapsed).
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming, FadeOutUp, FadeIn } from 'react-native-reanimated';
@@ -11,6 +13,7 @@ import { tap } from '../../components/ui';
 import { fmtMinutes, useT } from '../../i18n';
 import { useFeelCue } from '../../feel';
 import { useDesk } from '../../state/desk';
+import { useChrome } from './chrome';
 import { color, font, radius, space } from '../../theme/tokens';
 
 /** Lab countdown in the strip: "3:30" (hours:minutes). */
@@ -52,9 +55,18 @@ export function TopStrip({ view }: { view: InvestigationView }) {
     router.push(`${base}/day-end`);
   };
 
+  const collapsed = useChrome((st) => st.collapsed);
+  const [starOpen, setStarOpen] = useState(false);
+  useEffect(() => {
+    if (!starOpen) return;
+    const h = setTimeout(() => setStarOpen(false), 5000);
+    return () => clearTimeout(h);
+  }, [starOpen]);
+  const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : t('desk.strip.leftShort', { time: fmtMinutes(t, clock.remainingToday) });
+
   return (
-    <View style={[s.wrap, { paddingTop: inset.top + 6 }]}>
-      <View style={s.row}>
+    <View style={[s.wrap, { paddingTop: inset.top + (collapsed ? 4 : 6), paddingBottom: collapsed ? 4 : space.sm }]} testID="desk-strip">
+      <View style={[s.row, { height: collapsed ? 34 : 44 }]}>
         <Pressable
           onPress={onClock}
           style={({ pressed }) => [s.clock, dayOver && s.clockOver, { opacity: pressed ? 0.75 : 1 }]}
@@ -62,15 +74,14 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           accessibilityLabel={t('desk.strip.a11yClock', { d: clock.day, n: clock.days, time: clock.timeLabel, left: fmtMinutes(t, clock.remainingToday) })}
           testID="strip-clock"
         >
-          <View>
-            <Text style={s.day}>{t('desk.strip.day', { d: clock.day, n: clock.days })}</Text>
-            <Animated.Text style={[s.time, timeStyle]}>{clock.timeLabel}</Animated.Text>
-          </View>
+          <Animated.Text style={[s.time, collapsed && { fontSize: 15 }, timeStyle]}>{clock.timeLabel}</Animated.Text>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <View style={s.bar}><View style={[s.barFill, { width: `${Math.max(0, Math.min(1, frac)) * 100}%` }, frac < 0.2 && { backgroundColor: color.burgundyBright }]} /></View>
             <Text style={[s.left, dayOver && { color: color.text }]} numberOfLines={1}>
-              {waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : t('desk.strip.leftShort', { time: fmtMinutes(t, clock.remainingToday) })}
+              {collapsed ? leftText : `${t('desk.strip.day', { d: clock.day, n: clock.days })} · ${leftText}`}
             </Text>
+            {collapsed ? null : (
+              <View style={s.bar}><View style={[s.barFill, { width: `${Math.max(0, Math.min(1, frac)) * 100}%` }, frac < 0.2 && { backgroundColor: color.burgundyBright }]} /></View>
+            )}
           </View>
           {spent && spent.cost > 0 ? (
             <Animated.Text key={spent.seq} entering={FadeIn.duration(120)} exiting={FadeOutUp.duration(400)} style={s.spent}>
@@ -79,6 +90,8 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           ) : null}
         </Pressable>
 
+        {collapsed ? null : <StarChip view={view} open={starOpen} onToggle={() => { tap(); setStarOpen((o) => !o); }} />}
+
         <Pressable
           onPress={() => { tap(); router.navigate(`${base}?focus=lab&at=${Date.now()}`); }}
           style={({ pressed }) => [s.lab, lab.ready > 0 && s.labReady, { opacity: pressed ? 0.75 : 1 }]}
@@ -86,9 +99,9 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           accessibilityLabel={t('desk.strip.a11yLab', { running: lab.running, slots: lab.slots, ready: lab.ready })}
           testID="strip-lab"
         >
-          <Icon name="lab" size={16} tint={lab.ready > 0 ? color.amber : lab.running ? color.text : color.textFaint} />
+          <Icon name="lab" size={15} tint={lab.ready > 0 ? color.amber : lab.running ? color.text : color.textFaint} />
           <Text style={[s.labText, lab.ready > 0 && { color: color.amber }]} numberOfLines={1}>
-            {lab.ready > 0 ? t('desk.strip.labReady', { n: lab.ready })
+            {lab.ready > 0 ? (collapsed ? String(lab.ready) : t('desk.strip.labReady', { n: lab.ready }))
               : nextLab ? countdown(nextLab.minutesLeft)
               : `${lab.running}/${lab.slots}`}
           </Text>
@@ -101,11 +114,34 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           accessibilityLabel={t('desk.strip.a11yFinale')}
           testID="strip-finale"
         >
-          <Icon name="gavel" size={18} tint={waiting ? color.text : color.textDim} />
+          <Icon name="gavel" size={17} tint={waiting ? color.text : color.textDim} />
         </Pressable>
       </View>
-      <StarLine view={view} />
+      {starOpen && !collapsed ? <StarLine view={view} /> : null}
     </View>
+  );
+}
+
+/** The Clock star folded into the strip (wave 10): "★ 06:15", the latest moment to see the prosecutor and keep it. */
+function StarChip({ view, open, onToggle }: { view: InvestigationView; open: boolean; onToggle: () => void }) {
+  const t = useT();
+  const star = view.clock.clockStar;
+  if (!star || view.phase === 'closed') return null;
+  const today = star.by.day === view.clock.day;
+  const label = star.state === 'won' ? '✓' : star.state === 'lost' ? '—'
+    : star.work !== undefined ? fmtMinutes(t, star.work)
+    : today ? star.by.label : t('w10.star.chipDay', { d: star.by.day, time: star.by.label });
+  return (
+    <Pressable
+      onPress={onToggle}
+      style={({ pressed }) => [s.starChip, open && { borderColor: color.amber }, { opacity: pressed ? 0.75 : star.state === 'lost' ? 0.6 : 1 }]}
+      accessibilityRole="button"
+      accessibilityState={{ expanded: open }}
+      accessibilityLabel={t('w10.star.a11y')}
+      testID="strip-star-chip"
+    >
+      <Text style={[s.starChipText, star.state === 'lost' && { color: color.textFaint }]} numberOfLines={1}>{star.state === 'lost' ? '☆' : '★'} {label}</Text>
+    </Pressable>
   );
 }
 
@@ -121,31 +157,35 @@ function StarLine({ view }: { view: InvestigationView }) {
     : t('desk.strip.star', { when: today ? t('desk.strip.starToday', { time: star.by.label }) : t('desk.strip.starDay', { d: star.by.day, time: star.by.label }) });
   const text = star.state === 'won' ? t('desk.strip.starWon') : star.state === 'lost' ? t('desk.strip.starLost') : open;
   return (
-    <Text style={[s.star, star.state === 'lost' && { color: color.textFaint }]} numberOfLines={1} testID="strip-star">{text}</Text>
+    <Animated.Text entering={FadeIn.duration(160)} style={[s.star, star.state === 'lost' && { color: color.textFaint }]} numberOfLines={2} testID="strip-star">{text}</Animated.Text>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border, paddingHorizontal: space.md, paddingBottom: space.sm },
-  row: { flexDirection: 'row', alignItems: 'stretch', gap: space.sm, maxWidth: 760, width: '100%', alignSelf: 'center' },
+  wrap: { backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border, paddingHorizontal: space.md },
+  row: { flexDirection: 'row', alignItems: 'stretch', gap: 6, maxWidth: 760, width: '100%', alignSelf: 'center' },
   clock: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.md, paddingVertical: 6,
+    flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.sm + 2,
     borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, backgroundColor: color.surface, minWidth: 0,
   },
   clockOver: { borderColor: color.burgundyBright, backgroundColor: color.burgundyDeep },
-  day: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.2, color: color.textFaint, textTransform: 'uppercase' },
   time: { fontFamily: font.monoMedium, fontSize: 18, color: color.text, letterSpacing: 0.5 },
-  bar: { height: 3, backgroundColor: color.border, borderRadius: 2, overflow: 'hidden' },
+  bar: { height: 3, backgroundColor: color.border, borderRadius: 2, overflow: 'hidden', marginTop: 4 },
   barFill: { height: 3, backgroundColor: color.greenBright },
-  left: { fontFamily: font.sans, fontSize: 12, color: color.textDim, marginTop: 5 },
-  spent: { position: 'absolute', right: 8, top: 4, fontFamily: font.monoMedium, fontSize: 11, color: color.amber },
+  left: { fontFamily: font.sans, fontSize: 12, color: color.textDim },
+  spent: { position: 'absolute', right: 8, top: 2, fontFamily: font.monoMedium, fontSize: 11, color: color.amber },
+  starChip: {
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, borderWidth: 1, borderColor: color.borderSoft,
+    borderRadius: radius.md, backgroundColor: color.surface, minWidth: 44, justifyContent: 'center',
+  },
+  starChipText: { fontFamily: font.monoMedium, fontSize: 12, color: color.amber },
   lab: {
-    flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.sm, borderWidth: 1, borderColor: color.borderSoft,
-    borderRadius: radius.md, backgroundColor: color.surface, minWidth: 64, justifyContent: 'center',
+    flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 8, borderWidth: 1, borderColor: color.borderSoft,
+    borderRadius: radius.md, backgroundColor: color.surface, minWidth: 48, justifyContent: 'center',
   },
   labReady: { borderColor: color.amber },
   labText: { fontFamily: font.monoMedium, fontSize: 12, color: color.textDim },
   gavel: { width: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, backgroundColor: color.surface },
   gavelHot: { backgroundColor: color.burgundy, borderColor: color.burgundyBright },
-  star: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 0.4, color: color.amber, marginTop: 5, maxWidth: 760, width: '100%', alignSelf: 'center' },
+  star: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 17, color: color.amber, marginTop: 6, maxWidth: 760, width: '100%', alignSelf: 'center' },
 });
