@@ -4,5 +4,6 @@ dist/
 .env
 .env.local
 .data/
-supabase/functions/_shared/server/
+supabase/functions/_shared/
+.scratch/
 *.log

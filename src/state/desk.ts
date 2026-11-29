@@ -1,6 +1,7 @@
 // v2 investigation desk store: holds the InvestigationView, runs every action through `act(path, body)`,
 // replaces the view from each response, keeps the last event for feedback, surfaces refusals by `reason`,
 // and keeps co-op rooms in step (pulse → refetch).
+import { AppState } from 'react-native';
 import { create } from 'zustand';
 import { router } from 'expo-router';
 import type { ApiError, ErrorReason, InvestigationView, V2Event, V2Response } from '../../shared/api';
@@ -56,6 +57,8 @@ interface DeskStore {
 }
 
 let syncTimer: ReturnType<typeof setInterval> | null = null;
+/** the desk wants the co-op pulse (it pauses while the app is in the background) */
+let syncWanted = false;
 let lastActivityAt = 0;
 /** sessions that were already told the lab is idle */
 const labNudged = new Set<string>();
@@ -90,6 +93,8 @@ export const useDesk = create<DeskStore>((set, get) => {
   /** adopt a server view, announcing what teammates did (co-op) and remembering stars */
   const adopt = (next: InvestigationView) => {
     const cur = get().view;
+    // M5: a slower, older response (a pulse refetch or a refresh racing an action) never replaces a newer view
+    if (cur && next.sessionId === cur.sessionId && next.version < cur.version) return;
     if (next.room && cur?.room && next.sessionId === cur.sessionId) {
       const mine = next.room.players.find((p) => p.id === next.you)?.name;
       const fresh = next.room.activity.filter((a) => a.at > lastActivityAt && a.actor !== mine);
@@ -227,9 +232,16 @@ export const useDesk = create<DeskStore>((set, get) => {
       if (!id) return;
       try {
         const v = await v2.view(id);
-        if (get().sessionId === id) adopt(v);
-      } catch {
-        // keep the view we have; the next action or pulse retries
+        if (get().sessionId === id) {
+          adopt(v);
+          set({ offline: false });
+        }
+      } catch (e) {
+        // keep the view we have; the next action or pulse retries. With no view at all, show the error state
+        // instead of an empty desk (H5).
+        if (get().sessionId !== id) return;
+        if (!get().view) set({ error: asDeskError(e, 'view') });
+        else if (e instanceof ApiFailure && e.code === 'network') set({ offline: true });
       }
     },
     run,
@@ -239,11 +251,13 @@ export const useDesk = create<DeskStore>((set, get) => {
     },
     clearError: () => set({ lastError: null }),
     startSync: () => {
-      if (syncTimer) return;
+      syncWanted = true;
+      if (syncTimer || AppState.currentState === 'background') return;
       tick();
       syncTimer = setInterval(tick, SYNC_MS);
     },
     stopSync: () => {
+      syncWanted = false;
       if (syncTimer) clearInterval(syncTimer);
       syncTimer = null;
     },
@@ -275,3 +289,17 @@ export function makeAct(policy: ActPolicy = {}) {
 
 // the language changed: fetch the view again so case content arrives in the new language
 onLocaleChange(() => { useDesk.getState().refresh(); });
+
+// The app went to the background and came back: the pulse sleeps meanwhile (no requests from a pocket), and on return
+// the desk fetches the truth at once — a teammate may have moved, the day may have ended (H5 / native checklist).
+AppState.addEventListener?.('change', (s) => {
+  const desk = useDesk.getState();
+  if (s === 'active') {
+    if (desk.sessionId) desk.refresh();
+    if (syncWanted && !syncTimer) desk.startSync();
+  } else if (s === 'background' && syncTimer) {
+    clearInterval(syncTimer);
+    syncTimer = null;
+  }
+});
+

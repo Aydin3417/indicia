@@ -3,3 +3,5 @@ import { testStore, type Store } from './types';
 
 export * from './types';
 export const store: Store = testStore;
+/** No store events on the web / test store. */
+export function onEntitlementChange(_fn: (() => void) | null) {}

@@ -4,14 +4,34 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { GameService, ServiceError, isServiceError } from '../service.ts';
 import { localeFromHeader } from '../engine/i18n.ts';
+import { authenticateToken, type AuthConfig } from './auth.ts';
 
-export interface AuthConfig {
-  allowDevAuth: boolean;
-  supabaseUrl?: string;
-  supabaseAnonKey?: string;
-}
+export type { AuthConfig } from './auth.ts';
 
 type Env = { Variables: { userId: string; locale: 'en' | 'tr' | undefined } };
+
+/** M2: which budget a request draws from (per user, per minute). */
+function requestKind(method: string, path: string): 'action' | 'read' | 'join' | 'sync' | 'start' | 'write' {
+  if (method === 'GET') return 'read';
+  if (/\/rooms\/join$/.test(path)) return 'join';
+  if (/\/me\/entitlement\/sync$/.test(path)) return 'sync';
+  if (method === 'POST' && /\/sessions$/.test(path)) return 'start';
+  if (/\/sessions\//.test(path)) return 'action';
+  return 'write';
+}
+
+/** M8: let the runtime finish background work after the response (Edge: waitUntil; Node: fire and forget). */
+function inBackground(c: Context, p: Promise<unknown>) {
+  const safe = p.catch(() => undefined);
+  try {
+    c.executionCtx.waitUntil(safe);
+    return;
+  } catch {
+    // no execution context (Node, Deno.serve without one)
+  }
+  const edge = (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime;
+  if (edge?.waitUntil) edge.waitUntil(safe);
+}
 
 const id = z.string().min(1).max(80).regex(/^[a-zA-Z0-9_-]+$/);
 
@@ -64,21 +84,6 @@ const schemas = {
   handover: z.object({ playerId: z.string().min(1).max(80) }),
 };
 
-async function authenticate(c: Context, cfg: AuthConfig): Promise<string | null> {
-  const header = c.req.header('authorization') ?? '';
-  const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-  if (!token) return null;
-  if (token.startsWith('dev.')) {
-    if (!cfg.allowDevAuth) return null;
-    const devId = token.slice(4);
-    return /^[a-zA-Z0-9-]{8,64}$/.test(devId) ? `dev-${devId}` : null;
-  }
-  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return null;
-  const res = await fetch(`${cfg.supabaseUrl}/auth/v1/user`, { headers: { authorization: `Bearer ${token}`, apikey: cfg.supabaseAnonKey } });
-  if (!res.ok) return null;
-  const user = (await res.json()) as { id?: string };
-  return user.id ?? null;
-}
 
 const STATUS: Record<ServiceError['code'], 400 | 401 | 402 | 403 | 404 | 409 | 429 | 500> = {
   bad_request: 400, unauthorized: 401, quota: 402, locked: 403, not_found: 404, conflict: 409, rate_limited: 429, server: 500,
@@ -99,13 +104,13 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
 
   app.get('/health', (c) => c.json({ ok: true }));
 
-  // analytics are batched per request and sent when it ends
-  app.use('*', async (_c, next) => {
+  // analytics are batched per request and sent after it, without holding the response (M8)
+  app.use('*', async (c, next) => {
     await next();
-    await service.flushAnalytics();
+    inBackground(c, service.flushAnalytics());
   });
 
-  // RevenueCat authenticates with its own shared secret, not a player session
+  // RevenueCat authenticates with its own shared secret, not a player session. A 5xx makes RevenueCat retry later.
   app.post('/webhooks/revenuecat', async (c) => {
     const ok = await service.handleRevenueCatWebhook(c.req.header('authorization'), await c.req.json().catch(() => null));
     return ok ? c.json({ ok: true }) : c.json({ error: 'Unauthorized', code: 'unauthorized' }, 401);
@@ -113,10 +118,11 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
 
   app.use('*', async (c, next) => {
     if (c.req.method === 'OPTIONS' || c.req.path.endsWith('/health') || c.req.path.includes('/webhooks/')) return next();
-    const userId = await authenticate(c, auth);
+    const userId = await authenticateToken(c.req.header('authorization'), auth);
     if (!userId) return c.json({ error: 'Sign in to continue.', code: 'unauthorized' }, 401);
     c.set('userId', userId);
     c.set('locale', localeFromHeader(c.req.header('accept-language')));
+    await service.admit(userId, requestKind(c.req.method, c.req.path));
     return next();
   });
 
@@ -127,6 +133,8 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
   app.put('/me/locale', async (c) => c.json(await service.setLocale(uid(c), (await body(c, schemas.locale)).locale)));
   app.get('/me', async (c) => c.json(await service.profile(uid(c), c.get('locale'))));
   app.put('/me', async (c) => c.json(await service.rename(uid(c), (await body(c, schemas.rename)).displayName)));
+  // H6: erase the account (sessions, profile, quotas, analytics identity, sign-in identity where configured)
+  app.delete('/me', async (c) => c.json(await service.deleteAccount(uid(c))));
   app.post('/me/entitlement/sync', async (c) => c.json(await service.syncEntitlement(uid(c), await body(c, schemas.sync))));
   app.post('/me/entitlement/dev-reset', async (c) => c.json(await service.devResetPlan(uid(c))));
   app.put('/me/privacy', async (c) => c.json(await service.setAnalyticsOptOut(uid(c), (await body(c, schemas.privacy)).analyticsOptOut)));

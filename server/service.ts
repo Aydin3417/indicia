@@ -10,16 +10,18 @@ import * as v2 from './engine/v2/actions.ts';
 import type { Ctx as V2Ctx } from './engine/v2/actions.ts';
 import { projectV2, refText } from './engine/v2/projection.ts';
 import * as team from './engine/v2/team.ts';
-import { asPlayer, asPlayerAsync, everyoneDone, refreshBudget, teamOf } from './engine/v2/coop.ts';
+import { asPlayer, asPlayerAsync, clockOf, everyoneDone, refreshBudget, teamOf } from './engine/v2/coop.ts';
 import type { IntentKind } from './engine/v2/state.ts';
 import { loadRegistry, type LockedCase } from './cases/index.ts';
-import { validateCase } from './engine/validate.ts';
 import { MAX_PLAYERS, logActivity, newSessionState, normaliseState } from './engine/state.ts';
 import { nameOf } from './engine/projection.ts';
 import { ActionError } from './engine/actions.ts';
 import { classifyQuestion, type GatewayConfig } from './ai/gateway.ts';
-import { KeyedMutex, type ProfileRecord, type SessionRecord, type Store } from './store/store.ts';
-import { fetchEntitlement, interpretWebhook, safeEqual, type BillingConfig } from './billing.ts';
+import {
+  KeyedMutex, MemoryRateLimiter, isRevConflict, type ProfileRecord, type SessionRecord, type SessionSummary, type Store,
+} from './store/store.ts';
+import { logicHash } from './store/editions.ts';
+import { fetchEntitlement, interpretWebhook, safeEqual, webhookSubject, type BillingConfig } from './billing.ts';
 import { CLIENT_EVENTS, NoopAnalytics, type Analytics, type Props } from './analytics.ts';
 
 export class ServiceError extends Error {
@@ -47,12 +49,29 @@ export function isServiceError(e: unknown): e is ServiceError {
 const RANK_STARS = [0, 2, 4, 6, 9, 12];
 
 /** Stars of a closed v2 session (undefined while open). */
-const starsOf = (s: SessionRecord): number | undefined => {
-  const st = s.state.v2?.finale?.stars;
-  return s.state.status === 'closed' && st ? Number(st.truth) + Number(st.proof) + Number(st.clock) : undefined;
-};
+const starsOf = (s: SessionSummary): number | undefined => (s.status === 'closed' ? s.stars : undefined);
 
 const DAILY_LIMIT = { free: 80, plus: 400 } as const;
+/** C4: how often an action is re-run on the fresh state after losing a save race */
+const SAVE_RETRIES = 4;
+/** H2: profiles are read many times per request (locale, seat names, analytics plan); keep them this long */
+const PROFILE_TTL_MS = 3_000;
+
+/** M2: per-user request budgets (fixed one-minute windows). */
+export interface Limits {
+  /** v2 actions and room management (in-process, cheap) */
+  actionsPerMinute: number;
+  /** GET view / pulse (in-process) */
+  readsPerMinute: number;
+  /** room joins (shared across instances: codes must not be brute-forced) */
+  joinsPerMinute: number;
+  /** entitlement re-checks (each one calls RevenueCat) */
+  syncsPerMinute: number;
+  /** new sessions */
+  startsPerMinute: number;
+  /** profile writes, client events, account deletion */
+  writesPerMinute: number;
+}
 const PER_MINUTE = 12;
 /** a member counts as online if they pulsed within this window */
 const ONLINE_MS = 12_000;
@@ -68,6 +87,10 @@ export interface ServiceOptions {
   analytics: Analytics;
   /** USD of AI question routing per user per day; beyond it free questions are routed by keywords */
   aiDailyCap: { free: number; plus: number };
+  /** M2: request budgets; by default derived from `perMinute` so test harnesses that raise it are not throttled */
+  limits?: Partial<Limits>;
+  /** H6: delete the sign-in identity too (Supabase Auth admin API); absent = only the game data goes */
+  deleteAuthUser?: (userId: string) => Promise<void>;
 }
 
 const DEFAULTS: ServiceOptions = {
@@ -79,19 +102,44 @@ const DEFAULTS: ServiceOptions = {
 
 export const effectivePlan = (p: ProfileRecord, now = Date.now()): 'free' | 'plus' => (p.plusUntil && p.plusUntil > now ? 'plus' : 'free');
 
+/** A case as the service uses it: the published definition, its full hash and its edition (logic) hash. */
+interface Published extends LockedCase {
+  /** H1: sessions are pinned to this; text-only edits keep it */
+  edition: string;
+}
+
+const noValidation = () => ({ ok: true, errors: [] as string[] });
+
 export class GameService {
   private mutex = new KeyedMutex();
-  private recent = new Map<string, number[]>();
+  private limiter = new MemoryRateLimiter();
+  private profiles = new Map<string, { p: ProfileRecord | null; at: number }>();
+  private published: Promise<Map<string, Published>> | null = null;
+  /** older editions loaded from the store, by `${caseId}/${hash}` */
+  private editions = new Map<string, Promise<Def | null>>();
+  /** editions known to be in the store (saved once per instance) */
+  private stored = new Set<string>();
 
   private opts: ServiceOptions;
+  private limits: Limits;
 
   constructor(private store: Store, private ai: GatewayConfig, opts: Partial<ServiceOptions> = {}) {
     this.opts = { ...DEFAULTS, ...opts };
+    const scale = Math.max(1, this.opts.perMinute / PER_MINUTE);
+    this.limits = {
+      actionsPerMinute: Math.round(240 * scale),
+      readsPerMinute: Math.round(240 * scale),
+      joinsPerMinute: Math.round(10 * scale),
+      syncsPerMinute: Math.round(6 * scale),
+      startsPerMinute: Math.round(20 * scale),
+      writesPerMinute: Math.round(30 * scale),
+      ...this.opts.limits,
+    };
   }
 
   /** Analytics respecting the player's opt-out. Never includes typed text. */
   private async emit(userId: string, event: string, props: Props = {}) {
-    const p = await this.store.getProfile(userId);
+    const p = await this.getProfile(userId);
     if (p?.analyticsOptOut) return;
     this.opts.analytics.track(userId, event, { plan: p ? effectivePlan(p) : 'free', ...props });
   }
@@ -100,33 +148,153 @@ export class GameService {
     return this.opts.analytics.flush();
   }
 
-  private async cases(): Promise<Map<string, LockedCase>> {
-    return loadRegistry(validateCase);
+  // ───────────────────────────── profiles (H2: cached briefly; every write goes through saveProfile below)
+
+  private async getProfile(userId: string): Promise<ProfileRecord | null> {
+    const hit = this.profiles.get(userId);
+    const now = Date.now();
+    if (hit && now - hit.at < PROFILE_TTL_MS) return hit.p ? { ...hit.p } : null;
+    const p = await this.store.getProfile(userId);
+    if (this.profiles.size > 2000) {
+      for (const [k, v] of this.profiles) if (now - v.at >= PROFILE_TTL_MS) this.profiles.delete(k);
+    }
+    this.profiles.set(userId, { p, at: now });
+    return p ? { ...p } : null;
   }
 
-  private async locked(caseId: string): Promise<LockedCase> {
+  private async saveProfile(p: ProfileRecord) {
+    this.profiles.delete(p.userId);
+    await this.store.saveProfile(p);
+    this.profiles.set(p.userId, { p: { ...p }, at: Date.now() });
+  }
+
+  // ───────────────────────────── cases and editions
+
+  /**
+   * C3: the published cases are validated by `npm run check` / CI (scripts/validate-cases.ts), never on the request
+   * path — that cost ~2.3 s of CPU per cold Edge isolate. Here they are only hashed and frozen.
+   */
+  private cases(): Promise<Map<string, Published>> {
+    this.published ??= (async () => {
+      const reg = await loadRegistry(noValidation);
+      const out = new Map<string, Published>();
+      for (const [id, lc] of reg) out.set(id, { ...lc, edition: await logicHash(lc.def) });
+      return out;
+    })();
+    return this.published;
+  }
+
+  private async locked(caseId: string): Promise<Published> {
     const c = (await this.cases()).get(caseId);
     if (!c) throw new ServiceError('Case not found.', 'not_found');
     return c;
   }
 
+  /** H1: make sure the edition a new session is pinned to can be loaded again after the case changes. */
+  private async rememberEdition(pc: Published) {
+    const key = `${pc.def.id}/${pc.edition}`;
+    if (this.stored.has(key)) return;
+    try {
+      if (!(await this.store.hasEdition(pc.def.id, pc.edition))) await this.store.putEdition(pc.def, pc.edition);
+      this.stored.add(key);
+    } catch (e) {
+      // never block a start on this; the next start tries again
+      console.warn('[editions] could not store', key, (e as Error).message);
+    }
+  }
+
+  /** True when a session on this edition hash can run on the current definition. */
+  private isCurrent(pc: Published, hash: string) {
+    return hash === pc.edition || hash === pc.hash;
+  }
+
+  /** The definition a session runs on: the current one, or the stored edition it started on (H1). */
+  private async defFor(caseId: string, hash: string, closedReadOnly: boolean): Promise<Def> {
+    const pc = await this.locked(caseId);
+    if (this.isCurrent(pc, hash)) return pc.def;
+    const key = `${caseId}/${hash}`;
+    let p = this.editions.get(key);
+    if (!p) {
+      p = this.store.getEdition(caseId, hash).catch(() => null);
+      this.editions.set(key, p);
+    }
+    const old = await p;
+    if (!old) this.editions.delete(key);
+    if (old) return old;
+    // a closed case stays readable (its result is stored); an open one may not continue on a changed truth
+    if (closedReadOnly) return pc.def;
+    throw new ServiceError('This investigation was opened on an earlier edition of the case file and can no longer continue.', 'conflict');
+  }
+
+  /** Whether an open session on this hash can still be continued (without loading the edition). */
+  private async resumable(s: SessionSummary): Promise<boolean> {
+    const pc = (await this.cases()).get(s.caseId);
+    if (!pc) return false;
+    return this.isCurrent(pc, s.caseHash) || this.stored.has(`${s.caseId}/${s.caseHash}`) || (await this.store.hasEdition(s.caseId, s.caseHash).catch(() => false));
+  }
+
   private async ensureProfile(userId: string) {
-    let p = await this.store.getProfile(userId);
+    let p = await this.getProfile(userId);
     if (!p) {
       p = { userId, displayName: 'Investigator', plan: 'free', createdAt: Date.now() };
-      await this.store.saveProfile(p);
+      await this.saveProfile(p);
     }
     return p;
+  }
+
+  // ───────────────────────────── concurrency (C4) and limits (M2)
+
+  /**
+   * Run a read-modify-write of one session. In-process it is serialised by the mutex; across instances the store's
+   * rev check catches a lost race, and the whole step (load → apply → save) runs again on the fresh state.
+   */
+  private mutate<T>(sessionId: string, fn: () => Promise<T>): Promise<T> {
+    return this.mutex.run(sessionId, async () => {
+      for (let attempt = 0; ; attempt++) {
+        try {
+          return await fn();
+        } catch (e) {
+          if (!isRevConflict(e)) throw e;
+          if (attempt >= SAVE_RETRIES) throw new ServiceError('The case file is busy. Try again.', 'conflict', 'busy');
+          await new Promise((r) => setTimeout(r, 15 + Math.random() * 40 * (attempt + 1)));
+        }
+      }
+    });
+  }
+
+  /** In-process budget (cheap; for the hot paths). */
+  private localLimit(userId: string, bucket: 'actions' | 'reads', limit: number) {
+    if (!this.limiter.hit(`${bucket}:${userId}`, limit, 60_000)) throw new ServiceError('Too many requests. Wait a moment.', 'rate_limited');
+  }
+
+  /** Budget shared across instances through the store (joins, syncs, starts, writes, questions). */
+  async limit(userId: string, bucket: 'join' | 'sync' | 'start' | 'write' | 'ask', message = 'Too many requests. Wait a moment.') {
+    const n = {
+      join: this.limits.joinsPerMinute, sync: this.limits.syncsPerMinute, start: this.limits.startsPerMinute,
+      write: this.limits.writesPerMinute, ask: this.opts.perMinute,
+    }[bucket];
+    if (!(await this.store.rateHit(`${bucket}:${userId}`, n, 60_000))) throw new ServiceError(message, 'rate_limited');
+  }
+
+  /** HTTP layer: budget for an incoming request by kind. */
+  async admit(userId: string, kind: 'action' | 'read' | 'join' | 'sync' | 'start' | 'write') {
+    if (kind === 'action') return this.localLimit(userId, 'actions', this.limits.actionsPerMinute);
+    if (kind === 'read') return this.localLimit(userId, 'reads', this.limits.readsPerMinute);
+    return this.limit(userId, kind);
   }
 
   async listCases(userId: string, hint?: Locale): Promise<CaseSummary[]> {
     const profile = await this.ensureProfile(userId);
     const locale = profile.locale ?? hint ?? 'en';
     const L = (t: Parameters<typeof tx>[0]) => tx(t, locale);
-    const sessions = await this.store.listSessions(userId);
-    return [...(await this.cases()).values()].map(({ def, hash }) => {
+    const sessions = await this.store.listSummaries(userId);
+    const reg = await this.cases();
+    // an open session counts when it can still be continued: current edition, or its own edition is stored (H1)
+    const open = new Set<string>();
+    for (const s of sessions) if (s.status !== 'closed' && (await this.resumable(s))) open.add(s.id);
+    return [...reg.values()].map(({ def }) => {
       const latest = sessions
-        .filter((s) => s.caseId === def.id && (s.state.status === 'closed' || s.state.caseHash === hash))
+        .filter((s) => s.caseId === def.id && (s.status === 'closed' || open.has(s.id)))
         .sort((a, b) => b.updatedAt - a.updatedAt)[0];
       const best = sessions.filter((s) => s.caseId === def.id).map(starsOf).filter((n): n is number => n !== undefined);
       return {
@@ -136,7 +304,7 @@ export class GameService {
         locked: def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus',
         ...(def.meta.tutorial ? { tutorial: true } : {}),
         crime: v2.legacyCrime(v2.crimeOf(def)), offence: v2.crimeOf(def),
-        session: latest ? { id: latest.id, status: latest.state.status, score: latest.state.result?.score, stars: starsOf(latest) } : undefined,
+        session: latest ? { id: latest.id, status: latest.status, score: latest.score, stars: starsOf(latest) } : undefined,
         ...(best.length ? { bestStars: Math.max(...best) } : {}),
       };
     });
@@ -153,30 +321,41 @@ export class GameService {
 
   async startSession(userId: string, caseId: string, restart: boolean, mode: SessionMode = 'solo'): Promise<{ sessionId: string; roomCode?: string }> {
     const profile = await this.ensureProfile(userId);
-    const { def, hash } = await this.locked(caseId);
+    const pc = await this.locked(caseId);
+    const { def } = pc;
     if (def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus') throw new ServiceError('This case requires Detective Plus.', 'locked');
     if (!restart) {
-      // reuse an open investigation of the same kind on the current edition of the case
-      const existing = (await this.store.listSessions(userId)).filter(
-        (s) => s.caseId === caseId && s.state.status === 'active' && s.state.caseHash === hash && (s.state.mode ?? 'solo') === mode && s.userId === userId,
-      );
-      if (existing.length) {
-        const latest = existing.sort((a, b) => b.updatedAt - a.updatedAt)[0];
-        return { sessionId: latest.id, roomCode: latest.state.roomCode };
+      // reuse an open investigation of the same kind that can still be continued
+      const existing = (await this.store.listSummaries(userId))
+        .filter((s) => s.caseId === caseId && s.status === 'active' && s.mode === mode && s.userId === userId)
+        .sort((a, b) => b.updatedAt - a.updatedAt);
+      for (const s of existing) {
+        if (!(await this.resumable(s))) continue;
+        const rec = mode === 'coop' ? await this.store.getSession(s.id) : null;
+        return { sessionId: s.id, roomCode: rec?.state.roomCode };
       }
     }
-    const now = Date.now();
+    await this.rememberEdition(pc);
     const id = crypto.randomUUID();
-    const state = newSessionState(def, hash, now, { id: userId, name: profile.displayName }, mode);
-    if (mode === 'coop') {
-      state.roomCode = await this.newRoomCode(id);
-      logActivity(state, userId, sys('act_open', 'en'), now, 'act_open', []);
+    for (let attempt = 0; ; attempt++) {
+      const now = Date.now();
+      const state = newSessionState(def, pc.edition, now, { id: userId, name: profile.displayName }, mode);
+      if (mode === 'coop') {
+        state.roomCode = await this.newRoomCode(id);
+        logActivity(state, userId, sys('act_open', 'en'), now, 'act_open', []);
+      }
+      const rec: SessionRecord = { id, userId, members: [userId], caseId, updatedAt: now, lastSeen: now, state };
+      try {
+        await this.store.saveSession(rec);
+      } catch (e) {
+        // two rooms drew the same code between check and insert (unique constraint): draw again
+        if ((e as Error).message === 'room_taken' && attempt < 3) continue;
+        throw e;
+      }
+      await this.store.linkMember(userId, id, 'host');
+      await this.emit(userId, 'case_started', { case: caseId, mode, restart });
+      return { sessionId: id, roomCode: state.roomCode };
     }
-    const rec: SessionRecord = { id, userId, members: [userId], caseId, updatedAt: now, lastSeen: now, state };
-    await this.store.saveSession(rec);
-    await this.store.linkMember(userId, id, 'host');
-    await this.emit(userId, 'case_started', { case: caseId, mode, restart });
-    return { sessionId: id, roomCode: state.roomCode };
   }
 
   async joinRoom(userId: string, rawCode: string): Promise<{ sessionId: string }> {
@@ -184,7 +363,7 @@ export class GameService {
     const sessionId = code.length === 6 ? await this.store.findRoom(code) : null;
     if (!sessionId) throw new ServiceError('No open room with that code.', 'not_found');
     const profile = await this.ensureProfile(userId);
-    return this.mutex.run(sessionId, async () => {
+    return this.mutate(sessionId, async () => {
       const rec = await this.store.getSession(sessionId);
       if (!rec) throw new ServiceError('No open room with that code.', 'not_found');
       const st = normaliseState(rec.state, rec.userId);
@@ -193,15 +372,20 @@ export class GameService {
       if (st.status !== 'active') throw new ServiceError('That investigation is already closed.', 'conflict');
       if (st.roomLocked) throw new ServiceError('The lead investigator has locked this room.', 'locked');
       if (rec.members.length >= MAX_PLAYERS) throw new ServiceError(`This room is full (${MAX_PLAYERS} investigators).`, 'conflict');
-      const lc = await this.locked(rec.caseId);
-      if (lc.hash !== st.caseHash) throw new ServiceError('That room is on an earlier edition of the case file.', 'conflict');
-      const { def } = lc;
+      let def: Def;
+      try {
+        def = await this.defFor(rec.caseId, st.caseHash, false);
+      } catch {
+        throw new ServiceError('That room is on an earlier edition of the case file.', 'conflict');
+      }
       if (def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus') throw new ServiceError('This case requires Detective Plus.', 'locked');
       const now = Date.now();
       rec.members.push(userId);
       st.players[userId] = { name: profile.displayName, role: 'investigator', joinedAt: now };
       // wave 5: a bigger team means a smaller budget each (only while nobody has spent anything today)
       if (st.v2) refreshBudget(def, st);
+      // the newcomer's clock is fixed now, at the share for the team as it is (the view never writes it: C4)
+      if (teamOf(def, st)) clockOf(def, st, userId);
       logActivity(st, userId, sys('act_join', 'en'), now, 'act_join', []);
       st.version += 1;
       rec.updatedAt = now;
@@ -216,19 +400,20 @@ export class GameService {
     const rec = await this.store.getSession(sessionId);
     rec && (rec.members ??= [rec.userId]);
     if (!rec || !rec.members.includes(userId)) throw new ServiceError('Investigation not found.', 'not_found');
-    const ownerName = (await this.store.getProfile(rec.userId))?.displayName;
+    const ownerName = (await this.getProfile(rec.userId))?.displayName;
     normaliseState(rec.state, rec.userId, ownerName);
-    // seats follow the players' current names
-    for (const id of Object.keys(rec.state.players)) {
-      const name = id === rec.userId ? ownerName : (await this.store.getProfile(id))?.displayName;
-      if (name) rec.state.players[id].name = name;
-    }
-    const lc = await this.locked(rec.caseId);
-    // a closed case stays readable (its result is stored); an open one may not continue on a changed truth
-    if (lc.hash !== rec.state.caseHash && !(readOnly && rec.state.status === 'closed')) {
-      throw new ServiceError('This investigation was opened on an earlier edition of the case file and can no longer continue.', 'conflict');
-    }
-    return { rec, def: lc.def };
+    // seats follow the players' current names (profiles in parallel, cached per request window)
+    const ids = Object.keys(rec.state.players);
+    const names = await Promise.all(ids.map((id) => (id === rec.userId ? ownerName : this.getProfile(id).then((p) => p?.displayName))));
+    ids.forEach((id, i) => { if (names[i]) rec.state.players[id].name = names[i]!; });
+    // H1: the session runs on the edition it started on (a closed one stays readable on the current text)
+    const def = await this.defFor(rec.caseId, rec.state.caseHash, readOnly && rec.state.status === 'closed');
+    return { rec, def };
+  }
+
+  /** The definition of an already loaded session (its own edition). */
+  private sessionDef(rec: SessionRecord) {
+    return this.defFor(rec.caseId, rec.state.caseHash, true);
   }
 
   private async online(sessionId: string): Promise<string[]> {
@@ -239,16 +424,19 @@ export class GameService {
 
   /** Cheap heartbeat: marks the caller online and tells them whether the shared state changed. */
   async pulse(userId: string, sessionId: string): Promise<Pulse> {
-    const rec = await this.store.getSession(sessionId);
-    if (!rec || !(rec.members ?? [rec.userId]).includes(userId)) throw new ServiceError('Investigation not found.', 'not_found');
+    // H2: version, members and presence in one read; the state itself is never loaded here
+    const info = await this.store.pulseInfo(sessionId);
+    if (!info || !info.members.includes(userId)) throw new ServiceError('Investigation not found.', 'not_found');
     await this.store.touch(sessionId, userId);
-    return { version: rec.state.version ?? 1, online: await this.online(sessionId), status: rec.state.status };
+    const now = Date.now();
+    const online = Object.entries({ ...info.presence, [userId]: now }).filter(([, t]) => now - t < ONLINE_MS).map(([id]) => id);
+    return { version: info.version, online, status: info.status };
   }
 
   // ───────────────────────────── room management (host)
 
   private async roomAction(userId: string, sessionId: string, fn: (rec: SessionRecord) => Promise<[SysKey, string[]]> | [SysKey, string[]]): Promise<{ ok: true }> {
-    return this.mutex.run(sessionId, async () => {
+    return this.mutate(sessionId, async () => {
       const { rec } = await this.load(userId, sessionId, true);
       if (rec.state.mode !== 'coop') throw new ServiceError('This is a solo investigation.', 'conflict');
       const [key, args] = await fn(rec);
@@ -279,7 +467,7 @@ export class GameService {
       rec.members = rec.members.filter((m) => m !== targetId);
       delete rec.state.players[targetId];
       await this.store.unlinkMember(targetId, sessionId);
-      const { def } = await this.locked(rec.caseId);
+      const def = await this.sessionDef(rec);
       if (rec.state.v2) refreshBudget(def, rec.state);
       await this.endDayIfAllDone(rec, def, userId, [userId], await this.localeFor(userId));
       return ['act_remove', [name]];
@@ -293,13 +481,13 @@ export class GameService {
   private async memberGone(rec: SessionRecord, userId: string) {
     const st = rec.state;
     if (!st.v2?.team) return;
-    const { def } = await this.locked(rec.caseId);
+    const def = await this.sessionDef(rec);
     const shared = team.memberLeaves(def, st, userId, Date.now());
     if (shared > 0) logActivity(st, userId, sys('act_share_left', 'en', String(shared)), Date.now(), 'act_share_left', [String(shared)]);
   }
 
   async leave(userId: string, sessionId: string): Promise<{ ok: true }> {
-    await this.mutex.run(sessionId, async () => {
+    await this.mutate(sessionId, async () => {
       const { rec, def } = await this.load(userId, sessionId, true);
       if (rec.state.hostId === userId) {
         // wave 5: the lead may leave a room with others in it; the longest-serving member takes over
@@ -314,6 +502,8 @@ export class GameService {
       if (rec.state.v2 && rec.state.mode === 'coop') refreshBudget(def, rec.state);
       logActivity(rec.state, userId, sys('act_left', 'en'), Date.now(), 'act_left', []);
       await this.endDayIfAllDone(rec, def, userId, [], await this.localeFor(userId));
+      // the owner row follows the lead, so the session survives the old owner's account being deleted (H6)
+      if (rec.userId === userId && rec.state.hostId !== userId) rec.userId = rec.state.hostId;
       rec.state.version += 1;
       rec.updatedAt = Date.now();
       await this.store.saveSession(rec);
@@ -322,46 +512,45 @@ export class GameService {
     return { ok: true };
   }
 
-  private rateLimit(userId: string) {
-    const now = Date.now();
-    const list = (this.recent.get(userId) ?? []).filter((t) => now - t < 60_000);
-    if (list.length >= this.opts.perMinute) throw new ServiceError('Slow down — give the suspect a moment.', 'rate_limited');
-    list.push(now);
-    this.recent.set(userId, list);
-  }
-
   // ───────────────────────────────────────────────────────────── investigation desk
 
   /** Content language: the profile setting wins, then the device (Accept-Language), then English. */
   async localeFor(userId: string, hint?: Locale): Promise<Locale> {
-    const p = await this.store.getProfile(userId);
+    const p = await this.getProfile(userId);
     return p?.locale ?? hint ?? 'en';
   }
 
   async setLocale(userId: string, locale: Locale | null) {
     const p = await this.ensureProfile(userId);
     p.locale = locale ?? undefined;
-    await this.store.saveProfile(p);
+    await this.saveProfile(p);
     return this.profile(userId);
   }
 
-  private projectV2For(def: Def, rec: SessionRecord, userId: string, online: string[], locale: Locale): InvestigationView {
+  /**
+   * Project the view for one member. The "seen" marker (what counts as new) lives in the presence row, not in the
+   * session state (C4: a GET never writes the state); the state's own marker is only a fallback for old sessions.
+   * Marks the viewer online with the new marker.
+   */
+  private async projectFor(def: Def, rec: SessionRecord, userId: string, locale: Locale, markSeen = true): Promise<InvestigationView> {
     if (!def.v2 || !rec.state.v2) throw new ServiceError('This case has no v2 investigation.', 'not_found');
+    const rows = await this.store.presenceRows(rec.id);
+    const now = Date.now();
+    const v2s = rec.state.v2;
+    v2s.seen[userId] = Math.max(v2s.seen[userId] ?? 0, rows[userId]?.seen ?? 0);
+    const online = Object.entries({ ...Object.fromEntries(Object.entries(rows).map(([k, r]) => [k, r.at])), [userId]: now })
+      .filter(([, t]) => now - t < ONLINE_MS).map(([id]) => id);
     const view = projectV2(def, rec.state, rec.id, userId, online, locale);
-    rec.state.v2.seen[userId] = rec.state.v2.seq;
+    if (markSeen) v2s.seen[userId] = v2s.seq;
+    await this.store.touch(rec.id, userId, markSeen ? v2s.seq : undefined);
     return view;
   }
 
+  /** GET: read-only (no lock, no state write). Only the presence row is touched. */
   async viewV2(userId: string, sessionId: string, hint?: Locale): Promise<InvestigationView> {
     const locale = await this.localeFor(userId, hint);
-    return this.mutex.run(sessionId, async () => {
-      const { rec, def } = await this.load(userId, sessionId, true);
-      await this.store.touch(sessionId, userId);
-      const v = this.projectV2For(def, rec, userId, await this.online(sessionId), locale);
-      rec.lastSeen = Date.now();
-      await this.store.saveSession(rec);
-      return v;
-    });
+    const { rec, def } = await this.load(userId, sessionId, true);
+    return this.projectFor(def, rec, userId, locale);
   }
 
   /**
@@ -396,7 +585,8 @@ export class GameService {
     } = {},
   ): Promise<V2Response> {
     const locale = await this.localeFor(userId, hint);
-    return this.mutex.run(sessionId, async () => {
+    const tracked: { t?: [string, Props] } = {};
+    const out = await this.mutate(sessionId, async () => {
       const { rec, def } = await this.load(userId, sessionId);
       if (!def.v2 || !rec.state.v2) throw new ServiceError('This case has no v2 investigation.', 'not_found');
       const now = Date.now();
@@ -417,12 +607,16 @@ export class GameService {
         if (event.kind !== 'end_day') event.dayEnded = await this.endDayIfAllDone(rec, def, userId, [userId], locale);
       }
       rec.updatedAt = now;
+      rec.lastSeen = now;
       await this.store.saveSession(rec);
-      await this.store.touch(sessionId, userId);
       const t = opts.track?.(event, rec);
-      if (t) await this.emit(userId, t[0], { case: rec.caseId, mode: rec.state.mode, day: rec.state.v2.day, cost: event.cost, ...t[1] });
-      return { view: this.projectV2For(def, rec, userId, await this.online(sessionId), locale), event };
+      // analytics only once the save went through (a lost race re-runs the step and must not count twice)
+      if (t) tracked.t = [t[0], { case: rec.caseId, mode: rec.state.mode, day: rec.state.v2.day, cost: event.cost, ...t[1] }];
+      // the marker of what is "new" moves on the next GET (as before), not with the action's own view
+      return { view: await this.projectFor(def, rec, userId, locale, false), event };
     });
+    if (tracked.t) await this.emit(userId, tracked.t[0], tracked.t[1]);
+    return out;
   }
 
   travel(userId: string, sessionId: string, locationId: string, hint?: Locale) {
@@ -508,26 +702,34 @@ export class GameService {
   async ask(userId: string, sessionId: string, suspectId: string, message: string, hint?: Locale) {
     const text = message.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 400);
     if (!text) throw new ServiceError('Ask something.', 'bad_request', 'bad_fill');
-    this.rateLimit(userId);
+    await this.limit(userId, 'ask', 'Slow down — give the suspect a moment.');
+    // the session must exist and be ours before a question is spent or a model is called
+    const { def } = await this.load(userId, sessionId);
+    const suspect = def.suspects.find((s) => s.id === suspectId);
+    if (!suspect) throw new ServiceError('Unknown suspect.', 'not_found');
     const profile = await this.ensureProfile(userId);
     const plan = effectivePlan(profile);
     const day = new Date().toISOString().slice(0, 10);
-    if ((await this.store.countQuestions(userId, day)) >= DAILY_LIMIT[plan]) {
+    // M2: check and take in one step (parallel asks can no longer slip past the allowance)
+    if (!(await this.store.consumeQuestion(userId, day, DAILY_LIMIT[plan])).allowed) {
       await this.emit(userId, 'quota_reached', { limit: DAILY_LIMIT[plan] });
       throw new ServiceError(sys(plan === 'plus' ? 'quota_plus' : 'quota_free', await this.localeFor(userId, hint)), 'quota', 'quota');
     }
-    const overBudget = (await this.store.costToday(userId, day)) >= this.opts.aiDailyCap[plan];
-    const ai: GatewayConfig = overBudget ? { ...this.ai, provider: null } : this.ai;
-    return this.actV2(userId, sessionId, hint, async (ctx, _rec, def) => {
-      const suspect = def.suspects.find((s) => s.id === suspectId);
-      if (!suspect) throw new ActionError('Unknown suspect.', 'not_found');
+    try {
+      const overBudget = (await this.store.costToday(userId, day)) >= this.opts.aiDailyCap[plan];
+      const ai: GatewayConfig = overBudget ? { ...this.ai, provider: null } : this.ai;
+      // M3: the model call runs before the session lock (it only needs the suspect); the result is applied — and every
+      // rule re-checked by v2.ask — inside the lock, on the fresh state
       const logged: Promise<void>[] = [];
       const cls = await classifyQuestion(ai, suspect, text, (u) => { logged.push(this.store.logUsage(userId, sessionId, u).catch(() => undefined)); });
-      const e = v2.ask(ctx, suspectId, text, cls);
-      await this.store.incrementQuestions(userId, day);
       await Promise.all(logged);
-      return e;
-    }, { track: (e) => ['free_question', { suspect: suspectId, outcome: e.outcome }] });
+      return await this.actV2(userId, sessionId, hint, (ctx) => v2.ask(ctx, suspectId, text, cls),
+        { track: (e) => ['free_question', { suspect: suspectId, outcome: e.outcome }] });
+    } catch (e) {
+      // a refused question (interview not open, refused today, …) gives the allowance back
+      await this.store.incrementQuestions(userId, day, -1).catch(() => undefined);
+      throw e;
+    }
   }
 
   deduce(userId: string, sessionId: string, deductionId: string, filing: v2.DeductionFiling, hint?: Locale) {
@@ -662,7 +864,7 @@ export class GameService {
   }
 
   private async logAs(sessionId: string, actorId: string, key: SysKey) {
-    await this.mutex.run(sessionId, async () => {
+    await this.mutate(sessionId, async () => {
       const rec = await this.store.getSession(sessionId);
       if (!rec) return;
       logActivity(rec.state, actorId, sys(key, 'en'), Date.now(), key, []);
@@ -675,10 +877,13 @@ export class GameService {
 
   async profile(userId: string, hint?: Locale): Promise<Profile> {
     const p = await this.ensureProfile(userId);
-    const sessions = await this.store.listSessions(userId);
+    // H2: light rows only (no state per session)
+    const sessions = await this.store.listSummaries(userId);
     const reg = await this.cases();
-    const closed = sessions.filter((s) => s.state.status === 'closed' && s.state.result);
-    const correct = closed.filter((s) => s.state.result!.culpritCorrect);
+    const closed = sessions.filter((s) => s.status === 'closed' && s.score !== undefined);
+    const correct = closed.filter((s) => s.culpritCorrect);
+    const open = new Set<string>();
+    for (const s of sessions) if (s.status !== 'closed' && (await this.resumable(s))) open.add(s.id);
     const bestByCase = new Map<string, number>();
     for (const s of sessions) {
       const n = starsOf(s);
@@ -689,7 +894,7 @@ export class GameService {
     const locale = p.locale ?? hint ?? 'en';
     const rankName = (i: number) => sys(`rank_${i}` as SysKey, locale);
     const day = new Date().toISOString().slice(0, 10);
-    const scores = closed.map((s) => s.state.result!.score);
+    const scores = closed.map((s) => s.score!);
     return {
       userId,
       displayName: p.displayName,
@@ -706,7 +911,7 @@ export class GameService {
         correctAccusations: correct.length,
         averageScore: scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0,
         bestScore: scores.length ? Math.max(...scores) : 0,
-        questionsAsked: sessions.reduce((n, s) => n + (s.state.v2?.log ?? []).filter((e) => e.from === 'player' && e.action === 'ask' && (e.actorId ?? s.userId) === userId).length, 0),
+        questionsAsked: sessions.reduce((n, s) => n + (s.asked?.[userId] ?? 0), 0),
       },
       usage: {
         questionsToday: await this.store.countQuestions(userId, day),
@@ -714,12 +919,12 @@ export class GameService {
         aiPhrasingToday: !!this.ai.provider && (await this.store.costToday(userId, day)) < this.opts.aiDailyCap[effectivePlan(p)],
       },
       history: sessions
-        // an open investigation on an earlier edition of its case can never be continued: leave it out
-        .filter((s) => s.state.status === 'closed' || !reg.get(s.caseId) || reg.get(s.caseId)!.hash === s.state.caseHash)
+        // an open investigation that can no longer be continued (its edition is gone) is left out
+        .filter((s) => s.status === 'closed' || !reg.get(s.caseId) || open.has(s.id))
         .sort((a, b) => b.updatedAt - a.updatedAt)
         .map((s) => ({
-          sessionId: s.id, caseId: s.caseId, title: tx(reg.get(s.caseId)?.def.meta.title ?? s.caseId, locale), status: s.state.status,
-          score: s.state.result?.score, stars: starsOf(s), rating: s.state.result?.rating, at: s.updatedAt,
+          sessionId: s.id, caseId: s.caseId, title: tx(reg.get(s.caseId)?.def.meta.title ?? s.caseId, locale), status: s.status,
+          score: s.score, stars: starsOf(s), rating: s.rating, at: s.updatedAt,
         })),
     };
   }
@@ -731,7 +936,7 @@ export class GameService {
     const was = effectivePlan(p);
     p.plusUntil = until;
     p.plan = effectivePlan(p);
-    await this.store.saveProfile(p);
+    await this.saveProfile(p);
     return { was, now: p.plan };
   }
 
@@ -764,23 +969,92 @@ export class GameService {
     return this.profile(userId);
   }
 
-  /** RevenueCat to us. Returns false when the request is not authentic. */
+  /**
+   * RevenueCat to us. Returns false when the request is not authentic.
+   *
+   * H3: with the RevenueCat secret configured (production) the event is only a signal that "something changed for
+   * these users": we ask RevenueCat for each subscriber's current entitlement and store that, so a late or retried
+   * EXPIRATION can never undo a RENEWAL, refunds and transfers are handled, and grace periods count (RevenueCat's
+   * expires_date already includes them). Throws when RevenueCat cannot be reached, so the webhook answers 5xx and
+   * RevenueCat retries. Without the secret (development, tests) the event body is interpreted as before.
+   */
   async handleRevenueCatWebhook(authorization: string | undefined, body: unknown): Promise<boolean> {
     const secret = this.opts.billing.webhookAuth;
     const strip = (v: string) => v.replace(/^Bearer\s+/i, '');
     if (!secret || !authorization || !safeEqual(strip(authorization), strip(secret))) return false;
-    const outcome = interpretWebhook(this.opts.billing, body);
+    const b = this.opts.billing;
+    if (b.revenueCatSecret) {
+      const subject = webhookSubject(body);
+      if (!subject) return true;
+      for (const userId of subject.userIds) {
+        const check = await fetchEntitlement(b, userId);
+        const r = await this.setPlusUntil(userId, check.active ? check.until : null);
+        await this.emit(userId, check.active ? 'subscription_event' : 'plus_ended', { type: subject.type, product: check.productId, changed: r.was !== r.now, via: 'webhook' });
+      }
+      return true;
+    }
+    const outcome = interpretWebhook(b, body);
     if (!outcome) return true;
+    if (outcome.until === null && outcome.expiredAt !== undefined) {
+      // an expiry about an older period than the one we know of (out-of-order delivery) changes nothing
+      const p = await this.getProfile(outcome.userId);
+      if (p?.plusUntil && p.plusUntil > outcome.expiredAt + 60_000) return true;
+    }
     const r = await this.setPlusUntil(outcome.userId, outcome.until);
     await this.emit(outcome.userId, outcome.until === null ? 'plus_ended' : 'subscription_event', { type: outcome.type, product: outcome.productId, changed: r.was !== r.now });
     return true;
+  }
+
+  // ───────────────────────────── account deletion (H6)
+
+  /**
+   * Erase the player: their own sessions go; a shared room they are in carries on without them (the lead passes to
+   * the longest-serving member, who also becomes the owner); profile, quotas, AI usage and presence go; analytics are
+   * told to forget them; and, where configured, the sign-in identity is deleted too. Idempotent.
+   */
+  async deleteAccount(userId: string): Promise<{ ok: true }> {
+    const sessions = await this.store.listSummaries(userId);
+    for (const s of sessions) {
+      const rec = await this.store.getSession(s.id).catch(() => null);
+      if (!rec) continue;
+      const others = (rec.members ?? [rec.userId]).filter((m) => m !== userId);
+      if (rec.state.mode === 'coop' && others.length) {
+        try {
+          await this.leave(userId, s.id);
+          continue;
+        } catch {
+          // a room we cannot leave cleanly (closed, or its edition is gone): hand the owner row on and drop our link
+          await this.mutate(s.id, async () => {
+            const cur = await this.store.getSession(s.id);
+            if (!cur) return;
+            cur.members = (cur.members ?? [cur.userId]).filter((m) => m !== userId);
+            if (cur.userId === userId && cur.members.length) {
+              cur.userId = cur.members.includes(cur.state.hostId) && cur.state.hostId !== userId ? cur.state.hostId : cur.members[0];
+              cur.state.hostId = cur.userId;
+            }
+            delete cur.state.players?.[userId];
+            cur.state.version += 1;
+            await this.store.saveSession(cur);
+          }).catch(() => undefined);
+          await this.store.unlinkMember(userId, s.id).catch(() => undefined);
+          continue;
+        }
+      }
+      if (rec.userId === userId) await this.store.deleteSession(s.id);
+      else await this.store.unlinkMember(userId, s.id).catch(() => undefined);
+    }
+    await this.opts.analytics.forget(userId);
+    await this.store.deleteUserData(userId);
+    this.profiles.delete(userId);
+    if (this.opts.deleteAuthUser) await this.opts.deleteAuthUser(userId);
+    return { ok: true };
   }
 
   async setAnalyticsOptOut(userId: string, optOut: boolean) {
     const p = await this.ensureProfile(userId);
     if (optOut && !p.analyticsOptOut) await this.emit(userId, 'analytics_opted_out');
     p.analyticsOptOut = optOut;
-    await this.store.saveProfile(p);
+    await this.saveProfile(p);
     return this.profile(userId);
   }
 
@@ -800,7 +1074,7 @@ export class GameService {
   async rename(userId: string, displayName: string) {
     const p = await this.ensureProfile(userId);
     p.displayName = displayName.trim().slice(0, 40) || 'Investigator';
-    await this.store.saveProfile(p);
+    await this.saveProfile(p);
     return this.profile(userId);
   }
 }
