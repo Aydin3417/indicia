@@ -58,11 +58,16 @@ export function ForkCard({ fork, view, art, altText }: { fork: NightForkView; vi
             const chosen = fork.chosen === o.id;
             const faded = !open && !chosen;
             const busy = pending === `fork:${o.id}`;
+            // wave 10 (ui.md B3): the whole option is the target, a big card, not only its small button
+            const pickable = open && lead && !pending;
             return (
-              <View
+              <Pressable
                 key={o.id}
+                onPress={pickable ? () => choose(o.id) : undefined}
+                disabled={!pickable}
+                accessibilityRole={open && lead ? 'button' : undefined}
                 accessibilityLabel={`${o.label}. ${costLine(t, o, view.clock.dayStart).join('. ')}`}
-                style={[s.option, chosen && s.optionChosen, faded && s.optionFaded]}
+                style={({ pressed }) => [s.option, open && lead && s.optionBig, chosen && s.optionChosen, faded && s.optionFaded, pressed && { borderColor: color.stamp }]}
                 testID={`fork-option-${o.id}`}
               >
                 <PaperText style={s.optLabel}>{o.label}</PaperText>
@@ -75,7 +80,7 @@ export function ForkCard({ fork, view, art, altText }: { fork: NightForkView; vi
                 {open && lead ? (
                   <Button label={t('night.fork.choose')} kind="primary" compact busy={busy} disabled={!!pending && !busy} onPress={() => choose(o.id)} style={{ marginTop: space.md, alignSelf: 'flex-start' }} />
                 ) : null}
-              </View>
+              </Pressable>
             );
           })}
         </View>
@@ -106,6 +111,7 @@ const s = StyleSheet.create({
   prompt: { fontFamily: font.serif, fontSize: 17, lineHeight: 23, marginTop: space.md, color: color.stamp },
   options: { marginTop: space.md, gap: space.sm },
   option: { padding: space.md, borderRadius: radius.sm, borderWidth: 1, borderColor: color.paperEdge, backgroundColor: 'rgba(255,255,255,0.18)' },
+  optionBig: { padding: space.lg, borderWidth: 1.5, backgroundColor: 'rgba(255,255,255,0.32)' },
   optionChosen: { borderColor: color.stamp, borderWidth: 1.5 },
   optionFaded: { opacity: 0.55 },
   optLabel: { fontFamily: font.sansMedium, fontSize: 15, lineHeight: 20 },

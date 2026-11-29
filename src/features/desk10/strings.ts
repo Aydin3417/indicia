@@ -21,16 +21,12 @@ const en = {
   'w10.fork.report': 'The day’s report',
   // finale
   'w10.lineup.hint': 'Tap a face to charge them.',
-  'w10.round.held': 'Held',
-  'w10.round.slipped': 'Slipped',
   'w10.verdict.rank': '{n}★ to {rank}',
-  'w10.verdict.rank_one': '1★ to {rank}',
   'w10.verdict.rankTop': 'Rank: {rank}',
   'w10.verdict.details': 'Why these stars',
   'w10.verdict.hide': 'Hide',
   // map
   'w10.map.unexamined': '{n} unexamined',
-  'w10.map.unexamined_one': '1 unexamined',
   'w10.map.done': 'Examined',
   // notebook
   'w10.nb.open': 'Open',
@@ -50,8 +46,6 @@ const tr = {
   'w10.fork.letTeam': 'Sabah ekibi halletsin',
   'w10.fork.report': 'Günün raporu',
   'w10.lineup.hint': 'Suçlayacağın kişinin yüzüne dokun.',
-  'w10.round.held': 'Tuttu',
-  'w10.round.slipped': 'Kaçtı',
   'w10.verdict.rank': '{rank} rütbesine {n}★',
   'w10.verdict.rankTop': 'Rütbe: {rank}',
   'w10.verdict.details': 'Yıldızların gerekçesi',

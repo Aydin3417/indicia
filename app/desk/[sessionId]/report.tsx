@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { altOf, caseArtKey, itemArt, nightArt, preload, reportArt } from '../../../src/art';
 import { ForkCard, NightPlate } from '../../../src/features/night';
@@ -8,17 +8,25 @@ import { Button, Eyebrow, Paper, PaperText, Screen, Section, Stamp, T, TopBar } 
 import { Icon } from '../../../src/components/Icon';
 import { ToastGuard } from '../../../src/components/Toasts';
 import { useDesk } from '../../../src/state/desk';
+import { toast } from '../../../src/state/toasts';
 import { fmtMinutes, useT } from '../../../src/i18n';
 import { fmtGameTime } from '../../../src/features/desk/format';
+import { useAction } from '../../../src/features/desk/useAction';
 import { color, font, space } from '../../../src/theme/tokens';
 
 const MAX_FACTS = 6;
 
-/** Daily report: what the day turned up, what is still cooking in the lab, and the night's event (PLAN §3.1). */
+/**
+ * Daily report: what the day turned up, what is still cooking in the lab, and the night's event (PLAN §3.1).
+ * Wave 10 (ui.md B3): while the night's decision is open it is the page's first step, right under the night's
+ * picture, and the footer cannot move on to the morning until it is made (or handed to the morning team, which is
+ * the default option, chosen out loud instead of silently).
+ */
 export default function DayReport() {
   const t = useT();
   const { sessionId, day, fresh } = useLocalSearchParams<{ sessionId: string; day?: string; fresh?: string }>();
   const view = useDesk((s) => s.view)!;
+  const { run, pending } = useAction();
   const report = view.reports.find((r) => String(r.day) === day) ?? view.reports[view.reports.length - 1];
   const isFresh = fresh === '1';
   const waiting = view.phase === 'awaiting_finale';
@@ -30,12 +38,24 @@ export default function DayReport() {
   const nightPic = report ? nightArt(caseKey, report.day, report.night as (typeof report.night & { id?: string }) | undefined, leoExplained) : undefined;
   // the fork: the live one while it waits (it may be newer than the report), else the settled one from history
   const fork = report?.fork ? (view.fork && view.fork.id === report.fork.id ? view.fork : report.fork) : undefined;
+  const lead = view.mode !== 'coop' || !!view.room?.isHost;
+  // the decision step: an open fork the player can answer
+  const deciding = !!fork && fork.pending && !fork.chosen && lead;
   useEffect(() => { preload([nightPic]); }, [nightPic]);
+  // once the page opened as a decision it keeps that layout after the choice (no jump of the card to the bottom)
+  const stepMode = useRef(false);
+  if (deciding) stepMode.current = true;
+  const asStep = !!fork && (stepMode.current || fork.pending);
 
   const next = () => {
     if (!isFresh) { if (router.canGoBack()) router.back(); else router.replace(base); return; }
     if (view.phase !== 'investigating') router.replace(`${base}/finale`);
     else router.dismissTo(base); // back to the desk tabs already in the stack, not a second copy
+  };
+  const letTeam = async () => {
+    if (!fork?.defaultOption) return;
+    const r = await run(`fork:${fork.defaultOption}`, 'night-choice', { optionId: fork.defaultOption });
+    if (r?.event?.message) toast({ title: t('night.fork.toastTitle'), text: r.event.message, tone: 'neutral' });
   };
 
   if (!report) {
@@ -48,23 +68,59 @@ export default function DayReport() {
   }
 
   const extraFacts = Math.max(0, report.facts.length - MAX_FACTS);
+  const nightPaper = report.night ? (
+    <Paper>
+      <View style={s.nightHead}>
+        <Icon name="moon" size={18} tint={color.inkDim} />
+        <Stamp label={t('desk.report.nightStamp')} rotate={-3} />
+      </View>
+      <PaperText style={{ fontFamily: font.serif, fontSize: 21, lineHeight: 26, marginTop: space.md }}>{report.night.title}</PaperText>
+      <PaperText style={{ marginTop: space.sm }}>{report.night.text}</PaperText>
+      {report.night.newFacts.length || report.night.newEvidence.length ? (
+        <PaperText mono dim style={{ marginTop: space.md }}>
+          {t('desk.report.nightAdds', { facts: report.night.newFacts.length, evidence: report.night.newEvidence.length })}
+        </PaperText>
+      ) : null}
+    </Paper>
+  ) : null;
+
+  const footer = deciding ? (
+    // no way past the night without a decision: the default is something the player picks, not something that happens
+    <View style={{ gap: space.sm }}>
+      <Button label={t('w10.fork.decide')} icon="moon" disabled onPress={() => undefined} />
+      {fork?.defaultOption ? (
+        <Button label={t('w10.fork.letTeam')} kind="ghost" busy={pending === `fork:${fork.defaultOption}`} onPress={letTeam} />
+      ) : null}
+    </View>
+  ) : (
+    <Button
+      label={!isFresh ? t('common.back') : waiting || view.phase !== 'investigating' ? t('desk.report.toProsecutor') : t('desk.report.nextMorning', { d: view.clock.day })}
+      icon={isFresh && waiting ? 'gavel' : undefined}
+      onPress={next}
+    />
+  );
 
   return (
     <Screen texture="desk" footer={
       // the report's top (the night, the fork card) is what the player is reading: toasts go above this footer
-      <ToastGuard edge="bottom" style={s.footer}>
-        <Button
-          label={!isFresh ? t('common.back') : waiting || view.phase !== 'investigating' ? t('desk.report.toProsecutor') : t('desk.report.nextMorning', { d: view.clock.day })}
-          icon={isFresh && waiting ? 'gavel' : undefined}
-          onPress={next}
-        />
-      </ToastGuard>
+      <ToastGuard edge="bottom" style={s.footer}>{footer}</ToastGuard>
     }>
       <TopBar onBack={isFresh ? false : undefined} eyebrow={view.case.caseNumber} title={t('desk.report.title', { d: report.day })} />
-      <NightPlate art={dayArt} alt={altOf(dayArt, view.locale)} maxHeight={230} style={{ marginBottom: space.lg }} />
+
+      {asStep && fork ? (
+        // the decision step: the night's picture, then the choice, above the fold
+        <Animated.View entering={FadeInDown.duration(320)} testID="report-fork-step">
+          <NightPlate art={nightPic ?? dayArt} alt={altOf(nightPic ?? dayArt, view.locale)} maxHeight={190} style={{ marginBottom: space.md }} />
+          <ForkCard fork={fork} view={view} />
+          {nightPaper ? <View style={{ marginTop: space.lg }}>{nightPaper}</View> : null}
+          <Eyebrow style={{ marginTop: space.xl }}>{t('w10.fork.report')}</Eyebrow>
+        </Animated.View>
+      ) : (
+        <NightPlate art={dayArt} alt={altOf(dayArt, view.locale)} maxHeight={230} style={{ marginBottom: space.lg }} />
+      )}
 
       <Animated.View entering={FadeInDown.duration(320)}>
-        <View style={s.statRow}>
+        <View style={[s.statRow, asStep ? { marginTop: space.sm } : null]}>
           <Stat n={report.facts.length} label={t('desk.report.statFacts')} />
           <Stat n={report.evidence.length} label={t('desk.report.statEvidence')} />
           <Stat n={report.deductionsConfirmed.length} label={t('desk.report.statConfirmed')} />
@@ -85,12 +141,15 @@ export default function DayReport() {
 
       {report.evidence.length ? (
         <Section title={t('desk.report.evidence')}>
-          {report.evidence.map((e) => (
-            <View key={e.id} style={s.ev}>
-              {itemArt(e.id, view.notebook.evidence.find((x) => x.id === e.id)?.kind) ? <Image source={itemArt(e.id, view.notebook.evidence.find((x) => x.id === e.id)?.kind)!.art.src} style={s.evThumb} /> : <View style={[s.evThumb, s.evEmpty]}><Icon name="evidence" size={16} tint={color.textFaint} /></View>}
-              <T v="body" style={{ flex: 1 }}>{e.name}</T>
-            </View>
-          ))}
+          {report.evidence.map((e) => {
+            const pic = itemArt(e.id, view.notebook.evidence.find((x) => x.id === e.id)?.kind);
+            return (
+              <View key={e.id} style={s.ev}>
+                {pic ? <Image source={pic.art.src} style={s.evThumb} /> : <View style={[s.evThumb, s.evEmpty]}><Icon name="evidence" size={16} tint={color.textFaint} /></View>}
+                <T v="body" style={{ flex: 1 }}>{e.name}</T>
+              </View>
+            );
+          })}
         </Section>
       ) : null}
 
@@ -116,32 +175,19 @@ export default function DayReport() {
         </Section>
       ) : null}
 
-      {report.night ? (
+      {report.night && !asStep ? (
         <Animated.View entering={FadeInDown.delay(250).duration(400)}>
           <Section title={t('desk.report.night')}>
             <NightPlate art={nightPic} alt={altOf(nightPic, view.locale)} maxHeight={220} style={{ marginBottom: space.md }} />
-            <Paper>
-              <View style={s.nightHead}>
-                <Icon name="moon" size={18} tint={color.inkDim} />
-                <Stamp label={t('desk.report.nightStamp')} rotate={-3} />
-              </View>
-              <PaperText style={{ fontFamily: font.serif, fontSize: 21, lineHeight: 26, marginTop: space.md }}>{report.night.title}</PaperText>
-              <PaperText style={{ marginTop: space.sm }}>{report.night.text}</PaperText>
-              {report.night.newFacts.length || report.night.newEvidence.length ? (
-                <PaperText mono dim style={{ marginTop: space.md }}>
-                  {t('desk.report.nightAdds', { facts: report.night.newFacts.length, evidence: report.night.newEvidence.length })}
-                </PaperText>
-              ) : null}
-            </Paper>
+            {nightPaper}
           </Section>
         </Animated.View>
       ) : null}
 
-      {fork ? (
-        <Animated.View entering={FadeInDown.delay(350).duration(400)}>
-          <Section title={t('night.fork.eyebrow')}>
-            <ForkCard fork={fork} view={view} art={report.night ? undefined : nightPic} />
-          </Section>
+      {fork && !asStep ? (
+        // settled (history): the card says which way it went; its own eyebrow names it, no second heading (ui.md B4)
+        <Animated.View entering={FadeInDown.delay(350).duration(400)} style={{ marginTop: space.xl }}>
+          <ForkCard fork={fork} view={view} art={report.night ? undefined : nightPic} />
         </Animated.View>
       ) : null}
 
