@@ -10,6 +10,10 @@ import { color } from '../src/theme/tokens';
 import { usePrefs } from '../src/state/prefs';
 import { useI18n } from '../src/i18n';
 import { Toasts } from '../src/components/Toasts';
+import { hydrateAssistLevel } from '../src/state/assist';
+
+// Wave 10 (U1): no white first frame. Web: public/index.html paints the document charcoal before any JS; native:
+// app.json's splash and root background are #111315, and this view keeps that colour until fonts and prefs load.
 
 // Wave 7: Latin + Turkish subsets of the @expo-google-fonts files (scripts/subset-fonts.py, `npm run fonts`), same
 // family names. 648 → 326 KB gzipped on the web first screen; characters outside the subset fall back to system fonts.
@@ -35,7 +39,7 @@ export default function Root() {
   const hydrateI18n = useI18n((s) => s.hydrate);
   const [langReady, setLangReady] = useState(false);
 
-  useEffect(() => { hydrate(); }, [hydrate]);
+  useEffect(() => { hydrate(); hydrateAssistLevel().catch(() => undefined); }, [hydrate]);
   useEffect(() => { hydrateI18n().finally(() => setLangReady(true)); }, [hydrateI18n]);
   const loaded = (fontsLoaded || !!fontError) && ready && langReady;
   useEffect(() => { if (loaded) SplashScreen.hideAsync().catch(() => undefined); }, [loaded]);

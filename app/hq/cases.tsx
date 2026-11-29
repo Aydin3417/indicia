@@ -25,7 +25,7 @@ export default function CaseLibrary() {
       </View>
       <View style={{ gap: space.md }}>
         {cases.map((c) => (
-          <Card key={c.id} onPress={() => router.push(`/case/${c.id}`)} accent={c.session?.status === 'active' ? color.burgundyBright : undefined} style={{ padding: space.md }}>
+          <Card key={c.id} onPress={() => router.push(`/case/${c.id}`)} accent={c.session?.status === 'active' ? color.burgundyBright : undefined} style={[{ padding: space.md }, c.tier === 'plus' && s.plus]}>
             <View style={s.top}>
               <ArtBox art={coverArt(c.id)} width={92} height={124} style={s.thumb} />
               <View style={{ flex: 1, minWidth: 0 }}>
@@ -39,13 +39,15 @@ export default function CaseLibrary() {
               </View>
             </View>
             <View style={[s.row, { marginTop: space.md, justifyContent: 'flex-start', gap: space.sm, flexWrap: 'wrap' }]}>
-              {c.tutorial ? <Tag label={t('cases.tutorial')} tint={color.amber} /> : null}
-              {c.locked ? <Tag label={t('hq.planPlusName')} tint={color.amber} /> : null}
-              {c.session?.status === 'active' ? <Tag label={t('hq.inProgress')} tint={color.burgundyBright} /> : null}
-              {c.session?.status === 'closed' ? <Tag label={t('cases.closed')} tint={color.greenBright} /> : null}
-              <Tag label={difficultyLabel(c.difficulty)} />
-              <Tag label={t('cases.minutes', { from: c.durationMinutes[0], to: c.durationMinutes[1] })} />
-              <Tag label={t('cases.suspects', { n: c.suspectCount })} />
+              {/* wave 10 (ui.md F3): at most three tags — one status, then difficulty and length */}
+              {[
+                c.locked ? <Tag key="s" label={t('hq.planPlusName')} tint={color.amber} />
+                  : c.session?.status === 'active' ? <Tag key="s" label={t('hq.inProgress')} tint={color.burgundyBright} />
+                  : c.session?.status === 'closed' ? <Tag key="s" label={t('cases.closed')} tint={color.greenBright} />
+                  : c.tutorial ? <Tag key="s" label={t('cases.tutorial')} tint={color.amber} /> : null,
+                <Tag key="d" label={difficultyLabel(c.difficulty)} />,
+                <Tag key="m" label={t('cases.minutes', { from: c.durationMinutes[0], to: c.durationMinutes[1] })} />,
+              ]}
             </View>
           </Card>
         ))}
@@ -58,5 +60,6 @@ export default function CaseLibrary() {
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   top: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
+  plus: { borderColor: 'rgba(184,154,98,0.55)' },
   thumb: { borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, backgroundColor: '#0D0E0F' },
 });

@@ -1,0 +1,106 @@
+// Wave 10 (U1): strings for the new shell pieces (title screen, staged briefing, HQ desk, paywall, assist level).
+// Kept in their own file so the shared dictionaries (en.ts / tr.ts, owned by the content stream) are not touched.
+// `useShellT` reads this table in the current UI language and falls back to the shared `t` for every other key,
+// so a screen can use one translate function for both. Turkish is written in Turkish, not translated from English.
+import { useCallback } from 'react';
+import { translate, useI18n, type Locale, type Translate, type Vars } from './index';
+
+type Table = Record<string, string>;
+
+const en: Table = {
+  // title screen (cold open)
+  'shell.title.hook': 'Everyone lies. Evidence doesn’t.',
+  'shell.title.begin': 'Begin',
+  'shell.title.tap': 'Tap anywhere to begin',
+  'shell.title.preparing': 'Opening the file…',
+
+  // staged briefing
+  'shell.briefing.orders': 'Your orders',
+  'shell.briefing.shift_one': 'One shift · {start}–{end}',
+  'shell.briefing.shift': '{n} days · {start}–{end} each',
+  'shell.briefing.more': 'Read the full report',
+  'shell.briefing.less': 'Hide the full report',
+
+  // headquarters
+  'shell.hq.show': 'Show',
+  'shell.hq.hide': 'Hide',
+  'shell.hq.friendsNote': 'Have a room code from a friend? Join their desk.',
+  'shell.hq.rank': 'Rank',
+
+  // case detail
+  'shell.case.suspects': 'Suspects',
+
+  // paywall
+  'shell.premium.title': 'More cases on your desk.',
+  'shell.premium.sub': 'Every Plus case file as it is released.',
+  'shell.premium.perMonth': '≈ {price} a month',
+  'shell.premium.included': 'What you get',
+  'shell.premium.terms': 'Subscription terms',
+  'shell.premium.close': 'Close',
+  'shell.premium.plusStamp': 'PLUS',
+
+  // settings
+  'shell.settings.assist': 'Assist level',
+  'shell.settings.assist.guided': 'Guided',
+  'shell.settings.assist.detective': 'Detective',
+  'shell.settings.assist.guidedNote': 'A faint glow when you are stuck, and the game points at what is new.',
+  'shell.settings.assist.detectiveNote': 'No glow, no nudges. You find it or you don’t.',
+};
+
+const tr: Table = {
+  'shell.title.hook': 'Herkes yalan söyler. Kanıt söylemez.',
+  'shell.title.begin': 'Başla',
+  'shell.title.tap': 'Başlamak için ekrana dokun',
+  'shell.title.preparing': 'Dosya açılıyor…',
+
+  'shell.briefing.orders': 'Görevin',
+  'shell.briefing.shift_one': 'Tek vardiya · {start}–{end}',
+  'shell.briefing.shift': '{n} gün · her gün {start}–{end}',
+  'shell.briefing.more': 'Raporun tamamını oku',
+  'shell.briefing.less': 'Raporu kapat',
+
+  'shell.hq.show': 'Göster',
+  'shell.hq.hide': 'Gizle',
+  'shell.hq.friendsNote': 'Bir arkadaşından oda kodu mu aldın? Onun masasına geç.',
+  'shell.hq.rank': 'Rütbe',
+
+  'shell.case.suspects': 'Şüpheliler',
+
+  'shell.premium.title': 'Masana yeni dosyalar.',
+  'shell.premium.sub': 'Yayımlanan her Plus dosyası senin.',
+  'shell.premium.perMonth': 'aylık ≈ {price}',
+  'shell.premium.included': 'Neler var',
+  'shell.premium.terms': 'Abonelik koşulları',
+  'shell.premium.close': 'Kapat',
+  'shell.premium.plusStamp': 'PLUS',
+
+  'shell.settings.assist': 'Yardım düzeyi',
+  'shell.settings.assist.guided': 'Rehberli',
+  'shell.settings.assist.detective': 'Dedektif',
+  'shell.settings.assist.guidedNote': 'Takıldığında hafif bir parıltı çıkar, oyun yeni olanı gösterir.',
+  'shell.settings.assist.detectiveNote': 'Parıltı yok, dürtme yok. Ya bulursun ya bulamazsın.',
+};
+
+const tables: Record<Locale, Table> = { en, tr };
+
+const fill = (s: string, vars?: Vars) =>
+  vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s;
+
+/** Shell key in this language (singular `_one` when n === 1), else English, else the shared dictionaries. */
+export function shellTranslate(locale: Locale, key: string, vars?: Vars): string {
+  const table = tables[locale];
+  if (vars?.n === 1) {
+    const one = table[`${key}_one`] ?? (table[key] === undefined ? en[`${key}_one`] : undefined);
+    if (one !== undefined) return fill(one, vars);
+  }
+  const s = table[key] ?? en[key];
+  return s === undefined ? translate(locale, key, vars) : fill(s, vars);
+}
+
+/** One translate function for shell screens: shell keys from this file, everything else from the shared `t`. */
+export function useShellT(): Translate {
+  const locale = useI18n((s) => s.locale);
+  const rev = useI18n((s) => s.rev);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  return useCallback((key: string, vars?: Vars) => shellTranslate(locale, key, vars), [locale, rev]);
+}

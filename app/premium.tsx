@@ -1,31 +1,73 @@
 import { useEffect, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { iconArt } from '../src/art';
+import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Profile } from '../shared/api';
-import { Button, Divider, Eyebrow, Loading, Screen, Stamp, T, Tag, TopBar, tap } from '../src/components/ui';
+import { Button, Eyebrow, Hint, IconButton, Loading, Screen, T, Tag, tap } from '../src/components/ui';
 import { Icon } from '../src/components/Icon';
+import { Scrim } from '../src/components/Scrim';
+import { StampIn } from '../src/components/juice';
+import { coverArt } from '../src/art';
 import { api, ApiFailure } from '../src/api/client';
 import { store, type Plan } from '../src/purchases';
 import { toast } from '../src/state/toasts';
 import { useHq } from '../src/state/hq';
-import { useLocale, useT } from '../src/i18n';
+import { useLocale } from '../src/i18n';
+import { useShellT } from '../src/i18n/shell';
+import { PAYWALL_HERO_CASE } from '../src/theme/keyArt';
 import { color, font, radius, space } from '../src/theme/tokens';
 
 let configuredFor: string | null = null;
 
-const BENEFITS = ['b1', 'b2', 'b3'] as const;
+/**
+ * Everything the paywall *says* lives here, so a change of business model (product.md: one-time casebook unlock)
+ * is a data change: which case is the hero, which benefits and in what order, which plan period gets the badge.
+ * Copy keys resolve through useShellT (src/i18n/shell.ts first, then the shared dictionaries).
+ */
+const PAYWALL = {
+  /** the cover shown as the product; the first locked Plus case in the catalogue wins over this fallback */
+  heroCase: PAYWALL_HERO_CASE,
+  title: 'shell.premium.title',
+  titleActive: 'premium.titleActive',
+  sub: 'shell.premium.sub',
+  cta: 'premium.start',
+  /** benefit keys: `${key}.title` / `${key}.text` */
+  benefits: ['premium.b2', 'premium.b1', 'premium.b3'],
+  /** the plan period that carries the "best value" badge */
+  badgePeriod: 'year' as Plan['period'],
+} as const;
+
+/** "$44.99" → "$3.75", "₺1.299,99" → "₺108,33": the store's own currency format, divided by 12. */
+function perMonth(price: string): string | null {
+  const m = price.match(/\d[\d.,\s ]*/);
+  if (!m) return null;
+  const raw = m[0].trim();
+  const lastSep = Math.max(raw.lastIndexOf('.'), raw.lastIndexOf(','));
+  const decimals = lastSep >= 0 && raw.length - lastSep - 1 === 2;
+  const dec = decimals ? raw[lastSep] : null;
+  const value = Number(decimals ? raw.slice(0, lastSep).replace(/[^\d]/g, '') + '.' + raw.slice(lastSep + 1) : raw.replace(/[^\d]/g, ''));
+  if (!Number.isFinite(value) || value <= 0) return null;
+  const monthly = value / 12;
+  const group = dec === ',' ? '.' : ',';
+  const [int, frac] = monthly.toFixed(2).split('.');
+  const intFmt = int!.replace(/\B(?=(\d{3})+(?!\d))/g, group);
+  return price.replace(m[0].trim(), `${intFmt}${dec ?? '.'}${frac}`);
+}
 
 export default function Premium() {
-  const { source } = useLocalSearchParams<{ source?: string }>();
-  const t = useT();
+  const { source, case: fromCase } = useLocalSearchParams<{ source?: string; case?: string }>();
+  const t = useShellT();
   const locale = useLocale();
+  const safe = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const cases = useHq((s) => s.cases);
 
   const refreshHq = useHq((s) => s.refresh);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [busy, setBusy] = useState<'buy' | 'restore' | null>(null);
+  const [terms, setTerms] = useState(false);
   const tracked = useRef(false);
 
   useEffect(() => {
@@ -39,7 +81,7 @@ export default function Premium() {
         }
         const list = await store.plans();
         setPlans(list);
-        setChosen(list[0]?.id ?? null);
+        setChosen((list.find((p) => p.period === PAYWALL.badgePeriod) ?? list[0])?.id ?? null);
         if (!tracked.current) {
           tracked.current = true;
           api.event('paywall_viewed', { source: source ?? 'direct', plan: me.plan });
@@ -89,87 +131,127 @@ export default function Premium() {
     }
   };
 
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/hq'));
+
   if (!profile || !plans) return <Loading label={t('premium.loading')} />;
   const active = profile.plan === 'plus';
   const testMode = store.kind === 'test';
 
+  // the product is the hero: the case the player tapped, else the first locked Plus case, else the fallback
+  const heroId = (fromCase && coverArt(fromCase) ? fromCase : undefined)
+    ?? cases?.find((c) => c.tier === 'plus' && coverArt(c.id))?.id
+    ?? PAYWALL.heroCase;
+  const heroCase = cases?.find((c) => c.id === heroId);
+  const hero = coverArt(heroId);
+  const colW = Math.min(width, 760);
+  // short screens (360×640) keep the plans and the button above the fold
+  const heroH = Math.round(Math.min(colW * 0.62, height < 700 ? 190 : 270));
+
   return (
-    <Screen texture="desk">
-      <TopBar eyebrow={t('premium.eyebrow')} />
-      <View style={s.hero}>
-        {iconArt() ? <Image source={iconArt()!.src} style={s.emblem} /> : null}
-        <Stamp label={t('premium.stamp')} tint={color.amber} rotate={-3} />
-      </View>
-      <T v="display" style={{ marginTop: space.lg }}>{active ? t('premium.titleActive') : t('premium.title')}</T>
-      {active && profile.plusUntil ? (
-        <T v="bodyDim" style={{ marginTop: space.sm }}>
-          {t('premium.activeUntil', { date: new Date(profile.plusUntil).toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-GB') })}
-        </T>
-      ) : source === 'quota' ? (
-        <T v="bodyDim" style={{ marginTop: space.sm }}>{t('premium.quota')}</T>
-      ) : null}
-
-      <View style={{ marginTop: space.xl, gap: space.lg }}>
-        {BENEFITS.map((b) => (
-          <View key={b} style={s.benefit}>
-            <Icon name="check" size={18} tint={color.amber} />
-            <View style={{ flex: 1 }}>
-              <T v="heading">{t(`premium.${b}.title`)}</T>
-              <T v="bodyDim" style={{ marginTop: 2 }}>{t(`premium.${b}.text`)}</T>
-            </View>
-          </View>
-        ))}
-      </View>
-
-      {!active ? (
-        <>
-          <Divider style={{ marginTop: space.xl }} />
-          {plans.length === 0 ? <T v="bodyDim">{t('premium.unavailable')}</T> : null}
-          <View style={{ gap: space.sm }}>
-            {plans.map((p, i) => (
-              <Pressable key={p.id} onPress={() => { tap(); setChosen(p.id); }} style={[s.plan, chosen === p.id && s.planOn]} accessibilityRole="radio" accessibilityState={{ checked: chosen === p.id }}>
-                <View style={[s.radio, chosen === p.id && s.radioOn]} />
-                <View style={{ flex: 1 }}>
-                  {/* the store's own title, except the test store's plain English placeholders */}
-                  <T v="heading">{/^(annual|yearly|monthly)$/i.test(p.title.trim()) ? t(`premium.plan.${p.period}`) : p.title}</T>
-                  {p.note ? <T v="small">{p.note}</T> : null}
-                  {i === 0 && p.period === 'year' ? <View style={{ marginTop: 6 }}><Tag label={t('premium.bestValue')} tint={color.amber} /></View> : null}
-                </View>
-                <Text style={s.price}>{p.price}<Text style={s.per}> {t('premium.per', { period: t(`premium.period.${p.period}`) })}</Text></Text>
-              </Pressable>
-            ))}
-          </View>
-          <Button label={t('premium.start')} style={{ marginTop: space.lg }} onPress={buy} busy={busy === 'buy'} disabled={!chosen || busy !== null} />
-        </>
-      ) : null}
-
-      <Button label={t('premium.restore')} kind="ghost" onPress={restore} busy={busy === 'restore'} disabled={busy !== null} style={{ marginTop: space.sm }} />
-
-      <T v="small" style={{ marginTop: space.lg, color: color.textFaint }}>
-        {t('premium.legal')}
-      </T>
-      {testMode ? (
-        <View style={s.testBox}>
-          <Eyebrow tint={color.amber}>{t('premium.dev.title')}</Eyebrow>
-          <T v="small" style={{ marginTop: 4 }}>
-            {t('premium.dev.text')} {profile.billing.devPurchases ? t('premium.dev.accepted') : t('premium.dev.refused')}
-          </T>
+    <Screen texture="desk" noInset padded={false}>
+      <View style={{ height: safe.top + heroH, overflow: 'hidden' }}>
+        {hero ? (
+          <Image source={hero.src} style={{ position: 'absolute', left: 0, right: 0, top: 0, width: colW, height: colW * (hero.h / hero.w) }} resizeMode="cover"
+            accessibilityLabel={locale === 'tr' ? hero.alt.tr : hero.alt.en} />
+        ) : null}
+        <Scrim stops={[[0, 0.55], [0.45, 0.1], [0.7, 0.45], [1, 1]]} />
+        <View style={[s.heroTop, { paddingTop: safe.top + space.xs }]}>
+          <Eyebrow tint={color.amber}>{heroCase?.title ?? t('premium.eyebrow')}</Eyebrow>
+          <IconButton icon="close" label={t('shell.premium.close')} onPress={close} tint={color.text} />
         </View>
-      ) : null}
-      <Button label={active ? t('premium.back') : t('premium.notNow')} kind="ghost" onPress={() => (router.canGoBack() ? router.back() : router.replace('/hq'))} style={{ marginTop: space.lg }} />
+        <StampIn label={t('shell.premium.plusStamp')} tint={color.amber} rotate={-6} size="md" style={s.stamp} delay={250} />
+      </View>
+
+      <View style={s.body}>
+        <T v="title" style={{ fontSize: 26, lineHeight: 31 }}>{active ? t(PAYWALL.titleActive) : t(PAYWALL.title)}</T>
+        {active && profile.plusUntil ? (
+          <T v="bodyDim" style={{ marginTop: space.xs }}>
+            {t('premium.activeUntil', { date: new Date(profile.plusUntil).toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-GB') })}
+          </T>
+        ) : (
+          <T v="bodyDim" style={{ marginTop: space.xs }}>{source === 'quota' ? t('premium.quota') : t(PAYWALL.sub)}</T>
+        )}
+
+        {!active ? (
+          <>
+            {plans.length === 0 ? <T v="bodyDim" style={{ marginTop: space.md }}>{t('premium.unavailable')}</T> : null}
+            <View style={{ gap: space.sm, marginTop: space.md }} accessibilityRole="radiogroup">
+              {plans.map((p) => {
+                const on = chosen === p.id;
+                const month = p.period === 'year' ? perMonth(p.price) : null;
+                return (
+                  <Pressable key={p.id} onPress={() => { tap(); setChosen(p.id); }} style={[s.plan, on && s.planOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+                    <View style={[s.radio, on && s.radioOn]}>{on ? <Icon name="check" size={12} tint={color.bg} weight={2.4} /> : null}</View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
+                        {/* the store's own title, except the test store's plain English placeholders */}
+                        <T v="heading">{/^(annual|yearly|monthly)$/i.test(p.title.trim()) ? t(`premium.plan.${p.period}`) : p.title}</T>
+                        {p.period === PAYWALL.badgePeriod && plans.length > 1 ? <Tag label={t('premium.bestValue')} tint={color.amber} /> : null}
+                      </View>
+                      {/* per-month price in the player's language, computed here (the store note is English-only) */}
+                      {month ? <Hint style={{ marginTop: 2 }}>{t('shell.premium.perMonth', { price: month })}</Hint> : null}
+                    </View>
+                    <Text style={s.price}>{p.price}<Text style={s.per}> {t('premium.per', { period: t(`premium.period.${p.period}`) })}</Text></Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+            <Button label={t(PAYWALL.cta)} style={{ marginTop: space.md }} onPress={buy} busy={busy === 'buy'} disabled={!chosen || busy !== null} testID="paywall-buy" />
+          </>
+        ) : null}
+
+        <View style={s.links}>
+          <Pressable onPress={restore} disabled={busy !== null} style={s.link} accessibilityRole="button">
+            <Text style={s.linkText}>{busy === 'restore' ? '…' : t('premium.restore')}</Text>
+          </Pressable>
+          <View style={s.linkDot} />
+          <Pressable onPress={() => { tap(); setTerms((x) => !x); }} style={s.link} accessibilityRole="button" accessibilityState={{ expanded: terms }}>
+            <Text style={s.linkText}>{t('shell.premium.terms')}</Text>
+          </Pressable>
+        </View>
+        {terms ? <Hint style={{ textAlign: 'center' }}>{t('premium.legal')}</Hint> : null}
+
+        <T v="heading" style={{ marginTop: space.xl }}>{t('shell.premium.included')}</T>
+        <View style={{ marginTop: space.md, gap: space.lg }}>
+          {PAYWALL.benefits.map((b) => (
+            <View key={b} style={s.benefit}>
+              <Icon name="check" size={18} tint={color.amber} />
+              <View style={{ flex: 1 }}>
+                <T v="heading">{t(`${b}.title`)}</T>
+                <T v="bodyDim" style={{ marginTop: 2 }}>{t(`${b}.text`)}</T>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        {testMode ? (
+          <View style={s.testBox}>
+            <Eyebrow tint={color.amber}>{t('premium.dev.title')}</Eyebrow>
+            <T v="small" style={{ marginTop: 4 }}>
+              {t('premium.dev.text')} {profile.billing.devPurchases ? t('premium.dev.accepted') : t('premium.dev.refused')}
+            </T>
+          </View>
+        ) : null}
+        <Button label={active ? t('premium.back') : t('premium.notNow')} kind="ghost" onPress={close} style={{ marginTop: space.lg }} />
+      </View>
     </Screen>
   );
 }
 
 const s = StyleSheet.create({
-  hero: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  emblem: { width: 72, height: 72, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, borderColor: color.border },
+  heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: space.lg, paddingRight: space.xs },
+  stamp: { position: 'absolute', right: space.lg, bottom: space.lg },
+  body: { paddingHorizontal: space.lg, marginTop: -space.sm },
   benefit: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  plan: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderColor: color.border, borderRadius: radius.md, padding: space.lg, backgroundColor: color.surface },
-  planOn: { borderColor: color.amber },
-  radio: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5, borderColor: color.textFaint },
+  plan: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderColor: color.border, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 60, backgroundColor: color.surface },
+  planOn: { borderColor: color.amber, backgroundColor: '#22201B' },
+  radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: color.textFaint, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: color.amber, backgroundColor: color.amber },
   price: { fontFamily: font.serif, fontSize: 20, color: color.text },
   per: { fontFamily: font.sans, fontSize: 12, color: color.textDim },
-  testBox: { marginTop: space.lg, borderWidth: 1, borderColor: color.amber, borderStyle: 'dashed', borderRadius: radius.md, padding: space.md },
+  links: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: space.xs },
+  link: { minHeight: 44, paddingHorizontal: space.md, justifyContent: 'center' },
+  linkText: { fontFamily: font.sans, fontSize: 13, color: color.textDim, textDecorationLine: 'underline' },
+  linkDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: color.textDecor },
+  testBox: { marginTop: space.xl, borderWidth: 1, borderColor: color.amber, borderStyle: 'dashed', borderRadius: radius.md, padding: space.md },
 });
