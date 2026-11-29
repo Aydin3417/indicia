@@ -86,12 +86,26 @@ export const kesslerV2Layer: CaseV2 = {
         id: 'r-staging', kind: 'staging',
         defence: L('He fell from that ladder. I told him a hundred times to hold the rail.', 'O merdivenden düştü. Tırabzanı tut diye yüz kere söyledim.'),
         prompt: L('Show that the fall was staged.', 'Düşmenin sahnelendiğini göster.'),
-        accept: ['d-not-fall', 'f-no-fall', 'f-rungs-clean', 'ev-autopsy'],
+        // wave 10: two pieces — the conclusion and a fact that shows it
+        accept: ['d-not-fall'],
+        pair: {
+          accept: ['f-no-fall', 'f-rungs-clean', 'ev-autopsy'],
+          half: L('(The lawyer does not look up.) That is your reading, Detective. Show us what in that room says so.', '(Avukat başını kaldırmaz.) Bu sizin yorumunuz, Komiser. O odada bunu söyleyen şeyi gösterin.'),
+        },
         assist: ['d-not-fall'], refutes: ['s-clara-ladder'],
         win: L('… I pushed the ladder over. Afterwards. I don’t know why.', '… Merdiveni ben devirdim. Sonra. Neden yaptım bilmiyorum.'),
         lose: L('He was sixty-one. Old men fall.', 'Altmış bir yaşındaydı. Yaşlı adamlar düşer.'),
       },
     ],
+    // wave 10: the accused's counter-move — the vault certificate, after the motive is shown
+    counter: {
+      afterRound: 'r-motive',
+      defence: L('(Her lawyer lays a certificate on the table.) The Guadagnini is in the vault, insured, inspected in January. You cannot sell what is still in a vault.', '(Avukatı masaya bir belge koyar.) Guadagnini kasada, sigortalı, ocakta denetlendi. Hâlâ kasada duran bir şeyi satamazsınız.'),
+      exhibit: L('The insurer’s vault certificate: G. B. Guadagnini, Turin 1786, on consignment, seal intact, inspected 14 January.', 'Sigortacının kasa belgesi: G. B. Guadagnini, Torino 1786, konsinyede, mühür sağlam, 14 Ocak’ta denetlendi.'),
+      accept: ['f-is-copy', 'ev-copyreport', 'f-copy-jf', 'f-varnish-even', 'd-copy'],
+      win: L('(Clara closes her eyes.) … A very good copy. Jonas always was the best.', '(Clara gözlerini kapatır.) … Çok iyi bir kopya. Jonas hep en iyisiydi.'),
+      lose: L('(The lawyer taps the seal.) Then the violin is where it always was, and my client sold nothing.', '(Avukat mühre dokunur.) O hâlde keman hep olduğu yerde, müvekkilim de hiçbir şey satmadı.'),
+    },
     confession: {
       line: L(
         'He turned his back on me. He was reaching for the phone. He said he’d call Miriam first, and then the police. I don’t remember picking it up. I remember the sound. … I’d like to speak to a lawyer now.',
@@ -437,6 +451,6 @@ export const kesslerV2Layer: CaseV2 = {
     { do: 'collect', evidence: 'ev-serology', fact: 'f-mallet-blood' },
     { do: 'deduce', deduction: 'd-weapon', fills: { weapon: 'o-mallet', wound: 'f-single-blow', blood: 'f-mallet-blood', rag: 'f-rag-damp' } },
     { do: 'deduce', deduction: 'd-motive', fills: { who: 'clara', sale: 'f-halberd-paid', debt: 'f-clara-loan', deadline: 'f-notice' } },
-    { do: 'finale', accused: 'clara', answers: ['d-timeline', 'f-sms', 'd-motive', 'd-weapon', 'd-not-fall'] },
+    { do: 'finale', accused: 'clara', answers: ['d-timeline', 'f-sms', 'd-motive', 'f-is-copy', 'd-weapon', 'd-not-fall', 'f-rungs-clean'] },
   ],
 };

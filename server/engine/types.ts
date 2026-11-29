@@ -430,6 +430,14 @@ export interface ClaimDef {
   press?: PressDef;
   breaks?: BreakDef[];
   /**
+   * Wave 10: items that disprove this claim although no `breaks` route uses them (besides the contradictions and finale
+   * rounds that refute the tier's statements). Presenting one is "caught": free, no patience lost, never dismissed.
+   * The validator demands a `breaks` route for such an item when a later tier exists.
+   */
+  refutedBy?: string[];
+  /** Wave 10: what the suspect says when a refuting item is caught without breaking the claim (else their `resists`). */
+  caught?: Text;
+  /**
    * The words of the spoken answer this claim stands for (v2 shows claims as tappable spans inside the answer).
    * Optional: without it the span is found by matching the claim against the answer's sentences.
    */
@@ -562,6 +570,31 @@ export interface FinaleRoundDef {
   assist?: string[];
   /** lie statements this round exposes when won (the debrief counts them as uncovered) */
   refutes?: string[];
+  /**
+   * Wave 10: the round needs TWO pieces — one from `accept` and one from `pair.accept`, in either order (e.g. a fact and
+   * the deduction that interprets it). `half` is what the accused says after the first right piece.
+   */
+  pair?: { accept: string[]; half: Text };
+  /**
+   * Wave 10: wrong-for-a-reason pieces of the same kind as the answer, shown beside it on the suggested shelf (the
+   * engine adds held items of the same kind when there are not enough).
+   */
+  decoys?: string[];
+  win: Text;
+  lose: Text;
+}
+
+/**
+ * Wave 10: the accused's counter-move. After round `afterRound` is won, the accused presents his own piece (`exhibit`,
+ * e.g. a receipt he forged) with `defence`; the player must rebut it with one of `accept` (two tries). Lost → the
+ * round it answers is overturned (counted as lost).
+ */
+export interface FinaleCounterDef {
+  afterRound: string;
+  defence: Text;
+  /** what he puts on the table */
+  exhibit: Text;
+  accept: string[];
   win: Text;
   lose: Text;
 }
@@ -571,6 +604,8 @@ export interface FinaleDef {
   intro: Text;
   /** rounds against the true culprit (4–5) */
   rounds: FinaleRoundDef[];
+  /** wave 10: one counter-move by the accused (see FinaleCounterDef) */
+  counter?: FinaleCounterDef;
   /** when every round is won */
   confession: { line: Text; statementId?: string };
   /** for every innocent suspect: their defence, then the collapse */

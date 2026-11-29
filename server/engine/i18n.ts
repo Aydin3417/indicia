@@ -116,6 +116,16 @@ const S = {
   deduction_wrong: { en: 'It doesn\'t hold.', tr: 'Tutmuyor.' },
   hint_none: { en: 'No further guidance. Trust the evidence.', tr: 'Başka yol gösteremem. Kanıtlara güven.' },
   lab_ready: { en: 'Lab result ready', tr: 'Laboratuvar sonucu hazır' },
+  // wave 10
+  detail_miss: { en: 'Nothing there that tells you anything.', tr: 'Orada sana bir şey anlatan bir şey yok.' },
+  collect_nothing: { en: 'Nothing useful in that line.', tr: 'O satırda işe yarar bir şey yok.' },
+  caught_note: { en: 'Caught in a lie — it is on record for the confrontation. No time lost.', tr: 'Yalanı yakalandı — yüzleşme için kayda geçti. Vakit kaybetmedin.' },
+  ask_free: { en: 'Nothing in that question they could take up. It cost no time; raise a topic or ask about something you hold.', tr: 'Bu soruda tutunacakları bir şey yoktu. Vakit harcamadın; bir konu aç ya da elindeki bir şeyi sor.' },
+  charge_too_soon: { en: 'The prosecutor will not hear a name with nothing behind it. Confirm at least one deduction first.', tr: 'Savcı arkasında hiçbir şey olmayan bir ismi dinlemez. Önce en az bir çıkarımı doğrula.' },
+  charge_repeat: { en: 'The prosecutor has already thrown that charge out.', tr: 'Savcı bu suçlamayı zaten reddetti.' },
+  charge_thrown_out: { en: 'The prosecutor throws out the charge against {0}: it does not hold. Three hours lost and the Proof star with them — the case stays open. A second wrong charge closes it.', tr: 'Savcı {0} hakkındaki suçlamayı reddediyor: tutmuyor. Üç saat gitti, Kanıt yıldızı da onunla — dosya açık kalıyor. İkinci yanlış suçlama dosyayı kapatır.' },
+  finale_half: { en: 'One piece holds. This one needs a second.', tr: 'Bir parça tutuyor. Bunun için ikincisi de lazım.' },
+  finale_counter_wrong: { en: 'That does not answer what is on the table. Try again.', tr: 'Bu, masadakine cevap değil. Bir daha dene.' },
   // finale
   finale_wrong: { en: 'Not good enough. Try again.', tr: 'Yetmez. Bir daha dene.' },
   verdict_confession: { en: 'Confession', tr: 'İtiraf' },

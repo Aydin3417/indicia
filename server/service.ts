@@ -446,11 +446,17 @@ export class GameService {
     });
   }
 
-  inspectDetail(userId: string, sessionId: string, zoneId: string, detailId: string, tool: string | undefined, hint?: Locale) {
-    return this.actV2(userId, sessionId, hint, (ctx) => v2.detail(ctx, zoneId, detailId, tool), {
-      activity: (e) => (e.outcome === 'already' ? null : ['act_detail', [`@detail:${zoneId}/${detailId}`]]),
-      track: (e) => (e.outcome === 'already' ? null : ['detail_found', { zone: zoneId, detail: detailId, tool: tool ?? 'none' }]),
+  inspectDetail(userId: string, sessionId: string, zoneId: string, detailId: string | undefined, tool: string | undefined, hint?: Locale, at?: { x: number; y: number }) {
+    // wave 10 (W10-G, M1): by tap point or view id/token; the event names the real detail once found
+    return this.actV2(userId, sessionId, hint, (ctx) => v2.detail(ctx, zoneId, detailId, tool, at), {
+      activity: (e) => (e.outcome === 'already' || e.outcome === 'miss' ? null : ['act_detail', [`@detail:${zoneId}/${e.detailId}`]]),
+      track: (e) => (e.outcome === 'already' || e.outcome === 'miss' ? null : ['detail_found', { zone: zoneId, detail: e.detailId ?? '', tool: tool ?? 'none' }]),
     });
+  }
+
+  /** Wave 10 (W10-G): Guided / Detective assist level for this player in this session (free). */
+  setAssist(userId: string, sessionId: string, level: 'guided' | 'detective', hint?: Locale) {
+    return this.actV2(userId, sessionId, hint, (ctx) => v2.setAssist(ctx, level));
   }
 
   collectFact(userId: string, sessionId: string, evidenceId: string, key: string, hint?: Locale) {

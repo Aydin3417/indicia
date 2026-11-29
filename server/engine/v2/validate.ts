@@ -10,6 +10,7 @@ import { meets } from '../state.ts';
 import { runTeamPath } from './teamsim.ts';
 import { asPlayer, budgetFor } from './coop.ts';
 import * as T from './team.ts';
+import { breaksWith, lastTier, refutersOf } from './refute.ts';
 
 export interface V2Report {
   errors: string[];
@@ -53,6 +54,7 @@ export function contentTexts(def: CaseDefinition): { path: string; value: Text }
           add(`claim ${c.id}.text`, c.text);
           add(`claim ${c.id}.press.line`, c.press?.line);
           c.breaks?.forEach((br, j) => add(`claim ${c.id}.breaks[${j}].resist`, br.resist));
+          add(`claim ${c.id}.caught`, c.caught);
         }
       });
     }
@@ -90,7 +92,8 @@ export function contentTexts(def: CaseDefinition): { path: string; value: Text }
     }
     const f = v2.finale;
     add('finale.intro', f.intro); add('finale.confession', f.confession.line);
-    for (const r of f.rounds) { add(`round ${r.id}.defence`, r.defence); add(`round ${r.id}.prompt`, r.prompt); add(`round ${r.id}.win`, r.win); add(`round ${r.id}.lose`, r.lose); }
+    for (const r of f.rounds) { add(`round ${r.id}.defence`, r.defence); add(`round ${r.id}.prompt`, r.prompt); add(`round ${r.id}.win`, r.win); add(`round ${r.id}.lose`, r.lose); add(`round ${r.id}.pair.half`, r.pair?.half); }
+    if (f.counter) { add('finale.counter.defence', f.counter.defence); add('finale.counter.exhibit', f.counter.exhibit); add('finale.counter.win', f.counter.win); add('finale.counter.lose', f.counter.lose); }
     for (const [sid, x] of Object.entries(f.innocents)) { add(`innocent ${sid}.defence`, x.defence); add(`innocent ${sid}.collapse`, x.collapse); }
     for (const n of v2.nightEvents ?? []) {
       add(`night ${n.id}.title`, n.title); add(`night ${n.id}.text`, n.text); add(`night ${n.id}.choice.prompt`, n.choice?.prompt);
@@ -450,6 +453,7 @@ export function validateV2(def: CaseDefinition): V2Report {
         for (const cl of claimsOf(s, t, i)) {
           const w = `claim ${cl.id}`;
           cl.facts?.forEach((f) => fact(f, w));
+          cl.refutedBy?.forEach((x) => item(x, `${w}.refutedBy`, true));
           if (cl.press) {
             cl.press.facts?.forEach((f) => fact(f, `${w}.press`));
             cl.press.evidence?.forEach((e) => ev(e, `${w}.press`));
@@ -458,7 +462,8 @@ export function validateV2(def: CaseDefinition): V2Report {
           }
           cl.breaks?.forEach((b, j) => {
             if (!b.by.length) errors.push(`${w}.breaks[${j}] has no items`);
-            b.by.forEach((x) => item(x, `${w}.breaks[${j}]`));
+            // wave 10: a confirmed deduction can be presented, so it can break a claim
+            b.by.forEach((x) => item(x, `${w}.breaks[${j}]`, true));
             reqRefs(b.requires, `${w}.breaks[${j}]`);
             const to = b.toTier ?? i + 1;
             if (!t.tiers[to] || to <= i) errors.push(`${w}.breaks[${j}] leads to missing tier ${to}`);
@@ -569,6 +574,22 @@ export function validateV2(def: CaseDefinition): V2Report {
     r.accept.forEach((a) => item(a, `round ${r.id}`, true));
     r.assist?.forEach((d) => { if (!dedIds.has(d)) errors.push(`round ${r.id}: unknown assist deduction ${d}`); });
     r.refutes?.forEach((x) => { if (!def.statements.some((st) => st.id === x && !st.truthful)) errors.push(`round ${r.id}: refutes "${x}", which is not a lie statement`); });
+    if (r.pair) {
+      if (!r.pair.accept.length) errors.push(`round ${r.id}: pair has no accepted piece`);
+      r.pair.accept.forEach((a) => item(a, `round ${r.id}.pair`, true));
+      if (r.pair.accept.some((a) => r.accept.includes(a))) errors.push(`round ${r.id}: a piece cannot be in both accept and pair.accept`);
+    }
+    r.decoys?.forEach((a) => { item(a, `round ${r.id}.decoys`, true); if (r.accept.includes(a) || r.pair?.accept.includes(a)) errors.push(`round ${r.id}: decoy "${a}" is an accepted answer`); });
+  }
+  // wave 10 (gameplay review §2): a full case's confrontation asks for at least one pair and has one counter-move
+  if (f.counter) {
+    if (!f.rounds.some((r) => r.id === f.counter!.afterRound)) errors.push(`finale.counter: unknown round ${f.counter.afterRound}`);
+    if (!f.counter.accept.length) errors.push('finale.counter: no accepted rebuttal');
+    f.counter.accept.forEach((a) => item(a, 'finale.counter', true));
+  }
+  if (!def.meta.tutorial) {
+    if (!f.rounds.some((r) => r.pair)) errors.push('finale: a full case needs at least one round that asks for two pieces (pair)');
+    if (!f.counter) errors.push('finale: a full case needs one counter-move by the accused (finale.counter)');
   }
   for (const s of def.suspects) {
     if (s.id === def.truth.killerId && f.innocents[s.id]) errors.push('finale.innocents lists the killer');
@@ -605,8 +626,24 @@ export function validateV2(def: CaseDefinition): V2Report {
   const xs = ex.st.v2!;
   for (const fd of v2.facts) if (!(fd.id in xs.facts)) errors.push(`fact ${fd.id} has no reachable source`);
   for (const d of v2.deductions) if (!xs.deductions[d.id]?.confirmed) errors.push(`deduction ${d.id} is unsolvable (prerequisites or accepted fills unreachable)`);
+  const reach = (a: string) => a in xs.facts || a in ex.st.evidence || !!xs.deductions[a]?.confirmed;
   for (const r of f.rounds) {
-    if (!r.accept.some((a) => a in xs.facts || a in ex.st.evidence || xs.deductions[a]?.confirmed)) errors.push(`round ${r.id}: no accepted answer is reachable`);
+    if (!r.accept.some(reach)) errors.push(`round ${r.id}: no accepted answer is reachable`);
+    if (r.pair && !r.pair.accept.some(reach)) errors.push(`round ${r.id}: no second piece (pair) is reachable`);
+  }
+  if (f.counter && !f.counter.accept.some(reach)) errors.push('finale.counter: no rebuttal is reachable');
+  // wave 10 (gameplay review §3): being right is never punished. An item the case itself says disproves a claim (a
+  // contradiction or a finale round refuting the tier's statement, or the claim's `refutedBy`) that the player can
+  // hold must break the claim — on this claim or a sibling of its tier — unless the lie is kept for later: the topic's
+  // last tier, or an authored `caught` line (the engine then answers it free, without losing patience).
+  let caughtOnly = 0;
+  for (const [id, ref] of ix.claims) {
+    const items = [...refutersOf(def, id)].filter((i) => reach(i) && !breaksWith(ref, i));
+    const siblings = claimsOf(ref.suspect, ref.topic, ref.tier).filter((c) => c.id !== id);
+    const open = items.filter((i) => !siblings.some((c) => (c.breaks ?? []).some((b) => b.by.includes(i))));
+    if (!open.length) continue;
+    if (lastTier(ref) || ref.claim.caught) { caughtOnly++; continue; }
+    errors.push(`claim ${id}: ${open.map((i) => `"${i}"`).join(', ')} disprove${open.length === 1 ? 's' : ''} it, but nothing breaks it and it has no "caught" line — being right must not be punished (add a breaks route, or a caught line if the lie is kept for later)`);
   }
   for (const sc of v2.scenes) for (const z of sc.zones) if (!xs.zones.includes(z.id)) warnings.push(`zone ${z.id} is unreachable`);
   for (const e of def.evidence) if (!(e.id in ex.st.evidence)) (e.role === 'decisive' ? errors : warnings).push(`evidence ${e.id} (${e.role}) is unreachable`);
@@ -688,6 +725,7 @@ export function validateV2(def: CaseDefinition): V2Report {
       idealElapsed: ideal.elapsed,
       exhaustiveSpent: ex.spent,
       missingTr: missing.length,
+      caughtOnlyClaims: caughtOnly,
       ...coopStats,
       ...(nr?.firstWin ? { newcomerFirstWinMinute: nr.firstWin.minute, newcomerFirstWinReal: nr.firstWin.realMinutes, newcomerDay1Confirmed: nr.day1Confirmed } : {}),
     },

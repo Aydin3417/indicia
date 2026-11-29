@@ -13,12 +13,12 @@ import { briefingView, hintAvailable, nameOf, planView, roomView } from '../proj
 import { parseMarkup, stripMarkup, sys, tx, txs, type SysKey } from '../i18n.ts';
 import {
   absNow, calendarLeft, claimsOf, clockLabel, costsOf, deductionVisible, elapsedOf, gameTime, hm, indexOf, locationOpen, patienceOf,
-  proofNeeds, remainingToday, totalBudget, zoneListed, type LogEntry, type V2State,
+  proofNeeds, remainingToday, totalBudget, zoneListed, assistOf, type LogEntry, type V2State,
 } from './state.ts';
 import { asPlayer, isDone, leftFor, membersOf, notesOf, privateLocation, teamOf } from './coop.ts';
 import {
-  crimeOf, knownTimes, labMinutes, labStatus, LATE_WRONG_LIMIT, legacyCrime, nudgeText, owns, pressState, resistText, resultView, resumesFree, suspectAvailableNow, topicAvailable,
-  WAIT_MAX, WAIT_MIN, waitMinutes, type Ctx,
+  caughtText, chargeOpen, crimeOf, detailToken, knownTimes, labMinutes, labStatus, LATE_WRONG_LIMIT, legacyCrime, nudgeText, owns, piecesNeeded, pressState, resistText, resultView, resumesFree,
+  suspectAvailableNow, topicAvailable, WAIT_MAX, WAIT_MIN, waitMinutes, type Ctx,
 } from './actions.ts';
 import { claimSpans } from './anchors.ts';
 
@@ -52,6 +52,9 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
   const costs = costsOf(v2);
   const at = (day: number, minute: number) => ({ day, minute, label: clockLabel(hm(v2.clock.dayStart) + minute) });
   const abs = absNow(v2, s);
+  // wave 10: Detective play points at nothing (no rings, counts, labels, marks)
+  const assist = assistOf(s, viewerId);
+  const detective = assist === 'detective';
 
   // ── clock
   const remaining = remainingToday(v2, s);
@@ -83,7 +86,7 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
         id: l.id, name: L(l.name), summary: L(l.summary), here: s.location === l.id,
         travelCost: s.location === l.id ? 0 : l.v2?.travel ?? costs.travel,
         hasScene: !!scene,
-        zonesLeft: scene ? scene.zones.filter((z) => (z.reveal ?? 'visible') === 'visible' && zoneListed(s, req, z) && !s.zones.includes(z.id)).length : 0,
+        zonesLeft: scene && !detective ? scene.zones.filter((z) => (z.reveal ?? 'visible') === 'visible' && zoneListed(s, req, z) && !s.zones.includes(z.id)).length : 0,
         ...(team ? {
           team: others.flatMap((id): TeammateMark[] => {
             const it = team.intents[id];
@@ -106,12 +109,14 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
           id: z.id, label: L(z.label), shape: z.shape, reveal: z.reveal ?? 'visible', inspected,
           closeUp: inspected ? {
             text: L(z.closeUp.text), art: z.closeUp.art,
-            details: z.details.map((d) => {
+            // wave 10 (M1): found details by id; unfound ones only in Guided play, under an opaque token (for the ring)
+            details: z.details.flatMap((d) => {
               const found = s.details.includes(`${z.id}/${d.id}`);
-              return {
-                id: d.id, x: d.x, y: d.y, r: d.r ?? 0.08, tool: d.tool, found,
+              if (!found && detective) return [];
+              return [{
+                id: found ? d.id : detailToken(st, z.id, d.id), x: d.x, y: d.y, r: d.r ?? 0.08, tool: d.tool, found,
                 ...(found ? { label: L(d.label), text: d.text === undefined ? undefined : L(d.text), newFacts: d.facts ?? [], newEvidence: d.evidence ?? [] } : {}),
-              };
+              }];
             }),
           } : undefined,
         };
@@ -159,12 +164,24 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     }];
   });
 
-  const segmentsOf = (evidenceId: string, line: Text, i: number): Segment[] =>
-    parseMarkup(L(line)).map((seg): Segment => {
-      if (!seg.factId) return { text: seg.text };
-      const collected = seg.factId in s.facts || !!notes?.facts[seg.factId];
-      return { text: seg.text, key: `${i}.${seg.n}`, mark: seg.subtle ? 'plain' : 'underline', collected, factId: collected ? seg.factId : undefined };
-    });
+  /**
+   * Wave 10 (M1 + Detective play): plain text — and every phrase the player is not shown as marked (unmarked phrases;
+   * in Detective play every uncollected one) — carries only the line's key "<i>": any line can be tapped and the key
+   * says nothing about where a finding sits. Guided play keeps "<i>.<n>" on underlined phrases; collected phrases show
+   * as collected in both. Neighbouring plain runs are merged so the segmentation itself gives nothing away.
+   */
+  const segmentsOf = (_evidenceId: string, line: Text, i: number): Segment[] => {
+    const out: Segment[] = [];
+    for (const seg of parseMarkup(L(line))) {
+      const collected = !!seg.factId && (seg.factId in s.facts || !!notes?.facts[seg.factId]);
+      if (seg.factId && collected) { out.push({ text: seg.text, key: `${i}.${seg.n}`, mark: 'underline', collected: true, factId: seg.factId }); continue; }
+      if (seg.factId && !seg.subtle && !detective) { out.push({ text: seg.text, key: `${i}.${seg.n}`, mark: 'underline', collected: false }); continue; }
+      const prev = out[out.length - 1];
+      if (prev && prev.key === `${i}` && !prev.collected) prev.text += seg.text;
+      else out.push({ text: seg.text, key: `${i}`, mark: 'plain' });
+    }
+    return out;
+  };
 
   const privEvidence = Object.keys(notes?.evidence ?? {}).filter((id) => !(id in st.evidence));
   const evidence: EvidenceV2View[] = [...Object.keys(st.evidence).sort((a, b) => st.evidence[a] - st.evidence[b]), ...privEvidence]
@@ -212,6 +229,7 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
       }
       case 'press': return L(indexOf(def).claims.get(ref.claim)?.claim.press?.line);
       case 'resist': return resistText(def, sus, ref, locale);
+      case 'caught': return caughtText(def, sus, ref, locale);
       case 'dismiss': return sus.dismissals.length ? L(sus.dismissals[ref.n % sus.dismissals.length]) : sys('wrong_present', locale);
       case 'deflect': return L(sus.deflections[ref.n % sus.deflections.length]);
       case 'sys': return sys(ref.key, locale);
@@ -239,10 +257,14 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
           for (const c of claimsOf(sus, t, i)) {
             const cs = s.claims[c.id] ?? {};
             const status = cs.broken ? 'broken' : i === tier ? 'active' : 'superseded';
-            const press = status === 'active' ? pressState(ctx, sus.id, c.id) : cs.pressed ? 'done' : 'none';
+            const real = status === 'active' ? pressState(ctx, sus.id, c.id) : cs.pressed ? 'done' : 'none';
+            // wave 10, Detective play: what a press would do is not said beforehand (refusals stay free)
+            const press = detective && status === 'active' && real !== 'done' ? 'unknown' as const : real;
             claims.push({
-              id: c.id, text: L(c.text), status, pressed: !!cs.pressed, canPress: status === 'active' && (press === 'yes' || press === 'free'),
-              press, pressCost: press === 'yes' ? costs.press : 0,
+              id: c.id, text: L(c.text), status, pressed: !!cs.pressed,
+              canPress: status === 'active' && (press === 'yes' || press === 'free' || press === 'unknown'),
+              press, pressCost: press === 'yes' || press === 'unknown' ? costs.press : 0,
+              ...(cs.caught && status !== 'broken' ? { caught: true } : {}),
             });
           }
         }
@@ -377,7 +399,9 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     people: [...def.suspects.map((x) => ({ type: 'person' as const, id: x.id, label: x.name })), ...cast.map((p) => ({ type: 'person' as const, id: p.id, label: p.name }))],
     times: knownTimes(def, s).map((t) => ({ type: 'time' as const, id: t, label: t })),
     places: places.map((p) => ({ type: 'place' as const, id: p.id, label: p.name })),
-    deductions: deductions.filter((d) => d.status === 'confirmed').map((d) => ({ type: 'fact' as const, id: d.id, label: d.title })),
+    // wave 10 (gameplay review §2e): a confirmed deduction is shown by its conclusion, not its title (titles echo the
+    // finale's rounds); it can be presented in interviews and at the confrontation
+    deductions: deductions.filter((d) => d.status === 'confirmed').map((d) => ({ type: 'fact' as const, id: d.id, label: d.confirmText || d.title })),
   };
 
   // ── night forks (wave 4)
@@ -424,31 +448,46 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
 
   // ── finale
   /**
-   * Wave 9 (PLAYTEST_V5 §5.3). The suggested shelf of round `ri`: once a deduction linked to the round is confirmed,
-   * ONE piece that answers it (the confirmed deduction itself when there is one) among up to three that answer OTHER
-   * rounds (one per round, never one this round would also accept), in an order fixed per session and round by a
-   * hash — so its place says nothing. It narrows a full notebook to a choice that still has to be made: which of the
-   * strongest pieces answers *this* defence.
+   * The suggested shelf of round `ri` (earned help: it appears once a deduction linked to the round is confirmed).
+   * Wave 10 (gameplay review §2): the right piece — one per set a two-piece round still needs — stands among pieces of
+   * the SAME KIND that are wrong for a reason: the round's authored `decoys` first, then held items of that kind about
+   * the accused, then others of that kind (answers to other rounds among them). The order is fixed per session and
+   * round by a hash, so its place says nothing, and deductions are labelled by their conclusion, not their title.
    */
   const shortlist = (ri: number): string[] => {
-    const rounds = v2.finale.rounds;
-    const r = rounds[ri];
+    const r = v2.finale.rounds[ri];
+    const rs = s.finale!.rounds[ri];
     const confirmed = (id: string) => !!s.deductions[id]?.confirmed;
     const assists = (r.assist ?? []).filter(confirmed);
     if (!assists.length) return [];
-    const best = (x: typeof r) => [...(x.assist ?? []).filter(confirmed), ...x.accept.filter((id) => owns(ctx, id, true))];
-    const right = best(r)[0];
-    if (!right) return [];
-    const here = new Set(r.accept);
-    const decoys: string[] = [];
-    for (let j = 0; j < rounds.length; j++) {
-      if (j === ri) continue;
-      const d = best(rounds[j]).find((id) => !here.has(id) && !decoys.includes(id));
-      if (d) decoys.push(d);
+    const held = (id: string) => owns(ctx, id, true) && !notes?.facts[id] && !notes?.evidence[id];
+    const open = piecesNeeded(r, rs);
+    const sets = [open.a ? r.accept : [], open.b && r.pair ? r.pair.accept : []].filter((x) => x.length);
+    const rights: string[] = [];
+    for (const set of sets) {
+      const pick = [...set.filter((id) => assists.includes(id)), ...set.filter(held)][0];
+      if (pick) rights.push(pick);
     }
+    if (!rights.length) return [];
+    const ix = indexOf(def);
+    const kindOf = (id: string) => (ix.deductions.has(id) ? 'deduction' : ix.facts.has(id) ? 'fact' : 'evidence');
+    const kinds = new Set(rights.map(kindOf));
+    const here = new Set([...r.accept, ...(r.pair?.accept ?? [])]);
+    const about = (id: string) => (v2.facts.find((x) => x.id === id)?.about ?? []).includes(s.finale!.accusedId)
+      || (def.evidence.find((x) => x.id === id)?.relatedPeople ?? []).includes(s.finale!.accusedId);
     const key = (id: string) => hash(`${sessionId}|${r.id}|${id}`);
-    const picked = decoys.sort((a, b) => key(a) - key(b)).slice(0, FINALE_DECOYS);
-    return [right, ...picked].sort((a, b) => hash(`${sessionId}|${r.id}|order|${a}`) - hash(`${sessionId}|${r.id}|order|${b}`));
+    const ofKind = [
+      ...Object.keys(s.deductions).filter(confirmed),
+      ...Object.keys(s.facts),
+      ...Object.keys(st.evidence),
+    ].filter((id) => kinds.has(kindOf(id)) && !here.has(id)).sort((a, b) => key(a) - key(b));
+    const pool = [
+      ...(r.decoys ?? []).filter((id) => held(id) && !here.has(id)),
+      ...ofKind.filter(about),
+      ...ofKind,
+    ];
+    const decoys = [...new Set(pool)].slice(0, FINALE_DECOYS);
+    return [...rights, ...decoys].sort((a, b) => hash(`${sessionId}|${r.id}|order|${a}`) - hash(`${sessionId}|${r.id}|order|${b}`));
   };
   let finale: FinaleView | undefined;
   if (s.finale) {
@@ -461,8 +500,12 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
         const rs = f.rounds[i];
         const status = rs.result ?? (i === f.index && f.status === 'running' ? 'current' : 'pending');
         return {
-          id: r.id, kind: r.kind, defence: i <= f.index ? L(r.defence) : '', prompt: i <= f.index ? L(r.prompt) : '',
+          id: r.id, kind: r.kind, defence: i <= f.index ? L(r.defence) : '',
+          // wave 10 (gameplay review §2): what to prove is said only after a miss (or once the round is decided)
+          prompt: i <= f.index && (rs.result || (rs.misses ?? 0) > 0) ? L(r.prompt) : '',
           status, triesLeft: status === 'current' ? f.tries : rs.result ? 0 : 2, firstTry: rs.result ? rs.firstTry : undefined,
+          ...(r.pair ? { pieces: 2, placed: rs.pieces ?? [] } : {}),
+          ...(rs.overturned ? { overturned: true } : {}),
           // earned help, for rounds linked to a confirmed deduction: a short list of the file's strongest pieces
           suggested: status === 'current' ? shortlist(i) : [],
           reaction: rs.result === 'won' ? L(r.win) : rs.result === 'lost' ? L(r.lose) : undefined,
@@ -470,6 +513,13 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
       }) : [],
       collapse: !f.culprit && inn ? { defence: L(inn.defence), text: L(inn.collapse) } : undefined,
       confession: f.outcome === 'confession' ? L(v2.finale.confession.line) : undefined,
+      ...(f.counter && v2.finale.counter ? {
+        counter: {
+          afterRound: v2.finale.counter.afterRound, defence: L(v2.finale.counter.defence), exhibit: L(v2.finale.counter.exhibit),
+          status: f.counter.status, triesLeft: f.counter.status === 'current' ? f.counter.tries : 0,
+          reaction: f.counter.status === 'won' ? L(v2.finale.counter.win) : f.counter.status === 'lost' ? L(v2.finale.counter.lose) : undefined,
+        },
+      } : {}),
       ...(team && f.status === 'running' ? {
         suggestions: team.finale.filter((x) => x.round === f.index && x.by in st.players).sort((a, b) => a.seq - b.seq)
           .map((x) => ({ by: who(x.by), itemId: x.item, label: itemLabel(x.item) })),
@@ -561,7 +611,14 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     hints: { used: st.hintsUsed.map((h) => L(def.hints.find((x) => x.id === h)?.text)), available: hintOpen, cost: costs.hint },
     reports,
     finale,
-    accusable: def.suspects.map((x) => ({ id: x.id, name: x.name })),
+    accusable: def.suspects.map((x) => ({ id: x.id, name: x.name, ...(s.thrownOut?.some((t) => t.accusedId === x.id) ? { thrownOut: true } : {}) })),
+    prosecutor: {
+      open: (s.phase === 'investigating' || s.phase === 'awaiting_finale') && chargeOpen(ctx) === 'ok',
+      reason: (s.phase === 'investigating' || s.phase === 'awaiting_finale') && chargeOpen(ctx) !== 'ok' ? sys('charge_too_soon', locale) : undefined,
+      thrownOut: (s.thrownOut ?? []).map((t) => ({ id: t.accusedId, name: nameOf(def, t.accusedId) })),
+      wrongChargesLeft: Math.max(0, 2 - (s.thrownOut?.length ?? 0)),
+    },
+    assistLevel: assist,
     finaleIntro: L(v2.finale.intro),
     result: s.finale?.status === 'done' ? resultView(ctx, locale) : undefined,
     ...(teamView ? { team: teamView } : {}),
@@ -587,7 +644,7 @@ export function forkRoadClosed(def: CaseDefinition, s: V2State, analysisId: stri
   });
 }
 
-/** How many pieces that answer other rounds stand beside the right one on a finale round's suggested shelf. */
+/** How many same-kind decoys stand beside the right piece(s) on a finale round's suggested shelf. */
 export const FINALE_DECOYS = 3;
 
 /** Small stable string hash (FNV-1a), for orders that must look random but never change between requests. */

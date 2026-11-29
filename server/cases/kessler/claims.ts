@@ -21,19 +21,28 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
             {
               id: 'c-clara-left', text: L('I left at a quarter past eleven. He was alive.', 'On biri çeyrek geçe çıktım. Yaşıyordu.'),
               press: { line: L('He was shouting about money. I didn’t look at the clock — I looked at the door. (Her eyes go to the door now.)', 'Para yüzünden bağırıyordu. Saate bakmadım — kapıya baktım. (Gözleri şimdi de kapıya kayar.)') },
+              caught: L('(A hand goes to her ear, then away.) That tells you I was there. I have said I was there. It does not tell you when I left.', '(Eli kulağına gider, sonra çekilir.) Bu orada olduğumu gösterir. Orada olduğumu zaten söyledim. Ne zaman çıktığımı göstermez.'),
               breaks: [
                 // the neighbour’s lamp list (wave 4) breaks it too, before the door log or the cameras are back
-                { by: ['f-exit-2338', 'f-volvo-out', 'f-light-2339'] },
+                { by: ['f-exit-2338', 'f-volvo-out', 'f-light-2339', 'ev-accesslog', 'ev-cctv'] },
                 {
-                  by: ['f-tod', 'f-thump-2320'], requires: { deductions: ['d-timeline'] },
+                  by: ['f-tod', 'f-thump-2320', 'ev-autopsy', 'd-timeline'], requires: { deductions: ['d-timeline'] },
                   resist: L('Your own pathologist gives him until a quarter to twelve. I was gone by a quarter past.', 'Kendi adli tabibiniz ona on ikiye çeyrek kalaya kadar süre veriyor. Ben çeyrek geçe gitmiştim.'),
                 },
               ],
             },
-            { id: 'c-clara-money', text: L('He called me upset about the business and money.', 'Beni işler ve para yüzünden sinirli sinirli aradı.') },
+            {
+              id: 'c-clara-money', text: L('He called me upset about the business and money.', 'Beni işler ve para yüzünden sinirli sinirli aradı.'),
+              // wave 10: the 22:55 text says otherwise — caught (free); the call itself is broken under "The calls"
+              refutedBy: ['f-sms', 'ev-calllog'],
+              caught: L('(Her eyes drop to the text and stay there.) He was upset. That is what upset looks like, with my father. Ask me about the call if you want the call.', '(Gözü mesaja düşer ve orada kalır.) Sinirliydi. Babamda sinir böyle görünür. Aramayı soracaksanız aramayı sorun.'),
+            },
           ],
           2: [{
             id: 'c-clara-noclock', text: L('I don’t remember when I left.', 'Ne zaman çıktığımı hatırlamıyorum.'), anchor: L('I don’t remember. I don’t remember.', 'Hatırlamıyorum. Hatırlamıyorum.'),
+            // wave 10: the door log and the cameras remember for her — caught (free), kept for the confrontation
+            refutedBy: ['f-exit-2338', 'f-volvo-out', 'f-light-2339', 'ev-accesslog', 'ev-cctv'],
+            caught: L('(She reads the time twice.) Twenty-three thirty-eight. If you say so. I still don’t remember it.', '(Saati iki kez okur.) Yirmi üç otuz sekiz. Öyle diyorsanız. Ben yine de hatırlamıyorum.'),
             press: { line: L('I sat in the car. Or I didn’t. (Her hand goes to her left ear, then away.)', 'Arabada oturdum. Ya da oturmadım. (Eli sol kulağına gider, sonra çekilir.)') },
           }],
         },
@@ -45,7 +54,7 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
           0: [{
             id: 'c-clara-dinner', text: L('He rang about Saturday’s family dinner.', 'Cumartesi günkü aile yemeği için aradı.'),
             press: { line: L('My aunt’s seventieth. He wanted the corner table at Vinkel. Two minutes, if that. (She knows the length to the second.)', 'Halamın yetmişinci yaşı. Vinkel’de köşedeki masayı istiyordu. İki dakika ya sürdü ya sürmedi. (Süreyi saniyesine kadar biliyor gibi.)') },
-            breaks: [{ by: ['f-sms', 'ev-calllog'] }],
+            breaks: [{ by: ['f-sms', 'ev-calllog', 'f-clara-threat'] }],
           }],
           1: [{
             id: 'c-clara-instrument', text: L('He thought something was wrong with an instrument. It could wait till morning.', 'Çalgılardan birinde sorun olduğunu düşünüyordu. Sabaha kadar bekleyebilirdi.'),
@@ -70,7 +79,7 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
             id: 'c-clara-nocopy', text: L('If there is a copy, ask Jonas. He has had a key for nineteen years.', 'Kopya varsa Jonas’a sorun. On dokuz yıldır anahtarı var.'),
             press: { line: L('Jonas copies everything he admires. Ask him who he admires. (She has not asked where the original is.)', 'Jonas beğendiği her şeyin kopyasını yapar. Kimi beğendiğini ona sorun. (Asıl kemanın nerede olduğunu bir kez bile sormadı.)') },
             breaks: [
-              { by: ['f-halberd-paid', 'f-halberd-bought', 'ev-geneva', 'f-halberd-listed', 'f-geneva-trip'] },
+              { by: ['f-halberd-paid', 'f-halberd-bought', 'ev-geneva', 'f-halberd-listed', 'f-geneva-trip', 'd-motive', 'f-clara-sold'] },
               {
                 by: ['f-workbook-ck', 'f-jonas-ck', 'ev-workbook'], requires: { evidence: ['ev-geneva'] },
                 resist: L('A line in Jonas’s notebook. Jonas can write whatever he likes.', 'Jonas’ın defterinde bir satır. Jonas istediğini yazar.'),
@@ -99,7 +108,7 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
           0: [{
             id: 'c-clara-ladder', text: L('He fell from the ladder. He never held the rail.', 'Merdivenden düştü. Tırabzanı hiç tutmazdı.'),
             press: { line: L('Ten times a day, up and down. I told him a hundred times. (She says “fell” like a word she has practised.)', 'Günde on kere inip çıkardı. Yüz kere söyledim. (“Düştü” kelimesini prova etmiş gibi söyler.)') },
-            breaks: [{ by: ['f-no-fall', 'f-rungs-clean', 'ev-autopsy'] }],
+            breaks: [{ by: ['f-no-fall', 'f-rungs-clean', 'ev-autopsy', 'd-not-fall'] }],
           }],
           1: [{
             id: 'c-clara-tools', text: L('I know nothing about mallets. I do the accounts.', 'Tokmaklardan anlamam. Ben hesaplara bakarım.'),

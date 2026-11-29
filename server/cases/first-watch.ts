@@ -155,7 +155,7 @@ export const firstWatch: CaseDefinition = {
               claims: [{
                 id: 'c-ada-home', text: L('I was home all night.', 'Bütün gece evdeydim.'),
                 press: { line: L('Home. Tea, a report, bed. (She glances at the guard’s desk, then away.)', 'Evdeydim. Çay, bir rapor, yatak. (Gözü bekçi masasına kayar, sonra kaçar.)') },
-                breaks: [{ by: ['f-lund-0110', 'ev-logbook'] }],
+                breaks: [{ by: ['f-lund-0110', 'ev-logbook', 'd-fw-who'] }],
               }],
             },
             {
@@ -166,9 +166,20 @@ export const firstWatch: CaseDefinition = {
               ),
               facts: ['Now says she came back at about 01:10 for her glasses', 'Says she never went near Gallery 2'],
               claims: [
-                { id: 'c-ada-glasses', text: L('I only came back for my glasses.', 'Sadece gözlüğüm için geri geldim.'), anchor: L('I popped in for my glasses — I needed them for a report.', 'Gözlüğüm için uğradım — bir rapor için lazımdı.'), press: { line: L('Reading glasses. Tortoiseshell. I can’t read a word without them.', 'Okuma gözlüğü. Bağa çerçeve. Onlarsız tek kelime okuyamam.') } },
-                { id: 'c-ada-gallery', text: L('I never went near Gallery 2.', '2 numaralı salonun yanına gitmedim.') },
+                { id: 'c-ada-glasses', text: L('I only came back for my glasses.', 'Sadece gözlüğüm için geri geldim.'), anchor: L('I popped in for my glasses — I needed them for a report.', 'Gözlüğüm için uğradım — bir rapor için lazımdı.'), press: { line: L('Reading glasses. Tortoiseshell. I can’t read a word without them.', 'Okuma gözlüğü. Bağa çerçeve. Onlarsız tek kelime okuyamam.') }, breaks: [{ by: ['f-glasses-left', 'ev-glasses'] }] },
+                { id: 'c-ada-gallery', text: L('I never went near Gallery 2.', '2 numaralı salonun yanına gitmedim.'), breaks: [{ by: ['f-polish'] }] },
               ],
+            },
+            // wave 10 (gameplay review §3): being right is never punished — the glasses on her bench or the polish on
+            // the case break the story here too, not only at the confrontation
+            {
+              stance: 'evasive', emotion: 'distressed', stress: 15,
+              line: L(
+                '(She looks at it for a long moment.) … I didn’t need them. All right? I didn’t need them. I’m not saying another word until the day shift is here.',
+                '(Uzun uzun bakar.) … Lazım değildi. Tamam mı? Lazım değildi. Gündüz vardiyası gelene kadar tek kelime etmiyorum.',
+              ),
+              facts: ['Admits she did not come back for her glasses; refuses to say more'],
+              claims: [{ id: 'c-ada-silent', text: L('I didn’t need the glasses. I’m saying nothing more tonight.', 'Gözlüğe ihtiyacım yoktu. Bu gece başka bir şey söylemiyorum.') }],
             },
           ],
         },
@@ -186,6 +197,7 @@ export const firstWatch: CaseDefinition = {
                 press: { line: L('That’s his job, isn’t it? Keys and rounds. (She doesn’t look at the key cabinet.)', 'Onun işi bu, değil mi? Anahtar ve tur. (Anahtar dolabına bakmıyor.)') },
                 // optional (wave 4): one more lie to catch before the confrontation
                 breaks: [{ by: ['f-key-register', 'ev-keyregister'] }],
+                caught: L('(Her thumb rubs at nothing.) Polish is all over this building, Detective. That is not a key.', '(Başparmağı hiçbir şeyi ovalar.) Bu binanın her yeri cila, Komiser. O bir anahtar değil.'),
               }],
             },
             {
