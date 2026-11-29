@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { InvestigationView, NightForkView } from '../../../shared/api';
-import { Button, Eyebrow, Paper, PaperText, Stamp, tap } from '../../components/ui';
+import { Eyebrow, Paper, PaperText, Stamp, tap } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { fmtMinutes, useT, type Translate } from '../../i18n';
 import { toast } from '../../state/toasts';
@@ -78,7 +78,11 @@ export function ForkCard({ fork, view, art, altText }: { fork: NightForkView; vi
                 {open && o.id === fork.defaultOption ? <PaperText dim mono style={s.default}>{t('night.fork.default')}</PaperText> : null}
                 {!open ? <PaperText mono style={[s.default, { color: chosen ? color.stamp : color.inkDim }]}>{t(chosen ? 'night.fork.chosen' : 'night.fork.notChosen')}</PaperText> : null}
                 {open && lead ? (
-                  <Button label={t('night.fork.choose')} kind="primary" compact busy={busy} disabled={!!pending && !busy} onPress={() => choose(o.id)} style={{ marginTop: space.md, alignSelf: 'flex-start' }} />
+                  // drawn like a button, but the whole option card is the press target (a button inside a button
+                  // is invalid HTML on the web)
+                  <View style={[s.chooseBtn, !!pending && !busy && { opacity: 0.4 }]} accessibilityElementsHidden importantForAccessibility="no">
+                    <Text style={s.chooseText}>{busy ? '…' : t('night.fork.choose')}</Text>
+                  </View>
                 ) : null}
               </Pressable>
             );
@@ -111,6 +115,8 @@ const s = StyleSheet.create({
   prompt: { fontFamily: font.serif, fontSize: 17, lineHeight: 23, marginTop: space.md, color: color.stamp },
   options: { marginTop: space.md, gap: space.sm },
   option: { padding: space.md, borderRadius: radius.sm, borderWidth: 1, borderColor: color.paperEdge, backgroundColor: 'rgba(255,255,255,0.18)' },
+  chooseBtn: { marginTop: space.md, alignSelf: 'flex-start', backgroundColor: color.burgundy, borderRadius: radius.md, paddingHorizontal: space.lg, minHeight: 40, justifyContent: 'center' },
+  chooseText: { fontFamily: font.sansMedium, fontSize: 14, color: color.text },
   optionBig: { padding: space.lg, borderWidth: 1.5, backgroundColor: 'rgba(255,255,255,0.32)' },
   optionChosen: { borderColor: color.stamp, borderWidth: 1.5 },
   optionFaded: { opacity: 0.55 },

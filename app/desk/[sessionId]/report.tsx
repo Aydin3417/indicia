@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { altOf, caseArtKey, itemArt, nightArt, preload, reportArt } from '../../../src/art';
 import { ForkCard, NightPlate } from '../../../src/features/night';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -27,6 +27,7 @@ export default function DayReport() {
   const { sessionId, day, fresh } = useLocalSearchParams<{ sessionId: string; day?: string; fresh?: string }>();
   const view = useDesk((s) => s.view)!;
   const { run, pending } = useAction();
+  const { height: winH } = useWindowDimensions();
   const report = view.reports.find((r) => String(r.day) === day) ?? view.reports[view.reports.length - 1];
   const isFresh = fresh === '1';
   const waiting = view.phase === 'awaiting_finale';
@@ -102,15 +103,19 @@ export default function DayReport() {
 
   return (
     <Screen texture="desk" footer={
-      // the report's top (the night, the fork card) is what the player is reading: toasts go above this footer
-      <ToastGuard edge="bottom" style={s.footer}>{footer}</ToastGuard>
+      // the report's top (the night, the fork card) is what the player is reading: toasts go above this footer.
+      // While the decision is open its options sit right above the footer, so toasts go under the title instead.
+      deciding ? <View style={s.footer}>{footer}</View> : <ToastGuard edge="bottom" style={s.footer}>{footer}</ToastGuard>
     }>
-      <TopBar onBack={isFresh ? false : undefined} eyebrow={view.case.caseNumber} title={t('desk.report.title', { d: report.day })} />
+      {deciding ? (
+        <ToastGuard edge="top"><TopBar onBack={isFresh ? false : undefined} eyebrow={view.case.caseNumber} title={t('desk.report.title', { d: report.day })} /></ToastGuard>
+      ) : <TopBar onBack={isFresh ? false : undefined} eyebrow={view.case.caseNumber} title={t('desk.report.title', { d: report.day })} />}
 
       {asStep && fork ? (
         // the decision step: the night's picture, then the choice, above the fold
         <Animated.View entering={FadeInDown.duration(320)} testID="report-fork-step">
-          <NightPlate art={nightPic ?? dayArt} alt={altOf(nightPic ?? dayArt, view.locale)} maxHeight={190} style={{ marginBottom: space.md }} />
+          {/* a short strip of the night's picture; on a short screen the options get the room instead */}
+          {winH >= 700 ? <NightPlate art={nightPic ?? dayArt} alt={altOf(nightPic ?? dayArt, view.locale)} maxHeight={130} style={{ marginBottom: space.md }} /> : null}
           <ForkCard fork={fork} view={view} />
           {nightPaper ? <View style={{ marginTop: space.lg }}>{nightPaper}</View> : null}
           <Eyebrow style={{ marginTop: space.xl }}>{t('w10.fork.report')}</Eyebrow>

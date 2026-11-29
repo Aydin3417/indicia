@@ -174,7 +174,8 @@ export function FinaleScreen({ view, act, onDone, t, onEvent }: FinaleScreenProp
   const printW = Math.min(winW, 560);
   const printH = Math.min(winH, Math.round(printW * 4 / 3));
   const [, faceY] = faceCentre(accusedId);
-  const gesture = stage === 'breaking';
+  // the breaking gesture is the point of the last reaction and the confession; the verdict needs the room for its stars
+  const gesture = stage === 'breaking' && (beat.k === 'reaction' || beat.k === 'confession');
   const panelTop = Math.round(Math.min(printH * (gesture ? 0.8 : faceY + 0.24), winH * 0.62));
   // the face changes after the stamp has landed, not under it (a beat, then the new expression)
   const shownStage = useLaggedStage(stage, beat.k === 'reaction' ? 520 : 0);
@@ -679,7 +680,7 @@ function Reaction({ view, t, round, suspect, last, onNext }: {
     >
       {/* wave 10 (ui.md C5): the stamp is on the face now (FinaleScreen root); here the round's pip fills with a pulse */}
       <View style={[s.roundHead, { marginTop: space.sm }]} accessibilityLabel={won ? t('finale.stamp.won') : t('finale.stamp.lost')}>
-        <Text style={[s.reactWord, { color: won ? color.greenBright : color.burgundyBright }]}>{won ? t('finale.stamp.won') : t('finale.stamp.lost')}</Text>
+        <Eyebrow>{fmt(t('finale.round.of'), { n: (view.finale?.rounds.indexOf(round) ?? 0) + 1, total: view.finale?.rounds.length ?? 0 })}</Eyebrow>
         {view.finale ? <Pips rounds={view.finale.rounds} pulse={round.id} /> : null}
       </View>
       {won && round.firstTry ? <Rise delay={200}><Text style={[s.dim, { marginTop: space.sm }]}>{t('finale.round.firstTry')}</Text></Rise> : null}
@@ -886,7 +887,6 @@ const s = StyleSheet.create({
   roundHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   pips: { flexDirection: 'row', gap: 5 },
   pip: { width: 10, height: 10, borderRadius: 5, borderWidth: 1, borderColor: color.border },
-  reactWord: { fontFamily: font.monoMedium, fontSize: 13, letterSpacing: 2, textTransform: 'uppercase' },
   promptBox: { marginTop: space.xl, backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.borderSoft, padding: space.lg, gap: space.md },
   promptText: { fontFamily: font.sansMedium, fontSize: 15, lineHeight: 21, color: color.text },
   tries: { flexDirection: 'row', alignItems: 'center', gap: 6 },

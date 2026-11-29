@@ -442,7 +442,7 @@ const s = StyleSheet.create({
   evCardNew: { borderColor: color.burgundyBright, borderWidth: 1 },
   evArt: { width: '100%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD_PAPER },
   evArtImg: { width: '100%', height: '100%' },
-  evArtGeneric: { width: '82%', height: '82%', opacity: 0.92 },
+  evArtGeneric: { opacity: 0.9 },
   evCodeBig: { fontFamily: font.monoMedium, fontSize: 22, letterSpacing: 2, color: color.stamp },
   evNew: { position: 'absolute', top: 6, right: 6 },
   evLabel: { borderTopWidth: 1, borderTopColor: color.paperEdge, borderStyle: 'dashed', paddingHorizontal: 9, paddingTop: 7, paddingBottom: 9, gap: 2 },
