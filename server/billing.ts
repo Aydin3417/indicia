@@ -38,20 +38,29 @@ export async function fetchEntitlement(cfg: BillingConfig, appUserId: string, no
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`revenuecat ${res.status}`);
-  const body = (await res.json()) as {
-    subscriber?: { entitlements?: Record<string, { expires_date: string | null; product_identifier?: string }> };
-  };
-  return entitlementFromSubscriber(body.subscriber?.entitlements ?? {}, cfg.entitlementId, now);
+  const body = (await res.json()) as { subscriber?: { entitlements?: Record<string, RcEntitlement>; subscriptions?: Record<string, RcSubscription> } };
+  return entitlementFromSubscriber(body.subscriber?.entitlements ?? {}, cfg.entitlementId, now, body.subscriber?.subscriptions ?? {});
 }
 
+interface RcEntitlement { expires_date: string | null; product_identifier?: string; grace_period_expires_date?: string | null }
+interface RcSubscription { expires_date?: string | null; grace_period_expires_date?: string | null; refunded_at?: string | null }
+
 export function entitlementFromSubscriber(
-  entitlements: Record<string, { expires_date: string | null; product_identifier?: string }>,
+  entitlements: Record<string, RcEntitlement>,
   entitlementId: string,
   now = Date.now(),
+  subscriptions: Record<string, RcSubscription> = {},
 ): EntitlementCheck {
   const e = entitlements[entitlementId];
   if (!e) return { active: false, until: null };
-  const until = e.expires_date === null ? FOREVER : Date.parse(e.expires_date);
+  const sub = e.product_identifier ? subscriptions[e.product_identifier] : undefined;
+  // a refunded purchase grants nothing, whatever the expiry says
+  if (sub?.refunded_at) return { active: false, until: null, productId: e.product_identifier };
+  let until = e.expires_date === null ? FOREVER : Date.parse(e.expires_date);
+  // H3.5: a billing grace period keeps access until it ends
+  for (const g of [e.grace_period_expires_date, sub?.grace_period_expires_date]) {
+    if (g) until = Math.max(until, Date.parse(g));
+  }
   return { active: until > now, until, productId: e.product_identifier };
 }
 
@@ -61,21 +70,56 @@ export interface WebhookOutcome {
   until: number | null;
   type: string;
   productId?: string;
+  /** for an ending: the end of the period the event is about (to ignore out-of-order deliveries) */
+  expiredAt?: number;
 }
 
 const GRANTING = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'UNCANCELLATION', 'PRODUCT_CHANGE', 'NON_RENEWING_PURCHASE', 'SUBSCRIPTION_EXTENDED', 'TEMPORARY_ENTITLEMENT_GRANT']);
 
-/** Interpret a RevenueCat webhook body. Returns null for events that don't change access. */
+/** RevenueCat ids that are not our users (anonymous SDK ids before logIn). */
+const isOurUser = (id: unknown): id is string => typeof id === 'string' && id.length > 0 && id.length <= 128 && !id.startsWith('$RCAnonymousID');
+
+/**
+ * H3 (production path): which of our users an event is about. The event itself is not trusted for the outcome — the
+ * service re-fetches each subscriber from RevenueCat. TRANSFER names both sides; aliases are included.
+ */
+export function webhookSubject(body: unknown): { type: string; userIds: string[] } | null {
+  const event = (body as { event?: Record<string, unknown> })?.event;
+  if (!event || typeof event.type !== 'string') return null;
+  if (event.type === 'TEST') return null;
+  const ids = new Set<string>();
+  const add = (v: unknown) => { if (isOurUser(v)) ids.add(v); };
+  add(event.app_user_id);
+  add(event.original_app_user_id);
+  for (const k of ['transferred_from', 'transferred_to', 'aliases']) {
+    const list = event[k];
+    if (Array.isArray(list)) list.forEach(add);
+  }
+  return ids.size ? { type: event.type, userIds: [...ids].slice(0, 10) } : null;
+}
+
+/**
+ * Development / tests only (no RevenueCat secret): interpret the event body. An event must name our entitlement;
+ * a refund (CANCELLATION with cancel_reason CUSTOMER_SUPPORT) ends access at once.
+ */
 export function interpretWebhook(cfg: BillingConfig, body: unknown): WebhookOutcome | null {
   const event = (body as { event?: Record<string, unknown> })?.event;
   if (!event || typeof event.type !== 'string' || typeof event.app_user_id !== 'string') return null;
   const ids = Array.isArray(event.entitlement_ids) ? (event.entitlement_ids as string[]) : [];
-  if (ids.length && !ids.includes(cfg.entitlementId)) return null;
+  // H3.4: an event without our entitlement never grants anything
+  if (!ids.includes(cfg.entitlementId)) return null;
   const exp = typeof event.expiration_at_ms === 'number' ? event.expiration_at_ms : null;
+  const grace = typeof event.grace_period_expiration_at_ms === 'number' ? event.grace_period_expiration_at_ms : null;
   const productId = typeof event.product_id === 'string' ? event.product_id : undefined;
   if (GRANTING.has(event.type)) return { userId: event.app_user_id, until: exp ?? FOREVER, type: event.type, productId };
-  // a cancellation keeps access until the period ends; RevenueCat sends EXPIRATION then
-  if (event.type === 'EXPIRATION') return { userId: event.app_user_id, until: null, type: event.type, productId };
+  // billing trouble: access continues through the grace period
+  if (event.type === 'BILLING_ISSUE' && grace) return { userId: event.app_user_id, until: grace, type: event.type, productId };
+  // a refund ends access now
+  if (event.type === 'CANCELLATION' && event.cancel_reason === 'CUSTOMER_SUPPORT') {
+    return { userId: event.app_user_id, until: null, type: 'REFUND', productId };
+  }
+  // a plain cancellation keeps access until the period ends; RevenueCat sends EXPIRATION then
+  if (event.type === 'EXPIRATION') return { userId: event.app_user_id, until: null, type: event.type, productId, ...(exp ? { expiredAt: exp } : {}) };
   return null;
 }
 

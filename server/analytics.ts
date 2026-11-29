@@ -6,11 +6,14 @@ export type Props = Record<string, string | number | boolean | null | undefined>
 export interface Analytics {
   track(distinctId: string, event: string, props?: Props): void;
   flush(): Promise<void>;
+  /** H6 (GDPR erasure): drop anything queued for this player and ask the backend to delete what it holds. */
+  forget(distinctId: string): Promise<void>;
 }
 
 export class NoopAnalytics implements Analytics {
   track() {}
   async flush() {}
+  async forget() {}
 }
 
 /** Development: one line per event in the server log. */
@@ -19,21 +22,62 @@ export class ConsoleAnalytics implements Analytics {
     console.log(`[analytics] ${event} ${distinctId.slice(0, 12)} ${JSON.stringify(props)}`);
   }
   async flush() {}
+  async forget(distinctId: string) {
+    console.log(`[analytics] forget ${distinctId.slice(0, 12)}`);
+  }
 }
 
 /** Tests: keep everything in memory. */
 export class MemoryAnalytics implements Analytics {
   events: { distinctId: string; event: string; props: Props }[] = [];
+  forgotten: string[] = [];
   track(distinctId: string, event: string, props: Props = {}) {
     this.events.push({ distinctId, event, props });
   }
   async flush() {}
+  async forget(distinctId: string) {
+    this.events = this.events.filter((e) => e.distinctId !== distinctId);
+    this.forgotten.push(distinctId);
+  }
 }
 
-/** Mixpanel ingestion API (EU residency by default). Batches; flushed after each request. */
+/**
+ * Mixpanel ingestion API (EU residency by default). Batches; flushed after each request — in the background where
+ * the runtime allows it (server/http/app.ts hands the flush to `waitUntil`).
+ */
 export class MixpanelAnalytics implements Analytics {
   private queue: Record<string, unknown>[] = [];
-  constructor(private token: string, private host = 'https://api-eu.mixpanel.com') {}
+  /**
+   * @param gdprToken Mixpanel OAuth token for the GDPR data-deletion API (MIXPANEL_GDPR_TOKEN). Without it only the
+   *   people profile is deleted; event data then needs a deletion request in the Mixpanel UI.
+   */
+  constructor(private token: string, private host = 'https://api-eu.mixpanel.com', private gdprToken?: string) {}
+
+  async forget(distinctId: string) {
+    this.queue = this.queue.filter((e) => (e.properties as { distinct_id?: string }).distinct_id !== distinctId);
+    try {
+      // people profile
+      await fetch(`${this.host}/engage?ip=0`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', accept: 'text/plain' },
+        body: JSON.stringify([{ $token: this.token, $distinct_id: distinctId, $delete: null, $ignore_alias: true }]),
+        signal: AbortSignal.timeout(5000),
+      });
+      // event data (GDPR API; EU projects use eu.mixpanel.com)
+      if (this.gdprToken) {
+        const gdprHost = this.host.includes('-eu.') ? 'https://eu.mixpanel.com' : 'https://mixpanel.com';
+        const res = await fetch(`${gdprHost}/api/app/data-deletions/v3.0/?token=${encodeURIComponent(this.token)}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', authorization: `Bearer ${this.gdprToken}` },
+          body: JSON.stringify({ distinct_ids: [distinctId], compliance_type: 'GDPR' }),
+          signal: AbortSignal.timeout(5000),
+        });
+        if (!res.ok) console.warn(`[analytics] mixpanel deletion ${res.status}`);
+      }
+    } catch (e) {
+      console.warn('[analytics] mixpanel deletion failed', (e as Error).message);
+    }
+  }
 
   track(distinctId: string, event: string, props: Props = {}) {
     this.queue.push({
@@ -68,7 +112,7 @@ export class MixpanelAnalytics implements Analytics {
 }
 
 export function analyticsFromEnv(env: Record<string, string | undefined>, dev: boolean): Analytics {
-  if (env.MIXPANEL_TOKEN) return new MixpanelAnalytics(env.MIXPANEL_TOKEN, env.MIXPANEL_API_HOST);
+  if (env.MIXPANEL_TOKEN) return new MixpanelAnalytics(env.MIXPANEL_TOKEN, env.MIXPANEL_API_HOST || undefined, env.MIXPANEL_GDPR_TOKEN || undefined);
   return dev ? new ConsoleAnalytics() : new NoopAnalytics();
 }
 

@@ -178,7 +178,9 @@ export type ErrorReason =
   /** wave 5 (co-op): still only in your private notes (read it out first) · someone else holds that interview */
   | 'private' | 'held'
   /** daily free-question allowance used (HTTP 402): open the paywall */
-  | 'quota';
+  | 'quota'
+  /** wave 10: the session kept changing under the request (409 after server retries); refetch and try again */
+  | 'busy';
 
 /** Game minutes per action. Lab work is free but delayed. */
 export interface CostTableView {
