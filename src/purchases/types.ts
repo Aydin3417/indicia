@@ -3,8 +3,6 @@ export interface Plan {
   title: string;
   price: string;
   period: 'month' | 'year';
-  /** e.g. "≈ $3.75 / month" */
-  note?: string;
   /** a store package handle (native only) */
   handle?: unknown;
 }
@@ -27,7 +25,7 @@ export interface Store {
 
 /** Test prices from the product brief — not validated market prices. */
 export const TEST_PLANS: Plan[] = [
-  { id: 'indicia_plus_annual', title: 'Annual', price: '$44.99', period: 'year', note: '≈ $3.75 / month' },
+  { id: 'indicia_plus_annual', title: 'Annual', price: '$44.99', period: 'year' },
   { id: 'indicia_plus_monthly', title: 'Monthly', price: '$6.99', period: 'month' },
 ];
 

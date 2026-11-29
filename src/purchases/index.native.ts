@@ -48,13 +48,11 @@ const revenueCat: Store = {
       if (!pkgs.length) return TEST_PLANS.map((p) => ({ ...p, handle: undefined }));
       return pkgs.map((pkg: PurchasesPackage): Plan => {
         const year = pkg.packageType === 'ANNUAL';
-        const perMonth = year ? pkg.product.price / 12 : undefined;
         return {
           id: pkg.product.identifier,
           title: year ? 'Annual' : 'Monthly',
           price: pkg.product.priceString,
           period: year ? 'year' : 'month',
-          note: perMonth ? `≈ ${pkg.product.currencyCode} ${perMonth.toFixed(2)} / month` : undefined,
           handle: pkg,
         };
       });

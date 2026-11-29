@@ -249,6 +249,6 @@ test('v1 endpoints are gone; the case list flags the tutorial and localises rank
   assert.equal(cases[0].title, 'The Kessler Workshop');
   assert.deepEqual(cases.filter((c) => c.tutorial).map((c) => c.id), ['first-watch']);
   const tr = (await call<{ rank: string; nextRank?: { name: string; needed: number } }>(HOST, 'GET', '/me', undefined, 'tr')).json;
-  assert.equal(tr.rank, 'Stajyer Müfettiş');
+  assert.equal(tr.rank, 'Komiser Adayı');
   assert.deepEqual(tr.nextRank, { name: 'Komiser Yardımcısı', needed: 2 });
 });
