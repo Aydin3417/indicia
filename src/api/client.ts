@@ -1,11 +1,23 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Crypto from 'expo-crypto';
 import type {
   ApiError, CaseSummary, ErrorReason, InvestigationView, Locale, Profile, Pulse, SessionMode, V2Response,
 } from '../../shared/api';
+import { AuthError, accessToken, signOut } from './auth';
 
-const BASE = (process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8787').replace(/\/$/, '');
-const TOKEN_KEY = 'indicia.token.v1';
+/**
+ * H5: a release build must name its API. Without EXPO_PUBLIC_API_URL a non-development build used to talk to
+ * localhost:8787; now every request fails with a clear message (and app.config.js stops an EAS release build).
+ */
+const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
+const BASE = API_URL ?? (__DEV__ ? 'http://localhost:8787' : '');
+if (!BASE) console.error('[api] EXPO_PUBLIC_API_URL is not set in this build; every request will fail.');
+
+/** Request timeouts (ms). A hung request must never freeze the desk (H5). */
+export const TIMEOUT_MS = 15_000;
+const ASK_TIMEOUT_MS = 25_000;
+/** Retries for idempotent requests (GET / PUT / DELETE) on network errors, timeouts and 502/503/504. */
+const RETRIES = 2;
+const backoff = (attempt: number) => 400 * 3 ** attempt + Math.random() * 250;
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export class ApiFailure extends Error {
   constructor(
@@ -19,26 +31,9 @@ export class ApiFailure extends Error {
   }
 }
 
-let tokenPromise: Promise<string> | null = null;
-
-/** Development identity: a random device id. Production swaps this for a Supabase session token. */
-async function token(): Promise<string> {
-  if (!tokenPromise) {
-    tokenPromise = (async () => {
-      let t = await AsyncStorage.getItem(TOKEN_KEY).catch(() => null);
-      if (!t) {
-        t = `dev.${Crypto.randomUUID()}`;
-        await AsyncStorage.setItem(TOKEN_KEY, t).catch(() => undefined);
-      }
-      return t;
-    })();
-  }
-  return tokenPromise;
-}
-
+/** Forget this device's identity (Settings → Reset). Server data stays; use deleteAccount() to erase it. */
 export async function resetIdentity() {
-  await AsyncStorage.removeItem(TOKEN_KEY).catch(() => undefined);
-  tokenPromise = null;
+  await signOut();
 }
 
 /** The app's UI language, sent as Accept-Language on every request (CONTRACT_V2 §1). Set by src/i18n. */
@@ -50,27 +45,77 @@ export function getRequestLocale(): Locale { return requestLocale; }
 let networkMessage = 'Cannot reach headquarters. Check your connection.';
 export function setNetworkMessage(m: string) { networkMessage = m; }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  let res: Response;
+interface RequestOptions {
+  timeoutMs?: number;
+  /** retry on network errors / timeouts / 502-504; default: only for idempotent methods */
+  retry?: boolean;
+}
+
+async function once(method: string, path: string, body: unknown, timeoutMs: number, forceToken: boolean): Promise<Response> {
+  let bearer: string;
   try {
-    res = await fetch(`${BASE}${path}`, {
+    bearer = await accessToken(forceToken);
+  } catch (e) {
+    if (e instanceof AuthError && !e.network) throw new ApiFailure(e.message, 'unauthorized', 401);
+    throw new ApiFailure(networkMessage, 'network', 0);
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  try {
+    return await fetch(`${BASE}${path}`, {
       method,
       headers: {
         'content-type': 'application/json',
-        authorization: `Bearer ${await token()}`,
+        authorization: `Bearer ${bearer}`,
         'accept-language': requestLocale === 'tr' ? 'tr, en;q=0.5' : 'en, tr;q=0.5',
       },
       body: body === undefined ? undefined : JSON.stringify(body),
+      signal: ctrl.signal,
     });
   } catch {
+    // offline, DNS, reset — or our own timeout
     throw new ApiFailure(networkMessage, 'network', 0);
+  } finally {
+    clearTimeout(timer);
   }
-  const data = await res.json().catch(() => null);
-  if (!res.ok) {
-    const err = data as ApiError | null;
-    throw new ApiFailure(err?.error ?? `HTTP ${res.status}`, err?.code ?? 'server', res.status, err?.reason);
+}
+
+async function request<T>(method: string, path: string, body?: unknown, opts: RequestOptions = {}): Promise<T> {
+  if (!BASE) throw new ApiFailure('This build has no API address (EXPO_PUBLIC_API_URL).', 'server', 0);
+  const retry = opts.retry ?? method !== 'POST';
+  const timeoutMs = opts.timeoutMs ?? TIMEOUT_MS;
+  let refreshed = false;
+  let force = false;
+  for (let attempt = 0; ; attempt++) {
+    let res: Response;
+    try {
+      res = await once(method, path, body, timeoutMs, force);
+      force = false;
+    } catch (e) {
+      if (retry && e instanceof ApiFailure && e.code === 'network' && attempt < RETRIES) {
+        await sleep(backoff(attempt));
+        continue;
+      }
+      throw e;
+    }
+    // an expired or rotated token: refresh once and repeat (the request was not executed)
+    if (res.status === 401 && !refreshed) {
+      refreshed = true;
+      force = true;
+      attempt -= 1;
+      continue;
+    }
+    if (retry && (res.status === 502 || res.status === 503 || res.status === 504) && attempt < RETRIES) {
+      await sleep(backoff(attempt));
+      continue;
+    }
+    const data = await res.json().catch(() => null);
+    if (!res.ok) {
+      const err = data as ApiError | null;
+      throw new ApiFailure(err?.error ?? `HTTP ${res.status}`, err?.code ?? 'server', res.status, err?.reason);
+    }
+    return data as T;
   }
-  return data as T;
 }
 
 /** Every v2 action path: POST /sessions/:id/v2/<path>. */
@@ -79,8 +124,11 @@ export type V2Path =
   | 'interview' | 'interview/leave' | 'topic' | 'press' | 'present' | 'ask'
   | 'deduce' | 'hint' | 'end-day' | 'finale' | 'finale/answer';
 
-const v2post = (id: string, path: string, body?: unknown) =>
-  request<V2Response>('POST', `/sessions/${id}/v2/${path.replace(/^\/+/, '')}`, body ?? {});
+const v2post = (id: string, path: string, body?: unknown) => {
+  const clean = path.replace(/^\/+/, '');
+  // a free question may wait on the AI router; everything else is quick
+  return request<V2Response>('POST', `/sessions/${id}/v2/${clean}`, body ?? {}, clean === 'ask' ? { timeoutMs: ASK_TIMEOUT_MS } : {});
+};
 
 /** Typed v2 endpoints (CONTRACT_V2 §3). Every POST resolves to { view, event }. */
 export const v2 = {
@@ -112,6 +160,16 @@ export const api = {
   cases: () => request<CaseSummary[]>('GET', '/cases'),
   me: () => request<Profile>('GET', '/me'),
   rename: (displayName: string) => request<Profile>('PUT', '/me', { displayName }),
+  /**
+   * H6: erase this player — sessions (a shared room carries on without them), profile, quotas, analytics identity
+   * and, in production, the sign-in identity — then forget the identity on this device. Settings needs a button for
+   * it (Apple 5.1.1(v)); after it resolves, send the player to onboarding as Reset does.
+   */
+  deleteAccount: async () => {
+    await request<{ ok: true }>('DELETE', '/me');
+    await signOut();
+  },
+
   /** v2: content language; null = follow the device */
   setLocale: (locale: Locale | null) => request<Profile>('PUT', '/me/locale', { locale }),
   start: (caseId: string, restart = false, mode: SessionMode = 'solo') =>

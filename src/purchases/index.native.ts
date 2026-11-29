@@ -9,12 +9,37 @@ export * from './types';
 
 const apiKey = Platform.OS === 'ios' ? process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY : process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY;
 
+/** M10: the SDK is configured once per app run; identity changes go through logIn. */
+let configuredAs: string | null = null;
+let lastActive: boolean | null = null;
+let onChange: (() => void) | null = null;
+
+/** Called (throttled by the SDK) when the store's view of the player's entitlements changes, e.g. a renewal or a
+ *  purchase finished on another device: the server is asked to re-check (it trusts RevenueCat, never the app). */
+export function onEntitlementChange(fn: (() => void) | null) {
+  onChange = fn;
+}
+
 const revenueCat: Store = {
   kind: 'store',
   async configure(appUserId) {
-    Purchases.setLogLevel(__DEV__ ? LOG_LEVEL.DEBUG : LOG_LEVEL.ERROR);
-    // the app user id is our server's user id, so webhooks and checks line up with the account
-    Purchases.configure({ apiKey: apiKey!, appUserID: appUserId });
+    if (configuredAs === appUserId) return;
+    if (configuredAs === null) {
+      Purchases.setLogLevel(__DEV__ ? LOG_LEVEL.DEBUG : LOG_LEVEL.ERROR);
+      // the app user id is our server's user id, so webhooks and checks line up with the account
+      Purchases.configure({ apiKey: apiKey!, appUserID: appUserId });
+      Purchases.addCustomerInfoUpdateListener((info) => {
+        const active = Object.keys(info.entitlements.active ?? {}).length > 0;
+        // the first callback only reports the state at launch; react to changes after it
+        if (lastActive !== null && active !== lastActive) onChange?.();
+        lastActive = active;
+      });
+    } else {
+      // a different player on this device (account deleted / reset): switch identities, never configure twice
+      lastActive = null;
+      await Purchases.logIn(appUserId);
+    }
+    configuredAs = appUserId;
   },
   async plans() {
     try {

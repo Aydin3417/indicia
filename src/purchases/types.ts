@@ -18,6 +18,7 @@ export interface PurchaseOutcome {
 export interface Store {
   /** 'store' = real App Store / Play billing; 'test' = no-charge development purchases */
   kind: 'store' | 'test';
+  /** Idempotent: configures the SDK on the first call, switches identity (logIn) when the id changes. */
   configure(appUserId: string): Promise<void>;
   plans(): Promise<Plan[]>;
   purchase(plan: Plan): Promise<PurchaseOutcome>;

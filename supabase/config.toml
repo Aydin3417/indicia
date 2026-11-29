@@ -1,0 +1,22 @@
+# Supabase CLI project config (wave 10, code review H3). Only the settings Indicia depends on are written here; the CLI
+# fills in its defaults for everything else. `supabase init` would generate a full file — keep these values if you
+# regenerate it.
+project_id = "indicia"
+
+[api]
+# the app only talks to the `api` Edge Function; PostgREST is reached by the function with the service role
+schemas = ["public"]
+
+[auth]
+site_url = "indicia://"
+additional_redirect_urls = ["indicia://**"]
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+# every player starts as an anonymous user (src/api/auth.ts); Apple / Google linking comes later
+enable_anonymous_sign_ins = true
+
+# The `api` function authenticates players itself (Supabase JWT checked against the project's JWKS in
+# server/http/auth.ts) and serves the RevenueCat webhook, which carries no Supabase JWT. With the platform check on,
+# every webhook would get a 401 and renewals / expirations would never arrive.
+[functions.api]
+verify_jwt = false
