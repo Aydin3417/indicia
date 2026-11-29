@@ -5,7 +5,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { color, font, radius, space, type } from '../theme/tokens';
+import { color, font, radius, space, touch, type } from '../theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { usePrefs } from '../state/prefs';
 import { useT } from '../i18n';
@@ -69,31 +69,82 @@ export function T({ v = 'body', children, style, numberOfLines, selectable }: {
   return <Text style={[type[v], style]} numberOfLines={numberOfLines} selectable={selectable}>{children}</Text>;
 }
 
-export function Button({ label, onPress, kind = 'primary', icon, disabled, busy, style, compact }: {
+/**
+ * Wave 10: four clear states.
+ * - default: primary = burgundy fill, secondary = hairline box, ghost = text only, danger = deep burgundy + border
+ * - pressed: a darker fill and a 2 % press-in (never just a faint opacity change)
+ * - disabled: neutral grey fill and faint text for every kind, so it can't be mistaken for an enabled burgundy button
+ * - loading (`busy`): keeps its colour and label, with a spinner in front; not pressable, announced as busy
+ */
+export function Button({ label, onPress, kind = 'primary', icon, disabled, busy, style, compact, testID }: {
   label: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'ghost' | 'danger'; icon?: IconName;
-  disabled?: boolean; busy?: boolean; style?: StyleProp<ViewStyle>; compact?: boolean;
+  disabled?: boolean; busy?: boolean; style?: StyleProp<ViewStyle>; compact?: boolean; testID?: string;
 }) {
-  const bg = kind === 'primary' ? color.burgundy : kind === 'danger' ? color.burgundyDeep : 'transparent';
-  const border = kind === 'secondary' ? color.border : kind === 'danger' ? color.burgundy : 'transparent';
-  const fg = kind === 'ghost' ? color.textDim : color.text;
+  const off = !!disabled && !busy;
+  const look = off ? BUTTON.disabled : BUTTON[kind];
   return (
     <Pressable
       disabled={disabled || busy}
       onPress={() => { tap(); onPress(); }}
       style={({ pressed }) => [
-        s.button, compact && s.buttonCompact, { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }, style,
+        s.button, compact && s.buttonCompact,
+        { backgroundColor: pressed && !off ? look.pressed : look.bg, borderColor: look.border },
+        pressed && !off ? s.buttonPressed : null,
+        busy ? { opacity: 0.85 } : null,
+        style,
       ]}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy }}
+      testID={testID}
     >
-      {busy ? <ActivityIndicator color={fg} size="small" /> : (
-        <>
-          {icon ? <Icon name={icon} size={17} tint={fg} /> : null}
-          <Text style={[s.buttonText, { color: fg }, compact && { fontSize: 13 }]}>{label}</Text>
-        </>
-      )}
+      {busy ? <ActivityIndicator color={look.fg} size="small" /> : icon ? <Icon name={icon} size={17} tint={look.fg} /> : null}
+      <Text style={[s.buttonText, { color: look.fg }, compact && { fontSize: 13 }]} numberOfLines={2}>{label}</Text>
     </Pressable>
   );
+}
+
+const BUTTON = {
+  primary: { bg: color.burgundy, pressed: '#6C2F34', border: color.burgundy, fg: color.text },
+  secondary: { bg: 'transparent', pressed: color.elevated, border: color.border, fg: color.text },
+  ghost: { bg: 'transparent', pressed: color.surface, border: 'transparent', fg: color.textDim },
+  danger: { bg: color.burgundyDeep, pressed: '#2C1618', border: color.burgundy, fg: color.text },
+  disabled: { bg: color.surface, pressed: color.surface, border: color.borderSoft, fg: color.textFaint },
+} as const;
+
+/** An icon-only control with a 44 pt hit area and a spoken label (e.g. a close "×"). */
+export function IconButton({ icon, label, onPress, size = 20, tint = color.textDim, style, disabled }: {
+  icon: IconName; label: string; onPress: () => void; size?: number; tint?: string; style?: StyleProp<ViewStyle>; disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      onPress={() => { tap(); onPress(); }}
+      disabled={disabled}
+      style={({ pressed }) => [s.iconBtn, { opacity: disabled ? 0.4 : 1, backgroundColor: pressed ? color.elevated : 'transparent' }, style]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
+      <Icon name={icon} size={size} tint={tint} />
+    </Pressable>
+  );
+}
+
+/**
+ * An information chip: a short state label with no border box, so it never looks like a button
+ * (review E3: "STANDARD ISSUE" read as a disabled button). Optional leading dot in the tint.
+ */
+export function Chip({ label, tint = color.textDim, dot, style }: { label: string; tint?: string; dot?: boolean; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[s.chip, style]}>
+      {dot ? <View style={[s.chipDot, { backgroundColor: tint }]} /> : null}
+      <Text style={[s.chipText, { color: tint }]} numberOfLines={1}>{label}</Text>
+    </View>
+  );
+}
+
+/** A helper sentence: sentence case, sans, faint. Use instead of mono caps for anything longer than a short label. */
+export function Hint({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
+  return <Text style={[type.hint, style]}>{children}</Text>;
 }
 
 export function Card({ children, style, onPress, accent }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accent?: string }) {
@@ -168,7 +219,7 @@ export function Loading({ label }: { label?: string }) {
   return (
     <View style={s.center}>
       <ActivityIndicator color={color.textDim} />
-      <Eyebrow style={{ marginTop: space.md }}>{label ?? t('common.loading')}</Eyebrow>
+      <Hint style={{ marginTop: space.md }}>{label ?? t('common.loading')}</Hint>
     </View>
   );
 }
@@ -219,7 +270,12 @@ const s = StyleSheet.create({
     paddingHorizontal: space.lg, borderRadius: radius.md, borderWidth: 1,
   },
   buttonCompact: { minHeight: 36, paddingHorizontal: space.md },
-  buttonText: { fontFamily: font.sansMedium, fontSize: 15, letterSpacing: 0.2 },
+  buttonText: { fontFamily: font.sansMedium, fontSize: 15, letterSpacing: 0.2, textAlign: 'center', flexShrink: 1 },
+  buttonPressed: { transform: [{ scale: 0.98 }] },
+  iconBtn: { minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center', borderRadius: touch.min / 2 },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 2 },
+  chipDot: { width: 6, height: 6, borderRadius: 3 },
+  chipText: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase' },
   card: { backgroundColor: color.surface, borderColor: color.borderSoft, borderWidth: 1, borderRadius: radius.md, padding: space.lg },
   tag: { borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 6, paddingVertical: 2, alignSelf: 'flex-start' },
   tagText: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.1, textTransform: 'uppercase' },
@@ -237,7 +293,7 @@ const s = StyleSheet.create({
   kvKey: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1, color: color.textFaint, width: 96, textTransform: 'uppercase', paddingTop: 2 },
   kvValue: { flex: 1, fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.text },
   segment: { flexDirection: 'row', borderWidth: 1, borderColor: color.border, borderRadius: radius.md, padding: 3, gap: 3 },
-  segmentItem: { flex: 1, paddingVertical: 8, alignItems: 'center', borderRadius: radius.sm },
+  segmentItem: { flex: 1, minHeight: 40, paddingVertical: 8, alignItems: 'center', justifyContent: 'center', borderRadius: radius.sm },
   segmentActive: { backgroundColor: color.elevated },
   segmentText: { fontFamily: font.sansMedium, fontSize: 13, color: color.textFaint },
 });

@@ -1,19 +1,29 @@
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Button, Divider, ErrorState, Eyebrow, Loading, Screen, Section, Stamp, T, Tag } from '../../src/components/ui';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { Button, Chip, ErrorState, Eyebrow, Hint, Loading, Screen, T, Tag, tap } from '../../src/components/ui';
+import { Icon, type IconName } from '../../src/components/Icon';
 import { Stars } from '../../src/components/Stars';
+import { Wordmark } from '../../src/components/Wordmark';
+import { Scrim } from '../../src/components/Scrim';
 import { CoverCard } from '../../src/art/components';
 import { useHq, difficultyLabel, caseHref, caseStars } from '../../src/state/hq';
 import { toast } from '../../src/state/toasts';
 import { api, ApiFailure } from '../../src/api/client';
-import { useT } from '../../src/i18n';
+import { useLocale } from '../../src/i18n';
+import { useShellT } from '../../src/i18n/shell';
+import { DESK_ART } from '../../src/theme/keyArt';
 import { color, font, radius, space } from '../../src/theme/tokens';
 
 export default function Headquarters() {
-  const t = useT();
+  const t = useShellT();
+  const locale = useLocale();
+  const safe = useSafeAreaInsets();
   const { cases, profile, error, refresh } = useHq();
   const [w, setW] = useState(343);
+  const [open, setOpen] = useState<'join' | 'orders' | null>(null);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
 
   if (error && !profile) return <ErrorState message={error} onRetry={refresh} />;
@@ -21,29 +31,50 @@ export default function Headquarters() {
 
   const active = cases.find((c) => c.session?.status === 'active');
   const featured = active ?? cases.find((c) => !c.session) ?? cases[0];
+  const name = profile.displayName === 'Investigator' ? t('desk.room.investigator') : profile.displayName;
+  const next = profile.nextRank;
+  const progress = next ? profile.stars / Math.max(1, profile.stars + next.needed) : 1;
+  // the free-question allowance is shown only once the player has used it (product.md F3: don't frame a new
+  // player's game as rationed)
+  const showQuota = profile.usage.questionsToday > 0;
+  const toggle = (k: 'join' | 'orders') => { tap(); setOpen((o) => (o === k ? null : k)); };
 
   return (
-    <Screen texture="desk">
-      <View style={s.head}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Eyebrow>{t('hq.eyebrow')}</Eyebrow>
-          <T v="title" style={{ marginTop: 4, fontSize: 26, lineHeight: 31 }} numberOfLines={1}>{profile.displayName === 'Investigator' ? t('desk.room.investigator') : profile.displayName}</T>
-          <T v="small" style={{ marginTop: 2 }}>{profile.rank}</T>
+    <Screen texture="desk" noInset>
+      {/* the desk: a picture header the player's name sits on (DESK_ART is swappable in src/theme/keyArt.ts) */}
+      <View style={[s.desk, { height: safe.top + Math.round(Math.min(w * 0.62, 280)) }]}>
+        <Image source={DESK_ART.src} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel={locale === 'tr' ? DESK_ART.alt.tr : DESK_ART.alt.en} />
+        <Scrim stops={[[0, 0.75], [0.28, 0.12], [0.5, 0.25], [0.78, 0.8], [1, 1]]} />
+        <View style={[s.deskTop, { paddingTop: safe.top + space.md }]}>
+          <Wordmark size={18} />
+          {profile.plan === 'plus' ? (
+            <Pressable onPress={() => router.push('/premium?source=hq')} accessibilityRole="button" accessibilityLabel={t('hq.plan')} hitSlop={12}>
+              <Chip label={t('hq.planPlusName')} tint={color.amber} dot />
+            </Pressable>
+          ) : null}
         </View>
-        <Pressable onPress={() => router.push('/premium?source=hq')} accessibilityRole="button" accessibilityLabel={t('hq.plan')} hitSlop={8} style={s.planBtn}>
-          <Stamp label={profile.plan === 'plus' ? t('hq.planPlus') : t('hq.planFree')} tint={profile.plan === 'plus' ? color.amber : color.textFaint} rotate={0} />
-        </Pressable>
+        <Animated.View entering={FadeIn.duration(400)} style={s.deskFoot}>
+          <Eyebrow tint={color.amber}>{t('hq.eyebrow')}</Eyebrow>
+          <T v="title" style={{ marginTop: 4, fontSize: 28, lineHeight: 33 }} numberOfLines={1}>{name}</T>
+          <T v="small" style={{ color: color.text, marginTop: 2 }}>{profile.rank}</T>
+          {next ? (
+            <View style={s.rankRow}>
+              <View style={s.bar}><View style={[s.barFill, { width: `${Math.round(progress * 100)}%` }]} /></View>
+              <Hint style={{ flexShrink: 1 }}>{t('dossier.nextRank', { n: next.needed, rank: next.name })}</Hint>
+            </View>
+          ) : null}
+        </Animated.View>
       </View>
 
-      {featured ? (
-        <View style={{ marginTop: space.lg }}>
-          <Eyebrow style={{ marginBottom: space.sm }}>{active ? t('hq.open') : featured.session?.status === 'closed' ? t('hq.last') : t('hq.onDesk')}</Eyebrow>
-          <View onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
+      <View style={s.body} onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
+        {featured ? (
+          <View>
+            <Eyebrow style={{ marginBottom: space.sm }}>{active ? t('hq.open') : featured.session?.status === 'closed' ? t('hq.last') : t('hq.onDesk')}</Eyebrow>
             <CoverCard
               onPress={() => router.push(`/case/${featured.id}`)}
               caseId={featured.id}
               width={w}
-              height={Math.round(Math.min(w * 1.18, 470))}
+              height={Math.round(Math.min(w * 1.1, 440))}
               eyebrow={featured.caseNumber}
               title={featured.title}
               tagline={featured.tagline}
@@ -57,33 +88,47 @@ export default function Headquarters() {
               />
             </CoverCard>
           </View>
-        </View>
-      ) : null}
+        ) : null}
 
-      <View style={s.stats}>
-        <Stat label={t('hq.stat.closed')} value={profile.stats.casesClosed} />
-        <Stat label={t('hq.stat.correct')} value={profile.stats.correctAccusations} />
-        <Stat label={t('hq.stat.stars')} value={profile.stars || '—'} />
+        {profile.stats.casesClosed > 0 || profile.stars > 0 ? (
+          <View style={s.stats}>
+            <Stat label={t('hq.stat.closed')} value={profile.stats.casesClosed} />
+            <Stat label={t('hq.stat.correct')} value={profile.stats.correctAccusations} />
+            <Stat label={t('hq.stat.stars')} value={profile.stars || '—'} />
+          </View>
+        ) : null}
+
+        <View style={{ marginTop: space.xl }}>
+          <Row icon="people" label={t('hq.join')} open={open === 'join'} onPress={() => toggle('join')} />
+          {open === 'join' ? <JoinRoom /> : null}
+          <Row icon="gavel" label={t('hq.orders')} open={open === 'orders'} onPress={() => toggle('orders')} />
+          {open === 'orders' ? (
+            <View style={{ gap: space.md, paddingVertical: space.md }}>
+              <Order n="1" text={t('hq.order1')} />
+              <Order n="2" text={t('hq.order2')} />
+              <Order n="3" text={t('hq.order3')} />
+            </View>
+          ) : null}
+        </View>
+
+        {showQuota ? <Hint style={{ marginTop: space.xl }}>{t('hq.questionsToday', { n: profile.usage.questionsToday, max: profile.usage.dailyLimit })}</Hint> : null}
       </View>
-
-      <JoinRoom />
-
-      <Section title={t('hq.orders')}>
-        <View style={{ gap: space.md }}>
-          <Order n="1" text={t('hq.order1')} />
-          <Order n="2" text={t('hq.order2')} />
-          <Order n="3" text={t('hq.order3')} />
-        </View>
-      </Section>
-
-      <Divider style={{ marginTop: space.xxl }} />
-      <T v="small">{t('hq.questionsToday', { n: profile.usage.questionsToday, max: profile.usage.dailyLimit })}</T>
     </Screen>
   );
 }
 
+function Row({ icon, label, open, onPress }: { icon: IconName; label: string; open: boolean; onPress: () => void }) {
+  return (
+    <Pressable onPress={onPress} style={({ pressed }) => [s.row, pressed && { backgroundColor: color.surface }]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
+      <Icon name={icon} size={18} tint={color.textDim} />
+      <T v="body" style={{ flex: 1 }}>{label}</T>
+      <View style={{ transform: [{ rotate: open ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={16} tint={color.textDim} /></View>
+    </Pressable>
+  );
+}
+
 function JoinRoom() {
-  const t = useT();
+  const t = useShellT();
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const clean = code.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -100,7 +145,8 @@ function JoinRoom() {
     }
   };
   return (
-    <Section title={t('hq.join')}>
+    <View style={{ paddingVertical: space.md, gap: space.sm }}>
+      <Hint>{t('shell.hq.friendsNote')}</Hint>
       <View style={s.joinRow}>
         <TextInput
           value={clean}
@@ -116,7 +162,7 @@ function JoinRoom() {
         />
         <Button label={t('hq.joinButton')} kind="secondary" onPress={join} busy={busy} disabled={clean.length !== 6} />
       </View>
-    </Section>
+    </View>
   );
 }
 
@@ -139,11 +185,16 @@ function Order({ n, text }: { n: string; text: string }) {
 }
 
 const s = StyleSheet.create({
-  head: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, marginTop: space.lg },
-  planBtn: { minHeight: 44, justifyContent: 'center' },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
+  desk: { marginHorizontal: -space.lg, overflow: 'hidden', backgroundColor: color.bg },
+  deskTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, minHeight: 44 },
+  deskFoot: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.md },
+  rankRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 6 },
+  bar: { height: 4, width: 72, borderRadius: 2, backgroundColor: 'rgba(232,229,222,0.16)', overflow: 'hidden' },
+  barFill: { height: 4, backgroundColor: color.amber },
+  body: { marginTop: space.md },
   stats: { flexDirection: 'row', marginTop: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
   stat: { flex: 1, paddingVertical: space.lg },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, borderTopWidth: StyleSheet.hairlineWidth, borderColor: color.border, paddingHorizontal: 2 },
   joinRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
   joinInput: {
     flex: 1, height: 48, borderWidth: 1, borderColor: color.border, borderRadius: radius.md, paddingHorizontal: space.md,

@@ -55,7 +55,7 @@ export function CoachMark({ view, where, style }: { view: InvestigationView; whe
         <Text style={st.eyebrow}>{t('coach.eyebrow')}</Text>
         <Text style={st.line}>{t(`coach.${step}`)}</Text>
       </View>
-      <Pressable onPress={() => mark(step)} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('coach.dismiss')} testID="coach-dismiss">
+      <Pressable onPress={() => mark(step)} hitSlop={14} accessibilityRole="button" accessibilityLabel={t('coach.dismiss')} testID="coach-dismiss">
         <Text style={st.x}>✕</Text>
       </Pressable>
     </Animated.View>

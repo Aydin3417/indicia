@@ -5,7 +5,9 @@ import { Button, Divider, Screen, Section, Segmented, T, TopBar } from '../src/c
 import { usePrefs } from '../src/state/prefs';
 import { useSoundPrefs } from '../src/sound/prefs';
 import { api, resetIdentity } from '../src/api/client';
-import { useI18n, useT, type Locale } from '../src/i18n';
+import { useI18n, type Locale } from '../src/i18n';
+import { useShellT } from '../src/i18n/shell';
+import { hydrateAssistLevel, setAssistLevel, useAssistLevel, type AssistLevel } from '../src/state/assist';
 import { useCreditsT } from '../src/i18n/credits';
 import { Icon } from '../src/components/Icon';
 import type { Profile } from '../shared/api';
@@ -14,7 +16,9 @@ import { color, space } from '../src/theme/tokens';
 type LangChoice = Locale | 'device';
 
 export default function Settings() {
-  const t = useT();
+  const t = useShellT();
+  const assist = useAssistLevel();
+  useEffect(() => { hydrateAssistLevel().catch(() => undefined); }, []);
   const c = useCreditsT();
   const { haptics, idleAssist, set } = usePrefs();
   const choice = useI18n((s) => s.choice);
@@ -64,7 +68,19 @@ export default function Settings() {
           </View>
           <Switch value={ambience} onValueChange={(v) => setSound({ ambience: v })} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
         </Pressable>
-        <Pressable style={s.row} onPress={() => set({ idleAssist: !idleAssist })} accessibilityRole="switch" accessibilityState={{ checked: idleAssist }}>
+      </Section>
+      <Section title={t('shell.settings.assist')}>
+        {/* wave 10: one control for how much the game helps (guided ↔ detective); see src/state/assist.ts */}
+        <Segmented<AssistLevel>
+          value={assist}
+          onChange={setAssistLevel}
+          options={[
+            { value: 'guided', label: t('shell.settings.assist.guided') },
+            { value: 'detective', label: t('shell.settings.assist.detective') },
+          ]}
+        />
+        <T v="small" style={{ marginTop: space.sm }}>{assist === 'guided' ? t('shell.settings.assist.guidedNote') : t('shell.settings.assist.detectiveNote')}</T>
+        <Pressable style={[s.row, { marginTop: space.sm }]} onPress={() => set({ idleAssist: !idleAssist })} accessibilityRole="switch" accessibilityState={{ checked: idleAssist }}>
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.idleAssist')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.idleAssistNote')}</T>

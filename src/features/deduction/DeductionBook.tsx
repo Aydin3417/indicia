@@ -482,7 +482,7 @@ function Slot({ refFn, blank, label, typeLabel, active, hover, locked, onPress, 
         {label ? <Text style={s.slotValue}>{label}</Text> : <Text style={s.slotType}>{typeLabel}</Text>}
       </Pressable>
       {label && !locked ? (
-        <Pressable onPress={onClear} hitSlop={8} accessibilityRole="button" accessibilityLabel={clearLabel} style={s.slotClear}>
+        <Pressable onPress={onClear} hitSlop={12} accessibilityRole="button" accessibilityLabel={clearLabel} style={s.slotClear}>
           <Text style={s.slotClearText}>×</Text>
         </Pressable>
       ) : null}

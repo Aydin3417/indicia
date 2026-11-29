@@ -17,7 +17,8 @@ export default function Dossier() {
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
-  useEffect(() => { if (profile) setName(profile.displayName); }, [profile]);
+  // the server's default name is English ("Investigator"): start the field empty with a localised placeholder
+  useEffect(() => { if (profile) setName(profile.displayName === 'Investigator' ? '' : profile.displayName); }, [profile]);
 
   if (error && !profile) return <ErrorState message={error} onRetry={refresh} />;
   if (!profile) return <Loading />;
@@ -98,7 +99,7 @@ export default function Dossier() {
 
       <Section title={t('dossier.name')}>
         <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-          <TextInput value={name} onChangeText={setName} maxLength={40} style={s.input} placeholderTextColor={color.textFaint} accessibilityLabel={t('dossier.name')} />
+          <TextInput value={name} onChangeText={setName} maxLength={40} style={s.input} placeholder={t('desk.room.investigator')} placeholderTextColor={color.textFaint} accessibilityLabel={t('dossier.name')} />
           <Button label={t('common.save')} kind="secondary" compact onPress={save} busy={saving} disabled={!name.trim() || name === profile.displayName} />
         </View>
       </Section>

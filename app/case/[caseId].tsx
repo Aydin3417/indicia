@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Button, Divider, ErrorState, Eyebrow, KeyValue, Loading, Paper, PaperText, Screen, Stamp, T, TopBar } from '../../src/components/ui';
+import { Button, Divider, ErrorState, Eyebrow, Hint, KeyValue, Loading, Paper, PaperText, Screen, Stamp, T, TopBar } from '../../src/components/ui';
 import { Stars } from '../../src/components/Stars';
-import { CoverCard } from '../../src/art/components';
+import { CoverCard, FaceCrop } from '../../src/art/components';
+import { useShellT } from '../../src/i18n/shell';
 import { useHq, difficultyLabel, caseStars } from '../../src/state/hq';
 import { toast } from '../../src/state/toasts';
 import { api, ApiFailure } from '../../src/api/client';
@@ -65,14 +66,15 @@ export default function CaseDetail() {
         <CoverCard
           caseId={c.id}
           width={w}
-          height={Math.round(Math.min(w * 1.12, 460))}
+          height={Math.round(Math.min(w * 0.98, 420))}
           eyebrow={c.caseNumber}
           title={c.title}
           tagline={c.tagline}
           right={<Stamp label={closed ? t('case.stamp.closed') : active ? t('case.stamp.open') : t('case.stamp.unsolved')} rotate={closed ? -4 : 5} tint={closed ? color.greenBright : color.burgundyBright} />}
         />
       </View>
-      <Paper style={{ marginTop: space.md }}>
+      <Suspects caseId={c.id} count={c.suspectCount} />
+      <Paper style={{ marginTop: space.xl }}>
         <PaperText selectable style={{ fontSize: 15, lineHeight: 23 }}>{c.synopsis}</PaperText>
         <View style={s.rule} />
         <PaperText mono dim>{t('case.setting')}   {c.setting}</PaperText>
@@ -88,7 +90,6 @@ export default function CaseDetail() {
       <View style={{ marginTop: space.xl }}>
         <KeyValue k={t('case.difficulty')} v={difficultyLabel(c.difficulty)} />
         <KeyValue k={t('case.length')} v={t('case.lengthValue', { from: c.durationMinutes[0], to: c.durationMinutes[1] })} />
-        <KeyValue k={t('case.suspects')} v={String(c.suspectCount)} />
         <KeyValue k={t('case.mode')} v={t('case.modeValue')} />
       </View>
 
@@ -112,8 +113,40 @@ export default function CaseDetail() {
           ) : null}
         </View>
       )}
-      <Eyebrow style={{ marginTop: space.xl, textAlign: 'center' }} tint={color.textFaint}>{t('common.fiction')}</Eyebrow>
+      <Hint style={{ marginTop: space.xl, textAlign: 'center' }}>{t('common.fiction')}</Hint>
     </Screen>
+  );
+}
+
+/**
+ * Who is in the frame (ui.md D8: "faces sell a case"). The catalogue sends only a count, so the ids come from the
+ * server's `suspectIds` when it starts sending them (request in docs/handoff/W10-U1.md), else this table.
+ */
+const CASE_SUSPECTS: Record<string, string[]> = {
+  'first-watch': ['ada', 'nils'],
+  'kessler-workshop': ['clara', 'jonas', 'miriam', 'leo'],
+  'fennick-yard': ['selma', 'bram', 'oskar'],
+};
+
+function Suspects({ caseId, count }: { caseId: string; count: number }) {
+  const t = useShellT();
+  const { cases } = useHq();
+  const fromServer = (cases?.find((x) => x.id === caseId) as { suspectIds?: string[] } | undefined)?.suspectIds;
+  const ids = fromServer ?? CASE_SUSPECTS[caseId] ?? [];
+  if (!ids.length) return null;
+  const size = ids.length > 3 ? 62 : 72;
+  return (
+    <View style={{ marginTop: space.xl }}>
+      <Eyebrow style={{ marginBottom: space.md }}>{t('shell.case.suspects')} · {count}</Eyebrow>
+      <View style={s.faces}>
+        {ids.map((id) => (
+          <View key={id} style={{ alignItems: 'center', gap: 6, flex: 1, maxWidth: 96 }}>
+            <FaceCrop id={id} size={size} initials={id.slice(0, 2).toUpperCase()} ring={color.paperEdge} />
+            <T v="small" style={{ color: color.text }} numberOfLines={1}>{id.charAt(0).toUpperCase() + id.slice(1)}</T>
+          </View>
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -121,4 +154,5 @@ const s = StyleSheet.create({
   paperHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   rule: { height: 1, backgroundColor: color.paperEdge, marginVertical: space.lg },
   starsRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.lg },
+  faces: { flexDirection: 'row', justifyContent: 'flex-start', gap: space.md },
 });
