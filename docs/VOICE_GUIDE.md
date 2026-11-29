@@ -43,6 +43,8 @@ heard under it, rewrite it. Banned shapes (each one was found in the game and re
 | co-op lead | **Başkomiser** | |
 | a co-op player without a name | Komiser | |
 | hint giver | Komiser yardımcısı | |
+| desk sergeant (deduction nudges, night notes) | nöbetçi amir | never "nöbetçi komiser" (Komiser is the player) |
+| finale round | tur | never "raunt" |
 | paid tier (brand) | Dedektif Plus | brand only; "Detective Plus" never appears in TR |
 | free (money) | ücretsiz | e.g. the free case |
 | free (costs no game time) | bedava | e.g. "Bak · bedava" |

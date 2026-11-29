@@ -230,7 +230,7 @@ export const bram: SuspectDef = {
   ],
   resists: [
     L('(He stops smiling.) You won’t get anything else out of me with that.', '(Gülümsemesi kaybolur.) Bununla bana başka bir şey söyletemezsiniz.'),
-    L('Nearly, mate. Nearly.', 'Az kaldı. Ama olmadı.'),
+    L('Nice try, mate. Mum would call that half a job.', 'Güzel deneme. Annem buna yarım iş derdi.'),
   ],
   pushback: [L('Steady on. I’m on your side here.', 'Yavaş olun. Ben sizin tarafınızdayım.')],
   shutdownLines: [L('I need to ring Liv. Now, please.', 'Liv’i aramam lazım. Hemen, lütfen.')],
@@ -314,7 +314,7 @@ export const bram: SuspectDef = {
           claims: [{
             id: 'c-bram-cover', text: L('Mum had me raise the cover; I rang to get the drying room on it.', 'Teminatı annem yükselttirdi; kurutma odası da girsin diye aradım.'), facts: ['f-bram-cover'],
             anchor: L('I wanted the drying room on it too.', 'Kurutma odası da girsin istedim.'),
-            press: { line: L('And it pays her, not me. Read the policy. Page four. (He knows the page.)', 'Hem para ona ödenir, bana değil. Poliçeyi okuyun. Dördüncü sayfa. (Sayfasını biliyor.)'), facts: ['f-policy-agnes'] },
+            press: { line: L('And it pays her, not me. Read the policy. Page four, second paragraph.', 'Hem para ona ödenir, bana değil. Poliçeyi okuyun. Dördüncü sayfa, ikinci paragraf.'), facts: ['f-policy-agnes'] },
           }],
         },
       ],

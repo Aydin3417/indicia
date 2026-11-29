@@ -369,8 +369,8 @@ export const evidence: CaseDefinition['evidence'] = [
     body: [
       L('Card payment, Jonas Feld: {{f-anchor-2312|The Anchor, 23:12, €14.50}}. Second payment 00:21, €9.00.', 'Kartla ödeme, Jonas Feld: {{f-anchor-2312|The Anchor, 23:12, 14,50 €}}. İkinci ödeme 00:21, 9,00 €.'),
       L(
-        'Ruben Okafor: "Jonas came in about half ten, sat at the end of the bar like always. {{?f-ruben-call|Went outside to take a call, quarter to eleven maybe, came back in white as a sheet}}. Didn’t leave till I put the chairs up."',
-        'Ruben Okafor: “Jonas on buçuk gibi geldi, her zamanki gibi barın ucuna oturdu. {{?f-ruben-call|On bire çeyrek vardı herhalde, telefonla konuşmaya dışarı çıktı, kireç gibi bir suratla geri geldi}}. Ben sandalyeleri masalara kaldırana kadar da kalkmadı.”',
+        'Ruben Okafor: "Jonas came in about half ten, sat at the end of the bar like always. {{?f-ruben-call|Went outside to take a call, quarter to eleven maybe, came back in grey and didn’t touch his pint for an hour}}. Didn’t leave till I put the chairs up."',
+        'Ruben Okafor: “Jonas on buçuk gibi geldi, her zamanki gibi barın ucuna oturdu. {{?f-ruben-call|On bire çeyrek vardı herhalde, telefonla konuşmaya dışarı çıktı, rengi atmış geri geldi, bir saat birasına el sürmedi}}. Ben sandalyeleri masalara kaldırana kadar da kalkmadı.”',
       ),
       L('{{f-anchor-distance|The Anchor is a 25-minute walk from Brenner Lane}}.', '{{f-anchor-distance|The Anchor ile Brenner Sokağı arası yürüyerek 25 dakika}}.'),
     ],

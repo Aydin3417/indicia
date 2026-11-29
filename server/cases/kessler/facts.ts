@@ -75,7 +75,7 @@ export const facts: FactDef[] = [
   { id: 'f-loan-repaid', text: L('The next day CK Atelier repaid the Kessler Strings loan.', 'Ertesi gün CK Atelier, Kessler Strings’in kredisini kapattı.'), about: ['clara'] },
   { id: 'f-workbook-ck', text: L('Jonas’s workbook records the copy as commissioned by “C.K.”.', 'Jonas’ın iş defterine göre kopyayı “C.K.” ısmarlamış.'), about: ['clara', 'jonas'] },
   { id: 'f-anchor-2312', text: L('Jonas paid by card at The Anchor at 23:12.', 'Jonas 23:12’de The Anchor’da kartla ödeme yaptı.'), time: '23:12', about: ['jonas'] },
-  { id: 'f-ruben-call', text: L('The bartender saw Jonas take a call outside around 22:45 and come back white as a sheet.', 'Barmen, Jonas’ın 22:45 sularında telefonla konuşmaya dışarı çıktığını, kireç gibi bir yüzle döndüğünü gördü.'), about: ['jonas'] },
+  { id: 'f-ruben-call', text: L('The bartender saw Jonas take a call outside around 22:45 and come back grey.', 'Barmen, Jonas’ın 22:45 sularında telefonla konuşmaya dışarı çıktığını, rengi atmış hâlde döndüğünü gördü.'), about: ['jonas'] },
   { id: 'f-anchor-distance', text: L('The Anchor is a 25-minute walk from Brenner Lane.', 'The Anchor, Brenner Sokağı’na yürüyerek 25 dakika.') },
   { id: 'f-pawn-leo', text: L('Leo pawned the Sartory bow at 09:10 the next morning.', 'Leo ertesi sabah 09:10’da Sartory yayı rehine bıraktı.'), about: ['leo'] },
 

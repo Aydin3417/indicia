@@ -96,7 +96,7 @@ test('night fork: offered after day 1 once Clara is placed, answered before anyt
   assert.equal(s.minute, 60, 'the day starts an hour late');
   assert.equal(s.spent, before + 60);
   assert.ok(e.newFacts?.includes('f-volvo-naphtha'));
-  assert.match(e.message!, /svap/); // Turkish; since wave 6 the option text no longer gives the finding away
+  assert.match(e.message!, /sürüntü örnek/); // Turkish (wave 10 glossary: sürüntü örneği, not svap); since wave 6 the option text no longer gives the finding away
   v = projectV2(kessler, ctx().st, 'x');
   assert.equal(v.fork, undefined);
   assert.equal(v.reports[0].fork?.chosen, 'fk-tonight');

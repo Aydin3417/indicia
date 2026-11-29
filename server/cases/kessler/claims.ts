@@ -35,7 +35,14 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
                 },
               ],
             },
-            { id: 'c-clara-money', text: L('He called me upset about the business and money.', 'Beni işler ve para yüzünden sinirli sinirli aradı.') },
+            {
+              // gameplay review item 1: the text refutes this, but the call is its own topic — she deflects, at no cost
+              id: 'c-clara-money', text: L('He called me upset about the business and money.', 'Beni işler ve para yüzünden sinirli sinirli aradı.'),
+              breaks: [{
+                by: ['f-sms', 'ev-calllog'],
+                resist: L('We are talking about when I left, Detective. Ask me about the call properly and I will answer properly.', 'Şu an ne zaman çıktığımı konuşuyoruz, Komiser. Aramayı usulüne uygun sorun, usulüne uygun cevap vereyim.'),
+              }],
+            },
             {
               id: 'c-clara-after', text: L('Somebody came in after I left. Look at your log.', 'Ben çıktıktan sonra biri geldi. Kaydınıza bakın.'),
               press: { line: L('Everyone keeps a spare in the office. Jonas never locks anything properly.', 'Herkesin yedek kartı ofiste durur. Jonas hiçbir şeyi usulüne uygun kilitlemez.') },
@@ -263,7 +270,7 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
           }],
           1: [{
             id: 'c-miriam-visit', text: L('I visited from a quarter to ten to a quarter past. He was alive.', 'Ona çeyrek kala geldim, onu çeyrek geçe çıktım. Yaşıyordu.'), facts: ['f-miriam-visit'],
-            press: { line: L('He brought my violin out of the vault to prove it was safe, and held it like a hostage. He wouldn’t even let me hold it.', 'Güvende olduğunu kanıtlamak için kemanımı kasadan çıkardı; rehine gibi elinde tuttu. Bir kez tutmama bile izin vermedi.') },
+            press: { line: L('He brought my violin out of the vault to prove it was safe, and held it like a hostage.', 'Güvende olduğunu kanıtlamak için kemanımı kasadan çıkardı; rehine gibi elinde tuttu.') },
           }],
         },
       },

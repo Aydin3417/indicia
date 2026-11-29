@@ -37,17 +37,17 @@ export const jonas: SuspectDef = {
     L('Could you ask that a different way?', 'Bunu başka türlü sorabilir misiniz?'),
   ],
   dismissals: [
-    L('I don’t know what that is supposed to tell me.', 'Bunun bana ne anlatması gerektiğini bilmiyorum.'),
-    L('That has nothing to do with me.', 'Bunun benimle bir ilgisi yok.'),
-    L('(He looks at it a long time, then shakes his head.) No.', '(Uzun uzun bakar, sonra başını sallar.) Yok.'),
-    L('I make violins. I don’t know about that.', 'Ben keman yaparım. O işlerden anlamam.'),
-    L('You can show me that all day. It won’t make me remember something that didn’t happen.', 'Bunu bütün gün gösterebilirsiniz. Olmamış bir şeyi hatırlatmaz bana.'),
-    L('Wrong wood, Detective.', 'Yanlış ağaç, Komiser.'),
+    L('I don’t know what that is supposed to tell me.', 'Bu bana bir şey anlatmıyor.'),
+    L('I know glue and spruce. Not that.', 'Ben tutkaldan, ladinden anlarım. Ondan değil.'),
+    L('(He looks at it a long time, then shakes his head.) No.', '(Uzun uzun bakar, sonra başını iki yana sallar.) Yok.'),
+    L('(He turns it over the way he would a piece of maple.) There’s nothing in it.', '(Bir akçaağaç parçasını çevirir gibi evirip çevirir.) Bunda bir şey yok.'),
+    L('You can show me that all day. It won’t make me remember something that didn’t happen.', 'Bunu bütün gün gösterebilirsiniz. Olmamış bir şeyi bana hatırlatmaz.'),
+    L('Wrong wood, Detective.', 'O tahtadan o keman çıkmaz, Komiser.'),
   ],
   resists: [
-    L('(He turns a glass that isn’t there.) That’s not all of it. You know that’s not all of it.', '(Orada olmayan bir bardağı çevirir.) Hepsi bu değil. Hepsinin bu olmadığını siz de biliyorsunuz.'),
-    L('Maybe. Maybe not. Bring me the rest.', 'Belki. Belki de değil. Gerisini getirin.'),
-    L('I’m not saying more on half a story.', 'Yarım bir hikâyeye bakıp fazlasını söylemem.'),
+    L('(His thumb rubs the old burn on his palm.) That’s not all of it. You know that’s not all of it.', '(Başparmağıyla avucundaki eski yanığı ovar.) Hepsi bu değil. Bunu siz de biliyorsunuz.'),
+    L('A joint holds or it doesn’t. That one doesn’t. Not yet.', 'Geçme ya tutar ya tutmaz. Bu daha tutmuyor.'),
+    L('I’m not saying more on half a story.', 'Yarım bir hikâyeye bakıp daha fazlasını söylemem.'),
   ],
   pushback: [
     L('I’ve told you what I can. Shouting won’t change it.', 'Söyleyebileceğimi söyledim. Bağırmak bir şeyi değiştirmez.'),
@@ -73,7 +73,7 @@ export const jonas: SuspectDef = {
         {
           stance: 'truth', emotion: 'distressed', statements: ['s-jonas-discovery'],
           line: L(
-            'Eight o’clock, a few minutes before. I came in the back like always. The lights were on in the workshop, which was wrong — Thomas never left them on. He was on the floor by the bench, the ladder on its side next to him. I knew before I touched him. I rang for the ambulance at six minutes to eight.',
+            'A few minutes before eight. I came in the back like always. The lights were on, which was wrong — Thomas never left them on. He was on the floor by the bench, the ladder on its side next to him. I knew before I touched him. I rang for the ambulance at six minutes to eight.',
             'Sekize birkaç dakika vardı. Her zamanki gibi arkadan girdim. Atölyenin ışıkları yanıyordu, o yanlıştı — Thomas ışıkları asla açık bırakmazdı. Tezgâhın dibinde yerde yatıyordu, merdiven yanında devrilmişti. Dokunmadan anladım. Ambulansı sekize altı kala aradım.',
           ),
           facts: ['Arrived just before 08:00 by the back door', 'Workshop lights were on, which was unusual', 'Found Thomas by the bench with the ladder on its side', 'Called the ambulance at 07:54'],
@@ -101,8 +101,8 @@ export const jonas: SuspectDef = {
         {
           stance: 'truth', emotion: 'resigned', requires: { presented: ['ev-calllog'] }, statements: ['s-jonas-call'], stress: -10, trust: 15,
           line: L(
-            '(He looks at his hands for a long time.) … Three minutes. Yes. I spoke to him. I went outside to hear him. He asked me if I’d made a copy of the Guadagnini. I said yes. He asked me who for. I told him — Clara. He didn’t say anything for a long time. Then he said "thank you, Jonas" and hung up. That was the last thing I ever said to him.',
-            '(Uzun süre ellerine bakar.) … Üç dakika. Evet. Konuştum onunla. Duyabilmek için dışarı çıktım. Guadagnini’nin kopyasını ben mi yaptım diye sordu. Evet dedim. Kimin için diye sordu. Söyledim — Clara. Uzun süre hiçbir şey demedi. Sonra “sağ ol Jonas” dedi, kapattı. Ona söylediğim son şey buydu.',
+            '(He rubs the old burn on his palm for a long time.) … Three minutes. Yes. I went outside to hear him. He asked if I’d made a copy of the Guadagnini, and who for. I told him — Clara. A long silence. Then "thank you, Jonas", and he hung up.',
+            '(Uzun süre avucundaki eski yanığı ovar.) … Üç dakika. Evet. Duyabilmek için dışarı çıktım. Guadagnini’nin kopyasını ben mi yaptım, kimin için yaptım, onu sordu. Söyledim — Clara. Uzun bir sessizlik. Sonra “sağ ol Jonas” dedi, kapattı.',
           ),
           facts: ['Admits he spoke to Thomas for three minutes at 22:43', 'Thomas asked whether he had made a copy of the Guadagnini', 'Jonas told him Clara commissioned it', 'Thomas thanked him and hung up'],
         },
@@ -125,8 +125,8 @@ export const jonas: SuspectDef = {
         {
           stance: 'truth', emotion: 'resigned', requires: { presentedAny: ['ev-copyreport', 'ev-note', 'ev-calllog'] }, statements: ['s-jonas-copy'], revealsEvidence: ['ev-workbook'], stress: -5, trust: 10,
           line: L(
-            '(He breathes out, like a man setting down a heavy case.) Last summer Clara asked me for a copy of the Guadagnini. A display copy, she said, for an insurance exhibition — they don’t like the real thing travelling. Eight thousand, in cash. I delivered it on the twelfth of July. I put my brand inside the lower block, like I always do. I didn’t ask any more questions. I should have. It’s in my workbook — you can have it.',
-            '(Ağır bir kutuyu yere bırakan biri gibi nefes verir.) Geçen yaz Clara benden Guadagnini’nin bir kopyasını istedi. Sergilik bir kopya dedi, bir sigorta sergisi için — asıl çalgının yola çıkmasını istemiyorlarmış. Sekiz bin, nakit. On iki Temmuz’da teslim ettim. Damgamı her zamanki gibi alt takozun içine vurdum. Başka soru sormadım. Sormalıydım. İş defterimde yazıyor — alın, sizde kalsın.',
+            '(He breathes out, like a man setting down a heavy case.) Last summer Clara asked me for a copy of the Guadagnini. For an insurance exhibition, she said. Eight thousand, cash, delivered the twelfth of July, my brand in the lower block as always. I didn’t ask more. I should have. It’s in my workbook — take it.',
+            '(Ağır bir kutuyu yere bırakan biri gibi nefes verir.) Geçen yaz Clara benden Guadagnini’nin bir kopyasını istedi. Bir sigorta sergisi için, dedi. Sekiz bin, nakit; on iki Temmuz’da teslim ettim, damgam her zamanki gibi alt takozda. Başka bir şey sormadım. Sormalıydım. İş defterimde yazıyor — alın.',
           ),
           facts: ['Clara commissioned the copy last summer, saying it was for an insurance exhibition', 'Paid 8,000 euros in cash', 'Delivered 12 July', 'His JF brand is inside the lower block', 'Offers his workbook'],
         },
@@ -197,7 +197,7 @@ export const jonas: SuspectDef = {
           stance: 'truth', emotion: 'calm',
           line: L(
             'Mrs Achterberg rang every week about the sale. Thomas said she had another buyer and wanted it back. Leo… he’s a good pair of hands, but things have gone missing. Small tools, then the Sartory bow. I told Thomas I thought it was Leo.',
-            'Bayan Achterberg satış için her hafta arardı. Thomas, kadının başka bir alıcı bulduğunu, kemanı geri istediğini söylemişti. Leo… eli yatkın çocuk ama bir şeyler kayboluyordu. Önce küçük aletler, sonra Sartory yay. Thomas’a Leo olduğunu düşündüğümü söyledim.',
+            'Achterberg Hanım satış için her hafta arardı. Thomas, kadının başka bir alıcı bulduğunu, kemanı geri istediğini söylemişti. Leo… eli yatkın çocuk ama bir şeyler kayboluyordu. Önce küçük aletler, sonra Sartory yay. Thomas’a Leo olduğunu düşündüğümü söyledim.',
           ),
           facts: ['Miriam pressed weekly about the sale and had another buyer', 'Things have gone missing, including the Sartory bow', 'He told Thomas he suspected Leo'],
         },
@@ -236,7 +236,7 @@ export const jonas: SuspectDef = {
           stance: 'truth', emotion: 'grieving',
           line: L(
             'Nineteen years. He taught me most of what I know and took the credit for the rest. That’s the trade. He was hard and he was fair, and he could not lie about an instrument to save his life.',
-            'On dokuz yıl. Bildiklerimin çoğunu o öğretti, gerisinin hakkını da o aldı. Zanaat böyledir. Sertti, adildi; bir çalgı hakkında canı pahasına yalan söyleyemezdi.',
+            'On dokuz yıl. Bildiklerimin çoğunu o öğretti, gerisini de kendi hanesine yazdı. Zanaat böyledir. Sertti, adildi; bir çalgı konusunda ölse yalan söyleyemezdi.',
           ),
           facts: ['Worked with Thomas nineteen years', 'Thomas was hard but fair and scrupulously honest about instruments'],
         },

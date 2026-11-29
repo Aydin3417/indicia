@@ -298,7 +298,7 @@ export const evidence: CaseDefinition['evidence'] = [
       ),
       L(
         'And tell my son {{f-bram-insurer|to stop ringing the insurer about the drying room. Three times this week}}! He makes me feel like a parcel.',
-        'Oğluma da söyle, {{f-bram-insurer|kurutma odası için sigortacıyı arayıp durmasın. Bu hafta üç kere}}! Kendimi kargo paketi gibi hissediyorum.',
+        'Oğluma da söyle, {{f-bram-insurer|kurutma odası için sigortacıyı arayıp durmasın. Bu hafta üç kere}}! Sanki ben de sigortalanacak bir koliyim.',
       ),
       L('Don’t touch my kiln this weekend. I mean it. Monday, eight o’clock.', 'Hafta sonu fırınıma dokunma. Ciddiyim. Pazartesi sekizde.'),
     ],

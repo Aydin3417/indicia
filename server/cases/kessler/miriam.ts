@@ -32,22 +32,22 @@ export const miriam: SuspectDef = {
     'Avukatım var, Komiser. İhtiyacım yok. Sorularınızı sorun — becerebilirseniz kısa kesin.',
   ),
   deflections: [
-    L('I have no idea what you mean.', 'Neyi kastettiğinize dair en ufak fikrim yok.'),
+    L('I have no idea what you mean.', 'Ne demek istediğinizi hiç anlamadım.'),
     L('Is that a question?', 'Bu bir soru muydu?'),
     L('Ask me something sensible.', 'Bana aklı başında bir şey sorun.'),
   ],
   dismissals: [
-    L('I fail to see what that has to do with me.', 'Bunun benimle ne ilgisi olduğunu bir türlü göremiyorum.'),
+    L('I fail to see what that has to do with me.', 'Bunun benimle ne alakası var, hiç anlamıyorum.'),
     L('You’re showing me things at random, Detective.', 'Önüme gelişigüzel şeyler koyuyorsunuz, Komiser.'),
-    L('(She does not look down.) My lawyer bills by the quarter hour. Spend them better.', '(Başını eğip bakmaz bile.) Avukatım on beş dakikalık dilimlerle ücret alır. Onları daha iyi harcayın.'),
-    L('I have bought and sold instruments for forty years. I know a bluff when I see one.', 'Kırk yıldır çalgı alıp satarım. Blöfü görünce tanırım.'),
+    L('(She does not look down.) My lawyer bills by the quarter hour. Spend your time better.', '(Başını eğip bakmaz bile.) Avukatım çeyrek saat başına para alıyor. Vaktinizi daha iyi kullanın.'),
+    L('Forty years at auction, Detective. You are bidding with nothing in your hand.', 'Kırk yıldır mezattayım, Komiser. Elinizde hiçbir şey yokken pey veriyorsunuz.'),
     L('Is that the best the Hallstedt police can do?', 'Hallstedt polisinin elinden gelen bu mu?'),
-    L('Put it away, Detective. It embarrasses us both.', 'Kaldırın onu, Komiser. İkimizi de mahcup ediyor.'),
+    L('Put it away, Detective. It embarrasses us both.', 'Kaldırın onu, Komiser. İkimiz adına da utanç verici.'),
   ],
   resists: [
-    L('(She already did the sum.) Interesting. Not sufficient.', '(Hesabı çoktan yapmıştır.) İlginç. Ama yeterli değil.'),
-    L('You are halfway to a point, Detective. Come back when you reach it.', 'Bir sonuca yarı yoldasınız, Komiser. Vardığınızda gelin.'),
-    L('My lawyer will want to see the rest of that before I say a word.', 'Ben tek kelime etmeden önce avukatım bunun devamını görmek isteyecek.'),
+    L('(She straightens a ring.) Interesting. Not sufficient.', '(Bir yüzüğünü düzeltir.) İlginç. Ama yetmez.'),
+    L('You are almost at a point, Detective. Come back when you reach it.', 'Bir yere varmak üzeresiniz, Komiser. Varınca gelin.'),
+    L('My lawyer will want to see the rest of that before I say a word.', 'Ben tek kelime etmeden avukatım bunun devamını görmek isteyecektir.'),
   ],
   pushback: [
     L('Lower your voice. I am not one of your car thieves.', 'Sesinizi alçaltın. Karşınızda araba hırsızlarınızdan biri yok.'),
@@ -83,8 +83,8 @@ export const miriam: SuspectDef = {
         {
           stance: 'truth', emotion: 'irritated', requires: { presentedAny: ['ev-cctv', 'ev-diary'] }, statements: ['s-miriam-visit'], stress: 15, trust: 5,
           line: L(
-            '(A thin smile, as if conceding a point at auction.) Very well. I went to see him. A quarter to ten. He’d promised to show me my violin and then spent the visit lecturing me on contracts. I left at a quarter past ten. He was alive — loud, insufferable, and alive.',
-            '(Mezatta bir puan bırakır gibi ince bir gülümseme.) Pekâlâ. Onu görmeye gittim. Ona çeyrek kala. Kemanımı göstereceğine söz vermişti, bütün ziyaret boyunca bana sözleşme dersi verdi. Onu çeyrek geçe çıktım. Yaşıyordu — gürültücü, çekilmez ve canlı.',
+            '(A thin smile, like a bidder letting a lot go.) Very well. I went to see him. A quarter to ten. He’d promised to show me my violin and then spent the visit lecturing me on contracts. He wouldn’t even let me hold it. I left at a quarter past ten. He was alive — loud, insufferable, and alive.',
+            '(Mezatta pey vermekten vazgeçen birinin ince gülümsemesi.) Pekâlâ. Onu görmeye gittim. Ona çeyrek kala. Kemanımı göstereceğine söz vermişti, bütün ziyaret boyunca bana sözleşme dersi verdi. Bir kez tutmama bile izin vermedi. Onu çeyrek geçe çıktım. Yaşıyordu: bağırıyordu, çekilmezdi, ama yaşıyordu.',
           ),
           facts: ['Admits visiting the workshop about 21:45', 'Says Thomas showed her the violin and lectured her on contracts', 'Left about 22:15, Thomas alive and angry'],
         },
@@ -108,7 +108,7 @@ export const miriam: SuspectDef = {
           stance: 'truth', emotion: 'guarded', requires: { presentedAny: ['ev-consignment', 'ev-diary', 'ev-cctv'] }, statements: ['s-miriam-buyer'], stress: 10,
           line: L(
             'I have a buyer in Vienna at two point six. I gave Thomas notice to return it. He refused to release it until the notice period ran out — thirty days, he said, as if I were a tenant. Yes, I had already promised it. That is what we argued about.',
-            'Viyana’da iki virgül altıya bir alıcım var. Thomas’a kemanı iade etmesi için ihbar verdim. Süre dolmadan vermem dedi — otuz gün, sanki kiracısıymışım gibi. Evet, söz vermiştim bile. Tartıştığımız şey buydu.',
+            'Viyana’da iki milyon altı yüz bine bir alıcım var. Thomas’a ihtar çektim, kemanımı geri istedim. Süre dolmadan vermem dedi — otuz gün, kiracısıymışım gibi. Evet, söz vermiştim bile. Tartıştığımız şey buydu.',
           ),
           facts: ['Has a buyer in Vienna at 2.6 million', 'Gave notice; Thomas refused to release it during the 30-day notice period', 'Had already promised it to the buyer'],
         },
@@ -226,8 +226,8 @@ export const miriam: SuspectDef = {
         {
           stance: 'truth', emotion: 'hostile', statements: ['s-miriam-clause'], stress: 10,
           line: L(
-            '(She sets her gloves down, one on top of the other.) Very well. Yes. With Thomas gone I would have had my violin back in a week, and Brandl would have had his sale. That is arithmetic, Detective, not murder. Write to Brandl if you like — he has been asking awkward questions of his own.',
-            '(Eldivenlerini üst üste koyarak bırakır.) Pekâlâ. Evet. Thomas olmasa kemanım bir haftada elime geçerdi, Brandl da satışını yapardı. Bu aritmetik, Komiser, cinayet değil. İsterseniz Brandl’a yazın — onun da kendine göre sinir bozucu soruları var.',
+            '(She sets her gloves down, one on top of the other.) Very well. Yes. With Thomas gone I would have had my violin back in a week, and Brandl his sale. That is arithmetic, Detective, not murder. Write to Brandl if you like — he has awkward questions of his own.',
+            '(Eldivenlerini üst üste koyarak bırakır.) Pekâlâ. Evet. Thomas olmasa kemanım bir haftada elime geçerdi, Brandl da satışını yapardı. Bu aritmetik, Komiser, cinayet değil. İsterseniz Brandl’a yazın — onun da kendince can sıkıcı soruları var.',
           ),
           facts: ['Admits that with Thomas dead she would have had the violin back within a week', 'Her buyer is Galerie Brandl of Vienna', 'Says Brandl has been asking awkward questions'],
         },
@@ -243,7 +243,7 @@ export const miriam: SuspectDef = {
           stance: 'truth', emotion: 'grieving',
           line: L(
             'I bought my first good bow from him when I was nineteen. He was the only dealer in this city who ever told me an instrument was worse than I hoped. I will miss being told the truth.',
-            'İlk iyi yayımı on dokuz yaşımda ondan aldım. Bu şehirde bir çalgının umduğumdan kötü olduğunu yüzüme söyleyen tek satıcıydı. Bana doğruyu söyleyen birinin yokluğunu hissedeceğim.',
+            'İlk iyi yayımı on dokuz yaşımda ondan aldım. Bu şehirde bir çalgının umduğumdan kötü olduğunu yüzüme söyleyen tek satıcıydı. Doğruyu söyleyen birini çok arayacağım.',
           ),
           facts: ['Has known Thomas since she was nineteen', 'Respected his honesty'],
         },
