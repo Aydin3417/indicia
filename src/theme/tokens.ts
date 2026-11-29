@@ -43,7 +43,7 @@ export const radius = { sm: 2, md: 4, lg: 6 } as const;
 /** Minimum touch target (Apple HIG 44 pt / Material 48 dp). Small glyphs get hitSlop up to this size. */
 export const touch = { min: 44 } as const;
 
-/** Motion timings shared by the juice components (src/components/juice.tsx). */
+/** Motion timings shared by the juice components (src/feel/juice.tsx). */
 export const motion = { fast: 140, base: 220, slow: 420, stamp: 380, star: 260 } as const;
 
 export const type = {

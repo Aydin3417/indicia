@@ -6,7 +6,7 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { Button, Hint } from '../src/components/ui';
 import { Wordmark } from '../src/components/Wordmark';
 import { Scrim } from '../src/components/Scrim';
-import { LampFlicker } from '../src/components/juice';
+import { LampFlicker } from '../src/feel/juice';
 import { usePrefs } from '../src/state/prefs';
 import { tutorialCase } from '../src/state/hq';
 import { api, ApiFailure } from '../src/api/client';

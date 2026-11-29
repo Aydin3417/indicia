@@ -3,14 +3,14 @@
 // a star that pops, a bump. Every one respects the system's reduce-motion setting: with it on, things appear in
 // place (a short fade at most), nothing flies, scales or shakes.
 //
-// NOTE for the lead: stream U1 builds Stamp / CardSlam / StarPop in src/components in parallel; these are the
-// local versions (handoff W10-U2 lists them so the two can be unified).
+// This is the one juice module (wave 10 integration): stream U1's src/components/juice.tsx was folded in here —
+// StampIn (a sized InkStamp), Shake (useJolt as a wrapper), Bump, Flash, LampFlicker and useMotionOK.
 import { useEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated';
-import { color, font } from '../theme/tokens';
+import { color, font, motion } from '../theme/tokens';
 
 /** true when the player asked the system for less motion (iOS Reduce Motion, Android remove animations, web prefers-reduced-motion). */
 export function useReduceMotion(): boolean {
@@ -163,6 +163,77 @@ export function Appear({ children, delay = 0, style }: { children: ReactNode; de
   useEffect(() => { p.value = withDelay(delay, withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) })); }, [delay, p]);
   const st = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ translateY: reduce ? 0 : (1 - p.value) * 8 }] }));
   return <Animated.View style={[st, style]}>{children}</Animated.View>;
+}
+
+/** True when motion is allowed (the OS reduce-motion setting is off). */
+export function useMotionOK(): boolean {
+  return !useReduceMotion();
+}
+
+const STAMP_SIZE = { sm: 12, md: 18, lg: 28 } as const;
+
+/** InkStamp with the shell's three sizes (paywall PLUS stamp); `onDone` fires once it has landed. */
+export function StampIn({ label, tint, rotate = -8, size = 'md', delay = 0, onDone, style }: {
+  label: string; tint?: string; rotate?: number; size?: keyof typeof STAMP_SIZE; delay?: number; onDone?: () => void; style?: StyleProp<ViewStyle>;
+}) {
+  return <InkStamp label={label} tint={tint} rotate={rotate} size={STAMP_SIZE[size]} delay={delay} onLanded={onDone} style={style} />;
+}
+
+/** Shakes its children horizontally whenever `trigger` changes (a hit, a wrong answer). Reduce motion: none. */
+export function Shake({ trigger, intensity = 4, children, style }: { trigger: unknown; intensity?: number; children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const st = useJolt(trigger, intensity);
+  return <Animated.View style={[st, style]}>{children}</Animated.View>;
+}
+
+/** A 1 → `to` → 1 bump of its children whenever `trigger` changes (a badge count going up). */
+export function Bump({ trigger, children, to = 1.18, style }: { trigger: unknown; children: ReactNode; to?: number; style?: StyleProp<ViewStyle> }) {
+  const st = useBump(trigger, to);
+  return <Animated.View style={[st, style]}>{children}</Animated.View>;
+}
+
+/**
+ * A colour flash over its parent (absolute fill) whenever `trigger` changes, e.g. the red flash as composure is lost.
+ * Put it as the last child of a `position: relative` box. Reduce motion: a dimmer, shorter flash.
+ */
+export function Flash({ trigger, tint = color.burgundyBright, peak = 0.45, duration = 420 }: { trigger: unknown; tint?: string; peak?: number; duration?: number }) {
+  const reduce = useReduceMotion();
+  const o = useSharedValue(0);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (!trigger) return;
+    const p = reduce ? peak * 0.5 : peak;
+    const d = reduce ? motion.fast * 2 : duration;
+    o.value = withSequence(withTiming(p, { duration: d * 0.25 }), withTiming(0, { duration: d * 0.75 }));
+  }, [trigger, reduce, peak, duration, o]);
+  const st = useAnimatedStyle(() => ({ opacity: o.value }));
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint }, st]} />;
+}
+
+/**
+ * A slow, irregular lamp flicker over its parent (absolute fill, warm amber at low opacity): the title screen's light
+ * pass, a loader. Loops until unmounted. Reduce motion: a steady, faint glow.
+ */
+export function LampFlicker({ tint = color.amber, base = 0.06, style }: { tint?: string; base?: number; style?: StyleProp<ViewStyle> }) {
+  const reduce = useReduceMotion();
+  const o = useSharedValue(base);
+  useEffect(() => {
+    if (reduce) return;
+    let alive = true;
+    let t: ReturnType<typeof setTimeout>;
+    const step = () => {
+      if (!alive) return;
+      const flick = Math.random() < 0.18;
+      const target = flick ? base * 0.25 : base * (0.75 + Math.random() * 0.6);
+      const dur = flick ? 70 : 900 + Math.random() * 1400;
+      o.value = flick ? withSequence(withTiming(target, { duration: dur }), withTiming(base, { duration: 120 })) : withTiming(target, { duration: dur, easing: Easing.inOut(Easing.sin) });
+      t = setTimeout(step, dur + (flick ? 140 : 0));
+    };
+    step();
+    return () => { alive = false; clearTimeout(t); };
+  }, [reduce, base, o]);
+  const st = useAnimatedStyle(() => ({ opacity: o.value }));
+  return <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: tint }, st, style]} />;
 }
 
 const j = StyleSheet.create({

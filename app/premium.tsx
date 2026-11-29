@@ -6,7 +6,7 @@ import type { Profile } from '../shared/api';
 import { Button, Eyebrow, Hint, IconButton, Loading, Screen, T, Tag, tap } from '../src/components/ui';
 import { Icon } from '../src/components/Icon';
 import { Scrim } from '../src/components/Scrim';
-import { StampIn } from '../src/components/juice';
+import { StampIn } from '../src/feel/juice';
 import { coverArt } from '../src/art';
 import { api, ApiFailure } from '../src/api/client';
 import { store, type Plan } from '../src/purchases';
