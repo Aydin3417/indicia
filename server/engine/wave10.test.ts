@@ -292,6 +292,10 @@ test('Detective play: no unfound details, no counts, unlabelled presses, every d
   const hit = A.detail(g.ctx(), 'z-fw-case', undefined, undefined, { x: lock.x, y: lock.y });
   assert.equal(hit.detailId, 'd-fw-lock');
   assert.equal(hit.cost, 0);
+  // the same spot again (even with a tool in hand) is "already", never a paid miss
+  const again = A.detail(g.ctx(), 'z-fw-case', undefined, 'uv', { x: lock.x, y: lock.y });
+  assert.equal(again.outcome, 'already');
+  assert.equal(again.cost, 0);
   let paid = 0;
   for (let i = 0; i < A.FREE_MISSES + 2; i++) paid += A.detail(g.ctx(), 'z-fw-case', undefined, undefined, { x: 0.01, y: 0.99 }).cost;
   assert.equal(paid, 2 * costsOf(firstWatch.v2!).tool, 'a sweep is not free');

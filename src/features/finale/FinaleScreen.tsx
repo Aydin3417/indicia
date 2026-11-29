@@ -25,6 +25,8 @@ export interface FinaleScreenProps {
   t: Translate;
   /** optional: every server event, for the shell's own feedback */
   onEvent?: (event: V2Event) => void;
+  /** wave 10: back to the open investigation after a charge was thrown out (defaults to onDone) */
+  onReopen?: () => void;
 }
 
 type Beat =
@@ -50,7 +52,7 @@ function initialBeat(view: InvestigationView): Beat {
   return { k: 'intro' };
 }
 
-export function FinaleScreen({ view, act, onDone, t, onEvent }: FinaleScreenProps) {
+export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: FinaleScreenProps) {
   const [beat, setBeat] = useState<Beat>(() => initialBeat(view));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,7 +132,7 @@ export function FinaleScreen({ view, act, onDone, t, onEvent }: FinaleScreenProp
       body = view.finale?.counter ? <CounterReaction view={view} t={t} suspect={suspect(view.finale.accusedId)} last={!!view.result} onNext={afterRound} /> : null;
       break;
     case 'thrown':
-      body = <ThrownOut view={view} t={t} beat={beat} onReopen={onDone} />;
+      body = <ThrownOut view={view} t={t} beat={beat} onReopen={onReopen ?? onDone} />;
       break;
     case 'collapseDefence':
       body = (
@@ -379,7 +381,9 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
         <Ledger k={t('finale.intro.facts')} v={String(view.notebook.facts.length)} />
         <Ledger k={t('finale.intro.time')} v={duration(t, 'finale', left)} />
       </Rise>
-      {view.proofStar ? (
+      {view.proofStar && thrown.length ? (
+        <Rise delay={320}><Text style={[s.dim, { marginTop: space.lg, color: color.textDim }]} testID="finale-proof-line">{t('finale.intro.proofGone')}</Text></Rise>
+      ) : view.proofStar ? (
         <Rise delay={320}>
           <Text style={[s.dim, { marginTop: space.lg, color: color.amber }]} testID="finale-proof-line">
             {fmt(t('finale.intro.proof'), { need: view.proofStar.deductionsNeeded, total: view.proofStar.deductionsTotal, first: view.proofStar.firstTryNeeded, rounds: view.proofStar.roundsTotal, d: view.proofStar.deductionsConfirmed })}
@@ -611,7 +615,7 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
   const [picking, setPicking] = useState(false);
   const [chosen, setChosen] = useState<AnyChip | null>(null);
   const [retry, setRetry] = useState<string | null>(null);
-  const [half, setHalf] = useState<string | null>(null);
+  const [half, setHalf] = useState<{ note: string; line?: string } | null>(null);
   const { style: shakeStyle, shake } = useShake();
   const index = useMemo(() => chipIndex(view), [view]);
 
@@ -654,7 +658,7 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       feel('medium');
       playSound('star');
       setRetry(null);
-      setHalf(r.event.message ?? '');
+      setHalf({ note: r.event.message ?? '', line: r.event.line?.text });
       return;
     }
     feel(o === 'won' || o === 'counter_won' ? 'heavy' : 'warning');
@@ -738,7 +742,8 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
           <Text style={s.triesText}>{fmt(t(triesLeft === 1 ? 'finale.round.tryLeft' : 'finale.round.triesLeft'), { n: triesLeft })}</Text>
         </View>
       </Rise>
-      {half ? <Rise style={s.half}><Text style={s.halfText} testID="finale-half">{half}</Text></Rise> : null}
+      {half?.line ? <Quote key={half.line} text={half.line} t={t} tint={color.textDim} /> : null}
+      {half ? <Rise style={s.half}><Text style={s.halfText} testID="finale-half">{half.note}</Text></Rise> : null}
       {retry ? <Rise style={s.retry}><Text style={s.retryText}>{retry}</Text></Rise> : null}
       {!lead ? (
         <Text style={[s.dim, { marginTop: space.md }]} testID="finale-follow">
@@ -798,7 +803,8 @@ function ThrownOut({ view, t, beat, onReopen }: { view: InvestigationView; t: Tr
       <Portrait s={view.suspects.find((x) => x.id === beat.id)} name={beat.name} small />
       {beat.defence ? <Quote text={beat.defence} t={t} delay={200} /> : null}
       <Rise delay={700}><Text style={s.h1} testID="thrown-title">{fmt(t('finale.thrown.title'), { name: beat.name })}</Text></Rise>
-      {beat.message ? <Rise delay={850}><Text style={s.lead}>{beat.message}</Text></Rise> : null}
+      {/* the engine's sentence repeats the title and always says "three hours"; the box below has the real cost */}
+      <Rise delay={850}><Text style={s.lead}>{t('finale.thrown.last')}</Text></Rise>
       <Rise delay={1000} style={s.refusal}>
         <Text style={s.refusalText}>
           {beat.cost > 0 ? fmt(t('finale.thrown.cost'), { time: duration(t, 'finale', beat.cost) }) : t('finale.thrown.costNone')}

@@ -36,7 +36,7 @@ export default function FinaleMode() {
         feature="finale"
         exportName="FinaleScreen"
         onBack={onDone}
-        props={{ view, act, onDone, t }}
+        props={{ view, act, onDone, t, onReopen: () => router.replace(`/desk/${sessionId}`) }}
         fallback={<Paper style={{ marginTop: space.lg, maxWidth: 340 }}><PaperText>{view.finaleIntro}</PaperText></Paper>}
       />
       {/* co-op (wave 5): teammates' suggestions for the round (lead) / suggest a chip (others) */}

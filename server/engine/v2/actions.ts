@@ -312,6 +312,11 @@ export function detail(ctx: Ctx, zoneId: string, detailId: string | undefined, t
       .filter((h) => h.dist <= TAP_TOLERANCE)
       .sort((a, b) => a.dist - b.dist);
     d = hits[0]?.x;
+    // a tap on something already found is not a miss (free, "already"; integration playtest)
+    if (!d) {
+      d = z.details.find((x) => s.details.includes(`${z.id}/${x.id}`) && Math.hypot(x.x - at.x, x.y - at.y) - (x.r ?? 0.08) <= TAP_TOLERANCE);
+      if (d) return { kind: 'detail', ok: true, cost: 0, outcome: 'already', zoneId, detailId: d.id };
+    }
     if (!d) {
       const misses = (s.misses ??= {});
       const cost = tool || (misses[z.id] ?? 0) >= FREE_MISSES ? spend(ctx, v2, s, c.tool) : 0;
