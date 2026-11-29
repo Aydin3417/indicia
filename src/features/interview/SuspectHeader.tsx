@@ -124,8 +124,8 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
 function BreakBeat({ slam, say, height }: { slam: { key: number; label: string; sub?: string }; say: Say; height: number }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <CardSlam label={slam.label} sub={slam.sub} hold={620} style={{ top: Math.round(height * 0.52) }} />
-      <View style={{ position: 'absolute', left: 0, right: 0, top: Math.round(height * 0.22), alignItems: 'center' }}>
+      <CardSlam label={slam.label} sub={slam.sub} hold={620} style={{ top: Math.round(height * 0.42) }} />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: Math.round(height * 0.14), alignItems: 'center' }}>
         <InkStamp label={say('w10.cracked' as never)} tint={color.burgundyBright} size={28} rotate={-11} delay={300} testID="interview-cracked" />
       </View>
     </View>

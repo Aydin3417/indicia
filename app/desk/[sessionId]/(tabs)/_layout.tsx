@@ -11,7 +11,7 @@ import { TabFlight } from '../../../../src/features/desk/TabFlight';
 import { useDesk } from '../../../../src/state/desk';
 import { useT } from '../../../../src/i18n';
 
-/** Bottom bar: Map Â· Notebook Â· Deductions Â· People (PLAN Â§6), under the persistent clock strip. */
+/** Bottom bar: Map · Notebook · Deductions · People (PLAN §6), under the persistent clock strip. */
 export default function DeskTabs() {
   const t = useT();
   const view = useDesk((s) => s.view);
@@ -30,7 +30,7 @@ export default function DeskTabs() {
   const measureBar = () => barRef.current?.measureInWindow((x, y, w, h) => { if ([x, y, w, h].every(Number.isFinite) && w > 0) setBar({ x, y, w, h }); });
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
-      {/* toasts land under the strip, never over it (PLAYTEST_V4 Â§7.4). Wave 10: the coach line no longer sits here;
+      {/* toasts land under the strip, never over it (PLAYTEST_V4 §7.4). Wave 10: the coach line no longer sits here;
           it is a tip drawn over the tabs that points at its target (CoachTip) */}
       <ToastGuard edge="top">
         <TopStrip view={view} />

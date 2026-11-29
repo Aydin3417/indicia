@@ -4,11 +4,12 @@
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { itemArt, altOf } from '../../art';
-import { FaceCrop, Textured, useArtReady } from '../../art/components';
+import { FaceCrop, useArtReady } from '../../art/components';
 import { useCoachAnchor, useCollapseOnScroll } from '../desk/chrome';
 
-/** an index card's paper: the evidence drawings' own ground colour, so the drawing and the card are one sheet */
-const CARD_PAPER = '#F3EEE1';
+/** an index card's paper: the evidence drawings' own ground colour (median of the 37 evidence, document and lab drawings' top band: 248 / 242 / 230), so the
+ * drawing and the card read as one sheet with no lighter or darker square around the drawing (ui.md D3) */
+const CARD_PAPER = '#F8F2E6';
 import type { ChipType, ChipView, EvidenceV2View, FactView, InvestigationView, Segment } from '../../../shared/api';
 import { color, font, radius, space } from '../../theme/tokens';
 import { Btn, Eyebrow, LangRoot, MoreText, NewDot, Rise, feel, fmt } from '../deduction/kit';
@@ -46,6 +47,9 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
   const [tab, setTab] = useState<NotebookTab>(tabs.includes(initialTab) ? initialTab : tabs[0] ?? 'facts');
   const [person, setPerson] = useState<string | null>(null);
   const [doc, setDoc] = useState<string | null>(null);
+  // tutorial coach (wave 10): off the Evidence tab, the notebook tip points at the Evidence tab itself
+  const evTabRef = useRef<ComponentRef<typeof View>>(null);
+  useCoachAnchor('coach-notebook', evTabRef, !picking && !doc && tab !== 'evidence');
 
   const evidence = doc ? view.notebook.evidence.find((e) => e.id === doc) : undefined;
   if (evidence) opened.add(readKey(view, evidence.id));
@@ -70,6 +74,7 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
         {tabs.map((tb) => (
           <Pressable
             key={tb}
+            ref={tb === 'evidence' ? evTabRef : undefined}
             onPress={() => { feel('light'); setTab(tb); }}
             accessibilityRole="tab"
             accessibilityState={{ selected: tab === tb }}
@@ -254,8 +259,6 @@ function EvidenceCard({ view, e, act, t, onOpen, onPick, coach }: {
 }
 
 const noA11y = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
-/** the ink drawings sit on paper-white; multiplied, that white takes the card's own paper colour (ui.md D3) */
-const MULTIPLY = { mixBlendMode: 'multiply' } as const;
 
 function DocumentReader({ view, ev, act, t, onBack, onPick }: {
   view: InvestigationView; ev: EvidenceV2View; act: Act; t: Translate; onBack: () => void; onPick?: (c: ChipView) => void;
@@ -286,13 +289,13 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
       {pic ? (
         // the object on its index card (ART_BIBLE §7): the drawing at ~60 % width, a typed label under it. Items without
         // a picture of their own get their document / lab type's drawing (or the spot they were found at) instead.
-        <Textured name="paper" style={s.card}>
-          <Image source={pic.art.src} style={[s.cardImg, pic.generic && s.cardImgGeneric, MULTIPLY]} resizeMode="contain" accessibilityLabel={altOf(pic.art, view.locale)} />
+        <View style={s.card}>
+          <Image source={pic.art.src} style={[s.cardImg, pic.generic && s.cardImgGeneric]} resizeMode="contain" accessibilityLabel={altOf(pic.art, view.locale)} />
           <View style={s.cardLabel}>
             <Text style={s.cardCode}>{ev.code}</Text>
             <Text style={s.cardName} numberOfLines={2}>{ev.name}</Text>
           </View>
-        </Textured>
+        </View>
       ) : null}
       {pic ? <Eyebrow style={{ marginTop: space.lg }}>{ev.foundAt}</Eyebrow> : (
         <>
@@ -438,7 +441,7 @@ const s = StyleSheet.create({
   },
   evCardNew: { borderColor: color.burgundyBright, borderWidth: 1 },
   evArt: { width: '100%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD_PAPER },
-  evArtImg: { width: '100%', height: '100%', ...MULTIPLY },
+  evArtImg: { width: '100%', height: '100%' },
   evArtGeneric: { width: '82%', height: '82%', opacity: 0.92 },
   evCodeBig: { fontFamily: font.monoMedium, fontSize: 22, letterSpacing: 2, color: color.stamp },
   evNew: { position: 'absolute', top: 6, right: 6 },
@@ -446,7 +449,7 @@ const s = StyleSheet.create({
   evCodeCard: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 1, color: color.stamp },
   evNameCard: { fontFamily: font.monoMedium, fontSize: 13, lineHeight: 17, color: color.ink },
   evMeta: { fontFamily: font.mono, fontSize: 10, letterSpacing: 0.3, color: color.inkDim },
-  card: { borderRadius: radius.sm, borderWidth: 1, borderColor: color.paperEdge, alignItems: 'center', paddingTop: space.lg, marginTop: space.sm },
+  card: { borderRadius: radius.sm, borderWidth: 1, borderColor: color.paperEdge, alignItems: 'center', paddingTop: space.lg, marginTop: space.sm, backgroundColor: CARD_PAPER },
   cardImg: { width: 212, height: 212 },
   cardImgGeneric: { width: 184, height: 184, borderRadius: 2 },
   cardLabel: { alignSelf: 'stretch', borderTopWidth: 1, borderTopColor: color.paperEdge, borderStyle: 'dashed', marginTop: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', gap: space.md, alignItems: 'baseline' },

@@ -136,8 +136,9 @@ export function CoachTip({ view, tab, bar }: { view: InvestigationView; tab: Des
   const left = Math.max(12, Math.min(win.width - W - 12, cx - W / 2));
   const below = !!target && target.y + target.h / 2 < win.height / 2;
   const arrowX = Math.max(14, Math.min(W - 14, cx - left));
+  // no target on screen: just above the tab bar, where it covers the least of what the tab is for
   const pos = !target
-    ? { top: collapsed ? 64 : 76 }
+    ? (bar ? { bottom: win.height - bar.y + 8 } : { top: collapsed ? 64 : 76 })
     : below ? { top: target.y + target.h + 8 } : { bottom: win.height - target.y + 8 };
 
   return (

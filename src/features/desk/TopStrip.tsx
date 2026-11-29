@@ -62,7 +62,8 @@ export function TopStrip({ view }: { view: InvestigationView }) {
     const h = setTimeout(() => setStarOpen(false), 5000);
     return () => clearTimeout(h);
   }, [starOpen]);
-  const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : t('desk.strip.leftShort', { time: fmtMinutes(t, clock.remainingToday) });
+  // the bare time left (the bar under it says "left"; "4 sa 40 dk kaldı" did not fit beside the star chip at 375 pt)
+  const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : fmtMinutes(t, clock.remainingToday);
 
   return (
     <View style={[s.wrap, { paddingTop: inset.top + (collapsed ? 4 : 6), paddingBottom: collapsed ? 4 : space.sm }]} testID="desk-strip">
@@ -74,11 +75,12 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           accessibilityLabel={t('desk.strip.a11yClock', { d: clock.day, n: clock.days, time: clock.timeLabel, left: fmtMinutes(t, clock.remainingToday) })}
           testID="strip-clock"
         >
-          <Animated.Text style={[s.time, collapsed && { fontSize: 15 }, timeStyle]}>{clock.timeLabel}</Animated.Text>
+          <View>
+            {collapsed ? null : <Text style={s.day} numberOfLines={1}>{t('desk.strip.day', { d: clock.day, n: clock.days })}</Text>}
+            <Animated.Text style={[s.time, collapsed && { fontSize: 15 }, timeStyle]}>{clock.timeLabel}</Animated.Text>
+          </View>
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={[s.left, dayOver && { color: color.text }]} numberOfLines={1}>
-              {collapsed ? leftText : `${t('desk.strip.day', { d: clock.day, n: clock.days })} · ${leftText}`}
-            </Text>
+            <Text style={[s.left, dayOver && { color: color.text }]} numberOfLines={1}>{leftText}</Text>
             {collapsed ? null : (
               <View style={s.bar}><View style={[s.barFill, { width: `${Math.max(0, Math.min(1, frac)) * 100}%` }, frac < 0.2 && { backgroundColor: color.burgundyBright }]} /></View>
             )}
@@ -169,7 +171,8 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, backgroundColor: color.surface, minWidth: 0,
   },
   clockOver: { borderColor: color.burgundyBright, backgroundColor: color.burgundyDeep },
-  time: { fontFamily: font.monoMedium, fontSize: 18, color: color.text, letterSpacing: 0.5 },
+  day: { fontFamily: font.mono, fontSize: 9, letterSpacing: 1, color: color.textFaint, textTransform: 'uppercase', marginBottom: -2 },
+  time: { fontFamily: font.monoMedium, fontSize: 17, lineHeight: 21, color: color.text, letterSpacing: 0.4 },
   bar: { height: 3, backgroundColor: color.border, borderRadius: 2, overflow: 'hidden', marginTop: 4 },
   barFill: { height: 3, backgroundColor: color.greenBright },
   left: { fontFamily: font.sans, fontSize: 12, color: color.textDim },

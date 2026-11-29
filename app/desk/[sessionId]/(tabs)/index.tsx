@@ -85,8 +85,8 @@ export default function MapTab() {
 
 /**
  * When going to the prosecutor is a reasonable move, say so plainly at the top of the map (the strip's gavel is easy to
- * miss): once the file carries the Proof star's share of deductions, or on the last day. Before that (PLAYTEST_V5 Â§5.4:
- * it invited a charge after the first confirmed question of a three-day case) the way stays open, but quietly â€” a row
+ * miss): once the file carries the Proof star's share of deductions, or on the last day. Before that (PLAYTEST_V5 §5.4:
+ * it invited a charge after the first confirmed question of a three-day case) the way stays open, but quietly — a row
  * near the bottom that says how thin the file still is (`EarlyProsecutor`).
  */
 function finaleAdvice(view: InvestigationView): { confirmed: number; need: number; ready: boolean; lastDay: boolean } {
@@ -143,7 +143,7 @@ function ProsecutorBanner({ view, t }: { view: InvestigationView; t: Translate }
 function Where({ view, t }: { view: InvestigationView; t: Translate }) {
   return (
     <View style={{ marginTop: space.lg }} testID="map-where">
-      <Eyebrow>{view.case.caseNumber} Â· {view.case.title}</Eyebrow>
+      <Eyebrow>{view.case.caseNumber} · {view.case.title}</Eyebrow>
       <View style={s.whereRow}>
         <Icon name="pin" size={20} tint={color.burgundyBright} />
         <T v="title" style={{ flex: 1 }} numberOfLines={1}>{view.map.currentName}</T>
@@ -353,7 +353,7 @@ function LabBench({ view, t }: { view: InvestigationView; t: Translate }) {
           {locked.map((o) => (
             <View key={o.id} style={s.lockedRow}>
               <Icon name="lock" size={14} tint={color.textFaint} />
-              <T v="small" style={{ flex: 1 }}>{o.name}{o.lockedReason ? ` â€” ${o.lockedReason}` : ''}</T>
+              <T v="small" style={{ flex: 1 }}>{o.name}{o.lockedReason ? ` — ${o.lockedReason}` : ''}</T>
             </View>
           ))}
         </View>
@@ -414,7 +414,7 @@ function Diary({ view, t }: { view: InvestigationView; t: Translate }) {
             <Icon name="moon" size={18} tint={color.textDim} />
             <View style={{ flex: 1 }}>
               <T v="body">{t('desk.diary.day', { d: r.day })}</T>
-              <T v="small">{t('desk.diary.summary', { facts: r.facts.length, labs: r.labsReady.length })}{r.night ? ` Â· ${r.night.title}` : ''}</T>
+              <T v="small">{t('desk.diary.summary', { facts: r.facts.length, labs: r.labsReady.length })}{r.night ? ` · ${r.night.title}` : ''}</T>
             </View>
             <Icon name="chevron" size={16} tint={color.textFaint} />
           </Pressable>
