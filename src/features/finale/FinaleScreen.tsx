@@ -34,6 +34,10 @@ type Beat =
   | { k: 'prelude' }
   | { k: 'round' }
   | { k: 'reaction'; roundId: string }
+  /** wave 10: the accused's counter-move was settled (rebutted or it overturned the round) */
+  | { k: 'counterReaction' }
+  /** wave 10: the prosecutor threw a first wrong charge out; the case stays open */
+  | { k: 'thrown'; id: string; name: string; defence?: string; message?: string; cost: number }
   | { k: 'collapseDefence' }
   | { k: 'collapse' }
   | { k: 'confession' }
@@ -66,6 +70,13 @@ export function FinaleScreen({ view, act, onDone, t, onEvent }: FinaleScreenProp
   const charge = async (accusedId: string) => {
     const r = await run('/finale', { accusedId });
     if (!isOk(r)) return;
+    if (r.event.outcome === 'thrown_out') {
+      feel('warning');
+      playSound('star_dim');
+      const name = view.accusable.find((a) => a.id === accusedId)?.name ?? accusedId;
+      setBeat({ k: 'thrown', id: accusedId, name, defence: r.event.line?.text, message: r.event.message, cost: r.event.cost });
+      return;
+    }
     feel('heavy');
     if (r.event.outcome === 'wrongful') setBeat({ k: 'collapseDefence' });
     else setBeat({ k: 'prelude' });
@@ -104,9 +115,9 @@ export function FinaleScreen({ view, act, onDone, t, onEvent }: FinaleScreenProp
     case 'round':
       body = view.finale ? (
         <Round
-          key={view.finale.roundIndex}
+          key={`${view.finale.roundIndex}${view.finale.counter?.status === 'current' ? '-counter' : ''}`}
           view={view} t={t} act={run} busy={busy} error={error} suspect={suspect(view.finale.accusedId)}
-          onDecided={(roundId) => setBeat({ k: 'reaction', roundId })}
+          onDecided={(roundId) => setBeat(roundId === COUNTER ? { k: 'counterReaction' } : { k: 'reaction', roundId })}
         />
       ) : null;
       break;
@@ -115,6 +126,12 @@ export function FinaleScreen({ view, act, onDone, t, onEvent }: FinaleScreenProp
       body = r ? <Reaction view={view} t={t} round={r} suspect={suspect(view.finale?.accusedId)} last={!!view.result} onNext={afterRound} /> : null;
       break;
     }
+    case 'counterReaction':
+      body = view.finale?.counter ? <CounterReaction view={view} t={t} suspect={suspect(view.finale.accusedId)} last={!!view.result} onNext={afterRound} /> : null;
+      break;
+    case 'thrown':
+      body = <ThrownOut view={view} t={t} beat={beat} onReopen={onDone} />;
+      break;
     case 'collapseDefence':
       body = (
         <Beat
@@ -156,13 +173,13 @@ export function FinaleScreen({ view, act, onDone, t, onEvent }: FinaleScreenProp
   }
 
   // the accused, full-bleed behind the confrontation, cracking as rounds are won (ART_BIBLE §7, finale)
-  const accusedId = beat.k === 'confirm' ? beat.id : view.finale?.accusedId ?? view.result?.accusedId;
-  const backdropBeat = ['confirm', 'prelude', 'round', 'reaction', 'confession', 'collapseDefence', 'verdict'].includes(beat.k);
+  const accusedId = beat.k === 'confirm' || beat.k === 'thrown' ? beat.id : view.finale?.accusedId ?? view.result?.accusedId;
+  const backdropBeat = ['confirm', 'prelude', 'round', 'reaction', 'counterReaction', 'confession', 'collapseDefence', 'verdict', 'thrown'].includes(beat.k);
   // before a name is given (and in the debrief) the case's own poster sits behind the prosecutor's words
   const coverBeat = ['intro', 'choose', 'collapse'].includes(beat.k) && !!coverArt(view.case.id);
   const won = view.finale?.rounds.filter((r) => r.status === 'won').length ?? 0;
   const wrongful = !!view.finale?.collapse || view.result?.outcome === 'wrongful';
-  const stage = beat.k === 'confirm' || wrongful ? 'composed'
+  const stage = beat.k === 'confirm' || beat.k === 'thrown' || wrongful ? 'composed'
     : finaleStage(won, view.finale?.rounds.length ?? 0, beat.k === 'confession' || view.result?.outcome === 'confession');
   useEffect(() => {
     if (accusedId && hasStages(accusedId)) preload(STAGES.map((st) => portraitArt(accusedId, st)));
@@ -179,27 +196,33 @@ export function FinaleScreen({ view, act, onDone, t, onEvent }: FinaleScreenProp
   const panelTop = Math.round(Math.min(printH * (gesture ? 0.8 : faceY + 0.24), winH * 0.62));
   // the face changes after the stamp has landed, not under it (a beat, then the new expression)
   const shownStage = useLaggedStage(stage, beat.k === 'reaction' ? 520 : 0);
-  const reacting = beat.k === 'reaction' ? view.finale?.rounds.find((x) => x.id === beat.roundId) : undefined;
+  const reacted = beat.k === 'reaction' ? view.finale?.rounds.find((x) => x.id === beat.roundId) : undefined;
+  // the stamp across the face: a decided round, a settled counter-move, or the prosecutor's refusal
+  const faceStamp: { key: string; label: string; won: boolean } | undefined = reacted
+    ? { key: reacted.id, label: t(reacted.status === 'won' ? 'finale.stamp.won' : 'finale.stamp.lost'), won: reacted.status === 'won' }
+    : beat.k === 'counterReaction' && view.finale?.counter
+      ? { key: 'counter', label: t(view.finale.counter.status === 'won' ? 'finale.stamp.rebutted' : 'finale.stamp.overturned'), won: view.finale.counter.status === 'won' }
+      : beat.k === 'thrown' ? { key: `thrown-${beat.id}`, label: t('finale.stamp.thrownOut'), won: false } : undefined;
   const portrait = backdropBeat && !!accusedId && !!portraitArt(accusedId);
 
   return (
     <LangRoot lang={view.locale} style={s.root}>
-      {portrait ? <Backdrop id={accusedId!} stage={shownStage} pushKey={reacting?.status === 'won' ? reacting.id : undefined} /> : null}
+      {portrait ? <Backdrop id={accusedId!} stage={shownStage} pushKey={faceStamp?.won ? faceStamp.key : undefined} /> : null}
       {coverBeat ? <CoverBackdrop caseId={view.case.id} /> : null}
       <BackdropContext.Provider value={portrait ? 'portrait' : coverBeat ? 'cover' : null}>
         <PanelTop.Provider value={panelTop}>{body}</PanelTop.Provider>
       </BackdropContext.Provider>
-      {portrait && reacting ? (
+      {portrait && faceStamp ? (
         // the round's verdict stamped across the face (it used to be a small stamp inside the caption panel)
         <View pointerEvents="none" style={[s.faceStamp, { top: Math.round(printH * faceY) - 26, left: (winW - printW) / 2, width: printW }]}>
           <InkStamp
-            key={reacting.id}
-            label={t(reacting.status === 'won' ? 'finale.stamp.won' : 'finale.stamp.lost')}
-            tint={reacting.status === 'won' ? color.greenBright : color.burgundyBright}
-            size={30}
-            rotate={reacting.status === 'won' ? -10 : 8}
+            key={faceStamp.key}
+            label={faceStamp.label}
+            tint={faceStamp.won ? color.greenBright : color.burgundyBright}
+            size={faceStamp.label.length > 10 ? 24 : 30}
+            rotate={faceStamp.won ? -10 : 8}
             delay={120}
-            onLanded={() => feel(reacting.status === 'won' ? 'heavy' : 'warning')}
+            onLanded={() => feel(faceStamp.won ? 'heavy' : 'warning')}
             testID="finale-face-stamp"
           />
         </View>
@@ -328,6 +351,9 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
   // the prosecutor's paragraph is read once per case (PLAYTEST_V4 §2.3): coming back to the office later it
   // folds to two lines with "More", and it is marked read as the player leaves this beat
   const read = useSessionMemory((m) => m.introRead.includes(view.sessionId));
+  // wave 10: before any deduction is confirmed the prosecutor will not hear a name (free; the button says why)
+  const closed = view.prosecutor && !view.prosecutor.open && view.phase !== 'finale' && view.phase !== 'closed';
+  const thrown = view.prosecutor?.thrownOut ?? [];
   useEffect(() => {
     void hydrateSessionMemory();
     return () => useSessionMemory.getState().markIntroRead(view.sessionId);
@@ -337,7 +363,7 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
       eyebrow={t('finale.intro.eyebrow')}
       action={
         <View style={{ gap: space.sm }}>
-          <Btn label={t('finale.intro.choose')} onPress={onNext} />
+          <Btn label={t(closed ? 'finale.intro.notYet' : 'finale.intro.choose')} onPress={onNext} disabled={!!closed} />
           {onLater ? <Btn label={t(view.phase === 'awaiting_finale' ? 'finale.intro.fileFirst' : 'finale.intro.later')} kind={view.phase === 'awaiting_finale' ? 'secondary' : 'ghost'} onPress={onLater} /> : null}
         </View>
       }
@@ -360,7 +386,17 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
           </Text>
         </Rise>
       ) : null}
-      {view.phase === 'investigating' ? <Rise delay={380}><Text style={[s.dim, { marginTop: space.lg }]}>{t('finale.intro.early')}</Text></Rise> : null}
+      {closed && view.prosecutor?.reason ? (
+        <Rise delay={340} style={s.refusal}><Text style={s.refusalText} testID="prosecutor-refusal">{view.prosecutor.reason}</Text></Rise>
+      ) : null}
+      {thrown.length ? (
+        <Rise delay={360} style={{ marginTop: space.lg }}>
+          <Text style={[s.dim, { color: color.burgundyBright }]} testID="prosecutor-thrown">
+            {t('finale.thrown.tag')}: {thrown.map((x) => x.name).join(', ')}. {t('finale.thrown.last')}
+          </Text>
+        </Rise>
+      ) : null}
+      {view.phase === 'investigating' && !closed ? <Rise delay={380}><Text style={[s.dim, { marginTop: space.lg }]}>{t('finale.intro.early')}</Text></Rise> : null}
       {view.phase === 'awaiting_finale' && lateWork(view) ? <Rise delay={380}><Text style={[s.dim, { marginTop: space.lg }]}>{fmt(t('finale.intro.late'), { n: view.deductions.filter((d) => d.status === 'open' && (d.triesLeft ?? 0) > 0).length })}</Text></Rise> : null}
     </Beat>
   );
@@ -411,7 +447,7 @@ function Choose({ view, t, onPick, onBack }: { view: InvestigationView; t: Trans
       <View style={[s.lineup, { gap }]} testID="finale-lineup">
         {view.accusable.map((a, i) => (
           <Rise key={a.id} delay={i * 80}>
-            <LineupCard view={view} id={a.id} name={a.name} width={cardW} height={cardH} onPick={() => onPick(a.id)} />
+            <LineupCard view={view} id={a.id} name={a.name} width={cardW} height={cardH} onPick={() => onPick(a.id)} out={a.thrownOut ? t('finale.thrown.tag') : undefined} />
           </Rise>
         ))}
       </View>
@@ -419,7 +455,7 @@ function Choose({ view, t, onPick, onBack }: { view: InvestigationView; t: Trans
   );
 }
 
-function LineupCard({ view, id, name, width, height, onPick }: { view: InvestigationView; id: string; name: string; width: number; height: number; onPick: () => void }) {
+function LineupCard({ view, id, name, width, height, onPick, out }: { view: InvestigationView; id: string; name: string; width: number; height: number; onPick: () => void; out?: string }) {
   const reduce = useReduceMotion();
   const sus = view.suspects.find((x) => x.id === id);
   const sc = useSharedValue(1);
@@ -438,6 +474,8 @@ function LineupCard({ view, id, name, width, height, onPick }: { view: Investiga
   return (
     <Pressable
       onPress={pick}
+      disabled={!!out}
+      accessibilityState={{ disabled: !!out }}
       onPressIn={() => { if (!reduce) sc.value = withTiming(0.97, { duration: 90 }); }}
       onPressOut={() => { if (!reduce && !going) sc.value = withTiming(1, { duration: 140 }); }}
       accessibilityRole="button"
@@ -450,6 +488,12 @@ function LineupCard({ view, id, name, width, height, onPick }: { view: Investiga
           <Text style={s.plateName} numberOfLines={1}>{sus?.name ?? name}</Text>
           {sus?.relationship ? <Text style={s.plateSub} numberOfLines={2}>{sus.relationship}</Text> : null}
         </View>
+        {/* wave 10: a charge the prosecutor threw out cannot be brought again */}
+        {out ? (
+          <View style={s.outVeil} testID={`lineup-out-${id}`}>
+            <InkStamp label={out} tint={color.burgundyBright} size={14} rotate={-8} />
+          </View>
+        ) : null}
       </Animated.View>
     </Pressable>
   );
@@ -473,7 +517,7 @@ function Confirm({ view, t, id, suspect, busy, error, onCharge, onBack }: {
       <Rise delay={100}><Text style={s.h1}>{fmt(t('finale.confirm.title'), { name })}</Text></Rise>
       <Rise delay={220} style={s.warn}>
         <Text style={s.warnHead}>{t('finale.confirm.noReturn')}</Text>
-        <Text style={s.warnBody}>{t('finale.confirm.body')}</Text>
+        <Text style={s.warnBody}>{t((view.prosecutor?.wrongChargesLeft ?? 1) > 1 ? 'finale.confirm.bodyFirst' : 'finale.confirm.body')}</Text>
       </Rise>
       {error ? <Text style={s.error}>{error}</Text> : null}
     </Beat>
@@ -548,24 +592,37 @@ function Pip({ r, pulse }: { r: FinaleRoundView; pulse: boolean }) {
     <Animated.View
       style={[s.pip, r.status === 'won' && { backgroundColor: color.greenBright, borderColor: color.greenBright },
         r.status === 'lost' && { backgroundColor: color.burgundy, borderColor: color.burgundy },
-        r.status === 'current' && { borderColor: color.text }, bump]}
+        r.status === 'current' && { borderColor: color.text },
+        r.overturned && { backgroundColor: 'transparent', borderColor: color.burgundyBright, borderStyle: 'dashed' }, bump]}
     />
   );
 }
+
+/** The id `Round` reports when the accused's counter-move (not a round) was settled. */
+const COUNTER = '__counter__';
 
 function Round({ view, t, act, busy, error, suspect, onDecided }: {
   view: InvestigationView; t: Translate; act: Act; busy: boolean; error: string | null; suspect?: SuspectV2View; onDecided: (roundId: string) => void;
 }) {
   const f = view.finale!;
+  // wave 10: while the accused's counter-move is on the table no round is current — the counter is the step
+  const counter = f.counter?.status === 'current' ? f.counter : undefined;
   const round = f.rounds[f.roundIndex] ?? f.rounds.find((r) => r.status === 'current');
   const [picking, setPicking] = useState(false);
   const [chosen, setChosen] = useState<AnyChip | null>(null);
   const [retry, setRetry] = useState<string | null>(null);
+  const [half, setHalf] = useState<string | null>(null);
   const { style: shakeStyle, shake } = useShake();
   const index = useMemo(() => chipIndex(view), [view]);
 
   if (!round) return null;
   const n = f.rounds.indexOf(round) + 1;
+  const defence = counter ? counter.defence : round.defence;
+  const triesLeft = counter ? counter.triesLeft : round.triesLeft;
+  // wave 10: what to prove is said only after a miss; until then a neutral line
+  const prompt = counter ? t('finale.counter.prompt') : round.prompt || t('finale.round.openPrompt');
+  const placed = counter ? [] : round.placed ?? [];
+  const label = (id: string) => index.get(id)?.label ?? view.chips.deductions.find((d) => d.id === id)?.label ?? id;
 
   // co-op: only the lead answers; everyone else puts an item forward for the lead (POST finale/suggest)
   const lead = view.mode !== 'coop' || !!view.room?.isHost;
@@ -588,23 +645,33 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
     if (o === 'retry') {
       feel('warning');
       shake();
+      setHalf(null);
       setRetry(r.event.message ?? t('finale.round.retry'));
       return;
     }
-    feel(o === 'won' ? 'heavy' : 'warning');
-    onDecided(round.id);
+    if (o === 'half') {
+      // the first of two pieces landed: the round stays open for the second
+      feel('medium');
+      playSound('star');
+      setRetry(null);
+      setHalf(r.event.message ?? '');
+      return;
+    }
+    feel(o === 'won' || o === 'counter_won' ? 'heavy' : 'warning');
+    onDecided(o === 'counter_won' || o === 'counter_lost' ? COUNTER : round.id);
   };
 
   if (picking) {
-    const suggested = round.suggested.map((id) => index.get(id)).filter((c): c is AnyChip => !!c);
-    const deductions = view.chips.deductions.filter((d) => !round.suggested.includes(d.id)).map((d) => ({ ...d, type: 'deduction' as const }));
+    const suggested = counter ? [] : round.suggested.filter((id) => !placed.includes(id)).map((id) => index.get(id)).filter((c): c is AnyChip => !!c);
+    const deductions = view.chips.deductions.filter((d) => !suggested.some((c) => c.id === d.id) && !placed.includes(d.id)).map((d) => ({ ...d, type: 'deduction' as const }));
     return (
       <View style={{ flex: 1, backgroundColor: color.bg }}>
         <View style={s.pickHead}>
           <Pressable onPress={() => { setPicking(false); setChosen(null); }} hitSlop={10} accessibilityRole="button">
             <Text style={s.backText}>‹ {t('finale.round.backToDefence')}</Text>
           </Pressable>
-          <Text style={s.pickPrompt} numberOfLines={2}>{round.prompt}</Text>
+          <Text style={s.pickPrompt} numberOfLines={3}>{counter ? counter.exhibit : round.prompt || defence}</Text>
+          {placed.length ? <Text style={s.placedLine} numberOfLines={2}>{t('finale.round.placed')}: {placed.map(label).join(' · ')}</Text> : null}
         </View>
         <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: chosen ? 150 : 40 }}>
           {suggested.length ? (
@@ -640,31 +707,103 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       action={
         <View style={{ gap: space.sm }}>
           {error ? <Text style={s.error}>{error}</Text> : null}
-          <Btn label={t(lead ? 'finale.round.answer' : 'finale.round.suggestOpen')} onPress={() => { setRetry(null); setPicking(true); }} kind={lead ? undefined : 'secondary'} />
+          <Btn
+            label={t(!lead ? 'finale.round.suggestOpen' : counter ? 'finale.counter.answer' : 'finale.round.answer')}
+            onPress={() => { setRetry(null); setPicking(true); }} kind={lead ? undefined : 'secondary'}
+          />
         </View>
       }
     >
       <View style={s.roundHead}>
-        <Eyebrow>{fmt(t('finale.round.of'), { n, total: f.rounds.length })} · {t(`finale.kind.${round.kind}`)}</Eyebrow>
+        <Eyebrow tint={counter ? color.burgundyBright : undefined}>
+          {counter ? t('finale.counter.eyebrow') : `${fmt(t('finale.round.of'), { n, total: f.rounds.length })} · ${t(`finale.kind.${round.kind}`)}`}
+        </Eyebrow>
         <Pips rounds={f.rounds} />
       </View>
       <Portrait s={suspect} name={f.accusedName} small />
+      {counter ? <ExhibitCard label={t('finale.counter.exhibit')} text={counter.exhibit} /> : null}
       <Animated.View style={shakeStyle}>
-        <Quote key={round.id} text={round.defence} t={t} delay={150} />
+        <Quote key={counter ? 'counter' : round.id} text={defence} t={t} delay={counter ? 500 : 150} />
       </Animated.View>
       <Rise delay={450} style={s.promptBox}>
-        <Text style={s.promptText}>{round.prompt}</Text>
+        <Text style={[s.promptText, !counter && !round.prompt && { color: color.textDim }]} testID="finale-prompt">{prompt}</Text>
+        {round.pieces && !counter ? (
+          <View testID="finale-pieces">
+            <Text style={s.piecesText}>{fmt(t('finale.round.pieces'), { n: placed.length })}</Text>
+            {placed.map((id) => <Text key={id} style={s.placedItem} numberOfLines={2}>✓ {label(id)}</Text>)}
+          </View>
+        ) : null}
         <View style={s.tries}>
-          {[0, 1].map((i) => <View key={i} style={[s.try, i < round.triesLeft && s.tryOn]} />)}
-          <Text style={s.triesText}>{fmt(t(round.triesLeft === 1 ? 'finale.round.tryLeft' : 'finale.round.triesLeft'), { n: round.triesLeft })}</Text>
+          {[0, 1].map((i) => <View key={i} style={[s.try, i < triesLeft && s.tryOn]} />)}
+          <Text style={s.triesText}>{fmt(t(triesLeft === 1 ? 'finale.round.tryLeft' : 'finale.round.triesLeft'), { n: triesLeft })}</Text>
         </View>
       </Rise>
+      {half ? <Rise style={s.half}><Text style={s.halfText} testID="finale-half">{half}</Text></Rise> : null}
       {retry ? <Rise style={s.retry}><Text style={s.retryText}>{retry}</Text></Rise> : null}
       {!lead ? (
         <Text style={[s.dim, { marginTop: space.md }]} testID="finale-follow">
           {t('finale.round.leadAnswers')}{mine ? ` · ${t('finale.round.yourSuggestion')}: ${mine.label}` : ''}
         </Text>
       ) : null}
+    </Beat>
+  );
+}
+
+/** The accused's exhibit, slammed onto the table as a paper card (wave 10 counter-move). Reduce motion: a fade. */
+function ExhibitCard({ label, text }: { label: string; text: string }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(0);
+  useEffect(() => {
+    p.value = withDelay(150, withTiming(1, { duration: reduce ? 160 : 260, easing: Easing.in(Easing.cubic) }));
+    const id = setTimeout(() => feel('heavy'), 150 + (reduce ? 120 : 260));
+    return () => clearTimeout(id);
+  }, [p, reduce]);
+  const st = useAnimatedStyle(() => ({
+    opacity: Math.min(1, p.value * 1.5),
+    transform: reduce ? [{ rotate: '-2deg' }] : [{ translateY: (1 - p.value) * -40 }, { scale: 1.25 - p.value * 0.25 }, { rotate: `${-2 + (1 - p.value) * 6}deg` }],
+  }));
+  return (
+    <Animated.View style={[s.exhibit, st]} testID="finale-exhibit">
+      <Text style={s.exhibitSub}>{label}</Text>
+      <Text style={s.exhibitText}>{text}</Text>
+    </Animated.View>
+  );
+}
+
+function CounterReaction({ view, t, suspect, last, onNext }: { view: InvestigationView; t: Translate; suspect?: SuspectV2View; last: boolean; onNext: () => void }) {
+  const c = view.finale!.counter!;
+  const won = c.status === 'won';
+  const over = view.finale!.rounds.find((r) => r.id === c.afterRound);
+  return (
+    <Beat
+      eyebrow={t('finale.counter.eyebrow')}
+      action={<Btn label={last ? t(view.result?.outcome === 'confession' ? 'finale.continue' : 'finale.toVerdict') : t('finale.round.next')} onPress={onNext} />}
+    >
+      <View style={[s.roundHead, { marginTop: space.sm }]} accessibilityLabel={t(won ? 'finale.stamp.rebutted' : 'finale.stamp.overturned')}>
+        <Eyebrow>{t(won ? 'finale.stamp.rebutted' : 'finale.stamp.overturned')}</Eyebrow>
+        <Pips rounds={view.finale!.rounds} pulse={won ? undefined : over?.id} />
+      </View>
+      {!won && over ? <Rise delay={200}><Text style={[s.dim, { marginTop: space.sm, color: color.burgundyBright }]}>{t(`finale.kind.${over.kind}`)} · {t('finale.round.overturned')}</Text></Rise> : null}
+      <View style={{ height: space.md }} />
+      <Portrait s={suspect} name={view.finale?.accusedName} small />
+      {c.reaction ? <Quote text={c.reaction} t={t} delay={300} tint={won ? undefined : color.textDim} /> : null}
+    </Beat>
+  );
+}
+
+/** Wave 10: the first wrong charge, thrown out by the prosecutor. Time lost, the Proof star gone, nothing revealed. */
+function ThrownOut({ view, t, beat, onReopen }: { view: InvestigationView; t: Translate; beat: Extract<Beat, { k: 'thrown' }>; onReopen: () => void }) {
+  return (
+    <Beat eyebrow={t('finale.thrown.eyebrow')} action={<Btn label={t('finale.thrown.reopen')} onPress={onReopen} />}>
+      <Portrait s={view.suspects.find((x) => x.id === beat.id)} name={beat.name} small />
+      {beat.defence ? <Quote text={beat.defence} t={t} delay={200} /> : null}
+      <Rise delay={700}><Text style={s.h1} testID="thrown-title">{fmt(t('finale.thrown.title'), { name: beat.name })}</Text></Rise>
+      {beat.message ? <Rise delay={850}><Text style={s.lead}>{beat.message}</Text></Rise> : null}
+      <Rise delay={1000} style={s.refusal}>
+        <Text style={s.refusalText}>
+          {beat.cost > 0 ? fmt(t('finale.thrown.cost'), { time: duration(t, 'finale', beat.cost) }) : t('finale.thrown.costNone')}
+        </Text>
+      </Rise>
     </Beat>
   );
 }
@@ -894,6 +1033,20 @@ const s = StyleSheet.create({
   tryOn: { backgroundColor: color.amber },
   triesText: { fontFamily: font.mono, fontSize: 11, color: color.textDim, marginLeft: 4 },
   retry: { marginTop: space.md, borderLeftWidth: 2, borderLeftColor: color.burgundyBright, paddingLeft: space.md },
+  half: { marginTop: space.md, borderLeftWidth: 2, borderLeftColor: color.amber, paddingLeft: space.md },
+  halfText: { fontFamily: font.sansMedium, fontSize: 14, color: color.amber },
+  piecesText: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.8, color: color.amber, textTransform: 'uppercase' },
+  placedItem: { fontFamily: font.sans, fontSize: 13, lineHeight: 18, color: color.greenBright, marginTop: 4 },
+  placedLine: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 17, color: color.greenBright },
+  exhibit: {
+    marginTop: space.lg, alignSelf: 'center', maxWidth: 320, backgroundColor: color.paper, borderRadius: 3, paddingHorizontal: 16, paddingVertical: 12,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 8,
+  },
+  exhibitSub: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 1.2, color: color.inkDim, textTransform: 'uppercase' },
+  exhibitText: { fontFamily: font.serif, fontSize: 16, lineHeight: 22, color: color.ink, marginTop: 4 },
+  refusal: { marginTop: space.lg, borderWidth: 1, borderColor: color.burgundy, backgroundColor: color.burgundyDeep, borderRadius: radius.md, padding: space.md },
+  refusalText: { fontFamily: font.sansMedium, fontSize: 14, lineHeight: 20, color: color.text },
+  outVeil: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(12,13,14,0.62)', alignItems: 'center', justifyContent: 'center' },
   retryText: { fontFamily: font.sansMedium, fontSize: 14, color: color.burgundyBright },
   pickHead: { padding: space.lg, paddingBottom: space.sm, borderBottomWidth: 1, borderBottomColor: color.borderSoft, gap: space.sm },
   backText: { fontFamily: font.sansMedium, fontSize: 14, color: color.textDim },

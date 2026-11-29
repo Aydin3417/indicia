@@ -96,6 +96,28 @@ const en = {
   'finale.debrief.deductions': 'Deductions',
   'finale.debrief.left': 'Time left',
   'finale.debrief.done': 'Close the file',
+
+  // wave 10: the prosecutor throws a wrong charge out; two-piece rounds; the accused's counter-move
+  'finale.confirm.bodyFirst': 'If it is the right person, the investigation ends here and you face them with what is in your notebook. If not, the prosecutor throws the charge out: hours lost, the Proof star with them. A second wrong name closes the case.',
+  'finale.intro.notYet': 'The prosecutor will not hear it yet',
+  'finale.thrown.eyebrow': 'Prosecutor’s office',
+  'finale.thrown.title': 'The charge against {name} does not hold.',
+  'finale.thrown.cost': '{time} lost · Proof star gone · the case stays open',
+  'finale.thrown.costNone': 'Proof star gone · the case stays open',
+  'finale.thrown.reopen': 'Reopen the case',
+  'finale.thrown.tag': 'Thrown out',
+  'finale.thrown.last': 'One wrong name is behind you. The next wrong name closes the case.',
+  'finale.stamp.thrownOut': 'THROWN OUT',
+  'finale.round.openPrompt': 'Answer the defence with something from your file.',
+  'finale.round.pieces': 'Two pieces needed · {n} on the table',
+  'finale.round.placed': 'On the table',
+  'finale.round.overturned': 'Overturned by the counter-move',
+  'finale.counter.eyebrow': 'The counter-move',
+  'finale.counter.exhibit': 'The accused puts this on the table',
+  'finale.counter.prompt': 'Rebut what is on the table.',
+  'finale.counter.answer': 'Rebut it',
+  'finale.stamp.rebutted': 'REBUTTED',
+  'finale.stamp.overturned': 'OVERTURNED',
 };
 
 const tr: Record<keyof typeof en, string> = {
@@ -193,6 +215,27 @@ const tr: Record<keyof typeof en, string> = {
   'finale.debrief.deductions': 'Çıkarım',
   'finale.debrief.left': 'Kalan süre',
   'finale.debrief.done': 'Dosyayı kapat',
+
+  'finale.confirm.bodyFirst': 'Doğru kişiyse soruşturma burada biter; karşısına defterinde ne varsa onunla çıkarsın. Değilse savcı suçlamayı reddeder: saatler gider, Kanıt yıldızı da onlarla. İkinci yanlış isim dosyayı kapatır.',
+  'finale.intro.notYet': 'Savcı henüz dinlemez',
+  'finale.thrown.eyebrow': 'Savcılık',
+  'finale.thrown.title': '{name} hakkındaki suçlama tutmuyor.',
+  'finale.thrown.cost': '{time} gitti · Kanıt yıldızı yandı · dosya açık',
+  'finale.thrown.costNone': 'Kanıt yıldızı yandı · dosya açık',
+  'finale.thrown.reopen': 'Dosyaya geri dön',
+  'finale.thrown.tag': 'Reddedildi',
+  'finale.thrown.last': 'Bir yanlış isim geride kaldı. Bir sonraki yanlış isim dosyayı kapatır.',
+  'finale.stamp.thrownOut': 'REDDEDİLDİ',
+  'finale.round.openPrompt': 'Savunmaya dosyandan bir şeyle cevap ver.',
+  'finale.round.pieces': 'İki parça gerekiyor · masada {n}',
+  'finale.round.placed': 'Masada',
+  'finale.round.overturned': 'Karşı hamleyle bozuldu',
+  'finale.counter.eyebrow': 'Karşı hamle',
+  'finale.counter.exhibit': 'Sanık bunu masaya koyuyor',
+  'finale.counter.prompt': 'Masadakini çürüt.',
+  'finale.counter.answer': 'Çürüt',
+  'finale.stamp.rebutted': 'ÇÜRÜTÜLDÜ',
+  'finale.stamp.overturned': 'BOZULDU',
 };
 
 export const strings = { en, tr };
