@@ -45,6 +45,11 @@ const en: Table = {
   'shell.settings.assist.detective': 'Detective',
   'shell.settings.assist.guidedNote': 'A faint glow when you are stuck, and the game points at what is new.',
   'shell.settings.assist.detectiveNote': 'No glow, no nudges. You find it or you don’t.',
+  'shell.settings.delete': 'Delete my account and data',
+  'shell.settings.delete.confirm': 'Tap again to delete for good',
+  'shell.settings.delete.note': 'Erases your cases, progress and profile from our servers. Shared rooms carry on without you.',
+  'shell.settings.delete.confirmNote': 'This cannot be undone. A subscription is managed in your store account and is not cancelled here.',
+  'shell.settings.delete.failed': 'Could not delete right now. Check your connection and try again.',
 };
 
 const tr: Table = {
@@ -79,6 +84,11 @@ const tr: Table = {
   'shell.settings.assist.detective': 'Dedektif',
   'shell.settings.assist.guidedNote': 'Takıldığında hafif bir parıltı çıkar, oyun yeni olanı gösterir.',
   'shell.settings.assist.detectiveNote': 'Parıltı yok, dürtme yok. Ya bulursun ya bulamazsın.',
+  'shell.settings.delete': 'Hesabımı ve verilerimi sil',
+  'shell.settings.delete.confirm': 'Kalıcı olarak silmek için tekrar dokun',
+  'shell.settings.delete.note': 'Dosyaların, ilerlemen ve profilin sunucularımızdan silinir. Ortak odalar sensiz devam eder.',
+  'shell.settings.delete.confirmNote': 'Bu işlem geri alınamaz. Aboneliğin mağaza hesabından yönetilir, burada iptal edilmez.',
+  'shell.settings.delete.failed': 'Şu an silinemedi. Bağlantını kontrol edip tekrar dene.',
 };
 
 const tables: Record<Locale, Table> = { en, tr };

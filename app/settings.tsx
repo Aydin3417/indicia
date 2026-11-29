@@ -27,6 +27,7 @@ export default function Settings() {
   const ambience = useSoundPrefs((x) => x.ambience);
   const setSound = useSoundPrefs((x) => x.set);
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [deleteStep, setDeleteStep] = useState<'idle' | 'confirm' | 'busy' | 'failed'>('idle');
   useEffect(() => { api.me().then(setProfile).catch(() => undefined); }, []);
   useEffect(() => { useSoundPrefs.getState().hydrate().catch(() => undefined); }, []);
   const toggleAnalytics = async (share: boolean) => {
@@ -121,6 +122,27 @@ export default function Settings() {
           onPress={async () => { await resetIdentity(); set({ onboarded: false, briefed: [] }); router.replace('/onboarding'); }}
         />
         <T v="small" style={{ marginTop: space.sm }}>{t('settings.resetNote')}</T>
+        {/* wave 10: real account deletion (Apple 5.1.1(v), GDPR) — two taps, then the same exit as Reset */}
+        <Button
+          label={deleteStep === 'confirm' ? t('shell.settings.delete.confirm') : t('shell.settings.delete')}
+          kind={deleteStep === 'confirm' ? 'danger' : 'secondary'}
+          busy={deleteStep === 'busy'}
+          disabled={deleteStep === 'busy'}
+          style={{ marginTop: space.lg }}
+          testID="settings-delete"
+          onPress={async () => {
+            if (deleteStep === 'idle' || deleteStep === 'failed') { setDeleteStep('confirm'); return; }
+            setDeleteStep('busy');
+            try {
+              await api.deleteAccount();
+              set({ onboarded: false, briefed: [] });
+              router.replace('/onboarding');
+            } catch { setDeleteStep('failed'); }
+          }}
+        />
+        <T v="small" style={{ marginTop: space.sm }}>
+          {deleteStep === 'failed' ? t('shell.settings.delete.failed') : deleteStep === 'confirm' ? t('shell.settings.delete.confirmNote') : t('shell.settings.delete.note')}
+        </T>
       </Section>
       {profile?.billing.devPurchases ? (
         <Section title={t('settings.dev')}>
