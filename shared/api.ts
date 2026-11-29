@@ -24,6 +24,8 @@ export interface CaseSummary {
   synopsis: string;
   setting: string;
   suspectCount: number;
+  /** wave 10: who is in the frame (case detail face row) */
+  suspects?: { id: string; name: string; initials: string }[];
   tier: 'free' | 'plus';
   locked: boolean;
   /** the teaching case the app opens on first launch */

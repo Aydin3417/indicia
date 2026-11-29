@@ -300,7 +300,8 @@ export class GameService {
       return {
         id: def.id, title: L(def.meta.title), caseNumber: def.meta.caseNumber, category: L(def.meta.category),
         difficulty: def.meta.difficulty, durationMinutes: def.meta.durationMinutes, tagline: L(def.meta.tagline),
-        synopsis: L(def.meta.synopsis), setting: L(def.meta.setting), suspectCount: def.suspects.length, tier: def.meta.tier,
+        synopsis: L(def.meta.synopsis), setting: L(def.meta.setting), suspectCount: def.suspects.length,
+        suspects: def.suspects.map((x) => ({ id: x.id, name: x.name, initials: x.initials })), tier: def.meta.tier,
         locked: def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus',
         ...(def.meta.tutorial ? { tutorial: true } : {}),
         crime: v2.legacyCrime(v2.crimeOf(def)), offence: v2.crimeOf(def),

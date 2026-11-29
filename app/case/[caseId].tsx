@@ -7,6 +7,7 @@ import { CoverCard, FaceCrop } from '../../src/art/components';
 import { useShellT } from '../../src/i18n/shell';
 import { useHq, difficultyLabel, caseStars } from '../../src/state/hq';
 import { toast } from '../../src/state/toasts';
+import { applyAssistDefault } from '../../src/state/assist';
 import { api, ApiFailure } from '../../src/api/client';
 import { useT } from '../../src/i18n';
 import { color, space } from '../../src/theme/tokens';
@@ -36,6 +37,7 @@ export default function CaseDetail() {
         return;
       }
       const { sessionId } = await api.start(c.id, restart);
+      await applyAssistDefault(sessionId);
       router.push(`/desk/${sessionId}`);
     } catch (e) {
       toast({ title: e instanceof ApiFailure ? e.message : t('case.openFailed'), tone: 'alert' });
@@ -48,6 +50,7 @@ export default function CaseDetail() {
     setBusy('coop');
     try {
       const { sessionId } = await api.start(c.id, false, 'coop');
+      await applyAssistDefault(sessionId);
       router.push(`/desk/${sessionId}/room`);
     } catch (e) {
       toast({ title: e instanceof ApiFailure ? e.message : t('case.roomFailed'), tone: 'alert' });
@@ -73,7 +76,7 @@ export default function CaseDetail() {
           right={<Stamp label={closed ? t('case.stamp.closed') : active ? t('case.stamp.open') : t('case.stamp.unsolved')} rotate={closed ? -4 : 5} tint={closed ? color.greenBright : color.burgundyBright} />}
         />
       </View>
-      <Suspects caseId={c.id} count={c.suspectCount} />
+      <Suspects suspects={c.suspects} count={c.suspectCount} />
       <Paper style={{ marginTop: space.xl }}>
         <PaperText selectable style={{ fontSize: 15, lineHeight: 23 }}>{c.synopsis}</PaperText>
         <View style={s.rule} />
@@ -118,31 +121,19 @@ export default function CaseDetail() {
   );
 }
 
-/**
- * Who is in the frame (ui.md D8: "faces sell a case"). The catalogue sends only a count, so the ids come from the
- * server's `suspectIds` when it starts sending them (request in docs/handoff/W10-U1.md), else this table.
- */
-const CASE_SUSPECTS: Record<string, string[]> = {
-  'first-watch': ['ada', 'nils'],
-  'kessler-workshop': ['clara', 'jonas', 'miriam', 'leo'],
-  'fennick-yard': ['selma', 'bram', 'oskar'],
-};
-
-function Suspects({ caseId, count }: { caseId: string; count: number }) {
+/** Who is in the frame (ui.md D8: "faces sell a case"): the catalogue's own suspect list (wave 10). */
+function Suspects({ suspects, count }: { suspects?: { id: string; name: string; initials: string }[]; count: number }) {
   const t = useShellT();
-  const { cases } = useHq();
-  const fromServer = (cases?.find((x) => x.id === caseId) as { suspectIds?: string[] } | undefined)?.suspectIds;
-  const ids = fromServer ?? CASE_SUSPECTS[caseId] ?? [];
-  if (!ids.length) return null;
-  const size = ids.length > 3 ? 62 : 72;
+  if (!suspects?.length) return null;
+  const size = suspects.length > 3 ? 62 : 72;
   return (
     <View style={{ marginTop: space.xl }}>
       <Eyebrow style={{ marginBottom: space.md }}>{t('shell.case.suspects')} · {count}</Eyebrow>
       <View style={s.faces}>
-        {ids.map((id) => (
-          <View key={id} style={{ alignItems: 'center', gap: 6, flex: 1, maxWidth: 96 }}>
-            <FaceCrop id={id} size={size} initials={id.slice(0, 2).toUpperCase()} ring={color.paperEdge} />
-            <T v="small" style={{ color: color.text }} numberOfLines={1}>{id.charAt(0).toUpperCase() + id.slice(1)}</T>
+        {suspects.map((x) => (
+          <View key={x.id} style={{ alignItems: 'center', gap: 6, flex: 1, maxWidth: 96 }}>
+            <FaceCrop id={x.id} size={size} initials={x.initials} ring={color.paperEdge} />
+            <T v="small" style={{ color: color.text }} numberOfLines={1}>{x.name.split(' ')[0]}</T>
           </View>
         ))}
       </View>
