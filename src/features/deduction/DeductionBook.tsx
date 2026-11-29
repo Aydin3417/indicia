@@ -11,6 +11,7 @@ import { Textured } from '../../art/components';
 import { Btn, Chip, Eyebrow, LandingStamp, LangRoot, MoreText, NewDot, Rise, duration, feel, fmt, useShake, type AnyChip } from './kit';
 import { chipIndex, chipsForBlank, labelFor, sentence, tokenize } from './chips';
 import { Timeline } from './Timeline';
+import { useCoachAnchor, useCollapseOnScroll } from '../desk/chrome';
 import { draftKey, hydrateSessionMemory, useSessionMemory, type Draft } from '../../state/session';
 import { failureText, isOk, type Act, type DeductionBookProps, type Translate } from './types';
 
@@ -62,9 +63,13 @@ function Book({ view, t, announced, onOpen }: { view: InvestigationView; t: Tran
   const fresh = view.deductions.filter((d) => d.status === 'open' && (d.isNew || announced.includes(d.id)));
   const canFile = view.phase === 'investigating';
   const late = view.phase === 'awaiting_finale';
+  // wave 10: scrolling folds the desk strip; the tutorial tip points at the first open question
+  const onScroll = useCollapseOnScroll();
+  const firstRef = useRef<ComponentRef<typeof View>>(null);
+  useCoachAnchor('coach-deduction', firstRef, openQs.length > 0);
 
   return (
-    <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false}>
+    <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32}>
       <Eyebrow>{t('deduction.eyebrow')}</Eyebrow>
       <Text style={s.h1}>{t('deduction.title')}</Text>
       <Text style={s.sub}>{fmt(t('deduction.counts'), { open: openQs.length, done: done.length, total: view.deductionsTotal })}</Text>
@@ -76,8 +81,8 @@ function Book({ view, t, announced, onOpen }: { view: InvestigationView; t: Tran
 
       {fresh.length ? (
         <Rise style={s.announce}>
+          {/* the titles are on the question cards right below (ui.md B4: said once, not twice) */}
           <Eyebrow tint={color.amber}>{fresh.length === 1 ? t('deduction.newOne') : fmt(t('deduction.newMany'), { n: fresh.length })}</Eyebrow>
-          {fresh.length <= 2 ? fresh.map((d) => <Text key={d.id} style={s.announceItem}>{d.title}</Text>) : null}
         </Rise>
       ) : null}
 
@@ -88,6 +93,7 @@ function Book({ view, t, announced, onOpen }: { view: InvestigationView; t: Tran
         {openQs.length === 0 ? <Text style={s.empty}>{t('deduction.noneOpen')}</Text> : null}
         {openQs.map((d, i) => (
           <Rise key={d.id} delay={i * 40}>
+            <View ref={i === 0 ? firstRef : undefined} collapsable={false}>
             <Pressable
               onPress={() => { feel('light'); onOpen(d.id); }}
               accessibilityRole="button"
@@ -109,6 +115,7 @@ function Book({ view, t, announced, onOpen }: { view: InvestigationView; t: Tran
               </View>
               {d.nudge ? <Text style={s.nudge} numberOfLines={2}>{d.nudge}</Text> : null}
             </Pressable>
+            </View>
           </Rise>
         ))}
         <View style={s.locked}>

@@ -15,6 +15,11 @@ import { color, font } from '../../theme/tokens';
 import { CloseUp } from './CloseUp';
 import { makeFeel } from './feel';
 import { FlyChip, type Flight } from './FlyChip';
+import { InkStamp } from '../../feel/juice';
+import { isDetective } from '../desk/assist';
+
+/** sessions whose first find has had its stamp (once per case on this device run) */
+const firstStamped = new Set<string>();
 import { CANVAS_H, CANVAS_W, UNITS_H, UNITS_W, clampOffset, flatten, zoneCentre, zoneUnderLight, type FlatZone } from './geometry';
 import { SceneArt } from './SceneArt';
 import { DustLayer, UvTraces, ZoneMarks } from './SceneLayers';
@@ -165,6 +170,9 @@ export function SceneScreen(props: SceneScreenProps) {
   const [msg, setMsg] = useState<Msg | null>(null);
   const [spent, setSpent] = useState<{ m: number; key: number } | null>(null);
   const [flights, setFlights] = useState<Flight[]>([]);
+  const [firstFind, setFirstFind] = useState<{ key: number; at: { x: number; y: number } } | null>(null);
+  // assist level (stream G): Detective draws no rings and no "N spots left" count
+  const detective = isDetective(view);
   const [idleZone, setIdleZone] = useState<string | null>(null);
   const [rootSize, setRootSize] = useState({ w: 0, h: 0 });
   const [area, setArea] = useState({ x: 0, y: 0, w: 0, h: 0 });
@@ -400,10 +408,16 @@ export function SceneScreen(props: SceneScreenProps) {
     });
     (ev.newEvidence ?? []).forEach((id) => {
       const e = nv.notebook.evidence.find((x) => x.id === id);
-      fl.push({ key: ++seq.current, kind: 'evidence', label: tt('scene.msg.newEvidence'), text: e?.name ?? id, from, to: notebookAt, delay: fl.length * 260 });
+      fl.push({ key: ++seq.current, kind: 'evidence', label: e?.code ?? tt('scene.msg.newEvidence'), text: e?.name ?? id, from, to: notebookAt, delay: fl.length * 260, evidenceId: id, evidenceKind: e?.kind });
     });
     if (fl.length) {
       feel.light();
+      // the case's very first find gets an ink stamp where it was found (wave 10, ui.md C3)
+      if (!view.notebook.facts.some((f) => f.source.type === 'scene') && !firstStamped.has(view.sessionId)) {
+        firstStamped.add(view.sessionId);
+        setFirstFind({ key: ++seq.current, at: from });
+        setTimeout(() => setFirstFind(null), 1600);
+      }
       setFlights((all) => [...all, ...fl]);
       const keys = new Set(fl.map((f) => f.key));
       setTimeout(() => setFlights((all) => all.filter((f) => !keys.has(f.key))), 1800 + fl.length * 260);
@@ -639,7 +653,7 @@ export function SceneScreen(props: SceneScreenProps) {
           <Text style={st.place} numberOfLines={2}>{scene.name}</Text>
           <View style={st.subRow}>
             <Text style={[st.eyebrow, { color: spotsLeft ? color.amber : color.textFaint, flexShrink: 1 }]} numberOfLines={1} testID="scene-spots">
-              {spotsLeft === 0 ? tt('scene.spotsDone') : spotsLeft === 1 ? tt('scene.spotsLeft1') : fmt(tt('scene.spotsLeft'), { n: spotsLeft })}
+              {detective ? '' : spotsLeft === 0 ? tt('scene.spotsDone') : spotsLeft === 1 ? tt('scene.spotsLeft1') : fmt(tt('scene.spotsLeft'), { n: spotsLeft })}
             </Text>
             <Text style={[st.clockLeft, clock.remainingToday < costs.closeUp && { color: color.burgundyBright }]} numberOfLines={1} testID="scene-clock">
               {fmt(tt('scene.leftShort'), { t: duration(tt, clock.remainingToday) })}
@@ -706,6 +720,7 @@ export function SceneScreen(props: SceneScreenProps) {
             selectedDetail={selectedDetail}
             pendingDetail={pending?.kind === 'detail' ? pending.detailId : null}
             onDetail={onDetail}
+            bare={detective}
           />
         ) : null}
       </View>
@@ -749,6 +764,11 @@ export function SceneScreen(props: SceneScreenProps) {
       </View>
 
       {flights.map((f) => <FlyChip key={f.key} f={f} />)}
+      {firstFind ? (
+        <View pointerEvents="none" style={{ position: 'absolute', left: firstFind.at.x - 90, top: firstFind.at.y - 70, width: 180, alignItems: 'center' }}>
+          <InkStamp key={firstFind.key} label={tt('w10.find.first' as SceneStringKey)} tint={color.amber} size={20} rotate={-8} testID="scene-first-find" />
+        </View>
+      ) : null}
     </View>
   );
 }

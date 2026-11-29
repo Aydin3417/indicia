@@ -6,6 +6,7 @@ import { FaceCrop, PortraitCard, Textured } from '../../../../src/art/components
 import { useDesk } from '../../../../src/state/desk';
 import { fmtCost, useT, type Translate } from '../../../../src/i18n';
 import { useAction } from '../../../../src/features/desk/useAction';
+import { useCollapseOnScroll } from '../../../../src/features/desk/chrome';
 import { availabilityLine, fits } from '../../../../src/features/desk/format';
 import { color, space } from '../../../../src/theme/tokens';
 import { TeamMarks } from '../../../../src/features/coop';
@@ -18,9 +19,10 @@ const composureTint: Record<Composure, string> = {
 export default function PeopleTab() {
   const t = useT();
   const view = useDesk((s) => s.view)!;
+  const onScroll = useCollapseOnScroll();
   return (
     <Textured name="desk" style={{ flex: 1 }}>
-    <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false} testID="desk-people">
+    <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false} testID="desk-people" onScroll={onScroll} scrollEventThrottle={32}>
       <Section title={t('desk.people.suspects')}>
         <View style={{ gap: space.md }}>
           {view.suspects.map((p) => <Suspect key={p.id} p={p} view={view} t={t} />)}

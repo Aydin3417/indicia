@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } 
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import type { ClaimView, SuspectV2View, TopicV2View, V2Event } from '../../../shared/api';
+import type { ClaimView, Composure, SuspectV2View, TopicV2View, V2Event } from '../../../shared/api';
 import { Button, Eyebrow } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { color, font, radius, space } from '../../theme/tokens';
@@ -52,6 +52,11 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
   const [reactKey, setReactKey] = useState(0);
   const [costFlash, setCostFlash] = useState<{ n: number; key: number } | null>(null);
   const [fly, setFly] = useState<{ n: number; key: number } | null>(null);
+  // wave 10 (ui.md C1): on a break the old expression is held for a beat (the card slams, the stamp lands, then the
+  // face changes), and the presented item is the card that slams onto the print
+  const [hold, setHold] = useState<Composure | null>(null);
+  const [slam, setSlam] = useState<{ key: number; label: string; sub?: string } | null>(null);
+  const lastItem = useRef<string | null>(null);
   const [frame, setFrame] = useState({ w: 375, h: 812, header: 110, dock: 140 });
   const seq = useRef(0);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -116,8 +121,12 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
     const card = (kind: CardFx['kind']) => claimId && setFx((f) => ({ ...f, [claimId]: { kind, key: k } }));
     switch (e.kind) {
       case 'present':
+        if (e.outcome !== 'break') setHold(null);
         if (e.outcome === 'break') {
           card('crack'); setReactKey(k); feel('break');
+          setSlam({ key: k, label: lastItem.current ? itemLabel(lastItem.current) : '', sub: say('w10.presented' as never) });
+          setTimeout(() => setHold(null), 680);
+          setTimeout(() => setSlam((x) => (x?.key === k ? null : x)), 1700);
           // every breakthrough shows on the composure meter; say how far they slipped
           const c = e.composure;
           const slip = c && c.from !== c.to
@@ -149,8 +158,9 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
     setBusy(true);
     try {
       const res = await act(path, { suspectId: suspect.id, ...body });
-      if (!res) { feel('warning'); show('warn', say('interview.fx.failed')); return null; }
+      if (!res) { setHold(null); feel('warning'); show('warn', say('interview.fx.failed')); return null; }
       if (isFailure(res)) {
+        setHold(null);
         feel('warning');
         const r = res.reason;
         const hint = r ? say(`interview.reason.${r}` as InterviewStringKey) : undefined;
@@ -177,7 +187,10 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
   const press = () => { if (selectedClaim) run('press', { claimId: selectedClaim.id }, selectedClaim.id); };
   const present = (itemId: string) => {
     setSheet(null);
-    if (selectedClaim) run('present', { claimId: selectedClaim.id, itemId }, selectedClaim.id);
+    if (!selectedClaim) return;
+    lastItem.current = itemId;
+    setHold(suspect.composure);
+    run('present', { claimId: selectedClaim.id, itemId }, selectedClaim.id);
   };
   const ask = async () => {
     const text = askText.trim();
@@ -209,6 +222,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
             onNotebook={() => { feel('light'); setSheet('notebook'); }}
             reactKey={reactKey} costFlash={costFlash} emotion={emotion}
             width={frame.w} height={heroH} compact={compact} onToggle={() => { feel('light'); setFolded(!compact); }}
+            stage={hold ?? undefined} slam={slam}
           />
         </View>
 
@@ -281,7 +295,9 @@ function pressNote(say: Say, c: ClaimView, cost: string): string {
     case 'free': return say('interview.press.free');
     case 'later': return say('interview.press.later');
     case 'done': return say('interview.press.done');
-    default: return say('interview.press.none');
+    case 'none': return say('interview.press.none');
+    // assist level (stream G): Detective sends no outcome label, so the move shows only what it costs
+    default: return cost;
   }
 }
 

@@ -4,7 +4,10 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FaceCrop, PortraitPrint } from '../../art/components';
-import { coverArt, finaleStage, hasStages, portraitArt, preload, STAGES } from '../../art';
+import { coverArt, faceCentre, finaleStage, hasStages, portraitArt, preload, STAGES } from '../../art';
+import Svg, { Defs, LinearGradient as SvgGradient, Rect as SvgRect, Stop } from 'react-native-svg';
+import { FillBar, InkStamp, StarPop, useBump, usePushIn, useReduceMotion } from '../../feel/juice';
+import { api } from '../../api/client';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import type { ChipView, Composure, FinaleRoundView, InvestigationView, OffenceKind, SuspectV2View, V2Event } from '../../../shared/api';
 import { color, font, radius, space } from '../../theme/tokens';
@@ -165,16 +168,61 @@ export function FinaleScreen({ view, act, onDone, t, onEvent }: FinaleScreenProp
     if (accusedId && hasStages(accusedId)) preload(STAGES.map((st) => portraitArt(accusedId, st)));
   }, [accusedId]);
 
+  // wave 10 (ui.md D1/C5): the print's geometry, so the caption panel starts under the mouth (lower still when the
+  // breaking gesture is in the picture) and a won round's stamp lands on the face itself
+  const { width: winW, height: winH } = useWindowDimensions();
+  const printW = Math.min(winW, 560);
+  const printH = Math.min(winH, Math.round(printW * 4 / 3));
+  const [, faceY] = faceCentre(accusedId);
+  // the breaking gesture is the point of the last reaction and the confession; the verdict needs the room for its stars
+  const gesture = stage === 'breaking' && (beat.k === 'reaction' || beat.k === 'confession');
+  const panelTop = Math.round(Math.min(printH * (gesture ? 0.8 : faceY + 0.24), winH * 0.62));
+  // the face changes after the stamp has landed, not under it (a beat, then the new expression)
+  const shownStage = useLaggedStage(stage, beat.k === 'reaction' ? 520 : 0);
+  const reacting = beat.k === 'reaction' ? view.finale?.rounds.find((x) => x.id === beat.roundId) : undefined;
+  const portrait = backdropBeat && !!accusedId && !!portraitArt(accusedId);
+
   return (
     <LangRoot lang={view.locale} style={s.root}>
-      {backdropBeat && accusedId && portraitArt(accusedId) ? <Backdrop id={accusedId} stage={stage} /> : null}
+      {portrait ? <Backdrop id={accusedId!} stage={shownStage} pushKey={reacting?.status === 'won' ? reacting.id : undefined} /> : null}
       {coverBeat ? <CoverBackdrop caseId={view.case.id} /> : null}
-      <BackdropContext.Provider value={backdropBeat && !!accusedId && !!portraitArt(accusedId) ? 'portrait' : coverBeat ? 'cover' : null}>{body}</BackdropContext.Provider>
+      <BackdropContext.Provider value={portrait ? 'portrait' : coverBeat ? 'cover' : null}>
+        <PanelTop.Provider value={panelTop}>{body}</PanelTop.Provider>
+      </BackdropContext.Provider>
+      {portrait && reacting ? (
+        // the round's verdict stamped across the face (it used to be a small stamp inside the caption panel)
+        <View pointerEvents="none" style={[s.faceStamp, { top: Math.round(printH * faceY) - 26, left: (winW - printW) / 2, width: printW }]}>
+          <InkStamp
+            key={reacting.id}
+            label={t(reacting.status === 'won' ? 'finale.stamp.won' : 'finale.stamp.lost')}
+            tint={reacting.status === 'won' ? color.greenBright : color.burgundyBright}
+            size={30}
+            rotate={reacting.status === 'won' ? -10 : 8}
+            delay={120}
+            onLanded={() => feel(reacting.status === 'won' ? 'heavy' : 'warning')}
+            testID="finale-face-stamp"
+          />
+        </View>
+      ) : null}
     </LangRoot>
   );
 }
 
 const BackdropContext = createContext<'portrait' | 'cover' | null>(null);
+/** where the caption panel starts over the portrait (window y) */
+const PanelTop = createContext<number>(0);
+
+/** `stage`, applied `delay` ms after it changes (0 = at once). */
+function useLaggedStage(stage: Composure, delay: number): Composure {
+  const [shown, setShown] = useState(stage);
+  useEffect(() => {
+    if (stage === shown) return;
+    if (!delay) { setShown(stage); return; }
+    const h = setTimeout(() => setShown(stage), delay);
+    return () => clearTimeout(h);
+  }, [stage, delay, shown]);
+  return shown;
+}
 
 /** The case poster behind the prosecutor's office beats, darker than a portrait (it carries no face to read). */
 function CoverBackdrop({ caseId }: { caseId: string }) {
@@ -192,18 +240,34 @@ function CoverBackdrop({ caseId }: { caseId: string }) {
   );
 }
 
-/** The accused's portrait across the whole screen, darkened so text stays readable over it. */
-function Backdrop({ id, stage }: { id: string; stage: Composure }) {
+/**
+ * The accused's portrait across the top of the screen. Wave 10 (ui.md D1): its last 30 % fades into the page instead
+ * of ending in a hard edge, it is darkened less (the caption panel carries its own dark ground), and on a breaking
+ * face it is framed lower so the tell gesture stays in the picture. `pushKey` pushes the print in (a won round).
+ */
+function Backdrop({ id, stage, pushKey }: { id: string; stage: Composure; pushKey?: string }) {
   const { width, height } = useWindowDimensions();
   // the whole head and the lamp, as drawn: the print at the screen's width (capped on wide screens), the words below
   const w = Math.min(width, 560);
   const h = Math.min(height, Math.round(w * 4 / 3));
+  const push = usePushIn(pushKey, 1.045);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" testID="finale-backdrop">
-      <View style={{ position: 'absolute', top: 0, left: (width - w) / 2 }}>
-        <PortraitPrint id={id} stage={stage} width={w} height={h} anchorY={0.3} />
-      </View>
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(12,13,14,0.4)' }]} />
+      <Animated.View style={[{ position: 'absolute', top: 0, left: (width - w) / 2, width: w, height: h }, push]}>
+        <PortraitPrint id={id} stage={stage} width={w} height={h} anchorY={stage === 'breaking' ? 0.45 : 0.3} />
+        <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
+          <Defs>
+            <SvgGradient id="finaleFade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={color.bg} stopOpacity="0" />
+              <Stop offset="0.66" stopColor={color.bg} stopOpacity="0" />
+              <Stop offset="0.86" stopColor={color.bg} stopOpacity="0.72" />
+              <Stop offset="1" stopColor={color.bg} stopOpacity="1" />
+            </SvgGradient>
+          </Defs>
+          <SvgRect x="0" y="0" width={w} height={h} fill="url(#finaleFade)" />
+        </Svg>
+      </Animated.View>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(12,13,14,0.22)' }]} />
     </View>
   );
 }
@@ -213,7 +277,7 @@ function Backdrop({ id, stage }: { id: string; stage: Composure }) {
 function Beat({ eyebrow, children, action, scroll = true }: { eyebrow?: string; children: ReactNode; action?: ReactNode; scroll?: boolean }) {
   // over the accused's portrait the words start below the face, on a dark caption panel
   const over = useContext(BackdropContext);
-  const { height, width } = useWindowDimensions();
+  const panelTop = useContext(PanelTop);
   const inner = (
     <>
       {eyebrow ? <Eyebrow tint={over ? color.textDim : undefined}>{eyebrow}</Eyebrow> : null}
@@ -224,7 +288,7 @@ function Beat({ eyebrow, children, action, scroll = true }: { eyebrow?: string; 
   return (
     <View style={{ flex: 1 }}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[s.page, over === 'portrait' ? { paddingTop: Math.round(Math.min(height * 0.36, Math.min(width, 560) * 0.62)) } : null, action ? { paddingBottom: 132 } : null]} showsVerticalScrollIndicator={false}>{content}</ScrollView>
+        <ScrollView contentContainerStyle={[s.page, over === 'portrait' ? { paddingTop: panelTop } : null, action ? { paddingBottom: 132 } : null]} showsVerticalScrollIndicator={false}>{content}</ScrollView>
       ) : <View style={[s.page, { flex: 1 }]}>{content}</View>}
       {action ? <View style={s.action}><View style={s.column}>{action}</View></View> : null}
     </View>
@@ -327,29 +391,67 @@ function Ledger({ k, v }: { k: string; v: string }) {
   );
 }
 
+/**
+ * Choosing the accused (wave 10, ui.md D2): a lineup. The composed portraits as tall cards with name plates, two
+ * across (a 2 × 2 grid for four); a tap pushes the card in and goes on to the hold-to-charge screen.
+ */
 function Choose({ view, t, onPick, onBack }: { view: InvestigationView; t: Translate; onPick: (id: string) => void; onBack: () => void }) {
+  const { width } = useWindowDimensions();
+  const inner = Math.min(width, 640) - space.lg * 2;
+  const gap = space.md;
+  const n = view.accusable.length;
+  // one suspect: a single wide card; otherwise two across; very wide screens fit three or four in a row
+  const cols = n <= 1 ? 1 : inner > 560 && n !== 4 ? Math.min(n, 3) : 2;
+  const cardW = Math.floor((inner - gap * (cols - 1)) / cols);
+  const cardH = Math.round(Math.min(cardW * 4 / 3, n <= 1 ? 420 : 300));
   return (
     <Beat eyebrow={t('finale.choose.eyebrow')} action={<Btn label={t('finale.back')} kind="ghost" onPress={onBack} />}>
       <Text style={s.h1}>{fmt(t('finale.choose.title'), { victim: view.briefing.victim.name })}</Text>
-      <View style={{ gap: space.sm, marginTop: space.xl }}>
-        {view.accusable.map((a, i) => {
-          const sus = view.suspects.find((x) => x.id === a.id);
-          return (
-            <Rise key={a.id} delay={i * 60}>
-              <Pressable
-                onPress={() => { feel('medium'); onPick(a.id); }}
-                accessibilityRole="button"
-                accessibilityLabel={a.name}
-                style={({ pressed }) => [s.suspectCard, pressed && { borderColor: color.burgundyBright }]}
-              >
-                <View style={{ flex: 1 }}><Portrait s={sus} name={a.name} small sub /></View>
-                <Text style={s.chev}>›</Text>
-              </Pressable>
-            </Rise>
-          );
-        })}
+      <Text style={[s.dim, { marginTop: space.sm }]}>{t('w10.lineup.hint')}</Text>
+      <View style={[s.lineup, { gap }]} testID="finale-lineup">
+        {view.accusable.map((a, i) => (
+          <Rise key={a.id} delay={i * 80}>
+            <LineupCard view={view} id={a.id} name={a.name} width={cardW} height={cardH} onPick={() => onPick(a.id)} />
+          </Rise>
+        ))}
       </View>
     </Beat>
+  );
+}
+
+function LineupCard({ view, id, name, width, height, onPick }: { view: InvestigationView; id: string; name: string; width: number; height: number; onPick: () => void }) {
+  const reduce = useReduceMotion();
+  const sus = view.suspects.find((x) => x.id === id);
+  const sc = useSharedValue(1);
+  const st = useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
+  const [going, setGoing] = useState(false);
+  const pick = () => {
+    if (going) return;
+    feel('medium');
+    if (reduce) { onPick(); return; }
+    setGoing(true);
+    // pushed in, then on to the charge
+    sc.value = withTiming(1.06, { duration: 160, easing: Easing.out(Easing.cubic) });
+    setTimeout(onPick, 200);
+  };
+  const initials = sus?.initials ?? name.split(' ').map((w) => w[0]).join('').slice(0, 2);
+  return (
+    <Pressable
+      onPress={pick}
+      onPressIn={() => { if (!reduce) sc.value = withTiming(0.97, { duration: 90 }); }}
+      onPressOut={() => { if (!reduce && !going) sc.value = withTiming(1, { duration: 140 }); }}
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      testID={`lineup-${id}`}
+    >
+      <Animated.View style={[s.lineCard, { width, height }, st]}>
+        <PortraitPrint id={id} width={width} height={height} anchorY={0.36} initials={initials} tone={sus?.portraitTone} />
+        <View style={s.namePlate}>
+          <Text style={s.plateName} numberOfLines={1}>{sus?.name ?? name}</Text>
+          {sus?.relationship ? <Text style={s.plateSub} numberOfLines={2}>{sus.relationship}</Text> : null}
+        </View>
+      </Animated.View>
+    </Pressable>
   );
 }
 
@@ -430,18 +532,24 @@ function Prelude({ view, t, suspect, onNext }: { view: InvestigationView; t: Tra
   );
 }
 
-function Pips({ rounds }: { rounds: FinaleRoundView[] }) {
+function Pips({ rounds, pulse }: { rounds: FinaleRoundView[]; pulse?: string }) {
   return (
     <View style={s.pips}>
-      {rounds.map((r) => (
-        <View
-          key={r.id}
-          style={[s.pip, r.status === 'won' && { backgroundColor: color.greenBright, borderColor: color.greenBright },
-            r.status === 'lost' && { backgroundColor: color.burgundy, borderColor: color.burgundy },
-            r.status === 'current' && { borderColor: color.text }]}
-        />
-      ))}
+      {rounds.map((r) => <Pip key={r.id} r={r} pulse={pulse === r.id} />)}
     </View>
+  );
+}
+
+function Pip({ r, pulse }: { r: FinaleRoundView; pulse: boolean }) {
+  const [k, setK] = useState(0);
+  useEffect(() => { if (!pulse) return; const h = setTimeout(() => setK(1), 380); return () => clearTimeout(h); }, [pulse]);
+  const bump = useBump(k, 1.8);
+  return (
+    <Animated.View
+      style={[s.pip, r.status === 'won' && { backgroundColor: color.greenBright, borderColor: color.greenBright },
+        r.status === 'lost' && { backgroundColor: color.burgundy, borderColor: color.burgundy },
+        r.status === 'current' && { borderColor: color.text }, bump]}
+    />
   );
 }
 
@@ -570,8 +678,10 @@ function Reaction({ view, t, round, suspect, last, onNext }: {
       eyebrow={t(`finale.kind.${round.kind}`)}
       action={<Btn label={last ? t(view.result?.outcome === 'confession' ? 'finale.continue' : 'finale.toVerdict') : t('finale.round.next')} onPress={onNext} />}
     >
-      <View style={{ marginTop: space.lg }}>
-        <LandingStamp label={won ? t('finale.stamp.won') : t('finale.stamp.lost')} tint={won ? color.greenBright : color.burgundyBright} size="md" />
+      {/* wave 10 (ui.md C5): the stamp is on the face now (FinaleScreen root); here the round's pip fills with a pulse */}
+      <View style={[s.roundHead, { marginTop: space.sm }]} accessibilityLabel={won ? t('finale.stamp.won') : t('finale.stamp.lost')}>
+        <Eyebrow>{fmt(t('finale.round.of'), { n: (view.finale?.rounds.indexOf(round) ?? 0) + 1, total: view.finale?.rounds.length ?? 0 })}</Eyebrow>
+        {view.finale ? <Pips rounds={view.finale.rounds} pulse={round.id} /> : null}
       </View>
       {won && round.firstTry ? <Rise delay={200}><Text style={[s.dim, { marginTop: space.sm }]}>{t('finale.round.firstTry')}</Text></Rise> : null}
       <View style={{ height: space.md }} />
@@ -594,30 +704,84 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
       : fmt(t('finale.star.proofWhy'), { first: r.firstTry, rounds: r.roundsTotal, d: r.deductionsConfirmed, dt: r.deductionsTotal }) },
     { key: 'clock', on: r.stars.clock, why: r.culpritCorrect ? fmt(t('finale.star.clockWhy'), { left: duration(t, 'finale', r.minutesLeft), need: duration(t, 'finale', view.clock.clockStar?.minutesLeftNeeded ?? 0) }) : t('finale.star.void') },
   ];
+  // wave 10 (ui.md C4/B4): the stamp only when it says something the title does not ("Confession" + "CONFESSION" twice)
+  const sameWords = stamp.toLocaleUpperCase(view.locale).trim() === r.title.toLocaleUpperCase(view.locale).trim();
+  const [why, setWhy] = useState(false);
+  const STAR0 = sameWords ? 500 : 900;
+  const STEP = 650;
+  const after = STAR0 + 3 * STEP;
   return (
     <Beat eyebrow={t('finale.verdict.eyebrow')} action={<Btn label={t('finale.verdict.next')} onPress={onNext} />}>
       <Rise><Text style={s.verdictTitle}>{r.title}</Text></Rise>
       <Rise delay={150}><Text style={s.lead}>{r.detail}</Text></Rise>
-      <View style={{ marginTop: space.lg }}>
-        <LandingStamp label={stamp} tint={tint} delay={350} />
+      {sameWords ? null : (
+        <View style={{ marginTop: space.lg }}>
+          <LandingStamp label={stamp} tint={tint} delay={350} />
+        </View>
+      )}
+      {/* the three stars as one big row, popping in one by one, each with its sound (ui.md C4) */}
+      <View style={s.starBig} testID="verdict-stars">
+        {stars.map((st, i) => (
+          <StarPop
+            key={st.key}
+            on={st.on}
+            delay={STAR0 + i * STEP}
+            label={t(`finale.star.${st.key}`)}
+            onPop={() => { feel(st.on ? 'heavy' : 'light'); playSound(st.on ? 'star' : 'star_dim'); }}
+          />
+        ))}
       </View>
-      <View style={{ marginTop: space.xl, gap: space.md }}>
-        {stars.map((st, i) => <StarRow key={st.key} label={t(`finale.star.${st.key}`)} why={st.why} on={st.on} delay={900 + i * 700} />)}
-      </View>
-      <Rise delay={900 + 3 * 700} style={{ marginTop: space.lg }}>
+      <Rise delay={after} style={{ marginTop: space.md }}>
         <Text style={s.starCount}>{fmt(t('finale.verdict.count'), { n: r.starCount })}</Text>
+      </Rise>
+      <RankBar t={t} delay={after + 200} />
+      {/* the explanations stay one tap away, folded */}
+      <Rise delay={after + 300} style={{ marginTop: space.lg }}>
+        <Pressable onPress={() => { feel('light'); setWhy((w) => !w); }} accessibilityRole="button" accessibilityState={{ expanded: why }} hitSlop={8} style={s.whyToggle} testID="verdict-why">
+          <Text style={s.whyText}>{why ? t('w10.verdict.hide') : t('w10.verdict.details')} {why ? '−' : '+'}</Text>
+        </Pressable>
+        {why ? (
+          <View style={{ marginTop: space.sm, gap: space.sm }}>
+            {stars.map((st) => <StarRow key={st.key} label={t(`finale.star.${st.key}`)} why={st.why} on={st.on} delay={0} quiet />)}
+          </View>
+        ) : null}
       </Rise>
     </Beat>
   );
 }
 
-function StarRow({ label, why, on, delay }: { label: string; why: string; on: boolean; delay: number }) {
+/**
+ * Progress to the next rank (the profile counts the best stars per case, so it is read after the case closed).
+ * Shows nothing when the profile cannot be fetched.
+ */
+function RankBar({ t, delay }: { t: Translate; delay: number }) {
+  const [p, setP] = useState<{ rank: string; stars: number; next?: { name: string; needed: number } } | null>(null);
+  useEffect(() => {
+    let live = true;
+    api.me().then((me) => { if (live) setP({ rank: me.rank, stars: me.stars, next: me.nextRank }); }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
+  if (!p) return null;
+  const frac = p.next ? p.stars / Math.max(1, p.stars + p.next.needed) : 1;
+  return (
+    <Rise delay={delay} style={s.rank} >
+      <View style={s.rankHead}>
+        <Text style={s.rankName}>{p.rank}</Text>
+        <Text style={s.rankNext}>{p.next ? fmt(t('w10.verdict.rank'), { n: p.next.needed, rank: p.next.name }) : fmt(t('w10.verdict.rankTop'), { rank: p.rank })}</Text>
+      </View>
+      <FillBar from={Math.max(0, frac - 0.15)} to={frac} delay={delay + 200} style={{ marginTop: 6 }} />
+    </Rise>
+  );
+}
+
+function StarRow({ label, why, on, delay, quiet }: { label: string; why: string; on: boolean; delay: number; quiet?: boolean }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withDelay(delay, withTiming(1, { duration: 380, easing: Easing.out(Easing.back(2)) }));
+    if (quiet) return;
     const id = setTimeout(() => { feel(on ? 'heavy' : 'light'); playSound(on ? 'star' : 'star_dim'); }, delay + 200);
     return () => clearTimeout(id);
-  }, [delay, on, p]);
+  }, [delay, on, p, quiet]);
   const st = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: 0.6 + p.value * 0.4 }] }));
   const row = useAnimatedStyle(() => ({ opacity: 0.25 + p.value * 0.75 }));
   return (
@@ -696,8 +860,15 @@ const s = StyleSheet.create({
   ledger: { flexDirection: 'row', marginTop: space.xl, borderTopWidth: 1, borderTopColor: color.border, paddingTop: space.lg },
   ledgerV: { fontFamily: font.serif, fontSize: 22, color: color.text },
   ledgerK: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1.1, color: color.textFaint, textTransform: 'uppercase', marginTop: 2 },
-  suspectCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: color.surface, borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, padding: space.md },
-  chev: { fontFamily: font.sans, fontSize: 24, color: color.textFaint, paddingHorizontal: space.sm },
+  lineup: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', marginTop: space.xl },
+  lineCard: {
+    borderRadius: radius.sm, overflow: 'hidden', borderWidth: 1, borderColor: color.paperEdge, backgroundColor: color.surface,
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 6,
+  },
+  namePlate: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: 'rgba(14,15,16,0.86)', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.paperEdge },
+  plateName: { fontFamily: font.serif, fontSize: 18, lineHeight: 22, color: color.text },
+  plateSub: { fontFamily: font.sans, fontSize: 11.5, lineHeight: 15, color: color.textDim, marginTop: 1 },
+  faceStamp: { position: 'absolute', alignItems: 'center' },
   portraitRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.lg },
   portrait: { borderRadius: radius.sm, padding: 4 },
   portraitInner: { flex: 1, borderWidth: 1, borderColor: 'rgba(232,229,222,0.16)', alignItems: 'center', justifyContent: 'center' },
@@ -733,6 +904,13 @@ const s = StyleSheet.create({
   starRow: { flexDirection: 'row', alignItems: 'center', gap: space.lg, backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.borderSoft, padding: space.md },
   star: { fontSize: 34, lineHeight: 40, width: 40, textAlign: 'center' },
   starLabel: { fontFamily: font.sansBold, fontSize: 15, color: color.text },
+  starBig: { flexDirection: 'row', justifyContent: 'space-around', marginTop: space.xl, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
+  rank: { marginTop: space.lg },
+  rankHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.sm },
+  rankName: { fontFamily: font.serif, fontSize: 17, color: color.text },
+  rankNext: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.6, color: color.amber, flexShrink: 1, textAlign: 'right' },
+  whyToggle: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },
+  whyText: { fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 1.2, color: color.textDim, textTransform: 'uppercase' },
   starCount: { fontFamily: font.mono, fontSize: 12, letterSpacing: 1.2, color: color.textDim, textAlign: 'center' },
   section: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1.6, color: color.textFaint, textTransform: 'uppercase' },
   narr: { fontFamily: font.serif, fontSize: 17, lineHeight: 25, color: color.text },

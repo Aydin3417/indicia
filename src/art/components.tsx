@@ -100,8 +100,22 @@ export function PortraitPrint({ id, stage = 'composed', width, height, reactKey,
   const [fx, fy] = faceCentre(id);
   const box = coverBox(width, height, art.w, art.h, fx, fy, 0.5, anchorY);
   const prevArt = prev ? portraitArt(id, prev.stage) : undefined;
+  // wave 10 (ui.md D7): while the full print loads, the 192 px face thumbnail (already on hand, ~8 KB) stands in,
+  // blurred, at the face's own place and scale — the frame is never an empty box. The print covers it once decoded.
+  const thumbSet = faces[id];
+  const thumb = thumbSet ? thumbSet[stage] ?? thumbSet.composed ?? thumbSet.portrait : undefined;
+  const side = box.width * 0.46;
   return (
     <View style={[{ width, height, overflow: 'hidden', backgroundColor: color.surface }, style]} accessibilityRole="image" accessibilityLabel={altOf(art, locale)}>
+      {thumb && ready ? (
+        <Image
+          source={thumb.src}
+          blurRadius={Math.max(4, Math.round(side / 28))}
+          style={[s.abs, { width: side, height: side, left: box.left + fx * box.width - side / 2, top: box.top + fy * box.height - side / 2, opacity: 0.8 }]}
+          resizeMode="cover"
+          {...hidden}
+        />
+      ) : null}
       <Animated.View style={[StyleSheet.absoluteFill, zoom]}>
         {ready && prevArt ? <Image source={prevArt.src} style={[s.abs, box]} resizeMode="cover" {...hidden} /> : null}
         <Animated.View style={[StyleSheet.absoluteFill, topStyle]}>

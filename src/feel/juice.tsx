@@ -1,0 +1,182 @@
+// Wave 10 (ui.md C1–C5): the visual half of the payoff moments. Small, self-contained motion pieces the desk,
+// interview, scene and finale screens share — an ink stamp that lands, a card that slams onto a print, a shake,
+// a star that pops, a bump. Every one respects the system's reduce-motion setting: with it on, things appear in
+// place (a short fade at most), nothing flies, scales or shakes.
+//
+// NOTE for the lead: stream U1 builds Stamp / CardSlam / StarPop in src/components in parallel; these are the
+// local versions (handoff W10-U2 lists them so the two can be unified).
+import { useEffect, useRef, type ReactNode } from 'react';
+import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, {
+  Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming,
+} from 'react-native-reanimated';
+import { color, font } from '../theme/tokens';
+
+/** true when the player asked the system for less motion (iOS Reduce Motion, Android remove animations, web prefers-reduced-motion). */
+export function useReduceMotion(): boolean {
+  try { return useReducedMotion(); } catch { return false; }
+}
+
+/**
+ * An ink stamp (ÇATLADI / CRACKED, TUTTU / HELD, +1 BULGU) that drops from large and tilted onto whatever it sits
+ * over, with a small overshoot. `tint` is the ink colour. Reduce motion: fades in at its resting angle.
+ */
+export function InkStamp({ label, tint = color.stamp, delay = 0, rotate = -9, size = 22, style, onLanded, testID }: {
+  label: string; tint?: string; delay?: number; rotate?: number; size?: number; style?: StyleProp<ViewStyle>;
+  onLanded?: () => void; testID?: string;
+}) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(0);
+  const landed = useRef(onLanded);
+  landed.current = onLanded;
+  useEffect(() => {
+    p.value = withDelay(delay, reduce
+      ? withTiming(1, { duration: 160 })
+      : withSequence(withTiming(1.06, { duration: 210, easing: Easing.in(Easing.quad) }), withSpring(1, { damping: 9, stiffness: 260 })));
+    const id = setTimeout(() => landed.current?.(), delay + (reduce ? 120 : 210));
+    return () => clearTimeout(id);
+  }, [delay, reduce, p]);
+  const st = useAnimatedStyle(() => {
+    const k = Math.min(1, p.value);
+    return reduce
+      ? { opacity: k, transform: [{ rotate: `${rotate}deg` }] }
+      : { opacity: Math.min(1, p.value * 1.6), transform: [{ scale: 1 + (1 - p.value) * 1.6 }, { rotate: `${rotate - (1 - k) * 14}deg` }] };
+  });
+  return (
+    <Animated.View pointerEvents="none" style={[j.stamp, { borderColor: tint, paddingHorizontal: size * 0.6, paddingVertical: size * 0.22, borderWidth: Math.max(2, size / 8) }, st, style]} accessibilityLabel={label} testID={testID}>
+      <Text style={[j.stampText, { color: tint, fontSize: size, letterSpacing: size * 0.16 }]} numberOfLines={1}>{label}</Text>
+    </Animated.View>
+  );
+}
+
+/**
+ * A paper card (the item just presented) that slams onto the print: drops from 1.25× with a deep shadow to rest
+ * at 1×, holds, then lifts away. Reduce motion: a plain fade in and out.
+ */
+export function CardSlam({ label, sub, delay = 0, hold = 700, style }: { label: string; sub?: string; delay?: number; hold?: number; style?: StyleProp<ViewStyle> }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(0);
+  const out = useSharedValue(0);
+  useEffect(() => {
+    p.value = withDelay(delay, withTiming(1, { duration: reduce ? 120 : 220, easing: Easing.in(Easing.cubic) }));
+    out.value = withDelay(delay + hold, withTiming(1, { duration: 260 }));
+  }, [delay, hold, reduce, p, out]);
+  const st = useAnimatedStyle(() => ({
+    opacity: p.value * (1 - out.value),
+    shadowOpacity: 0.6 - p.value * 0.25,
+    shadowRadius: 18 - p.value * 10,
+    transform: reduce ? [{ rotate: '-4deg' }] : [{ translateY: (1 - p.value) * 60 - out.value * 16 }, { scale: 1.25 - p.value * 0.25 }, { rotate: `${-4 + (1 - p.value) * 6}deg` }],
+  }));
+  return (
+    <Animated.View pointerEvents="none" style={[j.card, st, style]}>
+      {sub ? <Text style={j.cardSub} numberOfLines={1}>{sub}</Text> : null}
+      <Text style={j.cardText} numberOfLines={3}>{label}</Text>
+    </Animated.View>
+  );
+}
+
+/** A horizontal shake of `amp` px, started whenever `trigger` changes (not on mount). Reduce motion: none. */
+export function useJolt(trigger: unknown, amp = 4, delay = 0) {
+  const reduce = useReduceMotion();
+  const x = useSharedValue(0);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (reduce || trigger === undefined || trigger === null || trigger === 0) return;
+    x.value = withDelay(delay, withSequence(
+      withTiming(-amp, { duration: 45 }), withTiming(amp, { duration: 60 }), withTiming(-amp * 0.7, { duration: 55 }),
+      withTiming(amp * 0.5, { duration: 50 }), withTiming(0, { duration: 60 }),
+    ));
+  }, [trigger, amp, delay, reduce, x]);
+  return useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+}
+
+/** A short scale bump (badge, counter, notebook tab) whenever `trigger` changes. */
+export function useBump(trigger: unknown, to = 1.3, delay = 0) {
+  const reduce = useReduceMotion();
+  const sc = useSharedValue(1);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    if (reduce || !trigger) return;
+    sc.value = withDelay(delay, withSequence(withTiming(to, { duration: 120 }), withSpring(1, { damping: 7 })));
+  }, [trigger, to, delay, reduce, sc]);
+  return useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
+}
+
+/** A push-in of a print (a won round): 1 → `to` → 1 over ~900 ms. */
+export function usePushIn(trigger: unknown, to = 1.04) {
+  const reduce = useReduceMotion();
+  const sc = useSharedValue(1);
+  useEffect(() => {
+    if (reduce || !trigger) return;
+    sc.value = withSequence(withTiming(to, { duration: 380, easing: Easing.out(Easing.cubic) }), withTiming(1, { duration: 700, easing: Easing.inOut(Easing.quad) }));
+  }, [trigger, to, reduce, sc]);
+  return useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
+}
+
+/**
+ * One big star of the verdict row: pops in at `delay` with an overshoot (lit) or settles dim (not earned).
+ * `onPop` fires as it lands (sound + haptic belong to the caller).
+ */
+export function StarPop({ on, delay, size = 56, label, onPop }: { on: boolean; delay: number; size?: number; label?: string; onPop?: () => void }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(0);
+  const cb = useRef(onPop);
+  cb.current = onPop;
+  useEffect(() => {
+    p.value = withDelay(delay, reduce ? withTiming(1, { duration: 140 }) : on
+      ? withSequence(withTiming(1.35, { duration: 220, easing: Easing.out(Easing.quad) }), withSpring(1, { damping: 6, stiffness: 220 }))
+      : withTiming(1, { duration: 300 }));
+    const id = setTimeout(() => cb.current?.(), delay + 180);
+    return () => clearTimeout(id);
+  }, [delay, on, reduce, p]);
+  const st = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value), transform: [{ scale: reduce ? 1 : 0.3 + Math.min(p.value, 1.4) * 0.7 }, { rotate: reduce || !on ? '0deg' : `${(1 - Math.min(1, p.value)) * -40}deg` }] }));
+  return (
+    <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
+      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={[j.starGhost, { fontSize: size * 0.9, lineHeight: size }]}>☆</Text>
+        <Animated.Text style={[j.star, { fontSize: size * 0.9, lineHeight: size, color: on ? color.amber : color.textFaint }, st]} accessibilityLabel={on ? '★' : '☆'}>{on ? '★' : '☆'}</Animated.Text>
+      </View>
+      {label ? <Text style={[j.starLabel, !on && { color: color.textFaint }]} numberOfLines={1}>{label}</Text> : null}
+    </View>
+  );
+}
+
+/** A thin bar that fills from `from` to `to` (0..1) after `delay`. */
+export function FillBar({ from, to, delay = 0, tint = color.amber, style }: { from: number; to: number; delay?: number; tint?: string; style?: StyleProp<ViewStyle> }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(reduce ? to : from);
+  useEffect(() => { p.value = withDelay(delay, withTiming(to, { duration: reduce ? 0 : 900, easing: Easing.out(Easing.cubic) })); }, [delay, to, reduce, p]);
+  const st = useAnimatedStyle(() => ({ width: `${Math.max(0, Math.min(1, p.value)) * 100}%` }));
+  return (
+    <View style={[j.bar, style]}>
+      <Animated.View style={[j.barFill, { backgroundColor: tint }, st]} />
+    </View>
+  );
+}
+
+/** Fades its children in after `delay` (no lift with reduce motion). */
+export function Appear({ children, delay = 0, style }: { children: ReactNode; delay?: number; style?: StyleProp<ViewStyle> }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(0);
+  useEffect(() => { p.value = withDelay(delay, withTiming(1, { duration: 320, easing: Easing.out(Easing.cubic) })); }, [delay, p]);
+  const st = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ translateY: reduce ? 0 : (1 - p.value) * 8 }] }));
+  return <Animated.View style={[st, style]}>{children}</Animated.View>;
+}
+
+const j = StyleSheet.create({
+  stamp: { alignSelf: 'center', borderRadius: 4, backgroundColor: 'rgba(14,15,16,0.18)' },
+  stampText: { fontFamily: font.monoMedium, textTransform: 'uppercase' },
+  card: {
+    position: 'absolute', alignSelf: 'center', maxWidth: 260, backgroundColor: color.paper, borderRadius: 3, paddingHorizontal: 14, paddingVertical: 10,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, elevation: 10,
+  },
+  cardSub: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 1.2, color: color.inkDim, textTransform: 'uppercase' },
+  cardText: { fontFamily: font.serif, fontSize: 15, lineHeight: 20, color: color.ink, marginTop: 2 },
+  star: { position: 'absolute', textAlign: 'center' },
+  starGhost: { position: 'absolute', textAlign: 'center', color: 'rgba(232,229,222,0.08)' },
+  starLabel: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 1.2, color: color.text, textTransform: 'uppercase' },
+  bar: { height: 6, borderRadius: 3, backgroundColor: color.border, overflow: 'hidden' },
+  barFill: { height: 6, borderRadius: 3 },
+});

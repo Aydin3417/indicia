@@ -7,6 +7,7 @@ import { PortraitPrint } from '../../art/components';
 import { nextStage, portraitArt, preload } from '../../art';
 import { color, font, radius, space } from '../../theme/tokens';
 import { duration, type Say } from './useStrings';
+import { CardSlam, InkStamp, useJolt } from '../../feel/juice';
 
 const STAGES: Composure[] = ['composed', 'uneasy', 'strained', 'breaking'];
 export const composureTint: Record<Composure, string> = {
@@ -18,7 +19,7 @@ export const composureTint: Record<Composure, string> = {
  * expression with their composure. Name, composure and patience sit on a charcoal band across its foot; the clock
  * and the way out sit in its top corners. Tap the print to fold it to a strip (more room for the transcript).
  */
-export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onNotebook, reactKey, costFlash, emotion, width, height, compact, onToggle }: {
+export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onNotebook, reactKey, costFlash, emotion, width, height, compact, onToggle, stage: stageOverride, slam }: {
   suspect: SuspectV2View; clock: ClockView; notebookCount: number; say: Say; onLeave: () => void;
   /** wave 9: the notebook counter opens the notebook inside the room */
   onNotebook?: () => void;
@@ -30,8 +31,15 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
   height: number;
   compact: boolean;
   onToggle: () => void;
+  /** wave 10: the expression to show (held on the old one for a beat after a break), default the suspect's composure */
+  stage?: Composure;
+  /** wave 10 (ui.md C1): the item just presented, slammed onto the print on a break */
+  slam?: { key: number; label: string; sub?: string } | null;
 }) {
   const { interview } = suspect;
+  const stage = stageOverride ?? suspect.composure;
+  // the print jolts 4 px as the card lands (reduce motion: no jolt)
+  const jolt = useJolt(slam?.key, 4, 200);
   const sub = [emotion ? say(`interview.emotion.${emotion}` as never) : null, suspect.occupation].filter(Boolean).join(' · ');
   // warm the next expression so a break lands without a blank frame
   useEffect(() => { preload([portraitArt(suspect.id, suspect.composure), portraitArt(suspect.id, nextStage(suspect.composure))]); }, [suspect.id, suspect.composure]);
@@ -45,13 +53,13 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
         </Pressable>
         <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel={say('interview.portrait.open')} style={s.compactBody} testID="interview-portrait">
           <View>
-            <PortraitPrint id={suspect.id} stage={suspect.composure} width={52} height={66} reactKey={reactKey} initials={suspect.initials} tone={suspect.portraitTone} anchorY={0.45} style={s.mini} />
+            <PortraitPrint id={suspect.id} stage={stage} width={52} height={66} reactKey={reactKey} initials={suspect.initials} tone={suspect.portraitTone} anchorY={0.45} style={s.mini} />
             <BreakFlash reactKey={reactKey} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.name} numberOfLines={1}>{suspect.name}</Text>
             <View style={[s.bandRow, { marginTop: 4, gap: space.sm }]}>
-              <ComposureMeter value={suspect.composure} say={say} />
+              <ComposureMeter value={stage} say={say} />
               <Patience n={interview.patience} max={interview.maxPatience} say={say} bare />
             </View>
             <Text style={s.clockLeft} numberOfLines={1}>
@@ -66,13 +74,14 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
   return (
     <View style={[s.wrap, { height }]}>
       <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel={say(compact ? 'interview.portrait.open' : 'interview.portrait.fold')} style={StyleSheet.absoluteFill} testID="interview-portrait">
-        <View style={s.print}>
+        <Animated.View style={[s.print, jolt]}>
           <PortraitPrint
-            id={suspect.id} stage={suspect.composure} width={printW} height={height - space.sm} reactKey={reactKey}
+            id={suspect.id} stage={stage} width={printW} height={height - space.sm} reactKey={reactKey}
             initials={suspect.initials} tone={suspect.portraitTone} anchorY={compact ? 0.62 : 0.4}
           />
           <BreakFlash reactKey={reactKey} />
-        </View>
+          {slam ? <BreakBeat key={slam.key} slam={slam} say={say} height={height} /> : null}
+        </Animated.View>
       </Pressable>
 
       <View style={s.topRow} pointerEvents="box-none">
@@ -99,9 +108,25 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
           </Pressable>
         </View>
         <View style={[s.bandRow, { marginTop: compact ? 4 : space.sm }]} pointerEvents="none">
-          <ComposureMeter value={suspect.composure} say={say} />
+          <ComposureMeter value={stage} say={say} />
           <Patience n={interview.patience} max={interview.maxPatience} say={say} />
         </View>
+      </View>
+    </View>
+  );
+}
+
+/**
+ * The breakthrough beat over the print (wave 10, ui.md C1): the presented card slams on (1.25 → 1), the print jolts,
+ * and a burgundy CRACKED stamp rotates in over the face; the new expression follows after the stamp (InterviewScreen
+ * holds the old one for a beat).
+ */
+function BreakBeat({ slam, say, height }: { slam: { key: number; label: string; sub?: string }; say: Say; height: number }) {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <CardSlam label={slam.label} sub={slam.sub} hold={620} style={{ top: Math.round(height * 0.42) }} />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: Math.round(height * 0.14), alignItems: 'center' }}>
+        <InkStamp label={say('w10.cracked' as never)} tint={color.burgundyBright} size={28} rotate={-11} delay={300} testID="interview-cracked" />
       </View>
     </View>
   );

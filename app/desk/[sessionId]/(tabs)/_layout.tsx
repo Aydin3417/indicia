@@ -1,10 +1,13 @@
+import { useRef, useState, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import { color } from '../../../../src/theme/tokens';
-import { Tabs } from 'expo-router';
+import { Tabs, usePathname } from 'expo-router';
 import { TabBar } from '../../../../src/components/TabBar';
 import { ToastGuard } from '../../../../src/components/Toasts';
 import { TopStrip } from '../../../../src/features/desk/TopStrip';
-import { CoachMark } from '../../../../src/features/desk/Coach';
+import { CoachTip, type DeskTab } from '../../../../src/features/desk/Coach';
+import type { Rect } from '../../../../src/features/desk/chrome';
+import { TabFlight } from '../../../../src/features/desk/TabFlight';
 import { useDesk } from '../../../../src/state/desk';
 import { useT } from '../../../../src/i18n';
 
@@ -12,6 +15,9 @@ import { useT } from '../../../../src/i18n';
 export default function DeskTabs() {
   const t = useT();
   const view = useDesk((s) => s.view);
+  const path = usePathname();
+  const barRef = useRef<ComponentRef<typeof View>>(null);
+  const [bar, setBar] = useState<Rect | null>(null);
   if (!view) return null;
   const badges = {
     index: view.lab.ready,
@@ -19,23 +25,33 @@ export default function DeskTabs() {
     deductions: view.deductions.filter((d) => d.isNew && d.status === 'open').length,
     people: 0,
   };
+  const tab: DeskTab = /\/notebook$/.test(path) ? 'notebook' : /\/deductions$/.test(path) ? 'deductions' : /\/people$/.test(path) ? 'people' : 'index';
+  const onTabs = /\/desk\/[^/]+(?:\/(?:notebook|deductions|people))?\/?$/.test(path);
+  const measureBar = () => barRef.current?.measureInWindow((x, y, w, h) => { if ([x, y, w, h].every(Number.isFinite) && w > 0) setBar({ x, y, w, h }); });
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
-      {/* toasts land under the strip and the coach line, never over them (PLAYTEST_V4 §7.4) */}
+      {/* toasts land under the strip, never over it (PLAYTEST_V4 §7.4). Wave 10: the coach line no longer sits here;
+          it is a tip drawn over the tabs that points at its target (CoachTip) */}
       <ToastGuard edge="top">
         <TopStrip view={view} />
-        {/* tutorial only: one line of guidance, shown once per step */}
-        <CoachMark view={view} where="tabs" style={{ marginHorizontal: 12, marginTop: 8 }} />
       </ToastGuard>
       <Tabs
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.bg } }}
-        tabBar={(p) => <TabBar {...p} icons={{ index: 'map', notebook: 'notebook', deductions: 'deduce', people: 'people' }} badges={badges} />}
+        tabBar={(p) => (
+          <View ref={barRef} onLayout={measureBar} collapsable={false}>
+            <TabBar {...p} icons={{ index: 'map', notebook: 'notebook', deductions: 'deduce', people: 'people' }} badges={badges} />
+          </View>
+        )}
       >
         <Tabs.Screen name="index" options={{ title: t('desk.tab.map') }} />
         <Tabs.Screen name="notebook" options={{ title: t('desk.tab.notebook') }} />
         <Tabs.Screen name="deductions" options={{ title: t('desk.tab.deductions') }} />
         <Tabs.Screen name="people" options={{ title: t('desk.tab.people') }} />
       </Tabs>
+      {/* tutorial only: one tip per step, once per tab */}
+      {onTabs ? <CoachTip view={view} tab={tab} bar={bar} /> : null}
+      {/* a find made on the map / deductions / people tab flies into the Notebook tab (pushed screens fly their own) */}
+      <TabFlight view={view} bar={bar} active={onTabs && tab !== 'notebook'} />
     </View>
   );
 }

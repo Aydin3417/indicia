@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ComponentRef } from 'react';
+import { useCoachAnchor, useCollapseOnScroll } from '../../../../src/features/desk/chrome';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { InvestigationView, LabOptionView } from '../../../../shared/api';
@@ -28,10 +29,11 @@ export default function MapTab() {
   }, [focus, at]);
 
   const ended = view.phase !== 'investigating';
+  const onScroll = useCollapseOnScroll();
 
   return (
     <Textured name="desk" style={{ flex: 1 }}>
-    <ScrollView ref={scroll} contentContainerStyle={s.page} showsVerticalScrollIndicator={false} testID="desk-map">
+    <ScrollView ref={scroll} contentContainerStyle={s.page} showsVerticalScrollIndicator={false} testID="desk-map" onScroll={onScroll} scrollEventThrottle={32}>
       {ended ? <ProsecutorBanner view={view} t={t} /> : <ReadyBanner view={view} t={t} />}
       {view.fork?.pending ? (
         <ForkWaiting
@@ -134,76 +136,123 @@ function ProsecutorBanner({ view, t }: { view: InvestigationView; t: Translate }
   );
 }
 
-/** Where you stand: the room's painted plate as a print when you are at a scene, else a plain heading. */
+/**
+ * Where you stand. Wave 10 (ui.md B2/B4): the room's plate now sits on its own place card below, so this is only the
+ * heading (it used to print the plate *and* a "you are here" card under it).
+ */
 function Where({ view, t }: { view: InvestigationView; t: Translate }) {
-  const plate = sceneArt(view.scenes.find((sc) => sc.locationId === view.map.current)?.art);
-  const place = view.map.places.find((p) => p.id === view.map.current);
-  // web: the plate (≈170 KB) loads only once the map is in front, not under the briefing (handoff R, request 2)
-  const ready = useArtReady();
-  const caption = (
-    <>
-      <Eyebrow tint={plate ? color.textDim : undefined}>{view.case.caseNumber} · {view.case.title}</Eyebrow>
+  return (
+    <View style={{ marginTop: space.lg }} testID="map-where">
+      <Eyebrow>{view.case.caseNumber} · {view.case.title}</Eyebrow>
       <View style={s.whereRow}>
         <Icon name="pin" size={20} tint={color.burgundyBright} />
         <T v="title" style={{ flex: 1 }} numberOfLines={1}>{view.map.currentName}</T>
       </View>
-      <T v="small" style={{ marginTop: 2 }}>{view.map.current ? t('desk.map.youAreHere') : t('desk.map.atStation')}</T>
-    </>
+      {view.map.current ? null : <T v="small" style={{ marginTop: 2 }}>{t('desk.map.atStation')}</T>}
+    </View>
   );
-  if (!plate) return <View style={{ marginTop: space.xl }}>{caption}</View>;
-  const open = () => { tap(); if (place?.hasScene && view.phase === 'investigating') router.push(`/desk/${view.sessionId}/scene/${place.id}`); };
+}
+
+/** The place's plate as a cover crop, or nothing when the place has no scene art. */
+function PlateCrop({ art, width, height, dim }: { art: ReturnType<typeof sceneArt>; width: number | '100%'; height: number | '100%'; dim?: boolean }) {
+  const ready = useArtReady();
+  if (!art) return null;
   return (
-    <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`${view.map.currentName}. ${t('desk.map.search')}`} style={s.whereCard} testID="map-where">
-      {ready ? <Image source={plate.base.src} style={s.wherePlate} resizeMode="cover" /> : null}
-      <View style={s.whereShade} />
-      <View style={s.whereCaption}>{caption}</View>
-    </Pressable>
+    <View style={[s.plateBox, { width, height }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {ready ? <Image source={art.base.src} style={s.plateImg} resizeMode="cover" /> : null}
+      {dim ? <View style={s.plateDim} /> : null}
+    </View>
   );
+}
+
+/** "3 unexamined" on the picture; nothing when the server keeps the count to itself (assist level, stream G). */
+function zonesBadge(t: Translate, p: InvestigationView['map']['places'][number]): string | null {
+  if (!p.hasScene || typeof p.zonesLeft !== 'number') return null;
+  return p.zonesLeft ? t('w10.map.unexamined', { n: p.zonesLeft }) : t('w10.map.done');
 }
 
 function Places({ view, t }: { view: InvestigationView; t: Translate }) {
   const { run, pending } = useAction();
   const ended = view.phase !== 'investigating';
+  const searchRef = useRef<ComponentRef<typeof View>>(null);
+  const here = view.map.places.find((p) => p.here);
+  useCoachAnchor('coach-scene', searchRef, !!here?.hasScene && !ended);
   const go = async (id: string, hasScene: boolean) => {
     const r = await run(`travel:${id}`, 'travel', { locationId: id });
     if (r && hasScene) router.push(`/desk/${view.sessionId}/scene/${id}`);
   };
+  const plateOf = (id: string) => sceneArt(view.scenes.find((sc) => sc.locationId === id)?.art);
   return (
     <Section title={t('desk.map.places')}>
       <View style={{ gap: space.sm }}>
         {view.map.places.map((p) => {
           const cost = p.travelCost;
           const affordable = fits(view.clock, cost);
+          const plate = plateOf(p.id);
+          const badge = zonesBadge(t, p);
+          const open = () => { tap(); if (p.here && p.hasScene && !ended) router.push(`/desk/${view.sessionId}/scene/${p.id}`); };
+          const action = p.here ? (
+            p.hasScene ? (
+              <View ref={searchRef} collapsable={false}>
+                <Button label={t('desk.map.search')} compact icon="search" disabled={ended} onPress={() => router.push(`/desk/${view.sessionId}/scene/${p.id}`)} />
+              </View>
+            ) : null
+          ) : (
+            <Button
+              compact
+              kind="secondary"
+              label={affordable ? t('desk.map.go', { cost: fmtCost(t, cost) }) : t('desk.noTime')}
+              disabled={!affordable || ended}
+              busy={pending === `travel:${p.id}`}
+              onPress={() => go(p.id, p.hasScene)}
+            />
+          );
+          if (p.here && plate) {
+            // where you are: the plate large, as a print, with the search right under it
+            return (
+              <View key={p.id} style={s.hereCard} testID={`place-${p.id}`}>
+                <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`${p.name}. ${t('desk.map.search')}`} style={s.hereImg}>
+                  <PlateCrop art={plate} width="100%" height="100%" />
+                  <View style={s.badgeRow} pointerEvents="none">
+                    {badge ? <Text style={[s.badge, p.zonesLeft ? s.badgeHot : null]}>{badge}</Text> : <View />}
+                    <Text style={[s.badge, s.badgeHere]}>{t('desk.map.here')}</Text>
+                  </View>
+                </Pressable>
+                <View style={s.hereBody}>
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <T v="heading" numberOfLines={1}>{p.name}</T>
+                    <T v="small" style={{ marginTop: 2 }} numberOfLines={2}>{p.summary}</T>
+                    {view.team ? <TeamMarks marks={p.team} privatePlace={p.private} kind="place" /> : null}
+                  </View>
+                  {action}
+                </View>
+              </View>
+            );
+          }
+          const closed = !p.here && (!affordable || ended);
           return (
-            <Card key={p.id} accent={p.here ? color.burgundyBright : undefined} style={{ paddingVertical: space.md }}>
-              <View style={s.placeHead}>
+            <Card key={p.id} accent={p.here ? color.burgundyBright : undefined} style={s.placeCard}>
+              <View style={s.placeRow} testID={`place-${p.id}`}>
+                {plate ? (
+                  <View>
+                    <PlateCrop art={plate} width={THUMB_W} height={THUMB_H} dim={closed} />
+                    {badge && p.zonesLeft ? <Text style={[s.badge, s.badgeHot, s.thumbBadge]} numberOfLines={1}>{p.zonesLeft}</Text> : null}
+                  </View>
+                ) : null}
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <View style={s.rowBetween}>
-                    <T v="heading" style={{ flex: 1 }}>{p.name}</T>
+                    <T v="heading" style={{ flex: 1 }} numberOfLines={2}>{p.name}</T>
                     {p.here ? <Tag label={t('desk.map.here')} tint={color.burgundyBright} /> : null}
                   </View>
-                  <T v="small" style={{ marginTop: 4 }} numberOfLines={2}>{p.summary}</T>
+                  <T v="small" style={{ marginTop: 2 }} numberOfLines={plate ? 1 : 2}>{p.summary}</T>
                   {view.team ? <TeamMarks marks={p.team} privatePlace={p.private} kind="place" /> : null}
                 </View>
               </View>
-              <View style={[s.rowBetween, { marginTop: space.md }]}>
-                <T v="small" style={{ color: p.zonesLeft ? color.amber : color.textFaint }}>
-                  {p.hasScene ? (p.zonesLeft ? t('desk.map.zonesLeft', { n: p.zonesLeft }) : t('desk.map.zonesDone')) : t('desk.map.noScene')}
+              <View style={[s.rowBetween, { marginTop: space.sm }]}>
+                <T v="small" style={{ color: p.zonesLeft ? color.amber : color.textFaint, flexShrink: 1 }} numberOfLines={1}>
+                  {p.hasScene ? (badge ?? '') : t('desk.map.noScene')}
                 </T>
-                {p.here ? (
-                  p.hasScene ? (
-                    <Button label={t('desk.map.search')} compact icon="search" disabled={ended} onPress={() => router.push(`/desk/${view.sessionId}/scene/${p.id}`)} />
-                  ) : null
-                ) : (
-                  <Button
-                    compact
-                    kind="secondary"
-                    label={affordable ? t('desk.map.go', { cost: fmtCost(t, cost) }) : t('desk.noTime')}
-                    disabled={!affordable || ended}
-                    busy={pending === `travel:${p.id}`}
-                    onPress={() => go(p.id, p.hasScene)}
-                  />
-                )}
+                {action}
               </View>
             </Card>
           );
@@ -212,6 +261,9 @@ function Places({ view, t }: { view: InvestigationView; t: Translate }) {
     </Section>
   );
 }
+
+const THUMB_W = 112;
+const THUMB_H = 63;
 
 function Around({ view, t }: { view: InvestigationView; t: Translate }) {
   return (
@@ -375,10 +427,19 @@ function Diary({ view, t }: { view: InvestigationView; t: Translate }) {
 const s = StyleSheet.create({
   page: { paddingHorizontal: space.lg, paddingBottom: space.xxxl, maxWidth: 760, width: '100%', alignSelf: 'center' },
   whereRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
-  whereCard: { marginTop: space.lg, height: 208, borderRadius: radius.sm, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, backgroundColor: color.surface },
-  wherePlate: { position: 'absolute', left: 0, right: 0, top: -24, height: 300, width: '100%' },
-  whereShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(12,13,14,0.22)' },
-  whereCaption: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.md, paddingVertical: space.sm, backgroundColor: 'rgba(14,15,16,0.86)' },
+  hereCard: { borderRadius: radius.sm, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, backgroundColor: color.surface, borderLeftWidth: 2, borderLeftColor: color.burgundyBright },
+  hereImg: { width: '100%', aspectRatio: 16 / 9, overflow: 'hidden' },
+  hereBody: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  plateBox: { overflow: 'hidden', backgroundColor: color.elevated, borderRadius: radius.sm },
+  plateImg: { position: 'absolute', left: 0, right: 0, top: '-12%', width: '100%', height: '124%' },
+  plateDim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(12,13,14,0.55)' },
+  badgeRow: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  badge: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 0.8, color: color.text, backgroundColor: 'rgba(14,15,16,0.82)', paddingHorizontal: 7, paddingVertical: 3, borderRadius: radius.sm, overflow: 'hidden', textTransform: 'uppercase' },
+  badgeHot: { color: color.amber },
+  badgeHere: { color: color.burgundyBright, borderWidth: 1, borderColor: color.burgundyBright },
+  thumbBadge: { position: 'absolute', right: 4, bottom: 4, paddingHorizontal: 5, paddingVertical: 1 },
+  placeCard: { paddingVertical: space.sm + 2, paddingHorizontal: space.sm + 2 },
+  placeRow: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
   placeHead: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   aroundGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
