@@ -153,5 +153,5 @@ test('the daily free-question allowance refuses with reason quota (the app opens
   const day = new Date().toISOString().slice(0, 10);
   for (let i = 0; i < 80; i++) await store.incrementQuestions(U, day);
   await assert.rejects(() => s.ask(U, sessionId, 'jonas', 'Where were you?', 'tr'), (e: { code?: string; reason?: string; message: string }) =>
-    e.code === 'quota' && e.reason === 'quota' && e.message.includes('Detective Plus'));
+    e.code === 'quota' && e.reason === 'quota' && e.message.includes('Dedektif Plus'));
 });
