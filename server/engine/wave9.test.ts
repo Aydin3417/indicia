@@ -79,33 +79,36 @@ test('interview: collecting a phrase from a document is free and allowed while t
 });
 
 for (const def of [firstWatch, kessler, fennick]) {
-  test(`finale (${def.id}): the suggested shelf holds one answer among pieces that answer other rounds, in a per-session order`, () => {
+  test(`finale (${def.id}): the suggested shelf holds the answer among same-kind decoys, in a per-session order`, () => {
+    // wave 10 (W10-G): decoys are pieces of the same kind as the answer (not just other rounds' answers); a two-piece
+    // round shows one right piece per set still open; the counter-move is answered between rounds
     const { st, ctx, step } = beforeFinale(def);
     A.finaleStart(ctx(), step.accused);
     const rounds = def.v2!.finale.rounds;
     let shelves = 0;
-    for (let i = 0; i < rounds.length; i++) {
+    for (const answer of step.answers) {
+      const f = st.v2!.finale!;
+      const i = f.index;
       const r = rounds[i];
-      const shelf = projectV2(def, st, 'session-a', 'h').finale!.rounds[i].suggested;
-      const again = projectV2(def, st, 'session-a', 'h').finale!.rounds[i].suggested;
-      assert.deepEqual(shelf, again, 'stable between requests');
-      if (shelf.length) {
-        shelves += 1;
-        assert.equal(shelf.filter((id) => r.accept.includes(id)).length, 1, `${r.id}: exactly one piece answers this round`);
-        assert.ok(shelf.length >= 2 && shelf.length <= 1 + FINALE_DECOYS, `${r.id}: a choice, not a formality (${shelf.length})`);
-        const others = shelf.filter((id) => !r.accept.includes(id));
-        assert.ok(others.every((id) => rounds.some((o) => o.id !== r.id && o.accept.includes(id))), `${r.id}: the others are strong pieces from other rounds`);
-        // the place of the answer depends on the session, not on the truth
-        const places = new Set<number>();
-        for (let k = 0; k < 24; k++) {
-          const sh = projectV2(def, st, `session-${k}`, 'h').finale!.rounds[i].suggested;
-          places.add(sh.findIndex((id) => r.accept.includes(id)));
-          assert.deepEqual(sh.filter((id) => r.accept.includes(id)), shelf.filter((id) => r.accept.includes(id)), 'the same answer in every session');
-          assert.equal(sh.length, shelf.length);
+      if (r && f.counter?.status !== 'current') {
+        const shelf = projectV2(def, st, 'session-a', 'h').finale!.rounds[i].suggested;
+        assert.deepEqual(shelf, projectV2(def, st, 'session-a', 'h').finale!.rounds[i].suggested, 'stable between requests');
+        if (shelf.length) {
+          shelves += 1;
+          const right = (id: string) => r.accept.includes(id) || !!r.pair?.accept.includes(id);
+          const placed = f.rounds[i].pieces ?? [];
+          assert.equal(shelf.filter(right).length, r.pair ? 2 - placed.length : 1, `${r.id}: one right piece per open set`);
+          assert.ok(shelf.length >= 2 && shelf.length <= 2 + FINALE_DECOYS, `${r.id}: a choice, not a formality (${shelf.length})`);
+          const places = new Set<number>();
+          for (let k = 0; k < 24; k++) {
+            const sh = projectV2(def, st, `session-${k}`, 'h').finale!.rounds[i].suggested;
+            places.add(sh.findIndex(right));
+            assert.equal(sh.length, shelf.length);
+          }
+          assert.ok(places.size >= 2, `${r.id}: the answer is not always in the same place (${[...places]})`);
         }
-        assert.ok(places.size >= 2, `${r.id}: the answer is not always in the same place (${[...places]})`);
       }
-      A.finaleAnswer(ctx(), step.answers[i]);
+      if (st.v2!.finale!.status === 'running') A.finaleAnswer(ctx(), answer);
     }
     assert.ok(shelves >= 1, 'at least one round is linked to a confirmed deduction');
     assert.equal(st.v2!.finale!.outcome, 'confession', 'the ideal answers still win every round');

@@ -476,15 +476,20 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     const about = (id: string) => (v2.facts.find((x) => x.id === id)?.about ?? []).includes(s.finale!.accusedId)
       || (def.evidence.find((x) => x.id === id)?.relatedPeople ?? []).includes(s.finale!.accusedId);
     const key = (id: string) => hash(`${sessionId}|${r.id}|${id}`);
-    const ofKind = [
+    const heldAll = [
       ...Object.keys(s.deductions).filter(confirmed),
       ...Object.keys(s.facts),
       ...Object.keys(st.evidence),
-    ].filter((id) => kinds.has(kindOf(id)) && !here.has(id)).sort((a, b) => key(a) - key(b));
+    ].filter((id) => !here.has(id)).sort((a, b) => key(a) - key(b));
+    const ofKind = heldAll.filter((id) => kinds.has(kindOf(id)));
+    // a small file (the tutorial has one deduction) tops the shelf up with other pieces about the accused
+    const otherKind = heldAll.filter((id) => !kinds.has(kindOf(id)));
     const pool = [
       ...(r.decoys ?? []).filter((id) => held(id) && !here.has(id)),
       ...ofKind.filter(about),
       ...ofKind,
+      ...otherKind.filter(about),
+      ...otherKind,
     ];
     const decoys = [...new Set(pool)].slice(0, FINALE_DECOYS);
     return [...rights, ...decoys].sort((a, b) => hash(`${sessionId}|${r.id}|order|${a}`) - hash(`${sessionId}|${r.id}|order|${b}`));

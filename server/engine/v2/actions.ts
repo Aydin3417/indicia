@@ -106,7 +106,7 @@ export function addFacts(ctx: Ctx, s: V2State, ids: string[] | undefined, src: F
     dropFromNotes(ctx.st, id);
     fresh.push(id);
     // wave 10: a fact can put a statement on record (a second route to it)
-    const rec = indexOf(ctx.def).factDefs.get(id)?.records;
+    const rec = ctx.def.v2?.facts.find((f) => f.id === id)?.records; // (not indexOf: unfrozen test defs rebuild it per call)
     if (rec?.length) hear(ctx.st, rec, ctx.now);
   }
   return fresh;
