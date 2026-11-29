@@ -73,10 +73,11 @@ function Line({ m, say, itemLabel, animate, coop, hooks }: {
           </Text>
         ) : null}
         {m.outcome === 'break' ? <Text style={s.broke}>{say('interview.log.broke')}</Text> : null}
+        {m.outcome === 'caught' ? <Text style={[s.broke, { color: color.amber }]}>{say('interview.log.caught')}</Text> : null}
       </Animated.View>
     );
   }
-  const tone = m.outcome === 'wrong' ? color.burgundyBright : m.outcome === 'resist' ? color.amber : color.border;
+  const tone = m.outcome === 'wrong' ? color.burgundyBright : m.outcome === 'resist' || m.outcome === 'caught' ? color.amber : color.border;
   const hasClaims = !!(m.claims?.length || m.looseClaims?.length);
   return (
     <Animated.View entering={entering} style={[s.suspect, { borderLeftColor: tone }]}>

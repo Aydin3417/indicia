@@ -77,6 +77,7 @@ export function ClaimCard({ claim, selected, onPress, fx, isNew, say }: {
           <View style={s.meta}>
             {isNew && !broken ? <Text style={[s.metaText, { color: color.amber }]}>{say('interview.claim.new')}</Text> : null}
             {claim.pressed && !broken ? <Text style={s.metaText}>{say('interview.claim.pressed')}</Text> : null}
+            {claim.caught && !broken ? <Text style={[s.metaText, { color: color.amber }]} testID={`claim-caught-${claim.id}`}>{say('interview.claim.caught')}</Text> : null}
           </View>
         </View>
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, crackSt]}>

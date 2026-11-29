@@ -4,6 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ChipView, ClaimView, InvestigationView, TopicV2View } from '../../../shared/api';
 import { Button, Eyebrow, tap } from '../../components/ui';
 import { Notebook } from '../notebook/Notebook';
+import { Chip } from '../deduction/kit';
 import type { Act } from '../act';
 import { Icon } from '../../components/Icon';
 import { color, font, radius, space } from '../../theme/tokens';
@@ -57,6 +58,17 @@ export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, co
             </>
           ) : <Text style={s.fullHint}>{say('interview.notebook.hint')}</Text>}
         </View>
+        {/* wave 10: a confirmed deduction can be presented too (it is the strongest thing on the desk) */}
+        {picking && view.chips.deductions.length ? (
+          <View style={s.dedBlock} testID="present-deductions">
+            <Eyebrow>{say('interview.present.deductions')}</Eyebrow>
+            <ScrollView style={{ maxHeight: 132 }} contentContainerStyle={{ gap: 6, paddingTop: space.sm }}>
+              {view.chips.deductions.map((d) => (
+                <Chip key={d.id} chip={{ ...d, type: 'deduction' }} selected={picked?.id === d.id} onPress={() => { tap(); setPicked(d); }} lines={2} />
+              ))}
+            </ScrollView>
+          </View>
+        ) : null}
         <View style={{ flex: 1 }}>
           <Notebook
             view={view} act={act} t={t}
@@ -139,6 +151,7 @@ const s = StyleSheet.create({
   fullFoot: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.border, paddingHorizontal: space.lg, paddingTop: space.md, backgroundColor: color.bg, gap: space.sm },
   pickedLabel: { fontFamily: font.sansMedium, fontSize: 14, lineHeight: 20, color: color.amber },
   warn: { fontFamily: font.sans, fontSize: 12, color: color.textFaint, textAlign: 'center', marginBottom: space.sm },
+  dedBlock: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border },
   empty: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.textDim, paddingVertical: space.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   chip: {

@@ -135,6 +135,8 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
           show('good', say('interview.fx.break'), lab ? `${slip} · ${lab}` : slip);
         }
         else if (e.outcome === 'resist') { card('shake'); feel('light'); show('info', say('interview.fx.resist'), lab); }
+        // wave 10: right item, no break route — caught in a lie: free, a flinch, the claim is marked for the finale
+        else if (e.outcome === 'caught') { card('nudge'); setReactKey(k); feel('medium'); show('good', say('interview.fx.caught'), e.message ?? lab); }
         else if (e.outcome === 'ended') { card('shake'); feel('warning'); show('bad', e.message ?? say('interview.fx.ended'), say('interview.reason.refused')); }
         else { card('shake'); feel('warning'); show('warn', say('interview.fx.wrong'), lab); }
         break;
@@ -296,6 +298,8 @@ function pressNote(say: Say, c: ClaimView, cost: string): string {
     case 'later': return say('interview.press.later');
     case 'done': return say('interview.press.done');
     case 'none': return say('interview.press.none');
+    // Detective assist: the server does not say what pressing yields
+    case 'unknown': return say('interview.press.unknown', { cost });
     // assist level (stream G): Detective sends no outcome label, so the move shows only what it costs
     default: return cost;
   }

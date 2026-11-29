@@ -41,7 +41,9 @@ const MIN_STROKE = 70; // scene units of brushing before a dust probe is offered
 type Pending =
   | { kind: 'inspect'; zoneId: string; label: string; cost: number; sx: number; sy: number }
   | { kind: 'probe'; tool: 'uv' | 'dust'; sx: number; sy: number; miss: number; hit: number; label: string; zone?: { id: string; label: string; cost: number } }
-  | { kind: 'detail'; zoneId: string; detailId: string; tool: 'uv' | 'dust' | 'camera'; cost: number; label: string };
+  | { kind: 'detail'; zoneId: string; detailId: string; tool: 'uv' | 'dust' | 'camera'; cost: number; label: string }
+  /** wave 10 tap-to-find with a tool in hand: a point on the close-up (a tool tap always costs the tool) */
+  | { kind: 'tap'; zoneId: string; x: number; y: number; tool: 'uv' | 'dust' | 'camera'; cost: number; label: string };
 
 type Msg = { text: string; tone: 'info' | 'warn' | 'good'; key: number };
 
@@ -164,6 +166,7 @@ export function SceneScreen(props: SceneScreenProps) {
   useEffect(() => { if (tool === 'uv' && plate?.uv) preload([plate.uv]); }, [tool, plate]);
   const [litId, setLitId] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
+  const [tapAt, setTapAt] = useState<{ x: number; y: number } | null>(null);
   const [openZoneId, setOpenZoneId] = useState<string | null>(null);
   const [selectedDetail, setSelectedDetail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -438,6 +441,9 @@ export function SceneScreen(props: SceneScreenProps) {
     if (ev.kind === 'detail') {
       setSelectedDetail(ev.detailId ?? null);
       if (ev.outcome === 'already') say(tt('scene.msg.alreadyFound'));
+      // wave 10: a tap that hit nothing (free for the first few per spot, then it costs the tool's minutes)
+      if (ev.outcome === 'miss') { feel.light(); say(ev.message ?? tt('scene.msg.miss')); }
+      else setTapAt(null);
     }
   };
 
@@ -527,7 +533,24 @@ export function SceneScreen(props: SceneScreenProps) {
     }
     if (!affordable(p.cost)) { feel.warning(); say(tt('scene.msg.noTime'), 'warn'); return; }
     setPending(null);
+    if (p.kind === 'tap') { void run('/detail', { zoneId: p.zoneId, x: p.x, y: p.y, tool: p.tool }, { x: rootSize.w / 2, y: area.y + area.h * 0.4 }); return; }
     void run('/detail', { zoneId: p.zoneId, detailId: p.detailId, tool: p.tool }, { x: rootSize.w / 2, y: area.y + area.h * 0.4 });
+  };
+
+  // ── tap-to-find (wave 10): a tap anywhere on the close-up; the server hit-tests it
+  useEffect(() => { setTapAt(null); }, [openZoneId]);
+  const onTap = (x: number, y: number) => {
+    if (!openZone || busy) return;
+    if (!canAct) { say(errorText(null, here ? 'scene.err.phase' : 'scene.err.not_here'), 'warn'); return; }
+    setTapAt({ x, y });
+    if (tool === 'uv' || tool === 'dust' || tool === 'camera') {
+      // a tool tap always costs the tool: confirm it first, like any priced move
+      setPending({ kind: 'tap', zoneId: openZone.id, x, y, tool, cost: costs.tool, label: tt('scene.closeup.tapHere') });
+      feel.select();
+      return;
+    }
+    setPending(null);
+    void run('/detail', { zoneId: openZone.id, x, y }, { x: rootSize.w / 2, y: area.y + area.h * 0.4 });
   };
 
   // ── close-up details
@@ -692,7 +715,7 @@ export function SceneScreen(props: SceneScreenProps) {
             {area.w > 0 ? <Torch x={tx} y={ty} size={torchSize} tool={tool} ambient={!!plate} /> : null}
             <Animated.View style={[st.canvas, canvasStyle]} pointerEvents="none">
               {idle && !openZone ? (() => { const c = zoneCentre(idle.shape); return <Shimmer x={c.x * CANVAS_W} y={c.y * CANVAS_H} />; })() : null}
-              {pending && pending.kind !== 'detail' && !openZone ? <Reticle x={pending.sx * CANVAS_W} y={pending.sy * CANVAS_H} tint={accent} /> : null}
+              {pending && (pending.kind === 'inspect' || pending.kind === 'probe') && !openZone ? <Reticle x={pending.sx * CANVAS_W} y={pending.sy * CANVAS_H} tint={accent} /> : null}
             </Animated.View>
             {litId && !openZone ? <View testID={`lit-${litId}`} style={st.probe} pointerEvents="none" /> : null}
           </View>
@@ -721,6 +744,8 @@ export function SceneScreen(props: SceneScreenProps) {
             pendingDetail={pending?.kind === 'detail' ? pending.detailId : null}
             onDetail={onDetail}
             bare={detective}
+            onTap={onTap}
+            tapAt={tapAt}
           />
         ) : null}
       </View>

@@ -70,7 +70,7 @@ function FoundBurst({ size }: { size: number }) {
 }
 
 export function CloseUp({
-  zone, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare,
+  zone, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare, onTap, tapAt,
 }: {
   zone: ZoneView;
   tool: SceneTool;
@@ -81,6 +81,10 @@ export function CloseUp({
   onDetail: (d: DetailView, at: { x: number; y: number }) => void;
   /** assist level Detective (stream G): no ring on a detail until it is found; the spot is still there to tap */
   bare?: boolean;
+  /** wave 10 tap-to-find: a tap anywhere on the print, as 0..1 of the plate (the server hit-tests it) */
+  onTap?: (x: number, y: number) => void;
+  /** where the pending / last tap is (0..1), drawn as a small reticle */
+  tapAt?: { x: number; y: number } | null;
 }) {
   // the close-up fills the card's width (a square print with a thin paper border, ART_BIBLE §7)
   const plate = Math.max(120, Math.min(width - 38, 440));
@@ -108,6 +112,20 @@ export function CloseUp({
             <Image source={(tool === 'uv' && art.uv ? art.uv : art.base).src} style={{ width: plate, height: plate }} resizeMode="cover" accessibilityLabel={altOf(tool === 'uv' && art.uv ? art.uv : art.base, locale)} />
           ) : <CloseUpArt artKey={artKey} size={plate} />}
           {tool === 'uv' && !art?.uv ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(40,20,120,0.35)' }]} /> : null}
+          {onTap ? (
+            // under the marked spots: a tap that misses every spot is a free-form look (wave 10, server hit-test)
+            <Pressable
+              testID="closeup-tap"
+              accessibilityRole="button"
+              accessibilityLabel={tt('scene.hint.closeupTap')}
+              onPress={(e) => {
+                const { locationX, locationY } = e.nativeEvent;
+                onTap(Math.min(1, Math.max(0, locationX / plate)), Math.min(1, Math.max(0, locationY / plate)));
+              }}
+              style={{ position: 'absolute', left: 0, top: 0, width: plate, height: plate }}
+            />
+          ) : null}
+          {tapAt ? <View pointerEvents="none" style={[st.tapMark, { left: tapAt.x * plate - 14, top: tapAt.y * plate - 14 }]} testID="closeup-tap-mark" /> : null}
           {details.map((d) => {
             // stream G may stop sending where an unfound detail is: nothing to draw or tap until it is found
             if (typeof d.x !== 'number' || typeof d.y !== 'number') return null;
@@ -136,7 +154,7 @@ export function CloseUp({
           })}
         </Animated.View>
         {zone.closeUp?.text ? <Text style={st.text}>{zone.closeUp.text}</Text> : null}
-        <Text style={st.hint}>{found.length === details.length ? tt('scene.closeup.nothingMore') : tt('scene.hint.closeup')}</Text>
+        <Text style={st.hint}>{bare ? tt('scene.hint.closeupTap') : found.length === details.length ? tt('scene.closeup.nothingMore') : tt('scene.hint.closeup')}</Text>
         {found.length ? (
           <View style={st.found}>
             <Text style={st.eyebrow}>{tt('scene.closeup.found')}</Text>
@@ -162,6 +180,7 @@ const st = StyleSheet.create({
   title: { fontFamily: font.serif, fontSize: 22, lineHeight: 27, color: color.text, marginTop: 2 },
   plate: { borderRadius: 2, overflow: 'hidden', borderWidth: 3, borderColor: color.paperEdge, backgroundColor: '#000' },
   detail: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  tapMark: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: 'rgba(240,200,120,0.9)' },
   text: { fontFamily: font.serifItalic, fontSize: 16, lineHeight: 23, color: color.text, alignSelf: 'stretch', marginTop: 12 },
   hint: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textFaint, alignSelf: 'stretch', marginTop: 6 },
   found: { alignSelf: 'stretch', marginTop: 14, gap: 6 },

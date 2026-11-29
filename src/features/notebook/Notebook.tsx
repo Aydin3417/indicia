@@ -265,6 +265,8 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
 }) {
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [gained, setGained] = useState<string[]>([]);
+  // wave 10: every line can be tapped; a line that holds nothing says so (free)
+  const [nothing, setNothing] = useState<{ key: number; text: string } | null>(null);
   const factText = (id: string) => view.notebook.facts.find((f) => f.id === id)?.text;
   const pic = itemArt(ev.id, ev.kind);
   // a document lifted off the pile: the page sound (handoff L), once per document opened
@@ -277,7 +279,10 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
     setBusyKey(null);
     if (isOk(r) && r.event.newFacts?.length) {
       feel('light');
+      setNothing(null);
       setGained((g) => [...r.event.newFacts!, ...g]);
+    } else if (isOk(r) && r.event.outcome === 'nothing') {
+      setNothing({ key: Date.now(), text: r.event.message ?? t('notebook.lineNothing') });
     }
   };
 
@@ -334,6 +339,11 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
         </View>
       ) : null}
 
+      {nothing ? (
+        <Rise key={nothing.key} style={s.gained}>
+          <Text style={[s.gainedText, { color: color.textDim }]} testID="doc-nothing">{nothing.text}</Text>
+        </Rise>
+      ) : null}
       {gained.length ? (
         <Rise key={gained[0]} style={s.gained}>
           <Eyebrow tint={color.amber}>{t('notebook.collected')}</Eyebrow>

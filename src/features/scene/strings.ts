@@ -74,6 +74,9 @@ const en = {
   'scene.closeup.found': 'Found here',
   'scene.closeup.nothingMore': 'Nothing else catches your eye.',
   'scene.closeup.something': 'Something here',
+  'scene.closeup.tapHere': 'This spot',
+  'scene.hint.closeupTap': 'Nothing is marked. Tap wherever something looks wrong.',
+  'scene.msg.miss': 'Nothing there.',
 
   'scene.empty': 'There is nothing to search here.',
 
@@ -165,6 +168,9 @@ const tr: Record<SceneStringKey, string> = {
   'scene.closeup.found': 'Burada bulunanlar',
   'scene.closeup.nothingMore': 'Başka bir şey gözüne çarpmıyor.',
   'scene.closeup.something': 'Burada bir şey var',
+  'scene.closeup.tapHere': 'Bu nokta',
+  'scene.hint.closeupTap': 'Hiçbir yer işaretli değil. Tuhaf duran neresiyse oraya dokun.',
+  'scene.msg.miss': 'Orada bir şey yok.',
 
   'scene.empty': 'Burada aranacak bir şey yok.',
 
