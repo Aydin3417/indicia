@@ -57,7 +57,7 @@ const en = {
 
 const tr: Record<keyof typeof en, string> = {
   'notebook.tab.facts': 'Bulgular',
-  'notebook.tab.evidence': 'Deliller',
+  'notebook.tab.evidence': 'Kanıtlar',
   'notebook.tab.people': 'Kişiler',
   'notebook.pickHint': 'Göstermek istediğine dokun.',
   'notebook.private': 'Yalnız senin notlarında',
@@ -82,7 +82,7 @@ const tr: Record<keyof typeof en, string> = {
   'notebook.source.lab': 'Laboratuvar',
   'notebook.source.deduction': 'Çıkarım',
   'notebook.source.night': 'Gece',
-  'notebook.noEvidence': 'Henüz kayıtlı delil yok.',
+  'notebook.noEvidence': 'Henüz kayıtlı kanıt yok.',
   'notebook.kind.physical': 'Nesne',
   'notebook.kind.document': 'Belge',
   'notebook.kind.digital': 'Dijital',
@@ -94,7 +94,7 @@ const tr: Record<keyof typeof en, string> = {
   'notebook.document': 'okunabilir',
   'notebook.marked': '{n} işaretli',
   'notebook.use': 'Seç',
-  'notebook.useThis': 'Bu delili göster',
+  'notebook.useThis': 'Bu kanıtı göster',
   'notebook.back': 'Defter',
   'notebook.more': 'Devamı',
   'notebook.less': 'Kısalt',

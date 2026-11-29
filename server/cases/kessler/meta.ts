@@ -110,7 +110,9 @@ export const truth: CaseDefinition['truth'] = {
     { time: '23:04', description: 'Clara enters by the back door with her fob.', actors: ['clara'] },
     { time: '23:19', description: 'After a long argument Thomas turns to the desk phone, saying he will call Miriam and then the police. Clara takes the lignum vitae mallet from the tool wall and strikes him once on the left temple. He dies within minutes.', actors: ['clara', 'thomas'] },
     { time: '23:20', description: 'Clara wipes the mallet with a naphtha rag and rehangs it, tips the ladder over beside him, returns the copy to the vault without a ledger entry, and misses the note under the papers. She loses an earring back near the body.', actors: ['clara'] },
+    { time: '23:23', description: 'Clara takes Jonas’s spare fob from the key box in the office. Standing in the back doorway, never stepping into the courtyard, she presses the exit button and holds the door, so the log shows someone leaving.', actors: ['clara'] },
     { time: '23:24', description: 'Miriam calls Thomas from home to apologise. No answer.', actors: ['miriam'] },
+    { time: '23:27', description: 'From the same doorway Clara swipes Jonas’s spare on the outside reader, so the log shows him arriving after she “left”. She wipes the fob with naphtha and hangs it back on its hook.', actors: ['clara'] },
     { time: '23:38', description: 'Clara leaves by the back door.', actors: ['clara'] },
     { time: '07:52', description: 'Jonas arrives and finds the body.', actors: ['jonas'] },
   ],
@@ -136,8 +138,12 @@ export const truth: CaseDefinition['truth'] = {
       'Clara 23:04’te geldi. Çeyrek saat tartıştılar. Thomas, Miriam’ı ve polisi aramak için telefona döndüğünde Clara alet duvarındaki en ağır tokmakla onun sol şakağına tek bir darbe indirdi. Komşu gümlemeyi 23:15 haberleri başladıktan hemen sonra duydu.',
     ),
     L(
-      'She wiped the mallet with naphtha, rehung it, pushed the ladder over beside him, and put the copy back in the vault — forgetting the ledger. She did not find the note under the papers. She left at 23:38 and was on camera at 23:41.',
-      'Tokmağı neftle sildi, yerine astı, merdiveni babasının yanına devirdi ve kopyayı kasaya geri koydu — deftere yazmayı unuttu. Kâğıtların altındaki notu bulamadı. 23:38’de çıktı, 23:41’de kameraya yakalandı.',
+      'She wiped the mallet with naphtha, rehung it, pushed the ladder over beside him, and put the copy back in the vault — forgetting the ledger. She did not find the note under the papers.',
+      'Tokmağı neftle sildi, yerine astı, merdiveni babasının yanına devirdi ve kopyayı kasaya geri koydu — deftere yazmayı unuttu. Kâğıtların altındaki notu bulamadı.',
+    ),
+    L(
+      'Then she thought like a manager. She took Jonas’s spare fob from the office, and from the back doorway made the log say what she needed: a woman leaving at 23:23, Jonas arriving at 23:27. She never set foot in the courtyard, so the neighbour’s lamp never came on. It came on once more, at 23:39, when she really left. The camera caught her car at 23:41.',
+      'Sonra bir yönetici gibi düşündü. Ofisten Jonas’ın yedek kartını aldı ve arka kapının eşiğinden kayda istediğini yazdırdı: 23:23’te çıkan bir kadın, 23:27’de gelen Jonas. Avluya hiç adım atmadı; komşunun lambası da hiç yanmadı. Lamba bir kez daha, 23:39’da, Clara gerçekten çıkarken yandı. Kamera arabasını 23:41’de yakaladı.',
     ),
     L(
       'Everyone else lied too, for their own reasons. Jonas hid the call because he was afraid of what the copy made him. Miriam hid her visit because she was breaching her consignment contract. Leo hid his return because he had stolen a bow. None of those lies was the murder.',

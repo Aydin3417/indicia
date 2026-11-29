@@ -10,8 +10,8 @@ import { L } from '../text.ts';
 export const deductions: DeductionDef[] = [
   {
     id: 'd-not-fall', kind: 'fill',
-    title: L('Not a fall', 'Düşme değil'),
-    prompt: L('Thomas did not fall from the ladder: {proof}', 'Thomas merdivenden düşmedi: {proof}'),
+    title: L('A fall?', 'Düşme mi?'),
+    prompt: L('What the ladder or the body says about the fall: {proof}', 'Merdivenin ya da cesedin düşme konusunda söylediği: {proof}'),
     blanks: [{ id: 'proof', type: 'fact', label: L('proof', 'kanıt'), accept: ['f-no-fall', 'f-rungs-clean'] }],
     requires: { evidence: ['ev-body'] },
     effects: [{ type: 'unlock', target: 'analysis:a-cctv' }],
@@ -58,21 +58,23 @@ export const deductions: DeductionDef[] = [
   },
   {
     id: 'd-entry', kind: 'fill',
-    title: L('The late visitor', 'Geç gelen ziyaretçi'),
+    title: L('The late visitors', 'Gece gelenler'),
+    // wave 10: two names on the door inside the time of death; the second is Jonas's spare (the staging)
     prompt: L(
-      '{who} came in by the back door at {time}, and the camera confirms the arrival: {proof}',
-      'Arka kapıdan giren: {who}; saat {time}. Kamera da gelişi doğruluyor: {proof}',
+      'After the text, the back door opened for {who} at {time}. The camera agrees: {proof}. Later a second fob let someone in, registered to {whose}.',
+      'Mesajdan sonra arka kapıdan giren: {who}; saat {time}. Kamera da doğruluyor: {proof}. Sonra kapıyı bir kart daha açtı; kartın sahibi: {whose}.',
     ),
     blanks: [
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['clara'] },
       { id: 'time', type: 'time', label: L('when', 'saat'), accept: ['23:04'] },
       { id: 'proof', type: 'fact', label: L('camera', 'kamera'), accept: ['f-volvo-in'] },
+      { id: 'whose', type: 'person', label: L('the second fob', 'ikinci kart'), accept: ['jonas'] },
     ],
     requires: { evidence: ['ev-accesslog'] },
-    effects: [{ type: 'unlock', target: 'analysis:a-earring' }, { type: 'unlock', target: 'location:loc-clara' }],
+    effects: [{ type: 'unlock', target: 'analysis:a-earring' }, { type: 'unlock', target: 'analysis:a-anchor' }],
     confirmText: L(
-      'Clara Kessler was in the building inside the time of death. The trace lab can now compare the earring back — and the duty judge signs a warrant for her flat in Vesterlund.',
-      'Clara Kessler ölüm saatinde binadaydı. İz laboratuvarı artık küpe arkalığını karşılaştırabilir; nöbetçi hâkim de Vesterlund’daki dairesi için arama izni veriyor.',
+      'Two names on the back door inside the time of death: Clara Kessler from 23:04, and Jonas Feld’s spare at 23:27. The trace lab can compare the earring back, and the bank will release Jonas’s card records.',
+      'Ölüm aralığında arka kapıda iki isim var: 23:04’ten itibaren Clara Kessler, 23:27’de Jonas Feld’in yedek kartı. İz laboratuvarı artık küpe arkalığını karşılaştırabilir; banka da Jonas’ın kart kayıtlarını verecek.',
     ),
   },
   {
@@ -82,26 +84,29 @@ export const deductions: DeductionDef[] = [
     cards: [
       { id: 'k1', text: L('Miriam’s Jaguar leaves the lane', 'Miriam’ın Jaguar’ı sokaktan çıkıyor') },
       { id: 'k2', text: L('The cyclist leaves the lane, bag heavier', 'Bisikletli sokaktan çıkıyor, çantası ağırlaşmış') },
-      { id: 'k3', text: L('Thomas texts Clara: come now', 'Thomas Clara’ya yazıyor: hemen gel') },
-      { id: 'k4', text: L('Clara’s fob opens the back door', 'Clara’nın kartı arka kapıyı açıyor') },
+      { id: 'k3', text: L('Thomas sends a text: come now, or the police', 'Thomas bir mesaj atıyor: hemen gel, yoksa polis') },
+      { id: 'k4', text: L('Fob #02 opens the back door', '#02 numaralı kart arka kapıyı açıyor') },
       { id: 'k5', text: L('The neighbour hears a heavy thump', 'Komşu ağır bir gümleme duyuyor') },
-      { id: 'k6', text: L('Clara drives away; her father is alive', 'Clara arabasıyla gidiyor; babası yaşıyor') },
+      { id: 'k6', text: L('Fob #05, Jonas’s spare, opens the back door', '#05, Jonas’ın yedek kartı, arka kapıyı açıyor') },
+      { id: 'k7', text: L('The courtyard lamp comes on for someone leaving', 'Avlu lambası çıkan biri için yanıyor') },
+      { id: 'k8', text: L('The 23:04 visitor walks out while Thomas is still alive', '23:04’te gelen, Thomas daha hayattayken çıkıp gidiyor') },
     ],
-    order: ['k1', 'k2', 'k3', 'k4', 'k5'],
-    outlier: 'k6',
-    requires: { facts: ['f-jaguar-out', 'f-cyclist-out', 'f-jonas-told', 'f-sms', 'f-clara-2304', 'f-thump-2320', 'f-exit-2338'], statements: ['s-clara-visit'] },
+    order: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'],
+    outlier: 'k8',
+    // wave 10: needs the lamp list, which opens with Jonas's alibi — the who is settled on day 2
+    requires: { facts: ['f-jaguar-out', 'f-cyclist-out', 'f-sms', 'f-clara-2304', 'f-thump-2320', 'f-spare-2327', 'f-light-2339'], statements: ['s-clara-visit'] },
     effects: [{ type: 'unlock', target: 'analysis:a-ledger' }],
     confirmText: L(
-      'Miriam and the cyclist were gone before the text. Clara came in after it, and the only way out was at 23:38 — after the thump. Her “quarter past eleven” does not fit.',
-      'Miriam de bisikletli de mesajdan önce gitmişti. Clara mesajdan sonra geldi; tek çıkış 23:38’de, gümlemeden sonra. Onun “on biri çeyrek geçe”si tutmuyor.',
+      'Miriam and the cyclist were gone before the text; fob #02 came in after it. Nobody crossed the courtyard again until 23:39, so the 23:23 exit and the spare at 23:27 were worked from inside the door. Clara’s “twenty past eleven” does not hold.',
+      'Miriam de bisikletli de mesajdan önce gitmişti; #02 numaralı kart mesajdan sonra geldi. 23:39’a kadar avluyu kimse geçmedi; demek 23:23’teki çıkış da 23:27’deki yedek kart da kapının iç tarafından yapıldı. Clara’nın “on biri yirmi geçe”si tutmuyor.',
     ),
   },
   {
     id: 'd-weapon', kind: 'fill',
     title: L('The weapon', 'Cinayet aleti'),
     prompt: L(
-      'He was struck with {weapon}. Its face matches the wound — {wound} — and the seam gives it away: {blood}. The rag that wiped it: {rag}',
-      'Ona vurulan alet: {weapon}. Vuruş yüzü yarayla örtüşüyor — {wound}. Birleşim yeri de ele veriyor: {blood}. Onu silen bez: {rag}',
+      'The weapon: {weapon}. Its face against the wound: {wound}. Its seam: {blood}. The rag: {rag}',
+      'Silah: {weapon}. Vuruş yüzü ve yara: {wound}. Birleşim yeri: {blood}. Bez: {rag}',
     ),
     blanks: [
       {
@@ -127,10 +132,10 @@ export const deductions: DeductionDef[] = [
   },
   {
     id: 'd-motive', kind: 'fill',
-    title: L('The motive', 'Saik'),
+    title: L('The motive', 'Sebep'),
     prompt: L(
-      '{who} sold the real violin — {sale} — and the money cleared a loan Thomas never knew about: {debt}. Miriam’s notice — {deadline} — meant the copy would be found within the month.',
-      'Asıl kemanı satan: {who} — {sale}. Para, Thomas’ın hiç bilmediği bir krediyi kapattı: {debt}. Miriam’ın bildirimi — {deadline} — kopyanın bir ay içinde ortaya çıkacağı demekti.',
+      'Who sold the real violin: {who}. The sale: {sale}. What the money paid off: {debt}. Why it could not wait: {deadline}',
+      'Asıl kemanı satan: {who}. Satış: {sale}. Paranın kapattığı: {debt}. Neden beklenemezdi: {deadline}',
     ),
     blanks: [
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['clara'] },
@@ -145,7 +150,7 @@ export const deductions: DeductionDef[] = [
     // wave 7 (PLAYTEST_V4 §7.6): the card opens with the books and may wait a day for the sale and the deadline
     notYet: L(
       'Not yet. The books show a hole, not who filled it, and not why it had to stay hidden this month. Keep this card open and keep digging.',
-      'Henüz değil. Defterler bir açık gösteriyor; o açığı kimin kapattığını, bunun neden tam bu ay saklanması gerektiğini değil. Kartı açık tut, kazmaya devam et.',
+      'Henüz değil. Defterler bir açık gösteriyor; o açığı kimin kapattığını, neden tam bu ay saklanması gerektiğini göstermiyor. Kartı açık tut, araştırmayı sürdür.',
     ),
     effects: [{ type: 'unlock', target: 'topic:miriam:t-clara' }],
     confirmText: L(
@@ -155,10 +160,10 @@ export const deductions: DeductionDef[] = [
   },
   {
     id: 'd-leo', kind: 'fill',
-    title: L('The apprentice’s errand', 'Çırağın derdi'),
+    title: L('An earlier visitor', 'Erken gelen'),
     prompt: L(
-      '{who} let himself in at {time} — not for a charger but {why} — and was gone long before the thump: {gone}',
-      'Kartıyla içeri giren: {who}; saat {time}. Şarj aleti için değil: {why}. Gümlemeden çok önce gitmişti: {gone}',
+      'Who came in by fob at {time}: {who}. What for: {why}. When that visitor was gone: {gone}',
+      'Kartıyla giren: {who}; saat {time}. Ne için: {why}. Ne zaman gittiği: {gone}',
     ),
     blanks: [
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['leo'] },
@@ -185,27 +190,40 @@ export const deductions: DeductionDef[] = [
   {
     id: 'd-alibi', kind: 'fill',
     title: L('Across the river', 'Nehrin karşısı'),
+    // wave 10: clears Jonas and turns the spare fob round — somebody else had it in hand
     prompt: L(
-      'Jonas paid for a drink at The Anchor at {time} — {distance}. He could not have been in the workshop when Thomas died.',
-      'Jonas, The Anchor’da hesabı ödediğinde saat {time} idi — {distance}. Thomas öldüğünde atölyede olamazdı.',
+      'Jonas paid at The Anchor at {time}; the walk to Brenner Lane: {distance}. At 23:27 the spare fob was in {hand}.',
+      'Jonas, The Anchor’da hesabı ödediğinde saat {time}. Brenner Sokağı’na yürüyüş: {distance}. 23:27’de yedek kart: {hand}.',
     ),
     blanks: [
       { id: 'time', type: 'time', label: L('paid at', 'ödeme saati'), accept: ['23:12'] },
       { id: 'distance', type: 'fact', label: L('how far', 'mesafe'), accept: ['f-anchor-distance'] },
+      {
+        id: 'hand', type: 'choice', label: L('whose hand', 'kimin elinde'),
+        options: [
+          { id: 'o-jonas', text: L('Jonas’s own hand', 'Jonas’ın kendi elinde') },
+          { id: 'o-other', text: L('somebody else’s hand', 'başka birinin elinde') },
+        ],
+        accept: ['o-other'],
+      },
     ],
-    requires: { evidence: ['ev-anchor'] },
-    effects: [{ type: 'unlock', target: 'topic:jonas:t-clara' }],
+    requires: { evidence: ['ev-anchor'], facts: ['f-spare-2327'] },
+    effects: [
+      { type: 'unlock', target: 'topic:jonas:t-clara' },
+      { type: 'unlock', target: 'location:loc-varga' },
+      { type: 'unlock', target: 'location:loc-clara' },
+    ],
     confirmText: L(
-      'Jonas is out of it. Now that nobody suspects him, he will talk about Clara.',
-      'Jonas’ın bu işle ilgisi yok. Artık kimse ondan şüphelenmediğine göre Clara hakkında konuşur.',
+      'Jonas sat on his stool all night; somebody else swiped his spare at 23:27, somebody who knew where it hung. One other name is on that door: the duty judge signs a search warrant for Clara Kessler’s flat. And across the courtyard, a neighbour’s window looks straight down at the back door.',
+      'Jonas bütün gece taburesinden kalkmadı; 23:27’de yedek kartını başka biri okuttu, kartın nerede asılı durduğunu bilen biri. O kapıda bir isim daha var: nöbetçi hâkim Clara Kessler’in dairesi için arama kararı veriyor. Avlunun karşısında da bir komşunun penceresi doğrudan arka kapıya bakıyor.',
     ),
   },
   {
     id: 'd-miriam', kind: 'fill',
-    title: L('The woman who shouted', 'Bağıran kadın'),
+    title: L('The raised voice', 'Yükselen ses'),
     prompt: L(
-      'The woman the neighbour heard shouting was {who}. She was let out of the front door at {time}, and her car left the lane soon after: {car}',
-      'Komşunun duyduğu bağıran kadın: {who}. Ön kapıdan çıkışı saat {time}. Arabası da hemen ardından sokaktan çıktı: {car}',
+      'Whom the neighbour heard shouting: {who}. Let out of the front door at {time}. Then the car: {car}',
+      'Komşunun bağırırken duyduğu: {who}. Ön kapıdan çıkış saati: {time}. Ardından araba: {car}',
     ),
     blanks: [
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['miriam'] },
@@ -226,18 +244,27 @@ export const deductions: DeductionDef[] = [
     id: 'd-courtyard', kind: 'fill',
     title: L('The courtyard lamp', 'Avlu lambası'),
     prompt: L(
-      'The lamp only comes on for someone at the back door — {sensor}. The last crossing of the night was at {out}, after the thump. Of everyone in the case, only one could have been at that door then: {who}.',
-      'Lamba yalnızca arka kapıya gelen biri için yanıyor — {sensor}. Gecenin son geçişi saat {out}; gümlemeden sonra. O saatte o kapıda olabilecek tek kişi: {who}.',
+      'The lamp lights for anyone who walks to the back door: {sensor}. After 23:03 it stayed dark until {out}: {dark}. The door events at 23:23 and 23:27 were worked by {how}. That person: {who}.',
+      'Lamba arka kapıya yürüyen herkes için yanıyor: {sensor}. 23:03’ten sonra saat {out} olana dek hiç yanmadı: {dark}. 23:23 ve 23:27’deki kapı olaylarını yapan: {how}. O kişi: {who}.',
     ),
     blanks: [
       { id: 'sensor', type: 'fact', label: L('the lamp', 'lamba'), accept: ['f-light-sensor'] },
-      { id: 'out', type: 'time', label: L('last crossing', 'son geçiş'), accept: ['23:39'] },
+      { id: 'out', type: 'time', label: L('next crossing', 'sonraki geçiş'), accept: ['23:39'] },
+      { id: 'dark', type: 'fact', label: L('the dark half hour', 'karanlık yarım saat'), accept: ['f-light-dark'] },
+      {
+        id: 'how', type: 'choice', label: L('how', 'nasıl'),
+        options: [
+          { id: 'o-doorway', text: L('someone standing inside the doorway', 'kapı eşiğinde, içeride duran biri') },
+          { id: 'o-courtyard', text: L('someone who crossed the courtyard', 'avludan yürüyüp gelen biri') },
+        ],
+        accept: ['o-doorway'],
+      },
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['clara'] },
     ],
     requires: { facts: ['f-light-2339'] },
     confirmText: L(
-      'A witness who never looked out, and a list that did. Whoever came in at 23:03 left after the thump — nearly half an hour after “a quarter past eleven”.',
-      'Dışarı hiç bakmamış bir tanık ve her şeyi yazmış bir liste. 23:03’te giren, gümlemeden sonra çıktı — “on biri çeyrek geçe”den neredeyse yarım saat sonra.',
+      'A witness who never looked out, and a list that did. Nobody walked to that door between 23:03 and 23:39: the exit and the spare fob were worked from inside, by whoever came in at 23:03 and left after the thump.',
+      'Dışarı hiç bakmamış bir tanık ve her şeyi yazmış bir liste. 23:03 ile 23:39 arasında o kapıya kimse yürümedi: çıkışı da yedek kartı da içerideki biri yaptı; 23:03’te gelip gümlemeden sonra çıkan kişi.',
     ),
   },
   {

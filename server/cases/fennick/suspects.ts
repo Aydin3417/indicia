@@ -18,7 +18,7 @@ export const selma: SuspectDef = {
   personality: 'Proud, quick, defensive; warm once she stops being afraid. Believes she may have caused the fire.',
   speakingStyle: 'Precise about clay and kilns, clipped about herself. Short sentences when scared.',
   vulnerabilities: 'Her career: being blamed for the fire, or caught using Agnes’s kiln without leave, would end it.',
-  publicProfile: L('Ceramicist from İzmir, trained in Hallstedt. Mixes Agnes’s glazes and runs her kiln.', 'İzmirli seramikçi, Hallstedt’te okudu. Agnes’in sırlarını hazırlar, fırınını o yakar.'),
+  publicProfile: L('Ceramicist from İzmir, trained in Hallstedt. Mixes Agnes’s glazes and runs her kiln.', 'İzmirli seramikçi, Hallstedt’te okudu. Agnes’in sırlarını hazırlar, fırınını o çalıştırır.'),
   claimedAlibi: L('Left with Agnes at 18:30; home all night.', '18:30’da Agnes’le çıkmış; bütün gece evdeymiş.'),
   actualWhereabouts: 'Back at the studio 21:15–00:40 firing her own pots; used the heater by the glaze bench, put it back unplugged at 00:40. Home by 01:15.',
   motive: 'None for a fire. A grudge against Agnes for refusing her a shelf in the kiln.',
@@ -28,20 +28,20 @@ export const selma: SuspectDef = {
   baseline: { trust: 45, stress: 40 },
   shutdownStress: 85,
   opening: L('I haven’t slept since the fire. Ask quickly.', 'Yangından beri gözümü kırpmadım. Çabuk sorun.'),
-  deflections: [L('I don’t know what you mean.', 'Ne demek istediğinizi anlamadım.'), L('Ask me about the studio. That I know.', 'Bana atölyeyi sorun. Onu bilirim.')],
+  deflections: [L('Say it plainly. I’m tired.', 'Düz söyleyin. Yorgunum.'), L('Ask me about the kiln. The kiln I can answer for.', 'Bana fırını sorun. Fırının hesabını veririm.')],
   dismissals: [
-    L('That has nothing to do with me.', 'Bunun benimle ilgisi yok.'),
-    L('(She folds her arms.) And?', '(Kollarını kavuşturur.) Ee?'),
-    L('You’re fishing.', 'Olta atıyorsunuz.'),
-    L('I mix glazes, Detective. I don’t read minds.', 'Ben sır hazırlarım, Komiser. Akıl okumam.'),
-    L('Is that what you got up for this morning?', 'Bu sabah bunun için mi kalktınız?'),
-    L('(A short laugh.) Try again.', '(Kısa bir gülüş.) Bir daha deneyin.'),
+    L('That’s not mine. Nothing in that studio is mine.', 'O benim değil. O atölyede hiçbir şey benim değil.'),
+    L('(She folds her arms.) So?', '(Kollarını kavuşturur.) Yani?'),
+    L('You’re fishing.', 'Ağzımdan laf almaya çalışıyorsunuz.'),
+    L('I mix glazes, Detective. I don’t read minds.', 'Ben sır hazırlarım Komiser, müneccim değilim.'),
+    L('You came all this way on a Saturday for that?', 'Cumartesi cumartesi bunun için mi geldiniz?'),
+    L('That’s still raw, Detective. Fire it and come back.', 'Bu daha çiğ, Komiser. Bir pişirin, öyle gelin.'),
   ],
   resists: [
     L('(Her eyes stay on it.) That doesn’t prove anything. Not yet.', '(Gözünü ondan ayırmıyor.) Bu bir şey kanıtlamaz. Henüz değil.'),
-    L('Close. You’re not there.', 'Yaklaştınız. Ama daha değil.'),
+    L('Half-fired. Push it now and it cracks.', 'Yarım pişmiş bu. Şimdi zorlarsanız çatlar.'),
   ],
-  pushback: [L('Don’t shout at me. I’ve had enough shouting for one week.', 'Bana bağırmayın. Bu hafta yeterince bağırış duydum.')],
+  pushback: [L('Don’t shout at me. I’ve had enough shouting for one week.', 'Bana bağırmayın. Bu hafta bana yetecek kadar bağırıldı.')],
   shutdownLines: [L('I’m done. I need to sleep.', 'Bu kadar. Uyumam lazım.')],
   guarded: [],
   topics: [
@@ -60,15 +60,15 @@ export const selma: SuspectDef = {
           claims: [{
             id: 'c-selma-home', text: L('I left with Agnes at half past six.', 'Altı buçukta Agnes’le çıktım.'),
             anchor: L('I locked up with Agnes at half past six and cycled home.', 'Altı buçukta Agnes’le birlikte kapattık, bisikletle eve gittim.'),
-            press: { line: L('Pasta, a film, bed. (She answers the floor, not you.)', 'Makarna, bir film, yatak. (Size değil, yere cevap veriyor.)') },
+            press: { line: L('Pasta, a film, bed. (She answers the floor, not you.)', 'Makarna, bir film, yatak. (Sana değil, yere cevap veriyor.)') },
             breaks: [{ by: ['f-sa-pots', 'ev-kilnpots', 'f-bike-0044'] }],
           }],
         },
         {
           stance: 'partial', emotion: 'anxious', statements: ['s-selma-back'], stress: 20,
           line: L(
-            '(She closes her eyes.) Fine. I came back at a quarter past nine. Six pots for the Nordic Young Ceramics prize — the deadline is Monday and Agnes wouldn’t give me one shelf in her kiln. I fired them, I glazed my tiles, I left at twenty to one. The kiln was perfect. I didn’t touch anything else.',
-            '(Gözlerini kapatır.) Peki. Dokuzu çeyrek geçe geri geldim. Kuzey Genç Seramik Ödülü için altı parça — son gün pazartesi, Agnes de fırınında bana tek bir raf bile vermedi. Pişirdim, deneme karolarımı sırladım, biri yirmi kala çıktım. Fırın kusursuzdu. Başka hiçbir şeye dokunmadım.',
+            '(She closes her eyes.) Fine. I came back at a quarter past nine. Six pots for the Nordic Young Ceramics prize — deadline Monday, and Agnes wouldn’t give me one shelf in her kiln. I fired them and left at twenty to one. The kiln was perfect. I didn’t touch anything else.',
+            '(Gözlerini kapatır.) Peki. Dokuzu çeyrek geçe geri geldim. Kuzey Genç Seramik Ödülü için altı parça — son gün pazartesi, Agnes de fırınında bana tek bir raf vermedi. Pişirdim, biri yirmi kala çıktım. Fırın kusursuzdu. Başka hiçbir şeye dokunmadım.',
           ),
           facts: ['Admits she came back at 21:15 to fire her own pots', 'Says she left at 00:40 and touched nothing else'],
           claims: [
@@ -79,13 +79,13 @@ export const selma: SuspectDef = {
             },
             {
               id: 'c-selma-perfect', text: L('The kiln was perfect when I left at twenty to one.', 'Biri yirmi kala çıktığımda fırın kusursuzdu.'),
-              anchor: L('I left at twenty to one. The kiln was perfect.', 'biri yirmi kala çıktım. Fırın kusursuzdu.'),
+              anchor: L('left at twenty to one. The kiln was perfect.','biri yirmi kala çıktım. Fırın kusursuzdu.'),
               press: { line: L('Programme ending at five to one, door shut, vents closed. I know that kiln better than she does.', 'Program biri beş kala bitecekti, kapak kapalı, hava delikleri kapalı. O fırını ondan iyi bilirim.'), facts: ['f-selma-programme'] },
             },
             {
               id: 'c-selma-touched', text: L('I didn’t touch anything else in the studio.', 'Atölyede başka hiçbir şeye dokunmadım.'),
               anchor: L('I didn’t touch anything else.', 'Başka hiçbir şeye dokunmadım.'),
-              press: { line: L('Why would I? (Too quick. Her eyes go to the sink corner and back.)', 'Neden dokunayım? (Fazla hızlı. Gözü lavabonun olduğu köşeye kayıp geri döner.)') },
+              press: { line: L('Why would I? (Her eyes go to the sink corner and back.)', 'Neden dokunayım? (Gözü lavabo köşesine kayıp geri döner.)') },
               breaks: [{ by: ['f-heater-plugged', 'f-heater-home', 'ev-heater'] }],
             },
           ],
@@ -93,8 +93,8 @@ export const selma: SuspectDef = {
         {
           stance: 'truth', emotion: 'distressed', statements: ['s-selma-heater'], stress: 15,
           line: L(
-            '(Quietly.) The heater. I dragged it out to dry my pots faster — by the glaze bench, nowhere near the racks, I’m not stupid. At twenty to one I unplugged it and pushed it back into its corner by the sink. I swear on my mother. If it started that fire then I —',
-            '(Sessizce.) Isıtıcı. Parçalarım çabuk kurusun diye çıkardım — sır tezgâhının yanına, rafların yanına bile değil, aptal değilim. Biri yirmi kala fişini çektim, lavabonun yanındaki köşesine geri ittim. Annemin üstüne yemin ederim. Eğer o yangını o çıkardıysa ben —',
+            '(Quietly.) The heater. I dragged it out to dry my pots faster — by the glaze bench, nowhere near the racks, I’m not stupid. At twenty to one I unplugged it and pushed it back into its corner by the sink. Vallahi — I swear on my mother. If it started that fire then I —',
+            '(Sessizce.) Isıtıcı. Parçalarım çabuk kurusun diye çıkardım — sır tezgâhının yanına, rafların yakınına bile değil, aptal değilim. Biri yirmi kala fişini çektim, lavabonun yanındaki köşesine geri ittim. Valla, anamın başı üstüne yemin ederim. O yangını o çıkardıysa ben —',
           ),
           facts: ['Used the heater by the glaze bench; unplugged it and returned it to its corner at 00:40'],
           claims: [{
@@ -111,12 +111,12 @@ export const selma: SuspectDef = {
       keywords: [['agnes', 'boss', 'work', 'job', 'patron', 'iş', 'çalış']],
       description: 'Selma on working for Agnes Vos.',
       tiers: [{
-        stance: 'truth', emotion: 'irritated',
+        stance: 'truth', emotion: 'irritated', revealsEvidence: ['ev-voicemail'],
         line: L(
-          'She’s the best potter in this country and the hardest person to work for. Four years I’ve mixed her glazes. She still introduces me as “the girl”.',
-          'Bu ülkenin en iyi seramikçisi, birlikte çalışılması en zor insanı. Dört yıldır sırlarını ben hazırlıyorum. Beni hâlâ “kız” diye tanıştırıyor.',
+          'She’s the best potter in this country and the hardest person to work for. Four years I’ve mixed her glazes. She still introduces me as “the girl”. She left me a message on Friday night — here. That’s her.',
+          'Bu ülkenin en iyi seramikçisi, birlikte çalışılması en zor insanı. Dört yıldır sırlarını ben hazırlıyorum. Beni hâlâ “kız” diye tanıştırıyor. Cuma akşamı bana bir mesaj bıraktı — buyurun. Dinleyin, bu o.',
         ),
-        facts: ['Resents Agnes but admires her work'],
+        facts: ['Resents Agnes but admires her work', 'Plays Agnes’s Friday-night voicemail'],
         claims: [{
           id: 'c-selma-agnes', text: L('Agnes is the best potter in the country and the hardest to work for.', 'Agnes ülkenin en iyi seramikçisi ve birlikte çalışılması en zor insan.'),
           press: { line: L('Forty pieces on those racks. I mixed every glaze. You think I’d burn that?', 'O raflarda kırk parça vardı. Her birinin sırrını ben hazırladım. Onu yakacağımı mı sanıyorsunuz?') },
@@ -134,7 +134,7 @@ export const selma: SuspectDef = {
           facts: ['Says she saw nobody that night'],
           claims: [{
             id: 'c-selma-nobody', text: L('I didn’t see anyone that night.', 'O gece kimseyi görmedim.'),
-            press: { line: L('Nobody. (She picks at the clay under a nail.)', 'Kimseyi. (Tırnağının altındaki çamuru kazır.)') },
+            press: { line: L('Nobody. (She picks at the dried clay under a nail.)', 'Kimseyi. (Tırnağının altındaki kurumuş çamuru kazır.)') },
             breaks: [{ by: ['f-van-in', 'f-bram-seconds', 'ev-ostkai'] }],
           }],
         },
@@ -142,7 +142,7 @@ export const selma: SuspectDef = {
           stance: 'truth', emotion: 'resigned',
           line: L(
             'He came at twenty past eleven with the van and took a crate off the seconds shelf. He saw the kiln running; I saw the crate. He said if I didn’t tell Agnes, he wouldn’t either. That’s all it was.',
-            'Gece on biri yirmi geçe minibüsle geldi, ıskarta rafından bir kasa aldı. O fırının yandığını gördü, ben de kasayı. Sen Agnes’e söylemezsen ben de söylemem dedi. Hepsi bu.',
+            'Gece on biri yirmi geçe minibüsle geldi, ıskarta rafından bir kasa aldı. O, fırının çalıştığını gördü; ben de kasayı. Sen Agnes’e söylemezsen ben de söylemem dedi. Hepsi bu.',
           ),
           facts: ['Saw Bram take a crate of seconds at 23:20; they agreed to stay quiet'],
           claims: [{ id: 'c-selma-deal', text: L('Bram came at twenty past eleven for a crate of seconds; we agreed to keep quiet.', 'Bram on biri yirmi geçe bir kasa ıskarta için geldi; ikimiz de susmaya karar verdik.'), facts: ['f-selma-saw-bram'] }],
@@ -165,7 +165,7 @@ export const selma: SuspectDef = {
           id: 'c-selma-form', text: L('My entry form was on the glaze bench. It burned.', 'Başvuru formum sır tezgâhının üstündeydi. Yandı.'),
           anchor: L('The entry form was on the glaze bench, filled in, waiting for the photographs.', 'Başvuru formu doldurulmuş hâlde sır tezgâhının üstünde, fotoğrafları bekliyordu.'),
           press: {
-            line: L('Name, the six titles, “fired at Vos Ceramics”. Anyone who stood at that bench could read it. (She has not thought yet about who did.)', 'Adım, altı parçanın adı, “Vos Seramik’te pişirildi”. O tezgâhın başında duran herkes okuyabilirdi. (Kimin durduğunu henüz düşünmemiş.)'),
+            line: L('Name, the six titles, “fired at Vos Ceramics”. Anyone who stood at that bench could read it.', 'Adım, altı parçanın adı, “Vos Seramik’te pişirildi”. O tezgâhın başında duran herkes okuyabilirdi.'),
             facts: ['f-prize-form'],
           },
         }],
@@ -179,8 +179,8 @@ export const selma: SuspectDef = {
       tiers: [{
         stance: 'truth', emotion: 'anxious', statements: ['s-selma-ladder'],
         line: L(
-          'Mr Dahl came for his “safety inspection” at three. Fifteen minutes up a ladder at the smoke alarm, then down again with his hands in his pockets. He asked me — very friendly — whether the big kiln runs at weekends, and whether anyone comes in on a Saturday. I said nobody does. (She hears it as she says it.)',
-          'Dahl Bey saat üçte “güvenlik denetimi”ne geldi. On beş dakika merdivende, duman alarmının başında; sonra elleri ceplerinde indi. Bana — gayet tatlı dille — büyük fırının hafta sonu çalışıp çalışmadığını, cumartesi gelen olup olmadığını sordu. Kimse gelmez dedim. (Söylerken ne söylediğini duyar.)',
+          'Mr Dahl came for his “safety inspection” at three. Fifteen minutes up a ladder at the smoke alarm, then down with his hands in his pockets. He asked me, very friendly, whether anyone comes in at weekends. I said nobody does. (She stops. Her hand goes to her mouth.)',
+          'Dahl Bey saat üçte “güvenlik denetimi”ne geldi. On beş dakika merdivende, duman alarmının başında; sonra elleri ceplerinde indi. Gayet tatlı dille hafta sonu gelen olup olmadığını sordu. Kimse gelmez dedim. (Durur. Eli ağzına gider.)',
         ),
         facts: ['Saw Dahl spend fifteen minutes at the smoke alarm on Friday', 'Dahl asked whether anyone works at weekends'],
         claims: [
@@ -219,21 +219,21 @@ export const bram: SuspectDef = {
   baseline: { trust: 55, stress: 35 },
   shutdownStress: 90,
   opening: L('Detective. Mum’s in pieces. Whatever you need — ask.', 'Komiser. Annem perişan. Neye ihtiyacınız varsa sorun.'),
-  deflections: [L('Sorry — lost me there.', 'Kusura bakmayın, sizi kaçırdım.'), L('Ask me about the shop. I know the shop.', 'Bana dükkânı sorun. Dükkânı bilirim.')],
+  deflections: [L('Sorry — lost me there.', 'Pardon, bir yerde koptum.'), L('Ask me about the shop — prices, stock, the till. That I can do.', 'Dükkânı sorun — fiyat, stok, kasa. Onları bilirim.')],
   dismissals: [
-    L('I don’t see what that’s got to do with me.', 'Bunun benimle ne ilgisi var, anlamadım.'),
+    L('Honestly? No idea what I’m looking at.', 'Açıkçası neye baktığımı bilmiyorum.'),
     L('(He laughs.) Is that it?', '(Güler.) Bu mu yani?'),
-    L('You’ll have to do better than that, Detective.', 'Bundan iyisini bulmanız lazım, Komiser.'),
-    L('Mum would say you’re wasting my time. Mum’s usually right.', 'Annem olsa zamanımı boşa harcıyorsunuz derdi. Annem genelde haklı çıkar.'),
-    L('(He checks his phone.) Sorry. Go on.', '(Telefonuna bakar.) Pardon. Devam edin.'),
-    L('That’s nothing. Next.', 'Bu bir şey değil. Sıradaki.'),
+    L('That wouldn’t buy you a coffee at my old place, Detective.', 'Bununla benim eski kafede bir kahve bile içemezdiniz, Komiser.'),
+    L('Mum would say you’re wasting my time. Mum’s usually right.', 'Annem olsa vaktimi boşa harcadığınızı söylerdi. Annem genelde haklı çıkar.'),
+    L('(He jingles the van keys.) Sorry. Go on.', '(Minibüsün anahtarlarını şıngırdatır.) Pardon. Devam edin.'),
+    L('That’s nothing, mate. Next.', 'Bu bir şey değil. Başka?'),
   ],
   resists: [
-    L('(He stops smiling.) That’s not enough to make me say anything else.', '(Gülümsemesi kaybolur.) Bu, başka bir şey söylemem için yetmez.'),
-    L('Nice try. Not quite.', 'İyi denemeydi. Tam değil.'),
+    L('(He stops smiling.) You won’t get anything else out of me with that.', '(Gülümsemesi kaybolur.) Bununla bana başka bir şey söyletemezsiniz.'),
+    L('Nice try, mate. Mum would call that half a job.', 'Güzel deneme. Annem buna yarım iş derdi.'),
   ],
   pushback: [L('Steady on. I’m on your side here.', 'Yavaş olun. Ben sizin tarafınızdayım.')],
-  shutdownLines: [L('I think I’ll call a lawyer now.', 'Sanırım artık bir avukat arayacağım.')],
+  shutdownLines: [L('I need to ring Liv. Now, please.', 'Liv’i aramam lazım. Hemen, lütfen.')],
   guarded: [],
   topics: [
     {
@@ -245,7 +245,7 @@ export const bram: SuspectDef = {
           stance: 'lie', emotion: 'calm', statements: ['s-bram-home'],
           line: L(
             'Home with Liv all evening. Thai food, a film, bed by midnight. First I heard of it was the fire service ringing Mum, and Mum ringing me at three.',
-            'Bütün akşam Liv’le evdeydim. Tay yemeği, bir film, gece yarısı yatak. İlk itfaiye annemi aramış, annem de beni saat üçte aradı; öyle duydum.',
+            'Bütün akşam Liv’le evdeydim. Tay yemeği, bir film, gece yarısı yatak. Haberi itfaiye annemi, annem de beni saat üçte arayınca aldım.',
           ),
           facts: ['Claims he was at home with his wife all evening'],
           claims: [{
@@ -265,14 +265,14 @@ export const bram: SuspectDef = {
           claims: [{
             id: 'c-bram-kiln', text: L('I only came by to check the kiln was safe.', 'Sadece fırın güvende mi diye bakmaya geldim.'),
             anchor: L('I went to check the kiln was safe.', 'fırın güvende mi diye bakmaya gittim.'),
-            press: { line: L('It was fine. Hot, but fine. (Thirty-three minutes in the yard for a ten-minute look.)', 'İyiydi. Sıcaktı ama iyiydi. (On dakikalık bir bakış için avluda otuz üç dakika.)') },
+            press: { line: L('It was fine. Hot, but fine. Ten minutes. Fifteen, maybe. (He rubs the back of his neck.)', 'İyiydi. Sıcaktı ama iyiydi. On dakika. Belki on beş. (Ensesini ovuşturur.)') },
             breaks: [{ by: ['f-crate-gap', 'f-selma-saw-bram'] }],
           }],
         },
         {
           stance: 'truth', emotion: 'resigned', statements: ['s-bram-seconds'], revealsEvidence: ['ev-kranzcard'], stress: 15,
           line: L(
-            '(He rubs his face.) Mum marks the pieces she won’t sell as seconds and smashes them once a year. I took a crate. Kranz on Ostkai pays cash for anything with her stamp. I was at his back table from twenty past twelve until two, counting and haggling. Here — his card. Ring him.',
+            '(He rubs his face.) Mum marks the pieces she won’t sell as seconds and smashes them once a year. I took a crate. Kranz on Ostkai pays cash for her stamp. I was at his back table from twenty past twelve until two, counting and haggling. His card. Ring him.',
             '(Yüzünü ovuşturur.) Annem satmayacağı işleri ıskartaya ayırır, yılda bir de hepsini kırar. Bir kasa aldım. Ostkai’deki Kranz, altında annemin damgası olan her şeye nakit öder. Gece yarısını yirmi geçeden ikiye kadar onun arka masasındaydım; saydık, pazarlık ettik. Buyurun, kartviziti. Arayın.',
           ),
           facts: ['Took a crate of seconds to sell to Kranz; at Kranz’s 00:20–02:00'],
@@ -288,18 +288,36 @@ export const bram: SuspectDef = {
       id: 't-insurance', label: L('The insurance', 'Sigorta'),
       keywords: [['insurance', 'cover', 'policy', 'august', 'sigorta', 'poliçe', 'ağustos']],
       description: 'Why Bram raised the studio’s insurance cover in August.',
-      tiers: [{
-        stance: 'truth', emotion: 'guarded', statements: ['s-bram-cover'],
-        line: L(
-          'I raised the cover in August, from ninety thousand to two hundred and sixty. Mum told me to — the Kunsthalle wanted the pieces on a policy before they’d take them. I know how it looks. That’s why I’m telling you before you ask.',
-          'Ağustosta teminatı doksan binden iki yüz altmış bine çıkardım. Annem istedi — Kunsthalle parçaları sigortalı olmadan almıyordu. Nasıl göründüğünü biliyorum. O yüzden siz sormadan söylüyorum.',
-        ),
-        facts: ['Raised the cover from €90k to €260k in August at his mother’s request'],
-        claims: [{
-          id: 'c-bram-cover', text: L('I raised the cover in August because Mum asked me to.', 'Teminatı ağustosta annem istediği için yükselttim.'), facts: ['f-bram-cover'],
-          press: { line: L('And it pays her, not me. Read the policy. (He has clearly read it twice.)', 'Hem para ona ödenir, bana değil. Poliçeyi okuyun. (Belli ki iki kez okumuş.)'), facts: ['f-policy-agnes'] },
-        }],
-      }],
+      tiers: [
+        {
+          // the alternative thread: a son who kept ringing the insurer about the drying room the week it burned
+          stance: 'lie', emotion: 'calm', statements: ['s-bram-nocall'],
+          line: L(
+            'The insurance? That’s Mum’s business. I filled in a form in August, that’s all. Haven’t spoken to them since.',
+            'Sigorta mı? O annemin işi. Ağustosta bir form doldurdum, o kadar. O günden beri konuşmadım bile.',
+          ),
+          facts: ['Says he has not spoken to the insurer since August'],
+          claims: [{
+            id: 'c-bram-nocall', text: L('I haven’t spoken to the insurer since August.', 'Ağustostan beri sigortacıyla konuşmadım.'),
+            anchor: L('Haven’t spoken to them since.', 'O günden beri konuşmadım bile.'),
+            press: { line: L('Why would I? Policies bore me rigid. (The keys go still in his hand.)', 'Neden konuşayım? Poliçe lafı beni sıkar. (Elindeki anahtarlar susar.)') },
+            breaks: [{ by: ['f-bram-insurer', 'ev-voicemail'] }],
+          }],
+        },
+        {
+          stance: 'truth', emotion: 'guarded', statements: ['s-bram-cover'], stress: 10,
+          line: L(
+            'All right, I rang them. Three times. Mum had me raise the cover in August, ninety thousand to two hundred and sixty, for the Kunsthalle. Then I read the small print: it only covered the pieces at the gallery. I wanted the drying room on it too.',
+            'Tamam, aradım. Üç kere. Annem ağustosta teminatı doksan binden iki yüz altmışa çıkarttırdı, Kunsthalle için. Sonra küçük harfleri okudum: parçalar yalnızca galerideyken sigortalıydı. Kurutma odası da girsin istedim.',
+          ),
+          facts: ['Raised the cover from €90k to €260k in August at his mother’s request', 'Rang the insurer that week to have the drying room covered'],
+          claims: [{
+            id: 'c-bram-cover', text: L('Mum had me raise the cover; I rang to get the drying room on it.', 'Teminatı annem yükselttirdi; kurutma odası da girsin diye aradım.'), facts: ['f-bram-cover'],
+            anchor: L('I wanted the drying room on it too.', 'Kurutma odası da girsin istedim.'),
+            press: { line: L('And it pays her, not me. Read the policy. Page four, second paragraph.', 'Hem para ona ödenir, bana değil. Poliçeyi okuyun. Dördüncü sayfa, ikinci paragraf.'), facts: ['f-policy-agnes'] },
+          }],
+        },
+      ],
     },
     {
       id: 't-money', label: L('Money', 'Para'),
@@ -312,7 +330,7 @@ export const bram: SuspectDef = {
           facts: ['Says his money is fine'],
           claims: [{
             id: 'c-bram-fine', text: L('Money’s fine. The café just didn’t work out.', 'Param yerinde. Kafe tutmadı, o kadar.'),
-            press: { line: L('(He spins his wedding ring.) Fine. Really.', '(Alyansını çevirir.) Yerinde. Gerçekten.') },
+            press: { line: L('(The keys jingle in his pocket.) Fine. Really.', '(Cebindeki anahtarlar şıngırdar.) Yerinde. Gerçekten.') },
             breaks: [{ by: ['f-bram-seconds', 'f-kranz'] }],
           }],
         },
@@ -338,7 +356,7 @@ export const bram: SuspectDef = {
           facts: ['Says the studio was empty when he looked in'],
           claims: [{
             id: 'c-bram-empty', text: L('The studio was empty when I looked in.', 'Uğradığımda atölye bomboştu.'),
-            press: { line: L('Empty. Dark. (He says “dark” about a room with a kiln running.)', 'Bomboş. Karanlık. (İçinde fırın yanan bir oda için “karanlık” diyor.)') },
+            press: { line: L('Empty. Dark. Not a soul.', 'Bomboş. Karanlık. Kimsecikler yoktu.') },
             breaks: [{ by: ['f-selma-saw-bram', 'f-selma-kiln', 'f-sa-pots'] }],
           }],
         },
@@ -346,7 +364,7 @@ export const bram: SuspectDef = {
           stance: 'truth', emotion: 'resigned',
           line: L(
             'She was there, firing her pots for that prize. She saw me with the crate, I saw her with Mum’s kiln. We shook on it. I’m not proud of that either.',
-            'Oradaydı; o ödül için parçalarını pişiriyordu. O beni kasayla gördü, ben onu annemin fırınıyla. El sıkıştık. Bununla da gurur duymuyorum.',
+            'Oradaydı; o ödül için parçalarını pişiriyordu. O beni kasayla gördü, ben onu annemin fırınının başında. El sıkıştık. Bu da yüz ağartacak bir şey değil, biliyorum.',
           ),
           facts: ['Admits Selma was there; they agreed to cover for each other'],
           claims: [{ id: 'c-bram-shook', text: L('Selma was there firing her pots; we agreed to keep quiet.', 'Selma oradaydı, parçalarını pişiriyordu; ikimiz de susmaya karar verdik.'), facts: ['f-selma-saw-bram'] }],
@@ -361,8 +379,8 @@ export const bram: SuspectDef = {
       tiers: [{
         stance: 'truth', emotion: 'resigned', statements: ['s-bram-fee'],
         line: L(
-          'Dahl bought me a drink in September. Said if I could get Mum to sign away the lease, there’d be a “finder’s fee” for me — fifteen thousand. I said I’d think about it. I never asked her. (He looks at his hands.) I did think about it, though.',
-          'Dahl eylülde bana bir içki ısmarladı. Annemi kiradan vazgeçirirsem bana bir “aracılık payı” olacağını söyledi — on beş bin. Düşüneceğim dedim. Anneme hiç sormadım. (Ellerine bakar.) Ama düşündüm, yalan yok.',
+          'Dahl bought me a drink in September. Said if I could get Mum to sign away the lease, there’d be a “finder’s fee” for me — fifteen thousand. I said I’d think about it. I never asked her. (The keys stop.) I did think about it, though.',
+          'Dahl eylülde bana bir içki ısmarladı. Annemi kiradan vazgeçirirsem bana bir “aracılık payı” olacağını söyledi — on beş bin. Düşüneceğim dedim. Anneme hiç sormadım. (Anahtarların şıngırtısı kesilir.) Ama düşündüm, yalan yok.',
         ),
         facts: ['Dahl offered Bram €15,000 to get Agnes out of the lease'],
         claims: [{
@@ -398,24 +416,24 @@ export const oskar: SuspectDef = {
   baseline: { trust: 60, stress: 20 },
   shutdownStress: 80,
   opening: L(
-    'Detective, please — sit. A terrible night. Twenty-two years and nothing like this in my yard. Coffee?',
-    'Buyurun Komiser, oturun lütfen. Korkunç bir gece. Yirmi iki yıldır avlumda böyle bir şey olmadı. Kahve?',
+    'Detective, please — sit. A terrible night for my family. Coffee? It’s from the bakery; Ruth makes it strong.',
+    'Buyurun Komiser, oturun lütfen. Ailem için korkunç bir gece. Kahve? Fırından; Ruth sert yapar.',
   ),
-  deflections: [L('I’m afraid I don’t follow, Detective.', 'Korkarım sizi izleyemedim, Komiser.'), L('Ask me about the yard. I know every brick.', 'Bana avluyu sorun. Her tuğlasını bilirim.')],
+  deflections: [L('Forgive me, Detective — I’ve lost the thread.', 'Kusura bakmayın Komiser, tam anlayamadım.'), L('Ask me about the yard. I know every cobble.', 'Bana avluyu sorun. Her taşını bilirim.')],
   dismissals: [
-    L('(He smiles.) That’s very thorough of you. It means nothing.', '(Gülümser.) Çok titizsiniz. Ama bunun bir anlamı yok.'),
-    L('I have been a member of the Harbour Club for thirty years, Detective.', 'Otuz yıldır Harbour Club’ın üyesiyim, Komiser.'),
-    L('You’ll forgive me if I don’t see the connection.', 'Bağlantıyı göremiyorsam kusura bakmayın.'),
-    L('My solicitor will enjoy that one.', 'Bunu avukatım çok sevecek.'),
-    L('(He looks at his watch, kindly.) Is there anything else?', '(Kibarca saatine bakar.) Başka bir şey var mı?'),
+    L('(He smiles.) That’s very thorough of you. It means nothing.', '(Gülümser.) Çok titizsiniz. Ama bir anlamı yok.'),
+    L('I have been a member of the Harbour Club for thirty years, Detective.', 'Otuz yıldır Harbour Club üyesiyim, Komiser.'),
+    L('You’ll forgive me if I don’t see the connection.', 'Affedersiniz ama ben bir bağlantı göremiyorum.'),
+    L('My solicitor will enjoy that one.', 'Bunu avukatıma anlatsam çok güler.'),
+    L('(He smooths his tie, kindly.) Is there anything else?', '(Kravatını düzeltir; nazik.) Başka bir şey var mı?'),
     L('Detective, please. I own the place. Of course my name is everywhere.', 'Komiser, rica ederim. Burası benim. Adımın her yerde geçmesi doğal.'),
   ],
   resists: [
-    L('(For a second he says nothing.) That is not enough, and you know it.', '(Bir an hiçbir şey söylemez.) Bu yetmez, siz de biliyorsunuz.'),
-    L('Close, Detective. Not close enough.', 'Yaklaştınız Komiser. Ama yeterince değil.'),
+    L('(He smooths his tie.) Detective, please. That is a loose thread, not a noose.', '(Kravatını düzeltir.) Komiser, rica ederim. Bu bir ipucu; ip değil.'),
+    L('(For a second he says nothing.) Twenty-two years, Detective. It will take more than that.', '(Bir an hiçbir şey söylemez.) Yirmi iki yıl, Komiser. Onu yıkmak için bundan fazlası lazım.'),
   ],
   pushback: [L('There is no need to raise your voice. I am trying to help.', 'Sesinizi yükseltmenize gerek yok. Yardım etmeye çalışıyorum.')],
-  shutdownLines: [L('I think my solicitor should be here for the rest of this.', 'Bundan sonrası için avukatımın burada olması gerektiğini düşünüyorum.')],
+  shutdownLines: [L('I think my solicitor should be here for the rest of this.', 'Bundan sonrası için avukatımın da burada olmasını isterim.')],
   guarded: [],
   topics: [
     {
@@ -433,7 +451,7 @@ export const oskar: SuspectDef = {
           claims: [{
             id: 'c-oskar-taxi', text: L('I took a taxi home at half past one.', 'Bir buçukta taksiyle eve döndüm.'),
             anchor: L('I took a taxi home at half past one and was asleep by two.', 'Bir buçukta taksiyle eve döndüm, ikide uyuyordum.'),
-            press: { line: L('Ostkai Taxi. They always send the Mercedes. (He names the firm before you ask.)', 'Ostkai Taksi. Hep Mercedes’i gönderirler. (Siz sormadan firmanın adını verir.)') },
+            press: { line: L('Ostkai Taxi. They always send the Mercedes. The grey one. Very comfortable.', 'Ostkai Taksi. Hep Mercedes’i gönderirler. Gri olanı. Çok rahattır.') },
             breaks: [{ by: ['f-no-taxi', 'f-teo-foot', 'ev-taxibook', 'ev-teo'] }],
           }],
         },
@@ -447,7 +465,7 @@ export const oskar: SuspectDef = {
           claims: [{
             id: 'c-oskar-walked', text: L('I walked straight home along the harbour.', 'Liman boyunca doğruca eve yürüdüm.'),
             anchor: L('Along the harbour to Strandvej, straight home.', 'Liman boyunca Strandvej’e, doğruca eve.'),
-            press: { line: L('There was a moon on the water. (Nobody asked about the moon.)', 'Suyun üstünde ay vardı. (Kimse aydan söz etmedi.)') },
+            press: { line: L('There was a moon on the water. Very still. Very beautiful.', 'Suyun üstünde ay vardı. Kıpırtısız. Çok güzeldi.') },
             breaks: [{
               by: ['f-walker-0131', 'f-walker-0149', 'ev-ostkai'], requires: { deductions: ['d-timeline'] },
               resist: L('A man in a coat on a traffic camera. Half of Hallstedt owns a dark coat, Detective.', 'Trafik kamerasında paltolu bir adam. Hallstedt’in yarısının koyu bir paltosu var, Komiser.'),
@@ -461,7 +479,24 @@ export const oskar: SuspectDef = {
             '(Sessizlik. Sonra dikkatle.) Avlunun önünden geçmiş olabilirim. Benim avlum. İnsan sahip olduğu şeye bakabilir. İçeri girmedim.',
           ),
           facts: ['Admits he may have walked past the yard; denies going in'],
-          claims: [{ id: 'c-oskar-passed', text: L('I may have walked past the yard. I did not go in.', 'Avlunun önünden geçmiş olabilirim. İçeri girmedim.'), facts: ['f-oskar-passed'] }],
+          claims: [{
+            id: 'c-oskar-passed', text: L('I may have walked past the yard. I did not go in.', 'Avlunun önünden geçmiş olabilirim. İçeri girmedim.'), facts: ['f-oskar-passed'],
+            // the house search (day 2–3) answers it: Unit 4's slip on his burned heel, oil on his cuff
+            breaks: [{ by: ['f-ash-sole', 'f-coat-oil', 'ev-ashes', 'ev-coat'] }],
+          }],
+        },
+        {
+          // his last story: inside, but only after the fire — Ruth smelled smoke five minutes after he had gone
+          stance: 'evasive', emotion: 'anxious', statements: ['s-oskar-smoke'], stress: 15,
+          line: L(
+            '(He smooths his tie for a long time.) I went in. I have a key; it is my building. I smelled smoke at the door and I ran. An old man panicked, Detective. That is all.',
+            '(Kravatını uzun uzun düzeltir.) İçeri girdim. Anahtarım var, bina benim. Kapıda duman kokusu aldım ve kaçtım. Yaşlı bir adam paniğe kapıldı, Komiser. O kadar.',
+          ),
+          facts: ['Admits he went into Unit 4 that night; says he smelled smoke and ran'],
+          claims: [{
+            id: 'c-oskar-smoke', text: L('I went in, smelled smoke at the door and ran.', 'İçeri girdim, kapıda duman kokusu alınca kaçtım.'), facts: ['f-oskar-inside'],
+            press: { line: L('Smoke. Thick. I could not see the racks. (His hand goes to his right cuff.)', 'Duman. Kapkara. Rafları göremiyordum. (Eli sağ kol ağzına gider.)') },
+          }],
         },
       ],
     },
@@ -479,7 +514,7 @@ export const oskar: SuspectDef = {
           facts: ['Claims he has not been inside Unit 4 for months'],
           claims: [{
             id: 'c-oskar-notinside', text: L('I haven’t set foot in Agnes’s studio for months.', 'Aylardır Agnes’in atölyesine adım atmadım.'),
-            press: { line: L('Her kingdom. (He says “Agnes” the way one says the name of a pet.)', 'Onun krallığı. (“Agnes” derken bir ev hayvanının adını söyler gibi.)') },
+            press: { line: L('Her kingdom. (He says “Agnes” the way one says the name of a pet.)', 'Onun krallığı. (“Agnes” derken evdeki kedinin adını söyler gibi söylüyor.)') },
             breaks: [{ by: ['f-inspection', 'ev-notice', 'f-selma-ladder', 'f-prints-oskar'] }],
           }],
         },
@@ -515,7 +550,7 @@ export const oskar: SuspectDef = {
       tiers: [
         {
           stance: 'lie', emotion: 'calm', statements: ['s-oskar-codes'],
-          line: L('Each tenant chooses their own code. I wouldn’t know Agnes’s from my own birthday.', 'Her kiracı kendi şifresini seçer. Agnes’inkini kendi doğum günümden ayırt edemem.'),
+          line: L('Each tenant chooses their own code. I couldn’t tell you Agnes’s; I can barely remember my own birthday.', 'Her kiracı kendi şifresini seçer. Agnes’in şifresini nereden bileyim? Kendi doğum günümü zor hatırlıyorum.'),
           facts: ['Claims each tenant chooses their own gate code'],
           claims: [{
             id: 'c-oskar-owncodes', text: L('Each tenant chooses their own gate code.', 'Her kiracı kendi kapı şifresini seçer.'),
@@ -578,7 +613,7 @@ export const oskar: SuspectDef = {
             id: 'c-oskar-heater', text: L('Agnes ran that heater in the drying room every night.', 'Agnes o ısıtıcıyı her gece kurutma odasında çalıştırırdı.'),
             anchor: L('She ran it in the drying room every night.', 'Her gece kurutma odasında çalıştırırdı.'),
             press: {
-              line: L('Every night. Everyone knew. Here — my last letter to her. (He has a copy ready in his breast pocket. Look at the date.)', 'Her gece. Herkes bilirdi. Buyurun — ona yazdığım son mektup. (Kopyası göğüs cebinde hazır duruyor. Tarihe bakın.)'),
+              line: L('Every night. Everyone knew. Here — my last letter to her. (He has a copy ready in his breast pocket.)', 'Her gece. Herkes bilirdi. Buyurun — ona yazdığım son mektup. (Kopyası göğüs cebinde hazır bekliyor.)'),
               evidence: ['ev-warning'],
             },
             breaks: [{ by: ['f-heater-banned', 'f-heater-home', 'f-heater-corner'] }],
@@ -588,16 +623,16 @@ export const oskar: SuspectDef = {
           stance: 'evasive', emotion: 'guarded', stress: 10,
           line: L(
             '(He folds his hands.) Then it was the kiln. That girl of hers was firing it all night — six little pots for some prize. Ask her. I’m a landlord, not a fire investigator.',
-            '(Ellerini kavuşturur.) O zaman fırındır. Onun o kızı bütün gece fırını yaktı — bir ödül için altı ufak kap. Ona sorun. Ben ev sahibiyim, yangın uzmanı değil.',
+            '(Ellerini kavuşturur.) O zaman fırındır. Onun o kızı bütün gece fırını çalıştırdı — bir ödül için altı ufak kap. Ona sorun. Ben ev sahibiyim, yangın uzmanı değil.',
           ),
           facts: ['Blames Selma’s kiln firing'],
           claims: [{
-            id: 'c-oskar-kiln', text: L('Then it was the kiln — Selma was firing it all night.', 'O zaman fırındır — Selma bütün gece onu yaktı.'),
-            anchor: L('That girl of hers was firing it all night — six little pots for some prize.', 'Onun o kızı bütün gece fırını yaktı — bir ödül için altı ufak kap.'),
+            id: 'c-oskar-kiln', text: L('Then it was the kiln — Selma was firing it all night.', 'O zaman fırındır — Selma bütün gece fırını çalıştırdı.'),
+            anchor: L('That girl of hers was firing it all night — six little pots for some prize.', 'Onun o kızı bütün gece fırını çalıştırdı — bir ödül için altı ufak kap.'),
             press: {
               line: L(
-                'Six little pots for some prize. Everyone knows. (Nobody outside your notebook knows whose pots were in that kiln, or why.)',
-                'Bir ödül için altı ufak kap. Herkes biliyor. (O fırında kimin kaplarının olduğunu ve neden orada olduklarını senin defterin dışında kimse bilmiyor.)',
+                'Six little pots for some prize. Everyone knows. (He smiles, as if he has said something kind.)',
+                'Bir ödül için altı ufak kap. Herkes biliyor. (Güzel bir şey söylemiş gibi gülümser.)',
               ),
               facts: ['f-oskar-knew'],
             },
@@ -627,12 +662,12 @@ export const oskar: SuspectDef = {
           stance: 'partial', emotion: 'anxious', stress: 15,
           line: L(
             '(A long breath.) A conditional sale. Conditional, Detective — on vacant possession. Agnes had nine years left on her lease. That deal was dead the day I signed it, and I knew it.',
-            '(Uzun bir nefes.) Şartlı bir satış. Şartlı, Komiser — boş teslim şartıyla. Agnes’in sözleşmesinin bitmesine dokuz yıl vardı. O anlaşma imzaladığım gün ölüydü, ben de biliyordum.',
+            '(Uzun bir nefes.) Şartlı bir satış. Şartlı, Komiser — boş teslim şartıyla. Agnes’in sözleşmesinin bitmesine dokuz yıl vardı. O anlaşma daha imzaladığım gün yatmıştı, ben de biliyordum.',
           ),
           facts: ['Admits the conditional sale; says it was dead because of Agnes’s lease'],
           claims: [{
-            id: 'c-oskar-dead', text: L('The sale was dead from the start: Agnes had nine years left.', 'Satış en başından ölüydü: Agnes’in dokuz yılı vardı.'),
-            press: { line: L('Nine years. (He does not mention clause fourteen. He does not have to look it up, either.)', 'Dokuz yıl. (On dördüncü maddeden hiç söz etmiyor. Bakmasına da gerek yok.)') },
+            id: 'c-oskar-dead', text: L('The sale was dead from the start: Agnes had nine years left.', 'Satış daha başından suya düşmüştü: Agnes’in dokuz yılı vardı.'),
+            press: { line: L('Nine years. (He says it without counting.)', 'Dokuz yıl. (Saymadan söylüyor.)') },
           }],
         },
       ],

@@ -109,7 +109,7 @@ export const locations: CaseDefinition['locations'] = [
       },
       {
         id: 'h-ho-desk', label: L('Desk', 'Masa'), x: 0.51, y: 0.49, reveals: ['ev-contract', 'ev-codelist'],
-        description: L('A heavy desk with a locked drawer. The warrant opens it.', 'Kilitli çekmeceli ağır bir masa. İzin belgesiyle açılıyor.'),
+        description: L('A heavy desk with a locked drawer. The warrant opens it.', 'Kilitli çekmeceli ağır bir masa. Arama kararıyla açılıyor.'),
       },
       {
         id: 'h-ho-files', label: L('Lease files', 'Kira dosyaları'), x: 0.16, y: 0.74, reveals: ['ev-lease'],

@@ -19,7 +19,7 @@ export const meta: CaseDefinition['meta'] = {
     'A fire guts the drying room of Agnes Vos’s pottery in Fennick Yard. The crew blames the kiln that was still hot when they arrived; ' +
       'their own investigator will not sign it. Nobody was hurt — but eleven months of work are gone, and three people had a reason to be at the yard that night.',
     'Fennick Avlusu’nda, Agnes Vos’un çömlek atölyesindeki kurutma odası yanıp kül oldu. İtfaiye ekibi, vardıklarında hâlâ sıcak olan fırını suçluyor; ' +
-      'kendi yangın uzmanları ise raporu imzalamıyor. Yaralanan yok — ama on bir aylık emek gitti ve o gece avluda olmak için üç kişinin sebebi vardı.',
+      'kendi yangın uzmanı ise raporu imzalamıyor. Yaralanan yok — ama on bir aylık emek gitti ve o gece avluda olmak için üç kişinin sebebi vardı.',
   ),
   // PLAN_V2 §4: the first case and the tutorial are free; new cases come with Detective Plus
   tier: 'plus',
@@ -57,7 +57,7 @@ export const briefing: CaseDefinition['briefing'] = {
   preliminaryFindings: [
     L(
       'Fire investigator Ingvar Holm will not confirm the kiln theory until the burn pattern has been read in daylight. He has asked for detectives.',
-      'Yangın inceleme uzmanı Ingvar Holm, yanık izleri gün ışığında okunmadan fırın teorisini onaylamıyor. Dedektif istedi.',
+      'Yangın inceleme uzmanı Ingvar Holm, yanık izleri gün ışığında okunmadan fırın teorisini onaylamıyor. Emniyetten ekip istedi.',
     ),
     L(
       'Fennick Yard is a ring of six workshops round a cobbled yard. Its only gate opens with a keypad, one code per unit. The lane outside passes the municipal camera at the Ostkai junction.',
@@ -101,7 +101,7 @@ export const truth: CaseDefinition['truth'] = {
     { time: '00:50', description: 'Ruth Ekdal opens the bakery at Unit 1.', actors: ['p-ruth'] },
     { time: '01:00', description: 'Dahl pauses the yard recorder from his phone. 01:02 closes his tab; 01:08 takes his coat; 01:10 refuses a car and walks off towards the harbour.', actors: ['oskar'] },
     { time: '01:36', description: 'Dahl opens the gate with the Unit 4 code (camera 01:31 on foot), takes a bottle of lamp oil from his shed and opens Unit 4’s back door with his master key. The kiln is still ticking and Selma’s prize form lies on the bench: he expects the kiln to be blamed.', actors: ['oskar'] },
-    { time: '01:40', description: 'He drags the heater to the racks, plugs it in and sets it to high (the wall switch is off; he does not notice), pours lamp oil from the door to the straw under the racks and lights it with a Harbour Club match. Cap and matchbook drop into the gutter as he leaves.', actors: ['oskar'] },
+    { time: '01:40', description: 'The bottle’s cap is cracked: it has dripped oil from the shed shelf across the yard and the studio floor without his noticing. He drags the heater to the racks, plugs it in and sets it to high (the wall switch is off; he does not notice), empties the oil into the straw under the racks and lights it with a Harbour Club match. Cap and matchbook drop into the gutter as he leaves.', actors: ['oskar'] },
     { time: '01:44', description: 'Dahl leaves by the gate; Ruth sees a man in a long coat cross the yard. Camera 01:49 walking fast towards Strandvej.', actors: ['oskar', 'p-ruth'] },
     { time: '01:58', description: 'Ruth calls the fire service. 02:31 Dahl resumes the recorder from his phone.', actors: ['p-ruth', 'oskar'] },
     { time: 'Sat 07:55', description: 'Dahl books the insurer’s salvage crew to clear Unit 4 on Monday at 16:00. On Saturday night he burns his shoes in the garden incinerator.', actors: ['oskar'] },
@@ -109,7 +109,7 @@ export const truth: CaseDefinition['truth'] = {
   narrative: [
     L(
       'Oskar Dahl had owned Fennick Yard for twenty-two years and had been borrowing against it for ten. In September he signed a conditional sale to Norrhavn Living: €4.2 million, if every unit stood empty by 31 December. Five tenants would go quietly. Agnes Vos had nine years left on her lease and had laughed at his offer to buy her out.',
-      'Oskar Dahl yirmi iki yıldır Fennick Avlusu’nun sahibiydi; on yıldır da onu teminat göstererek borçlanıyordu. Eylülde Norrhavn Living’le şartlı bir satış sözleşmesi imzaladı: bütün birimler 31 Aralık’a kadar boşalırsa 4,2 milyon avro. Beş kiracı sessizce giderdi. Agnes Vos’un sözleşmesinin bitmesine dokuz yıl vardı ve onu satın alma teklifine gülüp geçmişti.',
+      'Oskar Dahl yirmi iki yıldır Fennick Avlusu’nun sahibiydi; on yıldır da onu teminat göstererek borçlanıyordu. Eylülde Norrhavn Living’le şartlı bir satış sözleşmesi imzaladı: bütün birimler 31 Aralık’a kadar boşalırsa 4,2 milyon avro. Beş kiracı sessizce giderdi. Agnes Vos’un sözleşmesinin bitmesine dokuz yıl vardı; kirayı bırakması için yaptığı teklife de gülüp geçmişti.',
     ),
     L(
       'Her lease had one way out: clause 14.2, if the premises were made unfit for use by fire. On Friday afternoon Dahl held his “annual safety inspection”, took the battery out of her smoke alarm and asked her assistant whether anyone worked at weekends. Nobody does, Selma told him.',
@@ -124,12 +124,12 @@ export const truth: CaseDefinition['truth'] = {
       'Dahl, Harbour Club’dayken saat 01:00’de telefonundan avlunun kayıt cihazını durdurdu, 01:08’de paltosunu aldı ve kapıdaki arabayı geri çevirip yürüyerek çıktı. 01:36’da avlu kapısını kendi belirlediği 4 numara şifresiyle açtı, kendi kulübesinden bir şişe gaz yağı aldı ve ana anahtarıyla içeri girdi.',
     ),
     L(
-      'The kiln was still ticking and Selma’s prize form lay on the bench. He thought his luck had turned: they would blame the kiln. He dragged the heater to the racks, plugged it in and turned it to high — never noticing that the switch on the wall was off — poured the oil from the door to the straw under the racks and struck one of the club’s matches. He was out of the gate at 01:44.',
-      'Fırın hâlâ tıkırdıyordu, tezgâhta da Selma’nın yarışma formu duruyordu. Şansının döndüğünü düşündü: suçu fırına atacaklardı. Isıtıcıyı raflara kadar sürükledi, fişe taktı, en yükseğe getirdi — duvardaki anahtarın kapalı olduğunu hiç fark etmedi. Gaz yağını kapıdan rafların altındaki samana kadar döktü ve kulübün kibritlerinden birini çaktı. 01:44’te kapıdan çıkmıştı bile.',
+      'The kiln was still ticking and Selma’s prize form lay on the bench. He thought his luck had turned: they would blame the kiln. He dragged the heater to the racks, plugged it in and turned it to high — never noticing that the switch on the wall was off — emptied the bottle into the straw under the racks and struck one of the club’s matches. He was out of the gate at 01:44.',
+      'Fırın hâlâ tıkırdıyordu, tezgâhta da Selma’nın yarışma formu duruyordu. Şansının döndüğünü düşündü: suçu fırına atacaklardı. Isıtıcıyı raflara kadar sürükledi, fişe taktı, en yükseğe getirdi — duvardaki anahtarın kapalı olduğunu hiç fark etmedi. Şişeyi rafların altındaki samana boşalttı ve kulübün kibritlerinden birini çaktı. 01:44’te kapıdan çıkmıştı bile.',
     ),
     L(
-      'The bottle cap and the matchbook fell into the gutter as he left. At five to eight he rang the insurer to have Unit 4 cleared by Monday; on Saturday night he burned his shoes in the garden.',
-      'Çıkarken şişenin kapağıyla kibrit kutusu oluğa düştü. Sabah sekize beş kala sigortacıyı arayıp 4 numaranın pazartesi boşaltılmasını istedi; cumartesi gecesi de ayakkabılarını bahçede yaktı.',
+      'He never noticed that the cap was cracked. The bottle had wept oil all the way from his shed, across the cobbles and the studio floor, and the trail glowed under the investigators’ lamp the next day. The cap and the matchbook fell into the gutter as he left. At five to eight he rang the insurer to have Unit 4 cleared by Monday; on Saturday night he burned his shoes in the garden.',
+      'Kapağın çatlak olduğunu hiç fark etmedi. Şişe kulübesinden başlayıp arnavutkaldırımı ve atölyenin zemini boyunca damla damla yağ sızdırmıştı; ertesi gün o iz, olay yeri ekibinin lambası altında ışıl ışıl göründü. Çıkarken kapakla kibrit kutusu oluğa düştü. Sabah sekize beş kala sigortacıyı arayıp 4 numaranın pazartesi boşaltılmasını istedi; cumartesi gecesi de ayakkabılarını bahçede yaktı.',
     ),
     L(
       'Everyone else lied for smaller reasons. Selma hid a borrowed kiln and a heater she had been told never to use; Bram hid a crate of rejects. Neither lie was the fire.',
@@ -142,8 +142,8 @@ export const people: CaseDefinition['people'] = [
   {
     id: 'p-agnes', name: 'Agnes Vos', role: L('Studio owner — her work burned', 'Atölye sahibi — işleri yandı'),
     description: L(
-      '66. Tall, short white hair, clay under her nails at every hour. Famous, difficult, generous to strangers and hard on everyone close to her. She was at home in Vesterlund all night.',
-      '66 yaşında. Uzun boylu, kısa beyaz saçlı; tırnaklarının altında her saat çamur. Ünlü, zor, yabancılara cömert, yakınlarına sert. Bütün gece Vesterlund’daki evindeydi.',
+      '66. Tall, short white hair, clay under her nails at every hour. Famous, difficult, generous to strangers and hard on everyone close to her. Lives in Vesterlund.',
+      '66 yaşında. Uzun boylu, kısa beyaz saçlı; tırnaklarının altında her saat çamur. Ünlü, zor, yabancılara cömert, yakınlarına sert. Vesterlund’da oturuyor.',
     ),
   },
   {

@@ -47,12 +47,13 @@ export const kesslerV2Layer: CaseV2 = {
     rounds: [
       {
         id: 'r-opportunity', kind: 'opportunity',
-        defence: L('I left at a quarter past eleven. He was alive when I walked out.', 'On biri çeyrek geçe çıktım. Kapıdan çıkarken yaşıyordu.'),
-        prompt: L('Show that she was still inside after 23:15.', '23:15’ten sonra hâlâ içeride olduğunu göster.'),
-        // wave 4: the neighbour’s lamp list (d-courtyard) and her own earring are other ways in
-        accept: ['d-timeline', 'f-exit-2338', 'f-volvo-out', 'ev-accesslog', 'd-courtyard', 'f-light-2339', 'f-clara-earring'],
+        defence: L('I left at twenty past eleven. Your own log has the door opening. He was alive when I walked out.', 'On biri yirmi geçe çıktım. Kapının açıldığı sizin kaydınızda da var. Çıkarken yaşıyordu.'),
+        prompt: L('Show where she was after 23:20.', '23:20’den sonra nerede olduğunu göster.'),
+        // wave 10: the 23:23 exit was staged from the doorway, so the log and the car alone no longer answer it —
+        // the dark courtyard lamp does (the timeline, the lamp list, the side question)
+        accept: ['d-timeline', 'd-courtyard', 'f-light-2339', 'f-light-dark'],
         assist: ['d-timeline', 'd-entry', 'd-courtyard'], refutes: ['s-clara-visit'],
-        win: L('(She looks at the log for a long time.) … I must have sat with him longer than I thought.', '(Kayda uzun uzun bakar.) … Demek sandığımdan uzun oturmuşum yanında.'),
+        win: L('(She reads it twice.) … Mrs Varga. She counts everything.', '(İki kez okur.) … Varga Hanım. Her şeyi sayar o.'),
         lose: L('You can’t prove what time I walked out of that door.', 'O kapıdan saat kaçta çıktığımı kanıtlayamazsınız.'),
       },
       {
@@ -69,7 +70,7 @@ export const kesslerV2Layer: CaseV2 = {
         prompt: L('Show why she needed him silent that night.', 'O gece onun susmasına neden ihtiyaç duyduğunu göster.'),
         accept: ['d-motive', 'f-halberd-paid', 'f-halberd-bought', 'ev-geneva', 'f-clara-sold'],
         assist: ['d-motive'], refutes: ['s-clara-copy'],
-        win: L('(The lawyer stops writing.) Halberd. … He would have called Miriam first. Then the police.', '(Avukat yazmayı bırakır.) Halberd. … Önce Miriam’ı arayacaktı. Sonra polisi.'),
+        win: L('(Her lawyer leans over and murmurs something; she does not hear him.) Halberd. … He would have called Miriam first. Then the police.', '(Avukatı eğilip bir şey fısıldar; Clara duymaz bile.) Halberd. … Önce Miriam’ı arayacaktı. Sonra polisi.'),
         lose: L('Money troubles are not murder, Detective.', 'Para sıkıntısı cinayet değildir, Komiser.'),
       },
       {
@@ -94,8 +95,8 @@ export const kesslerV2Layer: CaseV2 = {
     ],
     confession: {
       line: L(
-        'He turned his back on me. He was reaching for the phone. He said he’d call Miriam first, and then the police. I don’t remember picking it up. I remember the sound. … I’d like to speak to a lawyer now.',
-        'Bana sırtını döndü. Telefona uzanıyordu. Önce Miriam’ı, sonra polisi arayacağını söyledi. Onu elime aldığımı hatırlamıyorum. Sesi hatırlıyorum. … Artık bir avukatla görüşmek istiyorum.',
+        'He turned his back on me. He was reaching for the phone. He said, “You can explain it to Miriam yourself, Clara.” I don’t remember picking it up. I remember the sound. … Dad never once turned his back on an instrument. He turned it on me.',
+        'Bana sırtını döndü. Telefona uzanıyordu. “Miriam’a kendin açıklarsın, Clara” dedi. Onu elime aldığımı hatırlamıyorum. O sesi hatırlıyorum. … Baba hiçbir çalgıya sırtını dönmezdi. Bana döndü.',
       ),
       statementId: 's-clara-confession',
     },
@@ -111,7 +112,7 @@ export const kesslerV2Layer: CaseV2 = {
         defence: L('My car left that lane at a quarter past ten, Detective. It is on your own camera.', 'Arabam o sokaktan onu çeyrek geçe çıktı, Komiser. Kendi kameranızda var.'),
         collapse: L(
           'Miriam was home before the time of death. Her lawyer has the camera extract before you finish the sentence. The prosecutor withdraws the charge.',
-          'Miriam ölüm saatinden önce evindeydi. Siz cümlenizi bitirmeden avukatı kamera dökümünü masaya koyuyor. Savcı suçlamayı geri çekiyor.',
+          'Miriam ölüm saatinden önce evindeydi. Sen cümleni bitirmeden avukatı kamera dökümünü masaya koyuyor. Savcı suçlamayı geri çekiyor.',
         ),
       },
       leo: {
@@ -139,7 +140,7 @@ export const kesslerV2Layer: CaseV2 = {
       title: L('Clara’s car', 'Clara’nın arabası'),
       text: L(
         'At 23:50 the night desk rings: Clara Kessler’s Volvo is parked outside her building in Vesterlund, and the duty judge will sign a seizure order now. Someone has to stand in the cold while it is lifted and walk the swabs to the night bench — or the morning team can do it and the lab will read them tomorrow.',
-        'Gece 23:50’de nöbet masası arıyor: Clara Kessler’in Volvo’su Vesterlund’daki apartmanının önünde duruyor; nöbetçi hâkim el koyma kararını hemen imzalayacak. Araba çekilirken birinin soğukta beklemesi, svapları da gece tezgâhına kendi eliyle götürmesi lazım — ya da sabah ekibi halleder, laboratuvar da yarın okur.',
+        'Gece 23:50’de nöbet masası arıyor: Clara Kessler’in Volvo’su Vesterlund’daki apartmanının önünde duruyor; nöbetçi hâkim el koyma kararını hemen imzalayacak. Araba çekilirken birinin soğukta beklemesi, sürüntü örneklerini de gece tezgâhına kendi eliyle götürmesi lazım — ya da sabah ekibi halleder, laboratuvar da yarın okur.',
       ),
       choice: {
         prompt: L('Who takes the car?', 'Arabayı kim alsın?'),
@@ -148,7 +149,7 @@ export const kesslerV2Layer: CaseV2 = {
             id: 'fk-morning', label: L('Leave it to the morning team', 'Sabah ekibi halletsin'),
             text: L(
               'You sleep. The car is lifted at eight and the swabs go to the lab: one of your two slots is busy until noon.',
-              'Uyursun. Araba sabah sekizde çekilir, svaplar laboratuvara gider: iki hattından biri öğlene kadar dolu.',
+              'Uyursun. Araba sabah sekizde çekilir, örnekler laboratuvara gider: iki hattından biri öğlene kadar dolu.',
             ),
             grants: { evidence: ['ev-volvo'] },
             lab: 'a-volvo',
@@ -159,7 +160,7 @@ export const kesslerV2Layer: CaseV2 = {
             text: L(
               // wave 6: the option is read before choosing — it says what the night costs, not what the swabs show
               'You stand in the cold while it is lifted and carry the swabs to the night bench yourself. You are home at three with the answer in your pocket, and you start the day an hour late.',
-              'Araba çekilirken soğukta beklersin, svapları gece tezgâhına kendin götürürsün. Saat üçte cevap cebinde eve dönersin; güne bir saat geç başlarsın.',
+              'Araba çekilirken soğukta beklersin, sürüntü örneklerini gece tezgâhına kendin götürürsün. Saat üçte cevap cebinde eve dönersin; güne bir saat geç başlarsın.',
             ),
             grants: { evidence: ['ev-volvo'], facts: ['f-volvo-naphtha'] },
           },
@@ -210,7 +211,7 @@ export const kesslerV2Layer: CaseV2 = {
       title: L('A ping from the pawn registry', 'Rehin kayıtlarından bir sinyal'),
       text: L(
         'At 02:10 the registry flags a Sartory bow pledged yesterday at 09:10 at Kaiser Pfand. The name on the ticket is Leo Brandt. The night sergeant has left the printout on your desk with a single word underlined: “Leo?”',
-        'Gece 02:10’da kayıt sistemi dün sabah 09:10’da Kaiser Pfand’a rehin bırakılmış bir Sartory yayı işaretliyor. Fişteki isim: Leo Brandt. Nöbetçi komiser çıktıyı masana bırakmış, tek kelimenin altını çizmiş: “Leo?”',
+        'Gece 02:10’da kayıt sistemi dün sabah 09:10’da Kaiser Pfand’a rehin bırakılmış bir Sartory yayı işaretliyor. Fişteki isim: Leo Brandt. Nöbetçi amir çıktıyı masana bırakmış, tek kelimenin altını çizmiş: “Leo?”',
       ),
       grants: { evidence: ['ev-pawn'] },
     },
@@ -227,7 +228,7 @@ export const kesslerV2Layer: CaseV2 = {
       title: L('Night desk', 'Gece nöbeti'),
       text: L(
         'The duty sergeant leaves a note: the lab works through the night, results will be waiting in the morning. Underneath, in another hand: “Mrs Achterberg’s lawyer called. She will see you tomorrow, until one o’clock.”',
-        'Nöbetçi komiser bir not bırakmış: laboratuvar gece de çalışıyor, sonuçlar sabah hazır olacak. Altında başka bir el yazısı: “Bayan Achterberg’in avukatı aradı. Yarın görüşecekmiş, saat bire kadar.”',
+        'Nöbetçi amir bir not bırakmış: laboratuvar gece de çalışıyor, sonuçlar sabah hazır olacak. Altında başka bir el yazısı: “Achterberg Hanım’ın avukatı aradı. Yarın görüşecekmiş, saat bire kadar.”',
       ),
     },
     {
@@ -244,7 +245,7 @@ export const kesslerV2Layer: CaseV2 = {
       title: L('The prosecutor calls', 'Savcı arıyor'),
       text: L(
         '“Tomorrow I want a name — and I want it to hold. Bring me opportunity, motive and means, and bring them before lunch.”',
-        '“Yarın bir isim istiyorum — ve sağlam olsun. Fırsatı, saiki ve aracı getir; öğle yemeğinden önce getir.”',
+        '“Yarın bir isim istiyorum — ve sağlam olsun. Fırsatı, saiki, yöntemi getir; hem de öğle yemeğinden önce.”',
       ),
     },
   ],
@@ -303,8 +304,8 @@ export const kesslerV2Layer: CaseV2 = {
       { do: 'collect', evidence: 'ev-cctv', fact: 'f-cyclist-out' },
       { do: 'collect', evidence: 'ev-accesslog', fact: 'f-clara-2304' },
       { do: 'collect', evidence: 'ev-accesslog', fact: 'f-leo-2158' },
-      { do: 'wrongDeduce', deduction: 'd-entry', fills: { who: 'clara', time: '23:02', proof: 'f-volvo-in' } },
-      { do: 'deduce', deduction: 'd-entry', fills: { who: 'clara', time: '23:04', proof: 'f-volvo-in' } },
+      { do: 'wrongDeduce', deduction: 'd-entry', fills: { who: 'clara', time: '23:02', proof: 'f-volvo-in', whose: 'jonas' } },
+      { do: 'deduce', deduction: 'd-entry', fills: { who: 'clara', time: '23:04', proof: 'f-volvo-in', whose: 'jonas' } },
       { do: 'interview', suspect: 'leo' },
       { do: 'topic', suspect: 'leo', topic: 't-evening' },
       { do: 'present', suspect: 'leo', claim: 'c-leo-home', item: 'f-bike-tracks' },
@@ -372,19 +373,22 @@ export const kesslerV2Layer: CaseV2 = {
     { do: 'topic', suspect: 'clara', topic: 't-evening' },
     { do: 'present', suspect: 'clara', claim: 'c-clara-home', item: 'f-clara-2304' },
     { do: 'leave', suspect: 'clara' },
-    { do: 'deduce', deduction: 'd-entry', fills: { who: 'clara', time: '23:04', proof: 'f-volvo-in' } },
-    { do: 'deduce', deduction: 'd-timeline', order: ['k1', 'k2', 'k3', 'k4', 'k5'], outlier: 'k6' },
+    // wave 10: two names on the door — Clara at 23:04 and Jonas's spare at 23:27. The who stays open overnight.
+    { do: 'collect', evidence: 'ev-accesslog', fact: 'f-spare-2327' },
+    { do: 'deduce', deduction: 'd-entry', fills: { who: 'clara', time: '23:04', proof: 'f-volvo-in', whose: 'jonas' } },
+    // the post-mortem runs overnight; the bar's card records go first thing tomorrow
+    { do: 'lab', analysis: 'a-autopsy' },
     { do: 'endDay' },
 
-    // ── day 2: the owner in the morning, the maker after noon, the books in between
+    // ── day 2: Jonas cleared, the lamp list, the owner in the morning, the maker after noon, the books in between
     // (the night fork: the car is taken tonight. The perfect player pays the hour: the morning-team option holds a slot
-    // until noon, which pushes the alibi check or the financial warrant past the end of the day — measured, see K.md)
+    // until noon, which pushes the financial warrant past the end of the day — measured, see K.md)
     { do: 'nightChoice', option: 'fk-tonight' },
     { do: 'labCollect' },
-    { do: 'lab', analysis: 'a-autopsy' },
     { do: 'lab', analysis: 'a-anchor' },
     { do: 'collect', evidence: 'ev-copyreport', fact: 'f-copy-jf' },
     { do: 'collect', evidence: 'ev-copyreport', fact: 'f-is-copy' },
+    { do: 'collect', evidence: 'ev-autopsy', fact: 'f-single-blow' },
     { do: 'interview', suspect: 'miriam' },
     { do: 'topic', suspect: 'miriam', topic: 't-evening' },
     { do: 'present', suspect: 'miriam', claim: 'c-miriam-home', item: 'f-jaguar-in' },
@@ -403,7 +407,11 @@ export const kesslerV2Layer: CaseV2 = {
     { do: 'labCollect' },
     { do: 'collect', evidence: 'ev-anchor', fact: 'f-anchor-2312' },
     { do: 'collect', evidence: 'ev-anchor', fact: 'f-anchor-distance' },
-    { do: 'deduce', deduction: 'd-alibi', fills: { time: '23:12', distance: 'f-anchor-distance' } },
+    { do: 'deduce', deduction: 'd-alibi', fills: { time: '23:12', distance: 'f-anchor-distance', hand: 'o-other' } },
+    { do: 'travel', to: 'loc-varga' },
+    { do: 'inspect', zone: 'z-va-window' },
+    { do: 'collect', evidence: 'ev-lightbook', fact: 'f-light-2339' },
+    { do: 'deduce', deduction: 'd-timeline', order: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], outlier: 'k8' },
     { do: 'travel', to: 'loc-workshop' },
     { do: 'inspect', zone: 'z-toolwall' },
     { do: 'detail', zone: 'z-toolwall', detail: 'd-crooked' },
@@ -414,10 +422,6 @@ export const kesslerV2Layer: CaseV2 = {
     { do: 'inspect', zone: 'z-bows' },
     { do: 'detail', zone: 'z-bows', detail: 'd-slot' },
     { do: 'deduce', deduction: 'd-leo', fills: { who: 'leo', time: '21:58', why: 'o-bow', gone: 'f-cyclist-out' } },
-    { do: 'interview', suspect: 'clara' },
-    { do: 'topic', suspect: 'clara', topic: 't-business' },
-    { do: 'present', suspect: 'clara', claim: 'c-clara-managing', item: 'f-loan' },
-    { do: 'leave', suspect: 'clara' },
     { do: 'interview', suspect: 'jonas' },
     { do: 'topic', suspect: 'jonas', topic: 't-copy' },
     { do: 'present', suspect: 'jonas', claim: 'c-jonas-studies', item: 'f-copy-jf' },
@@ -427,13 +431,16 @@ export const kesslerV2Layer: CaseV2 = {
     { do: 'deduce', deduction: 'd-copy', fills: { what: 'o-copy', maker: 'jonas', client: 'clara' } },
     { do: 'lab', analysis: 'a-finance' },
     { do: 'labCollect' },
-    { do: 'collect', evidence: 'ev-autopsy', fact: 'f-single-blow' },
     { do: 'endDay' },
 
-    // ── day 3: the money, then the prosecutor (the warrant ran overnight: no need to call Geneva)
+    // ── day 3: the money, Clara on the loan, then the prosecutor (the warrant ran overnight: no need to call Geneva)
     { do: 'nightChoice', option: 'fk-letter' },
     { do: 'labCollect' },
     { do: 'collect', evidence: 'ev-geneva', fact: 'f-halberd-paid' },
+    { do: 'interview', suspect: 'clara' },
+    { do: 'topic', suspect: 'clara', topic: 't-business' },
+    { do: 'present', suspect: 'clara', claim: 'c-clara-managing', item: 'f-loan' },
+    { do: 'leave', suspect: 'clara' },
     { do: 'collect', evidence: 'ev-serology', fact: 'f-mallet-blood' },
     { do: 'deduce', deduction: 'd-weapon', fills: { weapon: 'o-mallet', wound: 'f-single-blow', blood: 'f-mallet-blood', rag: 'f-rag-damp' } },
     { do: 'deduce', deduction: 'd-motive', fills: { who: 'clara', sale: 'f-halberd-paid', debt: 'f-clara-loan', deadline: 'f-notice' } },

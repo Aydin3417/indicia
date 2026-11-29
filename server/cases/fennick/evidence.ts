@@ -70,7 +70,7 @@ export const evidence: CaseDefinition['evidence'] = [
   },
   {
     id: 'ev-camreq', code: 'F-04', name: L('Ostkai camera — data request', 'Ostkai kamerası — kayıt talebi'), kind: 'document', role: 'supporting', reliability: 'confirmed',
-    foundAt: L('Desk sergeant’s tray', 'Nöbetçi komiserin evrak sepeti'), relatedPeople: [],
+    foundAt: L('Desk sergeant’s tray', 'Nöbetçi memurun evrak sepeti'), relatedPeople: [],
     description: L(
       'A request to the traffic authority for Friday night’s pictures from the Ostkai junction. Unsigned: they release data only for a criminal inquiry.',
       'Trafik müdürlüğüne, Ostkai kavşağının cuma gecesi görüntüleri için bir talep formu. İmzasız: kayıtları yalnızca bir suç soruşturması için veriyorlar.',
@@ -114,7 +114,7 @@ export const evidence: CaseDefinition['evidence'] = [
   {
     id: 'ev-alarmlift', code: 'F-10', name: L('Print lift: smoke-alarm cover', 'İz kaldırma: duman alarmı kapağı'), kind: 'forensic', role: 'supporting', reliability: 'confirmed', locationId: 'loc-studio',
     foundAt: L('Smoke alarm, above the glaze bench', 'Duman alarmı, sır tezgâhının üstünde'), relatedPeople: [],
-    description: L('One clear set of large prints lifted from the alarm cover’s clip.', 'Alarm kapağının mandalından kaldırılmış, tek ve net bir set iri parmak izi.'),
+    description: L('One clear set of large prints lifted from the alarm cover’s clip.', 'Alarm kapağının mandalından kaldırılmış, tek ve net bir takım iri parmak izi.'),
   },
   {
     id: 'ev-shoeprint', code: 'F-11', name: L('Print lift: shoe in the slip', 'İz kaldırma: çamurdaki ayakkabı'), kind: 'forensic', role: 'supporting', reliability: 'confirmed', locationId: 'loc-studio',
@@ -280,8 +280,27 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('From Dahl’s breast pocket', 'Dahl’ın göğüs cebinden'), relatedPeople: ['oskar', 'p-agnes'],
     description: L('A typed letter from the landlord to Agnes Vos, his copy.', 'Ev sahibinden Agnes Vos’a daktiloyla yazılmış bir mektup; onun nüshası.'),
     body: [
-      L('Dear Agnes — I must warn you once more about the oil heater in your drying room. Should it cause a fire, you will understand that I cannot be responsible.', 'Sevgili Agnes — kurutma odandaki yağlı radyatör konusunda seni bir kez daha uyarmak zorundayım. Bir yangına sebep olursa, sorumluluğun bende olamayacağını anlayacaksın.'),
+      L('Dear Agnes — I must warn you once more about the oil heater in your drying room. Should it cause a fire, you will understand that I cannot be responsible.', 'Sevgili Agnes Hanım, kurutma odanızdaki yağlı radyatör konusunda sizi bir kez daha uyarmak zorundayım. Bir yangına sebep olursa sorumluluğun bende olmayacağını takdir edersiniz.'),
       L('Yours, Oskar — {{f-warning-letter|Thursday 2 October}}', 'Saygılarımla, Oskar — {{f-warning-letter|2 Ekim Perşembe}}'),
+    ],
+  },
+  {
+    // the victim's own voice (narrative review §1.3): a message Agnes left her assistant on Friday evening.
+    // It also feeds the son's thread: he kept ringing the insurer about the drying room that week.
+    id: 'ev-voicemail', code: 'F-33', name: L('Voicemail: Agnes Vos to Selma', 'Sesli mesaj: Agnes Vos’tan Selma’ya'), kind: 'digital', role: 'supporting', reliability: 'confirmed',
+    foundAt: L('Selma Aydın’s phone', 'Selma Aydın’ın telefonu'), relatedPeople: ['p-agnes', 'selma', 'bram'],
+    description: L('Friday, 19:52. Fifty-one seconds.', 'Cuma, 19:52. Elli bir saniye.'),
+    body: [
+      L('Selma, it’s me. I’ve been looking at the big jars since we locked up, and I hate them.', 'Selma, benim. Kapattığımızdan beri o büyük küplere bakıyorum; hiçbirini sevmedim.'),
+      L(
+        '{{f-agnes-doubt|Half of what’s on those racks is tired. The Kunsthalle will hang it anyway, because it says Vos on the bottom}}.',
+        '{{f-agnes-doubt|O raflardakilerin yarısı yorgun iş. Kunsthalle yine de asar; altında Vos yazıyor ya}}.',
+      ),
+      L(
+        'And tell my son {{f-bram-insurer|to stop ringing the insurer about the drying room. Three times this week}}! He makes me feel like a parcel.',
+        'Oğluma da söyle, {{f-bram-insurer|kurutma odası için sigortacıyı arayıp durmasın. Bu hafta üç kere}}! Sanki ben de sigortalanacak bir koliyim.',
+      ),
+      L('Don’t touch my kiln this weekend. I mean it. Monday, eight o’clock.', 'Hafta sonu fırınıma dokunma. Ciddiyim. Pazartesi sekizde.'),
     ],
   },
   {
@@ -373,8 +392,8 @@ export const analyses: CaseDefinition['analyses'] = [
   },
   {
     id: 'a-nyberg', evidenceId: 'ev-contract', discipline: 'records', name: L('Norrhavn Living (the deal file)', 'Norrhavn Living (anlaşma dosyası)'),
-    lockedReason: L('Norrhavn’s lawyers will open their file only on a prosecutor’s request — and only once the motive is clear.', 'Norrhavn’un avukatları dosyalarını yalnızca savcılık talebiyle açar — o da saik netleşince.'),
-    result: [L('Norrhavn’s correspondence with Dahl, and a note its director made after Friday’s dinner.', 'Norrhavn’un Dahl’la yazışmaları ve direktörünün cuma akşamki yemekten sonra aldığı bir not.')],
+    lockedReason: L('Norrhavn’s lawyers will open their file only on a prosecutor’s request — and only once the motive is clear.', 'Norrhavn’ın avukatları dosyalarını yalnızca savcılık talebiyle açar — o da saik netleşince.'),
+    result: [L('Norrhavn’s correspondence with Dahl, and a note its director made after Friday’s dinner.', 'Norrhavn’ın Dahl’la yazışmaları ve direktörünün cuma akşamki yemekten sonra aldığı bir not.')],
     conclusion: L('Dahl promised the buyer an empty Unit 4 — by Monday.', 'Dahl alıcıya boş bir 4 numara sözü vermiş — pazartesiye kadar.'),
     reveals: ['ev-nyberg'],
     v2: { minutes: 180, locked: true },
@@ -413,11 +432,13 @@ export const statements: CaseDefinition['statements'] = [
   { id: 's-bram-seconds', speakerId: 'bram', lane: 'bram', time: '23:18', truthful: true, text: L('Bram: took a crate of his mother’s seconds to sell to Kranz; at Kranz’s 00:20–02:05.', 'Bram: annesinin ıskarta işlerinden bir kasayı Kranz’a satmak için aldı; 00:20–02:05 arası Kranz’daydı.') },
   { id: 's-bram-noselma', speakerId: 'bram', lane: 'bram', truthful: false, text: L('Bram: the studio was empty when he looked in.', 'Bram: uğradığında atölye bomboştu.') },
   { id: 's-bram-fine', speakerId: 'bram', lane: 'bram', truthful: false, text: L('Bram: his money is fine.', 'Bram: parası yerinde.') },
-  { id: 's-bram-cover', speakerId: 'bram', lane: 'bram', truthful: true, text: L('Bram: raised the insurance in August at his mother’s request.', 'Bram: sigortayı ağustosta annesinin isteğiyle yükseltti.') },
+  { id: 's-bram-nocall', speakerId: 'bram', lane: 'bram', truthful: false, text: L('Bram: has not spoken to the insurer since August.', 'Bram: ağustostan beri sigortacıyla konuşmadı.') },
+  { id: 's-bram-cover', speakerId: 'bram', lane: 'bram', truthful: true, text: L('Bram: raised the insurance in August at his mother’s request; rang the insurer that week to cover the drying room.', 'Bram: sigortayı ağustosta annesinin isteğiyle yükseltti; o hafta kurutma odası da kapsansın diye sigortacıyı aradı.') },
   { id: 's-bram-fee', speakerId: 'bram', lane: 'bram', truthful: true, text: L('Bram: in September Dahl offered him a finder’s fee to get his mother out of the lease.', 'Bram: eylülde Dahl, annesini kiradan çıkarırsa ona bir aracılık payı teklif etti.') },
 
   { id: 's-oskar-taxi', speakerId: 'oskar', lane: 'oskar', time: '01:30', truthful: false, text: L('Dahl: took a taxi home from the Harbour Club at half past one.', 'Dahl: Harbour Club’dan saat bir buçukta taksiyle eve döndü.') },
   { id: 's-oskar-walked', speakerId: 'oskar', lane: 'oskar', truthful: false, text: L('Dahl: walked straight home along the harbour.', 'Dahl: liman boyunca doğruca eve yürüdü.') },
+  { id: 's-oskar-smoke', speakerId: 'oskar', lane: 'oskar', time: '01:40', truthful: false, text: L('Dahl: went into Unit 4 only after smelling smoke, and ran.', 'Dahl: 4 numaraya ancak duman kokusu alınca girdi ve kaçtı.') },
   { id: 's-oskar-notinside', speakerId: 'oskar', lane: 'oskar', truthful: false, text: L('Dahl: has not set foot in Unit 4 for months.', 'Dahl: aylardır 4 numaraya adım atmadı.') },
   { id: 's-oskar-beeped', speakerId: 'oskar', lane: 'oskar', time: '15:00', truthful: false, text: L('Dahl: tested the alarm on Friday and it beeped.', 'Dahl: cuma günü alarmı denedi, öttü.') },
   { id: 's-oskar-codes', speakerId: 'oskar', lane: 'oskar', truthful: false, text: L('Dahl: each tenant chooses their own gate code; he does not know them.', 'Dahl: her kiracı kendi kapı şifresini seçer; o bilmez.') },

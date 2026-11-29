@@ -23,7 +23,7 @@ export const clara: SuspectDef = {
     'Home in Vesterlund all evening from about 19:00; in bed before 23:00.',
     'Saat 19:00 sularından itibaren bütün akşam Vesterlund’daki evinde; 23:00’ten önce yatmış.',
   ),
-  actualWhereabouts: 'Home until 22:56. Drove to the workshop after her father’s text, entered 23:04, killed him at 23:19, left 23:38, on camera 23:41.',
+  actualWhereabouts: 'Home until 22:56. Drove to the workshop after her father’s text, entered 23:04, killed him at 23:19. From the back doorway she faked her own exit (23:23) and Jonas’s arrival on his spare fob (23:27). Left 23:38, on camera 23:41.',
   motive: 'Her father had discovered she sold the consigned Guadagnini and replaced it with a copy. He was about to call Miriam Achterberg and the police.',
   secrets: [
     'Took a €900,000 loan against the business without her father’s knowledge.',
@@ -45,17 +45,17 @@ export const clara: SuspectDef = {
     L('I don’t see how that’s relevant. Ask me something I can answer.', 'Bunun konuyla ilgisini göremiyorum. Cevaplayabileceğim bir şey sorun.'),
   ],
   dismissals: [
-    L('And? I don’t see what that has to do with me.', 'Evet? Bunun benimle ne ilgisi var, anlamıyorum.'),
+    L('And? I don’t see what that has to do with me.', 'Ee? Bunun benimle ne alakası var?'),
     L('That’s a workshop object. I’ve seen it a thousand times. What do you want me to say about it?', 'Atölyede duran bir şey bu. Bin kere görmüşümdür. Ne dememi bekliyorsunuz?'),
     L('(She reads it, then squares it neatly on the table.) No. That isn’t relevant.', '(Okur, sonra masanın üstünde düzgünce hizalar.) Hayır. Bunun konuyla ilgisi yok.'),
     L('You’re wasting your afternoon, Detective. And mine.', 'Öğleden sonranızı boşa harcıyorsunuz, Komiser. Benimkini de.'),
-    L('I manage invoices for a living. Show me one that’s wrong and we can talk.', 'Ben faturalarla uğraşırım. Yanlış olan birini gösterin, konuşalım.'),
+    L('Put it in writing, with a date, and I’ll look at it properly.', 'Bunu tarihiyle, yazılı getirin; usulüne uygun bakarım.'),
     L('Is that what passes for evidence now?', 'Artık buna mı kanıt deniyor?'),
   ],
   resists: [
     L('(A pause. She chooses each word.) That proves less than you think it does.', '(Bir an susar. Kelimelerini tek tek seçer.) Bu, sandığınızdan daha azını kanıtlar.'),
-    L('You have a piece. You don’t have the rest.', 'Elinizde bir parça var. Gerisi yok.'),
-    L('(Her hand goes to her ear, then back to the table.) Bring me something complete.', '(Eli kulağına gider, sonra masaya döner.) Bana eksiksiz bir şey getirin.'),
+    L('You have a line in a schedule. You don’t have the schedule.', 'Elinizde takvimden bir satır var. Takvimin kendisi yok.'),
+    L('(Her hand goes to her left ear, then back to the table.) Bring me something complete.', '(Eli sol kulağına gider, sonra masaya döner.) Bana eksiksiz bir şey getirin.'),
   ],
   pushback: [
     L('I’m not going to be shouted at the day after I lost my father. Ask properly or end this.', 'Babamı kaybettiğim günün ertesi bana bağırılmasına izin vermem. Ya düzgün sorun ya da burada bitirelim.'),
@@ -83,7 +83,7 @@ export const clara: SuspectDef = {
         ['where', 'whereabouts', 'alibi', 'home', 'doing', 'went', 'were you', 'drive', 'drove', 'car', 'volvo', 'arrive', 'left', 'leave', 'evening', 'night', 'thursday', 'nerede', 'evdeydi', 'akşam', 'araba', 'gittiniz', 'çıktınız', 'geldiniz'],
         ['evening', 'night', 'thursday', '13', 'eleven', '23:', 'yesterday', 'last night', 'workshop', 'perşembe', 'dün', 'atölye', 'gece'],
       ],
-      evidence: ['ev-cctv', 'ev-accesslog', 'ev-autopsy', 'ev-neighbour'],
+      evidence: ['ev-cctv', 'ev-accesslog', 'ev-autopsy', 'ev-neighbour', 'ev-lightbook'],
       description: 'Where Clara was on the evening of 13 March; whether she went to the workshop; when she arrived and left.',
       tiers: [
         {
@@ -101,19 +101,19 @@ export const clara: SuspectDef = {
         {
           stance: 'lie', emotion: 'anxious', requires: { presentedAny: ['ev-cctv', 'ev-accesslog'] }, statements: ['s-clara-visit'], stress: 20, trust: -10,
           line: L(
-            '(She straightens a cuff that does not need it.) Fine. I drove over. My father called me and he was upset — about the business, about money. I got there just after eleven, we talked, and I left at a quarter past. He was alive. He was angry, and he was alive. I didn’t say so because I knew exactly how it would look.',
-            '(Zaten düzgün duran manşetini düzeltir.) Peki. Arabayla gittim. Babam aradı, çok sinirliydi — işler yüzünden, para yüzünden. On biri biraz geçe oradaydım, konuştuk, on biri çeyrek geçe çıktım. Yaşıyordu. Öfkeliydi ama yaşıyordu. Söylemedim, çünkü bunun nasıl görüneceğini çok iyi biliyordum.',
+            '(She straightens a cuff that does not need it.) Fine. I drove over. My father called me upset about the business and money. I got there just after eleven. I left at twenty past eleven. He was alive. Angry, and alive. Somebody came in after I left. Look at your log. I didn’t say so because I knew what you’d write down.',
+            '(Zaten düzgün duran manşetini düzeltir.) Peki. Arabayla gittim. Babam beni işler ve para yüzünden sinirli sinirli aradı. On biri biraz geçe oradaydım. On biri yirmi geçe çıktım. Yaşıyordu. Öfkeliydi ama yaşıyordu. Ben çıktıktan sonra biri geldi. Kaydınıza bakın. Söylemedim, çünkü ne yazacağınızı biliyordum.',
           ),
-          variants: [L('I was there for ten, fifteen minutes. I left at a quarter past eleven. He was alive.', 'On, on beş dakika kaldım. On biri çeyrek geçe çıktım. Yaşıyordu.')],
-          facts: ['Now admits she drove to the workshop after her father called', 'Claims she arrived just after 23:00 and left at 23:15', 'Claims he was alive and angry about money when she left', 'Says she hid it because of how it would look'],
+          variants: [L('Fifteen minutes, perhaps. I left at twenty past eleven. He was alive.', 'On beş dakika kadar kaldım. On biri yirmi geçe çıktım. Yaşıyordu.')],
+          facts: ['Now admits she drove to the workshop after her father called', 'Claims she arrived just after 23:00 and left at about 23:20', 'Claims he was alive and angry about money when she left', 'Says she hid it because of what the police would think'],
         },
         {
           stance: 'evasive', emotion: 'distressed', requires: { presentedAny: ['ev-autopsy', 'ev-neighbour', 'ev-accesslog'], known: { statements: ['s-clara-visit'] } }, stress: 15, trust: -5,
           line: L(
-            'Then it happened after I left. I don’t know the exact minute I walked out — we were shouting, I wasn’t looking at a clock. Maybe it was later than a quarter past. Maybe I sat in the car. I don’t remember. I don’t remember.',
-            'O zaman ben çıktıktan sonra olmuş. Tam hangi dakika çıktım bilmiyorum — bağırışıyorduk, saate bakmıyordum. Belki çeyrekten sonraydı. Belki arabada oturdum. Hatırlamıyorum. Hatırlamıyorum.',
+            'Then it happened after I left. I don’t know the exact minute — we were shouting, I wasn’t looking at a clock. Maybe it was later. Maybe I went back in for my scarf. I don’t remember. I don’t remember.',
+            'O zaman ben çıktıktan sonra olmuş. Tam dakikasını bilmiyorum — bağırışıyorduk, saate bakmıyordum. Belki daha geçti. Belki atkım için geri girdim. Hatırlamıyorum. Hatırlamıyorum.',
           ),
-          facts: ['Can no longer hold the 23:15 departure', 'Says she does not remember when she left', 'Suggests it happened after she left'],
+          facts: ['Can no longer hold the 23:20 departure', 'Says she does not remember when she left', 'Suggests it happened after she left'],
         },
       ],
     },
@@ -162,7 +162,7 @@ export const clara: SuspectDef = {
           stance: 'evasive', emotion: 'guarded',
           line: L(
             'The Guadagnini belongs to Mrs Achterberg. It’s in the vault, it’s insured, and it’s been on consignment for over a year. My father handled that sale personally.',
-            'Guadagnini Bayan Achterberg’in. Kasada duruyor, sigortalı, bir yılı aşkın süredir bizde konsinye. O satışla babam bizzat ilgileniyordu.',
+            'Guadagnini, Achterberg Hanım’ın. Kasada duruyor, sigortalı, bir yılı aşkın süredir bizde konsinye. O satışla babam bizzat ilgileniyordu.',
           ),
           facts: ['States the violin belongs to Miriam Achterberg and is on consignment', 'Says her father handled the sale personally'],
         },
@@ -177,10 +177,10 @@ export const clara: SuspectDef = {
         {
           stance: 'truth', emotion: 'distressed', requires: { presented: ['ev-geneva'] }, statements: ['s-clara-sale'], stress: 25, trust: 5,
           line: L(
-            '(For the first time she does not finish straightening anything.) The business was going to fail. Eighteen months of losses and a loan my father never knew about. Halberd paid one point one million, it cleared the bank, and nobody had to know. I was going to buy it back before Miriam ever found a buyer. That was the plan. That was the only plan I had.',
-            '(İlk kez elleri bir şeyi düzeltmeye uzanmaz.) İşler batacaktı. On sekiz ay üst üste zarar, babamın hiç bilmediği bir kredi. Halberd bir virgül bir milyon ödedi, para bankadan geçti, kimsenin bilmesine gerek kalmadı. Miriam bir alıcı bulmadan geri alacaktım. Plan buydu. Elimdeki tek plan buydu.',
+            '(For the first time she does not straighten anything.) The business was going to fail. Eighteen months of losses, and a loan my father never knew about. Halberd paid one point one million, it cleared the bank, and nobody had to know. I was going to buy it back before Dad — before my father ever found out. That was the only plan I had.',
+            '(İlk kez elleri bir şeyi düzeltmeye uzanmaz.) İşler batacaktı. On sekiz ay üst üste zarar, babamın hiç bilmediği bir kredi. Halberd bir milyon yüz bin ödedi, para bankadan geçti, kimsenin bilmesine gerek kalmadı. Baba — babam fark etmeden geri alacaktım. Elimdeki tek plan buydu.',
           ),
-          facts: ['Admits she sold the real Guadagnini to Halberd in Geneva for 1.1 million', 'Says the business was failing and there was a loan her father did not know about', 'Says she meant to buy it back'],
+          facts: ['Admits she sold the real Guadagnini to Halberd in Geneva for 1.1 million', 'Says the business was failing and there was a loan her father did not know about', 'Says she meant to buy it back before her father found out'],
         },
       ],
     },
@@ -300,10 +300,10 @@ export const clara: SuspectDef = {
         {
           stance: 'truth', emotion: 'resigned', requires: { presented: ['ev-accesslog', 'ev-serology', 'ev-geneva'], minStress: 70 }, statements: ['s-clara-confession'], stress: -30,
           line: L(
-            'He turned his back on me. He was reaching for the phone. He said he’d call Miriam first, and then the police, and that I could explain it to both of them. I don’t remember picking it up. I remember the sound. … I’d like to speak to a lawyer now.',
-            'Bana sırtını döndü. Telefona uzanıyordu. Önce Miriam’ı, sonra polisi arayacağını, ikisine de benim açıklama yapacağımı söyledi. Onu elime aldığımı hatırlamıyorum. Sesi hatırlıyorum. … Artık bir avukatla görüşmek istiyorum.',
+            'He turned his back on me. He was reaching for the phone. He said, “You can explain it to Miriam yourself, Clara.” I don’t remember picking it up. I remember the sound. … Dad never once turned his back on an instrument. He turned it on me.',
+            'Bana sırtını döndü. Telefona uzanıyordu. “Miriam’a kendin açıklarsın, Clara” dedi. Onu elime aldığımı hatırlamıyorum. O sesi hatırlıyorum. … Baba hiçbir çalgıya sırtını dönmezdi. Bana döndü.',
           ),
-          facts: ['Admits she struck her father as he reached for the phone', 'Says he was about to call Miriam and the police', 'Asks for a lawyer'],
+          facts: ['Admits she struck her father as he reached for the phone', 'Says he was about to call Miriam and the police', 'The guarded “my father” slips to “Dad”'],
         },
       ],
     },

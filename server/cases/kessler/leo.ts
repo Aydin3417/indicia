@@ -81,8 +81,8 @@ export const leo: SuspectDef = {
         {
           stance: 'partial', emotion: 'anxious', requires: { presentedAny: ['ev-accesslog', 'ev-cctv', 'ev-tracks'] }, statements: ['s-leo-return'], stress: 15, trust: -5,
           line: L(
-            '(He laughs, too loud, then stops.) Okay. Okay. I went back. Around ten. I forgot my charger. I was in and out in like fifteen, twenty minutes. Thomas was in the office arguing with some woman — not Clara, older, kind of posh voice. I didn’t go in. When I left he was out at his bench. He was fine. He was totally fine.',
-            '(Fazla yüksek sesle güler, sonra susar.) Tamam. Tamam. Geri döndüm. Saat on gibi. Şarj aletimi unutmuştum. On beş, yirmi dakikada girip çıktım. Thomas ofiste bir kadınla tartışıyordu — Clara değil, daha yaşlı, böyle kibar, havalı bir sesi vardı. İçeri girmedim. Ben çıkarken tezgâhının başındaydı. İyiydi. Gayet iyiydi yani.',
+            '(He laughs, too loud, then stops.) Okay. Okay. I went back. Around ten, for my charger. In and out in like twenty minutes. Thomas was in the office arguing with some woman — not Clara, older, kind of posh. When I left he was at his bench. He was fine. Totally fine.',
+            '(Fazla yüksek sesle güler, sonra susar.) Tamam. Tamam. Geri döndüm. Saat on gibi, şarj aletim için. Yirmi dakikada girip çıktım. Thomas ofiste bir kadınla tartışıyordu — Clara değil, daha yaşlı, böyle kibar, havalı bir ses. Ben çıkarken tezgâhının başındaydı. İyiydi. Gayet iyiydi yani.',
           ),
           facts: ['Admits returning around 22:00, claims it was for a charger', 'Heard Thomas arguing with an older, well-spoken woman in the office', 'Says Thomas was at his bench and fine when he left'],
         },
@@ -105,8 +105,8 @@ export const leo: SuspectDef = {
         {
           stance: 'truth', emotion: 'distressed', requires: { presented: ['ev-pawn'] }, statements: ['s-leo-bow'], stress: 10, trust: 10,
           line: L(
-            '(His voice cracks halfway through the first word.) … I took it. I needed the money — I owe some people, like, actual people. I was going to get it back before anyone noticed, I swear. That’s why I went back that night. That’s the only reason. I didn’t — I would never hurt him. He was fine when I left. Please.',
-            '(Daha ilk kelimede sesi çatlar.) … Ben aldım. Paraya ihtiyacım vardı — birilerine borcum var, yani gerçek insanlara. Kimse fark etmeden geri alacaktım, yemin ederim. O gece o yüzden döndüm. Tek sebebi bu. Ben — ona asla zarar vermezdim. Çıkarken iyiydi. Lütfen.',
+            '(His voice cracks on the first word.) … I took it. I owe some people — like, actual people. I was going to get it back before anyone noticed, I swear. That’s the only reason I went back. I would never hurt him. He was fine when I left. Please.',
+            '(Daha ilk kelimede sesi çatlar.) … Ben aldım. Birilerine borcum var — yani resmen gerçek insanlara. Kimse fark etmeden geri alacaktım, yemin ederim. O gece tek dönme sebebim buydu. Ona asla zarar vermezdim. Ben çıkarken iyiydi. Lütfen.',
           ),
           facts: ['Admits taking the Sartory bow and pawning it', 'Owes money to unofficial lenders', 'Says that was the only reason he went back', 'Says Thomas was fine when he left'],
         },
@@ -130,7 +130,7 @@ export const leo: SuspectDef = {
           stance: 'truth', emotion: 'calm', requires: { known: { statements: ['s-leo-return'] } }, statements: ['s-leo-uv'],
           line: L(
             'He had the big violin under the UV lamp. Holding the scroll up close. And he said, out loud, to nobody — "That’s not right. That’s not right at all." I thought he meant the varnish had got damaged or something. Then I left.',
-            'Büyük kemanı morötesi lambanın altına koymuştu. Kafasını iyice yaklaştırmış bakıyordu. Sonra kimseye değil, sesli sesli — “Bu doğru değil. Bu hiç doğru değil” dedi. Verniğe bir şey oldu sandım. Sonra çıktım.',
+            'Büyük kemanı morötesi lambanın altına koymuştu. Kafasını iyice yaklaştırmış bakıyordu. Sonra kimseye değil, sesli sesli — “Bu o değil… Bu hiç o değil” dedi. Ne demek istediğini anlamadım; verniğe bir şey oldu sandım. Sonra çıktım.',
           ),
           facts: ['Saw Thomas examining the Guadagnini under the UV lamp around 22:15', 'Heard him say "That’s not right"'],
         },
@@ -175,7 +175,7 @@ export const leo: SuspectDef = {
           stance: 'truth', emotion: 'grieving',
           line: L(
             'He was scary. Like, he’d make you redo a bridge five times without saying why. But he once drove me home in a storm and didn’t say a word about it after. He was… yeah.',
-            'Korkutucuydu. Yani bir köprüyü nedenini söylemeden beş kere yeniden yaptırırdı. Ama bir keresinde fırtınada beni arabayla eve bıraktı, sonra bir kere bile lafını etmedi. Öyle biriydi… işte.',
+            'İnsanı korkuturdu. Yani bir köprüyü nedenini söylemeden beş kere yeniden yaptırırdı. Ama bir keresinde fırtınada beni arabayla eve bıraktı, sonra bir kere bile lafını etmedi. Öyle biriydi… işte.',
           ),
           facts: ['Found Thomas strict but quietly kind'],
         },

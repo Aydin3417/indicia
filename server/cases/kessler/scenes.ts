@@ -11,7 +11,7 @@ export const scenes: SceneDef[] = [
         closeUp: { art: 'kessler/body', text: L('Thomas Kessler on his left side between bench and ladder. One wound above the left ear.', 'Thomas Kessler tezgâhla merdiven arasında, sol yanına dönmüş. Sol kulağın üstünde tek bir yara.') },
         facts: ['f-wound-left'],
         details: [
-          { id: 'd-glasses', label: L('Reading glasses', 'Okuma gözlüğü'), text: L('Folded on the bench — not on him. He had taken them off to look at something close.', 'Tezgâhın üstünde katlı — üstünde değil. Yakından bir şeye bakmak için çıkarmış.'), x: 0.23, y: 0.11, facts: ['f-glasses'] },
+          { id: 'd-glasses', label: L('Reading glasses', 'Okuma gözlüğü'), text: L('Folded on the bench beside the lamp — not on him.', 'Lambanın yanında, tezgâhın üstünde katlı duruyor — üstünde değil.'), x: 0.23, y: 0.11, facts: ['f-glasses'] },
           { id: 'd-hands', label: L('His hands', 'Elleri'), text: L('Clean palms, no bruised wrists. Suggestive — but a man can fall without throwing out his hands. Only the pathologist can say.', 'Avuçları temiz, bileklerinde morluk yok. Akla bir şey getiriyor — ama insan ellerini uzatmadan da düşebilir. Bunu ancak adli tabip söyler.'), x: 0.6, y: 0.8, facts: ['f-hands-clean'] },
         ],
       },
@@ -25,11 +25,11 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'd-shelfdust', label: L('Top shelves', 'En üst raflar'), text: L('The dust is unbroken. Nobody reached up there last night.', 'Toz hiç bozulmamış. Dün gece oraya kimse uzanmamış.'), x: 0.5, y: 0.15, facts: ['f-dust-unbroken'] },
+          { id: 'd-shelfdust', label: L('Top shelves', 'En üst raflar'), text: L('An even grey film, unbroken from end to end.', 'Baştan sona bozulmamış, düzgün, gri bir toz tabakası.'), x: 0.5, y: 0.15, facts: ['f-dust-unbroken'] },
           // the early, guaranteed win (PLAYTEST_V2 §7.1): one brush of powder here answers "Not a fall"
           {
             id: 'd-rungs', label: L('Upper rungs (dusted)', 'Üst basamaklar (tozlanmış)'), tool: 'dust', x: 0.66, y: 0.58, r: 0.1,
-            text: L('Powder over the upper rungs: not a print, not the scuff of a sole. Nobody climbed this ladder last night.', 'Üst basamaklara toz: ne bir parmak izi var ne bir taban izi. Dün gece bu merdivene kimse çıkmamış.'),
+            text: L('Powder over the upper rungs: not a print, not the scuff of a sole.', 'Üst basamaklara toz: ne bir parmak izi var ne bir taban izi.'),
             facts: ['f-rungs-clean'],
           },
         ],
@@ -55,7 +55,7 @@ export const scenes: SceneDef[] = [
         id: 'z-bench', label: L('Thomas’s bench', 'Thomas’ın tezgâhı'), hotspotId: 'h-bench', shape: { kind: 'rect', x: 0.34, y: 0.36, w: 0.2, h: 0.13 },
         closeUp: { art: 'kessler/bench', text: L('The UV lamp is still on. An inspection mirror on a stalk beside it. A tuning fork weighs down a stack of papers.', 'UV lambası hâlâ açık. Yanında saplı bir inceleme aynası. Bir diyapazon bir kâğıt destesini bastırıyor.') },
         details: [
-          { id: 'd-lamp', label: L('UV lamp', 'UV lambası'), text: L('Aimed at an empty instrument cradle. Whatever lay here was taken away.', 'Boş bir çalgı beşiğine çevrili. Burada yatan şey alınıp götürülmüş.'), x: 0.2, y: 0.31, facts: ['f-lamp-on'] },
+          { id: 'd-lamp', label: L('UV lamp', 'UV lambası'), text: L('Still warm, aimed at an empty instrument cradle.', 'Hâlâ sıcak; boş bir çalgı beşiğine çevrili.'), x: 0.2, y: 0.31, facts: ['f-lamp-on'] },
           { id: 'd-mirror', label: L('Inspection mirror', 'İnceleme aynası'), text: L('A dental-style mirror on a long stalk, for reading what is written inside a violin.', 'Uzun saplı, dişçi aynası gibi bir ayna; kemanın içinde yazanı okumak için.'), x: 0.75, y: 0.33, facts: ['f-mirror'] },
         ],
       },
@@ -103,8 +103,20 @@ export const scenes: SceneDef[] = [
       },
       {
         id: 'z-frontdoor', label: L('Front door', 'Ön kapı'), hotspotId: 'h-frontdoor', shape: { kind: 'circle', x: 0.5, y: 0.86, r: 0.06 },
-        closeUp: { art: 'kessler/front-door', text: L('Frame and strike plate intact. A thumb-turn on the inside: someone inside let the visitor in, and out.', 'Kasa ve karşılık sacı sağlam. İçeride bir mandal var: ziyaretçiyi içeriden biri alıp içeriden biri çıkarmış.') },
+        closeUp: { art: 'kessler/front-door', text: L('Frame and strike plate intact. A thumb-turn on the inside; no reader on the street side.', 'Kasa ve karşılık sacı sağlam. İçeride bir mandal var; sokak tarafında kart okuyucu yok.') },
         details: [],
+      },
+      {
+        // wave 10 — the spare fobs: noticed once the door log has shown fob #05 (Jonas's spare) at 23:27
+        id: 'z-keys', label: L('Key box', 'Anahtar dolabı'), shape: { kind: 'rect', x: 0.08, y: 0.14, w: 0.1, h: 0.12 },
+        requires: { evidence: ['ev-accesslog'] },
+        closeUp: { art: 'kessler/key-box', text: L('A small steel box on the wall, unlocked. Spare fobs on numbered hooks, a name taped under each.', 'Duvarda küçük, kilitsiz, çelik bir dolap. Numaralı askılarda yedek kartlar; her birinin altına bir isim yapıştırılmış.') },
+        facts: ['f-spare-kept'],
+        details: [{
+          id: 'd-spare', label: L('Hook #05 — J. Feld', '#05 numaralı askı — J. Feld'), x: 0.6, y: 0.5,
+          text: L('The fob is on its hook. The others are furred with dust; this one is clean, and it smells of naphtha.', 'Kart askısında. Ötekilerin üstü toz tutmuş; bu tertemiz ve neft kokuyor.'),
+          facts: ['f-spare-wiped'],
+        }],
       },
       {
         // wave 4 — the second false trail starts here: Miriam gained from his death (on paper)
@@ -121,7 +133,7 @@ export const scenes: SceneDef[] = [
       {
         id: 'z-violincase', label: L('Guadagnini case', 'Guadagnini kutusu'), hotspotId: 'h-violincase', shape: { kind: 'rect', x: 0.48, y: 0.18, w: 0.12, h: 0.08 },
         closeUp: { art: 'kessler/violin-case', text: L('Deep amber varnish, a two-piece back. It looks exactly as it should.', 'Koyu kehribar vernik, iki parça sırt. Tam olması gerektiği gibi görünüyor.') },
-        details: [{ id: 'd-varnish', label: L('Varnish under UV', 'UV altında vernik'), text: L('An even, flat glow. Three-hundred-year-old varnish does not glow like this.', 'Düz, tekdüze bir ışıma. Üç yüz yıllık vernik böyle ışımaz.'), x: 0.5, y: 0.45, tool: 'uv', facts: ['f-varnish-even'] }],
+        details: [{ id: 'd-varnish', label: L('Varnish under UV', 'UV altında vernik'), text: L('An even, flat glow from scroll to tail. No patches, no darker repairs.', 'Salyangozdan kuyruğa kadar düz, tekdüze bir ışıma. Ne bir leke ne koyu bir onarım izi.'), x: 0.5, y: 0.45, tool: 'uv', facts: ['f-varnish-even'] }],
       },
       {
         id: 'z-ledger', label: L('Sign-out ledger', 'Çıkış defteri'), hotspotId: 'h-ledger', shape: { kind: 'rect', x: 0.2, y: 0.62, w: 0.14, h: 0.14 },

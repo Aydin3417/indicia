@@ -251,10 +251,11 @@ test('timeline deductions: the lie must be set aside and the rest ordered', () =
   // this test is about the puzzle, not the clock: the ideal reaches it with 15 minutes left, and since wave 6 misses
   // that cannot be paid in full are capped (see wave6.test.ts)
   s.minute = 0;
-  assert.equal(reason(() => A.deduce(ctx(), 'd-timeline', { order: ['k1', 'k2'], outlier: 'k6' })), 'bad_fill');
-  assert.equal(A.deduce(ctx(), 'd-timeline', { order: ['k1', 'k2', 'k3', 'k5', 'k4'], outlier: 'k6' }).outcome, 'wrong');
-  assert.equal(A.deduce(ctx(), 'd-timeline', { order: ['k1', 'k2', 'k3', 'k4', 'k6'], outlier: 'k5' }).outcome, 'wrong');
-  assert.equal(A.deduce(ctx(), 'd-timeline', { order: ['k1', 'k2', 'k3', 'k4', 'k5'], outlier: 'k6' }).outcome, 'confirmed');
+  // (wave 10: seven cards in order, the eighth is the lie)
+  assert.equal(reason(() => A.deduce(ctx(), 'd-timeline', { order: ['k1', 'k2'], outlier: 'k8' })), 'bad_fill');
+  assert.equal(A.deduce(ctx(), 'd-timeline', { order: ['k1', 'k2', 'k3', 'k5', 'k4', 'k6', 'k7'], outlier: 'k8' }).outcome, 'wrong');
+  assert.equal(A.deduce(ctx(), 'd-timeline', { order: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k8'], outlier: 'k7' }).outcome, 'wrong');
+  assert.equal(A.deduce(ctx(), 'd-timeline', { order: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7'], outlier: 'k8' }).outcome, 'confirmed');
 });
 
 test('the scripted ideal path ends in a confession with three stars', () => {
@@ -359,9 +360,9 @@ test('locale: the server returns only the requested language', () => {
   A.inspect(g.ctx(), 'z-body');
   const trv = projectV2(kessler, g.st, 'x', 'h', [], 'tr');
   const d = trv.deductions.find((x) => x.id === 'd-not-fall')!;
-  assert.equal(d.title, 'Düşme değil');
-  assert.ok(!JSON.stringify(trv).includes('Not a fall'), 'no English shadow copy');
-  assert.equal(projectV2(kessler, g.st, 'x', 'h', [], 'en').deductions.find((x) => x.id === 'd-not-fall')!.title, 'Not a fall');
+  assert.equal(d.title, 'Düşme mi?');
+  assert.ok(!JSON.stringify(trv).includes('A fall?'), 'no English shadow copy');
+  assert.equal(projectV2(kessler, g.st, 'x', 'h', [], 'en').deductions.find((x) => x.id === 'd-not-fall')!.title, 'A fall?');
   // draft content without Turkish falls back to English
   assert.equal(trv.suspects[0].name, 'Clara Kessler');
   assert.equal(localeFromHeader('tr-TR,tr;q=0.9,en;q=0.8'), 'tr');
@@ -391,7 +392,9 @@ test('the v2 view never contains the truth', () => {
   const z = v.scenes.flatMap((sc) => sc.zones).find((x) => x.id === 'z-bench')!;
   assert.ok(z.closeUp!.details.every((d) => d.found || d.label === undefined));
   // the timeline cards are not given in solution order
-  const tl = v.deductions.find((d) => d.id === 'd-timeline');
+  // (wave 10: the timeline opens on day 2, with the lamp list — look just before it is filed)
+  const atTl = upTo(stepIndex((x) => x.do === 'deduce' && x.deduction === 'd-timeline'));
+  const tl = projectV2(kessler, atTl.st, 'x').deductions.find((d) => d.id === 'd-timeline');
   assert.ok(tl?.cards);
   // the finale shows only the current round's defence
   const fi = stepIndex((x) => x.do === 'finale');
@@ -441,7 +444,7 @@ test('validator rejects an ideal path that uses more than 65% of the budget', ()
   const errs = broken((d) => {
     const path = d.v2!.idealPath;
     const pad = (n: number) => Array.from({ length: n }, (_, i) => ({ do: 'travel' as const, to: i % 2 ? 'loc-workshop' : 'loc-back' }));
-    path.splice(path.findIndex((x) => x.do === 'finale'), 0, ...pad(15));
+    path.splice(path.findIndex((x) => x.do === 'finale'), 0, ...pad(13)); // wave 10: day 3 now carries 50 minutes of its own
   });
   assert.deepEqual(errs.filter((e) => !e.startsWith('idealPath uses')), []);
   assert.ok(errs.some((e) => /idealPath uses \d+ of 1440 minutes \(\d+% > 65%\)/.test(e)), errs.join('\n'));

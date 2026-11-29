@@ -96,7 +96,7 @@ test('night fork: offered after day 1 once Clara is placed, answered before anyt
   assert.equal(s.minute, 60, 'the day starts an hour late');
   assert.equal(s.spent, before + 60);
   assert.ok(e.newFacts?.includes('f-volvo-naphtha'));
-  assert.match(e.message!, /svap/); // Turkish; since wave 6 the option text no longer gives the finding away
+  assert.match(e.message!, /sürüntü örnek/); // Turkish (wave 10 glossary: sürüntü örneği, not svap); since wave 6 the option text no longer gives the finding away
   v = projectV2(kessler, ctx().st, 'x');
   assert.equal(v.fork, undefined);
   assert.equal(v.reports[0].fork?.chosen, 'fk-tonight');
@@ -113,10 +113,13 @@ test('night fork: acting without answering settles the default — the lab takes
   assert.ok(!('f-volvo-naphtha' in s.facts), 'the result is not in yet');
   const job = s.lab.find((j) => j.analysisId === 'a-volvo')!;
   assert.equal(job.readyAt - job.submittedAt, 240);
-  // with a slot taken, the ideal morning cannot send both the post-mortem and the alibi check: a real trade
-  A.labSubmit(ctx(), 'a-autopsy');
-  assert.equal(reason(() => A.labSubmit(ctx(), 'a-anchor')), 'lab_full');
+  // with a slot taken, the ideal morning cannot send both the alibi check and another job: a real trade
+  // (wave 10: the post-mortem now runs overnight from day 1; the morning job is the alibi check)
+  A.labSubmit(ctx(), 'a-anchor');
+  assert.equal(reason(() => A.labSubmit(ctx(), 'a-note')), 'lab_full');
   A.wait(ctx(), { until: 'lab' });
+  A.labCollect(ctx());
+  A.wait(ctx(), { until: 'lab' }); // the 150-minute alibi check comes back first, then the swabs
   A.labCollect(ctx());
   assert.ok('f-volvo-naphtha' in s.facts);
 });
