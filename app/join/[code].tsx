@@ -3,6 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { ErrorState, Loading } from '../../src/components/ui';
 import { api, ApiFailure } from '../../src/api/client';
 import { usePrefs } from '../../src/state/prefs';
+import { applyAssistDefault } from '../../src/state/assist';
 import { useT } from '../../src/i18n';
 
 /** Invitation links land here: indicia://join/ABC234 or https://…/join/ABC234 */
@@ -17,6 +18,7 @@ export default function JoinByLink() {
     (async () => {
       try {
         const { sessionId } = await api.join(code ?? '');
+        await applyAssistDefault(sessionId);
         // an invited friend skips the tutorial; it stays in the case library
         setPrefs({ onboarded: true });
         if (alive) router.replace(`/desk/${sessionId}/room`);

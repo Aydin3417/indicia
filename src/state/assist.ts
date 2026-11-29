@@ -1,11 +1,13 @@
-// Wave 10 (U1): the player's assist level, "guided" or "detective".
-// The engine flag belongs to stream G; until a server/profile field exists this preference lives on the device,
-// behind these three functions only. When G lands the API, change `setAssistLevel` to also call it (and hydrate
-// from the profile) — screens read `useAssistLevel()` and do not need to change.
-// Today it drives the one client-side assist that exists: the idle glow near an unexamined spot (prefs.idleAssist).
+// Wave 10: the player's assist level, "guided" or "detective".
+// The engine keeps it per player per session (POST /sessions/:id/v2/assist, view.assistLevel). The device keeps the
+// player's default: changing it in Settings applies it to the open investigations, and every new or joined session
+// gets it right after it starts (`applyAssistDefault`). It also drives the idle glow (prefs.idleAssist).
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { usePrefs } from './prefs';
+import { v2 } from '../api/client';
+import { useDesk } from './desk';
+import { useHq } from './hq';
 
 export type AssistLevel = 'guided' | 'detective';
 
@@ -38,6 +40,31 @@ export function setAssistLevel(level: AssistLevel): void {
   useAssist.setState({ level });
   AsyncStorage.setItem(KEY, level).catch(() => undefined);
   usePrefs.getState().set({ idleAssist: level === 'guided' });
+  void applyToOpenSessions(level);
+}
+
+/** The open investigations: the one on the desk, and every active one in the case list. */
+async function applyToOpenSessions(level: AssistLevel): Promise<void> {
+  const desk = useDesk.getState();
+  const ids = new Set<string>();
+  if (desk.view && desk.view.phase !== 'closed' && desk.view.assistLevel !== level) ids.add(desk.view.sessionId);
+  for (const c of useHq.getState().cases ?? []) if (c.session?.status === 'active') ids.add(c.session.id);
+  await Promise.all([...ids].map(async (id) => {
+    try {
+      const r = await v2.assist(id, level);
+      // the desk shows the new level at once (no rings / counts in detective)
+      if (useDesk.getState().sessionId === id) useDesk.setState({ view: r.view });
+    } catch {
+      // closed, left or offline: the next session start applies the default
+    }
+  }));
+}
+
+/** Right after a session starts or is joined: give it the player's default (guided is the server's own default). */
+export async function applyAssistDefault(sessionId: string): Promise<void> {
+  await hydrateAssistLevel();
+  if (getAssistLevel() !== 'detective') return;
+  await v2.assist(sessionId, 'detective').catch(() => undefined);
 }
 
 /** React hook: the current level. */

@@ -122,7 +122,7 @@ async function request<T>(method: string, path: string, body?: unknown, opts: Re
 export type V2Path =
   | 'travel' | 'inspect' | 'probe' | 'detail' | 'collect' | 'lab' | 'lab/collect'
   | 'interview' | 'interview/leave' | 'topic' | 'press' | 'present' | 'ask'
-  | 'deduce' | 'hint' | 'end-day' | 'finale' | 'finale/answer';
+  | 'deduce' | 'hint' | 'end-day' | 'finale' | 'finale/answer' | 'finale/suggest' | 'assist';
 
 const v2post = (id: string, path: string, body?: unknown) => {
   const clean = path.replace(/^\/+/, '');
@@ -139,6 +139,8 @@ export const v2 = {
   inspect: (id: string, zoneId: string) => v2post(id, 'inspect', { zoneId }),
   probe: (id: string, locationId: string, tool: 'uv' | 'dust', x: number, y: number) => v2post(id, 'probe', { locationId, tool, x, y }),
   detail: (id: string, zoneId: string, detailId: string, tool?: 'uv' | 'dust' | 'camera') => v2post(id, 'detail', { zoneId, detailId, tool }),
+  /** wave 10: tap-to-find — a point (0..1 of the close-up card); the server hit-tests (outcome 'miss' when empty) */
+  tap: (id: string, zoneId: string, x: number, y: number, tool?: 'uv' | 'dust' | 'camera') => v2post(id, 'detail', { zoneId, x, y, tool }),
   collect: (id: string, evidenceId: string, key: string) => v2post(id, 'collect', { evidenceId, key }),
   lab: (id: string, analysisId: string) => v2post(id, 'lab', { analysisId }),
   labCollect: (id: string, analysisId?: string) => v2post(id, 'lab/collect', analysisId ? { analysisId } : {}),
@@ -154,6 +156,8 @@ export const v2 = {
   endDay: (id: string) => v2post(id, 'end-day'),
   finale: (id: string, accusedId: string) => v2post(id, 'finale', { accusedId }),
   finaleAnswer: (id: string, itemId: string) => v2post(id, 'finale/answer', { itemId }),
+  /** wave 10: this player's assist level in this session */
+  assist: (id: string, level: 'guided' | 'detective') => v2post(id, 'assist', { level }),
 };
 
 export const api = {

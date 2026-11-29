@@ -11,6 +11,7 @@ import { Scrim } from '../../src/components/Scrim';
 import { CoverCard } from '../../src/art/components';
 import { useHq, difficultyLabel, caseHref, caseStars } from '../../src/state/hq';
 import { toast } from '../../src/state/toasts';
+import { applyAssistDefault } from '../../src/state/assist';
 import { api, ApiFailure } from '../../src/api/client';
 import { useLocale } from '../../src/i18n';
 import { useShellT } from '../../src/i18n/shell';
@@ -136,6 +137,7 @@ function JoinRoom() {
     setBusy(true);
     try {
       const { sessionId } = await api.join(clean);
+      await applyAssistDefault(sessionId);
       setCode('');
       router.push(`/desk/${sessionId}/room`);
     } catch (e) {
