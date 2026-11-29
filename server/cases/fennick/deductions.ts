@@ -3,6 +3,8 @@
 // The two innocents each have a question that clears them and opens what they know. Four side questions (the alarm,
 // the walk, the recorder, the shoes) are optional; the Proof star needs 10 of 12.
 // Turkish prompts never attach a case suffix to a blank: the filled value would break vowel harmony.
+// Wave 10: prompts are open sentences — they never print the conclusion, never name the culprit and never put a
+// gendered pronoun next to a person blank. The player supplies the conclusion; the confirm text may then say it.
 import type { DeductionDef } from '../../engine/types.ts';
 import { L } from '../text.ts';
 
@@ -10,7 +12,7 @@ export const deductions: DeductionDef[] = [
   {
     id: 'd-origin', kind: 'fill',
     title: L('Where it began', 'Nerede başladı'),
-    prompt: L('The fire did not start in the kiln. It began {where}: {proof}', 'Yangın fırında başlamadı. Başladığı yer: {where}. Kanıtı: {proof}'),
+    prompt: L('The fire began {where}. What shows it: {proof}', 'Yangının başladığı yer: {where}. Bunu gösteren: {proof}'),
     blanks: [
       {
         id: 'where', type: 'choice', label: L('where', 'nerede'),
@@ -35,8 +37,8 @@ export const deductions: DeductionDef[] = [
     id: 'd-oil', kind: 'fill',
     title: L('What fed it', 'Yangını ne besledi'),
     prompt: L(
-      'The racks were set alight with {what}, carried in and poured on the way: {trail} The bottle it came from left its mark outside: {bottle}',
-      'Rafları tutuşturan: {what}. İçeri taşınıp yol boyunca dökülmüş: {trail} Geldiği şişe dışarıda iz bırakmış: {bottle}',
+      'What burned under the racks: {what}. How it got there: {trail} What it came in: {bottle}',
+      'Rafların altında yanan: {what}. Oraya nasıl geldiği: {trail} Neyin içinde geldiği: {bottle}',
     ),
     blanks: [
       {
@@ -55,16 +57,16 @@ export const deductions: DeductionDef[] = [
     requires: { facts: ['f-uv-trail'] },
     effects: [{ type: 'unlock', target: 'zone:z-fy-shed' }],
     confirmText: L(
-      'Lamp oil, poured from the door to the straw. In this yard there is one store of it — the landlord’s padlocked shed. The fire service cuts the padlock.',
-      'Gaz yağı; kapıdan samana kadar dökülmüş. Bu avluda onun tek bir deposu var — ev sahibinin asma kilitli kulübesi. İtfaiye asma kilidi kesiyor.',
+      'Lamp oil, emptied into the straw — and dripping all the way in from the door, out of a bottle with a split cap. In this yard there is one store of it: the landlord’s padlocked shed. The fire service cuts the padlock.',
+      'Gaz yağı; samana boşaltılmış. Kapağı çatlak bir şişeden kapıdan içeriye kadar da damla damla akmış. Bu avluda onun tek bir deposu var: ev sahibinin asma kilitli kulübesi. İtfaiye asma kilidi kesiyor.',
     ),
   },
   {
     id: 'd-staged', kind: 'fill',
     title: L('The heater that never ran', 'Hiç çalışmayan ısıtıcı'),
     prompt: L(
-      'At {time} the heater was still in its corner, unplugged: {corner} Somebody dragged it to the racks afterwards and plugged it in where it could never run: {socket}',
-      'Saat {time} olduğunda ısıtıcı hâlâ köşesindeydi, fişi çekiliydi: {corner} Biri onu sonradan raflara sürükleyip asla çalışamayacağı bir prize taktı: {socket}',
+      'At {time} the heater stood in its corner: {corner} In the morning it was against the racks, plugged in, dial on high. Whether it ever ran: {socket}',
+      'Saat {time} olduğunda ısıtıcı köşesindeydi: {corner} Sabah raflara dayalı, fişe takılı, düğmesi en yüksekte bulundu. Hiç çalışıp çalışmadığı: {socket}',
     ),
     blanks: [
       { id: 'time', type: 'time', label: L('when', 'saat'), accept: ['00:40'] },
@@ -78,15 +80,15 @@ export const deductions: DeductionDef[] = [
     ),
     confirmText: L(
       'Staged. Whoever came after twenty to one wanted a heater fire, and never noticed the switch on the wall was off.',
-      'Sahnelenmiş. Biri yirmi kaladan sonra gelen, yangın ısıtıcıdan çıkmış gibi görünsün istemiş; duvardaki anahtarın kapalı olduğunu ise hiç fark etmemiş.',
+      'Sahnelenmiş. Biri yirmi kaladan sonra gelen kişi, yangın ısıtıcıdan çıkmış gibi görünsün istemiş; duvardaki anahtarın kapalı olduğunu ise hiç fark etmemiş.',
     ),
   },
   {
     id: 'd-selma', kind: 'fill',
     title: L('The kiln’s secret', 'Fırının sırrı'),
     prompt: L(
-      'The kiln was fired by {who}, who let herself in at {time} to fire her own pieces: {pots} She was gone well before the fire: {gone}',
-      'Fırını yakan: {who}. Kendi parçalarını pişirmek için içeri girdiği saat: {time}. Kanıtı: {pots} Yangından çok önce gitmişti: {gone}',
+      'The kiln was fired by {who}, who came in at {time}: {pots} Gone before the fire, or not: {gone}',
+      'Fırını çalıştıran: {who}. Geldiği saat: {time}. Kanıtı: {pots} Yangından önce gidip gitmediği: {gone}',
     ),
     blanks: [
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['selma'] },
@@ -105,8 +107,8 @@ export const deductions: DeductionDef[] = [
     id: 'd-bram', kind: 'fill',
     title: L('The son’s crate', 'Oğlun kasası'),
     prompt: L(
-      '{who} drove in at {time} for a crate of his mother’s rejects — {crate} — and spent the hours of the fire across town: {where}',
-      'Annesinin ıskartalarından bir kasa almak için arabayla giren: {who}; saat {time}. Kanıtı: {crate} Yangın saatlerinde şehrin öbür ucundaydı: {where}',
+      'The van that came in at {time} was driven by {who}. What left with it: {crate} Where the driver was when the fire started: {where}',
+      'Saat {time} olduğunda giren minibüsü kullanan: {who}. Minibüsle giden: {crate} Yangın başladığında sürücünün olduğu yer: {where}',
     ),
     blanks: [
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['bram'] },
@@ -129,8 +131,8 @@ export const deductions: DeductionDef[] = [
     id: 'd-gate', kind: 'fill',
     title: L('Who had the code', 'Şifre kimdeydi'),
     prompt: L(
-      'At {time} somebody opened the gate with the Unit 4 code. Agnes, Bram and Selma are not the only ones who know it: {who} sets every tenant’s code — {proof}',
-      'Saat {time} sularında biri kapıyı 4 numaranın şifresiyle açtı. O şifreyi bilenler yalnızca Agnes, Bram ve Selma değil. Bütün kiracıların şifresini belirleyen kişi: {who}. Kanıtı: {proof}',
+      'At {time} the gate opened on the Unit 4 code. Who else knew that code: {who}. How: {proof}',
+      'Saat {time} olduğunda kapı 4 numaranın şifresiyle açıldı. Bu şifreyi bilen bir kişi daha: {who}. Nereden bildiği: {proof}',
     ),
     blanks: [
       { id: 'time', type: 'time', label: L('when', 'saat'), accept: ['01:36'] },
@@ -149,13 +151,13 @@ export const deductions: DeductionDef[] = [
     title: L('The night at Fennick Yard', 'Fennick Avlusu’nda o gece'),
     prompt: L('Put the night in order. One card did not happen: set it aside.', 'Geceyi sıraya koy. Kartlardan biri hiç yaşanmadı: onu ayır.'),
     cards: [
-      { id: 'k1', text: L('Selma lets herself in to fire her pots', 'Selma parçalarını pişirmek için içeri giriyor') },
+      { id: 'k1', text: L('Somebody starts the big kiln', 'Biri büyük fırını çalıştırıyor') },
       { id: 'k2', text: L('A van drives out of the yard', 'Bir minibüs avludan çıkıyor') },
-      { id: 'k3', text: L('Selma leaves on foot', 'Selma yürüyerek çıkıyor') },
+      { id: 'k3', text: L('Someone walks out of the yard', 'Biri avludan yürüyerek çıkıyor') },
       { id: 'k4', text: L('The yard camera stops recording', 'Avlu kamerasının kaydı duruyor') },
-      { id: 'k5', text: L('Dahl takes his coat from the club cloakroom', 'Dahl kulübün vestiyerinden paltosunu alıyor') },
+      { id: 'k5', text: L('Coat no. 31 leaves the club cloakroom', '31 numaralı palto kulübün vestiyerinden çıkıyor') },
       { id: 'k6', text: L('The gate opens on the Unit 4 code once more', 'Kapı bir kez daha 4 numaranın şifresiyle açılıyor') },
-      { id: 'k7', text: L('A taxi drops Dahl at his front door', 'Bir taksi Dahl’ı evinin kapısına bırakıyor') },
+      { id: 'k7', text: L('The club door calls a car after one o’clock', 'Kulübün kapısı saat birden sonra araç çağırıyor') },
     ],
     order: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'],
     outlier: 'k7',
@@ -170,15 +172,15 @@ export const deductions: DeductionDef[] = [
     ],
     confirmText: L(
       'Bram and Selma were gone before the camera went blind. Twenty-eight minutes after Dahl took his coat, the gate opened on the Unit 4 code — and no taxi ever came for him. The duty judge signs warrants for his desk and his house.',
-      'Bram da Selma da kamera kör olmadan gitmişti. Dahl paltosunu aldıktan yirmi sekiz dakika sonra kapı 4 numaranın şifresiyle açıldı — ve onu almaya hiçbir taksi gelmedi. Nöbetçi hâkim masası ve evi için arama izni veriyor.',
+      'Bram da Selma da kamera kör olmadan gitmişti. Dahl paltosunu aldıktan yirmi sekiz dakika sonra kapı 4 numaranın şifresiyle açıldı — ve onu almaya hiçbir taksi gelmedi. Nöbetçi hâkim masası ve evi için arama kararı veriyor.',
     ),
   },
   {
     id: 'd-motive', kind: 'fill',
-    title: L('The motive', 'Saik'),
+    title: L('The motive', 'Sebep'),
     prompt: L(
-      '{who} needed Unit 4 empty by New Year — {deal} — and Agnes’s lease had one way out: {clause} He had already tried to buy her out: {offer}',
-      'Yılbaşına kadar 4 numaranın boşalmasına ihtiyacı olan: {who}. Sebebi: {deal} Agnes’in sözleşmesinin tek bir çıkış yolu vardı: {clause} Onu daha önce parayla çıkarmayı da denemişti: {offer}',
+      'Who needed Unit 4 empty: {who}. Why: {deal} What a fire does to the lease: {clause} What was tried first: {offer}',
+      '4 numaranın boşalmasına ihtiyacı olan: {who}. Neden: {deal} Yangının sözleşmeye etkisi: {clause} Önce denenen yol: {offer}',
     ),
     blanks: [
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['oskar'] },
@@ -203,8 +205,8 @@ export const deductions: DeductionDef[] = [
     id: 'd-alarm', kind: 'fill',
     title: L('The silent alarm', 'Susan alarm'),
     prompt: L(
-      'The alarm could not sound — {empty} — because its battery was in a shed only one man can open: {battery} The last hands on it were {who}’s, on Friday afternoon: {when}',
-      'Alarm ötemezdi — {empty} — çünkü pili yalnızca bir adamın açabildiği bir kulübedeydi: {battery} Ona son dokunan kişi cuma öğleden sonra şuydu: {who}. Kanıtı: {when}',
+      'The alarm stayed silent: {empty} Its battery turned up here: {battery} The last person to handle the alarm: {who}. When: {when}',
+      'Alarm susmuştu: {empty} Pili şurada çıktı: {battery} Alarma son dokunan: {who}. Ne zaman: {when}',
     ),
     blanks: [
       { id: 'empty', type: 'fact', label: L('the alarm', 'alarm'), accept: ['f-no-battery', 'f-alarm-silent'] },
@@ -222,8 +224,8 @@ export const deductions: DeductionDef[] = [
     id: 'd-walk', kind: 'fill',
     title: L('The walk from the club', 'Kulüpten yürüyüş'),
     prompt: L(
-      'Dahl left the club {how} at {time} — {proof} — and at {seen} a man in a long coat passed the Ostkai camera into Fennick Lane.',
-      'Dahl kulüpten şöyle çıktı: {how}; saat {time}. Kanıtı: {proof} Saat {seen} olduğunda da uzun paltolu bir adam Ostkai kamerasının önünden Fennick Sokağı’na girdi.',
+      'The last guest left the club {how} at {time}: {proof} At {seen} a man in a long coat passed the Ostkai camera into Fennick Lane.',
+      'Kulüpten son çıkan misafir: {how}; saat {time}. Kanıtı: {proof} Saat {seen} olduğunda uzun paltolu bir adam Ostkai kamerasının önünden Fennick Sokağı’na girdi.',
     ),
     blanks: [
       {
@@ -249,8 +251,8 @@ export const deductions: DeductionDef[] = [
     id: 'd-recorder', kind: 'fill',
     title: L('The blind camera', 'Kör kamera'),
     prompt: L(
-      'The yard camera did not fail: {log} It was paused from {who}’s own phone, while he was still at the club: {club}',
-      'Avlu kamerası arızalanmadı: {log} Durduran telefonun sahibi: {who}. Üstelik o sırada hâlâ kulüpteydi: {club}',
+      'Why the yard camera stopped: {log} Whose phone it answered to: {who}. Where that phone’s owner was at the time: {club}',
+      'Avlu kamerasının neden durduğu: {log} Durdurma komutunun geldiği telefonun sahibi: {who}. O sırada nerede olduğu: {club}',
     ),
     blanks: [
       { id: 'log', type: 'fact', label: L('the log', 'kayıt'), accept: ['f-dvr-paused'] },
@@ -267,8 +269,8 @@ export const deductions: DeductionDef[] = [
     id: 'd-shoes', kind: 'fill',
     title: L('The shoes', 'Ayakkabılar'),
     prompt: L(
-      'The prints in the slip by the back door — {print} — were left by a leather sole with a ring of heel nails. The same heel was burning in {who}’s garden: {ash}',
-      'Arka kapının dibindeki çamurdaki izleri — {print} — topuğunda halka hâlinde çiviler olan deri bir taban bırakmış. Aynı topuk şu kişinin bahçesinde yanıyordu: {who}. Kanıtı: {ash}',
+      'The prints by the back door: {print} A matching heel turned up in a garden incinerator. Whose garden: {who}. What was left of it: {ash}',
+      'Arka kapının dibindeki izler: {print} Bunlara uyan bir topuk bir bahçe sobasında çıktı. Kimin bahçesi: {who}. Geriye kalan: {ash}',
     ),
     blanks: [
       { id: 'print', type: 'fact', label: L('the prints', 'izler'), accept: ['f-shoeprint'] },

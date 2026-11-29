@@ -49,9 +49,9 @@ export const fennickV2Layer: CaseV2 = {
         id: 'r-fy-opportunity', kind: 'opportunity',
         defence: L('I took a taxi from the club at half past one and was in bed by two. I was nowhere near that yard.', 'Bir buçukta kulüpten taksiye bindim, ikide yataktaydım. O avlunun yakınından bile geçmedim.'),
         prompt: L('Show that he was at Fennick Yard when the gate opened at 01:36.', 'Kapı 01:36’da açıldığında Fennick Avlusu’nda olduğunu göster.'),
-        accept: ['d-timeline', 'd-walk', 'd-shoes', 'f-teo-foot', 'f-walker-0131', 'f-no-taxi', 'f-oskar-knew', 'f-oskar-passed', 'f-ash-sole'],
+        accept: ['d-timeline', 'd-walk', 'd-shoes', 'f-teo-foot', 'f-walker-0131', 'f-no-taxi', 'f-oskar-knew', 'f-oskar-passed', 'f-oskar-inside', 'f-ash-sole'],
         assist: ['d-timeline', 'd-walk', 'd-shoes'], refutes: ['s-oskar-taxi'],
-        win: L('(He reaches for a glass of water that is not there.) … I may have walked. The air was good.', '(Orada olmayan bir su bardağına uzanır.) … Yürümüş olabilirim. Hava güzeldi.'),
+        win: L('(He smooths his tie. Then again.) … I may have walked. The air was good.', '(Kravatını düzeltir. Bir daha.) … Yürümüş olabilirim. Hava güzeldi.'),
         lose: L('A man in a coat on a traffic camera. Hallstedt is full of men in coats.', 'Trafik kamerasında paltolu bir adam. Hallstedt paltolu adamlarla dolu.'),
       },
       {
@@ -69,7 +69,7 @@ export const fennickV2Layer: CaseV2 = {
         prompt: L('Show why he needed Unit 4 empty.', '4 numaranın boşalmasına neden ihtiyacı olduğunu göster.'),
         accept: ['d-motive', 'f-norrhavn', 'f-clause14', 'f-margin', 'f-bridging', 'f-nyberg-monday'],
         assist: ['d-motive'], refutes: ['s-oskar-nodeal'],
-        win: L('(The solicitor stops writing.) Thirty-first of December. Everything was due on the thirty-first.', '(Avukat yazmayı bırakır.) Otuz bir Aralık. Her şeyin vadesi otuz bir Aralık’tı.'),
+        win: L('(The solicitor puts a hand on his sleeve. He shakes it off.) Thirty-first of December. Everything fell due on the thirty-first.', '(Avukat elini onun koluna koyar; Dahl silkeleyip atar.) Otuz bir Aralık. Her şeyin vadesi otuz bir Aralık’tı.'),
         lose: L('Landlords sell buildings every day. That is not arson.', 'Ev sahipleri her gün bina satar. Bu kundaklama değil.'),
       },
       {
@@ -83,7 +83,7 @@ export const fennickV2Layer: CaseV2 = {
       },
       {
         id: 'r-fy-staging', kind: 'staging',
-        defence: L('That old heater was a fire waiting to happen. Every tenant in the yard warned her.', 'O eski ısıtıcı patlamaya hazır bir bombaydı. Avludaki her kiracı onu uyarmıştı.'),
+        defence: L('That old heater should have gone to the tip years ago. Every tenant in the yard told her so.', 'O eski ısıtıcı yıllar önce hurdaya gitmeliydi. Avludaki bütün kiracılar ona söyledi.'),
         prompt: L('Show that the heater was a stage prop.', 'Isıtıcının bir sahne aksesuarı olduğunu göster.'),
         accept: ['d-staged', 'f-socket-off', 'f-heater-cold', 'f-heater-corner', 'f-warning-letter'],
         assist: ['d-staged'], refutes: ['s-oskar-heater'],
@@ -93,8 +93,8 @@ export const fennickV2Layer: CaseV2 = {
     ],
     confession: {
       line: L(
-        'Twenty-two years I kept that yard standing. The bank wanted it by Christmas and she wanted nine more years. The kiln was still ticking when I came in; the girl’s prize form was on the bench, and I thought — good, they’ll blame the kiln. I only meant the racks. Straw and paper. … I would like my solicitor to speak now.',
-        'Yirmi iki yıl o avluyu ayakta tuttum. Banka Noel’e kadar istiyordu, o ise dokuz yıl daha. İçeri girdiğimde fırın hâlâ tıkırdıyordu; kızın yarışma formu tezgâhın üstündeydi ve düşündüm ki — iyi, suçu fırına atarlar. Yalnızca rafları kastetmiştim. Saman ve kâğıt. … Bundan sonrasını avukatım konuşsun.',
+        'Twenty-two years I kept that yard standing, and she wanted nine more. The kiln was still ticking, the girl’s form lay on the bench — good, I thought, they’ll blame the kiln. I never felt the bottle leak. I only meant the racks. I never once thought about what was standing on them. … Forty pieces. She’ll make forty more. She always does.',
+        'Yirmi iki yıl o avluyu ayakta tuttum; o ise dokuz yıl daha istiyordu. Fırın hâlâ tıkırdıyordu, kızın formu tezgâhın üstündeydi — iyi, dedim, suçu fırına atarlar. Şişenin sızdırdığını hiç fark etmedim. Sadece raflar yansın istemiştim. Üstlerinde ne durduğunu bir kez bile düşünmedim. … Kırk parça. Kırk tane daha yapar. Hep yapar.',
       ),
       statementId: 's-oskar-confession',
     },
@@ -169,8 +169,8 @@ export const fennickV2Layer: CaseV2 = {
       id: 'n1-solicitor', afterDay: 1, requires: { statements: ['s-oskar-taxi'] },
       title: L('A solicitor rings', 'Bir avukat arıyor'),
       text: L(
-        'At 21:00 Dahl’s solicitor rings the desk, pleasant and unhurried: his client will gladly help again tomorrow, but only until one o’clock — Sunday lunch is a family matter. Pleasant solicitors on a Saturday night are a bad sign.',
-        'Saat 21:00’de Dahl’ın avukatı masayı arıyor; kibar ve acelesiz: müvekkili yarın da memnuniyetle yardımcı olur, ama yalnızca saat bire kadar — pazar yemeği aile meselesiymiş. Cumartesi gecesi bu kadar kibar avukatlar iyiye işaret değildir.',
+        'At 21:00 Dahl’s solicitor rings the desk, pleasant and unhurried: his client will gladly help again tomorrow, but only until one o’clock — Sunday lunch is a family matter. Before he rings off he spells his client’s name for you. Twice.',
+        'Saat 21:00’de Dahl’ın avukatı masayı arıyor; kibar ve acelesiz: müvekkili yarın da memnuniyetle yardımcı olur, ama yalnızca saat bire kadar — pazar yemeği aile meselesiymiş. Kapatmadan önce müvekkilinin adını sana harf harf söylüyor. İki kez.',
       ),
     },
     {
@@ -178,7 +178,7 @@ export const fennickV2Layer: CaseV2 = {
       title: L('Night desk', 'Gece nöbeti'),
       text: L(
         'The duty sergeant leaves a note: Agnes Vos rang twice to ask whether the pieces on the seconds shelf survived. Underneath, in another hand: “Holm says the room stays sealed until Monday.”',
-        'Nöbetçi komiser bir not bırakmış: Agnes Vos iki kez arayıp ıskarta rafındaki parçaların kurtulup kurtulmadığını sormuş. Altında başka bir el yazısıyla: “Holm, oda pazartesiye kadar mühürlü kalacak diyor.”',
+        'Nöbetçi memur bir not bırakmış: Agnes Vos iki kez arayıp ıskarta rafındaki parçaların kurtulup kurtulmadığını sormuş. Altında başka bir el yazısıyla: “Holm, oda pazartesiye kadar mühürlü kalacak diyor.”',
       ),
     },
     {
@@ -212,8 +212,8 @@ export const fennickV2Layer: CaseV2 = {
       id: 'n2-nyberg', afterDay: 2, requires: { deductions: ['d-motive'] },
       title: L('The developer rings', 'Müteahhit arıyor'),
       text: L(
-        'At 22:00 Karl Nyberg of Norrhavn rings the desk to say the purchase is suspended “pending your inquiry”. He adds, unasked, that at Friday’s dinner Dahl told him Unit 4 “won’t be a problem by Monday”. He thought it was the brandy talking.',
-        'Saat 22:00’de Norrhavn’dan Karl Nyberg masayı arayıp satın almanın “soruşturmanız sonuçlanana kadar” askıya alındığını söylüyor. Kimse sormadan da ekliyor: cuma akşamki yemekte Dahl ona 4 numaranın “pazartesiye sorun olmaktan çıkacağını” söylemiş. O da konyaktan konuşuyor sanmış.',
+        'At 22:00 Karl Nyberg of Norrhavn rings the desk to say the purchase is suspended “pending your inquiry”. He adds, unasked, that at Friday’s dinner Dahl told him Unit 4 “won’t be a problem by Monday”. He put it down to the brandy.',
+        'Saat 22:00’de Norrhavn’dan Karl Nyberg masayı arayıp satın almanın “soruşturmanız sonuçlanana kadar” askıya alındığını söylüyor. Kimse sormadan da ekliyor: cuma akşamki yemekte Dahl ona 4 numaranın “pazartesiye sorun olmaktan çıkacağını” söylemiş. O da konyağın etkisiyle söyledi sanmış.',
       ),
       grants: { facts: ['f-nyberg-monday'] },
     },
@@ -222,7 +222,7 @@ export const fennickV2Layer: CaseV2 = {
       title: L('The prosecutor calls', 'Savcı arıyor'),
       text: L(
         '“The crew clears that room at four tomorrow and the insurer pays on Tuesday. Bring me a name in the morning — with the means, the motive and the night.”',
-        '“Ekip yarın saat dörtte o odayı boşaltıyor, sigorta da salı günü ödüyor. Sabah bana bir isim getir — aracıyla, saikiyle ve o geceyle birlikte.”',
+        '“Ekip yarın saat dörtte o odayı boşaltıyor, sigorta da salı günü ödüyor. Sabah bana bir isim getir — yöntemiyle, saikiyle ve o geceyle birlikte.”',
       ),
     },
   ],

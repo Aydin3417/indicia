@@ -18,8 +18,8 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'd-fy-vee', label: L('The point of the V', 'V’nin ucu'), text: L('The V starts at floor level under the middle rack — the lowest, deepest burn in the room. The kiln is four metres away.', 'V, ortadaki rafın altında, yer hizasında başlıyor — odadaki en alçak, en derin yanık. Fırın dört metre ötede.'), x: 0.47, y: 0.66, facts: ['f-v-pattern'] },
-          { id: 'd-fy-straw', label: L('Under the racks', 'Rafların altı'), text: L('Charred straw and the curled black leaves of wrapping paper. Whatever burned first, burned here.', 'Kömürleşmiş saman ve kıvrılmış, kapkara ambalaj kâğıtları. İlk ne yandıysa burada yandı.'), x: 0.2, y: 0.72, facts: ['f-straw'] },
+          { id: 'd-fy-vee', label: L('The point of the V', 'V’nin ucu'), text: L('The point of the V sits at floor level under the middle rack. The concrete there is charred black and flaking.', 'V’nin ucu yer hizasında, ortadaki rafın altında. Oradaki beton kapkara kömürleşmiş, pul pul dökülüyor.'), x: 0.47, y: 0.66, facts: ['f-v-pattern'] },
+          { id: 'd-fy-straw', label: L('Under the racks', 'Rafların altı'), text: L('Charred straw and the curled black leaves of wrapping paper, burned down to the floor.', 'Kömürleşmiş saman ve kıvrılmış, kapkara ambalaj kâğıtları; yere kadar yanmış.'), x: 0.2, y: 0.72, facts: ['f-straw'] },
         ],
       },
       {
@@ -41,7 +41,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'd-fy-plug', label: L('Dial and plug', 'Düğme ve fiş'), text: L('Plugged in. The dial is turned to the highest setting.', 'Fişe takılı. Düğmesi en yüksek kademeye çevrilmiş.'), x: 0.55, y: 0.38, facts: ['f-heater-plugged'] },
-          { id: 'd-fy-socket', label: L('Wall switch', 'Duvardaki anahtar'), text: L('The socket has its own switch. It is off — and soot lies undisturbed on the rocker. It was off all night.', 'Prizin kendi anahtarı var. Kapalı — ve düğmenin üstündeki is hiç bozulmamış. Bütün gece kapalıymış.'), x: 0.81, y: 0.58, facts: ['f-socket-off'] },
+          { id: 'd-fy-socket', label: L('Wall switch', 'Duvardaki anahtar'), text: L('The socket has its own switch. It is off, and the soot lies undisturbed on the rocker.', 'Prizin kendi anahtarı var. Kapalı; düğmenin üstündeki is de hiç bozulmamış.'), x: 0.81, y: 0.58, facts: ['f-socket-off'] },
         ],
       },
       {
@@ -51,8 +51,8 @@ export const scenes: SceneDef[] = [
           text: L('A ceiling smoke alarm above the glaze bench, its cover hanging open on the hinge.', 'Sır tezgâhının üstünde, tavanda bir duman alarmı; kapağı menteşesinden sarkıyor.'),
         },
         details: [
-          { id: 'd-fy-slot', label: L('Battery slot', 'Pil yuvası'), text: L('Empty. The contacts are clean and bright — the battery was not burned out of it; it was taken.', 'Boş. Kontaklar temiz ve parlak — pil yanıp gitmemiş; çıkarılmış.'), x: 0.6, y: 0.44, facts: ['f-no-battery'] },
-          { id: 'd-fy-cover', label: L('Cover clip (dusted)', 'Kapak mandalı (tozlanmış)'), tool: 'dust', text: L('Powder brings up one clear set of large prints on the clip — recent, and nobody else’s.', 'Toz, mandalda tek ve net bir set iri parmak izi çıkarıyor — taze, ve başka kimseninki yok.'), x: 0.4, y: 0.6, r: 0.1, facts: ['f-alarm-prints'], evidence: ['ev-alarmlift'] },
+          { id: 'd-fy-slot', label: L('Battery slot', 'Pil yuvası'), text: L('Empty. The contacts are clean and bright, without a trace of scorching.', 'Boş. Kontaklar temiz ve parlak; is bile tutmamış.'), x: 0.6, y: 0.44, facts: ['f-no-battery'] },
+          { id: 'd-fy-cover', label: L('Cover clip (dusted)', 'Kapak mandalı (tozlanmış)'), tool: 'dust', text: L('Powder brings up one clear set of large prints on the clip, recent, laid over the older smudges.', 'Toz, mandalda tek ve net bir takım iri parmak izi çıkarıyor; taze, eski lekelerin üstünde.'), x: 0.4, y: 0.6, r: 0.1, facts: ['f-alarm-prints'], evidence: ['ev-alarmlift'] },
         ],
       },
       {
@@ -62,8 +62,8 @@ export const scenes: SceneDef[] = [
           text: L('A steel door onto the yard. The lock is whole and the frame unmarked. A typed notice is taped to the inside.', 'Avluya açılan çelik bir kapı. Kilit sağlam, kasada tek çizik yok. İç tarafına daktiloyla yazılmış bir duyuru yapıştırılmış.'),
         },
         details: [
-          { id: 'd-fy-lock', label: L('The lock', 'Kilit'), text: L('Not forced, not picked. Whoever came in had a key.', 'Ne zorlanmış ne kurcalanmış. Giren her kimse anahtarı vardı.'), x: 0.31, y: 0.19, facts: ['f-backdoor-key'] },
-          { id: 'd-fy-handle', label: L('Inside handle (UV)', 'İç kol (UV)'), tool: 'uv', text: L('Under the lamp the inside handle glows: an oily hand closed this door on the way out.', 'Lambanın altında iç kol ışıyor: yağlı bir el, çıkarken bu kapıyı kapatmış.'), x: 0.26, y: 0.36, r: 0.08, facts: ['f-handle-oil'] },
+          { id: 'd-fy-lock', label: L('The lock', 'Kilit'), text: L('Not forced, not picked. Not a scratch on the keyhole.', 'Ne zorlanmış ne kurcalanmış. Anahtar deliğinde tek çizik yok.'), x: 0.31, y: 0.19, facts: ['f-backdoor-key'] },
+          { id: 'd-fy-handle', label: L('Inside handle (UV)', 'İç kol (UV)'), tool: 'uv', text: L('Under the lamp the inside handle glows: the smeared print of an oily hand.', 'Lambanın altında iç kol ışıyor: yağlı bir elin bulaşık izi.'), x: 0.26, y: 0.36, r: 0.08, facts: ['f-handle-oil'] },
         ],
       },
       {
@@ -91,7 +91,7 @@ export const scenes: SceneDef[] = [
         id: 'z-fy-slip', label: L('Slip by the door (dusted)', 'Kapı dibindeki çamur (tozlanmış)'), reveal: 'dust', shape: { kind: 'rect', x: 0.44, y: 0.7, w: 0.14, h: 0.1 },
         closeUp: {
           art: 'fennick/slip',
-          text: L('Under the powder the dried slip holds shoe prints: a smooth leather sole, about size 44, a ring of nails in the heel. Not a potter’s shoe.', 'Tozun altında kurumuş çamurda ayakkabı izleri: düz deri taban, aşağı yukarı 44 numara, topukta halka hâlinde çiviler. Bir seramikçinin ayakkabısı değil.'),
+          text: L('Under the powder the dried slip holds shoe prints: a smooth leather sole, about size 44, a ring of nails in the heel.', 'Tozun altında kurumuş çamurda ayakkabı izleri: düz deri taban, aşağı yukarı 44 numara, topukta halka hâlinde çiviler.'),
         },
         facts: ['f-shoeprint'], evidence: ['ev-shoeprint'], details: [],
       },
@@ -101,7 +101,7 @@ export const scenes: SceneDef[] = [
         shape: { kind: 'poly', points: [[0.48, 0.66], [0.62, 0.52], [0.7, 0.48], [0.74, 0.52], [0.66, 0.58], [0.52, 0.7]] },
         closeUp: {
           art: 'fennick/trail',
-          text: L('Under ultraviolet a broken trail glows pale from the back door to the foot of the racks — splashes, as if poured while walking.', 'Morötesi ışıkta arka kapıdan rafların dibine kadar soluk, kesik kesik bir iz ışıyor — yürürken dökülmüş gibi sıçramalar.'),
+          text: L('Under ultraviolet a broken line of drips glows pale from the back door to the foot of the racks, where it spreads into a wide stain in the straw.', 'Morötesi ışıkta arka kapıdan rafların dibine kadar soluk, kesik kesik bir damla izi ışıyor; rafların altında samana yayılıp geniş bir lekeye dönüşüyor.'),
         },
         facts: ['f-uv-trail'], details: [],
       },
@@ -122,7 +122,7 @@ export const scenes: SceneDef[] = [
         id: 'z-fy-camera', label: L('Yard camera', 'Avlu kamerası'), shape: { kind: 'circle', x: 0.18, y: 0.36, r: 0.035 },
         closeUp: {
           art: 'fennick/camera',
-          text: L('A camera on a bracket over the gate, looking down the yard. Its cable runs up into the office window above.', 'Kapının üstünde bir ayağa takılı, avluya bakan bir kamera. Kablosu yukarıdaki ofis penceresine çıkıyor.'),
+          text: L('A camera on a bracket over the gate, looking down the yard. Its cable runs up into the office window above.', 'Kapının üstünde bir dirseğe takılı, avluya bakan bir kamera. Kablosu yukarıdaki ofis penceresine çıkıyor.'),
         },
         details: [
           { id: 'd-fy-cable', label: L('The cable', 'Kablo'), text: L('One cable, one recorder: the box in the landlord’s office. Nothing goes to the cloud.', 'Tek kablo, tek cihaz: ev sahibinin ofisindeki kutu. Hiçbir şey internete gitmiyor.'), x: 0.69, y: 0.42, facts: ['f-camera-cable'] },
@@ -135,7 +135,7 @@ export const scenes: SceneDef[] = [
           text: L('The drain gutter past Unit 4’s back door, full of black water from the hoses. Two things are caught in the grating.', '4 numaranın arka kapısının önünden geçen oluk; hortumlardan gelen kara suyla dolu. Izgaraya iki şey takılmış.'),
         },
         details: [
-          { id: 'd-fy-cap', label: L('Red cap', 'Kırmızı kapak'), text: L('A half-melted screw cap. The thread and the red are the lamp-oil bottles’ — the kind the yard lanterns use.', 'Yarısı erimiş bir vidalı kapak. Dişi de rengi de gaz yağı şişelerininki — avlu fenerlerinde kullanılanlardan.'), x: 0.72, y: 0.52, facts: ['f-cap'] },
+          { id: 'd-fy-cap', label: L('Red cap', 'Kırmızı kapak'), text: L('A half-melted screw cap, split down one side of its thread. The red is the lamp-oil bottles’ — the kind the yard lanterns use.', 'Yarısı erimiş, dişinin bir yanından çatlamış vidalı bir kapak. Rengi gaz yağı şişelerininki — avlu fenerlerinde kullanılanlardan.'), x: 0.72, y: 0.52, facts: ['f-cap'] },
           { id: 'd-fy-matchbook', label: L('Matchbook', 'Kibrit kutusu'), text: L('A soaked paper matchbook. An anchor on the cover; three matches torn out.', 'Islanmış kâğıt bir kibrit kutusu. Kapağında bir çapa; üç çöpü koparılmış.'), x: 0.37, y: 0.47, facts: ['f-matchbook'] },
         ],
       },
@@ -148,7 +148,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'd-fy-oilshelf', label: L('Lamp-oil shelf', 'Gaz yağı rafı'), text: L('Six one-litre bottles in a row, red caps. One gap, dust-free.', 'Kırmızı kapaklı altı adet bir litrelik şişe yan yana. Biri eksik; yeri tozsuz.'), x: 0.68, y: 0.34, facts: ['f-shed-gap'] },
-          { id: 'd-fy-shedfloor', label: L('Floor by the shelf (UV)', 'Rafın önündeki zemin (UV)'), tool: 'uv', text: L('Under the lamp, fresh drips glow on the boards below the gap — and lead out of the door.', 'Lambanın altında, boşluğun altındaki tahtalarda taze damlalar ışıyor — ve kapıya doğru gidiyor.'), x: 0.69, y: 0.56, r: 0.08, facts: ['f-shed-drips'] },
+          { id: 'd-fy-shedfloor', label: L('Floor by the shelf (UV)', 'Rafın önündeki zemin (UV)'), tool: 'uv', text: L('Under the lamp, fresh drips glow on the boards below the gap, and a line of them leads out of the door.', 'Lambanın altında, boşluğun altındaki tahtalarda taze damlalar ışıyor; bir sıra damla da kapıdan dışarı çıkıyor.'), x: 0.69, y: 0.56, r: 0.08, facts: ['f-shed-drips'] },
           { id: 'd-fy-battery', label: L('On the bench', 'Tezgâhın üstünde'), text: L('A 9-volt battery with tape round it: “SMOKE ALARM — June”, in Agnes’s hand.', 'Üstüne bant sarılmış 9 voltluk bir pil: “DUMAN ALARMI — Haziran”, Agnes’in el yazısıyla.'), x: 0.75, y: 0.72, facts: ['f-battery-found'] },
         ],
       },
@@ -190,7 +190,7 @@ export const scenes: SceneDef[] = [
         id: 'z-ho-desk', label: L('Desk', 'Masa'), hotspotId: 'h-ho-desk', locked: true, shape: { kind: 'rect', x: 0.36, y: 0.4, w: 0.3, h: 0.18 },
         closeUp: {
           art: 'fennick/desk',
-          text: L('The locked drawer opens on the warrant: a sale agreement in a blue folder, a handwritten list clipped behind it.', 'Kilitli çekmece izin belgesiyle açılıyor: mavi bir dosyada bir satış sözleşmesi, arkasına iliştirilmiş el yazısı bir liste.'),
+          text: L('The locked drawer opens on the warrant: a sale agreement in a blue folder, a handwritten list clipped behind it.', 'Kilitli çekmece arama kararıyla açılıyor: mavi bir dosyada bir satış sözleşmesi, arkasına iliştirilmiş el yazısı bir liste.'),
         },
         details: [],
       },
