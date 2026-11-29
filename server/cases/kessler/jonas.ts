@@ -149,6 +149,23 @@ export const jonas: SuspectDef = {
       ],
     },
     {
+      // wave 10: the 23:27 entry on his spare fob
+      id: 't-spare', label: L('His spare fob', 'Yedek kartı'),
+      keywords: [['spare', 'fob', 'key', 'card', '23:27', 'key box', 'yedek', 'kart', 'anahtar', 'dolap']],
+      evidence: ['ev-accesslog'],
+      description: 'The spare fob registered to Jonas that opened the back door at 23:27.',
+      tiers: [
+        {
+          stance: 'truth', emotion: 'anxious',
+          line: L(
+            'My spare hangs in the key box in the office. I haven’t touched it in years. Thomas made all of us leave one there. Nineteen years, I never once needed it. I was at The Anchor.',
+            'Yedek kartım ofisteki anahtar dolabında asılı. Yıllardır elimi sürmedim. Thomas hepimize orada bir tane bıraktırdı. On dokuz yılda bir kez bile lazım olmadı. Ben The Anchor’daydım.',
+          ),
+          facts: ['His spare fob hangs in the office key box', 'Says he has not touched it in years', 'Says he was at The Anchor'],
+        },
+      ],
+    },
+    {
       id: 't-clara', label: L('Clara', 'Clara'),
       keywords: [['clara', 'daughter', 'manager', 'kızı', 'müdür']],
       description: 'Jonas’s view of Clara.',

@@ -219,12 +219,14 @@ export const locations: CaseDefinition['locations'] = [
       { t: 'text', x: 0.3, y: 0.08, text: L('COURTYARD ↑', 'AVLU ↑') },
     ],
     hotspots: [],
+    // wave 10: opened once Jonas's alibi puts somebody else's hand on his spare fob ("Across the river")
+    v2: { locked: true, travel: 10 },
   },
   {
     id: 'loc-clara', name: L('Clara’s flat, Vesterlund', 'Clara’nın dairesi, Vesterlund'),
     summary: L(
       'A tidy two-room flat seven minutes’ drive from the workshop. The search warrant covers the flat and the car.',
-      'Atölyeye arabayla yedi dakika uzaklıkta, derli toplu iki odalı bir daire. Arama izni daireyi ve arabayı kapsıyor.',
+      'Atölyeye arabayla yedi dakika uzaklıkta, derli toplu iki odalı bir daire. Arama kararı daireyi ve arabayı kapsıyor.',
     ),
     plan: [
       { t: 'wall', x1: 0.08, y1: 0.1, x2: 0.92, y2: 0.1 },
@@ -238,7 +240,7 @@ export const locations: CaseDefinition['locations'] = [
       { t: 'door', x: 0.08, y: 0.75, r: 0.07, angle: 0 },
     ],
     hotspots: [],
-    // opened by a search warrant once she is placed at the scene (The late visitor)
+    // opened by a search warrant once Jonas is cleared and she is the only one left inside (wave 10: Across the river)
     v2: { locked: true, travel: 45 },
   },
   {

@@ -113,9 +113,10 @@ test('night fork: acting without answering settles the default — the lab takes
   assert.ok(!('f-volvo-naphtha' in s.facts), 'the result is not in yet');
   const job = s.lab.find((j) => j.analysisId === 'a-volvo')!;
   assert.equal(job.readyAt - job.submittedAt, 240);
-  // with a slot taken, the ideal morning cannot send both the post-mortem and the alibi check: a real trade
+  // with a slot taken, the ideal morning cannot send both the post-mortem and another job: a real trade
+  // (wave 10: the alibi check now runs overnight from day 1, so the second job here is the handwriting)
   A.labSubmit(ctx(), 'a-autopsy');
-  assert.equal(reason(() => A.labSubmit(ctx(), 'a-anchor')), 'lab_full');
+  assert.equal(reason(() => A.labSubmit(ctx(), 'a-note')), 'lab_full');
   A.wait(ctx(), { until: 'lab' });
   A.labCollect(ctx());
   assert.ok('f-volvo-naphtha' in s.facts);

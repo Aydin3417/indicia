@@ -303,7 +303,7 @@ test('solo: same numbers as before wave 5 — no team, no budget, the ideal path
   assert.equal(run.failures.length, 0);
   assert.equal(run.st.v2!.finale?.outcome, 'confession');
   assert.equal(run.st.v2!.team, undefined);
-  assert.equal(run.spent, 905, 'the solo ideal path spends what it spent before co-op existed');
+  assert.equal(run.spent, 935, 'the solo ideal path spends what it spent before co-op existed (wave 10: 935 with the lamp list on day 2)');
 });
 
 // ───────────────────────────── lead hand-over and robustness

@@ -143,7 +143,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Front office', 'Ön ofis'), relatedPeople: [],
     description: L(
       'No damage to frame, lock or strike plate. Whoever came in that night was let in or had a fob. The lock can be opened from inside by the thumb-turn.',
-      'Kasada, kilitte ya da karşılık sacında hasar yok. O gece kim girdiyse ya içeri alındı ya da kartı vardı. Kilit içeriden mandalla açılabiliyor.',
+      'Kasada, kilitte ya da karşılık sacında hasar yok. O gece kim girdiyse ya biri onu içeri aldı ya da kartı vardı. Kilit içeriden mandalla açılabiliyor.',
     ),
   },
   {
@@ -257,8 +257,8 @@ export const evidence: CaseDefinition['evidence'] = [
     id: 'ev-accesslog', code: 'E-23', name: L('Access-control event log', 'Geçiş kontrol olay kaydı'), kind: 'digital', role: 'decisive', reliability: 'confirmed',
     foundAt: L('Digital forensics unit — HALSEC controller', 'Dijital inceleme birimi — HALSEC ünitesi'), relatedPeople: ['clara', 'leo', 'jonas'],
     description: L(
-      'Every door event at 14 Brenner Lane, 13–14 March. Exits by button are not attributed to a person.',
-      'Brenner Sokağı 14’teki 13–14 Mart tarihli bütün kapı olayları. Butonla yapılan çıkışlar bir kişiye bağlanmıyor.',
+      'Every door event at 14 Brenner Lane, 13–14 March. Each fob is registered to one member of staff; exits by button are not attributed to anyone.',
+      'Brenner Sokağı 14’teki 13–14 Mart tarihli bütün kapı olayları. Her kart bir çalışana kayıtlı; butonla yapılan çıkışlar kimseye bağlanmıyor.',
     ),
     body: [
       L('13/03 07:58  FRONT  unlock   fob #01 T. KESSLER', '13/03 07:58  ÖN     açılış   kart #01 T. KESSLER'),
@@ -273,6 +273,8 @@ export const evidence: CaseDefinition['evidence'] = [
       L('13/03 22:12  FRONT  unlock   {{?f-front-2212|(interior thumb-turn)}}', '13/03 22:12  ÖN     açılış   {{?f-front-2212|(içeriden mandal)}}'),
       L('13/03 22:19  BACK   exit     {{?f-exit-2219|(button)}}', '13/03 22:19  ARKA   çıkış    {{?f-exit-2219|(buton)}}'),
       L('13/03 23:04  BACK   entry    {{f-clara-2304|fob #02 C. KESSLER}}', '13/03 23:04  ARKA   giriş    {{f-clara-2304|kart #02 C. KESSLER}}'),
+      L('13/03 23:23  BACK   exit     {{f-exit-2323|(button)}}', '13/03 23:23  ARKA   çıkış    {{f-exit-2323|(buton)}}'),
+      L('13/03 23:27  BACK   entry    {{f-spare-2327|fob #05 J. FELD (spare)}}', '13/03 23:27  ARKA   giriş    {{f-spare-2327|kart #05 J. FELD (yedek)}}'),
       L('13/03 23:38  BACK   exit     {{f-exit-2338|(button)}}', '13/03 23:38  ARKA   çıkış    {{f-exit-2338|(buton)}}'),
       L('14/03 07:52  BACK   entry    fob #03 J. FELD', '14/03 07:52  ARKA   giriş    kart #03 J. FELD'),
     ],
@@ -282,6 +284,8 @@ export const evidence: CaseDefinition['evidence'] = [
       { time: '22:12', text: L('Front door opened from inside', 'Ön kapı içeriden açıldı'), lane: 'scene' },
       { time: '22:19', text: L('Back door: exit (button)', 'Arka kapı: çıkış (buton)'), lane: 'scene' },
       { time: '23:04', text: L('Back door: fob C. Kessler — entry', 'Arka kapı: C. Kessler kartı — giriş'), lane: 'clara' },
+      { time: '23:23', text: L('Back door: exit (button)', 'Arka kapı: çıkış (buton)'), lane: 'scene' },
+      { time: '23:27', text: L('Back door: fob #05 J. Feld (spare) — entry', 'Arka kapı: #05 J. Feld yedek kartı — giriş'), lane: 'jonas' },
       { time: '23:38', text: L('Back door: exit (button) — last event of the night', 'Arka kapı: çıkış (buton) — gecenin son olayı'), lane: 'scene' },
     ],
   },
@@ -403,15 +407,15 @@ export const evidence: CaseDefinition['evidence'] = [
     id: 'ev-lightbook', code: 'E-31', name: L('Ilse Varga’s lamp list', 'Ilse Varga’nın lamba listesi'), kind: 'document', role: 'supporting', reliability: 'reliable', locationId: 'loc-varga',
     foundAt: L('Kitchen windowsill, Varga flat', 'Varga’nın dairesi, mutfak pencere pervazı'), relatedPeople: ['p-varga'],
     description: L(
-      'Since January the landlord’s new courtyard lamp has kept Mrs Varga awake. She writes down every time it comes on, to send him the list.',
-      'Ocak’tan beri ev sahibinin taktırdığı yeni avlu lambası Bayan Varga’yı uyutmuyor. Her yanışını not ediyor; listeyi ev sahibine gönderecek.',
+      'Since January the landlord’s new courtyard lamp has kept Ilse Varga awake. She writes down every time it comes on, to send him the list.',
+      'Ocak’tan beri ev sahibinin taktırdığı yeni avlu lambası Varga Hanım’ı uyutmuyor. Her yanışını not ediyor; listeyi ev sahibine gönderecek.',
     ),
     body: [
       L('13/3 — 18:12 on (Jonas, going home). 18:26 on (the boy with the bicycle).', '13/3 — 18:12 yandı (Jonas, eve gidiyor). 18:26 yandı (bisikletli oğlan).'),
       L('21:56 on — bicycle again! 22:20 on — the bicycle, going.', '21:56 yandı — yine bisiklet! 22:20 yandı — bisiklet, gidiyor.'),
       L('{{f-light-2303|23:03 on — a woman, pale coat, in a hurry}}.', '{{f-light-2303|23:03 yandı — bir kadın, açık renk palto, aceleyle}}.'),
       L('{{f-light-2339|23:39 on — same woman, coming out. Slowly. No hurry now.}}', '{{f-light-2339|23:39 yandı — aynı kadın, çıkıyor. Ağır ağır. Acelesi kalmamış.}}'),
-      L('That makes six times in one evening. Six!', 'Bir akşamda altı kere. Altı!'),
+      L('{{?f-light-dark|That makes six times in one evening.}} Six!', '{{?f-light-dark|Bir akşamda altı kere.}} Altı!'),
     ],
     timeline: [
       { time: '23:03', text: L('Courtyard lamp: a woman in a pale coat goes in (Varga)', 'Avlu lambası: açık renk paltolu bir kadın giriyor (Varga)'), lane: 'scene' },
@@ -446,17 +450,17 @@ export const evidence: CaseDefinition['evidence'] = [
     body: [
       L(
         '“We asked Mme Achterberg for a fresh certificate because {{f-halberd-listed|a Turin Guadagnini of 1772 has been offered in the Geneva catalogue of Halberd Fine Instruments since October}}.”',
-        '“Bayan Achterberg’den yeni bir sertifika istedik; çünkü {{f-halberd-listed|Ekim’den beri Cenevre’deki Halberd Fine Instruments’ın kataloğunda 1772 Torino yapımı bir Guadagnini satışta}}.”',
+        '“Achterberg Hanım’dan yeni bir sertifika istedik; çünkü {{f-halberd-listed|Ekim’den beri Cenevre’deki Halberd Fine Instruments’ın kataloğunda 1772 Torino yapımı bir Guadagnini satışta}}.”',
       ),
       L('“Two such instruments are not impossible. We merely wished to know which one we were buying.”', '“Böyle iki çalgının bulunması imkânsız değil. Yalnızca hangisini aldığımızı bilmek istedik.”'),
     ],
   },
   {
-    id: 'ev-volvo', code: 'E-34', name: L('Clara Kessler’s Volvo — swabs', 'Clara Kessler’in Volvo’su — svaplar'), kind: 'forensic', role: 'supporting', reliability: 'confirmed',
+    id: 'ev-volvo', code: 'E-34', name: L('Clara Kessler’s Volvo — swabs', 'Clara Kessler’in Volvo’su — sürüntü örnekleri'), kind: 'forensic', role: 'supporting', reliability: 'confirmed',
     foundAt: L('Seized outside her flat in Vesterlund', 'Vesterlund’daki dairesinin önünde el konuldu'), relatedPeople: ['clara'],
     description: L(
       'Swabs from the steering wheel and the driver’s door of the car Clara drove to the workshop and back.',
-      'Clara’nın atölyeye gidip döndüğü arabanın direksiyonundan ve sürücü kapısından alınan svaplar.',
+      'Clara’nın atölyeye gidip döndüğü arabanın direksiyonundan ve sürücü kapısından alınan sürüntü örnekleri.',
     ),
   },
 ];

@@ -83,7 +83,7 @@ export const clara: SuspectDef = {
         ['where', 'whereabouts', 'alibi', 'home', 'doing', 'went', 'were you', 'drive', 'drove', 'car', 'volvo', 'arrive', 'left', 'leave', 'evening', 'night', 'thursday', 'nerede', 'evdeydi', 'akşam', 'araba', 'gittiniz', 'çıktınız', 'geldiniz'],
         ['evening', 'night', 'thursday', '13', 'eleven', '23:', 'yesterday', 'last night', 'workshop', 'perşembe', 'dün', 'atölye', 'gece'],
       ],
-      evidence: ['ev-cctv', 'ev-accesslog', 'ev-autopsy', 'ev-neighbour'],
+      evidence: ['ev-cctv', 'ev-accesslog', 'ev-autopsy', 'ev-neighbour', 'ev-lightbook'],
       description: 'Where Clara was on the evening of 13 March; whether she went to the workshop; when she arrived and left.',
       tiers: [
         {
