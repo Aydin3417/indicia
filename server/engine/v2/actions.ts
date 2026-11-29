@@ -105,6 +105,9 @@ export function addFacts(ctx: Ctx, s: V2State, ids: string[] | undefined, src: F
     s.facts[id] = { day: s.day, minute: s.minute, seq: s.seq, src };
     dropFromNotes(ctx.st, id);
     fresh.push(id);
+    // wave 10: a fact can put a statement on record (a second route to it)
+    const rec = indexOf(ctx.def).factDefs.get(id)?.records;
+    if (rec?.length) hear(ctx.st, rec, ctx.now);
   }
   return fresh;
 }

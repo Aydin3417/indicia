@@ -18,6 +18,8 @@ export const facts: FactDef[] = [
   { id: 'f-bram-cover', text: L('Bram raised the studio’s insurance in August — at his mother’s request.', 'Bram ağustosta atölyenin sigortasını yükseltti — annesinin isteğiyle.'), about: ['bram'] },
   { id: 'f-kiln-theory', text: L('The fire crew’s first theory: a kiln fault.', 'İtfaiyenin ilk teorisi: fırın arızası.') },
   { id: 'f-alarm-silent', text: L('The smoke alarm sent nothing to the monitoring company.', 'Duman alarmı izleme şirketine hiçbir sinyal göndermedi.') },
+  // wave 10 (gameplay review §9): a second route to Dahl's taxi story — the crew wrote it down when they rang him
+  { id: 'f-owner-taxi', text: L('Reached by phone at 03:05, the landlord told the crew he had come home by taxi from the Harbour Club at half past one.', 'Saat 03:05’te telefonla ulaşılan ev sahibi, ekibe Harbour Club’dan bir buçukta taksiyle eve döndüğünü söyledi.'), about: ['oskar'], records: ['s-oskar-taxi'] },
 
   // ── the studio
   { id: 'f-v-pattern', text: L('The burn pattern’s low point is under the drying racks, metres from the kiln.', 'Yanık izinin en alçak noktası kurutma raflarının altında; fırından metrelerce uzakta.') },

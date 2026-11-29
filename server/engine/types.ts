@@ -406,6 +406,11 @@ export interface FactDef {
   time?: string;
   /** person / suspect ids this fact is about (UI grouping only) */
   about?: string[];
+  /**
+   * Wave 10 (gameplay review §9): statements this fact puts on record when it reaches the notebook — a second route to
+   * a statement that otherwise only one interview window gives (e.g. the lie as written down by someone else).
+   */
+  records?: string[];
 }
 
 export interface SuspectV2 {

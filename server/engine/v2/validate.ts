@@ -378,6 +378,77 @@ export function runPath(def: CaseDefinition, steps: PathStep[]): PathRun {
   return { st, failures, spent: s.spent, elapsed: elapsedOf(def.v2!, s), events };
 }
 
+// ───────────────────────────────────────────── day 3 and single-route gates (wave 10, gameplay review §9)
+
+export interface BudgetChecks {
+  /** ideal-path minutes of investigation per day (index 0 = day 1; the finale is not investigation) */
+  perDay: number[];
+  /** days of the clock on which the ideal path spends no minute of real investigation */
+  emptyDays: number[];
+  /**
+   * Items the ideal path needs (a fact it files, presents or answers with, a fact or statement some requirement asks
+   * for) whose every source is one suspect's interview while that suspect is only available in set windows — miss
+   * the window and the chain behind it moves (or collapses) into the last day.
+   */
+  singleRouteGates: { item: string; suspect: string; windows: number; neededBy: string }[];
+}
+
+export function budgetChecks(def: CaseDefinition): BudgetChecks {
+  const v2 = def.v2!;
+  const ideal = runPath(def, v2.idealPath);
+  const perDay = Array.from({ length: v2.clock.days }, () => 0);
+  for (const e of ideal.events) if (e.step.do !== 'finale' && e.day <= v2.clock.days) perDay[e.day - 1] += e.cost;
+  const emptyDays = perDay.flatMap((m, i) => (m === 0 ? [i + 1] : []));
+
+  // where each fact / statement can come from
+  const sources = new Map<string, Set<string>>();
+  const src = (id: string, from: string) => { const set = sources.get(id) ?? new Set<string>(); set.add(from); sources.set(id, set); };
+  for (const f of def.briefing.startingFacts ?? []) src(f, 'start');
+  for (const sc of v2.scenes) for (const z of sc.zones) {
+    z.facts?.forEach((f) => src(f, `scene:${z.id}`));
+    for (const d of z.details) d.facts?.forEach((f) => src(f, `scene:${z.id}`));
+  }
+  for (const e of def.evidence) e.body?.forEach((line) => markedFacts(tx(line, 'en')).forEach((f) => src(f, `document:${e.id}`)));
+  for (const a of def.analyses) a.v2?.facts?.forEach((f) => src(f, `lab:${a.id}`));
+  for (const d of v2.deductions) for (const e of d.effects ?? []) if (e.type === 'grant') e.facts?.forEach((f) => src(f, `deduction:${d.id}`));
+  for (const n of v2.nightEvents ?? []) {
+    n.grants?.facts?.forEach((f) => src(f, `night:${n.id}`));
+    for (const o of n.choice?.options ?? []) o.grants?.facts?.forEach((f) => src(f, `night:${n.id}`));
+  }
+  // a fact that puts a statement on record is another route to it (wherever the fact itself comes from)
+  for (const fd of v2.facts) fd.records?.forEach((x) => src(x, `fact:${fd.id}`));
+  for (const s of def.suspects) for (const t of s.topics) t.tiers.forEach((tier, i) => {
+    tier.statements?.forEach((x) => src(x, `suspect:${s.id}`));
+    for (const c of claimsOf(s, t, i)) { c.facts?.forEach((f) => src(f, `suspect:${s.id}`)); c.press?.facts?.forEach((f) => src(f, `suspect:${s.id}`)); }
+  });
+
+  // what the ideal path needs
+  const needed = new Map<string, string>();
+  const need = (id: string, by: string) => { if (!needed.has(id)) needed.set(id, by); };
+  const reqNeeds = (r: Requirement | undefined, by: string) => { r?.facts?.forEach((f) => need(f, by)); r?.statements?.forEach((x) => need(x, by)); };
+  for (const step of v2.idealPath) {
+    if (step.do === 'present') need(step.item, `present ${step.claim}`);
+    if (step.do === 'deduce') Object.values(step.fills ?? {}).forEach((x) => need(x, `deduction ${step.deduction}`));
+    if (step.do === 'finale') step.answers.forEach((x) => need(x, 'finale'));
+    if (step.do === 'deduce') reqNeeds(indexOf(def).deductions.get(step.deduction)?.requires, `deduction ${step.deduction}`);
+  }
+  for (const s of def.suspects) for (const t of s.topics) {
+    reqNeeds(t.v2?.requires, `topic ${s.id}/${t.id}`);
+    t.tiers.forEach((tier) => { tier.requires?.known?.facts?.forEach((f) => need(f, `topic ${s.id}/${t.id}`)); tier.requires?.known?.statements?.forEach((x) => need(x, `topic ${s.id}/${t.id}`)); });
+  }
+
+  const singleRouteGates: BudgetChecks['singleRouteGates'] = [];
+  for (const [id, by] of needed) {
+    const from = [...(sources.get(id) ?? [])];
+    if (from.length !== 1 || !from[0].startsWith('suspect:')) continue;
+    const suspect = from[0].slice('suspect:'.length);
+    const windows = v2.clock.availability?.[suspect];
+    if (!windows) continue;
+    singleRouteGates.push({ item: id, suspect, windows: windows.length, neededBy: by });
+  }
+  return { perDay, emptyDays, singleRouteGates };
+}
+
 // ───────────────────────────────────────────── the validator
 
 export function validateV2(def: CaseDefinition): V2Report {
@@ -425,6 +496,7 @@ export function validateV2(def: CaseDefinition): V2Report {
   }
   for (const [k, v] of Object.entries(costsOf(v2))) if (!(v >= 0)) errors.push(`clock.costs.${k} must be ≥ 0`);
   def.briefing.startingFacts?.forEach((f) => fact(f, 'briefing.startingFacts'));
+  for (const fd of v2.facts) fd.records?.forEach((x) => { if (!stIds.has(x)) errors.push(`fact ${fd.id}: records unknown statement "${x}"`); });
 
   // documents
   for (const e of def.evidence) e.body?.forEach((line, i) => {

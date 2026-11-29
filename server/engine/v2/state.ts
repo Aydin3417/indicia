@@ -1,7 +1,7 @@
 // SERVER-ONLY. v2 per-session state (clock, notebook, lab queue, interviews, deductions, finale)
 // and the pure helpers the actions, projection and validator share.
 import type {
-  CaseDefinition, CaseV2, ClaimDef, CostTable, DeductionDef, Locale, Requirement, SuspectDef, TopicDef, ZoneDef, ZoneShape,
+  CaseDefinition, CaseV2, ClaimDef, CostTable, DeductionDef, FactDef, Locale, Requirement, SuspectDef, TopicDef, ZoneDef, ZoneShape,
 } from '../types.ts';
 import { DEFAULT_COSTS } from '../types.ts';
 import type { SysKey } from '../i18n.ts';
@@ -344,6 +344,7 @@ interface Index {
   claims: Map<string, ClaimRef>;
   zones: Map<string, { zone: ZoneDef; locationId: string }>;
   facts: Set<string>;
+  factDefs: Map<string, FactDef>;
   deductions: Map<string, DeductionDef>;
 }
 
@@ -359,7 +360,7 @@ export function claimsOf(suspect: SuspectDef, topic: TopicDef, tier: number): Cl
 export function indexOf(def: CaseDefinition): Index {
   let ix = cache.get(def);
   if (ix) return ix;
-  ix = { claims: new Map(), zones: new Map(), facts: new Set(def.v2?.facts.map((f) => f.id) ?? []), deductions: new Map() };
+  ix = { claims: new Map(), zones: new Map(), facts: new Set(def.v2?.facts.map((f) => f.id) ?? []), factDefs: new Map(def.v2?.facts.map((f) => [f.id, f]) ?? []), deductions: new Map() };
   for (const s of def.suspects) for (const t of s.topics) t.tiers.forEach((_tier, i) => {
     for (const c of claimsOf(s, t, i)) ix!.claims.set(c.id, { suspect: s, topic: t, tier: i, claim: c });
   });
