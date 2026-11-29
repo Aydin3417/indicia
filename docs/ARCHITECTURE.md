@@ -90,13 +90,18 @@ scripts/                      validate-cases, simulate-budget, check-boundary, s
 One session, several members (max 6), one clock and notebook for the room. Only the lead ends the day and runs the
 finale (`not_host`). Every change bumps `state.version`; clients pulse `GET /sessions/:id/pulse` every 2.5 s and refetch
 the view when it moved. Activity lines are stored as keys + references and localised per viewer. All actions on a
-session run through a per-session mutex (on several Edge instances this needs an optimistic lock — not done).
+session run through a per-session mutex in-process, and across Edge instances through an optimistic lock: every save
+names the `rev` it read (`save_session` RPC, one transaction) and a lost race re-runs the action on the fresh state
+(wave 10). A GET never writes the state; "new" marks live in the presence row.
 
-## 5. Database (Supabase) — unchanged since v1
+## 5. Database (Supabase)
 
-`supabase/migrations/0001…0003`: profiles (+ `locale`), subscriptions, immutable `case_versions` (service role only),
-sessions + members, `session_state.state` jsonb (all v2 state lives here), usage / cost logs, analytics opt-out.
-Not yet applied to a live project.
+`supabase/migrations/0001…0004`: profiles (+ `locale`), `cases` + `case_versions` (editions by logic hash, filled by the
+server and `npm run seed:cases`), sessions + members (+ presence / seen marker), `session_state.state` jsonb (all v2
+state) with `rev`, light `game_sessions.summary` for the lists, usage / cost logs, quotas (`consume_question`),
+`rate_limits`, `delete_player`. Unused v1 tables were dropped in 0004. A session is pinned to its case's *logic hash*
+(text-only edits keep it; older editions are loaded from `case_versions`). Not yet applied to a live project — see
+[GO_LIVE.md](GO_LIVE.md).
 
 ## 6. Monetisation, analytics, AI cost
 
@@ -111,8 +116,10 @@ Not yet applied to a live project.
 | `AI_PROVIDER`, `GEMINI_API_KEY` / `OPENAI_API_KEY`, `OPENAI_BASE_URL`, `AI_MODEL`, `AI_PRICE_IN_PER_M`, `AI_PRICE_OUT_PER_M` | server | question routing; prices for cost logs |
 | `REVENUECAT_SECRET_KEY`, `REVENUECAT_WEBHOOK_AUTH`, `REVENUECAT_ENTITLEMENT` | server | purchase verification |
 | `ALLOW_DEV_PURCHASES=0` | dev server | turn test purchases off |
-| `MIXPANEL_TOKEN`, `MIXPANEL_API_HOST` | server | analytics |
-| `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY` / `_ANDROID_KEY` | app | API address, store keys |
+| `MIXPANEL_TOKEN`, `MIXPANEL_API_HOST`, `MIXPANEL_GDPR_TOKEN` | server | analytics; GDPR deletion on `DELETE /me` |
+| `SUPABASE_JWT_SECRET`, `INDICIA_JWT_ISSUER` | Edge | legacy HS256 projects only; issuer override for local `supabase start` |
+| `EXPO_PUBLIC_API_URL`, `EXPO_PUBLIC_REVENUECAT_IOS_KEY` / `_ANDROID_KEY` | app | API address (required in release builds), store keys |
+| `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY` | app | anonymous Supabase sign-in; without them only dev tokens (development builds) |
 
 ## 7. Risks
 

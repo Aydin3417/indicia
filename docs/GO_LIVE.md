@@ -1,0 +1,176 @@
+# Indicia — going live (Supabase + RevenueCat)
+
+Exact steps from "runs on localhost" to "testers can play". Everything here needs the owner's accounts; nothing has been
+created yet. Code side: wave 10 stream P (`docs/handoff/W10-P.md`). Review context: `docs/review/code.md`.
+
+What the code already does, so you don't redo it:
+
+- the app signs every player in anonymously with Supabase Auth (`src/api/auth.ts`) when `EXPO_PUBLIC_SUPABASE_URL` and
+  `EXPO_PUBLIC_SUPABASE_ANON_KEY` are set;
+- the `api` Edge Function checks those tokens itself against the project's JWKS (`server/http/auth.ts`);
+- cases are hashed, not validated, at runtime; validation runs in `npm run check`;
+- saves go through one `save_session` transaction with a rev check (`supabase/migrations/0004_platform.sql`);
+- the RevenueCat webhook re-fetches the subscriber from RevenueCat;
+- `DELETE /me` erases a player (sessions, profile, quotas, Mixpanel, auth user).
+
+## 0. Before you start
+
+- [ ] `npm run check` is green on the branch you ship.
+- [ ] Install the Supabase CLI (`npm i -g supabase` or `scoop install supabase`) and log in (`supabase login`).
+- [ ] Optional but recommended: Docker Desktop, so you can run everything once against `supabase start` (step 7).
+
+## 1. Supabase project
+
+1. Create the project in an **EU region** (Frankfurt `eu-central-1`; players and Mixpanel are in the EU). Write down:
+   - the project ref (`<ref>`);
+   - the URL `https://<ref>.supabase.co`;
+   - the **anon** (publishable) key;
+   - the **service_role** (secret) key. It must never go into the app or the repo.
+2. In the repo root:
+   ```sh
+   supabase link --project-ref <ref>
+   ```
+   `supabase/config.toml` is already in the repo. It holds `verify_jwt = false` for the `api` function and turns on
+   anonymous sign-ins for local runs.
+3. Apply the schema (migrations 0001–0004):
+   ```sh
+   supabase db push
+   ```
+   0004 drops the unused v1 tables, keys `case_versions` by `(case_id, content_hash)`, and adds `session_state.rev`,
+   `game_sessions.summary`, `session_players.seen_seq`, `rate_limits` and the RPCs `save_session`, `consume_question`,
+   `adjust_questions`, `rate_hit` and `delete_player`.
+4. Seed the cases. This step fills the `cases` rows that every session's foreign key points at, and stores the current
+   editions:
+   ```sh
+   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<service_role> npm run seed:cases
+   ```
+   Run it again on every case release. It is idempotent: existing editions are never touched. The server also stores
+   an edition the first time a session uses it, so a forgotten seed does not break play.
+
+## 2. Auth settings (Dashboard → Authentication)
+
+1. **Sign In / Providers → Anonymous sign-ins: on.** Without it, the app's first launch fails with "Anonymous sign-in
+   failed".
+2. **Attack protection:** turn on CAPTCHA for anonymous sign-ins once you have real traffic. This needs the client
+   change noted in W10-P. Leave it off for the first testers.
+3. URL configuration: Site URL `indicia://`, redirect URL `indicia://**`. Apple and Google come later and need their
+   own developer accounts.
+4. **JWT keys:** new projects sign with asymmetric keys (ES256), and the function reads them from
+   `https://<ref>.supabase.co/auth/v1/.well-known/jwks.json`. Nothing to configure.
+   - If the project still uses the legacy HS256 secret, either migrate to signing keys (Dashboard → JWT Keys), or set
+     `SUPABASE_JWT_SECRET` as a function secret (step 3).
+
+## 3. Edge Function secrets
+
+`SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY` are provided by the platform. Set the rest:
+
+```sh
+supabase secrets set \
+  REVENUECAT_SECRET_KEY=sk_... \
+  REVENUECAT_WEBHOOK_AUTH='Bearer <long random string>' \
+  REVENUECAT_ENTITLEMENT=plus \
+  MIXPANEL_TOKEN=<project token> \
+  MIXPANEL_API_HOST=https://api-eu.mixpanel.com \
+  MIXPANEL_GDPR_TOKEN=<OAuth token for the GDPR deletion API>   # optional; without it only the people profile is deleted
+# optional:
+#   AI_PROVIDER=gemini GEMINI_API_KEY=...   (check code.md M4 first: Gemini may reject the response schema)
+#   SUPABASE_JWT_SECRET=...                 (legacy HS256 projects only)
+```
+
+- `REVENUECAT_SECRET_KEY` turns on the safe webhook path: every event is re-checked against RevenueCat.
+- Without `REVENUECAT_SECRET_KEY`, the event body is trusted. That path is for development only, so never go live without
+  the key.
+
+## 4. Deploy the function
+
+```sh
+npm run sync:functions          # copies server/ + shared/ into supabase/functions/_shared (gitignored)
+node scripts/sync-functions.mjs --check
+supabase functions deploy api   # config.toml keeps verify_jwt = false for it
+```
+
+Smoke test:
+
+```sh
+curl https://<ref>.supabase.co/functions/v1/api/health        # {"ok":true}
+curl -i https://<ref>.supabase.co/functions/v1/api/cases      # 401 without a token (expected)
+```
+
+Then get a real player token. This creates an anonymous test user:
+
+```sh
+curl -s -X POST https://<ref>.supabase.co/auth/v1/signup -H "apikey: <anon>" -H "content-type: application/json" -d '{}'
+# → access_token
+curl -H "authorization: Bearer <access_token>" https://<ref>.supabase.co/functions/v1/api/me
+```
+
+Look at the Edge logs for the first request of a cold isolate. It should be well under the 2 s CPU limit now, because
+the cases are no longer validated per isolate.
+
+## 5. RevenueCat
+
+1. Store products: `indicia_plus_monthly` and `indicia_plus_annual` in App Store Connect and Play Console. Banking, tax
+   and agreements must be done first.
+2. RevenueCat project:
+   - add both apps;
+   - entitlement **`plus`**;
+   - offering `default` with the monthly and annual packages.
+3. Copy the public SDK keys into the EAS env as `EXPO_PUBLIC_REVENUECAT_IOS_KEY` and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`.
+4. Copy the secret API key (v1) into `REVENUECAT_SECRET_KEY` (step 3).
+5. Integrations → Webhooks:
+   - URL `https://<ref>.supabase.co/functions/v1/api/webhooks/revenuecat`;
+   - Authorization header = exactly the `REVENUECAT_WEBHOOK_AUTH` value.
+
+   Send a test event. `TEST` events are acknowledged and ignored.
+6. App identity: the app configures the SDK once, with our user id as the RevenueCat app user id (`src/state/hq.ts` →
+   `store.configure`). It calls `logIn` when the player changes, and asks the server to re-check when the customer info
+   changes. Nothing to set.
+7. Sandbox test (App Store sandbox / StoreKit config, Play license testers):
+   - purchase → Plus within seconds (the app syncs, and the webhook confirms);
+   - renewal (sandbox renews fast);
+   - cancel → Plus stays until expiry;
+   - refund → Plus ends;
+   - restore on a second device → `TRANSFER` moves Plus.
+
+## 6. App build (EAS)
+
+1. `eas init`, then add `eas.json` with development, preview and production profiles. Not in the repo yet.
+2. For the preview and production profiles, set:
+   - `EXPO_PUBLIC_API_URL=https://<ref>.supabase.co/functions/v1/api`
+   - `EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co`
+   - `EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon>`
+   - `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`
+3. `app.config.js` refuses a non-development EAS build (or `INDICIA_RELEASE=1 npx expo export`) when the API or Supabase
+   variables are missing, or when the API points at localhost.
+4. `eas build --profile development` first. Expo Go cannot run `react-native-purchases`.
+
+## 7. Before inviting testers
+
+- [ ] Run once against a local stack, if Docker is available. The function sees Auth at an internal URL, so the
+      issuer check needs the public one:
+      ```sh
+      supabase start
+      supabase db reset
+      SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_SERVICE_ROLE_KEY=<local service key> npm run seed:cases
+      npm run sync:functions
+      echo INDICIA_JWT_ISSUER=http://127.0.0.1:54321/auth/v1 > supabase/functions/.env.local
+      supabase functions serve api --no-verify-jwt --env-file supabase/functions/.env.local
+      ```
+      Then play a case from a web build with `EXPO_PUBLIC_API_URL=http://127.0.0.1:54321/functions/v1/api`,
+      `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` and the local anon key.
+- [ ] Concurrency in the real database: two devices in one co-op room tapping at once. Both actions must show up.
+      Edge logs may show a `RevConflict` retry, which is fine; a 409 `busy` should be rare.
+- [ ] Account deletion: Settings → delete account. The UI button is not built yet; until then use
+      `curl -X DELETE …/api/me` with the player's token. Check that the user is gone from Authentication → Users, and
+      that their rows are gone.
+- [ ] `select * from ai_cost_daily` and the Edge logs (cold-start CPU, p95 latency) after the first day.
+- [ ] The privacy policy names Supabase (EU) and Mixpanel (EU), and says how deletion works.
+
+## Every later release
+
+- Case content changed: `npm run check`, then `npm run seed:cases`, then deploy. Players keep their open
+  investigations:
+  - a wording-only change keeps the edition (logic hash), and open sessions get the new text;
+  - a structural change creates a new edition, and open sessions continue on their own stored edition.
+- Server code changed: `npm run sync:functions && supabase functions deploy api`.
+- Schema changed: a new numbered migration, then `supabase db push`, before deploying code that needs it.
