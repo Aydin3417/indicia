@@ -7,6 +7,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import type { DetailView, ZoneView } from '../../../shared/api';
 import { color, font } from '../../theme/tokens';
 import { CloseUpArt } from './CloseUpArt';
+import { useReduceMotion } from '../../feel/juice';
 import type { SceneStringKey } from './strings';
 import type { SceneTool } from './types';
 
@@ -59,8 +60,17 @@ function DetailMark({ d, tool, size, selected, pending }: { d: DetailView; tool:
   );
 }
 
+/** A find (wave 10, ui.md C3): a warm ring swells off the spot and fades, once, as the detail is found. */
+function FoundBurst({ size }: { size: number }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(0);
+  useEffect(() => { p.value = withTiming(1, { duration: reduce ? 300 : 700, easing: Easing.out(Easing.cubic) }); }, [p, reduce]);
+  const st = useAnimatedStyle(() => ({ opacity: 1 - p.value, transform: [{ scale: reduce ? 1 : 0.5 + p.value * 1.3 }] }));
+  return <Animated.View pointerEvents="none" style={[st, { position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: '#FFE2B0' }]} />;
+}
+
 export function CloseUp({
-  zone, tool, tt, width, selectedDetail, pendingDetail, onDetail,
+  zone, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare,
 }: {
   zone: ZoneView;
   tool: SceneTool;
@@ -69,6 +79,8 @@ export function CloseUp({
   selectedDetail: string | null;
   pendingDetail: string | null;
   onDetail: (d: DetailView, at: { x: number; y: number }) => void;
+  /** assist level Detective (stream G): no ring on a detail until it is found; the spot is still there to tap */
+  bare?: boolean;
 }) {
   // the close-up fills the card's width (a square print with a thin paper border, ART_BIBLE §7)
   const plate = Math.max(120, Math.min(width - 38, 440));
@@ -97,7 +109,10 @@ export function CloseUp({
           ) : <CloseUpArt artKey={artKey} size={plate} />}
           {tool === 'uv' && !art?.uv ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(40,20,120,0.35)' }]} /> : null}
           {details.map((d) => {
-            const hit = Math.max(48, d.r * plate * 2);
+            // stream G may stop sending where an unfound detail is: nothing to draw or tap until it is found
+            if (typeof d.x !== 'number' || typeof d.y !== 'number') return null;
+            const hit = Math.max(48, (d.r ?? 0.05) * plate * 2);
+            const hide = bare && !d.found;
             const left = d.x * plate - hit / 2;
             const top = d.y * plate - hit / 2;
             const dim = !d.found && !(d.tool && d.tool === tool);
@@ -110,9 +125,12 @@ export function CloseUp({
                 onPress={() => onDetail(d, { x: d.x * plate, y: d.y * plate })}
                 style={[st.detail, { left, top, width: hit, height: hit }]}
               >
-                <Animated.View style={dim ? glow : undefined}>
-                  <DetailMark d={d} tool={tool} size={hit} selected={selectedDetail === d.id} pending={pendingDetail === d.id} />
-                </Animated.View>
+                {hide ? null : (
+                  <Animated.View style={dim ? glow : undefined}>
+                    <DetailMark d={d} tool={tool} size={hit} selected={selectedDetail === d.id} pending={pendingDetail === d.id} />
+                  </Animated.View>
+                )}
+                {d.found && selectedDetail === d.id ? <FoundBurst key={d.id} size={hit} /> : null}
               </Pressable>
             );
           })}
