@@ -97,6 +97,9 @@ export const facts: FactDef[] = [
   { id: 'f-miriam-visit', text: L('Miriam admits she was at the workshop from about 21:45 to 22:15.', 'Miriam 21:45 ile 22:15 arası atölyede olduğunu kabul ediyor.'), about: ['miriam'] },
   { id: 'f-miriam-buyer', text: L('Miriam had promised the violin to a buyer in Vienna.', 'Miriam kemanı Viyana’daki bir alıcıya söz vermişti.'), about: ['miriam'] },
   { id: 'f-miriam-notice', text: L('Miriam gave notice on 4 March; Thomas said not before April.', 'Miriam 4 Mart’ta ihtar çekti; Thomas Nisan’dan önce olmaz dedi.'), about: ['miriam'] },
+  // wave 12 (records): the texts on Thomas's phone put Leo's and Miriam's own accounts on record
+  { id: 'f-leo-sms', text: L('At 22:26 Leo texted Thomas: he had only come back for his charger, and was sorry to walk in on him and “the lady”.', '22:26’da Leo, Thomas’a mesaj attı: yalnızca şarj aleti için dönmüş; “hanımefendiyle” konuşurken araya girdiği için özür diliyor.'), about: ['leo', 'miriam'], records: ['s-leo-return'] },
+  { id: 'f-miriam-sms', text: L('At 22:31 Miriam texted Thomas: she had said what she came to say, and her lawyer would write again.', '22:31’de Miriam, Thomas’a mesaj attı: söyleyeceğini söylemiş, avukatı yine yazacakmış.'), about: ['miriam'], records: ['s-miriam-visit'] },
   { id: 'f-miriam-shock', text: L('Miriam never knew her violin had been copied — and never agreed to any sale.', 'Miriam kemanının kopyalandığını hiç bilmiyordu — hiçbir satışa da onay vermedi.'), about: ['miriam'] },
   { id: 'f-miriam-saw-leo', text: L('Miriam saw a young man in a bicycle helmet come in the back during the argument.', 'Miriam tartışma sırasında arkadan bisiklet kasklı genç bir adamın girdiğini gördü.'), about: ['miriam', 'leo'] },
   { id: 'f-leo-woman', text: L('Leo heard Thomas arguing with an older, well-spoken woman.', 'Leo, Thomas’ın yaşlıca, kibar konuşan bir kadınla tartıştığını duydu.'), about: ['leo', 'miriam'] },

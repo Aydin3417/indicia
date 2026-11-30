@@ -267,7 +267,7 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
             // wave 10: a real slip instead of an explained tell — "to confirm" means an appointment
             press: { line: L('One minute, perhaps. To confirm — to discuss Thursday.', 'Bir dakika ya var ya yok. Teyit için — perşembeyi konuşmak için.') },
             breaks: [
-              { by: ['f-jaguar-in', 'f-diary-miriam', 'ev-cctv', 'ev-diary'] },
+              { by: ['f-jaguar-in', 'f-diary-miriam', 'f-miriam-sms', 'ev-cctv', 'ev-diary'] },
               // the right idea without the proof: she holds, but it costs no patience
               { by: ['f-shout-2200'], requires: { facts: ['f-jaguar-in'] }, resist: L('A woman shouted. Hallstedt is full of women, Detective. Put me in that street first.', 'Bir kadın bağırmış. Hallstedt kadın dolu, Komiser. Önce beni o sokağa koyun.') },
             ],
@@ -367,7 +367,7 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
           0: [{
             id: 'c-leo-home', text: L('I went home at 18:25 and stayed there.', '18:25’te eve gittim, orada kaldım.'),
             press: { line: L('Like, home home. Gaming. My flatmate can — no, he was out. Anyway. Sorry.', 'Yani ev ev. Oyun oynadım. Ev arkadaşım da — yok, o dışarıdaydı. Neyse. Pardon.') },
-            breaks: [{ by: ['f-leo-2158', 'f-cyclist-in', 'f-bike-tracks', 'f-miriam-saw-leo', 'ev-accesslog', 'ev-cctv', 'ev-tracks'] }],
+            breaks: [{ by: ['f-leo-2158', 'f-cyclist-in', 'f-bike-tracks', 'f-miriam-saw-leo', 'f-leo-sms', 'ev-accesslog', 'ev-cctv', 'ev-tracks'] }],
           }],
           1: [
             {

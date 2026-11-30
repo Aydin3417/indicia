@@ -367,7 +367,17 @@ export const bram: SuspectDef = {
             'Oradaydı; o ödül için parçalarını pişiriyordu. O beni kasayla gördü, ben onu annemin fırınının başında. El sıkıştık. Bu da yüz ağartacak bir şey değil, biliyorum.',
           ),
           facts: ['Admits Selma was there; they agreed to cover for each other'],
-          claims: [{ id: 'c-bram-shook', text: L('Selma was there firing her pots; we agreed to keep quiet.', 'Selma oradaydı, parçalarını pişiriyordu; ikimiz de susmaya karar verdik.'), facts: ['f-selma-saw-bram'] }],
+          claims: [{
+            id: 'c-bram-shook', text: L('Selma was there firing her pots; we agreed to keep quiet.', 'Selma oradaydı, parçalarını pişiriyordu; ikimiz de susmaya karar verdik.'), facts: ['f-selma-saw-bram'],
+            // wave 12: a second route to Selma's return and the heater in its corner (she also tells it herself)
+            press: {
+              line: L(
+                '(He jiggles his keys, then holds out his phone.) She texted me when she left. Twenty to one: “Out. Fired since quarter past nine. Heater’s unplugged and back in its corner. Not a word to your mum.”',
+                '(Anahtarlığını şıngırdatır, sonra telefonunu uzatır.) Çıkarken mesaj attı. Biri yirmi kala: “Çıktım. Dokuzu çeyrek geçeden beri pişiriyordum. Isıtıcının fişini çektim, köşesine koydum. Annene tek kelime yok.”',
+              ),
+              facts: ['f-selma-text', 'f-heater-corner'],
+            },
+          }],
         },
       ],
       v2: { chips: ['f-sa-pots', 'f-selma-kiln'] },
