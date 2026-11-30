@@ -145,6 +145,8 @@ const FACE: Record<string, [number, number]> = {
   // Ash and Glaze (T's measurements, checked against the composed portraits in wave 8; the face thumbnails use the same)
   selma: [0.6, 0.44], bram: [0.54, 0.38], oskar: [0.52, 0.41],
   'p-agnes': [0.48, 0.39], 'p-ruth': [0.5, 0.39], 'p-holm': [0.58, 0.39], 'p-teo': [0.5, 0.44], 'p-kranz': [0.54, 0.42], 'p-nyberg': [0.58, 0.38],
+  // The Voicemail (wave 11, OpenCV face centres on the composed portraits)
+  maren: [0.65, 0.33], aksel: [0.65, 0.33], ida: [0.6, 0.36], henrik: [0.63, 0.36],
 };
 export const faceCentre = (id: string | undefined): [number, number] => (id && FACE[id]) || [0.55, 0.32];
 

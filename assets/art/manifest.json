@@ -415,6 +415,190 @@
           }
         }
       }
+    },
+    "maren": {
+      "caseId": "skarnes-point",
+      "personId": "maren",
+      "stages": {
+        "composed": {
+          "file": "portraits/maren/composed.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 157392,
+          "alt": {
+            "en": "Portrait of Maren Sundby, composed.",
+            "tr": "Maren Sundby portresi, soğukkanlı."
+          }
+        },
+        "uneasy": {
+          "file": "portraits/maren/uneasy.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 148670,
+          "alt": {
+            "en": "Portrait of Maren Sundby, uneasy.",
+            "tr": "Maren Sundby portresi, tedirgin."
+          }
+        },
+        "strained": {
+          "file": "portraits/maren/strained.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 138720,
+          "alt": {
+            "en": "Portrait of Maren Sundby, strained.",
+            "tr": "Maren Sundby portresi, gergin."
+          }
+        },
+        "breaking": {
+          "file": "portraits/maren/breaking.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 142968,
+          "alt": {
+            "en": "Portrait of Maren Sundby, breaking.",
+            "tr": "Maren Sundby portresi, çözülüyor."
+          }
+        }
+      }
+    },
+    "aksel": {
+      "caseId": "skarnes-point",
+      "personId": "aksel",
+      "stages": {
+        "composed": {
+          "file": "portraits/aksel/composed.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 159222,
+          "alt": {
+            "en": "Portrait of Aksel Rindal, composed.",
+            "tr": "Aksel Rindal portresi, soğukkanlı."
+          }
+        },
+        "uneasy": {
+          "file": "portraits/aksel/uneasy.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 147426,
+          "alt": {
+            "en": "Portrait of Aksel Rindal, uneasy.",
+            "tr": "Aksel Rindal portresi, tedirgin."
+          }
+        },
+        "strained": {
+          "file": "portraits/aksel/strained.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 136918,
+          "alt": {
+            "en": "Portrait of Aksel Rindal, strained.",
+            "tr": "Aksel Rindal portresi, gergin."
+          }
+        },
+        "breaking": {
+          "file": "portraits/aksel/breaking.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 131802,
+          "alt": {
+            "en": "Portrait of Aksel Rindal, breaking.",
+            "tr": "Aksel Rindal portresi, çözülüyor."
+          }
+        }
+      }
+    },
+    "ida": {
+      "caseId": "skarnes-point",
+      "personId": "ida",
+      "stages": {
+        "composed": {
+          "file": "portraits/ida/composed.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 125022,
+          "alt": {
+            "en": "Portrait of Ida Moen, composed.",
+            "tr": "Ida Moen portresi, soğukkanlı."
+          }
+        },
+        "uneasy": {
+          "file": "portraits/ida/uneasy.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 116732,
+          "alt": {
+            "en": "Portrait of Ida Moen, uneasy.",
+            "tr": "Ida Moen portresi, tedirgin."
+          }
+        },
+        "strained": {
+          "file": "portraits/ida/strained.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 108706,
+          "alt": {
+            "en": "Portrait of Ida Moen, strained.",
+            "tr": "Ida Moen portresi, gergin."
+          }
+        },
+        "breaking": {
+          "file": "portraits/ida/breaking.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 103016,
+          "alt": {
+            "en": "Portrait of Ida Moen, breaking.",
+            "tr": "Ida Moen portresi, çözülüyor."
+          }
+        }
+      }
+    },
+    "henrik": {
+      "caseId": "skarnes-point",
+      "personId": "henrik",
+      "stages": {
+        "composed": {
+          "file": "portraits/henrik/composed.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 132484,
+          "alt": {
+            "en": "Portrait of Henrik Aas, composed.",
+            "tr": "Henrik Aas portresi, soğukkanlı."
+          }
+        },
+        "uneasy": {
+          "file": "portraits/henrik/uneasy.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 123090,
+          "alt": {
+            "en": "Portrait of Henrik Aas, uneasy.",
+            "tr": "Henrik Aas portresi, tedirgin."
+          }
+        },
+        "strained": {
+          "file": "portraits/henrik/strained.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 117534,
+          "alt": {
+            "en": "Portrait of Henrik Aas, strained.",
+            "tr": "Henrik Aas portresi, gergin."
+          }
+        },
+        "breaking": {
+          "file": "portraits/henrik/breaking.webp",
+          "width": 720,
+          "height": 960,
+          "bytes": 120786,
+          "alt": {
+            "en": "Portrait of Henrik Aas, breaking.",
+            "tr": "Henrik Aas portresi, çözülüyor."
+          }
+        }
+      }
     }
   },
   "witnessPortraits": {
@@ -1898,6 +2082,20 @@
         }
       },
       "detailsNote": "wave 7 (T): details[].x/y were authored before the art; positions are approximate"
+    },
+    "z-vm-sideboard": {
+      "zoneId": "z-vm-sideboard",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-sideboard.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 180878,
+        "alt": {
+          "en": "Sigrid's phone on the sideboard, one voice message on its screen.",
+          "tr": "Büfenin üstünde Sigrid Hanım'ın telefonu; ekranda tek bir sesli mesaj."
+        }
+      }
     }
   },
   "evidence": {
@@ -2149,6 +2347,17 @@
       "alt": {
         "en": "Key art: a drying rack of pots turned to ash in a torch beam, a thread of smoke.",
         "tr": "Kapak: fener ışığında küle dönmüş çömleklerle dolu bir kurutma rafı, ince bir duman."
+      },
+      "titleSafeArea": "top 30% is dark and empty"
+    },
+    "skarnes-point": {
+      "file": "covers/voicemail.webp",
+      "width": 900,
+      "height": 1200,
+      "bytes": 136436,
+      "alt": {
+        "en": "Key art: a lighthouse cottage at night, a ferry horn carrying across the water, a phone glowing on a wet stone step.",
+        "tr": "Kapak: gece bir fener evi, suyun üstünden eve ulaşan feribot düdüğü, ıslak taş basamakta parlayan bir telefon."
       },
       "titleSafeArea": "top 30% is dark and empty"
     }
@@ -3126,6 +3335,174 @@
         "alt": {
           "en": "Karl Nyberg, property developer.",
           "tr": "Gayrimenkul geliştiricisi Karl Nyberg."
+        }
+      }
+    },
+    "maren": {
+      "composed": {
+        "file": "faces/maren/composed.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 9648,
+        "alt": {
+          "en": "Portrait of Maren Sundby, composed.",
+          "tr": "Maren Sundby portresi, soğukkanlı."
+        }
+      },
+      "uneasy": {
+        "file": "faces/maren/uneasy.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 9506,
+        "alt": {
+          "en": "Portrait of Maren Sundby, uneasy.",
+          "tr": "Maren Sundby portresi, tedirgin."
+        }
+      },
+      "strained": {
+        "file": "faces/maren/strained.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10178,
+        "alt": {
+          "en": "Portrait of Maren Sundby, strained.",
+          "tr": "Maren Sundby portresi, gergin."
+        }
+      },
+      "breaking": {
+        "file": "faces/maren/breaking.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10882,
+        "alt": {
+          "en": "Portrait of Maren Sundby, breaking.",
+          "tr": "Maren Sundby portresi, çözülüyor."
+        }
+      }
+    },
+    "aksel": {
+      "composed": {
+        "file": "faces/aksel/composed.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 11678,
+        "alt": {
+          "en": "Portrait of Aksel Rindal, composed.",
+          "tr": "Aksel Rindal portresi, soğukkanlı."
+        }
+      },
+      "uneasy": {
+        "file": "faces/aksel/uneasy.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 11086,
+        "alt": {
+          "en": "Portrait of Aksel Rindal, uneasy.",
+          "tr": "Aksel Rindal portresi, tedirgin."
+        }
+      },
+      "strained": {
+        "file": "faces/aksel/strained.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10982,
+        "alt": {
+          "en": "Portrait of Aksel Rindal, strained.",
+          "tr": "Aksel Rindal portresi, gergin."
+        }
+      },
+      "breaking": {
+        "file": "faces/aksel/breaking.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10966,
+        "alt": {
+          "en": "Portrait of Aksel Rindal, breaking.",
+          "tr": "Aksel Rindal portresi, çözülüyor."
+        }
+      }
+    },
+    "ida": {
+      "composed": {
+        "file": "faces/ida/composed.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10856,
+        "alt": {
+          "en": "Portrait of Ida Moen, composed.",
+          "tr": "Ida Moen portresi, soğukkanlı."
+        }
+      },
+      "uneasy": {
+        "file": "faces/ida/uneasy.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10664,
+        "alt": {
+          "en": "Portrait of Ida Moen, uneasy.",
+          "tr": "Ida Moen portresi, tedirgin."
+        }
+      },
+      "strained": {
+        "file": "faces/ida/strained.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10984,
+        "alt": {
+          "en": "Portrait of Ida Moen, strained.",
+          "tr": "Ida Moen portresi, gergin."
+        }
+      },
+      "breaking": {
+        "file": "faces/ida/breaking.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10988,
+        "alt": {
+          "en": "Portrait of Ida Moen, breaking.",
+          "tr": "Ida Moen portresi, çözülüyor."
+        }
+      }
+    },
+    "henrik": {
+      "composed": {
+        "file": "faces/henrik/composed.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 11148,
+        "alt": {
+          "en": "Portrait of Henrik Aas, composed.",
+          "tr": "Henrik Aas portresi, soğukkanlı."
+        }
+      },
+      "uneasy": {
+        "file": "faces/henrik/uneasy.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10526,
+        "alt": {
+          "en": "Portrait of Henrik Aas, uneasy.",
+          "tr": "Henrik Aas portresi, tedirgin."
+        }
+      },
+      "strained": {
+        "file": "faces/henrik/strained.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10370,
+        "alt": {
+          "en": "Portrait of Henrik Aas, strained.",
+          "tr": "Henrik Aas portresi, gergin."
+        }
+      },
+      "breaking": {
+        "file": "faces/henrik/breaking.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 10710,
+        "alt": {
+          "en": "Portrait of Henrik Aas, breaking.",
+          "tr": "Henrik Aas portresi, çözülüyor."
         }
       }
     }

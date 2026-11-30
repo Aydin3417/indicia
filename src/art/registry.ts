@@ -58,6 +58,30 @@ export const portraits: Record<string, Staged> = {
     "strained": { src: require("../../assets/art/portraits/oskar/strained.webp"), w: 720, h: 960, alt: { en: "Portrait of Oskar Dahl, strained.", tr: "Oskar Dahl portresi, gergin." } },
     "breaking": { src: require("../../assets/art/portraits/oskar/breaking.webp"), w: 720, h: 960, alt: { en: "Portrait of Oskar Dahl, breaking.", tr: "Oskar Dahl portresi, çözülüyor." } },
   },
+  "maren": {
+    "composed": { src: require("../../assets/art/portraits/maren/composed.webp"), w: 720, h: 960, alt: { en: "Portrait of Maren Sundby, composed.", tr: "Maren Sundby portresi, soğukkanlı." } },
+    "uneasy": { src: require("../../assets/art/portraits/maren/uneasy.webp"), w: 720, h: 960, alt: { en: "Portrait of Maren Sundby, uneasy.", tr: "Maren Sundby portresi, tedirgin." } },
+    "strained": { src: require("../../assets/art/portraits/maren/strained.webp"), w: 720, h: 960, alt: { en: "Portrait of Maren Sundby, strained.", tr: "Maren Sundby portresi, gergin." } },
+    "breaking": { src: require("../../assets/art/portraits/maren/breaking.webp"), w: 720, h: 960, alt: { en: "Portrait of Maren Sundby, breaking.", tr: "Maren Sundby portresi, çözülüyor." } },
+  },
+  "aksel": {
+    "composed": { src: require("../../assets/art/portraits/aksel/composed.webp"), w: 720, h: 960, alt: { en: "Portrait of Aksel Rindal, composed.", tr: "Aksel Rindal portresi, soğukkanlı." } },
+    "uneasy": { src: require("../../assets/art/portraits/aksel/uneasy.webp"), w: 720, h: 960, alt: { en: "Portrait of Aksel Rindal, uneasy.", tr: "Aksel Rindal portresi, tedirgin." } },
+    "strained": { src: require("../../assets/art/portraits/aksel/strained.webp"), w: 720, h: 960, alt: { en: "Portrait of Aksel Rindal, strained.", tr: "Aksel Rindal portresi, gergin." } },
+    "breaking": { src: require("../../assets/art/portraits/aksel/breaking.webp"), w: 720, h: 960, alt: { en: "Portrait of Aksel Rindal, breaking.", tr: "Aksel Rindal portresi, çözülüyor." } },
+  },
+  "ida": {
+    "composed": { src: require("../../assets/art/portraits/ida/composed.webp"), w: 720, h: 960, alt: { en: "Portrait of Ida Moen, composed.", tr: "Ida Moen portresi, soğukkanlı." } },
+    "uneasy": { src: require("../../assets/art/portraits/ida/uneasy.webp"), w: 720, h: 960, alt: { en: "Portrait of Ida Moen, uneasy.", tr: "Ida Moen portresi, tedirgin." } },
+    "strained": { src: require("../../assets/art/portraits/ida/strained.webp"), w: 720, h: 960, alt: { en: "Portrait of Ida Moen, strained.", tr: "Ida Moen portresi, gergin." } },
+    "breaking": { src: require("../../assets/art/portraits/ida/breaking.webp"), w: 720, h: 960, alt: { en: "Portrait of Ida Moen, breaking.", tr: "Ida Moen portresi, çözülüyor." } },
+  },
+  "henrik": {
+    "composed": { src: require("../../assets/art/portraits/henrik/composed.webp"), w: 720, h: 960, alt: { en: "Portrait of Henrik Aas, composed.", tr: "Henrik Aas portresi, soğukkanlı." } },
+    "uneasy": { src: require("../../assets/art/portraits/henrik/uneasy.webp"), w: 720, h: 960, alt: { en: "Portrait of Henrik Aas, uneasy.", tr: "Henrik Aas portresi, tedirgin." } },
+    "strained": { src: require("../../assets/art/portraits/henrik/strained.webp"), w: 720, h: 960, alt: { en: "Portrait of Henrik Aas, strained.", tr: "Henrik Aas portresi, gergin." } },
+    "breaking": { src: require("../../assets/art/portraits/henrik/breaking.webp"), w: 720, h: 960, alt: { en: "Portrait of Henrik Aas, breaking.", tr: "Henrik Aas portresi, çözülüyor." } },
+  },
 };
 
 export const witnessPortraits: Record<string, ArtImage> = {
@@ -153,6 +177,7 @@ export const closeUps: Record<string, Layered> = {
   "z-hh-study": { base: { src: require("../../assets/art/closeups/fennick/z-hh-study.webp"), w: 1024, h: 1024, alt: { en: "Bank letters squared under a brass weight.", tr: "Pirinç bir ağırlığın altında düzgünce dizilmiş banka mektupları." } } },
   "z-hh-garage": { base: { src: require("../../assets/art/closeups/fennick/z-hh-garage.webp"), w: 1024, h: 1024, alt: { en: "A dark saloon in a tidy garage, dust on the bonnet.", tr: "Derli toplu garajda koyu renk bir sedan; kaputta toz." } } },
   "z-hh-garden": { base: { src: require("../../assets/art/closeups/fennick/z-hh-garden.webp"), w: 1024, h: 1024, alt: { en: "A garden incinerator full of ash, a nailed shoe heel showing.", tr: "Kül dolu bahçe yakma sobası; çivili bir ayakkabı topuğu görünüyor." } } },
+  "z-vm-sideboard": { base: { src: require("../../assets/art/closeups/voicemail/z-vm-sideboard.webp"), w: 1024, h: 1024, alt: { en: "Sigrid's phone on the sideboard, one voice message on its screen.", tr: "Büfenin üstünde Sigrid Hanım'ın telefonu; ekranda tek bir sesli mesaj." } } },
 };
 
 export const evidence: Record<string, ArtImage> = {
@@ -180,6 +205,7 @@ export const covers: Record<string, ArtImage> = {
   "kessler-workshop": { src: require("../../assets/art/covers/kessler.webp"), w: 900, h: 1200, alt: { en: "Key art: a dark violin workshop, fallen ladder, UV lamp and a torch beam.", tr: "Kapak: karanlık keman atölyesi, devrilmiş merdiven, UV lambası ve fener ışığı." } },
   "first-watch": { src: require("../../assets/art/covers/first-watch.webp"), w: 900, h: 1200, alt: { en: "Key art: an empty museum case in torchlight and a guard's shadow.", tr: "Kapak: fener ışığında boş müze vitrini ve bekçinin gölgesi." } },
   "fennick-yard": { src: require("../../assets/art/covers/fennick.webp"), w: 900, h: 1200, alt: { en: "Key art: a drying rack of pots turned to ash in a torch beam, a thread of smoke.", tr: "Kapak: fener ışığında küle dönmüş çömleklerle dolu bir kurutma rafı, ince bir duman." } },
+  "skarnes-point": { src: require("../../assets/art/covers/voicemail.webp"), w: 900, h: 1200, alt: { en: "Key art: a lighthouse cottage at night, a ferry horn carrying across the water, a phone glowing on a wet stone step.", tr: "Kapak: gece bir fener evi, suyun üstünden eve ulaşan feribot düdüğü, ıslak taş basamakta parlayan bir telefon." } },
 };
 
 export const textures: Record<string, ArtImage> = {
@@ -337,5 +363,29 @@ export const faces: Record<string, Record<string, ArtImage>> = {
   },
   "p-nyberg": {
     "portrait": { src: require("../../assets/art/faces/p-nyberg/portrait.webp"), w: 192, h: 192, alt: { en: "Karl Nyberg, property developer.", tr: "Gayrimenkul geliştiricisi Karl Nyberg." } },
+  },
+  "maren": {
+    "composed": { src: require("../../assets/art/faces/maren/composed.webp"), w: 192, h: 192, alt: { en: "Portrait of Maren Sundby, composed.", tr: "Maren Sundby portresi, soğukkanlı." } },
+    "uneasy": { src: require("../../assets/art/faces/maren/uneasy.webp"), w: 192, h: 192, alt: { en: "Portrait of Maren Sundby, uneasy.", tr: "Maren Sundby portresi, tedirgin." } },
+    "strained": { src: require("../../assets/art/faces/maren/strained.webp"), w: 192, h: 192, alt: { en: "Portrait of Maren Sundby, strained.", tr: "Maren Sundby portresi, gergin." } },
+    "breaking": { src: require("../../assets/art/faces/maren/breaking.webp"), w: 192, h: 192, alt: { en: "Portrait of Maren Sundby, breaking.", tr: "Maren Sundby portresi, çözülüyor." } },
+  },
+  "aksel": {
+    "composed": { src: require("../../assets/art/faces/aksel/composed.webp"), w: 192, h: 192, alt: { en: "Portrait of Aksel Rindal, composed.", tr: "Aksel Rindal portresi, soğukkanlı." } },
+    "uneasy": { src: require("../../assets/art/faces/aksel/uneasy.webp"), w: 192, h: 192, alt: { en: "Portrait of Aksel Rindal, uneasy.", tr: "Aksel Rindal portresi, tedirgin." } },
+    "strained": { src: require("../../assets/art/faces/aksel/strained.webp"), w: 192, h: 192, alt: { en: "Portrait of Aksel Rindal, strained.", tr: "Aksel Rindal portresi, gergin." } },
+    "breaking": { src: require("../../assets/art/faces/aksel/breaking.webp"), w: 192, h: 192, alt: { en: "Portrait of Aksel Rindal, breaking.", tr: "Aksel Rindal portresi, çözülüyor." } },
+  },
+  "ida": {
+    "composed": { src: require("../../assets/art/faces/ida/composed.webp"), w: 192, h: 192, alt: { en: "Portrait of Ida Moen, composed.", tr: "Ida Moen portresi, soğukkanlı." } },
+    "uneasy": { src: require("../../assets/art/faces/ida/uneasy.webp"), w: 192, h: 192, alt: { en: "Portrait of Ida Moen, uneasy.", tr: "Ida Moen portresi, tedirgin." } },
+    "strained": { src: require("../../assets/art/faces/ida/strained.webp"), w: 192, h: 192, alt: { en: "Portrait of Ida Moen, strained.", tr: "Ida Moen portresi, gergin." } },
+    "breaking": { src: require("../../assets/art/faces/ida/breaking.webp"), w: 192, h: 192, alt: { en: "Portrait of Ida Moen, breaking.", tr: "Ida Moen portresi, çözülüyor." } },
+  },
+  "henrik": {
+    "composed": { src: require("../../assets/art/faces/henrik/composed.webp"), w: 192, h: 192, alt: { en: "Portrait of Henrik Aas, composed.", tr: "Henrik Aas portresi, soğukkanlı." } },
+    "uneasy": { src: require("../../assets/art/faces/henrik/uneasy.webp"), w: 192, h: 192, alt: { en: "Portrait of Henrik Aas, uneasy.", tr: "Henrik Aas portresi, tedirgin." } },
+    "strained": { src: require("../../assets/art/faces/henrik/strained.webp"), w: 192, h: 192, alt: { en: "Portrait of Henrik Aas, strained.", tr: "Henrik Aas portresi, gergin." } },
+    "breaking": { src: require("../../assets/art/faces/henrik/breaking.webp"), w: 192, h: 192, alt: { en: "Portrait of Henrik Aas, breaking.", tr: "Henrik Aas portresi, çözülüyor." } },
   },
 };
