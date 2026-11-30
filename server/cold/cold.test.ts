@@ -149,6 +149,14 @@ test('every authored cold case passes the validator (14+ cases, EN and TR)', () 
   assert.equal(new Set(COLD_CASES.map((c) => c.trick)).size >= 10, true, 'a variety of contradiction types');
 });
 
+test('the calendar keeps its variety: no trick more than three times, no trick or answer id two days running', () => {
+  const r = validateColdCases(COLD_CASES);
+  const variety = r.warnings.filter((w) => /used \d+ times|same trick as the day before|same answer id as the day before/.test(w));
+  assert.deepEqual(variety, []);
+  const twice = [...COLD_CASES.slice(1), COLD_CASES[0]].map((c, i) => [COLD_CASES[i].trick, c.trick]);
+  assert.ok(twice.every(([a, b]) => a !== b), 'wrapping from the last case to #1 also changes the trick');
+});
+
 test('the validator catches a missing answer, a missing Turkish line, changed figures and telling ids', () => {
   const bad = clone(COLD_CASES[0]);
   bad.answer = 'r9';

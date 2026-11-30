@@ -5,6 +5,10 @@ import type { ColdCase } from '../types.ts';
 import { card, florist, storm, train, wrist } from './batch1.ts';
 import { bike, glasses, tide, twoSeater, wedding } from './batch2.ts';
 import { choir, ice, postmark, saga, square } from './batch3.ts';
+import {
+  blueTrail, coldRoom, dartsHand, dryBasin, falckWill, firemanBoots, flatCalm, masterCard, mondayPaper, nightExpress,
+  plainAsDay, raffle, silentBell, thursdayMarket, toolStore,
+} from './batch4.ts';
 
 export const COLD_CASES: readonly ColdCase[] = Object.freeze([
   florist, //    #1  closed shop          d6
@@ -22,4 +26,19 @@ export const COLD_CASES: readonly ColdCase[] = Object.freeze([
   square, //     #13 light                d3
   postmark, //   #14 postmark date        d7
   ice, //        #15 temperature          r1
+  falckWill, //      #16 language (spelling)  d3
+  dryBasin, //       #17 tide                 r1
+  silentBell, //     #18 sound                d5
+  raffle, //         #19 arithmetic           d6
+  dartsHand, //      #20 handedness           d4
+  thursdayMarket, // #21 calendar             d3
+  mondayPaper, //    #22 photo                d5
+  toolStore, //      #23 inventory            d4
+  flatCalm, //       #24 weather              r3
+  masterCard, //     #25 access               d7
+  nightExpress, //   #26 timetable            d4
+  firemanBoots, //   #27 body                 d3
+  coldRoom, //       #28 temperature          r1
+  plainAsDay, //     #29 light                d2
+  blueTrail, //      #30 distance             r1
 ]);
