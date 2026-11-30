@@ -108,6 +108,11 @@ export function validateColdCases(cases: readonly ColdCase[]): ColdReport {
   if (cases.length && (inDoc === 0 || inDoc === cases.length)) warnings.push('every answer sits on the same side (document vs records)');
   // neighbours must not repeat the answer position (players would learn "it's always r3")
   for (let i = 1; i < cases.length; i++) if (cases[i].answer === cases[i - 1].answer) warnings.push(`${cases[i].id}: same answer id as the day before (${cases[i].answer})`);
+  // neighbours must not repeat the kind of contradiction either (the wrap from the last case to #1 counts too)
+  for (let i = 0; i < cases.length && cases.length > 1; i++) {
+    const prev = cases[(i - 1 + cases.length) % cases.length];
+    if (cases[i].trick === prev.trick) warnings.push(`${cases[i].id}: same trick as the day before (${cases[i].trick})`);
+  }
   return {
     ok: errors.length === 0,
     errors,

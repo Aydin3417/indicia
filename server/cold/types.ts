@@ -16,7 +16,9 @@ export type ColdDocKind = 'log' | 'receipt' | 'statement' | 'timetable' | 'lette
 /** The kind of contradiction, for variety checks and the authoring index (never sent to the client). */
 export type ColdTrick =
   | 'time' | 'weather' | 'tide' | 'closed' | 'handedness' | 'calendar' | 'currency' | 'timetable' | 'arithmetic'
-  | 'distance' | 'light' | 'sequence' | 'capacity' | 'temperature';
+  | 'distance' | 'light' | 'sequence' | 'capacity' | 'temperature'
+  // added with cases #16–#60
+  | 'language' | 'sound' | 'photo' | 'inventory' | 'access' | 'body' | 'age' | 'weight';
 
 /** One pickable line or record. Ids are neutral (`d1`…, `r1`…) so an id never hints at the answer. */
 export interface ColdItem {
