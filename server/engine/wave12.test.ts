@@ -156,6 +156,13 @@ test('counter-move shelf: one rebuttal among same-kind pieces; empty in Detectiv
     // and the rebuttal still works
     assert.equal(A.finaleAnswer(ctx(), right[0]).outcome, 'counter_won');
     assert.deepEqual(projectV2(def, st, 'sess', 'h').finale!.counter!.suggested, []);
+    // Detective hides the round shelves too, and Guided brings them back
+    const cur = () => projectV2(def, st, 'sess', 'h').finale!.rounds.find((r) => r.status === 'current');
+    if (cur()) {
+      assert.deepEqual(cur()!.suggested, [], `${def.id}: no round shelf in Detective`);
+      A.setAssist(ctx(), 'guided');
+      assert.ok(cur()!.suggested.length > 0, `${def.id}: the round shelf is back in Guided`);
+    }
   }
 });
 

@@ -461,6 +461,8 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
   const shortlist = (ri: number): string[] => {
     const r = v2.finale.rounds[ri];
     const rs = s.finale!.rounds[ri];
+    // Detective assist: no shelves at all (the settings promise "no nudges"), the same as the counter-move's
+    if (detective) return [];
     const assists = (r.assist ?? []).filter(confirmedDed);
     if (!assists.length) return [];
     const open = piecesNeeded(r, rs);
