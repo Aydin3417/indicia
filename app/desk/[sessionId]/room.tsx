@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import * as Linking from 'expo-linking';
 import { Button, Card, ErrorState, Paper, PaperText, Screen, Section, T, Tag, TopBar, tap } from '../../../src/components/ui';
 import { useDesk } from '../../../src/state/desk';
@@ -18,7 +18,8 @@ export default function DeskRoom() {
   const [busy, setBusy] = useState<string | null>(null);
   const [name, setName] = useState('');
   const room = view.room;
-  if (!room) return <ErrorState message={t('desk.room.solo')} />;
+  // a solo investigation has no room (reached by a stale link or a dev reload): back to the desk, not a dead end
+  if (!room) return <Redirect href={`/desk/${view.sessionId}`} />;
 
   const guard = async (key: string, fn: () => Promise<unknown>) => {
     setBusy(key);
