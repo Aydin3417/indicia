@@ -2096,6 +2096,132 @@
           "tr": "Büfenin üstünde Sigrid Hanım'ın telefonu; ekranda tek bir sesli mesaj."
         }
       }
+    },
+    "z-vm-board": {
+      "zoneId": "z-vm-board",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-board.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 212380,
+        "alt": {
+          "en": "The harbour board behind salt-blurred glass, one line struck through in red chalk.",
+          "tr": "Tuzla bulanmış camın ardındaki liman panosu; bir satırın üstü kırmızı tebeşirle çizilmiş."
+        }
+      }
+    },
+    "z-vm-hut": {
+      "zoneId": "z-vm-hut",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-hut.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 211690,
+        "alt": {
+          "en": "Inside the barrier hut: a heater, a printer, camera stills and a log sheet.",
+          "tr": "Bariyer kulübesinin içi: soba, yazıcı, kamera kareleri ve bir kayıt föyü."
+        }
+      }
+    },
+    "z-vm-hall": {
+      "zoneId": "z-vm-hall",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-hall.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 162802,
+        "alt": {
+          "en": "Coat hooks by the door: one dry coat, one empty hook, a water mark on the boards below.",
+          "tr": "Kapının yanındaki askılar: bir kuru palto, bir boş askı, altında tahtalarda su izi."
+        }
+      }
+    },
+    "z-vm-sink": {
+      "zoneId": "z-vm-sink",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-sink.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 260828,
+        "alt": {
+          "en": "The stone sink: one mug washed and turned upside down, a tea towel folded in three.",
+          "tr": "Taş eviye: yıkanıp ters çevrilmiş tek bir kupa, üçe katlanmış bir kurulama bezi."
+        }
+      }
+    },
+    "z-vm-kitchen": {
+      "zoneId": "z-vm-kitchen",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-kitchen.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 207340,
+        "alt": {
+          "en": "The kitchen table: two dried tea rings a hand apart, one cold mug, a teapot.",
+          "tr": "Mutfak masası: bir karış arayla iki kurumuş çay halkası, bir soğuk kupa, bir demlik."
+        }
+      }
+    },
+    "z-vm-desk": {
+      "zoneId": "z-vm-desk",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-desk.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 263212,
+        "alt": {
+          "en": "Elin's desk: a laptop, an opened letter, a printed booking, a folded sheet.",
+          "tr": "Elin'in masası: dizüstü bilgisayar, açılmış bir mektup, basılı bir rezervasyon, katlanmış bir kâğıt."
+        }
+      }
+    },
+    "z-vm-window": {
+      "zoneId": "z-vm-window",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-window.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 164700,
+        "alt": {
+          "en": "The sea window at night, a ferry timetable pinned to the frame.",
+          "tr": "Gece deniz penceresi; çerçevesine iliştirilmiş bir feribot tarifesi."
+        }
+      }
+    },
+    "z-vm-stairfoot": {
+      "zoneId": "z-vm-stairfoot",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-stairfoot.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 233726,
+        "alt": {
+          "en": "The foot of the stairs: police tape on the flagstones, a chalk ring on the third step, a slipper.",
+          "tr": "Merdivenin dibi: taşların üstünde polis şeridi, üçüncü basamakta tebeşir halkası, bir terlik."
+        }
+      }
+    },
+    "z-vm-stairtop": {
+      "zoneId": "z-vm-stairtop",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-stairtop.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 223110,
+        "alt": {
+          "en": "The top landing: the runner folded back in a ridge, two balusters cracked outward.",
+          "tr": "Üst sahanlık: kenarı katlanıp kabarmış yolluk, dışa doğru çatlamış iki tırabzan babası."
+        }
+      }
     }
   },
   "evidence": {
