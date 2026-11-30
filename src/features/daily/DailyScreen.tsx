@@ -1,0 +1,344 @@
+// The daily cold case (wave 11, stream D). One file, one statement, one line that cannot be true; three tries.
+// The server judges every pick (POST /v2/daily/answer) and only sends the answer and the explanation once the case is
+// closed. Same desk language as the rest: the document on paper, the statement as a quote, ink stamps, burgundy/amber.
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import { router, useFocusEffect } from 'expo-router';
+import type { DailyEvent, DailyView } from '../../../shared/api';
+import { api, ApiFailure } from '../../api/client';
+import { useT, type Translate } from '../../i18n';
+import { ErrorState, Eyebrow, Hint, Loading, Paper, Screen, T, TopBar } from '../../components/ui';
+import { InkStamp, StarPop, useReduceMotion } from '../../feel/juice';
+import { Btn, LandingStamp, Rise, feel } from '../deduction/kit';
+import { toast } from '../../state/toasts';
+import { color, font, radius, space, type } from '../../theme/tokens';
+import { hhmm, shareResult } from './share';
+
+type Item = { id: string; text: string; label?: string };
+
+export function DailyScreen() {
+  const t = useT();
+  const [view, setView] = useState<DailyView | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [event, setEvent] = useState<DailyEvent['kind'] | null>(null);
+  const [receivedAt, setReceivedAt] = useState(Date.now());
+
+  const take = (v: DailyView) => { setView(v); setReceivedAt(Date.now()); setError(null); };
+
+  const load = useCallback(async () => {
+    try {
+      take(await api.daily());
+    } catch (e) {
+      setError(e instanceof ApiFailure ? e.message : t('common.wentWrong'));
+    }
+  }, [t]);
+  useFocusEffect(useCallback(() => { load(); }, [load]));
+
+  const run = async (fn: () => ReturnType<typeof api.dailyStart>) => {
+    setBusy(true);
+    try {
+      const r = await fn();
+      take(r.view);
+      setEvent(r.event.kind);
+      setSelected(null);
+      if (r.event.kind === 'wrong') {
+        feel('warning');
+        toast({ title: t('daily.wrong'), text: t('daily.wrong.text'), tone: 'alert' });
+      } else if (r.event.kind === 'right' || r.event.kind === 'proved') feel('success');
+      else if (r.event.kind === 'failed' || r.event.kind === 'disproved') feel('heavy');
+    } catch (e) {
+      toast({ title: e instanceof ApiFailure ? e.message : t('common.wentWrong'), tone: 'alert' });
+      if (e instanceof ApiFailure && e.status === 409) load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (error && !view) return <ErrorState message={error} onRetry={load} />;
+  if (!view) return <Loading label={t('daily.loading')} />;
+
+  const { play } = view;
+  const status = play.status;
+  const picking = status === 'open';
+  const closed = status === 'solved' || status === 'failed';
+  const back = () => (router.canGoBack() ? router.back() : router.replace('/hq'));
+
+  const confirmBar = picking && selected ? (
+    <View style={s.footer}>
+      <Hint style={{ textAlign: 'center' }}>{t(play.attemptsLeft === 1 ? 'daily.tries_one' : 'daily.tries', { n: play.attemptsLeft })}</Hint>
+      <View style={s.footerRow}>
+        <Btn label={t('daily.pick.cancel')} kind="ghost" onPress={() => setSelected(null)} style={{ flex: 1 }} />
+        <Btn label={t('daily.pick.confirm')} busy={busy} onPress={() => run(() => api.dailyAnswer({ day: view.day, pickId: selected }))} style={{ flex: 1.4 }} />
+      </View>
+    </View>
+  ) : undefined;
+
+  return (
+    <Screen texture="desk" footer={confirmBar}>
+      <TopBar eyebrow={t('daily.eyebrow', { n: view.number })} title={view.case.title} onBack={back} />
+
+      {status === 'unopened' ? (
+        <Intro t={t} view={view} busy={busy} onOpen={() => run(() => api.dailyStart())} />
+      ) : (
+        <>
+          <Trail view={view} />
+          <Rise>
+            <Eyebrow style={s.eyebrow}>{t('daily.premise')}</Eyebrow>
+            <T v="bodyDim">{view.case.premise}</T>
+          </Rise>
+
+          <Rise delay={80} style={{ marginTop: space.xl }}>
+            <Eyebrow style={s.eyebrow}>{t('daily.claim')}</Eyebrow>
+            <View style={s.claim}>
+              <Text style={s.claimText}>“{view.case.suspect.claim}”</Text>
+              <T v="small" style={{ marginTop: space.sm }}>{view.case.suspect.name} · {view.case.suspect.role}</T>
+            </View>
+          </Rise>
+
+          {picking ? <Hint style={{ marginTop: space.xl }}>{t('daily.pick.hint')}</Hint> : null}
+
+          <Rise delay={160} style={{ marginTop: space.md }}>
+            <Paper style={s.paper}>
+              <Text style={s.paperKind}>{view.case.document.kindLabel}</Text>
+              <Text style={s.paperTitle}>{view.case.document.title}</Text>
+              {view.case.document.lines.map((l) => (
+                <Line key={l.id} item={l} view={view} selected={selected === l.id} disabled={!picking || busy} onPress={() => setSelected(selected === l.id ? null : l.id)} paper />
+              ))}
+            </Paper>
+          </Rise>
+
+          <Rise delay={220} style={{ marginTop: space.xl }}>
+            <Eyebrow style={s.eyebrow}>{t('daily.records')}</Eyebrow>
+            <View style={{ gap: space.sm }}>
+              {view.case.records.map((r) => (
+                <Line key={r.id} item={r} view={view} selected={selected === r.id} disabled={!picking || busy} onPress={() => setSelected(selected === r.id ? null : r.id)} />
+              ))}
+            </View>
+          </Rise>
+
+          {status === 'proving' ? <Proving t={t} view={view} busy={busy} onAnswer={(id) => run(() => api.dailyAnswer({ day: view.day, proofId: id }))} /> : null}
+          {closed ? <Closed t={t} view={view} fresh={event !== null} receivedAt={receivedAt} onReload={load} onBack={back} /> : null}
+        </>
+      )}
+    </Screen>
+  );
+}
+
+// ─────────────────────────────────────────────────────────── pieces
+
+function Intro({ t, view, busy, onOpen }: { t: Translate; view: DailyView; busy: boolean; onOpen: () => void }) {
+  return (
+    <Rise style={{ marginTop: space.lg }}>
+      <Paper style={s.paper}>
+        <Text style={s.paperKind}>{t('daily.eyebrow', { n: view.number })}</Text>
+        <Text style={s.paperTitle}>{t('daily.intro.title')}</Text>
+        <Text style={s.paperBody}>{view.case.premise}</Text>
+        <View style={s.rule} />
+        <Text style={[s.paperBody, { color: color.inkDim }]}>{t('daily.intro.rules')}</Text>
+      </Paper>
+      <Btn label={t('daily.intro.open')} busy={busy} onPress={onOpen} style={{ marginTop: space.xl }} />
+      <Hint style={{ marginTop: space.md, textAlign: 'center' }}>{t('daily.intro.same')}</Hint>
+      {view.streak.current > 0 ? <StreakRow t={t} view={view} /> : null}
+    </Rise>
+  );
+}
+
+/** Three slots: a wrong pick is a burgundy mark, the right one green, unused ones empty. */
+function Trail({ view }: { view: DailyView }) {
+  const slots = Array.from({ length: view.maxAttempts }, (_, i) => view.play.picks.filter((p) => !p.ok)[i]);
+  const right = view.play.picks.some((p) => p.ok);
+  return (
+    <View style={s.trail} accessibilityLabel={`${view.play.attemptsLeft}`}>
+      {slots.map((miss, i) => <View key={i} style={[s.slot, miss ? s.slotMiss : null]} />)}
+      {right ? <View style={[s.slot, s.slotHit]} /> : null}
+    </View>
+  );
+}
+
+function Line({ item, view, selected, disabled, onPress, paper }: {
+  item: Item; view: DailyView; selected: boolean; disabled: boolean; onPress: () => void; paper?: boolean;
+}) {
+  const pick = view.play.picks.find((p) => p.id === item.id);
+  const isAnswer = view.play.answerId === item.id;
+  const missed = !!pick && !pick.ok;
+  const shake = useSharedValue(0);
+  const prevMissed = useRef(missed);
+  useEffect(() => {
+    if (missed && !prevMissed.current) shake.value = withSequence(withTiming(-6, { duration: 50 }), withTiming(6, { duration: 70 }), withTiming(0, { duration: 60 }));
+    prevMissed.current = missed;
+  }, [missed, shake]);
+  const st = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
+  const ink = paper ? color.ink : color.text;
+  return (
+    <Animated.View style={st}>
+      <Pressable
+        onPress={onPress}
+        disabled={disabled || missed}
+        accessibilityRole="button"
+        accessibilityState={{ selected, disabled: disabled || missed }}
+        style={({ pressed }) => [
+          paper ? s.line : s.record,
+          selected && (paper ? s.lineSelected : s.recordSelected),
+          isAnswer && (paper ? s.lineAnswer : s.recordAnswer),
+          pressed && !disabled ? { opacity: 0.75 } : null,
+        ]}
+      >
+        {item.label ? <Text style={s.recordLabel}>{item.label}</Text> : null}
+        <Text style={[paper ? s.lineText : s.recordText, { color: missed ? (paper ? color.inkDim : color.textFaint) : ink }, missed && s.struck]}>{item.text}</Text>
+        {missed ? <Text style={s.missMark}>✕</Text> : null}
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+function Proving({ t, view, busy, onAnswer }: { t: Translate; view: DailyView; busy: boolean; onAnswer: (id: string) => void }) {
+  const proof = view.play.proof;
+  if (!proof) return null;
+  return (
+    <Rise style={s.block}>
+      <View style={{ flexDirection: 'row', justifyContent: 'center', marginBottom: space.lg }}>
+        <LandingStamp label={t('daily.stamp.found')} tint={color.greenBright} size="md" />
+      </View>
+      <Eyebrow style={s.eyebrow} tint={color.amber}>{t('daily.proof.eyebrow')}</Eyebrow>
+      <T v="title" style={{ fontSize: 20, lineHeight: 26 }}>{proof.question}</T>
+      <View style={{ gap: space.sm, marginTop: space.lg }}>
+        {proof.options.map((o, i) => (
+          <Pressable
+            key={o.id}
+            disabled={busy}
+            onPress={() => { feel('light'); onAnswer(o.id); }}
+            accessibilityRole="button"
+            accessibilityLabel={o.text}
+            accessibilityState={{ disabled: busy, busy }}
+            style={({ pressed }) => [s.option, pressed && { backgroundColor: color.elevated }, busy && { opacity: 0.6 }]}
+          >
+            <Text style={s.optionKey}>{'ABC'[i]}</Text>
+            <Text style={s.optionText}>{o.text}</Text>
+          </Pressable>
+        ))}
+      </View>
+    </Rise>
+  );
+}
+
+function Closed({ t, view, fresh, receivedAt, onReload, onBack }: {
+  t: Translate; view: DailyView; fresh: boolean; receivedAt: number; onReload: () => void; onBack: () => void;
+}) {
+  const { play } = view;
+  const solved = play.status === 'solved';
+  const reduce = useReduceMotion();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(id);
+  }, []);
+  const left = view.msToNext - (now - receivedAt);
+  useEffect(() => {
+    if (left <= 0) {
+      const id = setTimeout(onReload, 1500);
+      return () => clearTimeout(id);
+    }
+  }, [left <= 0]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const share = async () => {
+    if (!play.share) return;
+    api.event('daily_shared', { number: view.number, solved });
+    const out = await shareResult(play.share);
+    if (out === 'copied') toast({ title: t('daily.copied'), text: play.share, tone: 'neutral' });
+    // nothing could be shared or copied (no permission): show the line so it can be copied by hand from the card
+    if (out === 'failed') toast({ title: t('daily.shareFailed'), text: play.share, tone: 'neutral' });
+  };
+
+  const chosen = play.proof?.chosen;
+  const proofRight = play.proof && chosen !== undefined && chosen === play.proof.correct;
+  return (
+    <View style={s.block}>
+      <View style={s.stampRow}>
+        <InkStamp label={t(solved ? 'daily.stamp.solved' : 'daily.stamp.failed')} tint={solved ? color.greenBright : color.stamp} delay={fresh && !reduce ? 150 : 0} size={24} />
+      </View>
+      <Rise delay={fresh ? 450 : 0}>
+        <T v="title">{t(solved ? 'daily.solved.title' : 'daily.failed.title')}</T>
+        {!solved ? <Hint style={{ marginTop: space.xs }}>{t('daily.failed.text')}</Hint> : null}
+        {play.proof && chosen !== undefined ? (
+          <Hint style={{ marginTop: space.xs, color: proofRight ? color.greenBright : color.textFaint }}>{t(proofRight ? 'daily.proof.right' : 'daily.proof.wrong')}</Hint>
+        ) : null}
+        <Eyebrow style={[s.eyebrow, { marginTop: space.xl }]} tint={color.amber}>{t('daily.why')}</Eyebrow>
+        <T v="body">{play.explanation}</T>
+        {play.proof?.correct ? (
+          <Text style={s.proofLine}>→ {play.proof.options.find((o) => o.id === play.proof!.correct)?.text}</Text>
+        ) : null}
+      </Rise>
+
+      <Rise delay={fresh ? 700 : 0}>
+        <StreakRow t={t} view={view} pop={fresh && solved} />
+        {play.share ? (
+          <View style={s.shareCard}>
+            <Text style={s.shareText} selectable>{play.share}</Text>
+          </View>
+        ) : null}
+        <Btn label={t('daily.share')} onPress={share} style={{ marginTop: space.md }} />
+        <Hint style={{ marginTop: space.lg, textAlign: 'center' }}>
+          {left > 0 ? t('daily.next', { time: hhmm(left) }) : t('daily.nextSoon')}
+        </Hint>
+        <Btn label={t('daily.back')} kind="ghost" onPress={onBack} style={{ marginTop: space.sm }} />
+      </Rise>
+    </View>
+  );
+}
+
+function StreakRow({ t, view, pop }: { t: Translate; view: DailyView; pop?: boolean }) {
+  const n = view.streak.current;
+  return (
+    <View style={s.streak}>
+      <View style={{ width: 44, alignItems: 'center' }}>
+        {pop ? <StarPop on delay={900} size={36} label={String(n)} /> : <Text style={s.flame}>🔥</Text>}
+      </View>
+      <View style={{ flex: 1 }}>
+        <Eyebrow>{t('daily.streak')}</Eyebrow>
+        <T v="heading">{t(n === 1 ? 'daily.streak.days_one' : 'daily.streak.days', { n })}</T>
+      </View>
+      {view.streak.best > 0 ? <T v="small">{t('daily.best', { n: view.streak.best })}</T> : null}
+    </View>
+  );
+}
+
+const s = StyleSheet.create({
+  eyebrow: { marginBottom: space.sm },
+  trail: { flexDirection: 'row', gap: 6, marginBottom: space.lg, marginTop: space.xs },
+  slot: { width: 18, height: 18, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border },
+  slotMiss: { backgroundColor: color.burgundy, borderColor: color.burgundy },
+  slotHit: { backgroundColor: color.green, borderColor: color.greenBright },
+  claim: { borderLeftWidth: 2, borderLeftColor: color.burgundyBright, paddingLeft: space.md, paddingVertical: space.xs },
+  claimText: { ...type.quote },
+  paper: { padding: space.lg },
+  paperKind: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1.6, color: color.stamp, textTransform: 'uppercase' },
+  paperTitle: { fontFamily: font.serifBold, fontSize: 18, lineHeight: 23, color: color.ink, marginTop: 2, marginBottom: space.md },
+  paperBody: { fontFamily: font.sans, fontSize: 14.5, lineHeight: 21, color: color.ink },
+  rule: { height: StyleSheet.hairlineWidth, backgroundColor: color.paperEdge, marginVertical: space.md },
+  line: { paddingVertical: 7, paddingHorizontal: 8, marginHorizontal: -8, borderRadius: radius.sm, borderWidth: 1, borderColor: 'transparent', flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  lineSelected: { borderColor: color.amber, backgroundColor: 'rgba(184,154,98,0.16)' },
+  lineAnswer: { borderColor: color.green, backgroundColor: 'rgba(116,133,117,0.2)' },
+  lineText: { flex: 1, fontFamily: font.mono, fontSize: 12.5, lineHeight: 19 },
+  record: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, padding: space.md, paddingRight: space.xl },
+  recordSelected: { borderColor: color.amber, backgroundColor: color.elevated },
+  recordAnswer: { borderColor: color.greenBright },
+  recordLabel: { ...type.eyebrow, fontSize: 10, marginBottom: 4 },
+  recordText: { fontFamily: font.sans, fontSize: 14, lineHeight: 20 },
+  struck: { textDecorationLine: 'line-through' },
+  missMark: { position: 'absolute', right: 8, top: 6, fontFamily: font.monoMedium, fontSize: 13, color: color.stamp },
+  footer: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.lg, gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderColor: color.border, backgroundColor: color.bg },
+  footerRow: { flexDirection: 'row', gap: space.sm },
+  block: { marginTop: space.xxl, paddingTop: space.xl, borderTopWidth: StyleSheet.hairlineWidth, borderColor: color.border },
+  stampRow: { alignItems: 'center', marginBottom: space.xl, minHeight: 48, justifyContent: 'center' },
+  option: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, minHeight: 48, padding: space.md, borderWidth: 1, borderColor: color.border, borderRadius: radius.md },
+  optionKey: { fontFamily: font.monoMedium, fontSize: 13, lineHeight: 21, color: color.amber },
+  optionText: { flex: 1, fontFamily: font.sansMedium, fontSize: 15, lineHeight: 21, color: color.text },
+  proofLine: { fontFamily: font.serifItalic, fontSize: 16, lineHeight: 23, color: color.amber, marginTop: space.md },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.xl, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
+  flame: { fontSize: 24 },
+  shareCard: { marginTop: space.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: color.border, borderRadius: radius.md, padding: space.lg, alignItems: 'center' },
+  shareText: { fontFamily: font.monoMedium, fontSize: 15, lineHeight: 22, color: color.text, textAlign: 'center' },
+});

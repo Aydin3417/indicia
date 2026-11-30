@@ -1,5 +1,5 @@
 import type {
-  ApiError, CaseSummary, ErrorReason, InvestigationView, Locale, Profile, Pulse, SessionMode, V2Response,
+  ApiError, CaseSummary, DailyResponse, DailyView, ErrorReason, InvestigationView, Locale, Profile, Pulse, SessionMode, V2Response,
 } from '../../shared/api';
 import { AuthError, accessToken, signOut } from './auth';
 
@@ -186,6 +186,10 @@ export const api = {
   syncEntitlement: (devGrant = false) => request<Profile>('POST', '/me/entitlement/sync', { devGrant }),
   devResetPlan: () => request<Profile>('POST', '/me/entitlement/dev-reset'),
   setPrivacy: (analyticsOptOut: boolean) => request<Profile>('PUT', '/me/privacy', { analyticsOptOut }),
+  /** wave 11: the daily cold case (GET reads only; start opens the file once; answer is judged on the server) */
+  daily: () => request<DailyView>('GET', '/v2/daily'),
+  dailyStart: () => request<DailyResponse>('POST', '/v2/daily/start', {}),
+  dailyAnswer: (body: { day: string; pickId?: string; proofId?: string }) => request<DailyResponse>('POST', '/v2/daily/answer', body),
   /** fire-and-forget; analytics must never interrupt play */
   event: (name: string, props: Record<string, string | number | boolean> = {}) => {
     request('POST', '/events', { name, props }).catch(() => undefined);
