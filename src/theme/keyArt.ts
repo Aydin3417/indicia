@@ -15,31 +15,49 @@ export interface KeyArt {
   alt: { en: string; tr: string };
 }
 
-/**
- * Title screen / cold open. Placeholder: the Kessler cover (its top 30 % is an empty charcoal wall).
- * Swap for `assets/art/key/title.webp` (wishlist #1, 1290×2796, top 35 % empty) when it exists.
- */
+/** Title screen / cold open: "Hallstedt at night" (wishlist #1, Flow / Nano Banana 2.1, 30 Nov 2026; top third is empty sky). */
 export const TITLE_ART: KeyArt = {
-  src: require('../../assets/art/covers/kessler.webp'),
-  w: 900,
-  h: 1200,
-  emptyTop: 0.3,
-  focusY: 0.55,
-  alt: { en: 'A dark violin workshop at night, a torch beam across a fallen ladder.', tr: 'Gece karanlık bir keman atölyesi; devrik merdivenin üstünden geçen fener ışığı.' },
+  src: require('../../assets/art/key/title.webp'),
+  w: 696,
+  h: 1288,
+  emptyTop: 0.33,
+  focusY: 0.7,
+  alt: { en: 'A detective in a long coat on a wet cobbled lane above the harbour at night, a torch beam across the stones.', tr: 'Gece limanın üstündeki ıslak arnavut kaldırımlı sokakta uzun paltolu bir komiser; fenerinin ışığı taşların üstünde.' },
 };
 
-/**
- * Headquarters header ("the desk"). Placeholder: the Kessler day-2 report plate (a detective's desk late at night).
- * Swap for `assets/art/key/desk.webp` (wishlist #3, 1290×1200, top 25 % dark) when it exists.
- */
+/** Headquarters header ("the desk", wishlist #3, Flow 30 Nov 2026): the top quarter is a dark wall and a rainy window. */
 export const DESK_ART: KeyArt = {
-  src: require('../../assets/art/reports/kessler-day2.webp'),
-  w: 1080,
-  h: 784,
-  emptyTop: 0.0,
+  src: require('../../assets/art/key/desk.webp'),
+  w: 1136,
+  h: 828,
+  emptyTop: 0.25,
   focusY: 0.6,
   alt: { en: 'A detective’s desk late at night, a case file open under a green lamp.', tr: 'Gece geç saatte bir komiserin masası; yeşil lambanın altında açık bir dosya.' },
 };
+
+/** The public prosecutor (wishlist #4): the face of the finale's office beats. 720×960 like the suspects' prints. */
+export const PROSECUTOR_ART: KeyArt = {
+  src: require('../../assets/art/key/prosecutor.webp'),
+  w: 720,
+  h: 960,
+  emptyTop: 0,
+  focusY: 0.35,
+  alt: { en: 'The public prosecutor, a grey-haired woman with reading glasses pushed up, waiting.', tr: 'Başsavcı: gözlüğünü başına itmiş, kısa gri saçlı bir kadın, bekliyor.' },
+};
+
+/** Rank insignia (wishlist #6), index = Profile.rankIndex (rank_0 … rank_5): an empty band, 1–3 stars, crown, crown + gold laurel. */
+export const RANK_INSIGNIA: ImageSourcePropType[] = [
+  require('../../assets/art/ranks/rank-0.webp'),
+  require('../../assets/art/ranks/rank-1.webp'),
+  require('../../assets/art/ranks/rank-2.webp'),
+  require('../../assets/art/ranks/rank-3.webp'),
+  require('../../assets/art/ranks/rank-4.webp'),
+  require('../../assets/art/ranks/rank-5.webp'),
+];
+export const rankInsignia = (i: number | undefined) => RANK_INSIGNIA[Math.max(0, Math.min(RANK_INSIGNIA.length - 1, i ?? 0))];
+
+/** The case-closed commendation (a brass lamp medal on a burgundy ribbon), shown on a correct verdict. */
+export const MEDAL_ART: ImageSourcePropType = require('../../assets/art/ranks/medal.webp');
 
 /** The paywall's hero falls back to this case's cover when the catalogue has no Plus case to show. */
 export const PAYWALL_HERO_CASE = 'fennick-yard';

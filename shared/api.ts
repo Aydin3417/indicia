@@ -136,6 +136,8 @@ export interface Profile {
   };
   /** localised rank name; rank grows with the best stars per case */
   rank: string;
+  /** 0 … 5, the rank's place on the ladder (picks the insignia picture) */
+  rankIndex: number;
   /** stars still needed for the next rank */
   nextRank?: { name: string; needed: number };
   /** sum of the best star count per case */

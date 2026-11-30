@@ -911,6 +911,7 @@ export class GameService {
       locale: p.locale,
       billing: { storeVerification: !!this.opts.billing.revenueCatSecret, devPurchases: this.opts.billing.allowDevPurchases },
       rank: rankName(rankIdx),
+      rankIndex: rankIdx,
       nextRank: RANK_STARS[rankIdx + 1] !== undefined ? { name: rankName(rankIdx + 1), needed: RANK_STARS[rankIdx + 1] - stars } : undefined,
       stars,
       stats: {

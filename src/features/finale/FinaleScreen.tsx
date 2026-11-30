@@ -16,6 +16,7 @@ import { chipIndex } from '../deduction/chips';
 import { failureText, isOk, type Act, type Translate } from '../deduction/types';
 import { hydrateSessionMemory, useSessionMemory } from '../../state/session';
 import { Notebook } from '../notebook/Notebook';
+import { MEDAL_ART, PROSECUTOR_ART, rankInsignia } from '../../theme/keyArt';
 import { playSound } from '../../sound';
 
 export interface FinaleScreenProps {
@@ -370,6 +371,10 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
         </View>
       }
     >
+      {/* wave 10: the prosecutor has a face (assets/art/key/prosecutor.webp) */}
+      <Rise delay={60} style={s.prosecutor}>
+        <Image source={PROSECUTOR_ART.src} style={s.prosecutorImg} resizeMode="cover" accessibilityLabel={view.locale === 'tr' ? PROSECUTOR_ART.alt.tr : PROSECUTOR_ART.alt.en} />
+      </Rise>
       <Text style={s.h1}>{t('finale.intro.title')}</Text>
       <Rise delay={120}>
         {read
@@ -857,6 +862,8 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
   const after = STAR0 + 3 * STEP;
   return (
     <Beat eyebrow={t('finale.verdict.eyebrow')} action={<Btn label={t('finale.verdict.next')} onPress={onNext} />}>
+      {/* wave 10: the right name earns the commendation (assets/art/ranks/medal.webp) */}
+      {r.culpritCorrect ? <Rise delay={200}><Image source={MEDAL_ART} style={s.medal} accessibilityIgnoresInvertColors /></Rise> : null}
       <Rise><Text style={s.verdictTitle}>{r.title}</Text></Rise>
       <Rise delay={150}><Text style={s.lead}>{r.detail}</Text></Rise>
       {sameWords ? null : (
@@ -900,10 +907,10 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
  * Shows nothing when the profile cannot be fetched.
  */
 function RankBar({ t, delay }: { t: Translate; delay: number }) {
-  const [p, setP] = useState<{ rank: string; stars: number; next?: { name: string; needed: number } } | null>(null);
+  const [p, setP] = useState<{ rank: string; rankIndex: number; stars: number; next?: { name: string; needed: number } } | null>(null);
   useEffect(() => {
     let live = true;
-    api.me().then((me) => { if (live) setP({ rank: me.rank, stars: me.stars, next: me.nextRank }); }).catch(() => undefined);
+    api.me().then((me) => { if (live) setP({ rank: me.rank, rankIndex: me.rankIndex, stars: me.stars, next: me.nextRank }); }).catch(() => undefined);
     return () => { live = false; };
   }, []);
   if (!p) return null;
@@ -911,7 +918,10 @@ function RankBar({ t, delay }: { t: Translate; delay: number }) {
   return (
     <Rise delay={delay} style={s.rank} >
       <View style={s.rankHead}>
-        <Text style={s.rankName}>{p.rank}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
+          <Image source={rankInsignia(p.rankIndex)} style={s.rankInsignia} accessibilityIgnoresInvertColors />
+          <Text style={s.rankName}>{p.rank}</Text>
+        </View>
         <Text style={s.rankNext}>{p.next ? fmt(t('w10.verdict.rank'), { n: p.next.needed, rank: p.next.name }) : fmt(t('w10.verdict.rankTop'), { rank: p.rank })}</Text>
       </View>
       <FillBar from={Math.max(0, frac - 0.15)} to={frac} delay={delay + 200} style={{ marginTop: 6 }} />
@@ -1065,7 +1075,11 @@ const s = StyleSheet.create({
   starLabel: { fontFamily: font.sansBold, fontSize: 15, color: color.text },
   starBig: { flexDirection: 'row', justifyContent: 'space-around', marginTop: space.xl, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
   rank: { marginTop: space.lg },
-  rankHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: space.sm },
+  rankInsignia: { width: 34, height: 34, borderRadius: 5, marginRight: space.sm },
+  prosecutor: { alignSelf: 'flex-start', marginBottom: space.md, borderRadius: radius.md, overflow: 'hidden', borderWidth: 1, borderColor: 'rgba(233,226,212,0.18)' },
+  prosecutorImg: { width: 96, height: 128 },
+  medal: { width: 72, height: 72, alignSelf: 'center', marginBottom: space.sm },
+  rankHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: space.sm },
   rankName: { fontFamily: font.serif, fontSize: 17, color: color.text },
   rankNext: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.6, color: color.amber, flexShrink: 1, textAlign: 'right' },
   whyToggle: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },

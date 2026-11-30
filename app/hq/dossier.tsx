@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Image, StyleSheet, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Button, Card, Divider, ErrorState, Eyebrow, KeyValue, Loading, Screen, Section, T, Tag } from '../../src/components/ui';
 import { Stars } from '../../src/components/Stars';
 import { ArtBox } from '../../src/art/components';
 import { coverArt } from '../../src/art';
+import { rankInsignia } from '../../src/theme/keyArt';
 import { useHq } from '../../src/state/hq';
 import { api } from '../../src/api/client';
 import { useLocale, useT } from '../../src/i18n';
@@ -32,8 +33,10 @@ export default function Dossier() {
   return (
     <Screen texture="desk">
       <View style={{ marginTop: space.xl }}>
+        {/* the rank, as the patch on the shoulder (assets/art/ranks, one per rank_0 … rank_5) */}
+        <Image source={rankInsignia(profile.rankIndex)} style={{ position: 'absolute', right: 0, top: 0, width: 88, height: 88, borderRadius: 8 }} accessibilityLabel={profile.rank} />
         <Eyebrow>{t('dossier.eyebrow')}</Eyebrow>
-        <T v="display" style={{ marginTop: space.sm }}>{profile.displayName === 'Investigator' ? t('desk.room.investigator') : profile.displayName}</T>
+        <T v="display" style={{ marginTop: space.sm, marginRight: 100 }}>{profile.displayName === 'Investigator' ? t('desk.room.investigator') : profile.displayName}</T>
         <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.md }}>
           <Tag label={profile.rank} tint={color.text} />
           {profile.plan === 'plus' ? <Tag label={t('hq.planPlusName')} tint={color.amber} /> : null}

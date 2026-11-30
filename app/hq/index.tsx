@@ -15,7 +15,7 @@ import { applyAssistDefault } from '../../src/state/assist';
 import { api, ApiFailure } from '../../src/api/client';
 import { useLocale } from '../../src/i18n';
 import { useShellT } from '../../src/i18n/shell';
-import { DESK_ART } from '../../src/theme/keyArt';
+import { DESK_ART, rankInsignia } from '../../src/theme/keyArt';
 import { color, font, radius, space } from '../../src/theme/tokens';
 
 export default function Headquarters() {
@@ -44,8 +44,8 @@ export default function Headquarters() {
     <Screen texture="desk" noInset>
       {/* the desk: a picture header the player's name sits on (DESK_ART is swappable in src/theme/keyArt.ts) */}
       <View style={[s.desk, { height: safe.top + Math.round(Math.min(w * 0.62, 280)) }]}>
-        <Image source={DESK_ART.src} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel={locale === 'tr' ? DESK_ART.alt.tr : DESK_ART.alt.en} />
-        <Scrim stops={[[0, 0.75], [0.28, 0.12], [0.5, 0.25], [0.78, 0.8], [1, 1]]} />
+        <Image source={DESK_ART.src} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" accessibilityLabel={locale === 'tr' ? DESK_ART.alt.tr : DESK_ART.alt.en} />
+        <Scrim stops={[[0, 0.7], [0.25, 0.1], [0.48, 0.5], [0.72, 0.85], [1, 1]]} />
         <View style={[s.deskTop, { paddingTop: safe.top + space.md }]}>
           <Wordmark size={18} />
           {profile.plan === 'plus' ? (
@@ -57,7 +57,10 @@ export default function Headquarters() {
         <Animated.View entering={FadeIn.duration(400)} style={s.deskFoot}>
           <Eyebrow tint={color.amber}>{t('hq.eyebrow')}</Eyebrow>
           <T v="title" style={{ marginTop: 4, fontSize: 28, lineHeight: 33 }} numberOfLines={1}>{name}</T>
-          <T v="small" style={{ color: color.text, marginTop: 2 }}>{profile.rank}</T>
+          <View style={s.rankLine}>
+            <Image source={rankInsignia(profile.rankIndex)} style={s.insignia} accessibilityIgnoresInvertColors />
+            <T v="small" style={{ color: color.text }}>{profile.rank}</T>
+          </View>
           {next ? (
             <View style={s.rankRow}>
               <View style={s.bar}><View style={[s.barFill, { width: `${Math.round(progress * 100)}%` }]} /></View>
@@ -191,6 +194,8 @@ const s = StyleSheet.create({
   deskTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, minHeight: 44 },
   deskFoot: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.md },
   rankRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 6 },
+  rankLine: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  insignia: { width: 26, height: 26, borderRadius: 4 },
   bar: { height: 4, width: 72, borderRadius: 2, backgroundColor: 'rgba(232,229,222,0.16)', overflow: 'hidden' },
   barFill: { height: 4, backgroundColor: color.amber },
   body: { marginTop: space.md },
