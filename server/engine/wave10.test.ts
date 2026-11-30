@@ -365,8 +365,8 @@ test('budget checks flag an empty last day and gates with a single route; a fact
   const k = budgetChecks(kessler);
   assert.equal(k.perDay.length, 3);
   assert.ok(!k.emptyDays.includes(3), JSON.stringify(k.perDay));
-  assert.ok(k.singleRouteGates.length > 0);
-  for (const gte of k.singleRouteGates) assert.ok(kessler.v2!.clock.availability?.[gte.suspect], gte.item);
+  // wave 12: every gate Kessler had now has a second route (the phone, the copy report, the accounts)
+  assert.deepEqual(k.singleRouteGates, []);
   assert.deepEqual(budgetChecks(firstWatch).emptyDays, [], 'the tutorial is one night, and it is used');
   // Dahl's taxi story is also written in the fire crew's note now: not a single-route gate any more
   const f = budgetChecks(fennick);
