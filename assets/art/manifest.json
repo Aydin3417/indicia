@@ -733,6 +733,42 @@
         "en": "Karl Nyberg, property developer.",
         "tr": "Gayrimenkul geliştiricisi Karl Nyberg."
       }
+    },
+    "p-elin": {
+      "caseId": "skarnes-point",
+      "personId": "p-elin",
+      "file": "portraits/p-elin/portrait.webp",
+      "width": 720,
+      "height": 960,
+      "bytes": 152832,
+      "alt": {
+        "en": "Elin Sundby, as she was.",
+        "tr": "Elin Sundby, hayattayken."
+      }
+    },
+    "p-sigrid": {
+      "caseId": "skarnes-point",
+      "personId": "p-sigrid",
+      "file": "portraits/p-sigrid/portrait.webp",
+      "width": 720,
+      "height": 960,
+      "bytes": 169384,
+      "alt": {
+        "en": "Sigrid Sundby, Elin's mother.",
+        "tr": "Sigrid Sundby, Elin'in annesi."
+      }
+    },
+    "p-rune": {
+      "caseId": "skarnes-point",
+      "personId": "p-rune",
+      "file": "portraits/p-rune/portrait.webp",
+      "width": 720,
+      "height": 960,
+      "bytes": 162216,
+      "alt": {
+        "en": "Rune Hals, night port officer.",
+        "tr": "Rune Hals, gece liman memuru."
+      }
     }
   },
   "scenes": {
@@ -1108,6 +1144,81 @@
         "alt": {
           "en": "The same room under ultraviolet light.",
           "tr": "Aynı oda morötesi ışık altında."
+        }
+      }
+    },
+    "voicemail/cottage": {
+      "locationId": "loc-vm-cottage",
+      "art": "voicemail/cottage",
+      "projection": "top-down, aligned to scene.plan / zone coordinates (0..1 of the full image)",
+      "base": {
+        "file": "scenes/voicemail/cottage.webp",
+        "width": 2000,
+        "height": 1640,
+        "bytes": 260514,
+        "alt": {
+          "en": "Top-down view of the keeper's cottage: desk, steep stair, sea window, sink, kitchen table, hall, tape at the foot of the stair.",
+          "tr": "Fener bekçisinin evinin kuşbakışı: masa, dik merdiven, deniz penceresi, eviye, mutfak masası, antre, merdiven dibinde şerit."
+        }
+      }
+    },
+    "voicemail/causeway": {
+      "locationId": "loc-vm-causeway",
+      "art": "voicemail/causeway",
+      "projection": "top-down, aligned to scene.plan / zone coordinates (0..1 of the full image)",
+      "base": {
+        "file": "scenes/voicemail/causeway.webp",
+        "width": 2000,
+        "height": 1640,
+        "bytes": 337218,
+        "alt": {
+          "en": "Top-down view of the causeway: the barrier hut, the striped barrier, the camera mast, the lay-by and the road to the point.",
+          "tr": "Geçidin kuşbakışı: bariyer kulübesi, çizgili bariyer, kamera direği, cep ve burna giden yol."
+        }
+      }
+    },
+    "voicemail/harbour": {
+      "locationId": "loc-vm-harbour",
+      "art": "voicemail/harbour",
+      "projection": "top-down, aligned to scene.plan / zone coordinates (0..1 of the full image)",
+      "base": {
+        "file": "scenes/voicemail/harbour.webp",
+        "width": 2000,
+        "height": 1640,
+        "bytes": 374312,
+        "alt": {
+          "en": "Top-down view of the ferry quay: the harbour board, the company office, the island ferry, the cargo ferry, the gate.",
+          "tr": "Feribot rıhtımının kuşbakışı: liman panosu, şirket ofisi, ada feribotu, yük feribotu, kapı."
+        }
+      }
+    },
+    "voicemail/house": {
+      "locationId": "loc-vm-house",
+      "art": "voicemail/house",
+      "projection": "top-down, aligned to scene.plan / zone coordinates (0..1 of the full image)",
+      "base": {
+        "file": "scenes/voicemail/house.webp",
+        "width": 2000,
+        "height": 1640,
+        "bytes": 326272,
+        "alt": {
+          "en": "Top-down view of the dining room after the birthday dinner: the long table, the sideboard, the photograph wall, the hall.",
+          "tr": "Doğum günü yemeğinden sonra yemek odasının kuşbakışı: uzun masa, büfe, fotoğraf duvarı, antre."
+        }
+      }
+    },
+    "voicemail/radio": {
+      "locationId": "loc-vm-radio",
+      "art": "voicemail/radio",
+      "projection": "top-down, aligned to scene.plan / zone coordinates (0..1 of the full image)",
+      "base": {
+        "file": "scenes/voicemail/radio.webp",
+        "width": 2000,
+        "height": 1640,
+        "bytes": 256702,
+        "alt": {
+          "en": "Top-down view of the radio station: the studio behind glass and the editing desk.",
+          "tr": "Radyo istasyonunun kuşbakışı: camın ardındaki stüdyo ve kurgu masası."
         }
       }
     }
@@ -2440,6 +2551,42 @@
         "tr": "Arkasında kurşun kalem yazı olan antikacı kartı."
       },
       "background": "flat off-white paper (#F2EEE4-ish), no alpha"
+    },
+    "ev-vm-phone": {
+      "evidenceId": "ev-vm-phone",
+      "file": "evidence/voicemail/ev-vm-phone.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 54150,
+      "alt": {
+        "en": "Elin's phone in its cork case, in an evidence bag.",
+        "tr": "Elin'in mantar kılıflı telefonu, delil torbasında."
+      },
+      "background": "flat off-white paper, no alpha"
+    },
+    "ev-vm-watch": {
+      "evidenceId": "ev-vm-watch",
+      "file": "evidence/voicemail/ev-vm-watch.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 33486,
+      "alt": {
+        "en": "A plain black fitness watch, screen dark.",
+        "tr": "Sade, siyah bir akıllı saat; ekranı karanlık."
+      },
+      "background": "flat off-white paper, no alpha"
+    },
+    "ev-vm-photo": {
+      "evidenceId": "ev-vm-photo",
+      "file": "evidence/voicemail/ev-vm-photo.webp",
+      "width": 768,
+      "height": 768,
+      "bytes": 62080,
+      "alt": {
+        "en": "A framed photograph of a girl at a grand piano, a letter tucked into the frame.",
+        "tr": "Kuyruklu piyanonun başında bir genç kızın çerçeveli fotoğrafı; çerçeveye sıkıştırılmış bir mektup."
+      },
+      "background": "flat off-white paper, no alpha"
     }
   },
   "covers": {
@@ -2819,6 +2966,26 @@
         "en": "A salvage lorry waiting at an iron gate at first light.",
         "tr": "Şafakta demir bir kapının önünde bekleyen hurda kamyonu."
       }
+    },
+    "voicemail/1": {
+      "file": "reports/voicemail-day1.webp",
+      "width": 1080,
+      "height": 784,
+      "bytes": 158382,
+      "alt": {
+        "en": "Dusk at the keeper's cottage, tape across the door, the causeway shining wet.",
+        "tr": "Akşamüstü fener bekçisinin evi; kapıda şerit, geçit ıslak ıslak parlıyor."
+      }
+    },
+    "voicemail/2": {
+      "file": "reports/voicemail-day2.webp",
+      "width": 1080,
+      "height": 784,
+      "bytes": 144400,
+      "alt": {
+        "en": "Sunday evening on the empty ferry quay, one lit office window.",
+        "tr": "Pazar akşamı boş feribot rıhtımı; tek bir ofis penceresi yanıyor."
+      }
     }
   },
   "nights": {
@@ -2950,6 +3117,36 @@
       "alt": {
         "en": "The prosecutor’s office at night: three case files, the receiver off the hook.",
         "tr": "Gece savcılık odası: üç dosya, ahizesi kalkık telefon."
+      }
+    },
+    "voicemail/n1-vm-sigrid": {
+      "file": "nights/voicemail/n1-vm-sigrid.webp",
+      "width": 1080,
+      "height": 784,
+      "bytes": 166504,
+      "alt": {
+        "en": "An old hand beside a glowing phone on a kitchen table at night.",
+        "tr": "Gece mutfak masasında, parlayan bir telefonun yanında yaşlı bir el."
+      }
+    },
+    "voicemail/n1-vm-maren": {
+      "file": "nights/voicemail/n1-vm-maren.webp",
+      "width": 1080,
+      "height": 784,
+      "bytes": 143788,
+      "alt": {
+        "en": "A police night desk, the receiver off its cradle, rain on the window.",
+        "tr": "Karakolun gece masası; ahize kalkık, camda yağmur."
+      }
+    },
+    "voicemail/n-vm-day1": {
+      "file": "nights/voicemail/n-vm-day1.webp",
+      "width": 1080,
+      "height": 784,
+      "bytes": 168862,
+      "alt": {
+        "en": "A wet harbour after the storm, a broken quay lamp, snapped mooring ropes.",
+        "tr": "Fırtınadan sonra ıslak liman; kırık bir rıhtım lambası, kopmuş halatlar."
       }
     }
   },
@@ -3629,6 +3826,42 @@
         "alt": {
           "en": "Portrait of Henrik Aas, breaking.",
           "tr": "Henrik Aas portresi, çözülüyor."
+        }
+      }
+    },
+    "p-elin": {
+      "portrait": {
+        "file": "faces/p-elin/portrait.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 12006,
+        "alt": {
+          "en": "Elin Sundby, as she was.",
+          "tr": "Elin Sundby, hayattayken."
+        }
+      }
+    },
+    "p-sigrid": {
+      "portrait": {
+        "file": "faces/p-sigrid/portrait.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 12022,
+        "alt": {
+          "en": "Sigrid Sundby, Elin's mother.",
+          "tr": "Sigrid Sundby, Elin'in annesi."
+        }
+      }
+    },
+    "p-rune": {
+      "portrait": {
+        "file": "faces/p-rune/portrait.webp",
+        "width": 192,
+        "height": 192,
+        "bytes": 11900,
+        "alt": {
+          "en": "Rune Hals, night port officer.",
+          "tr": "Rune Hals, gece liman memuru."
         }
       }
     }

@@ -97,7 +97,7 @@ Room-plate scaffold, `{ROOM}` as below. Name each guide block as the object it i
 * **voicemail/house** — "a dining room in a fine old town house the morning after a birthday dinner: a long table with
   white cloth, a half-eaten cake with many burnt-down candles and place cards, one chair pushed far back (0.08–0.58,
   0.10–0.50); a sideboard top-right with an old phone on it (0.62–0.92, 0.10–0.20); a wall of framed family
-  photographs right (0.62–0.92, 0.30–0.44); a hall with a coat stand bottom-left (0.06–0.36, 0.62–0.90)". Burgundy:
+  photographs on the right wall (0.80–0.96, 0.33–0.77; zone moved to match the plate); a hall with a coat stand bottom-left (0.06–0.36, 0.62–0.90)". Burgundy:
   the wine-red table runner.
 * **voicemail/radio** — "a small local radio station over a shop: a studio behind glass with a mixing desk, two
   microphones on arms and a dark ON AIR lamp top-right (0.40–0.90, 0.10–0.50); a cluttered desk with an editing

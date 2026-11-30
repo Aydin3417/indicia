@@ -222,7 +222,7 @@ export const scenes: SceneDef[] = [
         ],
       },
       {
-        id: 'z-vm-photos', label: L('Family photographs', 'Aile fotoğrafları'), hotspotId: 'h-vm-photos', shape: { kind: 'rect', x: 0.62, y: 0.3, w: 0.3, h: 0.14 },
+        id: 'z-vm-photos', label: L('Family photographs', 'Aile fotoğrafları'), hotspotId: 'h-vm-photos', shape: { kind: 'rect', x: 0.8, y: 0.33, w: 0.16, h: 0.44 },
         closeUp: {
           art: 'voicemail/photos',
           text: L('Forty years of Sundbys: ship launches, christenings, a girl at a grand piano, a funeral in the rain.', 'Kırk yıllık Sundby ailesi: gemi denize indirme törenleri, vaftizler, kuyruklu piyanonun başında bir kız, yağmurda bir cenaze.'),

@@ -96,6 +96,9 @@ export const witnessPortraits: Record<string, ArtImage> = {
   "p-teo": { src: require("../../assets/art/portraits/p-teo/portrait.webp"), w: 720, h: 960, alt: { en: "Teo Varela, doorman at the Harbour Club.", tr: "Harbour Club’ın kapı görevlisi Teo Varela." } },
   "p-kranz": { src: require("../../assets/art/portraits/p-kranz/portrait.webp"), w: 720, h: 960, alt: { en: "Emil Kranz, antiques dealer on Ostkai.", tr: "Ostkai’deki antikacı Emil Kranz." } },
   "p-nyberg": { src: require("../../assets/art/portraits/p-nyberg/portrait.webp"), w: 720, h: 960, alt: { en: "Karl Nyberg, property developer.", tr: "Gayrimenkul geliştiricisi Karl Nyberg." } },
+  "p-elin": { src: require("../../assets/art/portraits/p-elin/portrait.webp"), w: 720, h: 960, alt: { en: "Elin Sundby, as she was.", tr: "Elin Sundby, hayattayken." } },
+  "p-sigrid": { src: require("../../assets/art/portraits/p-sigrid/portrait.webp"), w: 720, h: 960, alt: { en: "Sigrid Sundby, Elin's mother.", tr: "Sigrid Sundby, Elin'in annesi." } },
+  "p-rune": { src: require("../../assets/art/portraits/p-rune/portrait.webp"), w: 720, h: 960, alt: { en: "Rune Hals, night port officer.", tr: "Rune Hals, gece liman memuru." } },
 };
 
 export const scenes: Record<string, Layered> = {
@@ -114,6 +117,11 @@ export const scenes: Record<string, Layered> = {
   "fennick/club": { base: { src: require("../../assets/art/scenes/fennick/club.webp"), w: 2000, h: 1640, alt: { en: "Top-down view of the Harbour Club: cloakroom, long bar, seating plan, corridor, doorman’s lectern.", tr: "Harbour Club’ın kuşbakışı görünümü: vestiyer, uzun bar, oturma planı, koridor, kapı görevlisinin kürsüsü." } }, uv: { src: require("../../assets/art/scenes/fennick/club-uv.webp"), w: 2000, h: 1640, alt: { en: "The same room under ultraviolet light.", tr: "Aynı oda morötesi ışık altında." } } },
   "fennick/kranz": { base: { src: require("../../assets/art/scenes/fennick/kranz.webp"), w: 2000, h: 1640, alt: { en: "Top-down view of Kranz Antiques: crammed shelves, a crate in straw, the back card table.", tr: "Kranz Antika’nın kuşbakışı görünümü: tıka basa raflar, saman dolu bir kasa, arkadaki iskambil masası." } }, uv: { src: require("../../assets/art/scenes/fennick/kranz-uv.webp"), w: 2000, h: 1640, alt: { en: "The same room under ultraviolet light.", tr: "Aynı oda morötesi ışık altında." } } },
   "fennick/house": { base: { src: require("../../assets/art/scenes/fennick/house.webp"), w: 2000, h: 1640, alt: { en: "Top-down view of Dahl’s villa: hall stand, study, garage, a garden going down to the water.", tr: "Dahl’ın villasının kuşbakışı görünümü: portmanto, çalışma odası, garaj, denize inen bahçe." } }, uv: { src: require("../../assets/art/scenes/fennick/house-uv.webp"), w: 2000, h: 1640, alt: { en: "The same room under ultraviolet light.", tr: "Aynı oda morötesi ışık altında." } } },
+  "voicemail/cottage": { base: { src: require("../../assets/art/scenes/voicemail/cottage.webp"), w: 2000, h: 1640, alt: { en: "Top-down view of the keeper's cottage: desk, steep stair, sea window, sink, kitchen table, hall, tape at the foot of the stair.", tr: "Fener bekçisinin evinin kuşbakışı: masa, dik merdiven, deniz penceresi, eviye, mutfak masası, antre, merdiven dibinde şerit." } } },
+  "voicemail/causeway": { base: { src: require("../../assets/art/scenes/voicemail/causeway.webp"), w: 2000, h: 1640, alt: { en: "Top-down view of the causeway: the barrier hut, the striped barrier, the camera mast, the lay-by and the road to the point.", tr: "Geçidin kuşbakışı: bariyer kulübesi, çizgili bariyer, kamera direği, cep ve burna giden yol." } } },
+  "voicemail/harbour": { base: { src: require("../../assets/art/scenes/voicemail/harbour.webp"), w: 2000, h: 1640, alt: { en: "Top-down view of the ferry quay: the harbour board, the company office, the island ferry, the cargo ferry, the gate.", tr: "Feribot rıhtımının kuşbakışı: liman panosu, şirket ofisi, ada feribotu, yük feribotu, kapı." } } },
+  "voicemail/house": { base: { src: require("../../assets/art/scenes/voicemail/house.webp"), w: 2000, h: 1640, alt: { en: "Top-down view of the dining room after the birthday dinner: the long table, the sideboard, the photograph wall, the hall.", tr: "Doğum günü yemeğinden sonra yemek odasının kuşbakışı: uzun masa, büfe, fotoğraf duvarı, antre." } } },
+  "voicemail/radio": { base: { src: require("../../assets/art/scenes/voicemail/radio.webp"), w: 2000, h: 1640, alt: { en: "Top-down view of the radio station: the studio behind glass and the editing desk.", tr: "Radyo istasyonunun kuşbakışı: camın ardındaki stüdyo ve kurgu masası." } } },
 };
 
 export const closeUps: Record<string, Layered> = {
@@ -208,6 +216,9 @@ export const evidence: Record<string, ArtImage> = {
   "ev-coat": { src: require("../../assets/art/evidence/fennick/ev-coat.webp"), w: 768, h: 768, alt: { en: "Long dark wool overcoat.", tr: "Uzun, koyu yün palto." } },
   "ev-ashes": { src: require("../../assets/art/evidence/fennick/ev-ashes.webp"), w: 768, h: 768, alt: { en: "Evidence tin of ash with a charred, nailed heel.", tr: "İçinde kömürleşmiş, çivili bir topuk olan kül kutusu." } },
   "ev-kranzcard": { src: require("../../assets/art/evidence/fennick/ev-kranzcard.webp"), w: 768, h: 768, alt: { en: "Dealer’s card with pencil on the back.", tr: "Arkasında kurşun kalem yazı olan antikacı kartı." } },
+  "ev-vm-phone": { src: require("../../assets/art/evidence/voicemail/ev-vm-phone.webp"), w: 768, h: 768, alt: { en: "Elin's phone in its cork case, in an evidence bag.", tr: "Elin'in mantar kılıflı telefonu, delil torbasında." } },
+  "ev-vm-watch": { src: require("../../assets/art/evidence/voicemail/ev-vm-watch.webp"), w: 768, h: 768, alt: { en: "A plain black fitness watch, screen dark.", tr: "Sade, siyah bir akıllı saat; ekranı karanlık." } },
+  "ev-vm-photo": { src: require("../../assets/art/evidence/voicemail/ev-vm-photo.webp"), w: 768, h: 768, alt: { en: "A framed photograph of a girl at a grand piano, a letter tucked into the frame.", tr: "Kuyruklu piyanonun başında bir genç kızın çerçeveli fotoğrafı; çerçeveye sıkıştırılmış bir mektup." } },
 };
 
 export const covers: Record<string, ArtImage> = {
@@ -265,6 +276,8 @@ export const reports: Record<string, ArtImage> = {
   "fennick/1": { src: require("../../assets/art/reports/fennick-day1.webp"), w: 1080, h: 784, alt: { en: "Fennick Yard at dusk, the burnt studio door boarded up, one lit window.", tr: "Akşam karanlığında Fennick Avlusu; yanan atölyenin kapısı tahtayla kapatılmış, tek bir pencere yanıyor." } },
   "fennick/2": { src: require("../../assets/art/reports/fennick-day2.webp"), w: 1080, h: 784, alt: { en: "A detective’s desk at night: the gate printout and a cloakroom ticket under the lamp.", tr: "Gece bir komiserin masası: lambanın altında kapı dökümü ve bir vestiyer fişi." } },
   "fennick/3": { src: require("../../assets/art/reports/fennick-day3.webp"), w: 1080, h: 784, alt: { en: "A salvage lorry waiting at an iron gate at first light.", tr: "Şafakta demir bir kapının önünde bekleyen hurda kamyonu." } },
+  "voicemail/1": { src: require("../../assets/art/reports/voicemail-day1.webp"), w: 1080, h: 784, alt: { en: "Dusk at the keeper's cottage, tape across the door, the causeway shining wet.", tr: "Akşamüstü fener bekçisinin evi; kapıda şerit, geçit ıslak ıslak parlıyor." } },
+  "voicemail/2": { src: require("../../assets/art/reports/voicemail-day2.webp"), w: 1080, h: 784, alt: { en: "Sunday evening on the empty ferry quay, one lit office window.", tr: "Pazar akşamı boş feribot rıhtımı; tek bir ofis penceresi yanıyor." } },
 };
 
 /** wave 4: night-event illustrations, keyed "<case art prefix>/<night event id>" */
@@ -282,6 +295,9 @@ export const nights: Record<string, ArtImage> = {
   "fennick/n2-salvage": { src: require("../../assets/art/nights/fennick/n2-salvage.webp"), w: 1080, h: 784, alt: { en: "The old heater on a trestle in the wet yard at dawn, an insurer’s clipboard beside it.", tr: "Şafakta ıslak avluda sehpa üstündeki eski radyatör; yanında sigortacının kâğıtları." } },
   "fennick/n2-nyberg": { src: require("../../assets/art/nights/fennick/n2-nyberg.webp"), w: 1080, h: 784, alt: { en: "A developer’s brochure of harbour flats open on a desk at night.", tr: "Gece bir masada açık duran liman konutları broşürü." } },
   "fennick/n-day2": { src: require("../../assets/art/nights/fennick/n-day2.webp"), w: 1080, h: 784, alt: { en: "The prosecutor’s office at night: three case files, the receiver off the hook.", tr: "Gece savcılık odası: üç dosya, ahizesi kalkık telefon." } },
+  "voicemail/n1-vm-sigrid": { src: require("../../assets/art/nights/voicemail/n1-vm-sigrid.webp"), w: 1080, h: 784, alt: { en: "An old hand beside a glowing phone on a kitchen table at night.", tr: "Gece mutfak masasında, parlayan bir telefonun yanında yaşlı bir el." } },
+  "voicemail/n1-vm-maren": { src: require("../../assets/art/nights/voicemail/n1-vm-maren.webp"), w: 1080, h: 784, alt: { en: "A police night desk, the receiver off its cradle, rain on the window.", tr: "Karakolun gece masası; ahize kalkık, camda yağmur." } },
+  "voicemail/n-vm-day1": { src: require("../../assets/art/nights/voicemail/n-vm-day1.webp"), w: 1080, h: 784, alt: { en: "A wet harbour after the storm, a broken quay lamp, snapped mooring ropes.", tr: "Fırtınadan sonra ıslak liman; kırık bir rıhtım lambası, kopmuş halatlar." } },
 };
 
 /** wave 7 (T): 192 px face thumbnails for the small circles, keyed person id → stage (suspects) or "portrait" (witnesses) */
@@ -396,5 +412,14 @@ export const faces: Record<string, Record<string, ArtImage>> = {
     "uneasy": { src: require("../../assets/art/faces/henrik/uneasy.webp"), w: 192, h: 192, alt: { en: "Portrait of Henrik Aas, uneasy.", tr: "Henrik Aas portresi, tedirgin." } },
     "strained": { src: require("../../assets/art/faces/henrik/strained.webp"), w: 192, h: 192, alt: { en: "Portrait of Henrik Aas, strained.", tr: "Henrik Aas portresi, gergin." } },
     "breaking": { src: require("../../assets/art/faces/henrik/breaking.webp"), w: 192, h: 192, alt: { en: "Portrait of Henrik Aas, breaking.", tr: "Henrik Aas portresi, çözülüyor." } },
+  },
+  "p-elin": {
+    "portrait": { src: require("../../assets/art/faces/p-elin/portrait.webp"), w: 192, h: 192, alt: { en: "Elin Sundby, as she was.", tr: "Elin Sundby, hayattayken." } },
+  },
+  "p-sigrid": {
+    "portrait": { src: require("../../assets/art/faces/p-sigrid/portrait.webp"), w: 192, h: 192, alt: { en: "Sigrid Sundby, Elin's mother.", tr: "Sigrid Sundby, Elin'in annesi." } },
+  },
+  "p-rune": {
+    "portrait": { src: require("../../assets/art/faces/p-rune/portrait.webp"), w: 192, h: 192, alt: { en: "Rune Hals, night port officer.", tr: "Rune Hals, gece liman memuru." } },
   },
 };
