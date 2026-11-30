@@ -15,6 +15,7 @@ export const deductions: DeductionDef[] = [
     blanks: [{ id: 'proof', type: 'fact', label: L('proof', 'kanıt'), accept: ['f-no-fall', 'f-rungs-clean'] }],
     requires: { evidence: ['ev-body'] },
     effects: [{ type: 'unlock', target: 'analysis:a-cctv' }],
+    conclusion: L('Not a fall: Thomas was killed.', 'Düşme değil: Thomas öldürüldü.'),
     confirmText: L(
       'Not an accident. This is a murder inquiry now: the traffic authority releases its camera data, and the back door’s fob log is worth pulling. Who came in last night?',
       'Kaza değil. Artık bu bir cinayet soruşturması: trafik müdürlüğü kamera kayıtlarını verecek, arka kapının kart kaydını da çekmeye değer. Dün gece içeri kim girdi?',
@@ -35,6 +36,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { evidence: ['ev-note'] },
     effects: [{ type: 'unlock', target: 'analysis:a-violin' }],
+    conclusion: L('Thomas found the copy that night.', 'Thomas kopyayı o gece fark etti.'),
     confirmText: L(
       'He knew that night. The Conservatory’s examiner agrees to open the case.',
       'O gece biliyordu. Konservatuvarın bilirkişisi kutuyu açmayı kabul ediyor.',
@@ -51,6 +53,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { evidence: ['ev-copyreport', 'ev-workbook'], facts: ['f-miriam-shock', 'f-no-exhibition'] },
     effects: [{ type: 'unlock', target: 'analysis:a-finance' }],
+    conclusion: L('The vault violin is a copy Jonas made for Clara.', 'Kasadaki keman, Jonas’ın Clara için yaptığı bir kopya.'),
     confirmText: L(
       'A copy in the vault, and the owner never agreed to a sale. That is a crime against a client: the prosecutor signs a production order for the company accounts.',
       'Kasada bir kopya var ve sahibi hiçbir satışa onay vermedi. Bu bir müşteriye karşı işlenmiş suç: savcı şirket hesapları için ibraz kararını imzalıyor.',
@@ -72,6 +75,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { evidence: ['ev-accesslog'] },
     effects: [{ type: 'unlock', target: 'analysis:a-earring' }, { type: 'unlock', target: 'analysis:a-anchor' }],
+    conclusion: L('Clara came in at 23:04; Jonas’s spare fob opened the door at 23:27.', 'Clara 23:04’te girdi; Jonas’ın yedek kartı kapıyı 23:27’de açtı.'),
     confirmText: L(
       'Two names on the back door inside the time of death: Clara Kessler from 23:04, and Jonas Feld’s spare at 23:27. The trace lab can compare the earring back, and the bank will release Jonas’s card records.',
       'Ölüm aralığında arka kapıda iki isim var: 23:04’ten itibaren Clara Kessler, 23:27’de Jonas Feld’in yedek kartı. İz laboratuvarı artık küpe arkalığını karşılaştırabilir; banka da Jonas’ın kart kayıtlarını verecek.',
@@ -96,6 +100,7 @@ export const deductions: DeductionDef[] = [
     // wave 10: needs the lamp list, which opens with Jonas's alibi — the who is settled on day 2
     requires: { facts: ['f-jaguar-out', 'f-cyclist-out', 'f-sms', 'f-clara-2304', 'f-thump-2320', 'f-spare-2327', 'f-light-2339'], statements: ['s-clara-visit'] },
     effects: [{ type: 'unlock', target: 'analysis:a-ledger' }],
+    conclusion: L('The 23:23 exit and the 23:27 fob were worked from inside.', '23:23’teki çıkış da 23:27’deki kart da içeriden yapıldı.'),
     confirmText: L(
       'Miriam and the cyclist were gone before the text; fob #02 came in after it. Nobody crossed the courtyard again until 23:39, so the 23:23 exit and the spare at 23:27 were worked from inside the door. Clara’s “twenty past eleven” does not hold.',
       'Miriam de bisikletli de mesajdan önce gitmişti; #02 numaralı kart mesajdan sonra geldi. 23:39’a kadar avluyu kimse geçmedi; demek 23:23’teki çıkış da 23:27’deki yedek kart da kapının iç tarafından yapıldı. Clara’nın “on biri yirmi geçe”si tutmuyor.',
@@ -125,6 +130,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { evidence: ['ev-mallet'] },
     effects: [{ type: 'unlock', target: 'topic:jonas:t-tools' }],
+    conclusion: L('The weapon was the lignum vitae mallet, wiped and hung back.', 'Cinayet aleti gayak ağacı tokmak; silinip askısına asılmış.'),
     confirmText: L(
       'The lignum vitae mallet. Someone wiped it and hung it back on its peg. Jonas knows that wall better than anyone.',
       'Gayak ağacı tokmak. Biri onu silip askısına geri asmış. O duvarı Jonas herkesten iyi bilir.',
@@ -153,6 +159,7 @@ export const deductions: DeductionDef[] = [
       'Henüz değil. Defterler bir açık gösteriyor; o açığı kimin kapattığını, neden tam bu ay saklanması gerektiğini göstermiyor. Kartı açık tut, araştırmayı sürdür.',
     ),
     effects: [{ type: 'unlock', target: 'topic:miriam:t-clara' }],
+    conclusion: L('Clara sold the real violin to pay her debt; Thomas found out too soon.', 'Clara borcunu kapatmak için asıl kemanı sattı; Thomas bunu erken öğrendi.'),
     confirmText: L(
       'Her father found the copy a month too early. Exposure meant fraud, ruin and prison.',
       'Babası kopyayı bir ay erken buldu. Ortaya çıkması dolandırıcılık, iflas ve hapis demekti.',
@@ -182,6 +189,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { statements: ['s-leo-return'], facts: ['f-bow-missing'] },
     effects: [{ type: 'unlock', target: 'topic:leo:t-copy' }],
+    conclusion: L('Leo took the bow and was gone by 22:19.', 'Leo yayı aldı; 22:19’da çıkıp gitmişti.'),
     confirmText: L(
       'A thief, not a killer: he left with the bow at 22:19, an hour before Thomas died. Relieved, he has more to say.',
       'Katil değil, hırsız: yayla birlikte 22:19’da çıktı, Thomas ölmeden bir saat önce. Rahatladı; söyleyecekleri var.',
@@ -213,6 +221,7 @@ export const deductions: DeductionDef[] = [
       { type: 'unlock', target: 'location:loc-varga' },
       { type: 'unlock', target: 'location:loc-clara' },
     ],
+    conclusion: L('Jonas was at The Anchor; someone else used his spare fob.', 'Jonas The Anchor’daydı; yedek kartını başka biri okuttu.'),
     confirmText: L(
       'Jonas sat on his stool all night; somebody else swiped his spare at 23:27, somebody who knew where it hung. One other name is on that door: the duty judge signs a search warrant for Clara Kessler’s flat. And across the courtyard, a neighbour’s window looks straight down at the back door.',
       'Jonas bütün gece taburesinden kalkmadı; 23:27’de yedek kartını başka biri okuttu, kartın nerede asılı durduğunu bilen biri. O kapıda bir isim daha var: nöbetçi hâkim Clara Kessler’in dairesi için arama kararı veriyor. Avlunun karşısında da bir komşunun penceresi doğrudan arka kapıya bakıyor.',
@@ -232,6 +241,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { facts: ['f-shout-2200', 'f-diary-miriam'], statements: ['s-miriam-visit'] },
     effects: [{ type: 'unlock', target: 'topic:miriam:t-late-call' }],
+    conclusion: L('Miriam left at 22:12, before the death window.', 'Miriam 22:12’de, ölüm aralığından önce çıktı.'),
     confirmText: L(
       'Miriam left at 22:12, nearly an hour before the death window. Her lie protected a contract, not a killer.',
       'Miriam 22:12’de çıktı, ölüm aralığından neredeyse bir saat önce. Yalanı bir katili değil, bir sözleşmeyi koruyordu.',
@@ -262,6 +272,7 @@ export const deductions: DeductionDef[] = [
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['clara'] },
     ],
     requires: { facts: ['f-light-2339'] },
+    conclusion: L('Nobody crossed the courtyard from 23:03 to 23:39: the door was worked from inside.', '23:03 ile 23:39 arasında avluyu kimse geçmedi: kapı içeriden kullanıldı.'),
     confirmText: L(
       'A witness who never looked out, and a list that did. Nobody walked to that door between 23:03 and 23:39: the exit and the spare fob were worked from inside, by whoever came in at 23:03 and left after the thump.',
       'Dışarı hiç bakmamış bir tanık ve her şeyi yazmış bir liste. 23:03 ile 23:39 arasında o kapıya kimse yürümedi: çıkışı da yedek kartı da içerideki biri yaptı; 23:03’te gelip gümlemeden sonra çıkan kişi.',
@@ -283,6 +294,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { facts: ['f-loan-repaid'] },
     effects: [{ type: 'unlock', target: 'analysis:a-finance' }],
+    conclusion: L('Clara’s company paid off the loan in Thomas’s name, the day after Geneva.', 'Thomas adına çekilen krediyi, Cenevre dönüşünün ertesi günü Clara’nın şirketi kapattı.'),
     confirmText: L(
       'Nine hundred thousand euros from a company with no trade, the day after Geneva. The prosecutor signs the production order for the accounts without waiting for the violin.',
       'Hiçbir ticari işi olmayan bir şirketten dokuz yüz bin avro; hem de Cenevre dönüşünün ertesi günü. Savcı, kemanı beklemeden hesaplar için ibraz kararını imzalıyor.',
@@ -302,6 +314,7 @@ export const deductions: DeductionDef[] = [
       { id: 'trace', type: 'fact', label: L('the trace', 'iz'), accept: ['f-volvo-naphtha', 'f-coat-naphtha'] },
     ],
     requires: { facts: ['f-rag-damp'], deductions: ['d-entry'] },
+    conclusion: L('Clara wiped the mallet with the naphtha.', 'Tokmağı neftle silen Clara’ydı.'),
     confirmText: L(
       'The rag in the bin and the solvent she carried home tell one story: the hands that wiped the weapon were Clara Kessler’s.',
       'Kovadaki bez ve eve taşıdığı çözücü aynı hikâyeyi anlatıyor: cinayet aletini silen eller Clara Kessler’indi.',

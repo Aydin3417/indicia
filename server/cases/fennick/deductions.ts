@@ -28,6 +28,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { evidence: ['ev-burnpattern'] },
     effects: [{ type: 'unlock', target: 'analysis:a-ostkai' }],
+    conclusion: L('The fire began at the racks: a set fire, not the kiln.', 'Yangın raflarda başladı: fırın değil, kundaklama.'),
     confirmText: L(
       'Not the kiln. Holm signs it as a set fire: this is an arson inquiry now, and the traffic authority will release the Ostkai camera. Who came through that gate?',
       'Fırın değil. Holm raporu “kasten çıkarılmış yangın” diye imzalıyor: artık bu bir kundaklama soruşturması ve trafik müdürlüğü Ostkai kamerasının kayıtlarını verecek. O kapıdan kim geçti?',
@@ -56,6 +57,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { facts: ['f-uv-trail'] },
     effects: [{ type: 'unlock', target: 'zone:z-fy-shed' }],
+    conclusion: L('Lamp oil from the landlord’s shed fed the fire.', 'Yangını ev sahibinin kulübesindeki gaz yağı besledi.'),
     confirmText: L(
       'Lamp oil, emptied into the straw — and dripping all the way in from the door, out of a bottle with a split cap. In this yard there is one store of it: the landlord’s padlocked shed. The fire service cuts the padlock.',
       'Gaz yağı; samana boşaltılmış. Kapağı çatlak bir şişeden kapıdan içeriye kadar da damla damla akmış. Bu avluda onun tek bir deposu var: ev sahibinin asma kilitli kulübesi. İtfaiye asma kilidi kesiyor.',
@@ -78,6 +80,7 @@ export const deductions: DeductionDef[] = [
       'Not yet. A heater by the racks proves nothing until you know where it stood when the last person left — and who that was.',
       'Henüz değil. Rafların yanındaki bir ısıtıcı, son çıkan kişi giderken nerede durduğunu — ve o kişinin kim olduğunu — bilmeden hiçbir şey kanıtlamaz.',
     ),
+    conclusion: L('The heater was moved after 00:40 and never ran.', 'Isıtıcı 00:40’tan sonra yerinden alındı ve hiç çalışmadı.'),
     confirmText: L(
       'Staged. Whoever came after twenty to one wanted a heater fire, and never noticed the switch on the wall was off.',
       'Sahnelenmiş. Biri yirmi kaladan sonra gelen kişi, yangın ısıtıcıdan çıkmış gibi görünsün istemiş; duvardaki anahtarın kapalı olduğunu ise hiç fark etmemiş.',
@@ -98,6 +101,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { facts: ['f-sa-pots'] },
     effects: [{ type: 'unlock', target: 'topic:selma:t-friday' }],
+    conclusion: L('Selma fired the kiln and was gone by 00:44.', 'Fırını Selma çalıştırdı; 00:44’te gitmişti.'),
     confirmText: L(
       'A borrowed kiln, not a fire. The programme ended normally at 00:55 and she was past the junction at 00:44. Relieved, Selma remembers Friday afternoon.',
       'İzinsiz kullanılmış bir fırın; yangın değil. Program 00:55’te sorunsuz bitti, Selma da 00:44’te kavşağı geçmişti. Rahatlayan Selma’nın aklına cuma öğleden sonrası geliyor.',
@@ -122,6 +126,7 @@ export const deductions: DeductionDef[] = [
       'Henüz değil. Eksik bir kasa birinin onu aldığını söyler — yangın başladığında nerede olduğunu değil.',
     ),
     effects: [{ type: 'unlock', target: 'topic:bram:t-dahl' }],
+    conclusion: L('Bram took the crate and was at Kranz’s table when it burned.', 'Kasayı Bram aldı; yangın sırasında Kranz’ın masasındaydı.'),
     confirmText: L(
       'Shabby, not arson: a son selling his mother’s rejects for cash, at Kranz’s table until two. Cleared, Bram has something to say about the landlord.',
       'Kundaklama değil, düpedüz ayıp: annesinin ıskartalarını nakde çeviren bir oğul, saat ikiye kadar Kranz’ın masasında. Aklanan Bram’ın ev sahibi hakkında söyleyecekleri var.',
@@ -141,6 +146,7 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { facts: ['f-gate-0136'] },
     effects: [{ type: 'unlock', target: 'analysis:a-prints' }],
+    conclusion: L('The landlord knew the Unit 4 code.', '4 numaranın şifresini ev sahibi de biliyordu.'),
     confirmText: L(
       'The code was never a Vos family secret. The landlord has every one of them — and the print bureau now has a name to compare the alarm cover with.',
       'O şifre hiçbir zaman Vos ailesinin sırrı değildi. Ev sahibinde hepsi var — parmak izi bürosunun da artık alarm kapağıyla karşılaştıracağı bir ismi.',
@@ -170,6 +176,7 @@ export const deductions: DeductionDef[] = [
       { type: 'unlock', target: 'zone:z-ho-files' },
       { type: 'unlock', target: 'location:loc-house' },
     ],
+    conclusion: L('The gate opened at 01:36, and no taxi ever came for Dahl.', 'Kapı 01:36’da açıldı; Dahl’ı almaya hiç taksi gelmedi.'),
     confirmText: L(
       'Bram and Selma were gone before the camera went blind. Twenty-eight minutes after Dahl took his coat, the gate opened on the Unit 4 code — and no taxi ever came for him. The duty judge signs warrants for his desk and his house.',
       'Bram da Selma da kamera kör olmadan gitmişti. Dahl paltosunu aldıktan yirmi sekiz dakika sonra kapı 4 numaranın şifresiyle açıldı — ve onu almaya hiçbir taksi gelmedi. Nöbetçi hâkim masası ve evi için arama kararı veriyor.',
@@ -194,6 +201,7 @@ export const deductions: DeductionDef[] = [
       'Not yet. A sale needs an empty building; you still need the clause that could empty it, or the money he already offered.',
       'Henüz değil. Satış boş bir bina istiyor; binayı boşaltabilecek maddeyi ya da daha önce teklif ettiği parayı hâlâ bulman lazım.',
     ),
+    conclusion: L('Dahl needed Unit 4 empty for the Norrhavn deal.', 'Dahl’ın Norrhavn anlaşması için 4 numaranın boşalması gerekiyordu.'),
     confirmText: L(
       'Four million on the table if Unit 4 stood empty at New Year, and a lease that only fire could end. He tried money first. Then he tried fire. The prosecutor asks Norrhavn for its file on the deal.',
       'Yılbaşında 4 numara boşsa masada dört milyon vardı; sözleşmeyi ise yalnızca bir yangın bitirebilirdi. Önce parayı denedi. Sonra ateşi. Savcı, Norrhavn’dan anlaşmayla ilgili dosyayı istiyor.',
@@ -215,6 +223,7 @@ export const deductions: DeductionDef[] = [
       { id: 'when', type: 'fact', label: L('Friday', 'cuma'), accept: ['f-inspection', 'f-selma-ladder', 'f-oskar-battery', 'f-prints-oskar'] },
     ],
     requires: { facts: ['f-battery-found'] },
+    conclusion: L('Dahl silenced the alarm the afternoon before.', 'Alarmı bir gün önce Dahl susturdu.'),
     confirmText: L(
       'Silenced the afternoon before, during a “safety inspection”. The fire was planned on Friday.',
       'Bir gün önce, bir “güvenlik denetimi” sırasında susturulmuş. Yangın cuma günü planlanmış.',
@@ -242,6 +251,7 @@ export const deductions: DeductionDef[] = [
       { id: 'seen', type: 'time', label: L('on camera', 'kamerada'), accept: ['01:31'] },
     ],
     requires: { facts: ['f-teo-foot'] },
+    conclusion: L('Dahl walked from the club; the long coat passed the camera at 01:31.', 'Dahl kulüpten yürüdü; uzun palto 01:31’de kameranın önünden geçti.'),
     confirmText: L(
       'He waved away the car and walked. Twenty-one minutes from the club door to the junction; five more to the gate.',
       'Arabayı geri çevirip yürüdü. Kulübün kapısından kavşağa yirmi bir dakika; kapıya beş dakika daha.',
@@ -260,6 +270,7 @@ export const deductions: DeductionDef[] = [
       { id: 'club', type: 'fact', label: L('still at the club', 'hâlâ kulüpte'), accept: ['f-coat-0108', 'f-tab-0102', 'f-teo-foot', 'f-club-wifi'] },
     ],
     requires: { facts: ['f-dvr-paused'] },
+    conclusion: L('The yard camera was paused from Dahl’s phone at 01:00.', 'Avlu kamerası 01:00’de Dahl’ın telefonundan durduruldu.'),
     confirmText: L(
       'Paused at one o’clock from the landlord’s phone — eight minutes before he took his coat. Nobody blinds a camera by accident.',
       'Saat birde ev sahibinin telefonundan durdurulmuş — paltosunu almadan sekiz dakika önce. Kimse bir kamerayı kazara kör etmez.',
@@ -278,6 +289,7 @@ export const deductions: DeductionDef[] = [
       { id: 'ash', type: 'fact', label: L('the ash', 'kül'), accept: ['f-ash-sole', 'f-shoe-gap'] },
     ],
     requires: { facts: ['f-ash-sole'] },
+    conclusion: L('Dahl burned the shoes that left the prints.', 'İzleri bırakan ayakkabıları Dahl yaktı.'),
     confirmText: L(
       'He burned the shoes and kept the coat. The pale clay on the heel is Unit 4’s slip.',
       'Ayakkabıları yaktı, paltoyu sakladı. Topuktaki açık renk çamur, 4 numaranın çamuru.',

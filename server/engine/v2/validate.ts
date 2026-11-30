@@ -25,6 +25,8 @@ export const IDEAL_MAX_SHARE = 0.65;
  * night fork chased) needs at least this share of the budget (PLAN_V2 §3.1 aims at ~140 %). Wave 4.
  */
 export const EXHAUSTIVE_MIN_SHARE = 1.25;
+/** Wave 12: a deduction's `conclusion` (its chip label) stays a short sentence, in every language. */
+export const CONCLUSION_MAX = 100;
 
 // ───────────────────────────────────────────── localisation
 
@@ -85,7 +87,7 @@ export function contentTexts(def: CaseDefinition): { path: string; value: Text }
       for (const d of z.details) { add(`detail ${z.id}/${d.id}.label`, d.label); add(`detail ${z.id}/${d.id}.text`, d.text); }
     }
     for (const d of v2.deductions) {
-      add(`deduction ${d.id}.title`, d.title); add(`deduction ${d.id}.prompt`, d.prompt); add(`deduction ${d.id}.confirmText`, d.confirmText);
+      add(`deduction ${d.id}.title`, d.title); add(`deduction ${d.id}.prompt`, d.prompt); add(`deduction ${d.id}.confirmText`, d.confirmText); add(`deduction ${d.id}.conclusion`, d.conclusion);
       add(`deduction ${d.id}.notYet`, d.notYet);
       for (const bl of d.blanks ?? []) { add(`deduction ${d.id}.${bl.id}.label`, bl.label); bl.options?.forEach((o) => add(`deduction ${d.id}.${bl.id}.${o.id}`, o.text)); }
       for (const c of d.cards ?? []) add(`deduction ${d.id}.card ${c.id}`, c.text);
@@ -570,6 +572,16 @@ export function validateV2(def: CaseDefinition): V2Report {
   for (const d of v2.deductions) {
     const w = `deduction ${d.id}`;
     reqRefs(d.requires, w);
+    // wave 12 (PLAYTEST_V6): the chip label — a short conclusion in both languages, not the stamp's narration
+    const concl = d.conclusion as Text | undefined;
+    if (!concl || typeof concl === 'string' || !concl.en?.trim() || !concl.tr?.trim()) errors.push(`${w}: needs a short conclusion in EN and TR (the chip label)`);
+    else {
+      for (const [lang, text] of [['en', concl.en], ['tr', concl.tr]] as const) {
+        if (text.length > CONCLUSION_MAX) errors.push(`${w}: conclusion (${lang}) is ${text.length} characters; keep it under ${CONCLUSION_MAX}`);
+        if (/[{}]/.test(text)) errors.push(`${w}: conclusion (${lang}) has a blank token`);
+      }
+      if (variants(d.confirmText).some((c) => variants(concl).includes(c))) errors.push(`${w}: conclusion repeats confirmText`);
+    }
     if (d.kind === 'fill') {
       if (!d.blanks?.length) errors.push(`${w}: no blanks`);
       for (const b of d.blanks ?? []) {
