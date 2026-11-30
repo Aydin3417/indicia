@@ -9,6 +9,10 @@ import {
   blueTrail, coldRoom, dartsHand, dryBasin, falckWill, firemanBoots, flatCalm, masterCard, mondayPaper, nightExpress,
   plainAsDay, raffle, silentBell, thursdayMarket, toolStore,
 } from './batch4.ts';
+import {
+  cliffBeach, coinsOnly, drainedPool, firstWages, fobThree, halsted, highRoof, lateSnow, lostWallet, muralSelfie,
+  postponedMatch, redSticker, taxiMeter, weighbridge, zReport,
+} from './batch5.ts';
 
 export const COLD_CASES: readonly ColdCase[] = Object.freeze([
   florist, //    #1  closed shop          d6
@@ -41,4 +45,19 @@ export const COLD_CASES: readonly ColdCase[] = Object.freeze([
   coldRoom, //       #28 temperature          r1
   plainAsDay, //     #29 light                d2
   blueTrail, //      #30 distance             r1
+  coinsOnly, //      #31 payment              d4
+  drainedPool, //    #32 closed               d3
+  postponedMatch, // #33 sound                d5
+  redSticker, //     #34 time                 d4
+  highRoof, //       #35 capacity             d2
+  muralSelfie, //    #36 photo                d5
+  halsted, //        #37 language (spelling)  r2
+  firstWages, //     #38 age                  r1
+  cliffBeach, //     #39 tide                 r2
+  fobThree, //       #40 access               d5
+  zReport, //        #41 sequence             d6
+  weighbridge, //    #42 weight               d3
+  taxiMeter, //      #43 arithmetic           d5
+  lateSnow, //       #44 weather              r1
+  lostWallet, //     #45 inventory            d4
 ]);
