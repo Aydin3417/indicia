@@ -54,6 +54,13 @@ const EVIDENCE_FALLBACK: Record<string, string> = {
   // wave 8 (T's request): items with a painted spot of their own show that close-up instead of a generic drawing
   'ev-notice': 'zone:z-fy-backdoor', 'ev-burnpattern': 'zone:z-fy-racks', 'ev-debris': 'zone:z-fy-racks',
   'ev-alarmlift': 'zone:z-fy-alarm', 'ev-shoeprint': 'zone:z-fy-slip', 'ev-dvr': 'zone:z-ho-recorder',
+  // The Voicemail (skarnes-point, wave 11 stream F) — generic drawings until its own art lands (docs/art/voicemail.md)
+  'ev-vm-sigrid': 'doc:statement', 'ev-vm-sigrid2': 'doc:statement', 'ev-vm-voicemail': 'doc:device', 'ev-vm-prelim': 'doc:folder',
+  'ev-vm-notice': 'doc:folder', 'ev-vm-phone': 'doc:device', 'ev-vm-watch': 'doc:device', 'ev-vm-watchlog': 'lab:digital',
+  'ev-vm-extract': 'doc:phone-records', 'ev-vm-nightbook': 'doc:ledger', 'ev-vm-autopsy': 'lab:autopsy', 'ev-vm-printreport': 'lab:fingerprints',
+  'ev-vm-letter': 'doc:contract', 'ev-vm-loan': 'doc:contract', 'ev-vm-harbourlog': 'doc:ledger', 'ev-vm-minutes': 'doc:folder',
+  'ev-vm-barrierlog': 'doc:access-log', 'ev-vm-stills': 'lab:anpr', 'ev-vm-onair': 'doc:ledger', 'ev-vm-receipt': 'doc:bank-record',
+  'ev-vm-photo': 'zone:z-vm-photos',
 };
 /** By evidence kind when the id is unknown (a new case before its art). Physical objects get nothing (icon box). */
 const KIND_FALLBACK: Record<string, string> = {
@@ -90,6 +97,9 @@ const ANALYSIS_LAB: Record<string, string> = {
   // Ash and Glaze (fennick-yard)
   'a-ostkai': 'lab:anpr', 'a-dvr': 'lab:digital', 'a-debris': 'lab:fingerprints', 'a-heater': 'lab:fingerprints',
   'a-kranz': 'doc:statement', 'a-teo': 'doc:statement', 'a-nyberg': 'doc:statement',
+  // The Voicemail (skarnes-point)
+  'a-vm-watch': 'lab:digital', 'a-vm-phone': 'lab:digital', 'a-vm-audio': 'lab:digital', 'a-vm-autopsy': 'lab:autopsy',
+  'a-vm-nightbook': 'doc:ledger', 'a-vm-print': 'lab:fingerprints',
 };
 const DISCIPLINE_LAB: Record<string, string> = {
   autopsy: 'lab:autopsy', serology: 'lab:serology', fingerprints: 'lab:fingerprints', trace: 'lab:fingerprints',
