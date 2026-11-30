@@ -17,6 +17,8 @@ function requestKind(method: string, path: string): 'action' | 'read' | 'join' |
   if (/\/me\/entitlement\/sync$/.test(path)) return 'sync';
   if (method === 'POST' && /\/sessions$/.test(path)) return 'start';
   if (/\/sessions\//.test(path)) return 'action';
+  // wave 11: cold-case picks are cheap in-process actions (the store's per-play rev check guards the rest)
+  if (/\/v2\/daily\//.test(path)) return 'action';
   return 'write';
 }
 
@@ -88,6 +90,12 @@ const schemas = {
   suggest: z.object({ deductionId: id, blankId: id, value: z.string().min(1).max(80).regex(/^[a-zA-Z0-9_:.-]+$/) }),
   finaleSuggest: z.object({ itemId: id }),
   handover: z.object({ playerId: z.string().min(1).max(80) }),
+  // ── wave 11: daily cold case. `day` is the day the client was shown; exactly one of pickId / proofId.
+  dailyAnswer: z.object({
+    day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    pickId: z.string().regex(/^[dr]\d{1,2}$/).optional(),
+    proofId: z.string().regex(/^[a-c]$/).optional(),
+  }).refine((b) => (b.pickId === undefined) !== (b.proofId === undefined), 'pickId or proofId'),
 };
 
 
@@ -226,6 +234,11 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
   app.post('/sessions/:id/v2/finale/suggest', async (c) => c.json(await service.finaleSuggest(uid(c), sid(c), (await body(c, schemas.finaleSuggest)).itemId, loc(c))));
   app.post('/sessions/:id/v2/handover', async (c) => c.json(await service.handOver(uid(c), sid(c), (await body(c, schemas.handover)).playerId, loc(c))));
   app.post('/sessions/:id/v2/claim-lead', async (c) => c.json(await service.claimLead(uid(c), sid(c), loc(c))));
+
+  // ── wave 11: the daily cold case (shared/api.ts DailyView; docs/handoff/W11-D.md). Free for everyone.
+  app.get('/v2/daily', async (c) => c.json(await service.daily(uid(c), loc(c))));
+  app.post('/v2/daily/start', async (c) => c.json(await service.dailyStart(uid(c), loc(c))));
+  app.post('/v2/daily/answer', async (c) => c.json(await service.dailyAnswer(uid(c), await body(c, schemas.dailyAnswer), loc(c))));
 
   return app;
 }

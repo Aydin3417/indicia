@@ -16,6 +16,7 @@ import { api, ApiFailure } from '../../src/api/client';
 import { useLocale } from '../../src/i18n';
 import { useShellT } from '../../src/i18n/shell';
 import { DESK_ART, rankInsignia } from '../../src/theme/keyArt';
+import { HqDailyCard } from '../../src/features/daily';
 import { color, font, radius, space } from '../../src/theme/tokens';
 
 export default function Headquarters() {
@@ -93,6 +94,8 @@ export default function Headquarters() {
             </CoverCard>
           </View>
         ) : null}
+
+        <HqDailyCard />
 
         {profile.stats.casesClosed > 0 || profile.stars > 0 ? (
           <View style={s.stats}>

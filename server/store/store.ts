@@ -70,6 +70,32 @@ export interface Presence {
   seen: number;
 }
 
+/**
+ * Wave 11 (daily cold case): one player's play of one day's cold case. One row per (user, day), so a replay of the
+ * same day can never count twice. Streaks are derived from these rows (server/cold/judge.ts), never stored.
+ */
+export interface DailyPlay {
+  userId: string;
+  /** Istanbul calendar day, YYYY-MM-DD */
+  day: string;
+  /** public number of that day's case */
+  number: number;
+  caseId: string;
+  /** pick ids in order */
+  picks: string[];
+  /** the right item was picked */
+  solved: boolean;
+  /** out of attempts without the right item */
+  failed: boolean;
+  /** second step: the option chosen (absent = not answered yet) */
+  proof?: string;
+  startedAt: number;
+  /** set when the play is closed (solved incl. the second step, or failed) */
+  endedAt?: number;
+  /** optimistic concurrency, as for sessions: 0 / absent = not stored yet */
+  rev?: number;
+}
+
 /** A save lost the race: the stored rev is not the one this record was read at. */
 export class RevConflict extends Error {
   constructor(public sessionId: string, public expected: number) {
@@ -128,6 +154,12 @@ export interface Store {
   /** Store an edition if it is not there yet (also makes sure the case row exists). */
   putEdition(def: CaseDefinition, hash: string): Promise<void>;
   hasEdition(caseId: string, hash: string): Promise<boolean>;
+  // ── wave 11: daily cold case (removed with the rest of a player's data by deleteUserData)
+  getDailyPlay(userId: string, day: string): Promise<DailyPlay | null>;
+  /** Create (rev 0/absent) or update (rev = the rev it was read at); RevConflict when the stored rev differs. */
+  saveDailyPlay(play: DailyPlay): Promise<void>;
+  /** this player's plays, newest day first */
+  listDailyPlays(userId: string, limit: number): Promise<DailyPlay[]>;
 }
 
 /** Light row of a session (both stores derive it the same way). */

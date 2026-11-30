@@ -5,7 +5,7 @@
 // NOTE: unit-tested against a mocked PostgREST (server/store/supabaseStore.test.ts); not yet run against a live project.
 import {
   MemoryRateLimiter, RevConflict, summarize,
-  type Presence, type ProfileRecord, type PulseInfo, type SessionRecord, type SessionSummary, type Store,
+  type DailyPlay, type Presence, type ProfileRecord, type PulseInfo, type SessionRecord, type SessionSummary, type Store,
 } from './store.ts';
 import type { Usage } from '../ai/gateway.ts';
 import type { CaseDefinition } from '../engine/types.ts';
@@ -20,6 +20,21 @@ type SummaryRow = {
 const SUMMARY_COLS = 'id,owner_id,case_id,case_hash,status,mode,updated_at,summary';
 
 const one = <T>(v: T | T[] | null | undefined): T | undefined => (Array.isArray(v) ? v[0] : v ?? undefined);
+
+type DailyRow = {
+  user_id: string; day: string; number: number; case_id: string; picks: string[] | null; solved: boolean; failed: boolean;
+  proof: string | null; started_at: string; ended_at: string | null; rev: number;
+};
+const DAILY_COLS = 'user_id,day,number,case_id,picks,solved,failed,proof,started_at,ended_at,rev';
+const fromDailyRow = (r: DailyRow): DailyPlay => ({
+  userId: r.user_id, day: r.day, number: r.number, caseId: r.case_id, picks: r.picks ?? [], solved: !!r.solved, failed: !!r.failed,
+  ...(r.proof ? { proof: r.proof } : {}), startedAt: Date.parse(r.started_at),
+  ...(r.ended_at ? { endedAt: Date.parse(r.ended_at) } : {}), rev: r.rev ?? 0,
+});
+const toDailyRow = (p: DailyPlay, rev: number): DailyRow => ({
+  user_id: p.userId, day: p.day, number: p.number, case_id: p.caseId, picks: p.picks, solved: p.solved, failed: p.failed,
+  proof: p.proof ?? null, started_at: new Date(p.startedAt).toISOString(), ended_at: p.endedAt ? new Date(p.endedAt).toISOString() : null, rev,
+});
 
 export class SupabaseStore implements Store {
   /** fallback when the rate_hit RPC is unreachable: never block play on the limiter itself */
@@ -260,6 +275,39 @@ export class SupabaseStore implements Store {
   async hasEdition(caseId: string, hash: string): Promise<boolean> {
     const rows = await this.rest<{ content_hash: string }[]>(`case_versions?case_id=eq.${enc(caseId)}&content_hash=eq.${enc(hash)}&select=content_hash`);
     return !!rows?.length;
+  }
+
+  // ── wave 11: daily cold case (table daily_plays, migration 0005). Compare-and-swap on rev without an RPC: a create
+  // inserts with ignore-duplicates and must get its row back; an update patches `where rev = expected` and must get
+  // its row back. An empty answer means someone else got there first.
+
+  async getDailyPlay(userId: string, day: string): Promise<DailyPlay | null> {
+    const rows = await this.rest<DailyRow[]>(`daily_plays?user_id=eq.${enc(userId)}&day=eq.${enc(day)}&select=${DAILY_COLS}`);
+    return rows?.[0] ? fromDailyRow(rows[0]) : null;
+  }
+
+  async saveDailyPlay(play: DailyPlay): Promise<void> {
+    const expected = play.rev ?? 0;
+    const row = toDailyRow(play, expected + 1);
+    let back: { rev: number }[] | null;
+    if (expected === 0) {
+      back = await this.rest<{ rev: number }[]>('daily_plays?on_conflict=user_id,day&select=rev', {
+        method: 'POST', prefer: 'return=representation,resolution=ignore-duplicates', body: JSON.stringify(row),
+      });
+    } else {
+      back = await this.rest<{ rev: number }[]>(
+        `daily_plays?user_id=eq.${enc(play.userId)}&day=eq.${enc(play.day)}&rev=eq.${expected}&select=rev`,
+        { method: 'PATCH', prefer: 'return=representation', body: JSON.stringify(row) },
+      );
+    }
+    if (!back?.length) throw new RevConflict(`daily:${play.userId}:${play.day}`, expected);
+    play.rev = expected + 1;
+  }
+
+  async listDailyPlays(userId: string, limit: number): Promise<DailyPlay[]> {
+    const n = Math.max(1, Math.min(1000, Math.floor(limit)));
+    const rows = await this.rest<DailyRow[]>(`daily_plays?user_id=eq.${enc(userId)}&select=${DAILY_COLS}&order=day.desc&limit=${n}`);
+    return (rows ?? []).map(fromDailyRow);
   }
 
   /** C2: the case row (the sessions' foreign key) and the edition (H1), both idempotent. */

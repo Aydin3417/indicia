@@ -117,4 +117,8 @@ export function analyticsFromEnv(env: Record<string, string | undefined>, dev: b
 }
 
 /** Events the app itself may report (things only the client can see). Everything else is server-side. */
-export const CLIENT_EVENTS = new Set(['paywall_viewed', 'purchase_started', 'purchase_cancelled', 'invite_shared', 'onboarding_completed']);
+export const CLIENT_EVENTS = new Set([
+  'paywall_viewed', 'purchase_started', 'purchase_cancelled', 'invite_shared', 'onboarding_completed',
+  // wave 11: the daily cold case share card (daily_open / daily_solved / daily_failed are sent by the server)
+  'daily_shared',
+]);

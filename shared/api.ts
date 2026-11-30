@@ -783,3 +783,74 @@ export interface V2Response {
   view: InvestigationView;
   event: V2Event;
 }
+
+// ═══════════════════════════════════════════════════════════════ wave 11 — the daily cold case
+// GET /v2/daily · POST /v2/daily/start · POST /v2/daily/answer (docs/handoff/W11-D.md). One cold case a day for
+// everyone (Europe/Istanbul calendar day). No answer, explanation or proof options before the pick is right; the
+// answer and the explanation arrive once the case is closed (solved or out of attempts).
+// Errors: 409 `already` (closed, or that item was already tried), 409 `phase` (that day is over), 400 bad id.
+
+export type DailyDocKind = 'log' | 'receipt' | 'statement' | 'timetable' | 'letter' | 'report' | 'ticket' | 'notice';
+
+/** unopened: not started today · open: picking · proving: right pick, second step waiting · solved · failed */
+export type DailyStatus = 'unopened' | 'open' | 'proving' | 'solved' | 'failed';
+
+export interface DailyCaseView {
+  title: string;
+  premise: string;
+  document: { kind: DailyDocKind; kindLabel: string; title: string; lines: { id: string; text: string }[] };
+  suspect: { name: string; role: string; claim: string };
+  records: { id: string; label: string; text: string }[];
+  /** whether a second step ("what does it prove?") follows the right pick */
+  hasProof: boolean;
+}
+
+export interface DailyPlayView {
+  status: DailyStatus;
+  /** every pick in order; a wrong pick is marked at once */
+  picks: { id: string; ok: boolean }[];
+  attemptsLeft: number;
+  /** proving / solved / failed: the item that breaks the claim */
+  answerId?: string;
+  /** proving / solved / failed, when the case has a second step */
+  proof?: { question: string; options: { id: string; text: string }[]; chosen?: string; correct?: string };
+  /** solved / failed only */
+  explanation?: string;
+  /** solved / failed: seconds from opening to the end */
+  seconds?: number;
+  /** solved / failed: the spoiler-free share text, already in the request language */
+  share?: string;
+}
+
+export interface DailyStreak {
+  /** consecutive solved days up to today (or up to yesterday while today is still open) */
+  current: number;
+  best: number;
+  solvedTotal: number;
+  played: number;
+}
+
+export interface DailyView {
+  /** the Istanbul calendar day this case belongs to, YYYY-MM-DD; send it back with every answer */
+  day: string;
+  /** public number: "Indicia #41" */
+  number: number;
+  maxAttempts: number;
+  /** ms until the next cold case opens, measured when the response was made */
+  msToNext: number;
+  case: DailyCaseView;
+  play: DailyPlayView;
+  streak: DailyStreak;
+  /** the last few days, newest first */
+  history: { day: string; number: number; status: 'solved' | 'failed' | 'open'; attempts: number }[];
+}
+
+/** What the last POST did. */
+export interface DailyEvent {
+  kind: 'started' | 'wrong' | 'right' | 'proved' | 'disproved' | 'failed';
+}
+
+export interface DailyResponse {
+  view: DailyView;
+  event: DailyEvent;
+}
