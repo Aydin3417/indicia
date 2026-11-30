@@ -5,7 +5,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import {
   KeyedMutex, MemoryRateLimiter, RevConflict, summarize,
-  type Presence, type ProfileRecord, type PulseInfo, type SessionRecord, type SessionSummary, type Store,
+  type DailyPlay, type Presence, type ProfileRecord, type PulseInfo, type SessionRecord, type SessionSummary, type Store,
 } from './store.ts';
 import type { Usage } from '../ai/gateway.ts';
 import type { CaseDefinition } from '../engine/types.ts';
@@ -199,6 +199,41 @@ export class FileStore implements Store {
     } catch {
       return false;
     }
+  }
+
+  // ── wave 11: daily cold case. users/<id>/daily/<day>.json — inside the player's folder, so deleteUserData erases it.
+
+  async getDailyPlay(userId: string, day: string) {
+    const p = await this.read<DailyPlay>(`users/${safe(userId)}/daily/${safe(day)}.json`);
+    if (p) p.rev ??= 0;
+    return p;
+  }
+
+  async saveDailyPlay(play: DailyPlay) {
+    const file = `users/${safe(play.userId)}/daily/${safe(play.day)}.json`;
+    const expected = play.rev ?? 0;
+    await this.locks.run(file, async () => {
+      const cur = await this.read<DailyPlay>(file);
+      if (cur ? (cur.rev ?? 0) !== expected : expected !== 0) throw new RevConflict(`daily:${play.userId}:${play.day}`, expected);
+      await this.write(file, { ...play, rev: expected + 1 });
+    });
+    play.rev = expected + 1;
+  }
+
+  async listDailyPlays(userId: string, limit: number) {
+    let names: string[];
+    try {
+      names = await fs.readdir(path.join(this.root, 'users', safe(userId), 'daily'));
+    } catch {
+      return [];
+    }
+    const days = names.filter((n) => /^\d{4}-\d{2}-\d{2}\.json$/.test(n)).map((n) => n.slice(0, 10)).sort().reverse().slice(0, Math.max(0, limit));
+    const out: DailyPlay[] = [];
+    for (const d of days) {
+      const p = await this.getDailyPlay(userId, d);
+      if (p) out.push(p);
+    }
+    return out;
   }
 
   async putEdition(def: CaseDefinition, hash: string) {

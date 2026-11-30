@@ -23,6 +23,8 @@ import {
 import { logicHash } from './store/editions.ts';
 import { fetchEntitlement, interpretWebhook, safeEqual, webhookSubject, type BillingConfig } from './billing.ts';
 import { CLIENT_EVENTS, NoopAnalytics, type Analytics, type Props } from './analytics.ts';
+import { ColdDesk, ColdError, type AnswerBody } from './cold/desk.ts';
+import type { DailyResponse, DailyView } from '../shared/api.ts';
 
 export class ServiceError extends Error {
   constructor(
@@ -91,6 +93,8 @@ export interface ServiceOptions {
   limits?: Partial<Limits>;
   /** H6: delete the sign-in identity too (Supabase Auth admin API); absent = only the game data goes */
   deleteAuthUser?: (userId: string) => Promise<void>;
+  /** wave 11: daily cold case clock and calendar (tests); default Date.now and COLD_EPOCH */
+  daily?: { now?: () => number; epoch?: string };
 }
 
 const DEFAULTS: ServiceOptions = {
@@ -135,6 +139,41 @@ export class GameService {
       writesPerMinute: Math.round(30 * scale),
       ...this.opts.limits,
     };
+    this.cold = new ColdDesk({
+      store,
+      emit: (userId, event, props) => this.emit(userId, event, props),
+      now: this.opts.daily?.now,
+      epoch: this.opts.daily?.epoch,
+    });
+  }
+
+  // ───────────────────────────── wave 11: the daily cold case (server/cold/; free for everyone)
+
+  private cold: ColdDesk;
+
+  private async coldCall<T>(fn: () => Promise<T>): Promise<T> {
+    try {
+      return await fn();
+    } catch (e) {
+      if (e instanceof ColdError) throw new ServiceError(e.message, e.code, e.reason);
+      if (isRevConflict(e)) throw new ServiceError('The cold case file is busy. Try again.', 'conflict', 'busy');
+      throw e;
+    }
+  }
+
+  /** GET /v2/daily — reads only. */
+  async daily(userId: string, hint?: Locale): Promise<DailyView> {
+    return this.coldCall(async () => this.cold.view(userId, await this.localeFor(userId, hint)));
+  }
+
+  /** POST /v2/daily/start — opens today's file (starts the clock once; emits daily_open once). */
+  async dailyStart(userId: string, hint?: Locale): Promise<DailyResponse> {
+    return this.coldCall(async () => this.cold.start(userId, await this.localeFor(userId, hint)));
+  }
+
+  /** POST /v2/daily/answer — a pick or the second step, judged here. */
+  async dailyAnswer(userId: string, body: AnswerBody, hint?: Locale): Promise<DailyResponse> {
+    return this.coldCall(async () => this.cold.answer(userId, await this.localeFor(userId, hint), body));
   }
 
   /** Analytics respecting the player's opt-out. Never includes typed text. */
