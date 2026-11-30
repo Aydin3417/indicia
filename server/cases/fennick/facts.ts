@@ -92,6 +92,8 @@ export const facts: FactDef[] = [
   // ── what people say
   { id: 'f-selma-kiln', text: L('Selma came back at 21:15 and fired six of her own pots for a prize in Agnes’s kiln.', 'Selma 21:15’te geri gelip bir ödül için kendi altı parçasını Agnes’in fırınında pişirdi.'), about: ['selma'] },
   { id: 'f-heater-corner', text: L('Selma: at 00:40 she unplugged the heater and pushed it back into its corner by the sink.', 'Selma: 00:40’ta ısıtıcının fişini çekip lavabonun yanındaki köşesine geri itti.'), time: '00:40', about: ['selma'] },
+  // wave 12 (records): Selma's text to Bram puts her own account on record
+  { id: 'f-selma-text', text: L('At 00:41 Selma texted Bram: she had been firing since 21:15 and was leaving.', '00:41’de Selma, Bram’a mesaj attı: 21:15’ten beri pişiriyormuş, çıkıyormuş.'), about: ['selma', 'bram'], records: ['s-selma-back'] },
   { id: 'f-selma-saw-bram', text: L('Selma saw Bram take a crate of seconds at 23:20; they agreed to keep quiet.', 'Selma, Bram’ın 23:20’de bir kasa ıskarta aldığını gördü; ikisi de susmaya karar verdi.'), about: ['selma', 'bram'] },
   { id: 'f-selma-ladder', text: L('Selma saw Dahl spend fifteen minutes on a ladder at the smoke alarm on Friday.', 'Selma, cuma günü Dahl’ın on beş dakika merdivende, duman alarmının başında kaldığını gördü.'), about: ['selma', 'oskar'] },
   { id: 'f-selma-weekend', text: L('On Friday Dahl asked Selma whether anyone works in the studio at weekends.', 'Cuma günü Dahl, Selma’ya atölyede hafta sonu çalışan olup olmadığını sordu.'), about: ['selma', 'oskar'] },

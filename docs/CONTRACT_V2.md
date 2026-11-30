@@ -696,3 +696,28 @@ running confrontation with the culprit.
 * Map: the "When you are ready — Go to the prosecutor" card shows once confirmed deductions reach
   `proofStar.deductionsNeeded`, or on the last day; before that a quiet row near the bottom of the map ("Go to the
   prosecutor — the file is still thin: n of the m deductions the Proof star wants"). The strip's gavel is unchanged.
+
+## 18. Wave 12 — PLAYTEST_V6 open issues (stream L). Additive.
+
+* **`DeductionDef.conclusion: Text` (authoring, required).** A short conclusion (≤ 100 characters per language, both
+  EN and TR, no blank tokens, not the same as `confirmText`): "Clara came in at 23:04; Jonas’s spare fob opened the door
+  at 23:27." `validate:cases` fails without it. **`DeductionView.conclusion`** carries it once confirmed, and
+  `chips.deductions[].label` is now the conclusion (was `confirmText`, the stamp narration). The co-op label of a
+  confirmed deduction (`suggestions[].label`, draft fills) is the conclusion too; an open one is still its title.
+* **Thrown-out charge cost.** `thrownOutCost(v2, s)`: an eighth of `minutesPerDay` for each day the case has run, in
+  15-minute steps, at most 180 (`THROWN_OUT_MINUTES`), cut to what is left of today; 0 after the last day. Kessler and
+  The Voicemail 60 / 120 / 180, Ash and Glaze 60 / 105 / 165, First Watch 45. `finale_start` with outcome `thrown_out`
+  still reports it in `cost`; the engine's `message` now names it ("… 1 hour lost, and the Proof star with it …" /
+  "… 1 saat gitti, Kanıt yıldızı da onunla …"), and has no time clause when nothing was charged
+  (`charge_thrown_out_free`). `durationText(minutes, locale)` in `server/engine/i18n.ts` words it.
+* **`FinaleView.counter.suggested: string[]`.** While the counter-move is current: one piece that rebuts the exhibit
+  (a confirmed deduction among `counter.accept` first, else a held fact/evidence) among same-kind decoys, ordered by a
+  stable hash — the same shelf rules as `FinaleRoundView.suggested`. Empty until the player holds a rebuttal, once the
+  counter is settled, and always at the **Detective** assist level. The client shows it under the same eyebrow as a
+  round's shelf.
+* **Second routes (content).** Kessler: `f-leo-sms` and `f-miriam-sms` (two texts on Thomas’s phone, `ev-calllog`)
+  record `s-leo-return` / `s-miriam-visit`; `f-miriam-shock` is also in the copy report (`ev-copyreport`), and
+  `f-no-exhibition` in the accounts binder (`ev-accounts`, new body line). Ash and Glaze: Bram’s `c-bram-shook` press
+  (Selma’s text) gives `f-selma-text` (records `s-selma-back`) and `f-heater-corner`. Kessler’s counter exhibit now
+  reads “Turin 1772” like every other paper in the case (was 1786, a slip). The case hash of all four cases changed
+  (the new `conclusion` field); stored editions keep older sessions playable.

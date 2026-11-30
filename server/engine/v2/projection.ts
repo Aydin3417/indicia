@@ -319,7 +319,7 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     const e = def.evidence.find((x) => x.id === id);
     if (e) return `${e.code} ${L(e.name)}`;
     const d = indexOf(def).deductions.get(id);
-    if (d) return L(d.title);
+    if (d) return L(s.deductions[id]?.confirmed ? d.conclusion : d.title);
     const p = [...def.suspects, ...def.people].find((x) => x.id === id);
     if (p) return p.name;
     const l = def.locations.find((x) => x.id === id);
@@ -372,6 +372,7 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
         hasOutlier: d.kind === 'timeline' ? d.outlier !== undefined : undefined,
         setAside: confirmed && d.kind === 'timeline' ? d.outlier : undefined,
         confirmText: confirmed ? L(d.confirmText) : undefined,
+        conclusion: confirmed ? L(d.conclusion) : undefined,
         isNew: !confirmed && !rec && firstSeen,
         nudge: !confirmed && rec?.nudge ? nudgeText(d, rec.nudge, locale) : undefined,
         // wave 7 (PLAYTEST_V4 §7.6): an open card the notebook cannot complete yet says so, instead of inviting guesses
@@ -400,8 +401,9 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     times: knownTimes(def, s).map((t) => ({ type: 'time' as const, id: t, label: t })),
     places: places.map((p) => ({ type: 'place' as const, id: p.id, label: p.name })),
     // wave 10 (gameplay review §2e): a confirmed deduction is shown by its conclusion, not its title (titles echo the
-    // finale's rounds); it can be presented in interviews and at the confrontation
-    deductions: deductions.filter((d) => d.status === 'confirmed').map((d) => ({ type: 'fact' as const, id: d.id, label: d.confirmText || d.title })),
+    // finale's rounds); it can be presented in interviews and at the confrontation. Wave 12 (PLAYTEST_V6): the short
+    // authored `conclusion`, not the stamp's narration (`confirmText`)
+    deductions: deductions.filter((d) => d.status === 'confirmed').map((d) => ({ type: 'fact' as const, id: d.id, label: d.conclusion || d.title })),
   };
 
   // ── night forks (wave 4)
@@ -454,30 +456,45 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
    * the accused, then others of that kind (answers to other rounds among them). The order is fixed per session and
    * round by a hash, so its place says nothing, and deductions are labelled by their conclusion, not their title.
    */
+  const confirmedDed = (id: string) => !!s.deductions[id]?.confirmed;
+  const heldShared = (id: string) => owns(ctx, id, true) && !notes?.facts[id] && !notes?.evidence[id];
   const shortlist = (ri: number): string[] => {
     const r = v2.finale.rounds[ri];
     const rs = s.finale!.rounds[ri];
-    const confirmed = (id: string) => !!s.deductions[id]?.confirmed;
-    const assists = (r.assist ?? []).filter(confirmed);
+    const assists = (r.assist ?? []).filter(confirmedDed);
     if (!assists.length) return [];
-    const held = (id: string) => owns(ctx, id, true) && !notes?.facts[id] && !notes?.evidence[id];
     const open = piecesNeeded(r, rs);
     const sets = [open.a ? r.accept : [], open.b && r.pair ? r.pair.accept : []].filter((x) => x.length);
     const rights: string[] = [];
     for (const set of sets) {
-      const pick = [...set.filter((id) => assists.includes(id)), ...set.filter(held)][0];
+      const pick = [...set.filter((id) => assists.includes(id)), ...set.filter(heldShared)][0];
       if (pick) rights.push(pick);
     }
+    return shelf(r.id, rights, [...r.accept, ...(r.pair?.accept ?? [])], r.decoys);
+  };
+  /**
+   * Wave 12 (PLAYTEST_V6): the shelf under the accused's counter-move — the same kind of help as a round's: one piece
+   * that rebuts it (a confirmed deduction first, else a held fact or document) among same-kind pieces that do not. It
+   * appears once the player holds a rebuttal (nothing to bring forward otherwise). Detective assist: no shelf.
+   */
+  const counterShortlist = (): string[] => {
+    const c = v2.finale.counter;
+    if (!c || detective) return [];
+    const pick = [...c.accept.filter(confirmedDed), ...c.accept.filter((id) => !indexOf(def).deductions.has(id) && heldShared(id))][0];
+    return pick ? shelf(`counter:${c.afterRound}`, [pick], c.accept) : [];
+  };
+  /** The right piece(s) among same-kind decoys, in an order fixed per session and shelf. */
+  const shelf = (shelfId: string, rights: string[], answers: string[], authored?: string[]): string[] => {
     if (!rights.length) return [];
     const ix = indexOf(def);
     const kindOf = (id: string) => (ix.deductions.has(id) ? 'deduction' : ix.facts.has(id) ? 'fact' : 'evidence');
     const kinds = new Set(rights.map(kindOf));
-    const here = new Set([...r.accept, ...(r.pair?.accept ?? [])]);
+    const here = new Set(answers);
     const about = (id: string) => (v2.facts.find((x) => x.id === id)?.about ?? []).includes(s.finale!.accusedId)
       || (def.evidence.find((x) => x.id === id)?.relatedPeople ?? []).includes(s.finale!.accusedId);
-    const key = (id: string) => hash(`${sessionId}|${r.id}|${id}`);
+    const key = (id: string) => hash(`${sessionId}|${shelfId}|${id}`);
     const heldAll = [
-      ...Object.keys(s.deductions).filter(confirmed),
+      ...Object.keys(s.deductions).filter(confirmedDed),
       ...Object.keys(s.facts),
       ...Object.keys(st.evidence),
     ].filter((id) => !here.has(id)).sort((a, b) => key(a) - key(b));
@@ -485,14 +502,14 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     // a small file (the tutorial has one deduction) tops the shelf up with other pieces about the accused
     const otherKind = heldAll.filter((id) => !kinds.has(kindOf(id)));
     const pool = [
-      ...(r.decoys ?? []).filter((id) => held(id) && !here.has(id)),
+      ...(authored ?? []).filter((id) => heldShared(id) && !here.has(id)),
       ...ofKind.filter(about),
       ...ofKind,
       ...otherKind.filter(about),
       ...otherKind,
     ];
     const decoys = [...new Set(pool)].slice(0, FINALE_DECOYS);
-    return [...rights, ...decoys].sort((a, b) => hash(`${sessionId}|${r.id}|order|${a}`) - hash(`${sessionId}|${r.id}|order|${b}`));
+    return [...rights, ...decoys].sort((a, b) => hash(`${sessionId}|${shelfId}|order|${a}`) - hash(`${sessionId}|${shelfId}|order|${b}`));
   };
   let finale: FinaleView | undefined;
   if (s.finale) {
@@ -522,6 +539,7 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
         counter: {
           afterRound: v2.finale.counter.afterRound, defence: L(v2.finale.counter.defence), exhibit: L(v2.finale.counter.exhibit),
           status: f.counter.status, triesLeft: f.counter.status === 'current' ? f.counter.tries : 0,
+          suggested: f.counter.status === 'current' && f.status === 'running' ? counterShortlist() : [],
           reaction: f.counter.status === 'won' ? L(v2.finale.counter.win) : f.counter.status === 'lost' ? L(v2.finale.counter.lose) : undefined,
         },
       } : {}),

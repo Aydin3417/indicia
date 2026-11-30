@@ -123,7 +123,9 @@ const S = {
   ask_free: { en: 'Nothing in that question they could take up. It cost no time; raise a topic or ask about something you hold.', tr: 'Bu soruda tutunacakları bir şey yoktu. Vakit harcamadın; bir konu aç ya da elindeki bir şeyi sor.' },
   charge_too_soon: { en: 'The prosecutor will not hear a name with nothing behind it. Confirm at least one deduction first.', tr: 'Savcı arkasında hiçbir şey olmayan bir ismi dinlemez. Önce en az bir çıkarımı doğrula.' },
   charge_repeat: { en: 'The prosecutor has already thrown that charge out.', tr: 'Savcı bu suçlamayı zaten reddetti.' },
-  charge_thrown_out: { en: 'The prosecutor throws out the charge against {0}: it does not hold. Three hours lost and the Proof star with them — the case stays open. A second wrong charge closes it.', tr: 'Savcı {0} hakkındaki suçlamayı reddediyor: tutmuyor. Üç saat gitti, Kanıt yıldızı da onunla — dosya açık kalıyor. İkinci yanlış suçlama dosyayı kapatır.' },
+  // {1} = the real cost (durationText): "2 hours", "1 hour 45 minutes" / "2 saat", "1 saat 45 dakika"
+  charge_thrown_out: { en: 'The prosecutor throws out the charge against {0}: it does not hold. {1} lost, and the Proof star with it — the case stays open. A second wrong charge closes it.', tr: 'Savcı {0} hakkındaki suçlamayı reddediyor: tutmuyor. {1} gitti, Kanıt yıldızı da onunla — dosya açık kalıyor. İkinci yanlış suçlama dosyayı kapatır.' },
+  charge_thrown_out_free: { en: 'The prosecutor throws out the charge against {0}: it does not hold. The Proof star is lost — the case stays open. A second wrong charge closes it.', tr: 'Savcı {0} hakkındaki suçlamayı reddediyor: tutmuyor. Kanıt yıldızı gitti — dosya açık kalıyor. İkinci yanlış suçlama dosyayı kapatır.' },
   finale_half: { en: 'One piece holds. This one needs a second.', tr: 'Bir parça tutuyor. Bunun için ikincisi de lazım.' },
   finale_counter_wrong: { en: 'That does not answer what is on the table. Try again.', tr: 'Bu, masadakine cevap değil. Bir daha dene.' },
   // finale
@@ -204,6 +206,21 @@ const S = {
 export type SysKey = keyof typeof S;
 /** Every system string key (for optional, case-specific variants such as `verdict_detail_weak_theft`). */
 export const SYS_KEYS: Readonly<Record<string, unknown>> = S;
+
+/** Wave 12: a span of game time in words, for engine sentences ("2 hours", "1 hour 45 minutes" / "2 saat", "1 saat 45 dakika"). */
+export function durationText(minutes: number, locale: Locale): string {
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  const parts: string[] = [];
+  if (locale === 'tr') {
+    if (h) parts.push(`${h} saat`);
+    if (m || !h) parts.push(`${m} dakika`);
+  } else {
+    if (h) parts.push(`${h} hour${h === 1 ? '' : 's'}`);
+    if (m || !h) parts.push(`${m} minute${m === 1 ? '' : 's'}`);
+  }
+  return parts.join(' ');
+}
 
 export function sys(key: SysKey, locale: Locale, ...args: (string | number)[]): string {
   let s: string = S[key][locale];

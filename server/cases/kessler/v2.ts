@@ -102,7 +102,7 @@ export const kesslerV2Layer: CaseV2 = {
     counter: {
       afterRound: 'r-motive',
       defence: L('(Her lawyer lays a certificate on the table.) The Guadagnini is in the vault, insured, inspected in January. You cannot sell what is still in a vault.', '(Avukatı masaya bir belge koyar.) Guadagnini kasada, sigortalı, ocakta denetlendi. Hâlâ kasada duran bir şeyi satamazsınız.'),
-      exhibit: L('The insurer’s vault certificate: G. B. Guadagnini, Turin 1786, on consignment, seal intact, inspected 14 January.', 'Sigortacının kasa belgesi: G. B. Guadagnini, Torino 1786, konsinyede, mühür sağlam, 14 Ocak’ta denetlendi.'),
+      exhibit: L('The insurer’s vault certificate: G. B. Guadagnini, Turin 1772, on consignment, seal intact, inspected 14 January.', 'Sigortacının kasa belgesi: G. B. Guadagnini, Torino 1772, konsinyede, mühür sağlam, 14 Ocak’ta denetlendi.'),
       accept: ['f-is-copy', 'ev-copyreport', 'f-copy-jf', 'f-varnish-even', 'd-copy'],
       win: L('(Clara closes her eyes.) … A very good copy. Jonas always was the best.', '(Clara gözlerini kapatır.) … Çok iyi bir kopya. Jonas hep en iyisiydi.'),
       lose: L('(The lawyer taps the seal.) Then the violin is where it always was, and my client sold nothing.', '(Avukat mühre dokunur.) O hâlde keman hep olduğu yerde, müvekkilim de hiçbir şey satmadı.'),

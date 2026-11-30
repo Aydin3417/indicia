@@ -187,6 +187,13 @@ export const evidence: CaseDefinition['evidence'] = [
       'Six consecutive quarters of losses. A €900,000 loan secured on the premises appears in March last year and is marked "settled" on 4 September. There is no entry for where the settlement money came from. A financial investigation would need grounds.',
       'Üst üste altı çeyrek zarar. Geçen yılın Mart ayında işyeri teminatlı 900.000 €’luk bir kredi görünüyor; 4 Eylül’de “kapandı” diye işaretlenmiş. Kapatma parasının nereden geldiğine dair kayıt yok. Mali soruşturma için gerekçe lazım.',
     ),
+    // wave 12: a second route to "no exhibition" (Jonas also says it, pressed on the copy)
+    body: [
+      L(
+        'Exhibitions, loans to exhibitions, special insurance cover: {{?f-no-exhibition|nothing booked in six quarters}}.',
+        'Sergiler, sergiye ödünç verilen çalgılar, özel sigorta teminatı: {{?f-no-exhibition|altı çeyrekte tek bir kayıt yok}}.',
+      ),
+    ],
   },
 
   // ── produced by the lab / interviews
@@ -236,6 +243,15 @@ export const evidence: CaseDefinition['evidence'] = [
     description: L('Call log and messages from Thomas Kessler’s phone, evening of 13 March.', 'Thomas Kessler’in telefonundan 13 Mart akşamına ait arama kaydı ve mesajlar.'),
     body: [
       L('19:31  OUT  → Miriam Achterberg   1 min 04 s', '19:31  GİDEN  → Miriam Achterberg   1 dk 04 sn'),
+      // wave 12: two texts after the visits — second routes to Leo's and Miriam's accounts (each also told in interview)
+      L(
+        '22:26  SMS  ← Leo Brandt          "sorry sorry, literally only came back for my charger. {{f-leo-sms|didnt mean to walk in on you and the lady}}. see you tmrw"',
+        '22:26  SMS  ← Leo Brandt          “pardon pardon, resmen sadece şarj aletim için gelmiştim. {{f-leo-sms|hanımefendiyle konuşurken araya girmek istemedim}}. yarın görüşürüz usta”',
+      ),
+      L(
+        '22:31  SMS  ← Miriam Achterberg   "{{f-miriam-sms|I said what I came to say, Thomas. My lawyer writes again tomorrow.}} I will not cross town at night to hear ‘April’ twice."',
+        '22:31  SMS  ← Miriam Achterberg   “{{f-miriam-sms|Söyleyeceğimi söyledim, Thomas. Avukatım yarın yine yazacak.}} ‘Nisan’ lafını bir kez daha duymak için gecenin bu saatinde şehri boydan boya geçmem.”',
+      ),
       L('22:43  OUT  → Jonas Feld          {{f-call-jonas|3 min 12 s}}', '22:43  GİDEN  → Jonas Feld          {{f-call-jonas|3 dk 12 sn}}'),
       L('22:51  OUT  → Clara Kessler       {{?f-call-clara|2 min 40 s}}', '22:51  GİDEN  → Clara Kessler       {{?f-call-clara|2 dk 40 sn}}'),
       L(
@@ -329,6 +345,11 @@ export const evidence: CaseDefinition['evidence'] = [
       L('Dendrochronology of the top: youngest ring 1983.', 'Kapak tablasının dendrokronolojisi: en genç yıllık halka 1983.'),
       L('Inspection mirror, lower block: maker’s {{f-copy-jf|brand "JF" in a circle}}.', 'İnceleme aynası, alt takoz: {{f-copy-jf|daire içinde “JF” yapımcı damgası}}.'),
       L('Conclusion: not the instrument described in the consignment agreement. {{f-is-copy|A high-quality copy}}.', 'Sonuç: konsinye sözleşmesinde tarif edilen çalgı değildir. {{f-is-copy|Yüksek kaliteli bir kopyadır}}.'),
+      // wave 12: a second route to the owner's answer (she also gives it in interview, once shown the copy)
+      L(
+        'Notice: the consignor’s solicitor was told by telephone. {{f-miriam-shock|He states his client knew of no copy and agreed to no sale.}}',
+        'Bildirim: bulgular emanet edenin avukatına telefonla iletildi. {{f-miriam-shock|Avukat, müvekkilinin hiçbir kopyadan haberi olmadığını, hiçbir satışa da onay vermediğini söylüyor.}}',
+      ),
     ],
   },
   {

@@ -476,6 +476,7 @@ export const firstWatch: CaseDefinition = {
           { id: 'proof', type: 'fact', label: L('proof', 'kanıt'), accept: ['f-bag-heavy'] },
         ],
         requires: { facts: ['f-lund-0110'] },
+        conclusion: L('Ada opened the case at 01:10; her bag gave her away.', 'Vitrini 01:10’da gelen Ada açtı; çantası onu ele verdi.'),
         confirmText: L('The only visitor, and the bag gave her away. Now prove it to her face.', 'Tek ziyaretçi o; çanta da onu ele verdi. Şimdi bunu yüzüne karşı kanıtla.'),
       },
     ],

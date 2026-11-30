@@ -671,7 +671,8 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
   };
 
   if (picking) {
-    const suggested = counter ? [] : round.suggested.filter((id) => !placed.includes(id)).map((id) => index.get(id)).filter((c): c is AnyChip => !!c);
+    // wave 12: the counter-move has a shelf too (empty at the Detective assist level)
+    const suggested = (counter ? counter.suggested ?? [] : round.suggested).filter((id) => !placed.includes(id)).map((id) => index.get(id)).filter((c): c is AnyChip => !!c);
     const deductions = view.chips.deductions.filter((d) => !suggested.some((c) => c.id === d.id) && !placed.includes(d.id)).map((d) => ({ ...d, type: 'deduction' as const }));
     return (
       <View style={{ flex: 1, backgroundColor: color.bg }}>
@@ -808,7 +809,7 @@ function ThrownOut({ view, t, beat, onReopen }: { view: InvestigationView; t: Tr
       <Portrait s={view.suspects.find((x) => x.id === beat.id)} name={beat.name} small />
       {beat.defence ? <Quote text={beat.defence} t={t} delay={200} /> : null}
       <Rise delay={700}><Text style={s.h1} testID="thrown-title">{fmt(t('finale.thrown.title'), { name: beat.name })}</Text></Rise>
-      {/* the engine's sentence repeats the title and always says "three hours"; the box below has the real cost */}
+      {/* the engine's sentence repeats the title; the box below has the real cost */}
       <Rise delay={850}><Text style={s.lead}>{t('finale.thrown.last')}</Text></Rise>
       <Rise delay={1000} style={s.refusal}>
         <Text style={s.refusalText}>

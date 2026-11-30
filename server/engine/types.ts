@@ -553,6 +553,12 @@ export interface DeductionDef {
   /** shown on the stamp when confirmed */
   confirmText: Text;
   /**
+   * Wave 12: the short conclusion the player proved (one sentence, ~12 words: "Clara came in at 23:04"). It labels the
+   * deduction's chip wherever it is presented (interviews, the finale shelf); `confirmText` is the stamp's narration.
+   * A conclusion, never a hint: it says what is now known, not where to look next.
+   */
+  conclusion: Text;
+  /**
    * Wave 7: shown on the open card while the player cannot fill it yet (some fact/evidence/time blank has nothing in
    * the notebook that would do). Says what kind of thing is still missing, never the answer. Without it the engine's
    * generic line is used.

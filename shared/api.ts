@@ -501,6 +501,8 @@ export interface DeductionView {
   /** whether the timeline expects one card set aside as not fitting */
   hasOutlier?: boolean;
   confirmText?: string;
+  /** wave 12: once confirmed, the short conclusion that labels the deduction's chip (`confirmText` is the stamp's narration) */
+  conclusion?: string;
   isNew: boolean;
   /** after two wrong filings: which blank to look at again (never the answer) */
   nudge?: string;
@@ -637,7 +639,14 @@ export interface FinaleView {
    * 'current' the next POST /v2/finale/answer rebuts it (two tries; outcomes counter_won | counter_lost | retry); a lost
    * counter overturns that round. `roundIndex` still points at the round it followed until it is settled.
    */
-  counter?: { afterRound: string; defence: string; exhibit: string; status: 'current' | 'won' | 'lost'; triesLeft: number; reaction?: string };
+  counter?: {
+    afterRound: string; defence: string; exhibit: string; status: 'current' | 'won' | 'lost'; triesLeft: number; reaction?: string;
+    /**
+     * wave 12: while current, a shelf like a round's `suggested` — one piece that rebuts the exhibit among same-kind
+     * pieces that do not, once the player holds a rebuttal. Always empty at the Detective assist level.
+     */
+    suggested: string[];
+  };
   /** wave 5, co-op: what teammates suggest for the current round (POST /v2/finale/suggest), newest last */
   suggestions?: { by: { id: string; name: string; you: boolean }; itemId: string; label: string }[];
 }
