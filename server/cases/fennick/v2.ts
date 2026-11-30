@@ -103,7 +103,7 @@ export const fennickV2Layer: CaseV2 = {
       exhibit: L('A taxi receipt: Ostkai Taxi, 01:30, Harbour Club → Strandvej, 14.50, no driver number.', 'Bir taksi fişi: Ostkai Taksi, 01:30, Harbour Club → Strandvej, 14,50, sürücü numarası yok.'),
       accept: ['f-no-taxi', 'ev-taxibook', 'f-teo-foot', 'ev-teo'],
       win: L('(Dahl does not look at the slip again.) … A souvenir. From another night.', '(Dahl fişe bir daha bakmaz.) … Bir hatıra. Başka bir geceden.'),
-      lose: L('(The solicitor smiles.) Then we agree my client was in a taxi at half past one.', '(Avukat gülümser.) O hâlde müvekkilimin bir buçukta taksideydiği konusunda anlaştık.'),
+      lose: L('(The solicitor smiles.) Then we agree my client was in a taxi at half past one.', '(Avukat gülümser.) O hâlde müvekkilimin bir buçukta takside olduğu konusunda anlaştık.'),
     },
     confession: {
       line: L(
