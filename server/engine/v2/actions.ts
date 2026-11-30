@@ -7,7 +7,7 @@ import type { SessionState } from '../state.ts';
 import { clamp, hear, meets } from '../state.ts';
 import { ActionError, type ActionErrorCode } from '../actions.ts';
 import { hintAvailable, nameOf } from '../projection.ts';
-import { markedFacts, sys, SYS_KEYS, tx, type SysKey } from '../i18n.ts';
+import { durationText, markedFacts, sys, SYS_KEYS, tx, type SysKey } from '../i18n.ts';
 import { COMPOSURE_STEPS, composureOf } from '../interrogation.ts';
 import type { Classification } from '../matcher.ts';
 import {
@@ -1114,8 +1114,23 @@ export function endDay(ctx: Ctx): V2Event {
 
 // ───────────────────────────────────────────── finale
 
-/** Minutes a charge the prosecutor throws out costs (wave 10): the morning's paperwork and an alibi to check. */
+/** The most a charge the prosecutor throws out can cost (wave 10): the morning's paperwork and an alibi to check. */
 export const THROWN_OUT_MINUTES = 180;
+/**
+ * Wave 12 (PLAYTEST_V6): the cost grows with the case — an eighth of a day for each day it has run, in 15-minute
+ * steps, at most THROWN_OUT_MINUTES. Kessler and The Voicemail (480-minute days): 1 h on day 1, 2 h on day 2, 3 h on
+ * day 3; Ash and Glaze (420): 1 h, 1 h 45, 2 h 45; the one-night tutorial (300): 45 min. A flat three hours ate 38 %
+ * of a Kessler first day and pushed a day-1 plan past Jonas's morning hours; later, where the slack is, it still bites.
+ */
+export const THROWN_OUT_DAY_SHARE = 1 / 8;
+
+/** What throwing out a charge costs now: the scaled cost, cut to what is left of today (never into tomorrow). */
+export function thrownOutCost(v2: CaseV2, s: V2State): number {
+  if (s.phase !== 'investigating') return 0;
+  const raw = v2.clock.minutesPerDay * THROWN_OUT_DAY_SHARE * Math.max(1, s.day);
+  const scaled = Math.min(THROWN_OUT_MINUTES, Math.max(15, Math.round(raw / 15) * 15));
+  return s.sim ? scaled : Math.min(scaled, remainingToday(v2, s));
+}
 
 /** Wave 10: whether the prosecutor will hear a charge now (and why not). */
 export function chargeOpen(ctx: Ctx): 'ok' | 'too_soon' {
@@ -1139,7 +1154,7 @@ export function finaleStart(ctx: Ctx, accusedId: string): V2Event {
     // wave 10 (gameplay review §5): the first wrong name does not end the case and reveals nothing. The prosecutor
     // throws it out: hours lost, the Proof star gone, the investigation goes on. The innocent's collapse text (which can
     // name the culprit) is kept for a final, wrongful verdict.
-    const cost = s.phase === 'investigating' ? Math.min(THROWN_OUT_MINUTES, s.sim ? THROWN_OUT_MINUTES : remainingToday(v2, s)) : 0;
+    const cost = thrownOutCost(v2, s);
     charge(s, cost);
     s.thrownOut = [...thrown, { accusedId, day: s.day, minute: s.minute }];
     for (const iv of Object.values(s.interviews)) { iv.open = false; delete iv.by; }
@@ -1148,7 +1163,7 @@ export function finaleStart(ctx: Ctx, accusedId: string): V2Event {
     return {
       kind: 'finale_start', ok: true, cost, outcome: 'thrown_out',
       line: inn ? spoken(ctx, accused, tx(inn.defence, ctx.locale), 'hostile') : undefined,
-      message: sys('charge_thrown_out', ctx.locale, accused.name),
+      message: sys(cost > 0 ? 'charge_thrown_out' : 'charge_thrown_out_free', ctx.locale, accused.name, durationText(cost, ctx.locale)),
     };
   }
   for (const iv of Object.values(s.interviews)) iv.open = false;
