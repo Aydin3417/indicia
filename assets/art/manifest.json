@@ -2333,6 +2333,160 @@
           "tr": "Üst sahanlık: kenarı katlanıp kabarmış yolluk, dışa doğru çatlamış iki tırabzan babası."
         }
       }
+    },
+    "z-vm-idadesk": {
+      "zoneId": "z-vm-idadesk",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-idadesk.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 199104,
+        "alt": {
+          "en": "Ida's desk: a waveform cut into pieces on the screen, headphones on a hook.",
+          "tr": "Ida'nın masası: ekranda parçalara bölünmüş bir ses dalgası, askıda kulaklık."
+        }
+      }
+    },
+    "z-vm-studio": {
+      "zoneId": "z-vm-studio",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-studio.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 249276,
+        "alt": {
+          "en": "Studio 2: the mixing desk, two microphones on arms, a log clipped to the glass.",
+          "tr": "2 numaralı stüdyo: miksaj masası, kollu iki mikrofon, cama tutturulmuş bir kayıt."
+        }
+      }
+    },
+    "z-vm-photos": {
+      "zoneId": "z-vm-photos",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-photos.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 237070,
+        "alt": {
+          "en": "Family photographs, a girl at a grand piano with a letter tucked into the frame.",
+          "tr": "Aile fotoğrafları; çerçevesine mektup sıkıştırılmış, piyano başında bir genç kız."
+        }
+      }
+    },
+    "z-vm-dining": {
+      "zoneId": "z-vm-dining",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-dining.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 230758,
+        "alt": {
+          "en": "The end of a birthday dinner: a cake with burnt-down candles, glasses, place cards.",
+          "tr": "Doğum günü yemeğinin sonu: dibine kadar yanmış mumlu pasta, kadehler, yer kartları."
+        }
+      }
+    },
+    "z-vm-skarven": {
+      "zoneId": "z-vm-skarven",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-skarven.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 216868,
+        "alt": {
+          "en": "MS Skarven's stern on fresh rope; an old frayed mooring rope coiled on the quay.",
+          "tr": "MS Skarven'in kıçı yeni halatla bağlı; rıhtımda kangal yapılmış eski, uçları açılmış bir halat."
+        }
+      }
+    },
+    "z-vm-gate": {
+      "zoneId": "z-vm-gate",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-gate.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 195544,
+        "alt": {
+          "en": "The harbour gate: a striped barrier arm and an empty glass booth.",
+          "tr": "Liman kapısı: çizgili bariyer kolu ve boş bir cam kulübe."
+        }
+      }
+    },
+    "z-vm-ferry": {
+      "zoneId": "z-vm-ferry",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-ferry.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 241894,
+        "alt": {
+          "en": "MS Ølund's mess door: a blanket, an empty bottle, a captain's cap on the bench.",
+          "tr": "MS Ølund'un yemekhane kapısı: bankta battaniye, boş şişe, kaptan şapkası."
+        }
+      }
+    },
+    "z-vm-minutes": {
+      "zoneId": "z-vm-minutes",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-minutes.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 169158,
+        "alt": {
+          "en": "Board files on a shelf, one pulled out and open at handwritten minutes.",
+          "tr": "Raftaki yönetim kurulu dosyaları; biri çekilmiş, el yazısı tutanakta açık."
+        }
+      }
+    },
+    "z-vm-office": {
+      "zoneId": "z-vm-office",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-office.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 200182,
+        "alt": {
+          "en": "The Sundby Line office: a key board with two empty hooks, a printer, a kettle.",
+          "tr": "Sundby Hattı ofisi: iki askısı boş anahtar panosu, yazıcı, çaydanlık."
+        }
+      }
+    },
+    "z-vm-mast": {
+      "zoneId": "z-vm-mast",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-mast.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 199312,
+        "alt": {
+          "en": "The camera mast above the barrier, rain streaks dried on its lens.",
+          "tr": "Bariyerin üstündeki kamera direği; merceğinde kurumuş yağmur izleri."
+        }
+      }
+    },
+    "z-vm-layby": {
+      "zoneId": "z-vm-layby",
+      "caseFolder": "voicemail",
+      "base": {
+        "file": "closeups/voicemail/z-vm-layby.webp",
+        "width": 1024,
+        "height": 1024,
+        "bytes": 244336,
+        "alt": {
+          "en": "The lay-by: tyre ruts in churned grass, crushed cans and a small spirits bottle.",
+          "tr": "Cep: ezilmiş çimde lastik izleri, buruşmuş kutular ve küçük bir içki şişesi."
+        }
+      }
     }
   },
   "evidence": {
