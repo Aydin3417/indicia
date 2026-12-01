@@ -101,7 +101,7 @@ const en = {
 
   // wave 10: the prosecutor throws a wrong charge out; two-piece rounds; the accused's counter-move
   'finale.confirm.noReturnFirst': 'Be sure',
-  'finale.confirm.bodyFirst': 'If it is the right person, the investigation ends here and you face them with what is in your notebook. If not, the prosecutor throws the charge out: time lost, and the Proof star with it. A second wrong name closes the case.',
+  'finale.confirm.bodyFirst': 'If it is the right person, the investigation ends here and you face them with what is in your notebook. If not, the prosecutor throws the charge out and the Proof star goes with it (after the first night it costs time too). A second wrong name closes the case.',
   'finale.intro.notYet': 'The prosecutor will not hear it yet',
   'finale.intro.proofGone': '☆ Proof star: lost with the charge the prosecutor threw out.',
   'finale.thrown.eyebrow': 'Prosecutor’s office',
@@ -223,7 +223,7 @@ const tr: Record<keyof typeof en, string> = {
   'finale.debrief.done': 'Dosyayı kapat',
 
   'finale.confirm.noReturnFirst': 'Emin ol',
-  'finale.confirm.bodyFirst': 'Doğru kişiyse soruşturma burada biter; karşısına defterinde ne varsa onunla çıkarsın. Değilse savcı suçlamayı reddeder: zaman gider, Kanıt yıldızı da onunla. İkinci yanlış isim dosyayı kapatır.',
+  'finale.confirm.bodyFirst': 'Doğru kişiyse soruşturma burada biter; karşısına defterinde ne varsa onunla çıkarsın. Değilse savcı suçlamayı reddeder ve Kanıt yıldızı da onunla gider (ilk geceden sonra zaman da kaybettirir). İkinci yanlış isim dosyayı kapatır.',
   'finale.intro.notYet': 'Savcı henüz dinlemez',
   'finale.intro.proofGone': '☆ Kanıt yıldızı: savcının reddettiği suçlamayla gitti.',
   'finale.thrown.eyebrow': 'Savcılık',
