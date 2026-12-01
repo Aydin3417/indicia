@@ -61,6 +61,15 @@ const EVIDENCE_FALLBACK: Record<string, string> = {
   'ev-vm-letter': 'doc:contract', 'ev-vm-loan': 'doc:contract', 'ev-vm-harbourlog': 'doc:ledger', 'ev-vm-minutes': 'doc:folder',
   'ev-vm-barrierlog': 'doc:access-log', 'ev-vm-stills': 'lab:anpr', 'ev-vm-onair': 'doc:ledger', 'ev-vm-receipt': 'doc:bank-record',
   'ev-vm-photo': 'zone:z-vm-photos',
+  // Nothing Was Stolen (meteorite-gallery, wave 14) — generic drawings until its own art lands (docs/art/meteorite.md)
+  'ev-mt-incident': 'doc:folder', 'ev-mt-nils': 'doc:statement', 'ev-mt-doctor': 'doc:folder', 'ev-mt-insurer': 'doc:contract',
+  'ev-mt-pcnote': 'doc:folder', 'ev-mt-alarmlog': 'doc:access-log', 'ev-mt-purgelog': 'doc:access-log', 'ev-mt-oldcard': 'doc:folder',
+  'ev-mt-photolog': 'doc:ledger', 'ev-mt-catalogue': 'doc:ledger', 'ev-mt-calls': 'doc:phone-records', 'ev-mt-printlog': 'doc:device',
+  'ev-mt-keyreg': 'doc:ledger', 'ev-mt-committee': 'doc:folder', 'ev-mt-press': 'doc:folder', 'ev-mt-roundlog': 'doc:ledger',
+  'ev-mt-cardlog': 'doc:access-log', 'ev-mt-jobbook': 'doc:workbook', 'ev-mt-autopsy': 'lab:autopsy', 'ev-mt-slicereport': 'lab:document',
+  'ev-mt-dashcam': 'lab:anpr', 'ev-mt-wifi': 'lab:digital', 'ev-mt-warrantreq': 'doc:folder', 'ev-mt-warrant': 'doc:folder',
+  'ev-mt-taxi': 'doc:bank-record', 'ev-mt-jeweller': 'doc:contract', 'ev-mt-nils2': 'doc:statement',
+  'ev-mt-key': 'zone:z-mt-case14', 'ev-mt-slice': 'zone:z-mt-brunnsvik', 'ev-mt-vancam': 'zone:z-mt-van',
 };
 /** By evidence kind when the id is unknown (a new case before its art). Physical objects get nothing (icon box). */
 const KIND_FALLBACK: Record<string, string> = {
@@ -100,6 +109,9 @@ const ANALYSIS_LAB: Record<string, string> = {
   // The Voicemail (skarnes-point)
   'a-vm-watch': 'lab:digital', 'a-vm-phone': 'lab:digital', 'a-vm-audio': 'lab:digital', 'a-vm-autopsy': 'lab:autopsy',
   'a-vm-nightbook': 'doc:ledger', 'a-vm-print': 'lab:fingerprints',
+  // Nothing Was Stolen (meteorite-gallery)
+  'a-mt-key': 'lab:fingerprints', 'a-mt-autopsy': 'lab:autopsy', 'a-mt-slice': 'lab:document', 'a-mt-card': 'lab:document',
+  'a-mt-warrant': 'doc:folder', 'a-mt-dashcam': 'lab:anpr', 'a-mt-wifi': 'lab:digital',
 };
 const DISCIPLINE_LAB: Record<string, string> = {
   autopsy: 'lab:autopsy', serology: 'lab:serology', fingerprints: 'lab:fingerprints', trace: 'lab:fingerprints',
