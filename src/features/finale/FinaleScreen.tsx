@@ -986,7 +986,8 @@ function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; o
       {confession ? (
         <View style={s.confQuote} testID="debrief-confession">
           <Eyebrow>{t('w17.confession.quote')}</Eyebrow>
-          <Text style={s.confText}>“{confession}”</Text>
+          {/* V9: quotes inside the confession become single quotes, so the outer pair never doubles up (“…“…”…”) */}
+          <Text style={s.confText}>“{confession.replace(/“/g, '‘').replace(/”/g, '’')}”</Text>
           <Text style={s.confWho}>— {view.finale?.accusedName}</Text>
         </View>
       ) : null}

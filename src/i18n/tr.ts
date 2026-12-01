@@ -424,6 +424,7 @@ export const tr: Record<ShellKey, string> = {
   'premium.dev.accepted': 'Bu sunucu bunları kabul ediyor.',
   'premium.dev.refused': 'Bu sunucu bunları kabul etmiyor.',
   'premium.back': 'Geri',
+  'premium.openCase': '{title} dosyasını aç',
   'premium.notNow': 'Şimdi değil',
   'premium.storeDown': 'Mağazaya ulaşılamıyor.',
   'premium.activeToast': 'Dedektif Plus etkin',

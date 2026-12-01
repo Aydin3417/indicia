@@ -145,6 +145,7 @@ export default function Premium() {
   // be the oldest), else the fallback
   const heroId = paywallHero(cases, (id) => !!coverArt(id), fromCase, PAYWALL.heroCase);
   const heroCase = cases?.find((c) => c.id === heroId);
+  const boughtFor = fromCase ? cases?.find((c) => c.id === fromCase) : undefined;
   // every Plus case by name, newest first, so the paywall sells the shelf and not one cover
   const plusTitles = (cases ?? []).filter((c) => c.tier === 'plus').map((c) => keepTogether(c.title)).reverse();
   const hero = coverArt(heroId);
@@ -207,6 +208,10 @@ export default function Premium() {
             </View>
             <Button label={t(PAYWALL.cta)} style={{ marginTop: space.md }} onPress={buy} busy={busy === 'buy'} disabled={!chosen || busy !== null} testID="paywall-buy" />
           </>
+        ) : null}
+        {/* V9: bought from a case's page → the way into that case, not just "Back" */}
+        {active && boughtFor && !boughtFor.locked ? (
+          <Button label={t('premium.openCase', { title: boughtFor.title })} onPress={() => (router.canGoBack() ? router.back() : router.replace(`/case/${fromCase}`))} style={{ marginTop: space.md }} />
         ) : null}
 
         <View style={s.links}>

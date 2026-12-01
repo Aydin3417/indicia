@@ -71,8 +71,11 @@ export function HqDailyCard({ compact, daily }: { compact?: boolean; daily?: { v
         <View style={s.meta}>
           <View style={[s.dot, { backgroundColor: tint }]} />
           <T v="small" style={{ color: tint }}>{label}</T>
-          {extra.map((x) => <T key={x} v="small">· {x}</T>)}
         </View>
+        {/* V9: the hook on its own line, so a wrap never starts a line with "·"; a streak to keep reads in amber */}
+        {extra.length > 0 && (
+          <T v="small" style={{ marginTop: 2, color: hook.done ? color.textDim : color.amber }}>{extra.join(' · ')}</T>
+        )}
       </View>
       <Icon name="chevron" size={16} tint={color.textDim} />
     </Pressable>

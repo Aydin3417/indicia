@@ -25,7 +25,7 @@ test('co-op: an unnamed investigator shows in the viewer’s language (TR room s
   assert.ok(tr.room!.activity.every((a) => a.actor === 'Komiser'), 'the case log too');
   assert.ok(tr.team!.members.every((m) => m.name === 'Komiser'), 'and the team panel');
   const en = await s.viewV2(GUEST, sessionId, 'en');
-  assert.deepEqual(en.room!.players.map((p) => p.name), ['Investigator', 'Investigator']);
+  assert.deepEqual(en.room!.players.map((p) => p.name), ['Detective', 'Detective']);
   // a chosen name is never touched
   await s.rename(HOST, 'Aksoy');
   const { sessionId: s2, roomCode: c2 } = await s.startSession(HOST, 'kessler-workshop', true, 'coop');
