@@ -5,8 +5,8 @@
 //
 // This is the one juice module (wave 10 integration): stream U1's src/components/juice.tsx was folded in here —
 // StampIn (a sized InkStamp), Shake (useJolt as a wrapper), Bump, Flash, LampFlicker and useMotionOK.
-import { useEffect, useRef, type ReactNode } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, {
   Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated';
@@ -44,7 +44,79 @@ export function InkStamp({ label, tint = color.stamp, delay = 0, rotate = -9, si
   });
   return (
     <Animated.View pointerEvents="none" style={[j.stamp, { borderColor: tint, paddingHorizontal: size * 0.6, paddingVertical: size * 0.22, borderWidth: Math.max(2, size / 8) }, st, style]} accessibilityLabel={label} testID={testID}>
+      {/* W18-J: the ink takes on the paper as it lands, a faint bleed around the frame */}
+      <InkBleed tint={tint} delay={delay + (reduce ? 0 : 200)} radius={Math.max(4, size / 5)} />
       <Text style={[j.stampText, { color: tint, fontSize: size, letterSpacing: size * 0.16 }]} numberOfLines={1}>{label}</Text>
+    </Animated.View>
+  );
+}
+
+/**
+ * W18-J: the ink of a stamp soaking into the paper: a soft wash of the ink colour that spreads just past the frame
+ * the moment the stamp lands, then dries back to a faint stain. Absolute, behind the stamp's text. Reduce motion: the
+ * dried stain, faded in.
+ */
+export function InkBleed({ tint, delay = 0, radius = 4, rest = 0.1 }: { tint: string; delay?: number; radius?: number; rest?: number }) {
+  const reduce = useReduceMotion();
+  const o = useSharedValue(0);
+  const sc = useSharedValue(reduce ? 1 : 0.86);
+  useEffect(() => {
+    if (reduce) { o.value = withDelay(delay, withTiming(rest, { duration: 160 })); return; }
+    o.value = withDelay(delay, withSequence(withTiming(rest * 2.6, { duration: 70 }), withTiming(rest, { duration: 380, easing: Easing.out(Easing.quad) })));
+    sc.value = withDelay(delay, withTiming(1, { duration: 300, easing: Easing.out(Easing.cubic) }));
+  }, [delay, reduce, rest, o, sc]);
+  const st = useAnimatedStyle(() => ({ opacity: o.value, transform: [{ scale: sc.value }] }));
+  return <Animated.View pointerEvents="none" style={[j.bleed, { backgroundColor: tint, borderRadius: radius + 3 }, st]} />;
+}
+
+/**
+ * W18-J: a paper thump. The sheet under a stamp gives a hair (scale 0.985, 2 px down) and springs back, `delay` ms
+ * after mount and again whenever `trigger` changes. Reduce motion: nothing moves.
+ */
+export function Thump({ children, delay = 0, trigger, style }: { children: ReactNode; delay?: number; trigger?: unknown; style?: StyleProp<ViewStyle> }) {
+  const reduce = useReduceMotion();
+  const k = useSharedValue(0);
+  useEffect(() => {
+    if (reduce) return;
+    k.value = withDelay(delay, withSequence(withTiming(1, { duration: 70, easing: Easing.out(Easing.quad) }), withSpring(0, { damping: 10, stiffness: 320 })));
+  }, [delay, trigger, reduce, k]);
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: k.value * 2 }, { scale: 1 - k.value * 0.015 }] }));
+  return <Animated.View style={[st, style]}>{children}</Animated.View>;
+}
+
+/**
+ * W18-J: a counter that ticks. When `value` goes up, `delay` ms later (when the flying card arrives) the number
+ * bumps, flashes brass and settles; `onTick` fires on that beat (the caller's haptic). Reduce motion: the brass flash
+ * only, no scale.
+ */
+export function TickCount({ value, delay = 0, style, flash = color.amber, onTick, testID }: {
+  value: number; delay?: number; style?: StyleProp<TextStyle>; flash?: string; onTick?: () => void; testID?: string;
+}) {
+  const reduce = useReduceMotion();
+  const [shown, setShown] = useState(value);
+  const prev = useRef(value);
+  const sc = useSharedValue(1);
+  const glow = useSharedValue(0);
+  const cb = useRef(onTick);
+  cb.current = onTick;
+  useEffect(() => {
+    const up = value > prev.current;
+    prev.current = value;
+    if (!up) { setShown(value); return; }
+    const h = setTimeout(() => {
+      setShown(value);
+      cb.current?.();
+      glow.value = withSequence(withTiming(1, { duration: 80 }), withTiming(0, { duration: 420 }));
+      if (!reduce) sc.value = withSequence(withTiming(1.38, { duration: 90, easing: Easing.out(Easing.quad) }), withSpring(1, { damping: 7, stiffness: 260 }));
+    }, delay);
+    return () => { clearTimeout(h); setShown(value); };
+  }, [value, delay, reduce, sc, glow]);
+  const st = useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
+  const glowSt = useAnimatedStyle(() => ({ opacity: glow.value }));
+  return (
+    <Animated.View style={st} testID={testID}>
+      <Text style={style}>{shown}</Text>
+      <Animated.Text style={[style, j.fill, { color: flash }, glowSt]} accessibilityElementsHidden importantForAccessibility="no">{shown}</Animated.Text>
     </Animated.View>
   );
 }
@@ -136,11 +208,21 @@ export function StarPop({ on, delay, size = 56, label, onPop }: { on: boolean; d
     <View style={{ alignItems: 'center', gap: 6, flex: 1 }}>
       <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={[j.starGhost, { fontSize: size * 0.9, lineHeight: size }]}>☆</Text>
+        {/* W18-J: a lit star strikes a thin brass ring that widens and fades as it lands */}
+        {on && !reduce ? <BrassRing size={size} delay={delay + 170} /> : null}
         <Animated.Text style={[j.star, { fontSize: size * 0.9, lineHeight: size, color: on ? color.amber : color.textFaint }, st]} accessibilityLabel={on ? '★' : '☆'}>{on ? '★' : '☆'}</Animated.Text>
       </View>
       {label ? <Text style={[j.starLabel, !on && { color: color.textFaint }]} numberOfLines={1}>{label}</Text> : null}
     </View>
   );
+}
+
+/** W18-J: a thin brass ring that widens from the star's heart and fades (about 450 ms). */
+function BrassRing({ size, delay }: { size: number; delay: number }) {
+  const p = useSharedValue(0);
+  useEffect(() => { p.value = withDelay(delay, withTiming(1, { duration: 460, easing: Easing.out(Easing.cubic) })); }, [delay, p]);
+  const st = useAnimatedStyle(() => ({ opacity: p.value === 0 ? 0 : 0.55 * (1 - p.value), transform: [{ scale: 0.45 + p.value * 0.95 }] }));
+  return <Animated.View pointerEvents="none" style={[j.ring, { width: size * 1.15, height: size * 1.15, borderRadius: size }, st]} />;
 }
 
 /** A thin bar that fills from `from` to `to` (0..1) after `delay`. */
@@ -239,6 +321,9 @@ export function LampFlicker({ tint = color.amber, base = 0.06, style }: { tint?:
 const j = StyleSheet.create({
   stamp: { alignSelf: 'center', borderRadius: 4, backgroundColor: 'rgba(14,15,16,0.18)' },
   stampText: { fontFamily: font.monoMedium, textTransform: 'uppercase' },
+  bleed: { position: 'absolute', left: -5, right: -5, top: -4, bottom: -4 },
+  ring: { position: 'absolute', borderWidth: 1.5, borderColor: color.amber },
+  fill: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 },
   card: {
     position: 'absolute', alignSelf: 'center', maxWidth: 260, backgroundColor: color.paper, borderRadius: 3, paddingHorizontal: 14, paddingVertical: 10,
     borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, shadowColor: '#000', shadowOffset: { width: 0, height: 8 }, elevation: 10,

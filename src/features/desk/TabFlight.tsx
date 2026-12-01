@@ -7,7 +7,7 @@ import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDe
 import type { InvestigationView } from '../../../shared/api';
 import { itemArt } from '../../art';
 import { ArtBox } from '../../art/components';
-import { useFeelCue } from '../../feel';
+import { haptic, useFeelCue } from '../../feel';
 import { useReduceMotion } from '../../feel/juice';
 import { useT } from '../../i18n';
 import { color, font } from '../../theme/tokens';
@@ -48,6 +48,10 @@ function Flyer({ card, bar }: { card: Card; bar: Rect }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withTiming(1, { duration: reduce ? 900 : 1300, easing: Easing.bezier(0.5, 0, 0.3, 1) });
+    // W18-J: a light tap as the card goes into the tab (the find itself already tapped when it was made)
+    if (reduce) return;
+    const h = setTimeout(() => haptic('light'), 1150);
+    return () => clearTimeout(h);
   }, [p, reduce]);
   const W = 200;
   const w = Math.min(bar.w, 760);

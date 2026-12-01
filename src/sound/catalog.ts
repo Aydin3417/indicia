@@ -8,7 +8,7 @@
 export type SfxId =
   | 'fact' | 'press' | 'resist' | 'patience' | 'wrong' | 'retry' | 'star_dim' | 'tool' | 'torch_on' | 'torch_off'
   | 'uv_on' | 'page' | 'lab' | 'day' | 'night' | 'lost' | 'verdict_bad' | 'breakthrough' | 'confirmed' | 'won'
-  | 'star' | 'verdict';
+  | 'star' | 'verdict' | 'caught' | 'rank';
 
 export type RoomId = 'workshop' | 'interview' | 'gallery' | 'quiet';
 
@@ -46,6 +46,9 @@ export const SFX: Record<SfxId, SfxDef> = {
   won: { source: require('../../assets/audio/sfx/won.m4a'), dur: 1.1, priority: 4, voices: 1 },
   star: { source: require('../../assets/audio/sfx/star.m4a'), dur: 0.85, priority: 4, voices: 3 },
   verdict: { source: require('../../assets/audio/sfx/verdict.m4a'), dur: 2.3, priority: 5, voices: 1 },
+  // W18-J: the contradiction sting (everyday tier) and the rank-up roll (moment tier); scripts/sound/render-sfx.ts
+  caught: { source: require('../../assets/audio/sfx/caught.m4a'), dur: 0.42, priority: 3, voices: 1 },
+  rank: { source: require('../../assets/audio/sfx/rank.m4a'), dur: 1.6, priority: 5, voices: 1 },
 };
 
 export const ROOMS: Record<RoomId, number> = {

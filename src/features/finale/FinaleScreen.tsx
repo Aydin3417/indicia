@@ -8,7 +8,7 @@ import { coverArt, faceCentre, finaleStage, hasStages, portraitArt, preload, STA
 import Svg, { Defs, LinearGradient as SvgGradient, Rect as SvgRect, Stop } from 'react-native-svg';
 import { FillBar, InkStamp, StarPop, useBump, usePushIn, useReduceMotion } from '../../feel/juice';
 import { api } from '../../api/client';
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withTiming, withSequence, withSpring } from 'react-native-reanimated';
 import type { ChipView, Composure, FinaleRoundView, InvestigationView, OffenceKind, SuspectV2View, V2Event } from '../../../shared/api';
 import { color, font, radius, space } from '../../theme/tokens';
 import { Btn, Chip, Eyebrow, LandingStamp, LangRoot, MoreText, Rise, duration, feel, fmt, useShake, type AnyChip } from '../deduction/kit';
@@ -19,6 +19,7 @@ import { Notebook } from '../notebook/Notebook';
 import { MEDAL_ART, PROSECUTOR_ART, rankInsignia } from '../../theme/keyArt';
 import { playSound } from '../../sound';
 import { router } from 'expo-router';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useT } from '../../i18n';
 import { useHq } from '../../state/hq';
 import { nextCase } from '../../state/catalog';
@@ -87,7 +88,7 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
       setBeat({ k: 'thrown', id: accusedId, name, defence: r.event.line?.text, message: r.event.message, cost: r.event.cost });
       return;
     }
-    feel('heavy');
+    // W18-J: no second thud here, the hold already landed one as the charge was committed
     if (r.event.outcome === 'wrongful') setBeat({ k: 'collapseDefence' });
     else setBeat({ k: 'prelude' });
   };
@@ -174,7 +175,7 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
           <Portrait s={suspect(view.finale?.accusedId)} name={view.finale?.accusedName} />
           <Quote text={view.finale?.confession ?? ''} t={t} delay={300} />
           <View style={{ marginTop: space.xl }}>
-            <LandingStamp label={t('finale.stamp.statement')} tint={color.amber} delay={900} size="md" onLanded={() => feel('heavy')} />
+            <LandingStamp label={t('finale.stamp.statement')} tint={color.amber} delay={900} size="md" onLanded={() => feel('land')} />
           </View>
         </Beat>
       );
@@ -237,7 +238,7 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
             size={faceStamp.label.length > 10 ? 24 : 30}
             rotate={faceStamp.won ? -10 : 8}
             delay={120}
-            onLanded={() => feel(faceStamp.won ? 'heavy' : 'warning')}
+            onLanded={() => feel(faceStamp.won ? 'land' : 'warning')}
             testID="finale-face-stamp"
           />
         </View>
@@ -545,24 +546,47 @@ function Confirm({ view, t, id, suspect, busy, error, onCharge, onBack }: {
   );
 }
 
-/** Press and hold to commit: the bar fills; letting go early cancels. */
+/**
+ * Press and hold to commit: the bar fills; letting go early cancels. W18-J: the hold builds tension: the button
+ * draws in under the finger (to 0.965), the fill's leading edge glows brass, and the taps tighten (light at a third,
+ * medium at two thirds); at the end it lets go with a weighted thud and springs back. Reduce motion: the fill and
+ * taps only. A screen reader's activate commits at once.
+ */
 function HoldButton({ label, onDone, busy, ms = 1200 }: { label: string; onDone: () => void; busy?: boolean; ms?: number }) {
+  const reduce = useReduceMotion();
   const p = useSharedValue(0);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sc = useSharedValue(1);
+  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [width, setWidth] = useState(0);
   const st = useAnimatedStyle(() => ({ width: p.value * width }));
+  const edge = useAnimatedStyle(() => ({ opacity: p.value > 0 && p.value < 1 ? 0.35 + p.value * 0.5 : 0, left: Math.max(0, p.value * width - 3) }));
+  const press = useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
+  const clear = () => { for (const h of timers.current) clearTimeout(h); timers.current = []; };
   const start = () => {
     if (busy) return;
+    clear();
     feel('light');
+    p.value = 0;
     p.value = withTiming(1, { duration: ms, easing: Easing.linear });
-    timer.current = setTimeout(() => { timer.current = null; feel('heavy'); onDone(); }, ms);
+    if (!reduce) sc.value = withTiming(0.965, { duration: ms, easing: Easing.in(Easing.quad) });
+    timers.current.push(setTimeout(() => feel('light'), ms / 3));
+    timers.current.push(setTimeout(() => feel('medium'), (ms * 2) / 3));
+    timers.current.push(setTimeout(() => {
+      timers.current = [];
+      feel('land');
+      if (!reduce) sc.value = withSequence(withTiming(1.02, { duration: 90 }), withSpring(1, { damping: 9, stiffness: 260 }));
+      onDone();
+    }, ms));
   };
   const stop = () => {
-    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    const done = timers.current.length === 0;
+    clear();
+    if (done) return;
     cancelAnimation(p);
     p.value = withTiming(0, { duration: 180 });
+    if (!reduce) sc.value = withSpring(1, { damping: 12 });
   };
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => () => clear(), []);
   return (
     <Pressable
       onPressIn={start}
@@ -573,10 +597,13 @@ function HoldButton({ label, onDone, busy, ms = 1200 }: { label: string; onDone:
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={() => onDone()}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      style={[s.hold, busy && { opacity: 0.6 }]}
+      style={[busy && { opacity: 0.6 }]}
     >
-      <Animated.View style={[s.holdFill, st]} />
-      <Text style={s.holdText}>{busy ? '…' : label}</Text>
+      <Animated.View style={[s.hold, press]}>
+        <Animated.View style={[s.holdFill, st]} />
+        <Animated.View style={[s.holdEdge, edge]} />
+        <Text style={s.holdText}>{busy ? '…' : label}</Text>
+      </Animated.View>
     </Pressable>
   );
 }
@@ -678,7 +705,8 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       setHalf({ note: r.event.message ?? '', line: r.event.line?.text });
       return;
     }
-    feel(o === 'won' || o === 'counter_won' ? 'heavy' : 'warning');
+    // W18-J: a light tap as the answer goes in; the weight comes with the stamp landing on the face (FinaleScreen root)
+    feel('light');
     onDecided(o === 'counter_won' || o === 'counter_lost' ? COUNTER : round.id);
   };
 
@@ -872,7 +900,8 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
   const sameWords = stamp.toLocaleUpperCase(view.locale).trim() === r.title.toLocaleUpperCase(view.locale).trim();
   const [why, setWhy] = useState(false);
   const STAR0 = sameWords ? 500 : 900;
-  const STEP = 650;
+  // W18-J: 560 ms apart, each star's own beat (pop, ring, tap, glass) fits inside it
+  const STEP = 560;
   const after = STAR0 + 3 * STEP;
   return (
     <Beat eyebrow={t('finale.verdict.eyebrow')} action={<Btn label={t('finale.verdict.next')} onPress={onNext} />}>
@@ -882,7 +911,7 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
       <Rise delay={150}><Text style={s.lead}>{r.detail}</Text></Rise>
       {sameWords ? null : (
         <View style={{ marginTop: space.lg }}>
-          <LandingStamp label={stamp} tint={tint} delay={350} />
+          <LandingStamp label={stamp} tint={tint} delay={350} onLanded={() => feel(r.outcome === 'weak' || r.outcome === 'wrongful' ? 'warning' : 'land')} />
         </View>
       )}
       {/* the three stars as one big row, popping in one by one, each with its sound (ui.md C4) */}
@@ -921,28 +950,67 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
 /**
  * Progress to the next rank (the profile counts the best stars per case, so it is read after the case closed).
  * Shows nothing when the profile cannot be fetched.
+ *
+ * W18-J: the rank-up moment. The last rank this device showed is kept (RANK_SEEN); when the profile comes back a
+ * rank higher, the insignia is pressed in like a seal, a brass PROMOTED stamp lands beside the name with the `rank`
+ * roll and a weighted tap, and the bar starts again from empty at the new rank. Once per promotion. Reduce motion:
+ * the stamp fades in, nothing scales.
  */
 function RankBar({ t, delay }: { t: Translate; delay: number }) {
-  const [p, setP] = useState<{ rank: string; rankIndex: number; stars: number; next?: { name: string; needed: number } } | null>(null);
+  const [p, setP] = useState<{ rank: string; rankIndex: number; stars: number; next?: { name: string; needed: number }; promoted: boolean } | null>(null);
   useEffect(() => {
     let live = true;
-    api.me().then((me) => { if (live) setP({ rank: me.rank, rankIndex: me.rankIndex, stars: me.stars, next: me.nextRank }); }).catch(() => undefined);
+    Promise.all([api.me(), AsyncStorage.getItem(RANK_SEEN).catch(() => null)]).then(([me, seen]) => {
+      if (!live) return;
+      const before = seen == null ? null : Number(seen);
+      const promoted = before != null && Number.isFinite(before) && me.rankIndex > before;
+      setP({ rank: me.rank, rankIndex: me.rankIndex, stars: me.stars, next: me.nextRank, promoted });
+      if (before == null || me.rankIndex > before) AsyncStorage.setItem(RANK_SEEN, String(me.rankIndex)).catch(() => undefined);
+    }).catch(() => undefined);
     return () => { live = false; };
   }, []);
   if (!p) return null;
   const frac = p.next ? p.stars / Math.max(1, p.stars + p.next.needed) : 1;
+  const stampAt = delay + 260;
   return (
     <Rise delay={delay} style={s.rank} >
       <View style={s.rankHead}>
         <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
-          <Image source={rankInsignia(p.rankIndex)} style={s.rankInsignia} accessibilityIgnoresInvertColors />
+          <Seal on={p.promoted} delay={stampAt}>
+            <Image source={rankInsignia(p.rankIndex)} style={s.rankInsignia} accessibilityIgnoresInvertColors />
+          </Seal>
           <Text style={s.rankName}>{p.rank}</Text>
+          {p.promoted ? (
+            <InkStamp
+              label={t('w18.rank.promoted')} tint={color.amber} size={11} rotate={-6} delay={stampAt}
+              style={{ marginLeft: space.sm }} testID="verdict-promoted"
+              onLanded={() => { feel('land'); playSound('rank'); }}
+            />
+          ) : null}
         </View>
         <Text style={s.rankNext}>{p.next ? fmt(t('w10.verdict.rank'), { n: p.next.needed, rank: p.next.name }) : fmt(t('w10.verdict.rankTop'), { rank: p.rank })}</Text>
       </View>
-      <FillBar from={Math.max(0, frac - 0.15)} to={frac} delay={delay + 200} style={{ marginTop: 6 }} />
+      <FillBar from={p.promoted ? 0 : Math.max(0, frac - 0.15)} to={frac} delay={p.promoted ? stampAt + 240 : delay + 200} style={{ marginTop: 6 }} />
     </Rise>
   );
+}
+
+/** The device's last shown rank index (W18-J rank-up moment). */
+const RANK_SEEN = 'indicia.rankSeen.v1';
+
+/** A seal pressed in: from 1.35x and faint to 1x with a small overshoot, `delay` ms in. Off: renders its child as is. */
+function Seal({ on, delay, children }: { on: boolean; delay: number; children: ReactNode }) {
+  const reduce = useReduceMotion();
+  const k = useSharedValue(on ? 0 : 1);
+  useEffect(() => {
+    if (!on) return;
+    k.value = withDelay(delay, reduce ? withTiming(1, { duration: 160 })
+      : withSequence(withTiming(1.04, { duration: 200, easing: Easing.in(Easing.quad) }), withSpring(1, { damping: 9, stiffness: 260 })));
+  }, [on, delay, reduce, k]);
+  const st = useAnimatedStyle(() => (reduce
+    ? { opacity: 0.35 + Math.min(1, k.value) * 0.65 }
+    : { opacity: 0.35 + Math.min(1, k.value) * 0.65, transform: [{ scale: 1 + (1 - k.value) * 0.35 }] }));
+  return <Animated.View style={st}>{children}</Animated.View>;
 }
 
 function StarRow({ label, why, on, delay, quiet }: { label: string; why: string; on: boolean; delay: number; quiet?: boolean }) {
@@ -1150,6 +1218,7 @@ const s = StyleSheet.create({
   error: { fontFamily: font.sans, fontSize: 13, color: color.burgundyBright, marginTop: space.md, textAlign: 'center' },
   hold: { minHeight: 54, borderRadius: radius.md, borderWidth: 1, borderColor: color.burgundyBright, backgroundColor: color.burgundyDeep, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
   holdFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: color.burgundy },
+  holdEdge: { position: 'absolute', top: 0, bottom: 0, width: 3, backgroundColor: color.amber },
   holdText: { fontFamily: font.sansBold, fontSize: 15, letterSpacing: 0.4, color: color.text },
   roundHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   pips: { flexDirection: 'row', gap: 5 },

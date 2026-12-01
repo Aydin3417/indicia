@@ -15,7 +15,7 @@ import { color, font } from '../../theme/tokens';
 import { CloseUp } from './CloseUp';
 import { makeFeel } from './feel';
 import { FlyChip, type Flight } from './FlyChip';
-import { InkStamp } from '../../feel/juice';
+import { InkStamp, TickCount } from '../../feel/juice';
 import { isDetective } from '../desk/assist';
 
 /** sessions whose first find has had its stamp (once per case on this device run) */
@@ -708,7 +708,8 @@ export function SceneScreen(props: SceneScreenProps) {
             <Path d="M5 4h14v11l-5 5H5z" stroke={color.textDim} strokeWidth={1.5} fill="none" />
             <Path d="M14 20v-5h5M8.5 9h7M8.5 12.5h4" stroke={color.textDim} strokeWidth={1.5} fill="none" />
           </Svg>
-          <Text style={st.bookCount}>{view.notebook.facts.length}</Text>
+          {/* W18-J: the count ticks as the found card arrives (FlyChip lands ~1.3 s after the find) */}
+          <TickCount value={view.notebook.facts.length} delay={1300} style={st.bookCount} onTick={feel.light} testID="scene-notebook-count" />
         </View>
       </View>
       </ToastGuard>

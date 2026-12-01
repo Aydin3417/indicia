@@ -8,6 +8,7 @@ import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import type { DeductionBlankView, DeductionView, InvestigationView, V2Event } from '../../../shared/api';
 import { color, font, radius, space } from '../../theme/tokens';
 import { Textured } from '../../art/components';
+import { Thump } from '../../feel/juice';
 import { Btn, Chip, Eyebrow, LandingStamp, LangRoot, MoreText, NewDot, Rise, duration, feel, fmt, useShake, type AnyChip } from './kit';
 import { chipIndex, chipsForBlank, flowUnits, labelFor, sentence, tokenize } from './chips';
 import { Timeline } from './Timeline';
@@ -294,7 +295,7 @@ function Question({ view, d, act, t, onBack, onOpen }: {
     }
     const e = r.event;
     if (e.outcome === 'confirmed') {
-      feel('heavy');
+      // W18-J: the heavy haptic belongs to the stamp's impact frame (OutcomePanel), not to the server's reply
       setOutcome({ kind: 'confirmed', message: e.message, unlocked: e.unlocked ?? [], newDeductions: e.newDeductions ?? [] });
     } else {
       feel('warning');
@@ -350,7 +351,7 @@ function Question({ view, d, act, t, onBack, onOpen }: {
             <Text style={s.instruction}>{d.prompt}</Text>
             {confirmed && !outcome ? (
               <View style={[s.paper, { marginTop: space.lg }]}>
-                <LandingStamp label={t('deduction.stampConfirmed')} size="md" />
+                <LandingStamp label={t('deduction.stampConfirmed')} size="md" still />
                 <View style={{ marginTop: space.md }}><ProvenTimeline d={d} /></View>
                 {d.confirmText ? <Text style={[s.paperLine, { marginTop: space.md }]}>{d.confirmText}</Text> : null}
               </View>
@@ -405,7 +406,7 @@ function Question({ view, d, act, t, onBack, onOpen }: {
               </View>
               {confirmed && !outcome ? (
                 <View style={{ marginTop: space.lg }}>
-                  <LandingStamp label={t('deduction.stampConfirmed')} size="md" />
+                  <LandingStamp label={t('deduction.stampConfirmed')} size="md" still />
                   {d.confirmText ? <Text style={[s.paperLine, { marginTop: space.md }]}>{d.confirmText}</Text> : null}
                 </View>
               ) : null}
@@ -579,8 +580,9 @@ function OutcomePanel({ view, outcome, t, onOpen, onBack }: {
   }
   const newQs = outcome.newDeductions.map((id) => view.deductions.find((d) => d.id === id)).filter((d): d is DeductionView => !!d);
   return (
-    <View style={[s.outcome, { borderColor: color.stamp, backgroundColor: color.paper }]}>
-      <LandingStamp label={t('deduction.stampConfirmed')} />
+    // W18-J: the sheet takes the stamp's weight (a 2 px thump on impact), the haptic lands with it
+    <Thump delay={STAMP_FALL} style={[s.outcome, { borderColor: color.stamp, backgroundColor: color.paper }]}>
+      <LandingStamp label={t('deduction.stampConfirmed')} onLanded={() => feel('land')} />
       {outcome.message ? <Rise delay={280}><Text style={s.confirmMsg}>{outcome.message}</Text></Rise> : null}
       {outcome.unlocked.length || newQs.length ? (
         <Rise delay={420} style={{ marginTop: space.lg }}>
@@ -602,9 +604,12 @@ function OutcomePanel({ view, outcome, t, onOpen, onBack }: {
       <Rise delay={520} style={{ marginTop: space.lg }}>
         <Btn label={t('deduction.backToBook')} kind="paper" onPress={onBack} />
       </Rise>
-    </View>
+    </Thump>
   );
 }
+
+/** LandingStamp's fall (ms): the paper thumps when the stamp hits it. */
+const STAMP_FALL = 220;
 
 // re-exported for the finale / interview pickers
 export { MoreText };

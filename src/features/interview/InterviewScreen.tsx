@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { Easing, FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withTiming, interpolate } from 'react-native-reanimated';
 import type { ClaimView, Composure, SuspectV2View, TopicV2View, V2Event } from '../../../shared/api';
 import { Button, Eyebrow } from '../../components/ui';
 import { Icon } from '../../components/Icon';
@@ -10,6 +10,7 @@ import type { CardFx } from './ClaimCard';
 import { CoachMark } from '../desk/Coach';
 import { feel } from './feel';
 import { NotebookSheet, TopicSheet } from './Sheets';
+import { useReduceMotion } from '../../feel/juice';
 import { SuspectHeader } from './SuspectHeader';
 import { Transcript } from './Transcript';
 import { isFailure, type InterviewScreenProps } from './types';
@@ -52,6 +53,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
   const [reactKey, setReactKey] = useState(0);
   const [costFlash, setCostFlash] = useState<{ n: number; key: number } | null>(null);
   const [fly, setFly] = useState<{ n: number; key: number } | null>(null);
+  const [caught, setCaught] = useState<number | null>(null);
   // wave 10 (ui.md C1): on a break the old expression is held for a beat (the card slams, the stamp lands, then the
   // face changes), and the presented item is the card that slams onto the print
   const [hold, setHold] = useState<Composure | null>(null);
@@ -137,7 +139,13 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
         }
         else if (e.outcome === 'resist') { card('shake'); feel('light'); show('info', say('interview.fx.resist'), lab); }
         // wave 10: right item, no break route — caught in a lie: free, a flinch, the claim is marked for the finale
-        else if (e.outcome === 'caught') { card('nudge'); setReactKey(k); feel('medium'); show('good', e.message ?? say('interview.fx.caught'), lab); }
+        else if (e.outcome === 'caught') {
+          // W18-J: the contradiction beat: the line flares brass and is ruled, the print flinches under a small stamp
+          card('caught'); setReactKey(k); feel('sting');
+          setCaught(k);
+          setTimeout(() => setCaught((x) => (x === k ? null : x)), 1500);
+          show('good', e.message ?? say('interview.fx.caught'), lab);
+        }
         else if (e.outcome === 'ended') { card('shake'); feel('warning'); show('bad', e.message ?? say('interview.fx.ended'), say('interview.reason.refused')); }
         else { card('shake'); feel('warning'); show('warn', say('interview.fx.wrong'), lab); }
         break;
@@ -225,7 +233,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
             onNotebook={() => { feel('light'); setSheet('notebook'); }}
             reactKey={reactKey} costFlash={costFlash} emotion={emotion}
             width={frame.w} height={heroH} compact={compact} onToggle={() => { feel('light'); setFolded(!compact); }}
-            stage={hold ?? undefined} slam={slam}
+            stage={hold ?? undefined} slam={slam} caught={caught}
           />
         </View>
 
@@ -480,24 +488,36 @@ function LowTime({ say, left, need }: { say: Say; left: number; need: number }) 
   return <Text style={[s.note, { color: left < need ? color.burgundyBright : color.amber }]}>{say('interview.lowTime', { n: left })}{left < need ? ` ${say('interview.reason.no_time')}` : ''}</Text>;
 }
 
-/** A chip that flies from the dock to the notebook counter when facts or evidence are gained. */
+/**
+ * A chip that flies from the dock to the notebook counter when facts or evidence are gained. W18-J: it pops up
+ * where the answer is (a beat to read it), then arcs into the counter and shrinks as it goes in; the counter ticks
+ * on arrival (FLY_MS). Reduce motion: it shows in place and fades, it does not travel.
+ */
 function FlyChip({ fly, frame, say }: { fly: { n: number; key: number } | null; frame: { w: number; h: number; header: number; dock: number }; say: Say }) {
+  const reduce = useReduceMotion();
   const p = useSharedValue(0);
   useEffect(() => {
     if (!fly) return;
     p.value = 0;
-    p.value = withTiming(1, { duration: 700, easing: Easing.inOut(Easing.cubic) });
+    p.value = withTiming(1, { duration: FLY_MS + 60, easing: Easing.bezier(0.45, 0, 0.3, 1) });
   }, [fly?.key]); // eslint-disable-line react-hooks/exhaustive-deps
   const from = { x: frame.w / 2 - 50, y: frame.h - frame.dock - 70 };
   const to = { x: frame.w - 110, y: frame.header - 40 };
-  const st = useAnimatedStyle(() => ({
-    opacity: p.value === 0 || p.value === 1 ? 0 : p.value < 0.85 ? 1 : (1 - p.value) / 0.15,
-    transform: [
-      { translateX: from.x + (to.x - from.x) * p.value },
-      { translateY: from.y + (to.y - from.y) * p.value },
-      { scale: 1 - 0.35 * p.value },
-    ],
-  }));
+  const st = useAnimatedStyle(() => {
+    const v = p.value;
+    const fade = v === 0 || v === 1 ? 0 : interpolate(v, [0, 0.08, 0.86, 1], [0, 1, 1, 0], 'clamp');
+    if (reduce) return { opacity: fade, transform: [{ translateX: from.x }, { translateY: from.y }] };
+    const t = interpolate(v, [0, 0.22, 1], [0, 0, 1], 'clamp');
+    return {
+      opacity: fade,
+      transform: [
+        { translateX: from.x + (to.x - from.x) * t },
+        { translateY: from.y + (to.y - from.y) * t - Math.sin(t * Math.PI) * 36 },
+        { scale: interpolate(v, [0, 0.08, 0.22, 1], [0.8, 1.06, 1, 0.55], 'clamp') },
+        { rotate: `${-2 + t * 6}deg` },
+      ],
+    };
+  });
   if (!fly) return null;
   return (
     <Animated.View pointerEvents="none" style={[s.fly, st]}>
@@ -506,6 +526,9 @@ function FlyChip({ fly, frame, say }: { fly: { n: number; key: number } | null; 
     </Animated.View>
   );
 }
+
+/** How long a found item takes to reach the notebook counter (the counter ticks then). */
+export const FLY_MS = 640;
 
 const bannerTone: Record<Tone, object> = {
   good: { backgroundColor: color.burgundy, borderColor: color.burgundyBright },
