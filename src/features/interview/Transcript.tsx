@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import type { ClaimView, InterviewLineView } from '../../../shared/api';
 import { color, font, radius, space } from '../../theme/tokens';
 import { Clamp } from './Clamp';
@@ -77,10 +77,12 @@ function Line({ m, say, itemLabel, animate, coop, hooks }: {
       </Animated.View>
     );
   }
+  // W15-U: an answer only fades in — it does not slide, so a claim is where the finger lands from the first frame
+  const answerEntering = animate ? FadeIn.duration(180) : undefined;
   const tone = m.outcome === 'wrong' ? color.burgundyBright : m.outcome === 'resist' || m.outcome === 'caught' ? color.amber : color.border;
   const hasClaims = !!(m.claims?.length || m.looseClaims?.length);
   return (
-    <Animated.View entering={entering} style={[s.suspect, { borderLeftColor: tone }]}>
+    <Animated.View entering={answerEntering} style={[s.suspect, { borderLeftColor: tone }]}>
       {m.emotion ? <Text style={s.emotion}>{say(`interview.emotion.${m.emotion}` as never)}</Text> : null}
       {hasClaims ? <Answer m={m} hooks={hooks} say={say} /> : (
         <Clamp text={m.text} style={s.suspectText} fontSize={17} more={say('interview.more')} less={say('interview.less')} selectable />

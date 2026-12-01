@@ -15,6 +15,7 @@ import { useHq } from '../src/state/hq';
 import { useLocale } from '../src/i18n';
 import { useShellT } from '../src/i18n/shell';
 import { PAYWALL_HERO_CASE } from '../src/theme/keyArt';
+import { paywallHero } from '../src/state/catalog';
 import { color, font, radius, space } from '../src/theme/tokens';
 
 let configuredFor: string | null = null;
@@ -140,11 +141,12 @@ export default function Premium() {
   const active = profile.plan === 'plus';
   const testMode = store.kind === 'test';
 
-  // the product is the hero: the case the player tapped, else the first locked Plus case, else the fallback
-  const heroId = (fromCase && coverArt(fromCase) ? fromCase : undefined)
-    ?? cases?.find((c) => c.tier === 'plus' && coverArt(c.id))?.id
-    ?? PAYWALL.heroCase;
+  // the product is the hero: the case the player tapped, else the newest Plus case with a cover (W15-U: it used to
+  // be the oldest), else the fallback
+  const heroId = paywallHero(cases, (id) => !!coverArt(id), fromCase, PAYWALL.heroCase);
   const heroCase = cases?.find((c) => c.id === heroId);
+  // every Plus case by name, newest first, so the paywall sells the shelf and not one cover
+  const plusTitles = (cases ?? []).filter((c) => c.tier === 'plus').map((c) => c.title).reverse();
   const hero = coverArt(heroId);
   const colW = Math.min(width, 760);
   // short screens (360×640) keep the plans and the button above the fold
@@ -175,6 +177,9 @@ export default function Premium() {
         ) : (
           <T v="bodyDim" style={{ marginTop: space.xs }}>{source === 'quota' ? t('premium.quota') : t(PAYWALL.sub)}</T>
         )}
+        {plusTitles.length > 1 ? (
+          <Hint style={{ marginTop: space.xs }}>{t('w15.premium.cases', { n: plusTitles.length, list: plusTitles.join(' · ') })}</Hint>
+        ) : null}
 
         {!active ? (
           <>

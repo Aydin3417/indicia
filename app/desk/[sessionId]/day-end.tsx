@@ -54,6 +54,18 @@ export default function DayEnd() {
         </T>
       </View>
 
+      {/* W15-U: the day sheet says what the Clock star needs (PLAYTEST_V7 change 2) */}
+      {clock.clockStar?.state === 'open' && investigating ? (
+        <View style={s.star} testID="day-end-star">
+          <T v="small" style={{ color: color.amber }}>
+            {clock.clockStar.work !== undefined
+              ? t(clock.clockStar.by.day === clock.day ? 'desk.strip.starWorkToday' : 'desk.strip.starWork', { d: clock.clockStar.by.day, time: fmtMinutes(t, clock.clockStar.work) })
+              : t('desk.strip.star', { when: clock.clockStar.by.day === clock.day ? t('desk.strip.starToday', { time: clock.clockStar.by.label }) : t('desk.strip.starDay', { d: clock.clockStar.by.day, time: clock.clockStar.by.label }) })}
+          </T>
+          <T v="small" style={{ marginTop: 2 }}>{t(clock.clockStar.work !== undefined ? 'w15.star.explainWork' : 'w15.star.explain')}</T>
+        </View>
+      ) : null}
+
       <WaitCard view={view} />
 
       {investigating ? (
@@ -134,6 +146,7 @@ const s = StyleSheet.create({
   big: { alignItems: 'stretch', marginBottom: space.lg },
   dayBar: { height: 4, backgroundColor: color.border, borderRadius: 2, marginTop: space.md, overflow: 'hidden' },
   dayFill: { height: 4, backgroundColor: color.amber },
+  star: { borderLeftWidth: 2, borderLeftColor: color.amber, paddingLeft: space.md, paddingVertical: 2, marginBottom: space.lg },
   dayEnds: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 4 },
   costRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.paperEdge },
   cost: { fontFamily: font.monoMedium, color: color.stamp },

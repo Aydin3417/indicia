@@ -97,9 +97,10 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
     return c?.label ?? id;
   }, [view.chips]);
 
-  // keep the newest exchange in view
+  // keep the newest exchange in view. W15-U: without the smooth scroll — a tap on a ScrollView still in motion only
+  // stops it, so the first tap on a claim of the answer that just arrived did nothing (PLAYTEST_V7 friction 4)
   useEffect(() => {
-    const h = setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 80);
+    const h = setTimeout(() => scroll.current?.scrollToEnd({ animated: false }), 60);
     return () => clearTimeout(h);
   }, [suspect.log.length, allClaims.length]);
 

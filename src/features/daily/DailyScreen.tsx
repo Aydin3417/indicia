@@ -7,13 +7,13 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } 
 import { router, useFocusEffect } from 'expo-router';
 import type { DailyEvent, DailyView } from '../../../shared/api';
 import { api, ApiFailure } from '../../api/client';
-import { useT, type Translate } from '../../i18n';
+import { fmtCountdown, useT, type Translate } from '../../i18n';
 import { ErrorState, Eyebrow, Hint, Loading, Paper, Screen, T, TopBar } from '../../components/ui';
 import { InkStamp, StarPop, useReduceMotion } from '../../feel/juice';
 import { Btn, LandingStamp, Rise, feel } from '../deduction/kit';
 import { toast } from '../../state/toasts';
 import { color, font, radius, space, type } from '../../theme/tokens';
-import { hhmm, shareResult } from './share';
+import { shareResult } from './share';
 import { usePrefs } from '../../state/prefs';
 import { useShellT } from '../../i18n/shell';
 import { askReminderPermission, reminderSupported, syncDailyReminder } from '../../notify/reminder';
@@ -288,7 +288,7 @@ function Closed({ t, view, fresh, receivedAt, onReload, onBack }: {
         <Btn label={t('daily.share')} onPress={share} style={{ marginTop: space.md }} />
         {solved ? <ReminderAsk view={view} /> : null}
         <Hint style={{ marginTop: space.lg, textAlign: 'center' }}>
-          {left > 0 ? t('daily.next', { time: hhmm(left) }) : t('daily.nextSoon')}
+          {left > 0 ? t('daily.next', { time: fmtCountdown(t, left) }) : t('daily.nextSoon')}
         </Hint>
         <Btn label={t('daily.back')} kind="ghost" onPress={onBack} style={{ marginTop: space.sm }} />
       </Rise>

@@ -9,7 +9,7 @@ import type { DeductionBlankView, DeductionView, InvestigationView, V2Event } fr
 import { color, font, radius, space } from '../../theme/tokens';
 import { Textured } from '../../art/components';
 import { Btn, Chip, Eyebrow, LandingStamp, LangRoot, MoreText, NewDot, Rise, duration, feel, fmt, useShake, type AnyChip } from './kit';
-import { chipIndex, chipsForBlank, labelFor, sentence, tokenize } from './chips';
+import { chipIndex, chipsForBlank, flowUnits, labelFor, sentence, tokenize } from './chips';
 import { Timeline } from './Timeline';
 import { useCoachAnchor, useCollapseOnScroll } from '../desk/chrome';
 import { draftKey, hydrateSessionMemory, useSessionMemory, type Draft } from '../../state/session';
@@ -193,6 +193,9 @@ function Question({ view, d, act, t, onBack, onOpen }: {
   // wave 8: the arrangement the server just refused — filing it again unchanged would only cost another 30 min
   const [refused, setRefused] = useState<string | null>(null);
   const [personFilter, setPersonFilter] = useState<string | null>(null);
+  // W15-U: once every blank is filled the editor steps back (no tray, no active blank) until the player taps a
+  // blank again to change it
+  const [reopened, setReopened] = useState(false);
   const { style: shakeStyle, shake } = useShake();
   const slotRefs = useRef<Record<string, ViewRef | null>>({});
   const [hoverSlot, setHoverSlot] = useState<string | null>(null);
@@ -252,6 +255,8 @@ function Question({ view, d, act, t, onBack, onOpen }: {
     ? JSON.stringify({ order, outlier: d.hasOutlier ? outlier : null })
     : JSON.stringify(blanks.map((b) => fills[b.id] ?? null));
   const sameAsRefused = complete && refused === attempt;
+  // a fill-in with every blank filled and no blank reopened: the sentence and the file button are all that is left
+  const settled = d.kind !== 'timeline' && complete && !reopened;
 
   const place = (blankId: string, value: string) => {
     setOutcome(null);
@@ -262,6 +267,7 @@ function Question({ view, d, act, t, onBack, onOpen }: {
     feel('light');
     const nextEmpty = blanks.find((b) => !next[b.id]);
     setActive(nextEmpty?.id ?? blankId);
+    setReopened(false);
   };
   const clear = (blankId: string) => {
     setOutcome(null);
@@ -270,6 +276,7 @@ function Question({ view, d, act, t, onBack, onOpen }: {
     setFills(rest);
     remember({ fills: rest });
     setActive(blankId);
+    setReopened(false);
   };
 
   const file = async () => {
@@ -364,27 +371,34 @@ function Question({ view, d, act, t, onBack, onOpen }: {
           <>
             <Animated.View style={[s.paper, { marginTop: space.lg }, shakeStyle]}>
               <View style={s.flow}>
-                {tokenize(d.prompt, blanks).flatMap((tk, i) => {
-                  if (tk.kind === 'text') {
-                    return tk.text.split(/(\s+)/).filter((w) => w.trim()).map((w, j) => <Text key={`${i}.${j}`} style={s.word}>{w}</Text>);
-                  }
-                  const b = blanks.find((x) => x.id === tk.id)!;
+                {flowUnits(tokenize(d.prompt, blanks)).map((u, i) => {
+                  if (u.kind === 'word') return <Text key={`w${i}`} style={s.word}>{u.text}</Text>;
+                  const b = blanks.find((x) => x.id === u.id)!;
                   const value = confirmed ? b.filled : fills[b.id];
-                  return [
+                  const slot = (
                     <Slot
                       key={b.id}
                       refFn={(n) => { slotRefs.current[b.id] = n; }}
                       blank={b}
                       label={value ? labelFor(view, b, value, index) : undefined}
                       typeLabel={b.label || t(`deduction.type.${b.type}`)}
-                      active={!confirmed && active === b.id}
+                      active={!confirmed && !settled && active === b.id}
                       hover={hoverSlot === b.id}
                       locked={confirmed}
-                      onPress={() => { if (confirmed) return; setActive(b.id); feel('light'); }}
+                      onPress={() => { if (confirmed) return; setActive(b.id); setReopened(true); feel('light'); }}
                       onClear={() => clear(b.id)}
                       clearLabel={t('deduction.clear')}
-                    />,
-                  ];
+                    />
+                  );
+                  if (!u.before && !u.after) return slot;
+                  // punctuation glued to the chip: one unit, no column gap ("çekti." not "çekti .")
+                  return (
+                    <View key={b.id} style={s.glued}>
+                      {u.before ? <Text style={s.word}>{u.before}</Text> : null}
+                      {slot}
+                      {u.after ? <Text style={s.word}>{u.after}</Text> : null}
+                    </View>
+                  );
                 })}
               </View>
               {confirmed && !outcome ? (
@@ -397,7 +411,10 @@ function Question({ view, d, act, t, onBack, onOpen }: {
             {!confirmed && d.notYet && !outcome ? <Text style={[s.notYet, { marginTop: space.md }]} testID="question-not-yet">{d.notYet}</Text> : null}
             {outcome ? <OutcomePanel view={view} outcome={outcome} t={t} onOpen={onOpen} onBack={onBack} /> : null}
 
-            {!confirmed && activeBlank ? (
+            {!confirmed && settled && !outcome ? (
+              <Text style={[s.trayHint, { marginTop: space.md, textAlign: 'center' }]} testID="question-ready">{t('deduction.readyToFile')}</Text>
+            ) : null}
+            {!confirmed && activeBlank && !settled ? (
               <View style={{ marginTop: space.xl }}>
                 <Eyebrow>{fmt(t('deduction.trayFor'), { what: activeBlank.label || t(`deduction.type.${activeBlank.type}`) })}</Eyebrow>
                 <Text style={s.trayHint}>{Platform.OS === 'web' ? t('deduction.trayHintWeb') : t('deduction.trayHint')}</Text>
@@ -453,7 +470,13 @@ function Question({ view, d, act, t, onBack, onOpen }: {
               <Text style={s.costLine}>
                 {sameAsRefused ? t('deduction.sameAsRefused') : complete ? (late || short ? triesLine : fmt(t('deduction.costLine'), { cost: duration(t, 'deduction', wrongCost) })) : t(d.kind === 'timeline' ? 'deduction.setAsideFirst' : 'deduction.fillAll')}
               </Text>
-              <Btn label={t('deduction.file')} onPress={() => { setConfirming(true); feel('medium'); }} disabled={!complete || busy || sameAsRefused} busy={busy} />
+              <Btn
+                label={t('deduction.file')}
+                onPress={() => { setConfirming(true); feel('medium'); }}
+                disabled={!complete || busy || sameAsRefused}
+                busy={busy}
+                style={complete && !sameAsRefused ? s.fileReady : null}
+              />
             </>
           )}
         </View>
@@ -610,6 +633,7 @@ const s = StyleSheet.create({
   paperFill: { fontFamily: font.serifBold, color: color.stamp },
   flow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 5, rowGap: 8 },
   word: { fontFamily: font.serif, fontSize: 18, lineHeight: 26, color: color.ink },
+  glued: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%', flexShrink: 1 },
   slot: {
     minWidth: 92, minHeight: 34, borderWidth: 1.5, borderStyle: 'dashed', borderColor: color.inkDim, borderRadius: radius.md,
     paddingHorizontal: 10, paddingVertical: 5, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
@@ -637,6 +661,8 @@ const s = StyleSheet.create({
     position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, paddingTop: space.md,
     backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: color.borderSoft, gap: space.sm,
   },
+  // the focal moment of filing: the button grows and takes the stamp's colour edge
+  fileReady: { minHeight: 56, borderWidth: 1.5, borderColor: color.amber },
   costLine: { fontFamily: font.mono, fontSize: 11.5, letterSpacing: 0.4, color: color.textDim, textAlign: 'center' },
   confirmText: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.text, textAlign: 'center' },
   outcome: { marginTop: space.xl, borderWidth: 1, borderRadius: radius.md, padding: space.lg, backgroundColor: color.surface },
