@@ -10,6 +10,10 @@ type Persisted = {
   briefed: string[];
   /** tutorial coach marks already shown and dismissed (scene, notebook, present, deduction) */
   coached: string[];
+  /** wave 13: the "next cold case is ready" morning reminder (src/notify). Off until the player says yes. */
+  dailyReminder: boolean;
+  /** the in-app "want a reminder?" card was answered (either way); after that only Settings offers it */
+  reminderAsked: boolean;
 };
 
 interface Prefs extends Persisted {
@@ -21,7 +25,7 @@ interface Prefs extends Persisted {
 }
 
 const KEY = 'indicia.prefs.v1';
-const keys: (keyof Persisted)[] = ['onboarded', 'haptics', 'idleAssist', 'briefed', 'coached'];
+const keys: (keyof Persisted)[] = ['onboarded', 'haptics', 'idleAssist', 'briefed', 'coached', 'dailyReminder', 'reminderAsked'];
 
 export const usePrefs = create<Prefs>((set, get) => {
   const save = () => {
@@ -36,6 +40,8 @@ export const usePrefs = create<Prefs>((set, get) => {
     idleAssist: true,
     briefed: [],
     coached: [],
+    dailyReminder: false,
+    reminderAsked: false,
     hydrate: async () => {
       try {
         const raw = await AsyncStorage.getItem(KEY);

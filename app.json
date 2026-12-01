@@ -42,6 +42,10 @@
       [
         "expo-audio",
         { "microphonePermission": false, "recordAudioAndroid": false, "enableBackgroundPlayback": false }
+      ],
+      [
+        "expo-notifications",
+        { "enableRemoteNotifications": false, "color": "#111315" }
       ]
     ],
     "experiments": {

@@ -11,6 +11,7 @@ import { usePrefs } from '../src/state/prefs';
 import { useI18n } from '../src/i18n';
 import { Toasts } from '../src/components/Toasts';
 import { hydrateAssistLevel } from '../src/state/assist';
+import { ReminderTaps } from '../src/notify/reminder';
 
 // Wave 10 (U1): no white first frame. Web: public/index.html paints the document charcoal before any JS; native:
 // app.json's splash and root background are #111315, and this view keeps that colour until fonts and prefs load.
@@ -52,6 +53,8 @@ export default function Root() {
         <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg }, animation: 'fade' }} />
         <Toasts />
+        {/* wave 13: a tapped "next cold case" reminder opens /daily (renders nothing; a no-op on the web) */}
+        <ReminderTaps />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

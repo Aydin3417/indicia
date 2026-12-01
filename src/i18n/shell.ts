@@ -50,6 +50,24 @@ const en: Table = {
   'shell.settings.delete.note': 'Erases your cases, progress and profile from our servers. Shared rooms carry on without you.',
   'shell.settings.delete.confirmNote': 'This cannot be undone. A subscription is managed in your store account and is not cancelled here.',
   'shell.settings.delete.failed': 'Could not delete right now. Check your connection and try again.',
+
+  // wave 13: the "next cold case is ready" local reminder (src/notify)
+  'shell.notify.title': 'Morning, Detective',
+  'shell.notify.body': 'Cold case #{n} is on your desk. One line in it doesn’t hold.',
+  'shell.notify.bodyStreak': 'Cold case #{n} is on your desk. {streak}-day streak — don’t break it.',
+  'shell.notify.channel': 'Daily cold case',
+  'shell.notify.ask.title': 'Want a note on your desk?',
+  'shell.notify.ask.text': 'A new cold case opens every day. We can leave you one reminder the next morning at 9. Nothing else, and you can turn it off in Settings.',
+  'shell.notify.ask.yes': 'Remind me',
+  'shell.notify.ask.no': 'Not now',
+  'shell.notify.on': 'Done. See you at 9.',
+  'shell.notify.denied': 'No reminders, then.',
+  'shell.notify.deniedText': 'If you change your mind, it’s in Settings.',
+  'shell.settings.notify': 'Notifications',
+  'shell.settings.notify.daily': 'Daily case reminder',
+  'shell.settings.notify.dailyNote': 'One reminder at 9 the morning after you close a cold case. Never more than one.',
+  'shell.settings.notify.blocked': 'Notifications for Indicia are off in your phone’s settings.',
+  'shell.settings.notify.openSettings': 'Open phone settings',
 };
 
 const tr: Table = {
@@ -89,6 +107,23 @@ const tr: Table = {
   'shell.settings.delete.note': 'Dosyaların, ilerlemen ve profilin sunucularımızdan silinir. Ortak odalar sensiz devam eder.',
   'shell.settings.delete.confirmNote': 'Bu işlem geri alınamaz. Aboneliğin mağaza hesabından yönetilir, burada iptal edilmez.',
   'shell.settings.delete.failed': 'Şu an silinemedi. Bağlantını kontrol edip tekrar dene.',
+
+  'shell.notify.title': 'Günaydın Komiser',
+  'shell.notify.body': 'Soğuk dosya #{n} masanda. İçinde tutmayan bir satır var.',
+  'shell.notify.bodyStreak': 'Soğuk dosya #{n} masanda. {streak} günlük serin var, bozma.',
+  'shell.notify.channel': 'Günlük soğuk dosya',
+  'shell.notify.ask.title': 'Masana not bırakalım mı?',
+  'shell.notify.ask.text': 'Her gün yeni bir soğuk dosya açılıyor. İstersen ertesi sabah 9’da tek bir hatırlatma bırakırız. Başka bir şey göndermeyiz, Ayarlar’dan da kapatabilirsin.',
+  'shell.notify.ask.yes': 'Hatırlat',
+  'shell.notify.ask.no': 'Şimdi değil',
+  'shell.notify.on': 'Tamam. Sabah 9’da görüşürüz.',
+  'shell.notify.denied': 'Peki, hatırlatma yok.',
+  'shell.notify.deniedText': 'Fikrin değişirse Ayarlar’da.',
+  'shell.settings.notify': 'Bildirimler',
+  'shell.settings.notify.daily': 'Günlük dosya hatırlatması',
+  'shell.settings.notify.dailyNote': 'Bir soğuk dosyayı kapattığın günün ertesi sabahı, saat 9’da tek bir hatırlatma. Fazlası yok.',
+  'shell.settings.notify.blocked': 'Indicia’nın bildirimleri telefon ayarlarında kapalı.',
+  'shell.settings.notify.openSettings': 'Telefon ayarlarını aç',
 };
 
 const tables: Record<Locale, Table> = { en, tr };
