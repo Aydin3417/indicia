@@ -1,4 +1,4 @@
-import { type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle,
 } from 'react-native';
@@ -214,24 +214,52 @@ export function Monogram({ initials, tone, size = 56 }: { initials: string; tone
   );
 }
 
+/** After this long without an answer a loading screen says the line is slow (W19-R), so a spinner never just sits. */
+export const SLOW_MS = 6000;
+
+/** true once `ms` have passed since mount (a slow network gets a sentence, not a silent spinner). */
+export function useSlow(ms = SLOW_MS) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => {
+    const id = setTimeout(() => setSlow(true), ms);
+    return () => clearTimeout(id);
+  }, [ms]);
+  return slow;
+}
+
 export function Loading({ label }: { label?: string }) {
   const t = useT();
+  const slow = useSlow();
   return (
     <View style={s.center}>
       <ActivityIndicator color={color.textDim} />
       <Hint style={{ marginTop: space.md }}>{label ?? t('common.loading')}</Hint>
+      {/* the slow line keeps its place reserved, so nothing jumps when it appears */}
+      <Hint style={{ marginTop: space.sm, opacity: slow ? 1 : 0, textAlign: 'center' }}>{t('common.slow')}</Hint>
     </View>
   );
 }
 
-export function ErrorState({ message, onRetry, title, extra }: { message: string; onRetry?: () => void; title?: string; extra?: ReactNode }) {
+/**
+ * A screen that could not load. `onRetry` may return a promise: the button shows it is working until it settles, so a
+ * retry on a dead line never looks like a dead button (W19-R). A network failure gets its own title.
+ */
+export function ErrorState({ message, onRetry, title, extra }: { message: string; onRetry?: () => unknown; title?: string; extra?: ReactNode }) {
   const t = useT();
+  const [busy, setBusy] = useState(false);
+  const alive = useRef(true);
+  useEffect(() => () => { alive.current = false; }, []);
+  const retry = async () => {
+    if (!onRetry || busy) return;
+    setBusy(true);
+    try { await onRetry(); } catch { /* the screen shows the new error */ } finally { if (alive.current) setBusy(false); }
+  };
   return (
     <View style={s.center}>
-      <T v="title" style={{ textAlign: 'center' }}>{title ?? t('common.unavailable')}</T>
+      <T v="title" style={{ textAlign: 'center' }}>{title ?? (message === t('common.network') ? t('common.netTitle') : t('common.unavailable'))}</T>
       <T v="bodyDim" style={{ textAlign: 'center', marginTop: space.sm, maxWidth: 320 }}>{message}</T>
       {extra}
-      {onRetry ? <Button label={t('common.retry')} kind="secondary" onPress={onRetry} style={{ marginTop: space.lg }} /> : null}
+      {onRetry ? <Button label={t('common.retry')} kind="secondary" onPress={retry} busy={busy} style={{ marginTop: space.lg }} testID="error-retry" /> : null}
       <Button label={t('common.backToHq')} kind="ghost" onPress={() => router.replace('/hq')} style={{ marginTop: space.sm }} />
     </View>
   );

@@ -173,7 +173,7 @@ export const useDesk = create<DeskStore>((set, get) => {
         const res = await v2.post(id, clean, body);
         if (get().sessionId !== id) return null;
         adopt(res.view);
-        set({ event: res.event, eventSeq: get().eventSeq + 1, lastPath: clean, lastError: null });
+        set({ event: res.event, eventSeq: get().eventSeq + 1, lastPath: clean, lastError: null, offline: false });
         announce(res, policy);
         return { ok: res };
       } catch (e) {
@@ -186,8 +186,12 @@ export const useDesk = create<DeskStore>((set, get) => {
           toast({ title: err.message, text: hint ? t(hint) : undefined, tone: 'alert' });
         }
         // a refusal carries no view and the state may have moved under us (co-op partner, another device,
-        // day over): fetch the truth so every screen re-renders from the server
-        if (e instanceof ApiFailure && e.code !== 'network') get().refresh();
+        // day over): fetch the truth so every screen re-renders from the server.
+        // W19-R: a network failure too. A POST that timed out may still have landed on the server, and it is never
+        // re-sent blindly (not idempotent); re-reading the view (a GET, retried) shows the player what really happened,
+        // and the desk's offline strip keeps re-checking until the line is back.
+        if (e instanceof ApiFailure && e.code === 'network') set({ offline: true });
+        if (e instanceof ApiFailure) get().refresh();
         return e instanceof ApiFailure ? { fail: e } : null;
       } finally {
         set({ busy: false });

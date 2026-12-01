@@ -3,7 +3,13 @@ import { View } from 'react-native';
 import { Stack, router, useLocalSearchParams, usePathname } from 'expo-router';
 import { useDesk } from '../../../src/state/desk';
 import { usePrefs } from '../../../src/state/prefs';
-import { Button, ErrorState, Loading } from '../../../src/components/ui';
+import { ErrorState } from '../../../src/components/ui';
+import { DeskSkeleton } from '../../../src/components/Skeleton';
+import { OfflineStrip } from '../../../src/components/OfflineStrip';
+import { Crash } from '../../../src/components/Crash';
+
+/** W19-R: a render error shows a recover screen, never a white page (expo-router picks this export up). */
+export const ErrorBoundary = Crash;
 import { FeelOverlay } from '../../../src/feel/FeelOverlay';
 import { useT } from '../../../src/i18n';
 import { color } from '../../../src/theme/tokens';
@@ -75,7 +81,7 @@ export default function DeskLayout() {
       />
     );
   }
-  if (!view || view.sessionId !== sessionId) return <Loading label={t('desk.loading')} />;
+  if (!view || view.sessionId !== sessionId) return <DeskSkeleton label={t('desk.loading')} />;
 
   return (
     <View style={{ flex: 1, backgroundColor: color.bg }}>
@@ -88,6 +94,7 @@ export default function DeskLayout() {
         <Stack.Screen name="finale" options={{ animation: 'fade' }} />
       </Stack>
       <FeelOverlay />
+      <OfflineStrip />
     </View>
   );
 }

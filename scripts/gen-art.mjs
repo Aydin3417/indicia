@@ -56,7 +56,8 @@ export const covers: Record<string, ArtImage> = ${map(manifest.covers, img)};
 
 export const textures: Record<string, ArtImage> = ${map(manifest.textures, img)};
 
-export const icon: Record<string, ArtImage> = ${map(manifest.icon, img)};
+/** in-app icon sizes only: the 512/1024 PNGs are store and splash files (app.json), not bundle assets (W19-R, −1.7 MB) */
+export const icon: Record<string, ArtImage> = ${map(Object.fromEntries(Object.entries(manifest.icon ?? {}).filter(([, v]) => !/\.png$/i.test(v?.file ?? ''))), img)};
 
 /** wave 4: generic drawings per document type, used when an item has no picture of its own */
 export const documents: Record<string, ArtImage> = ${map(manifest.documents, img)};

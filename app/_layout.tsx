@@ -12,6 +12,10 @@ import { useI18n } from '../src/i18n';
 import { Toasts } from '../src/components/Toasts';
 import { hydrateAssistLevel } from '../src/state/assist';
 import { ReminderTaps } from '../src/notify/reminder';
+import { Crash } from '../src/components/Crash';
+
+/** W19-R: a render error shows a recover screen, never a white page (expo-router picks this export up). */
+export const ErrorBoundary = Crash;
 
 // Wave 10 (U1): no white first frame. Web: public/index.html paints the document charcoal before any JS; native:
 // app.json's splash and root background are #111315, and this view keeps that colour until fonts and prefs load.

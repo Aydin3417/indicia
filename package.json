@@ -9,7 +9,7 @@
     "server": "tsx watch server/dev.ts",
     "server:once": "tsx server/dev.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test server/engine/*.test.ts server/store/*.test.ts server/http/*.test.ts server/cold/*.test.ts src/notify/*.test.ts src/i18n/*.test.ts src/state/*.test.ts src/features/desk/*.test.ts src/features/deduction/*.test.ts",
+    "test": "node --import tsx --test server/engine/*.test.ts server/store/*.test.ts server/http/*.test.ts server/cold/*.test.ts src/api/*.test.ts src/notify/*.test.ts src/i18n/*.test.ts src/state/*.test.ts src/features/desk/*.test.ts src/features/deduction/*.test.ts",
     "validate:cases": "tsx scripts/validate-cases.ts",
     "check:boundary": "node scripts/check-boundary.mjs",
     "sync:functions": "node scripts/sync-functions.mjs",

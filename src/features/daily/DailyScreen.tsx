@@ -8,7 +8,8 @@ import { router, useFocusEffect } from 'expo-router';
 import type { DailyEvent, DailyView } from '../../../shared/api';
 import { api, ApiFailure } from '../../api/client';
 import { fmtCountdown, useT, type Translate } from '../../i18n';
-import { ErrorState, Eyebrow, Hint, Loading, Paper, Screen, T, TopBar } from '../../components/ui';
+import { ErrorState, Eyebrow, Hint, Paper, Screen, T, TopBar } from '../../components/ui';
+import { PageSkeleton } from '../../components/Skeleton';
 import { InkStamp, StarPop, useReduceMotion } from '../../feel/juice';
 import { Btn, LandingStamp, Rise, feel } from '../deduction/kit';
 import { toast } from '../../state/toasts';
@@ -63,7 +64,7 @@ export function DailyScreen() {
   };
 
   if (error && !view) return <ErrorState message={error} onRetry={load} />;
-  if (!view) return <Loading label={t('daily.loading')} />;
+  if (!view) return <PageSkeleton label={t('daily.loading')} cover={false} />;
 
   const { play } = view;
   const status = play.status;

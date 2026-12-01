@@ -245,10 +245,9 @@ export const textures: Record<string, ArtImage> = {
   "charcoal": { src: require("../../assets/art/textures/charcoal.webp"), w: 1024, h: 1024, alt: { en: "Charcoal wash paper texture.", tr: "Kömür tonlu yıkama kâğıdı dokusu." } },
 };
 
+/** in-app icon sizes only: the 512/1024 PNGs are store and splash files (app.json), not bundle assets (W19-R, −1.7 MB) */
 export const icon: Record<string, ArtImage> = {
   "288": { src: require("../../assets/art/icon/icon-288.webp"), w: 288, h: 288, alt: { en: "App icon (in-app, 288).", tr: "Uygulama ikonu (uygulama içi, 288)." } },
-  "512": { src: require("../../assets/art/icon/icon-512.png"), w: 512, h: 512, alt: { en: "App icon (512).", tr: "Uygulama ikonu (512)." } },
-  "1024": { src: require("../../assets/art/icon/icon-1024.png"), w: 1024, h: 1024, alt: { en: "App icon: torch beam lighting a burgundy fingerprint.", tr: "Uygulama ikonu: bordo bir parmak izini aydınlatan fener ışığı." } },
 };
 
 /** wave 4: generic drawings per document type, used when an item has no picture of its own */

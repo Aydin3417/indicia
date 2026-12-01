@@ -1,7 +1,10 @@
 import type {
-  ApiError, CaseSummary, DailyResponse, DailyView, ErrorReason, InvestigationView, Locale, Profile, Pulse, SessionMode, V2Response,
+  CaseSummary, DailyResponse, DailyView, InvestigationView, Locale, Profile, Pulse, SessionMode, V2Response,
 } from '../../shared/api';
 import { AuthError, accessToken, signOut } from './auth';
+import { ApiFailure, sendWithRetry, type ResponseLike } from './retry';
+
+export { ApiFailure };
 
 /**
  * H5: a release build must name its API. Without EXPO_PUBLIC_API_URL a non-development build used to talk to
@@ -17,19 +20,7 @@ const ASK_TIMEOUT_MS = 25_000;
 /** Retries for idempotent requests (GET / PUT / DELETE) on network errors, timeouts and 502/503/504. */
 const RETRIES = 2;
 const backoff = (attempt: number) => 400 * 3 ** attempt + Math.random() * 250;
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-export class ApiFailure extends Error {
-  constructor(
-    message: string,
-    public code: ApiError['code'] | 'network',
-    public status: number,
-    /** v2: machine-readable detail (CONTRACT_V2 §1 Errors) */
-    public reason?: ErrorReason,
-  ) {
-    super(message);
-  }
-}
+const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 /** Forget this device's identity (Settings → Reset). Server data stays; use deleteAccount() to erase it. */
 export async function resetIdentity() {
@@ -44,6 +35,9 @@ export function getRequestLocale(): Locale { return requestLocale; }
 /** Shown when the network itself fails; the i18n layer replaces it with the current language. */
 let networkMessage = 'Cannot reach headquarters. Check your connection.';
 export function setNetworkMessage(m: string) { networkMessage = m; }
+/** W19-R: shown when the server answers badly (a 5xx with no game error, an unreadable body); localised by src/i18n. */
+let serverMessage = 'Headquarters is not answering properly. Try again in a moment.';
+export function setServerMessage(m: string) { serverMessage = m; }
 
 interface RequestOptions {
   timeoutMs?: number;
@@ -51,7 +45,7 @@ interface RequestOptions {
   retry?: boolean;
 }
 
-async function once(method: string, path: string, body: unknown, timeoutMs: number, forceToken: boolean): Promise<Response> {
+async function once(method: string, path: string, body: unknown, timeoutMs: number, forceToken: boolean): Promise<ResponseLike> {
   let bearer: string;
   try {
     bearer = await accessToken(forceToken);
@@ -62,7 +56,7 @@ async function once(method: string, path: string, body: unknown, timeoutMs: numb
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
-    return await fetch(`${BASE}${path}`, {
+    const res = await fetch(`${BASE}${path}`, {
       method,
       headers: {
         'content-type': 'application/json',
@@ -72,6 +66,9 @@ async function once(method: string, path: string, body: unknown, timeoutMs: numb
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: ctrl.signal,
     });
+    // W19-R: the body is read inside the timeout too; a reply that stalls after its headers used to hang forever
+    const text = await res.text();
+    return { status: res.status, ok: res.ok, json: async () => JSON.parse(text) as unknown };
   } catch {
     // offline, DNS, reset — or our own timeout
     throw new ApiFailure(networkMessage, 'network', 0);
@@ -82,40 +79,14 @@ async function once(method: string, path: string, body: unknown, timeoutMs: numb
 
 async function request<T>(method: string, path: string, body?: unknown, opts: RequestOptions = {}): Promise<T> {
   if (!BASE) throw new ApiFailure('This build has no API address (EXPO_PUBLIC_API_URL).', 'server', 0);
-  const retry = opts.retry ?? method !== 'POST';
-  const timeoutMs = opts.timeoutMs ?? TIMEOUT_MS;
-  let refreshed = false;
-  let force = false;
-  for (let attempt = 0; ; attempt++) {
-    let res: Response;
-    try {
-      res = await once(method, path, body, timeoutMs, force);
-      force = false;
-    } catch (e) {
-      if (retry && e instanceof ApiFailure && e.code === 'network' && attempt < RETRIES) {
-        await sleep(backoff(attempt));
-        continue;
-      }
-      throw e;
-    }
-    // an expired or rotated token: refresh once and repeat (the request was not executed)
-    if (res.status === 401 && !refreshed) {
-      refreshed = true;
-      force = true;
-      attempt -= 1;
-      continue;
-    }
-    if (retry && (res.status === 502 || res.status === 503 || res.status === 504) && attempt < RETRIES) {
-      await sleep(backoff(attempt));
-      continue;
-    }
-    const data = await res.json().catch(() => null);
-    if (!res.ok) {
-      const err = data as ApiError | null;
-      throw new ApiFailure(err?.error ?? `HTTP ${res.status}`, err?.code ?? 'server', res.status, err?.reason);
-    }
-    return data as T;
-  }
+  return sendWithRetry<T>({
+    send: (force) => once(method, path, body, opts.timeoutMs ?? TIMEOUT_MS, force),
+    retry: opts.retry ?? method !== 'POST',
+    retries: RETRIES,
+    backoff,
+    sleep,
+    serverMessage: () => serverMessage,
+  });
 }
 
 /** Every v2 action path: POST /sessions/:id/v2/<path>. */

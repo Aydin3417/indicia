@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ErrorState, Loading } from '../../src/components/ui';
 import { api, ApiFailure } from '../../src/api/client';
@@ -11,24 +11,27 @@ export default function JoinByLink() {
   const t = useT();
   const { code } = useLocalSearchParams<{ code: string }>();
   const setPrefs = usePrefs((s) => s.set);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<{ message: string; retry: boolean } | null>(null);
+  const alive = useRef(true);
+  useEffect(() => () => { alive.current = false; }, []);
 
-  useEffect(() => {
-    let alive = true;
-    (async () => {
-      try {
-        const { sessionId } = await api.join(code ?? '');
-        await applyAssistDefault(sessionId);
-        // an invited friend skips the tutorial; it stays in the case library
-        setPrefs({ onboarded: true });
-        if (alive) router.replace(`/desk/${sessionId}/room`);
-      } catch (e) {
-        if (alive) setError(e instanceof ApiFailure ? e.message : t('join.failed'));
-      }
-    })();
-    return () => { alive = false; };
+  const join = useCallback(async () => {
+    setError(null);
+    try {
+      const { sessionId } = await api.join(code ?? '');
+      await applyAssistDefault(sessionId);
+      // an invited friend skips the tutorial; it stays in the case library
+      setPrefs({ onboarded: true });
+      if (alive.current) router.replace(`/desk/${sessionId}/room`);
+    } catch (e) {
+      // W19-R: a dead line can be retried from here (the link stays good); a wrong or full room cannot
+      const transient = e instanceof ApiFailure ? e.code === 'network' || e.status >= 500 : true;
+      if (alive.current) setError({ message: e instanceof ApiFailure ? e.message : t('join.failed'), retry: transient });
+    }
   }, [code, setPrefs, t]);
 
-  if (error) return <ErrorState message={error} />;
+  useEffect(() => { join(); }, [join]);
+
+  if (error) return <ErrorState message={error.message} onRetry={error.retry ? join : undefined} />;
   return <Loading label={t('join.joining', { code: code ?? '' })} />;
 }

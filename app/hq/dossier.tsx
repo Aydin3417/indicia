@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Image, StyleSheet, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Button, Card, Divider, ErrorState, Eyebrow, KeyValue, Loading, Screen, Section, T, Tag } from '../../src/components/ui';
+import { Button, Card, Divider, ErrorState, Eyebrow, KeyValue, Screen, Section, T, Tag } from '../../src/components/ui';
 import { Stars } from '../../src/components/Stars';
 import { ArtBox } from '../../src/art/components';
 import { coverArt } from '../../src/art';
 import { rankInsignia } from '../../src/theme/keyArt';
 import { useHq } from '../../src/state/hq';
-import { api } from '../../src/api/client';
+import { api, ApiFailure } from '../../src/api/client';
+import { toast } from '../../src/state/toasts';
+import { PageSkeleton } from '../../src/components/Skeleton';
 import { useLocale, useT } from '../../src/i18n';
 import { color, font, space } from '../../src/theme/tokens';
 
@@ -22,11 +24,17 @@ export default function Dossier() {
   useEffect(() => { if (profile) setName(profile.displayName === 'Investigator' ? '' : profile.displayName); }, [profile]);
 
   if (error && !profile) return <ErrorState message={error} onRetry={refresh} />;
-  if (!profile) return <Loading />;
+  if (!profile) return <PageSkeleton cover={false} />;
 
   const save = async () => {
     setSaving(true);
-    try { await api.rename(name); await refresh(); } finally { setSaving(false); }
+    try {
+      await api.rename(name);
+      await refresh();
+    } catch (e) {
+      // W19-R: a dead line used to reject silently (the button just stopped spinning)
+      toast({ title: e instanceof ApiFailure ? e.message : t('common.wentWrong'), tone: 'alert' });
+    } finally { setSaving(false); }
   };
   const date = (ms: number) => new Date(ms).toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-GB');
 

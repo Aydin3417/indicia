@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Card, ErrorState, Eyebrow, Loading, Screen, T, Tag } from '../../src/components/ui';
+import { Card, ErrorState, Eyebrow, Screen, T, Tag } from '../../src/components/ui';
+import { ListSkeleton } from '../../src/components/Skeleton';
 import { Icon } from '../../src/components/Icon';
 import { Stars } from '../../src/components/Stars';
 import { ArtBox } from '../../src/art/components';
@@ -16,7 +17,7 @@ export default function CaseLibrary() {
   const { cases, error, refresh } = useHq();
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
   if (error && !cases) return <ErrorState message={error} onRetry={refresh} />;
-  if (!cases) return <Loading />;
+  if (!cases) return <ListSkeleton />;
   // W15-U: the newest release wears a "new" badge until the player opens it; V8: and it leads the list
   const fresh = newCaseId(cases);
   const ordered = libraryOrder(cases);
