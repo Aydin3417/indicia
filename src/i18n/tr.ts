@@ -262,6 +262,7 @@ export const tr: Record<ShellKey, string> = {
   'desk.lab.full': 'Hatlar dolu',
   'desk.lab.fullNote': 'Aynı anda iki iş. Bir sonuç çıkar çıkmaz hat açılır.',
   'desk.lab.locked': 'Arama kararı ya da bir ipucu gerekiyor',
+  'desk.lab.lockedWhy': 'Şimdilik gönderilemez',
   'desk.lab.results': 'Sonuçlar',
 
   'desk.hint.title': 'Nöbetçi amir',

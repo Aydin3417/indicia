@@ -64,7 +64,7 @@ export const meteoriteV2Layer: CaseV2 = {
         accept: ['d-mt-purge'],
         pair: {
           accept: ['f-mt-manual', 'f-mt-scuffs', 'f-mt-palm-out', 'f-mt-knuckles', 'f-mt-panel-wiped'],
-          half: L('(The lawyer taps the table once.) That is a conclusion, Komiser, not a thing. Show us the thing.', '(Avukat masaya bir kez vurur.) Bu bir sonuç, Komiser; bir şey değil. Bize o şeyi gösterin.'),
+          half: L('(The lawyer taps the table once.) That is a conclusion, Komiser, not a thing. Show us the thing.', '(Avukat masaya bir kez vurur.) Bu bir sonuç, Komiser; kanıt değil. Elle tutulur bir şey gösterin.'),
         },
         assist: ['d-mt-purge'], refutes: ['s-mt-simon-bay'],
         decoys: ['d-mt-time', 'f-mt-alarm-off', 'f-mt-all-knew'],
@@ -114,7 +114,7 @@ export const meteoriteV2Layer: CaseV2 = {
         '(Masanın üstünden bir çıktı iter.) Kendi personel kapımız, Komiser. Altıyı beş geçe çıkış; ondan sonra ne benim kartım var ne başkasının. Kimse bir kart okuyucusunun içinden geçemez.',
       ),
       exhibit: L('Staff door card log, Friday: 18:05 OUT · S. EKDAHL. No further entry until Saturday 06:20.', 'Personel kapısı kart kaydı, cuma: 18:05 ÇIKIŞ · S. EKDAHL. Cumartesi 06:20’ye kadar başka giriş yok.'),
-      accept: ['f-mt-bay-key', 'f-mt-someone-bay', 'f-mt-bay-2240', 'f-mt-drips', 'f-mt-man-2133', 'f-mt-nils-foot', 'd-mt-night'],
+      accept: ['f-mt-bay-key', 'f-mt-someone-bay', 'f-mt-bay-2240', 'f-mt-drips', 'f-mt-man-2133', 'f-mt-nils-foot', 'f-mt-wiik-saw', 'd-mt-night'],
       win: L('(He looks at the printout, then folds it in half, carefully, along a straight line.)', '(Çıktıya bakar, sonra özenle, dümdüz bir çizgi boyunca ikiye katlar.)'),
       lose: L('(The lawyer nods.) Then my client was never inside the building after six.', '(Avukat başını sallar.) O hâlde müvekkilim saat altıdan sonra binaya hiç girmedi.'),
     },

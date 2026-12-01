@@ -261,6 +261,7 @@ export const en = {
   'desk.lab.full': 'Bench full',
   'desk.lab.fullNote': 'Two jobs at a time. A slot frees up as soon as a result is ready.',
   'desk.lab.locked': 'Needs a warrant or a lead',
+  'desk.lab.lockedWhy': 'Can’t be sent yet',
   'desk.lab.results': 'Results',
 
   'desk.hint.title': 'The sergeant',

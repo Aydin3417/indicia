@@ -7,7 +7,7 @@ import { Stars } from '../../src/components/Stars';
 import { ArtBox } from '../../src/art/components';
 import { coverArt } from '../../src/art';
 import { useHq, difficultyLabel, caseStars } from '../../src/state/hq';
-import { newCaseId } from '../../src/state/catalog';
+import { libraryOrder, newCaseId } from '../../src/state/catalog';
 import { useT } from '../../src/i18n';
 import { color, space } from '../../src/theme/tokens';
 
@@ -17,8 +17,9 @@ export default function CaseLibrary() {
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
   if (error && !cases) return <ErrorState message={error} onRetry={refresh} />;
   if (!cases) return <Loading />;
-  // W15-U: the newest release wears a "new" badge until the player opens it
+  // W15-U: the newest release wears a "new" badge until the player opens it; V8: and it leads the list
   const fresh = newCaseId(cases);
+  const ordered = libraryOrder(cases);
 
   return (
     <Screen texture="desk">
@@ -27,7 +28,7 @@ export default function CaseLibrary() {
         <T v="display" style={{ marginTop: space.sm }}>{t('cases.title')}</T>
       </View>
       <View style={{ gap: space.md }}>
-        {cases.map((c) => (
+        {ordered.map((c) => (
           <Card key={c.id} onPress={() => router.push(`/case/${c.id}`)} accent={c.session?.status === 'active' ? color.burgundyBright : undefined} style={[{ padding: space.md }, c.tier === 'plus' && s.plus]}>
             <View style={s.top}>
               <ArtBox art={coverArt(c.id)} width={92} height={124} style={s.thumb} />

@@ -139,6 +139,15 @@ test('the central clue: one catalogue number in two photographs from two differe
   for (const l of ['en', 'tr'] as const) assert.doesNotMatch(tx(def.v2!.deductions.find((x) => x.id === 'd-mt-twice')!.prompt, l), /390|twice|iki kez|fake|sahte/i);
 });
 
+test('the counter-move also takes Konrad’s own statement about the man at the bay (PLAYTEST_V8)', () => {
+  // the player hears it on day 1 (pressing "I never got out of the van"); it shows the bay has no card reader in the way
+  const g = upTo((x) => x.do === 'finale');
+  assert.ok('f-mt-wiik-saw' in g.s.facts, 'the ideal path holds the statement');
+  A.finaleStart(g.ctx(), 'simon');
+  A.finaleAnswer(g.ctx(), 'd-mt-inside');
+  assert.equal(A.finaleAnswer(g.ctx(), 'f-mt-wiik-saw').outcome, 'counter_won');
+});
+
 test('the counter-move: he lays down the staff-door log; the bay rebuts it, a wrong rebuttal twice overturns the round', () => {
   let g = upTo((x) => x.do === 'finale');
   A.finaleStart(g.ctx(), 'simon');
