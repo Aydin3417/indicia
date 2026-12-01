@@ -722,3 +722,16 @@ running confrontation with the culprit.
   (Selma’s text) gives `f-selma-text` (records `s-selma-back`) and `f-heater-corner`. Kessler’s counter exhibit now
   reads “Turin 1772” like every other paper in the case (was 1786, a slip). The case hash of all four cases changed
   (the new `conclusion` field); stored editions keep older sessions playable.
+
+## 19. Wave 17 — the confession is never lost (stream L). Additive.
+
+* **`FinaleView.confessionSeen?: boolean`.** Present only when the finale ended in a confession. `false` while the
+  viewer has not read it yet (per player: a co-op teammate has their own flag). A client opening a closed case plays the
+  confession before the verdict while this is `false` (the app used to skip it for good when it closed on the last
+  reaction).
+* **`POST /sessions/:id/v2/finale/seen`** (no body, free, any member). Marks the confession read for the caller.
+  `V2Event { kind: 'confession_seen', cost: 0, outcome: 'seen' | 'already' }`. Refused `409 { reason: 'phase' }` while
+  the case is open or when it closed without a confession. Stored as `FinaleState.confessionSeen: string[]` (player
+  ids); sessions closed before wave 17 have no list, so their confession replays once.
+* No new case content. The cold cases' Turkish lines now set the vocative off with a comma ("…planlamadım, Komiser.");
+  `COLD_EPOCH` is still a placeholder, so no published edition changed.

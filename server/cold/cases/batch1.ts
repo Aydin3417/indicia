@@ -30,7 +30,7 @@ export const florist: ColdCase = {
     role: B('retired harbour clerk, Greta’s neighbour', 'emekli liman memuru, Greta’nın komşusu'),
     claim: B(
       'I didn’t plan a thing, Komiser. On Monday, around five, I walked past Vik’s on Strandvej, bought a dozen red roses on a whim and went straight to Greta’s. Left them on the step. Never touched the shed.',
-      'Hiçbir şey planlamadım Komiser. Pazartesi beşe doğru Strandvej’deki Vik’in önünden geçiyordum, içimden geldi, bir düzine kırmızı gül aldım, doğru Greta’ya gittim. Kapının önüne bıraktım. Kulübeye elimi bile sürmedim.',
+      'Hiçbir şey planlamadım, Komiser. Pazartesi beşe doğru Strandvej’deki Vik’in önünden geçiyordum, içimden geldi, bir düzine kırmızı gül aldım, doğru Greta’ya gittim. Kapının önüne bıraktım. Kulübeye elimi bile sürmedim.',
     ),
   },
   records: [
@@ -80,7 +80,7 @@ export const storm: ColdCase = {
     role: B('night watchman, Norrhavn boatyard', 'gece bekçisi, Norrhavn tersanesi'),
     claim: B(
       'It was a proper storm, Komiser. Thunder half the night and rain hammering on my roof. You couldn’t hear yourself think. A window could go in across the road and nobody would hear it. It’s all in my log.',
-      'Düpedüz fırtınaydı Komiser. Gecenin yarısı gök gürledi, yağmur çatımı dövüp durdu. İnsan kendi sesini duyamıyordu. Karşıda bir cam inse kimse duymazdı. Hepsi defterimde yazılı.',
+      'Düpedüz fırtınaydı, Komiser. Gecenin yarısı gök gürledi, yağmur çatımı dövüp durdu. İnsan kendi sesini duyamıyordu. Karşıda bir cam inse kimse duymazdı. Hepsi defterimde yazılı.',
     ),
   },
   records: [
@@ -132,7 +132,7 @@ export const wrist: ColdCase = {
     role: B('clerk, harbour office', 'memur, liman idaresi'),
     claim: B(
       'Look at my arm, Komiser. I fell on the ice on the Saturday and broke my right wrist. I haven’t held a pen in that hand since. I’ve been typing with one finger all week, ask anyone.',
-      'Kolumun hâline bakın Komiser. Cumartesi buzda düştüm, sağ bileğim kırıldı. O günden beri o elle kalem tutamıyorum. Bütün hafta tek parmakla yazı yazdım, kime isterseniz sorun.',
+      'Kolumun hâline bakın, Komiser. Cumartesi buzda düştüm, sağ bileğim kırıldı. O günden beri o elle kalem tutamıyorum. Bütün hafta tek parmakla yazı yazdım, kime isterseniz sorun.',
     ),
   },
   records: [
@@ -184,7 +184,7 @@ export const train: ColdCase = {
     role: B('nephew of the owner', 'ev sahibinin yeğeni'),
     claim: B(
       'I took the twenty past three from Hallstedt to Lindby, Komiser, same as every Sunday. Had coffee with my mother, came back on the five past seven. The train goes through Kroken, sure, but I never got off.',
-      'Hallstedt’ten üçü yirmi geçe kalkan trene bindim Komiser, her pazar olduğu gibi. Annemle kahve içtim, yediyi beş geçe kalkanla döndüm. Tren Kroken’den geçiyor, doğru, ama ben inmedim.',
+      'Hallstedt’ten üçü yirmi geçe kalkan trene bindim, Komiser, her pazar olduğu gibi. Annemle kahve içtim, yediyi beş geçe kalkanla döndüm. Tren Kroken’den geçiyor, doğru, ama ben inmedim.',
     ),
   },
   records: [
@@ -234,7 +234,7 @@ export const card: ColdCase = {
     role: B('deckhand on the coaster Ingrid', 'Ingrid koster gemisinde gemici'),
     claim: B(
       'Cigarettes, Komiser, that’s all. Paid with a twenty and got my change. I don’t even have a bank card — they shut mine in April and I never went back for another.',
-      'Sigara Komiser, o kadar. Yirmilik verdim, para üstümü aldım. Banka kartım bile yok; nisanda kapattılar, bir daha da gidip yenisini çıkarmadım.',
+      'Sigara, Komiser, o kadar. Yirmilik verdim, para üstümü aldım. Banka kartım bile yok; nisanda kapattılar, bir daha da gidip yenisini çıkarmadım.',
     ),
   },
   records: [

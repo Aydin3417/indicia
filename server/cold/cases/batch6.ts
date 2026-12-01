@@ -27,7 +27,7 @@ export const longTide: ColdCase = {
     role: B('apprentice, Norrhavn boatyard', 'çırak, Norrhavn tersanesi'),
     claim: B(
       'Friday night I was at Bio Nord, Komiser — the half-past-seven showing of The Long Tide, with my girlfriend. Out at about half nine. I never went near the yard after I locked up.',
-      'Cuma akşamı Bio Nord’daydım Komiser; kız arkadaşımla Uzun Gelgit’in yedi buçuk seansı. Dokuz buçuk gibi çıktık. Ofisi kilitledikten sonra tersanenin yanına bile gitmedim.',
+      'Cuma akşamı Bio Nord’daydım, Komiser; kız arkadaşımla Uzun Gelgit’in yedi buçuk seansı. Dokuz buçuk gibi çıktık. Ofisi kilitledikten sonra tersanenin yanına bile gitmedim.',
     ),
   },
   records: [
@@ -77,7 +77,7 @@ export const bib214: ColdCase = {
     role: B('runner, Hallstedt', 'koşucu, Hallstedt'),
     claim: B(
       'I ran it, Komiser. The green vest crossing the line just after eleven — that’s me, number 412 on my chest. My sister Linn was right behind me. I was nowhere near any car park.',
-      'Koştum Komiser. On biri biraz geçe çizgiyi geçen yeşil atletli benim, göğsümde 412 numara. Kardeşim Linn hemen arkamdaydı. Hiçbir otoparkın yakınında değildim.',
+      'Koştum, Komiser. On biri biraz geçe çizgiyi geçen yeşil atletli benim, göğsümde 412 numara. Kardeşim Linn hemen arkamdaydı. Hiçbir otoparkın yakınında değildim.',
     ),
   },
   records: [
@@ -127,7 +127,7 @@ export const leftShears: ColdCase = {
     role: B('neighbour, keen gardener', 'komşu, meraklı bahçıvan'),
     claim: B(
       'I’m right-handed, Komiser, like everyone in my family. I couldn’t cut a straight line with my left hand to save my life — ask anyone at the garden club.',
-      'Ben sağ elimi kullanırım Komiser, ailemde herkes gibi. Sol elimle düz bir çizgi kesemem, canım çıksa kesemem; bahçe kulübünde kime isterseniz sorun.',
+      'Ben sağ elimi kullanırım, Komiser, ailemde herkes gibi. Sol elimle düz bir çizgi kesemem, canım çıksa kesemem; bahçe kulübünde kime isterseniz sorun.',
     ),
   },
   records: [
@@ -177,7 +177,7 @@ export const noAllergy: ColdCase = {
     role: B('odd jobs, mows Margit’s lawn', 'ufak işler yapıyor, Margit’in çimlerini biçiyor'),
     claim: B(
       'I’ve never been inside Margit’s house, Komiser. I can’t — four cats, and I’m allergic. Ten minutes near a cat and my eyes swell shut. I stay out in the garden.',
-      'Margit Hanım’ın evine hiç girmedim Komiser. Giremem; dört kedi var, ben de alerjiğim. Bir kedinin yanında on dakika dursam gözlerim şişip kapanır. Ben bahçede kalırım.',
+      'Margit Hanım’ın evine hiç girmedim, Komiser. Giremem; dört kedi var, ben de alerjiğim. Bir kedinin yanında on dakika dursam gözlerim şişip kapanır. Ben bahçede kalırım.',
     ),
   },
   records: [
@@ -227,7 +227,7 @@ export const canteenFriday: ColdCase = {
     role: B('cook, Kroken school', 'aşçı, Kroken okulu'),
     claim: B(
       'The 7th was a Friday, Komiser — fish soup day. I was at the hatch from eleven till one, and I carried the cash box to the office at half past one, same as every week.',
-      'Ayın 7’si cumaydı Komiser, balık çorbası günü. On birden bire kadar servis penceresindeydim, para kutusunu da her hafta olduğu gibi bir buçukta müdürlüğe götürdüm.',
+      'Ayın 7’si cumaydı, Komiser, balık çorbası günü. On birden bire kadar servis penceresindeydim, para kutusunu da her hafta olduğu gibi bir buçukta müdürlüğe götürdüm.',
     ),
   },
   records: [
@@ -277,7 +277,7 @@ export const darkLight: ColdCase = {
     role: B('fisherman, boat Tärna', 'balıkçı, Tärna teknesi'),
     claim: B(
       'I was out past Kolholm after cod, Komiser, miles from Brask’s pots. Came home about midnight steering on the Kolholm light, the way I always do. In the dark it’s the only way in.',
-      'Kolholm’un açığında morina peşindeydim Komiser, Brask’ın sepetlerinden fersah fersah uzakta. Gece yarısı gibi döndüm, her zamanki gibi Kolholm fenerine bakarak. Karanlıkta içeri girmenin başka yolu yok.',
+      'Kolholm’un açığında morina peşindeydim, Komiser, Brask’ın sepetlerinden fersah fersah uzakta. Gece yarısı gibi döndüm, her zamanki gibi Kolholm fenerine bakarak. Karanlıkta içeri girmenin başka yolu yok.',
     ),
   },
   records: [
@@ -326,7 +326,7 @@ export const drumKit: ColdCase = {
     role: B('Emil’s mother', 'Emil’in annesi'),
     claim: B(
       'My Emil was at home all Tuesday afternoon, Komiser. I heard him on his drums upstairs from two till five — the whole street heard him. He can’t have been at the school.',
-      'Emil’im salı öğleden sonra boyunca evdeydi Komiser. İkiden beşe kadar üst katta davul çaldığını duydum; bütün sokak duydu. Okulda olamaz.',
+      'Emil’im salı öğleden sonra boyunca evdeydi, Komiser. İkiden beşe kadar üst katta davul çaldığını duydum; bütün sokak duydu. Okulda olamaz.',
     ),
   },
   records: [
@@ -376,7 +376,7 @@ export const cardOnly: ColdCase = {
     role: B('selling an e-bike online', 'internette elektrikli bisiklet satıyor'),
     claim: B(
       'From three till four I was in Kaffebaren on the square, Komiser, coffee and a bun at the window. Paid cash, so you won’t find it on any statement — but I was there the whole hour.',
-      'Üçten dörde kadar meydandaki Kaffebaren’daydım Komiser, pencerenin önünde kahveyle çörek. Nakit ödedim, o yüzden hiçbir hesap dökümünde bulamazsınız; ama bir saat boyunca oradaydım.',
+      'Üçten dörde kadar meydandaki Kaffebaren’daydım, Komiser, pencerenin önünde kahveyle çörek. Nakit ödedim, o yüzden hiçbir hesap dökümünde bulamazsınız; ama bir saat boyunca oradaydım.',
     ),
   },
   records: [
@@ -426,7 +426,7 @@ export const stitches: ColdCase = {
     role: B('barred from the Anchor in October', 'ekimde Anchor’dan men edildi'),
     claim: B(
       'I sat in that waiting room from eight till nearly midnight, Komiser, while they saw to my wife’s hand. You don’t leave her alone at a time like that. I wasn’t anywhere near the Anchor.',
-      'Sekizden neredeyse gece yarısına kadar o bekleme salonunda oturdum Komiser, karımın eline bakıyorlardı. Öyle bir anda insan karısını yalnız bırakmaz. Anchor’ın yakınından bile geçmedim.',
+      'Sekizden neredeyse gece yarısına kadar o bekleme salonunda oturdum, Komiser, karımın eline bakıyorlardı. Öyle bir anda insan karısını yalnız bırakmaz. Anchor’ın yakınından bile geçmedim.',
     ),
   },
   records: [
@@ -476,7 +476,7 @@ export const scooter: ColdCase = {
     role: B('seen in Kroken that afternoon', 'o öğleden sonra Kroken’de görülmüş'),
     claim: B(
       'I left Lindby at seven on the dot, Komiser, on one of those rental scooters, and rode the whole thirty kilometres of coast road without stopping. Locked it outside the Anchor at two minutes to eight.',
-      'Lindby’den tam yedide çıktım Komiser, o kiralık scooterlardan biriyle; sahil yolunun otuz kilometresini durmadan sürdüm. Sekize iki kala Anchor’ın önünde kilitledim.',
+      'Lindby’den tam yedide çıktım, Komiser, o kiralık scooterlardan biriyle; sahil yolunun otuz kilometresini durmadan sürdüm. Sekize iki kala Anchor’ın önünde kilitledim.',
     ),
   },
   records: [
@@ -525,7 +525,7 @@ export const newOffice: ColdCase = {
     role: B('fisherman, berth 1 for thirty years', 'balıkçı, otuz yıldır 1 numarada'),
     claim: B(
       'Sten handed me that letter himself, Komiser, in May 2024, across his desk in the new office up in the Fish Hall. Berth 1 is mine, in writing. The new man can’t take it off me.',
-      'O mektubu bana Sten kendi eliyle verdi Komiser, 2024 mayısında, balık halinin üst katındaki yeni ofiste, masasının üstünden. 1 numara benim, yazılı. Yeni gelen onu elimden alamaz.',
+      'O mektubu bana Sten kendi eliyle verdi, Komiser, 2024 mayısında, balık halinin üst katındaki yeni ofiste, masasının üstünden. 1 numara benim, yazılı. Yeni gelen onu elimden alamaz.',
     ),
   },
   records: [
@@ -574,7 +574,7 @@ export const thinIce: ColdCase = {
     role: B('father of two, lives by the pond', 'iki çocuk babası, gölün kenarında oturuyor'),
     claim: B(
       'We skated all afternoon, Komiser, the kids and me — right across the middle to the south end and back, again and again. From out there you can see the hut. Nobody went near it.',
-      'Bütün öğleden sonra paten kaydık Komiser, çocuklar ve ben; ortadan güney ucuna, oradan geri, defalarca. Oradan kulübe görünür. Yanına kimse gitmedi.',
+      'Bütün öğleden sonra paten kaydık, Komiser, çocuklar ve ben; ortadan güney ucuna, oradan geri, defalarca. Oradan kulübe görünür. Yanına kimse gitmedi.',
     ),
   },
   records: [
@@ -625,7 +625,7 @@ export const buzzer: ColdCase = {
     role: B('resident, flat 3B', 'apartman sakini, 3B dairesi'),
     claim: B(
       'I was in bed by eleven, Komiser, and slept right through. Nobody rang my bell, and I certainly let nobody in. Whoever got into the cellars found some other way.',
-      'On birde yataktaydım Komiser, sabaha kadar deliksiz uyudum. Zilimi kimse çalmadı, ben de kesinlikle kimseyi içeri almadım. Bodruma kim girdiyse başka bir yol bulmuş.',
+      'On birde yataktaydım, Komiser, sabaha kadar deliksiz uyudum. Zilimi kimse çalmadı, ben de kesinlikle kimseyi içeri almadım. Bodruma kim girdiyse başka bir yol bulmuş.',
     ),
   },
   records: [
@@ -675,7 +675,7 @@ export const fullHouse: ColdCase = {
     role: B('Ingrid Falk’s nephew', 'Ingrid Falk’ın yeğeni'),
     claim: B(
       'I took the last water taxi over on Saturday, Komiser, and slept at the guesthouse — they had a room free, luckily. Came back on the first boat on Sunday. I was nowhere near Kroken Road.',
-      'Cumartesi son deniz taksisiyle karşıya geçtim Komiser, geceyi pansiyonda geçirdim; şans eseri boş bir odaları vardı. Pazar ilk tekneyle döndüm. Kroken Yolu’nun yakınında bile değildim.',
+      'Cumartesi son deniz taksisiyle karşıya geçtim, Komiser, geceyi pansiyonda geçirdim; şans eseri boş bir odaları vardı. Pazar ilk tekneyle döndüm. Kroken Yolu’nun yakınında bile değildim.',
     ),
   },
   records: [
@@ -725,7 +725,7 @@ export const twelveSpoons: ColdCase = {
     role: B('volunteer, Kroken boat museum', 'gönüllü, Kroken tekne müzesi'),
     claim: B(
       'There have only ever been eleven spoons in case 3, Komiser — the twelfth went missing long before I came. I count them every month. Nothing went this winter.',
-      '3 numaralı vitrinde hep on bir kaşık vardı Komiser; on ikincisi ben gelmeden çok önce kaybolmuş. Her ay sayarım. Bu kış hiçbir şey eksilmedi.',
+      '3 numaralı vitrinde hep on bir kaşık vardı, Komiser; on ikincisi ben gelmeden çok önce kaybolmuş. Her ay sayarım. Bu kış hiçbir şey eksilmedi.',
     ),
   },
   records: [

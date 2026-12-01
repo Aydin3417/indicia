@@ -10,7 +10,7 @@ import { Wordmark } from '../../src/components/Wordmark';
 import { Scrim } from '../../src/components/Scrim';
 import { CoverCard } from '../../src/art/components';
 import { useHq, difficultyLabel, caseHref, caseStars } from '../../src/state/hq';
-import { hqHeading } from '../../src/state/catalog';
+import { hqHeading, nextCase } from '../../src/state/catalog';
 import { toast } from '../../src/state/toasts';
 import { applyAssistDefault } from '../../src/state/assist';
 import { api, ApiFailure } from '../../src/api/client';
@@ -32,11 +32,16 @@ export default function Headquarters() {
   if (error && !profile) return <ErrorState message={error} onRetry={refresh} />;
   if (!cases || !profile) return <Loading label={t('hq.loading')} />;
 
-  // the most recently played open case, not the first in catalogue order (an abandoned tutorial used to hold this slot)
-  const active = cases
-    .filter((c) => c.session?.status === 'active')
-    .sort((a, b) => (b.session?.updatedAt ?? 0) - (a.session?.updatedAt ?? 0))[0];
-  const featured = active ?? cases.find((c) => !c.session) ?? cases[0];
+  // W17: the same pick as the verdict's "what next" (src/state/catalog.ts nextCase): the open investigation most recently
+  // touched, else the best unplayed case for this player (a Plus player is offered an unplayed Plus case before free
+  // Kessler, PLAYTEST_V8), else a Plus teaser for a free player, else the weakest case to replay; the last closed case
+  // when everything is at three stars
+  const pick = nextCase(cases, { plus: profile.plan === 'plus' });
+  const picked = pick && pick.kind !== 'cold' ? cases.find((c) => c.id === pick.id) : undefined;
+  const active = pick?.kind === 'resume' ? picked : undefined;
+  const lastClosed = cases.filter((c) => c.session?.status === 'closed').sort((a, b) => (b.session?.updatedAt ?? 0) - (a.session?.updatedAt ?? 0))[0];
+  const featured = picked ?? lastClosed ?? cases[0];
+  const teaser = pick?.kind === 'teaser';
   // W15-U: a player with the default name gets the rank as the heading ("Komiser" over "Başkomiser" read as a clash)
   const heading = hqHeading(profile.displayName, ['Investigator', t('desk.room.investigator')], t('desk.room.investigator'), profile.rank);
   const next = profile.nextRank;
@@ -98,6 +103,7 @@ export default function Headquarters() {
               title={featured.title}
               tagline={featured.tagline}
               right={active ? <Tag label={t('hq.inProgress')} tint={color.burgundyBright} />
+                : teaser ? <Tag label={t('hq.planPlusName')} tint={color.amber} />
                 : caseStars(featured) !== undefined ? <Stars count={caseStars(featured)!} />
                 : <Tag label={difficultyLabel(featured.difficulty)} tint={color.textDim} />}
             >

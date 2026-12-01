@@ -539,6 +539,7 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
       }) : [],
       collapse: !f.culprit && inn ? { defence: L(inn.defence), text: L(inn.collapse) } : undefined,
       confession: f.outcome === 'confession' ? L(v2.finale.confession.line) : undefined,
+      ...(f.outcome === 'confession' ? { confessionSeen: !!viewerId && (f.confessionSeen ?? []).includes(viewerId) } : {}),
       ...(f.counter && v2.finale.counter ? {
         counter: {
           afterRound: v2.finale.counter.afterRound, defence: L(v2.finale.counter.defence), exhibit: L(v2.finale.counter.exhibit),

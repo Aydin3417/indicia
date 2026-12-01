@@ -113,6 +113,8 @@ export interface FinaleState {
   outcome?: 'confession' | 'charged' | 'weak' | 'wrongful';
   stars?: { truth: boolean; proof: boolean; clock: boolean };
   closedAt?: number;
+  /** wave 17: players who have read the confession (a reopened case replays it until then) */
+  confessionSeen?: string[];
 }
 
 export interface V2State {

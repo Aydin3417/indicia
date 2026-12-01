@@ -2,7 +2,7 @@
 // ALL_CASES), so the last entry is the newest release. No React here: node:test covers it (catalog.test.ts).
 import type { CaseSummary } from '../../shared/api';
 
-type Entry = Pick<CaseSummary, 'id' | 'tier' | 'tutorial' | 'session'>;
+type Entry = Pick<CaseSummary, 'id' | 'tier' | 'tutorial' | 'session'> & Partial<Pick<CaseSummary, 'locked' | 'bestStars'>>;
 
 /**
  * The paywall's hero: the case the player tapped (if it has a cover), else the newest Plus case that has a cover,
@@ -46,4 +46,52 @@ export function libraryOrder<T extends Entry>(cases: readonly T[]): T[] {
 /** A title that never breaks inside itself in a run-on list ("Kül ve / Sır" on the paywall). */
 export function keepTogether(title: string): string {
   return title.replace(/ /g, '\u00a0');
+}
+
+/**
+ * What the player should do next (W17, PLAYTEST_V8 friction 3). One answer for the verdict's "what next" and the HQ
+ * "on your desk" card, so the two never disagree.
+ *
+ * * `resume` — an investigation still open (the most recently touched one).
+ * * `case` — an unplayed case the player can open. A brand-new player gets the tutorial; after that, a Plus player
+ *   gets the newest unplayed Plus case first (what they paid for), then unplayed free cases in catalogue order; a free
+ *   player gets the next unplayed free case.
+ * * `teaser` — a free player who has played every free case: the newest unplayed Plus case, behind the paywall.
+ * * `cold` — nothing new is left and today's cold case is still open.
+ * * `replay` — nothing new is left: the case with the fewest best stars under three (catalogue order on a tie).
+ * * `null` — every case at three stars and the cold case done.
+ *
+ * `after` is the case just closed (never suggested; its catalogue entry may still read "active" until refreshed).
+ * Ownership is read from `locked` (the server's entitlement check), with `plus` as the fallback for old entries.
+ */
+export type NextPick =
+  | { kind: 'resume' | 'case' | 'teaser' | 'replay'; id: string }
+  | { kind: 'cold' };
+
+export function nextCase(
+  cases: readonly Entry[] | null | undefined,
+  opts: { plus: boolean; after?: string; coldOpen?: boolean },
+): NextPick | null {
+  const all = (cases ?? []).filter((c) => c.id !== opts.after);
+  const owned = (c: Entry) => (c.locked !== undefined ? !c.locked : c.tier === 'free' || opts.plus);
+  const open = all.filter((c) => c.session?.status === 'active' && owned(c))
+    .sort((a, b) => (b.session?.updatedAt ?? 0) - (a.session?.updatedAt ?? 0))[0];
+  if (open) return { kind: 'resume', id: open.id };
+  const tutorial = all.find((c) => c.tutorial);
+  if (tutorial && !tutorial.session && !opts.after && !all.some((c) => c.session)) return { kind: 'case', id: tutorial.id };
+  const fresh = all.filter((c) => !c.session && !c.tutorial);
+  const newestFirst = (list: Entry[]) => [...list].reverse();
+  if (opts.plus) {
+    const plusCase = newestFirst(fresh.filter((c) => c.tier === 'plus' && owned(c)))[0];
+    if (plusCase) return { kind: 'case', id: plusCase.id };
+  }
+  const next = fresh.find(owned);
+  if (next) return { kind: 'case', id: next.id };
+  const teaser = newestFirst(fresh.filter((c) => !owned(c)))[0];
+  if (teaser) return { kind: 'teaser', id: teaser.id };
+  if (opts.coldOpen) return { kind: 'cold' };
+  const stars = (c: Entry) => c.bestStars ?? c.session?.stars ?? 0;
+  const replay = all.filter((c) => !c.tutorial && owned(c) && c.session?.status === 'closed' && stars(c) < 3)
+    .reduce<Entry | undefined>((best, c) => (!best || stars(c) < stars(best) ? c : best), undefined);
+  return replay ? { kind: 'replay', id: replay.id } : null;
 }

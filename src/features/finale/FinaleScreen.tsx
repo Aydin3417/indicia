@@ -18,6 +18,11 @@ import { hydrateSessionMemory, useSessionMemory } from '../../state/session';
 import { Notebook } from '../notebook/Notebook';
 import { MEDAL_ART, PROSECUTOR_ART, rankInsignia } from '../../theme/keyArt';
 import { playSound } from '../../sound';
+import { router } from 'expo-router';
+import { useT } from '../../i18n';
+import { useHq } from '../../state/hq';
+import { nextCase } from '../../state/catalog';
+import { HqDailyCard, useDaily } from '../daily/HqDailyCard';
 
 export interface FinaleScreenProps {
   view: InvestigationView;
@@ -48,6 +53,8 @@ type Beat =
   | { k: 'debrief' };
 
 function initialBeat(view: InvestigationView): Beat {
+  // W17: a confession the player never read (the app closed on the last reaction) plays again before the verdict
+  if (view.phase === 'closed' && view.result?.outcome === 'confession' && view.finale?.confession && view.finale.confessionSeen === false) return { k: 'confession' };
   if (view.phase === 'closed' && view.result) return { k: 'verdict' };
   if (view.phase === 'finale' && view.finale) return { k: 'round' };
   return { k: 'intro' };
@@ -90,6 +97,11 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
   useEffect(() => {
     if (follower && view.result && beat.k === 'round') setBeat(view.result.outcome === 'confession' && view.finale?.confession ? { k: 'confession' } : { k: 'verdict' });
   }, [follower, view.result, view.finale?.confession, beat.k]);
+
+  // W17: the confession counts as read once the player moves on from it (free; until then a reopen replays it)
+  const markSeen = () => {
+    if (view.finale?.confessionSeen === false) act('/finale/seen').catch(() => undefined);
+  };
 
   const afterRound = () => {
     if (view.result) setBeat(view.result.outcome === 'confession' && view.finale?.confession ? { k: 'confession' } : { k: 'verdict' });
@@ -158,7 +170,7 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
       break;
     case 'confession':
       body = (
-        <Beat eyebrow={t('finale.confession.eyebrow')} action={<Btn label={t('finale.toVerdict')} onPress={() => setBeat({ k: 'verdict' })} />}>
+        <Beat eyebrow={t('finale.confession.eyebrow')} action={<Btn label={t('finale.toVerdict')} onPress={() => { markSeen(); setBeat({ k: 'verdict' }); }} />}>
           <Portrait s={suspect(view.finale?.accusedId)} name={view.finale?.accusedName} />
           <Quote text={view.finale?.confession ?? ''} t={t} delay={300} />
           <View style={{ marginTop: space.xl }}>
@@ -889,6 +901,8 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
         <Text style={s.starCount}>{fmt(t('finale.verdict.count'), { n: r.starCount })}</Text>
       </Rise>
       <RankBar t={t} delay={after + 200} />
+      {/* W17: the daily cold case, compact: unsolved → the streak it keeps; settled → tomorrow's countdown */}
+      <Rise delay={after + 250}><HqDailyCard compact /></Rise>
       {/* the explanations stay one tap away, folded */}
       <Rise delay={after + 300} style={{ marginTop: space.lg }}>
         <Pressable onPress={() => { feel('light'); setWhy((w) => !w); }} accessibilityRole="button" accessibilityState={{ expanded: why }} hitSlop={8} style={s.whyToggle} testID="verdict-why">
@@ -956,8 +970,26 @@ function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; o
   const r = view.result!;
   const d = r.debrief;
   const missed = d.decisiveMissed.length + d.liesMissed.length;
+  // W17: one strong next action (the best next case for this player, or today's cold case), the file closes either way
+  const { next } = useNextAction(view);
+  const confession = r.outcome === 'confession' ? view.finale?.confession : undefined;
   return (
-    <Beat eyebrow={t('finale.debrief.eyebrow')} action={<Btn label={t('finale.debrief.done')} onPress={onDone} />}>
+    <Beat
+      eyebrow={t('finale.debrief.eyebrow')}
+      action={next ? (
+        <>
+          <Btn label={next.button} onPress={next.go} />
+          <Btn label={t('w17.next.home')} kind="ghost" small onPress={onDone} />
+        </>
+      ) : <Btn label={t('finale.debrief.done')} onPress={onDone} />}
+    >
+      {confession ? (
+        <View style={s.confQuote} testID="debrief-confession">
+          <Eyebrow>{t('w17.confession.quote')}</Eyebrow>
+          <Text style={s.confText}>“{confession}”</Text>
+          <Text style={s.confWho}>— {view.finale?.accusedName}</Text>
+        </View>
+      ) : null}
       <Text style={s.h1}>{fmt(t('finale.debrief.killer'), { killer: d.killerName, victim: view.briefing.victim.name })}</Text>
       <View style={{ gap: space.md, marginTop: space.lg }}>
         {d.narrative.map((p, i) => (
@@ -980,7 +1012,76 @@ function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; o
         <Ledger k={t('finale.debrief.deductions')} v={`${r.deductionsConfirmed}/${r.deductionsTotal}`} />
         <Ledger k={t('finale.debrief.left')} v={duration(t, 'finale', r.minutesLeft)} />
       </View>
+
+      {next ? <NextCard next={next} /> : null}
+      {/* room for the second button in the action bar */}
+      {next ? <View style={{ height: 48 }} /> : null}
     </Beat>
+  );
+}
+
+// ─────────────────────────────────────────────────────────── W17: what next
+
+interface NextAction {
+  kind: 'resume' | 'case' | 'teaser' | 'replay' | 'cold';
+  eyebrow: string;
+  title: string;
+  sub?: string;
+  caseId?: string;
+  button: string;
+  go: () => void;
+}
+
+/**
+ * The verdict's one next action: `nextCase` (shared with HQ's "on your desk") over a fresh catalogue, with today's
+ * cold case when nothing new is left. null while the catalogue loads, or when there is nothing to offer.
+ */
+function useNextAction(view: InvestigationView): { next: NextAction | null } {
+  const t = useT();
+  const { cases, profile } = useHq();
+  // the catalogue still says this case is open until it is fetched again (stars and status change on close)
+  useEffect(() => { useHq.getState().refresh(); }, []);
+  const daily = useDaily();
+  if (!cases || !profile) return { next: null };
+  const coldOpen = !!daily && daily.view.play.status !== 'solved' && daily.view.play.status !== 'failed';
+  const pick = nextCase(cases, { plus: profile.plan === 'plus', after: view.case.id, coldOpen });
+  if (!pick) return { next: null };
+  const leave = (href: string) => {
+    useHq.getState().refresh();
+    router.replace('/hq');
+    router.push(href as never);
+  };
+  if (pick.kind === 'cold') {
+    return { next: {
+      kind: 'cold', eyebrow: t('w17.next.eyebrow.cold'), title: daily ? `${t('w17.next.cold')} #${daily.view.number}` : t('w17.next.cold'),
+      sub: daily?.view.case.title ?? t('w17.next.coldWhy'), button: t('w17.next.cold'), go: () => leave('/daily'),
+    } };
+  }
+  const c = cases.find((x) => x.id === pick.id);
+  if (!c) return { next: null };
+  const byKind = {
+    resume: { eyebrow: 'w17.next.eyebrow.resume', button: 'w17.next.resume', href: c.session ? `/desk/${c.session.id}` : `/case/${c.id}` },
+    case: { eyebrow: 'w17.next.eyebrow.case', button: 'w17.next.open', href: `/case/${c.id}` },
+    teaser: { eyebrow: 'w17.next.eyebrow.teaser', button: 'w17.next.teaser', href: `/premium?source=next&case=${c.id}` },
+    replay: { eyebrow: 'w17.next.eyebrow.replay', button: 'w17.next.replay', href: `/case/${c.id}` },
+  }[pick.kind];
+  return { next: {
+    kind: pick.kind, eyebrow: t(byKind.eyebrow), title: c.title, caseId: c.id, button: t(byKind.button), go: () => leave(byKind.href),
+    sub: pick.kind === 'replay' ? fmt(t('w17.next.replayWhy'), { n: c.bestStars ?? c.session?.stars ?? 0 }) : c.tagline,
+  } };
+}
+
+function NextCard({ next }: { next: NextAction }) {
+  const cover = next.caseId ? coverArt(next.caseId) : undefined;
+  return (
+    <Pressable onPress={() => { feel('light'); next.go(); }} accessibilityRole="button" accessibilityLabel={`${next.eyebrow}: ${next.title}`} style={({ pressed }) => [s.nextCard, pressed && { opacity: 0.85 }]} testID="debrief-next">
+      {cover ? <Image source={cover.src} style={s.nextCover} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      <View style={{ flex: 1 }}>
+        <Eyebrow tint={color.amber}>{next.eyebrow}</Eyebrow>
+        <Text style={s.nextTitle} numberOfLines={2}>{next.title}</Text>
+        {next.sub ? <Text style={s.dim} numberOfLines={2}>{next.sub}</Text> : null}
+      </View>
+    </Pressable>
   );
 }
 
@@ -999,6 +1100,15 @@ function Line({ ok, text }: { ok?: boolean; text: string }) {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.bg },
+  confQuote: { marginTop: space.md, paddingLeft: space.md, borderLeftWidth: 2, borderLeftColor: color.amber, gap: 6 },
+  confText: { fontFamily: font.serif, fontStyle: 'italic', fontSize: 18, lineHeight: 26, color: color.text },
+  confWho: { fontFamily: font.mono, fontSize: 12, color: color.textDim },
+  nextCard: {
+    flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.xxl, padding: space.md, borderRadius: radius.md,
+    borderWidth: 1, borderColor: color.amber, backgroundColor: color.surface,
+  },
+  nextCover: { width: 56, height: 74, borderRadius: radius.sm },
+  nextTitle: { fontFamily: font.serif, fontSize: 20, lineHeight: 25, color: color.text, marginTop: 2 },
   page: { padding: space.lg, paddingTop: space.xl, width: '100%', maxWidth: 640, alignSelf: 'center' },
   column: { width: '100%', maxWidth: 608, alignSelf: 'center', gap: space.sm },
   panel: {

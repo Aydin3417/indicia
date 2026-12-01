@@ -1,3 +1,3 @@
 export { DailyScreen } from './DailyScreen';
-export { HqDailyCard } from './HqDailyCard';
+export { HqDailyCard, useDaily } from './HqDailyCard';
 export { shareResult, hhmm } from './share';

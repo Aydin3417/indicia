@@ -693,6 +693,11 @@ export class GameService {
     return this.actV2(userId, sessionId, hint, (ctx) => v2.setAssist(ctx, level));
   }
 
+  /** Wave 17: the viewer has read the confession (free; a reopened case replays it until then). */
+  confessionSeen(userId: string, sessionId: string, hint?: Locale) {
+    return this.actV2(userId, sessionId, hint, (ctx) => v2.confessionSeen(ctx));
+  }
+
   collectFact(userId: string, sessionId: string, evidenceId: string, key: string, hint?: Locale) {
     return this.actV2(userId, sessionId, hint, (ctx) => v2.collect(ctx, evidenceId, key), {
       activity: (e) => (e.newFacts?.length ? ['act_fact', []] : null),

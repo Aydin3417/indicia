@@ -933,6 +933,21 @@ export function setAssist(ctx: Ctx, level: AssistLevel): V2Event {
   return { kind: 'assist', ok: true, cost: 0, outcome: level };
 }
 
+/**
+ * Wave 17 (PLAYTEST_V8): the viewer has read the confession. Until then a reopened case replays it before the verdict
+ * (an app closed on the last reaction used to skip it for good). Free, per player, idempotent (`outcome: 'already'`).
+ */
+export function confessionSeen(ctx: Ctx): V2Event {
+  const { s } = need(ctx);
+  const f = s.finale;
+  if (!f || f.status !== 'done' || f.outcome !== 'confession') fail(ctx, 'phase_closed', 'conflict', 'phase');
+  const who = ctx.actorId ?? ctx.st.hostId;
+  const seen = (f.confessionSeen ??= []);
+  if (seen.includes(who)) return { kind: 'confession_seen', ok: true, cost: 0, outcome: 'already' };
+  seen.push(who);
+  return { kind: 'confession_seen', ok: true, cost: 0, outcome: 'seen' };
+}
+
 /** The shortest and longest deliberate wait (minutes). */
 export const WAIT_MIN = 15;
 export const WAIT_MAX = 240;
