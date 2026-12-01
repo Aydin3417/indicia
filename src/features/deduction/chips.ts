@@ -81,6 +81,49 @@ export function tokenize(prompt: string, blanks: DeductionBlankView[] = []): Tok
   return out;
 }
 
+/**
+ * The prompt as layout units for the editor's wrapping row (W15-U): every free word is its own unit, and a blank
+ * carries the text glued to it with no space ("{x}." → the slot plus "."), so punctuation never floats a gap away
+ * from the chip ("çekti ." in PLAYTEST_V7).
+ */
+export type FlowUnit = { kind: 'word'; text: string } | { kind: 'blank'; id: string; before?: string; after?: string };
+
+export function flowUnits(tokens: Token[]): FlowUnit[] {
+  // pieces with "is there whitespace before me?", then runs of pieces with no whitespace between them
+  type Piece = { text?: string; id?: string; spaced: boolean };
+  const pieces: Piece[] = [];
+  let spaced = false;
+  for (const tk of tokens) {
+    if (tk.kind === 'blank') { pieces.push({ id: tk.id, spaced }); spaced = false; continue; }
+    for (const part of tk.text.split(/(\s+)/)) {
+      if (!part) continue;
+      if (!part.trim()) { spaced = true; continue; }
+      pieces.push({ text: part, spaced });
+      spaced = false;
+    }
+  }
+  const runs: Piece[][] = [];
+  for (const p of pieces) {
+    if (!runs.length || p.spaced) runs.push([p]);
+    else runs[runs.length - 1].push(p);
+  }
+  const out: FlowUnit[] = [];
+  for (const run of runs) {
+    if (!run.some((p) => p.id)) { out.push({ kind: 'word', text: run.map((p) => p.text).join('') }); continue; }
+    let before = '';
+    let last: Extract<FlowUnit, { kind: 'blank' }> | undefined;
+    for (const p of run) {
+      if (p.id) {
+        last = { kind: 'blank', id: p.id, ...(before ? { before } : {}) };
+        out.push(last);
+        before = '';
+      } else if (last) last.after = (last.after ?? '') + p.text;
+      else before += p.text;
+    }
+  }
+  return out;
+}
+
 /** The prompt as plain text, with blanks shown as a line or as their accepted fill. */
 export function sentence(view: InvestigationView, d: DeductionView, blankText = '____', index = chipIndex(view)): string {
   return tokenize(d.prompt, d.blanks).map((tk) => {

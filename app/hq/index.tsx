@@ -10,6 +10,7 @@ import { Wordmark } from '../../src/components/Wordmark';
 import { Scrim } from '../../src/components/Scrim';
 import { CoverCard } from '../../src/art/components';
 import { useHq, difficultyLabel, caseHref, caseStars } from '../../src/state/hq';
+import { hqHeading } from '../../src/state/catalog';
 import { toast } from '../../src/state/toasts';
 import { applyAssistDefault } from '../../src/state/assist';
 import { api, ApiFailure } from '../../src/api/client';
@@ -36,7 +37,8 @@ export default function Headquarters() {
     .filter((c) => c.session?.status === 'active')
     .sort((a, b) => (b.session?.updatedAt ?? 0) - (a.session?.updatedAt ?? 0))[0];
   const featured = active ?? cases.find((c) => !c.session) ?? cases[0];
-  const name = profile.displayName === 'Investigator' ? t('desk.room.investigator') : profile.displayName;
+  // W15-U: a player with the default name gets the rank as the heading ("Komiser" over "Başkomiser" read as a clash)
+  const heading = hqHeading(profile.displayName, ['Investigator', t('desk.room.investigator')], t('desk.room.investigator'), profile.rank);
   const next = profile.nextRank;
   const progress = next ? profile.stars / Math.max(1, profile.stars + next.needed) : 1;
   // the free-question allowance is shown only once the player has used it (product.md F3: don't frame a new
@@ -60,11 +62,20 @@ export default function Headquarters() {
         </View>
         <Animated.View entering={FadeIn.duration(400)} style={s.deskFoot}>
           <Eyebrow tint={color.amber}>{t('hq.eyebrow')}</Eyebrow>
-          <T v="title" style={{ marginTop: 4, fontSize: 28, lineHeight: 33 }} numberOfLines={1}>{name}</T>
-          <View style={s.rankLine}>
-            <Image source={rankInsignia(profile.rankIndex)} style={s.insignia} accessibilityIgnoresInvertColors />
-            <T v="small" style={{ color: color.text }}>{profile.rank}</T>
-          </View>
+          {heading.rankLine ? (
+            <>
+              <T v="title" style={{ marginTop: 4, fontSize: 28, lineHeight: 33 }} numberOfLines={1}>{heading.title}</T>
+              <View style={s.rankLine}>
+                <Image source={rankInsignia(profile.rankIndex)} style={s.insignia} accessibilityIgnoresInvertColors />
+                <T v="small" style={{ color: color.text }}>{profile.rank}</T>
+              </View>
+            </>
+          ) : (
+            <View style={[s.rankLine, { marginTop: 4, gap: space.sm }]}>
+              <Image source={rankInsignia(profile.rankIndex)} style={s.insigniaBig} accessibilityIgnoresInvertColors />
+              <T v="title" style={{ fontSize: 28, lineHeight: 33, flexShrink: 1 }} numberOfLines={1}>{heading.title}</T>
+            </View>
+          )}
           {next ? (
             <View style={s.rankRow}>
               <View style={s.bar}><View style={[s.barFill, { width: `${Math.round(progress * 100)}%` }]} /></View>
@@ -202,6 +213,7 @@ const s = StyleSheet.create({
   rankRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 6 },
   rankLine: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   insignia: { width: 26, height: 26, borderRadius: 4 },
+  insigniaBig: { width: 34, height: 34, borderRadius: 4 },
   bar: { height: 4, width: 72, borderRadius: 2, backgroundColor: 'rgba(232,229,222,0.16)', overflow: 'hidden' },
   barFill: { height: 4, backgroundColor: color.amber },
   body: { marginTop: space.md },

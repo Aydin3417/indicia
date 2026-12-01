@@ -14,6 +14,8 @@ import { fmtMinutes, useT } from '../../i18n';
 import { useFeelCue } from '../../feel';
 import { useDesk } from '../../state/desk';
 import { useChrome } from './chrome';
+import { starChipParts } from './starChip';
+import { usePrefs } from '../../state/prefs';
 import { color, font, radius, space } from '../../theme/tokens';
 
 /** Lab countdown in the strip: "3:30" (hours:minutes). */
@@ -57,6 +59,12 @@ export function TopStrip({ view }: { view: InvestigationView }) {
 
   const collapsed = useChrome((st) => st.collapsed);
   const [starOpen, setStarOpen] = useState(false);
+  // W15-U: the first time a player meets a live Clock star, its sentence and what it needs stay open under the
+  // strip until they say "got it" (PLAYTEST_V7: the only star whose rule was never shown before the verdict)
+  const prefsReady = usePrefs((p) => p.ready);
+  const starTaught = usePrefs((p) => p.coached.includes('clockStar'));
+  const teachStar = prefsReady && !starTaught && view.clock.clockStar?.state === 'open' && phase === 'investigating';
+  const learnStar = () => { tap(); usePrefs.getState().markCoached('clockStar'); setStarOpen(false); };
   useEffect(() => {
     if (!starOpen) return;
     const h = setTimeout(() => setStarOpen(false), 5000);
@@ -92,7 +100,7 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           ) : null}
         </Pressable>
 
-        {collapsed ? null : <StarChip view={view} open={starOpen} onToggle={() => { tap(); setStarOpen((o) => !o); }} />}
+        {collapsed ? null : <StarChip view={view} open={starOpen || teachStar} onToggle={teachStar ? learnStar : () => { tap(); setStarOpen((o) => !o); }} />}
 
         <Pressable
           onPress={() => { tap(); router.navigate(`${base}?focus=lab&at=${Date.now()}`); }}
@@ -119,7 +127,7 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           <Icon name="gavel" size={17} tint={waiting ? color.text : color.textDim} />
         </Pressable>
       </View>
-      {starOpen && !collapsed ? <StarLine view={view} /> : null}
+      {teachStar && !collapsed ? <StarLine view={view} teach onLearn={learnStar} /> : starOpen && !collapsed ? <StarLine view={view} /> : null}
     </View>
   );
 }
@@ -129,26 +137,27 @@ function StarChip({ view, open, onToggle }: { view: InvestigationView; open: boo
   const t = useT();
   const star = view.clock.clockStar;
   if (!star || view.phase === 'closed') return null;
-  const today = star.by.day === view.clock.day;
-  const label = star.state === 'won' ? '✓' : star.state === 'lost' ? '—'
-    : star.work !== undefined ? fmtMinutes(t, star.work)
-    : today ? star.by.label : t('w10.star.chipDay', { d: star.by.day, time: star.by.label });
+  // "★ G2 13:00" was cryptic (PLAYTEST_V7): a caption for the day over the time, in words
+  const { caption, main } = starChipParts(t, star, view.clock.day);
   return (
     <Pressable
       onPress={onToggle}
       style={({ pressed }) => [s.starChip, open && { borderColor: color.amber }, { opacity: pressed ? 0.75 : star.state === 'lost' ? 0.6 : 1 }]}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
-      accessibilityLabel={t('w10.star.a11y')}
+      accessibilityLabel={[t('w10.star.a11y'), caption, main.replace(/^[★☆]\s*/, '')].filter(Boolean).join(': ')}
       testID="strip-star-chip"
     >
-      <Text style={[s.starChipText, star.state === 'lost' && { color: color.textFaint }]} numberOfLines={1}>{star.state === 'lost' ? '☆' : '★'} {label}</Text>
+      <View style={{ alignItems: 'center' }}>
+        {caption ? <Text style={s.starChipCaption} numberOfLines={1}>{caption}</Text> : null}
+        <Text style={[s.starChipText, star.state === 'lost' && { color: color.textFaint }]} numberOfLines={1}>{main}</Text>
+      </View>
     </Pressable>
   );
 }
 
 /** The Clock star made legible (PLAYTEST_V2 §7.10): the latest moment to reach the prosecutor and still earn it. */
-function StarLine({ view }: { view: InvestigationView }) {
+function StarLine({ view, teach, onLearn }: { view: InvestigationView; teach?: boolean; onLearn?: () => void }) {
   const t = useT();
   const star = view.clock.clockStar;
   if (!star || view.phase === 'closed') return null;
@@ -158,6 +167,19 @@ function StarLine({ view }: { view: InvestigationView }) {
     ? t(today ? 'desk.strip.starWorkToday' : 'desk.strip.starWork', { d: star.by.day, time: fmtMinutes(t, star.work) })
     : t('desk.strip.star', { when: today ? t('desk.strip.starToday', { time: star.by.label }) : t('desk.strip.starDay', { d: star.by.day, time: star.by.label }) });
   const text = star.state === 'won' ? t('desk.strip.starWon') : star.state === 'lost' ? t('desk.strip.starLost') : open;
+  if (teach && star.state === 'open') {
+    return (
+      <Animated.View entering={FadeIn.duration(160)} style={s.teach} testID="strip-star-teach">
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={[s.star, { marginTop: 0 }]} testID="strip-star">{text}</Text>
+          <Text style={s.starExplain}>{t(star.work !== undefined ? 'w15.star.explainWork' : 'w15.star.explain')}</Text>
+        </View>
+        <Pressable onPress={onLearn} hitSlop={8} style={({ pressed }) => [s.gotIt, { opacity: pressed ? 0.7 : 1 }]} accessibilityRole="button" accessibilityLabel={t('w15.star.gotItA11y')} testID="strip-star-got-it">
+          <Text style={s.gotItText}>{t('w15.star.gotIt')}</Text>
+        </Pressable>
+      </Animated.View>
+    );
+  }
   return (
     <Animated.Text entering={FadeIn.duration(160)} style={[s.star, star.state === 'lost' && { color: color.textFaint }]} numberOfLines={2} testID="strip-star">{text}</Animated.Text>
   );
@@ -182,6 +204,14 @@ const s = StyleSheet.create({
     borderRadius: radius.md, backgroundColor: color.surface, minWidth: 44, justifyContent: 'center',
   },
   starChipText: { fontFamily: font.monoMedium, fontSize: 11.5, color: color.amber },
+  starChipCaption: { fontFamily: font.mono, fontSize: 8.5, letterSpacing: 0.8, color: color.textFaint, textTransform: 'uppercase', marginBottom: -1 },
+  teach: {
+    flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 6, maxWidth: 760, width: '100%', alignSelf: 'center',
+    borderWidth: 1, borderColor: color.amber, borderRadius: radius.md, paddingHorizontal: space.sm, paddingVertical: 6, backgroundColor: color.surface,
+  },
+  starExplain: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textDim, marginTop: 2 },
+  gotIt: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.md, borderWidth: 1, borderColor: color.borderSoft },
+  gotItText: { fontFamily: font.sansMedium, fontSize: 12, color: color.text },
   lab: {
     flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, borderWidth: 1, borderColor: color.borderSoft,
     borderRadius: radius.md, backgroundColor: color.surface, minWidth: 48, justifyContent: 'center',

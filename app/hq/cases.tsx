@@ -7,6 +7,7 @@ import { Stars } from '../../src/components/Stars';
 import { ArtBox } from '../../src/art/components';
 import { coverArt } from '../../src/art';
 import { useHq, difficultyLabel, caseStars } from '../../src/state/hq';
+import { newCaseId } from '../../src/state/catalog';
 import { useT } from '../../src/i18n';
 import { color, space } from '../../src/theme/tokens';
 
@@ -16,6 +17,8 @@ export default function CaseLibrary() {
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
   if (error && !cases) return <ErrorState message={error} onRetry={refresh} />;
   if (!cases) return <Loading />;
+  // W15-U: the newest release wears a "new" badge until the player opens it
+  const fresh = newCaseId(cases);
 
   return (
     <Screen texture="desk">
@@ -30,7 +33,10 @@ export default function CaseLibrary() {
               <ArtBox art={coverArt(c.id)} width={92} height={124} style={s.thumb} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={s.row}>
-                  <Eyebrow style={{ flexShrink: 1 }}>{c.caseNumber}</Eyebrow>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 }}>
+                    <Eyebrow style={{ flexShrink: 1 }}>{c.caseNumber}</Eyebrow>
+                    {c.id === fresh ? <Tag label={t('w15.cases.new')} tint={color.burgundyBright} /> : null}
+                  </View>
                   {c.locked ? <Icon name="lock" size={16} tint={color.textFaint} /> : caseStars(c) !== undefined ? <Stars count={caseStars(c)!} /> : null}
                 </View>
                 <T v="title" style={{ marginTop: 4, fontSize: 21, lineHeight: 25 }}>{c.title}</T>

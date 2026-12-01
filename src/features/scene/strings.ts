@@ -76,6 +76,8 @@ const en = {
   'scene.closeup.something': 'Something here',
   'scene.closeup.tapHere': 'This spot',
   'scene.hint.closeupTap': 'Nothing is marked. Tap wherever something looks wrong.',
+  // W15-U: the plate's own label when the marks are shown (Guided/Standard): it must not say nothing is marked
+  'scene.hint.closeupTapMarked': 'The print. Tap a marked spot, or anywhere else that looks wrong.',
   'scene.msg.miss': 'Nothing there.',
 
   'scene.empty': 'There is nothing to search here.',
@@ -170,6 +172,7 @@ const tr: Record<SceneStringKey, string> = {
   'scene.closeup.something': 'Burada bir şey var',
   'scene.closeup.tapHere': 'Bu nokta',
   'scene.hint.closeupTap': 'Hiçbir yer işaretli değil. Tuhaf duran neresiyse oraya dokun.',
+  'scene.hint.closeupTapMarked': 'Fotoğraf. İşaretli bir yere ya da tuhaf duran başka bir yere dokun.',
   'scene.msg.miss': 'Orada bir şey yok.',
 
   'scene.empty': 'Burada aranacak bir şey yok.',

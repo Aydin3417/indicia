@@ -117,7 +117,7 @@ export function CloseUp({
             <Pressable
               testID="closeup-tap"
               accessibilityRole="button"
-              accessibilityLabel={tt('scene.hint.closeupTap')}
+              accessibilityLabel={tt(bare ? 'scene.hint.closeupTap' : 'scene.hint.closeupTapMarked')}
               onPress={(e) => {
                 // native: locationX/Y; web: the DOM event's offsetX/Y (the layer has no children, so it is the target)
                 const ne = e.nativeEvent as unknown as { locationX?: number; locationY?: number; offsetX?: number; offsetY?: number };

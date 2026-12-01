@@ -3,7 +3,6 @@
 
 const en = {
   // strip: the Clock star chip
-  'w10.star.chipDay': 'D{d} {time}',
   'w10.star.a11y': 'Clock star deadline',
   // coach tip
   'w10.coach.hide': 'Hides this tip',
@@ -33,7 +32,6 @@ const en = {
 };
 
 const tr = {
-  'w10.star.chipDay': 'G{d} {time}',
   'w10.star.a11y': 'Saat yıldızının son saati',
   'w10.coach.hide': 'Bu ipucunu gizler',
   'w10.find.one': 'Deftere girdi',

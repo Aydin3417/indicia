@@ -140,15 +140,9 @@ export function useT(): Translate {
 
 export const useLocale = () => useI18n((s) => s.locale);
 
-/** "1 h 30 min" · "45 min" · "2 h" in the current language. */
-export function fmtMinutes(tr_: Translate, minutes: number): string {
-  const m = Math.max(0, Math.round(minutes));
-  const h = Math.floor(m / 60);
-  const r = m % 60;
-  if (h === 0) return tr_('time.min', { m: r });
-  if (r === 0) return tr_('time.h', { h });
-  return tr_('time.hm', { h, m: r });
-}
+// fmtMinutes and the countdown live in a React-free module so node:test can cover them (W15-U)
+export { fmtMinutes, fmtCountdown } from './duration';
+import { fmtMinutes } from './duration';
 
 /** The cost label shown on every button that spends time: "30 min" or "free". */
 export function fmtCost(tr_: Translate, minutes: number): string {
