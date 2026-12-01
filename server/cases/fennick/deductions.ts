@@ -171,15 +171,16 @@ export const deductions: DeductionDef[] = [
       facts: ['f-gate-2115', 'f-gate-2351', 'f-gate-0040', 'f-dvr-paused', 'f-coat-0108', 'f-gate-0136', 'f-no-taxi'],
       statements: ['s-oskar-taxi', 's-selma-back'],
     },
+    // wave 13: the warrant is no longer instant — the application goes to the duty judge (a-warrant, 110 min), so a
+    // Sunday-afternoon timeline opens the desk, the files and the house on Monday morning (day 3)
     effects: [
-      { type: 'unlock', target: 'zone:z-ho-desk' },
-      { type: 'unlock', target: 'zone:z-ho-files' },
-      { type: 'unlock', target: 'location:loc-house' },
+      { type: 'grant', evidence: ['ev-warrantreq'] },
+      { type: 'unlock', target: 'analysis:a-warrant' },
     ],
     conclusion: L('The gate opened at 01:36, and no taxi ever came for Dahl.', 'Kapı 01:36’da açıldı; Dahl’ı almaya hiç taksi gelmedi.'),
     confirmText: L(
-      'Bram and Selma were gone before the camera went blind. Twenty-eight minutes after Dahl took his coat, the gate opened on the Unit 4 code — and no taxi ever came for him. The duty judge signs warrants for his desk and his house.',
-      'Bram da Selma da kamera kör olmadan gitmişti. Dahl paltosunu aldıktan yirmi sekiz dakika sonra kapı 4 numaranın şifresiyle açıldı — ve onu almaya hiçbir taksi gelmedi. Nöbetçi hâkim masası ve evi için arama kararı veriyor.',
+      'Bram and Selma were gone before the camera went blind. Twenty-eight minutes after Dahl took his coat, the gate opened on the Unit 4 code — and no taxi ever came for him. The prosecutor sends the file to the duty judge: warrants for his desk and his house.',
+      'Bram da Selma da kamera kör olmadan gitmişti. Dahl paltosunu aldıktan yirmi sekiz dakika sonra kapı 4 numaranın şifresiyle açıldı — ve onu almaya hiçbir taksi gelmedi. Savcı dosyayı nöbetçi hâkime gönderiyor: masası ve evi için arama kararı isteniyor.',
     ),
   },
   {

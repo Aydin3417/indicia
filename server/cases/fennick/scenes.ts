@@ -186,8 +186,9 @@ export const scenes: SceneDef[] = [
         ],
       },
       {
-        // the desk and the files open with the warrant that follows the night’s timeline (d-timeline)
-        id: 'z-ho-desk', label: L('Desk', 'Masa'), hotspotId: 'h-ho-desk', locked: true, shape: { kind: 'rect', x: 0.36, y: 0.4, w: 0.3, h: 0.18 },
+        // the desk and the files open with the warrant that follows the night’s timeline (d-timeline → ev-warrant;
+        // wave 13: signed overnight or by the a-warrant lab line, so this is Monday's work)
+        id: 'z-ho-desk', label: L('Desk', 'Masa'), hotspotId: 'h-ho-desk', requires: { evidence: ['ev-warrant'] }, shape: { kind: 'rect', x: 0.36, y: 0.4, w: 0.3, h: 0.18 },
         closeUp: {
           art: 'fennick/desk',
           text: L('The locked drawer opens on the warrant: a sale agreement in a blue folder, a handwritten list clipped behind it.', 'Kilitli çekmece arama kararıyla açılıyor: mavi bir dosyada bir satış sözleşmesi, arkasına iliştirilmiş el yazısı bir liste.'),
@@ -195,7 +196,7 @@ export const scenes: SceneDef[] = [
         details: [],
       },
       {
-        id: 'z-ho-files', label: L('Lease files', 'Kira dosyaları'), hotspotId: 'h-ho-files', locked: true, shape: { kind: 'rect', x: 0.08, y: 0.6, w: 0.16, h: 0.28 },
+        id: 'z-ho-files', label: L('Lease files', 'Kira dosyaları'), hotspotId: 'h-ho-files', requires: { evidence: ['ev-warrant'] }, shape: { kind: 'rect', x: 0.08, y: 0.6, w: 0.16, h: 0.28 },
         closeUp: {
           art: 'fennick/files',
           text: L('One box file per unit. Unit 4’s is the thickest, and the only one with a pencil in it.', 'Her birim için bir dosya kutusu. 4 numaranınki en kalını; içinde kurşun kalem olan tek dosya da o.'),
@@ -284,7 +285,7 @@ export const scenes: SceneDef[] = [
       },
       {
         id: 'z-hh-garden', label: L('Garden incinerator', 'Bahçedeki yakma sobası'), shape: { kind: 'rect', x: 0.7, y: 0.66, w: 0.16, h: 0.2 },
-        closeUp: { art: 'fennick/incinerator', text: L('A galvanised incinerator, still faintly warm, ash to the rim. Leaves on top; something heavier underneath.', 'Galvanizli bir yakma sobası, hâlâ hafif ılık, ağzına kadar kül. Üstte yapraklar; altında daha ağır bir şey.') },
+        closeUp: { art: 'fennick/incinerator', text: L('A galvanised incinerator, cold now, ash to the rim. Leaves on top; something heavier underneath.', 'Galvanizli bir yakma sobası, artık soğuk, ağzına kadar kül. Üstte yapraklar; altında daha ağır bir şey.') },
         evidence: ['ev-ashes'],
         details: [
           { id: 'd-hh-ash', label: L('Under the leaves', 'Yaprakların altı'), text: L('The heel of a leather dress shoe, its nails in a ring, crusted with pale clay.', 'Deri bir kunduranın topuğu; çivileri halka hâlinde, üstü açık renk çamurla kaplı.'), x: 0.6, y: 0.36, facts: ['f-ash-sole'] },

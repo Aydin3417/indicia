@@ -182,6 +182,8 @@ export const locations: CaseDefinition['locations'] = [
       { t: 'door', x: 0.04, y: 0.55, r: 0.07, angle: 0 },
     ],
     hotspots: [],
-    v2: { locked: true, travel: 45 },
+    // wave 13: opens with the signed warrant (ev-warrant), not the moment the timeline is filed
+    requires: { evidence: ['ev-warrant'] },
+    v2: { travel: 45 },
   },
 ];
