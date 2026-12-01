@@ -174,7 +174,8 @@ test('the first wrong charge is thrown out: time and the Proof star lost, nothin
   const e = A.finaleStart(ctx(), 'nils');
   assert.equal(e.outcome, 'thrown_out');
   assert.equal(e.result, undefined, 'no verdict');
-  assert.ok(e.cost > 0 || s.minute === firstWatch.v2!.clock.minutesPerDay);
+  // wave 15: the tutorial is a one-day case, and a throw-out before the first night costs no time
+  assert.equal(e.cost, 0);
   assert.equal(s.spent - before, e.cost);
   assert.doesNotMatch(e.message ?? '', /Ada|drives home/, 'the collapse (which names the culprit) is not told');
   assert.equal(st.status === 'closed', false);

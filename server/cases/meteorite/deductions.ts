@@ -56,10 +56,10 @@ export const deductions: DeductionDef[] = [
       { id: 'proof', type: 'fact', label: L('proof', 'kanıt'), accept: ['f-mt-o2-2150', 'f-mt-hypoxia'] },
     ],
     requires: { facts: ['f-mt-o2-2150'] },
-    conclusion: L('Vera died between 21:46 and 21:50.', 'Vera 21.46 ile 21.50 arasında öldü.'),
+    conclusion: L('Vera died between 21:46 and 21:50.', 'Vera 21:46 ile 21:50 arasında öldü.'),
     confirmText: L(
       'The door shut at 21:46, the purge began a minute later, and by 21:50 there was nothing left to breathe.',
-      'Kapı 21.46’da kapandı, azot bir dakika sonra başladı; 21.50’de solunacak bir şey kalmamıştı.',
+      'Kapı 21:46’da kapandı, azot bir dakika sonra başladı; 21:50’de solunacak bir şey kalmamıştı.',
     ),
   },
   {
@@ -155,7 +155,7 @@ export const deductions: DeductionDef[] = [
       { type: 'grant', evidence: ['ev-mt-warrantreq'] },
       { type: 'unlock', target: 'analysis:a-mt-warrant' },
     ],
-    conclusion: L('Wiik’s van was at the bay at 21:35; Vera had rung him at 20:50.', 'Wiik’in minibüsü 21.35’te kapıdaydı; Vera onu 20.50’de aramıştı.'),
+    conclusion: L('Wiik’s van was at the bay at 21:35; Vera had rung him at 20:50.', 'Wiik’in minibüsü 21:35’te kapıdaydı; Vera onu 20:50’de aramıştı.'),
     confirmText: L(
       'The dealer was at the bay, called there by her. The prosecutor sends the duty judge a warrant for his workshop and his van.',
       'Satıcı, onun çağrısıyla yükleme kapısındaydı. Savcı nöbetçi hâkime atölyesi ve minibüsü için arama kararı talebi gönderiyor.',
@@ -171,7 +171,7 @@ export const deductions: DeductionDef[] = [
     blanks: [
       { id: 'in', type: 'time', label: L('in', 'giriş'), accept: ['19:05'] },
       { id: 'out', type: 'time', label: L('out', 'çıkış'), accept: ['19:40'] },
-      { id: 'where', type: 'fact', label: L('at 21:46', '21.46’da'), accept: ['f-mt-taxi-2006'] },
+      { id: 'where', type: 'fact', label: L('at 21:46', '21:46’da'), accept: ['f-mt-taxi-2006'] },
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['astrid'] },
     ],
     requires: { facts: ['f-mt-astrid-in'] },
@@ -180,7 +180,7 @@ export const deductions: DeductionDef[] = [
       'Henüz değil. Defter ziyaretçinin binadan ne zaman çıktığını söylüyor; nereye gittiğini değil.',
     ),
     effects: [{ type: 'unlock', target: 'topic:astrid:t-mother' }],
-    conclusion: L('Astrid left at 19:40 and was home in Vesterlund by 20:06.', 'Astrid 19.40’ta çıktı, 20.06’da Vesterlund’daki evindeydi.'),
+    conclusion: L('Astrid left at 19:40 and was home in Vesterlund by 20:06.', 'Astrid 19:40’ta çıktı, 20:06’da Vesterlund’daki evindeydi.'),
     confirmText: L('Astrid quarrelled with her mother and went home by taxi, two hours before the door closed.', 'Astrid annesiyle tartıştı ve kapı kapanmadan iki saat önce taksiyle eve gitti.'),
   },
   {
@@ -188,11 +188,11 @@ export const deductions: DeductionDef[] = [
     title: L('The photographer’s evening', 'Fotoğrafçının akşamı'),
     prompt: L(
       'The card went out at {out}. Where its holder was at 21:40: {where} The holder: {who}.',
-      'Kartın çıkış saati: {out}. Sahibinin 21.40’ta bulunduğu yer: {where} Kartın sahibi: {who}.',
+      'Kartın çıkış saati: {out}. Sahibinin 21:40’ta bulunduğu yer: {where} Kartın sahibi: {who}.',
     ),
     blanks: [
       { id: 'out', type: 'time', label: L('out', 'çıkış'), accept: ['21:22'] },
-      { id: 'where', type: 'fact', label: L('at 21:40', '21.40’ta'), accept: ['f-mt-jeweller-2140'] },
+      { id: 'where', type: 'fact', label: L('at 21:40', '21:40’ta'), accept: ['f-mt-jeweller-2140'] },
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['nora'] },
     ],
     requires: { facts: ['f-mt-nora-out'] },
@@ -201,8 +201,8 @@ export const deductions: DeductionDef[] = [
       'Henüz değil. Bir kapıdan çıkan kart, okuyucusu olmayan kapı hakkında hiçbir şey söylemez.',
     ),
     effects: [{ type: 'unlock', target: 'topic:nora:t-photos' }],
-    conclusion: L('Nora was on Storgata, two kilometres away, at 21:40.', 'Nora 21.40’ta iki kilometre ötede, Storgata’daydı.'),
-    confirmText: L('Nora left at 21:22 and signed prints over to a jeweller across town at 21:40.', 'Nora 21.22’de çıktı ve 21.40’ta şehrin öbür ucunda bir kuyumcuya baskı teslim etti.'),
+    conclusion: L('Nora was on Storgata, two kilometres away, at 21:40.', 'Nora 21:40’ta iki kilometre ötede, Storgata’daydı.'),
+    confirmText: L('Nora left at 21:22 and signed prints over to a jeweller across town at 21:40.', 'Nora 21:22’de çıktı ve 21:40’ta şehrin öbür ucunda bir kuyumcuya baskı teslim etti.'),
   },
   {
     id: 'd-mt-konrad', kind: 'fill',
@@ -242,10 +242,10 @@ export const deductions: DeductionDef[] = [
       { id: 'proof', type: 'fact', label: L('proof', 'kanıt'), accept: ['f-mt-wifi-2131'] },
     ],
     requires: { facts: ['f-mt-wifi-2131'] },
-    conclusion: L('Simon was in the basement from 21:31 to 22:04.', 'Simon 21.31 ile 22.04 arasında bodrumdaydı.'),
+    conclusion: L('Simon was in the basement from 21:31 to 22:04.', 'Simon 21:31 ile 22:04 arasında bodrumdaydı.'),
     confirmText: L(
       'She rang him at 21:24 and seven minutes later his phone was in the basement, by the bay. It left at 22:04.',
-      'Onu 21.24’te aradı; yedi dakika sonra telefonu bodrumda, yükleme kapısının yanındaydı. 22.04’te ayrıldı.',
+      'Onu 21:24’te aradı; yedi dakika sonra telefonu bodrumda, yükleme kapısının yanındaydı. 22:04’te ayrıldı.',
     ),
   },
   {
@@ -268,7 +268,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Simon had the fake etched and laid it out in drawer 9 himself.', 'Simon sahteyi dağlattı ve 9 numaralı çekmeceye kendi eliyle koydu.'),
     confirmText: L(
       'The Brunnsvik was ordered, paid for in cash and laid out by the same hand, at 07:40 on Thursday, before anyone else came in.',
-      'Brunnsvik’i aynı el sipariş etti, nakit ödedi ve perşembe sabahı 07.40’ta, kimse gelmeden çekmeceye yerleştirdi.',
+      'Brunnsvik’i aynı el sipariş etti, nakit ödedi ve perşembe sabahı 07:40’ta, kimse gelmeden çekmeceye yerleştirdi.',
     ),
   },
   {

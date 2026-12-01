@@ -22,7 +22,7 @@ export const meta: CaseDefinition['meta'] = {
   durationMinutes: [45, 70],
   tagline: L(
     'She left a voicemail at 23:14 saying “I’m safe, I’m home.” She died at 22:50.',
-    '23.14’te “Eve vardım, iyiyim” diye sesli mesaj bıraktı. 22.50’de ölmüştü.',
+    '23:14’te “Eve vardım, iyiyim” diye sesli mesaj bıraktı. 22:50’de ölmüştü.',
   ),
   synopsis: L(
     'Elin Sundby, heiress to the Sundby Line ferries, is found at the foot of the stairs in the old keeper’s cottage on Skarnes Point. ' +
@@ -134,7 +134,7 @@ export const truth: CaseDefinition['truth'] = {
     ),
     L(
       'Maren drove onto the point at 22:29. Over tea Elin told her, and at the top of the stairs she said: “You never had a life, Maren. That isn’t my fault.” Maren took her by the arm to make her look at her. Elin went against the balusters and down the stairs. Her watch recorded her last pulse at 22:50.',
-      'Maren 22:29’da buruna geçti. Çay içerken Elin anlattı; merdivenin başında da şunu söyledi: “Senin hiç hayatın olmadı Maren. Bu benim suçum değil.” Maren yüzüne baksın diye onu kolundan tuttu. Elin tırabzan dikmelerine çarpıp merdivenden aşağı düştü. Saati son nabzını 22:50’de kaydetti.',
+      'Maren 22:29’da buruna geçti. Çay içerken Elin anlattı; merdivenin başında da şunu söyledi: “Senin hiç hayatın olmadı, Maren. Bu benim suçum değil.” Maren yüzüne baksın diye onu kolundan tuttu. Elin tırabzan dikmelerine çarpıp merdivenden aşağı düştü. Saati son nabzını 22:50’de kaydetti.',
     ),
     L(
       'Maren knew the causeway would close at 23:20; she reads the tide tables every day. If Elin was home and alive after Maren had gone, and then alone on the point all night, it was an accident. She folded the runner at the top into a trip, washed her mug, unlocked Elin’s phone with the code she had chosen for it, and forwarded one message to their mother: the voice note she had held the phone for, at that same door, three weeks before.',

@@ -18,14 +18,14 @@ export const kesslerV2Layer: CaseV2 = {
     availability: {
       jonas: [
         // until 13:00 (was noon): a first-time player who sends the phone to the lab by ~10:30 can still put the 22:43 call to him
-        { day: 1, to: 300, note: L('At the workshop until 13:00, then sent home', '13.00’e kadar atölyede, sonra eve gönderildi') },
+        { day: 1, to: 300, note: L('At the workshop until 13:00, then sent home', '13:00’e kadar atölyede, sonra eve gönderildi') },
         { day: 2, from: 240, note: L('Mornings at the funeral home; free from 12:00', 'Sabahları cenaze evinde; 12:00’den sonra müsait') },
         { day: 3 },
       ],
       miriam: [
         // until 13:00 (was noon): the ANPR result she breaks on arrives around midday for a player who confirms 'Not a fall' early on day 2
-        { day: 2, to: 300, note: L('Only with her lawyer, until 13:00', 'Yalnızca avukatıyla, 13.00’e kadar') },
-        { day: 3, to: 300, note: L('Only with her lawyer, until 13:00', 'Yalnızca avukatıyla, 13.00’e kadar') },
+        { day: 2, to: 300, note: L('Only with her lawyer, until 13:00', 'Yalnızca avukatıyla, 13:00’e kadar') },
+        { day: 3, to: 300, note: L('Only with her lawyer, until 13:00', 'Yalnızca avukatıyla, 13:00’e kadar') },
       ],
       leo: [
         { day: 1, from: 240, note: L('At trade school until noon', 'Öğlene kadar meslek okulunda') },

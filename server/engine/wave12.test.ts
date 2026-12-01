@@ -75,9 +75,9 @@ test('a confirmed deduction’s chip (and the finale shelf) shows its conclusion
 
 // ───────────────────────────── 2 + 3 · a thrown-out charge costs a share of the day, and the sentence says how much
 
-test('thrown-out cost: an eighth of a day per day the case has run (max 3 h), never more than is left today', () => {
-  // [case, day 1, day 2, day 3] in minutes
-  const expect: [CaseDefinition, ...number[]][] = [[kessler, 60, 120, 180], [fennick, 60, 105, 165], [firstWatch, 45]];
+test('thrown-out cost: an eighth of a day per night the case has run (max 3 h), never more than is left today', () => {
+  // [case, day 1, day 2, day 3] in minutes. Wave 15: counted per night, so nothing before the first night.
+  const expect: [CaseDefinition, ...number[]][] = [[kessler, 0, 60, 120], [fennick, 0, 60, 105], [firstWatch, 0]];
   for (const [def, ...minutes] of expect) {
     const g = game(def);
     minutes.forEach((m, i) => {
@@ -88,6 +88,7 @@ test('thrown-out cost: an eighth of a day per day the case has run (max 3 h), ne
   }
   // late in the day: only what is left
   const g = game(kessler);
+  g.s.day = 3;
   g.s.minute = kessler.v2!.clock.minutesPerDay - 40;
   assert.equal(remainingToday(kessler.v2!, g.s), 40);
   assert.equal(A.thrownOutCost(kessler.v2!, g.s), 40);
@@ -96,6 +97,7 @@ test('thrown-out cost: an eighth of a day per day the case has run (max 3 h), ne
 test('the thrown-out sentence names the real cost (EN + TR), never a flat "three hours"', () => {
   const g = game(kessler);
   give(g, ['d-not-fall']);
+  A.endDay(g.ctx());
   const e = A.finaleStart(g.ctx(), 'jonas');
   assert.equal(e.outcome, 'thrown_out');
   assert.equal(e.cost, 60);
@@ -103,6 +105,7 @@ test('the thrown-out sentence names the real cost (EN + TR), never a flat "three
   assert.doesNotMatch(e.message!, /Three hours/i);
   const t = game(fennick);
   give(t, ['d-origin']);
+  A.endDay(t.ctx());
   A.endDay(t.ctx());
   const tr = A.finaleStart(t.ctx('tr'), 'bram');
   assert.equal(tr.cost, 105);

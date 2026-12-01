@@ -22,15 +22,15 @@ export const meteoriteV2Layer: CaseV2 = {
     startLocationId: null,
     availability: {
       nora: [
-        { day: 1, from: 120, to: 390, note: L('Shooting a wedding: free from 11:00 to 15:30', 'Bir düğün çekiyor: 11.00 ile 15.30 arası boş') },
+        { day: 1, from: 120, to: 390, note: L('Shooting a wedding: free from 11:00 to 15:30', 'Bir düğün çekiyor: 11:00 ile 15:30 arası boş') },
         { day: 2 },
       ],
       astrid: [
-        { day: 1, from: 60, to: 420, note: L('At the undertaker’s until 10:00', '10.00’a kadar cenaze işlerinde') },
-        { day: 2, to: 180, note: L('At church with her son from 12:00', '12.00’den sonra oğluyla kilisede') },
+        { day: 1, from: 60, to: 420, note: L('At the undertaker’s until 10:00', '10:00’a kadar cenaze işlerinde') },
+        { day: 2, to: 180, note: L('At church with her son from 12:00', '12:00’den sonra oğluyla kilisede') },
       ],
       konrad: [
-        { day: 1, from: 300, note: L('Driving back from Oslo, he says; in town from 14:00', 'Oslo’dan döndüğünü söylüyor; 14.00’ten sonra şehirde') },
+        { day: 1, from: 300, note: L('Driving back from Oslo, he says; in town from 14:00', 'Oslo’dan döndüğünü söylüyor; 14:00’ten sonra şehirde') },
         { day: 2 },
       ],
     },
@@ -42,8 +42,8 @@ export const meteoriteV2Layer: CaseV2 = {
 
   finale: {
     intro: L(
-      'The prosecutor gives you one hour with the accused and a lawyer on Sunday evening. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
-      'Savcı pazar akşamı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha gür konuşur.',
+      'The prosecutor gives you one hour with the accused and a lawyer. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
+      'Savcı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha gür konuşur.',
     ),
     rounds: [
       {
@@ -121,7 +121,7 @@ export const meteoriteV2Layer: CaseV2 = {
     confession: {
       line: L(
         'She held the two prints under her lamp and said, “We don’t lie about stones, Simon. It’s the one thing we don’t do.” She would ring the committee in the morning. I shut the door and leaned on it. I told myself: only until she agrees. … I was nineteen when she put a lens in my hand. The last thing she looked at through it was my lie.',
-        'İki fotoğrafı lambasının altına tuttu: “Taşlar konusunda yalan söylemeyiz Simon. Yapmadığımız tek şey bu.” Sabah komisyonu arayacaktı. Kapıyı kapadım, sırtımı dayadım. Kendime, razı olana kadar, dedim. … Elime o büyüteci verdiğinde on dokuz yaşındaydım. Onunla baktığı son şey benim yalanımdı.',
+        'İki fotoğrafı lambasının altına tuttu: “Taşlar konusunda yalan söylemeyiz, Simon. Yapmadığımız tek şey bu.” Sabah komisyonu arayacaktı. Kapıyı kapadım, sırtımı dayadım. Kendime, razı olana kadar, dedim. … Elime o büyüteci verdiğinde on dokuz yaşındaydım. Onunla baktığı son şey benim yalanımdı.',
       ),
       statementId: 's-mt-simon-confession',
     },
@@ -169,7 +169,7 @@ export const meteoriteV2Layer: CaseV2 = {
             id: 'fk-mt-it', label: L('Sign for the network log', 'Ağ kaydı için imza at'),
             text: L(
               'You sign at the desk and go home. The log is pulled overnight; one of your lab lines is busy until about 11:00.',
-              'Masada imzayı atıp eve gidersin. Kayıt gece çıkarılıyor; laboratuvar hatlarından biri saat 11.00’e kadar meşgul.',
+              'Masada imzayı atıp eve gidersin. Kayıt gece çıkarılıyor; laboratuvar hatlarından biri saat 11:00’e kadar meşgul.',
             ),
             lab: 'a-mt-wifi',
           },
@@ -177,7 +177,7 @@ export const meteoriteV2Layer: CaseV2 = {
             id: 'fk-mt-walk', label: L('Walk the round with Nils', 'Nils’le turu yürü'), minutes: 60,
             text: L(
               'At 21:35 you stand with Nils on the wet quay where he stood last night, and he tells it again, slowly. You start tomorrow an hour late.',
-              'Saat 21.35’te Nils’le, onun dün gece durduğu ıslak rıhtımda durursun; o da her şeyi yeniden, ağır ağır anlatır. Yarına bir saat geç başlarsın.',
+              'Saat 21:35’te Nils’le, onun dün gece durduğu ıslak rıhtımda durursun; o da her şeyi yeniden, ağır ağır anlatır. Yarına bir saat geç başlarsın.',
             ),
             grants: { evidence: ['ev-mt-nils2'] },
           },
@@ -190,7 +190,7 @@ export const meteoriteV2Layer: CaseV2 = {
       title: L('The judge signs', 'Hâkim imzaladı'),
       text: L(
         'At 21:10 the duty judge signs the warrant for Wiik’s workshop and van. Earlier, at 20:30, Simon Ekdahl rang the desk to ask whether Monday’s press conference may go ahead. “It’s what she would have wanted, Komiser.”',
-        'Saat 21.10’da nöbetçi hâkim Wiik’in atölyesi ve minibüsü için arama kararını imzalıyor. Daha önce, 20.30’da, Simon Ekdahl masayı arayıp pazartesi basın toplantısının yapılıp yapılamayacağını sormuş. “O da bunu isterdi, Komiser.”',
+        'Saat 21:10’da nöbetçi hâkim Wiik’in atölyesi ve minibüsü için arama kararını imzalıyor. Daha önce, 20:30’da, Simon Ekdahl masayı arayıp pazartesi basın toplantısının yapılıp yapılamayacağını sormuş. “O da bunu isterdi, Komiser.”',
       ),
       grants: { evidence: ['ev-mt-warrant'] },
     },
@@ -199,7 +199,7 @@ export const meteoriteV2Layer: CaseV2 = {
       title: L('The deputy rings', 'Küratör yardımcısı arıyor'),
       text: L(
         'At 20:30 Simon Ekdahl rings the desk to ask whether Monday’s press conference may go ahead. “It’s what she would have wanted, Komiser.” He asks, too, when the gallery can be opened again.',
-        'Saat 20.30’da Simon Ekdahl masayı arayıp pazartesi basın toplantısının yapılıp yapılamayacağını soruyor. “O da bunu isterdi, Komiser.” Salonun ne zaman yeniden açılabileceğini de soruyor.',
+        'Saat 20:30’da Simon Ekdahl masayı arayıp pazartesi basın toplantısının yapılıp yapılamayacağını soruyor. “O da bunu isterdi, Komiser.” Salonun ne zaman yeniden açılabileceğini de soruyor.',
       ),
     },
     {

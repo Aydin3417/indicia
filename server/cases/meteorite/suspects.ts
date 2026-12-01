@@ -319,7 +319,7 @@ export const nora: SuspectDef = {
               id: 'c-mt-nora-vera', text: L('On my way out Dr Lindahl was at her desk with two prints and her lens.', 'Çıkarken Dr. Lindahl masasındaydı; önünde iki baskı, elinde büyüteci.'),
               facts: ['f-mt-vera-2115'],
               press: {
-                line: L('She asked who laid out drawer nine on Thursday. I said Simon, before I came in. She said, “Thank you, Nora,” very quietly.', 'Perşembe dokuz numaralı çekmeceyi kimin dizdiğini sordu. Simon, ben gelmeden, dedim. “Teşekkür ederim Nora,” dedi, çok sessizce.'),
+                line: L('She asked who laid out drawer nine on Thursday. I said Simon, before I came in. She said, “Thank you, Nora,” very quietly.', 'Perşembe dokuz numaralı çekmeceyi kimin dizdiğini sordu. Simon, ben gelmeden, dedim. “Teşekkür ederim, Nora,” dedi, çok sessizce.'),
                 facts: ['f-mt-tray9-se'],
               },
             },
@@ -358,7 +358,7 @@ export const nora: SuspectDef = {
             anchor: L('I lost it at the harbour festival in July, with my purse.', 'Temmuzda liman şenliğinde cüzdanımla birlikte kaybettim.'),
             facts: ['f-mt-g3-lost'],
             press: {
-              line: L('I told Simon in August. He said, “Keys always turn up, Nora. Leave it with me.”', 'Ağustosta Simon’a söyledim. “Anahtarlar hep bir yerden çıkar Nora. Sen bana bırak,” dedi.'),
+              line: L('I told Simon in August. He said, “Keys always turn up, Nora. Leave it with me.”', 'Ağustosta Simon’a söyledim. “Anahtarlar hep bir yerden çıkar, Nora. Sen bana bırak,” dedi.'),
               facts: ['f-mt-keys-turn-up'],
             },
           }],
@@ -474,7 +474,7 @@ export const astrid: SuspectDef = {
         stance: 'truth', emotion: 'grieving',
         line: L(
           'At the door she said, “Something’s wrong with the count, Astrid. It’s someone I trust, and on Monday I’ll have to say so.” I thought she meant the committee. I didn’t ask.',
-          'Kapıda, “Sayımda bir terslik var Astrid. Güvendiğim biri, pazartesi bunu söylemem gerekecek,” dedi. Komisyondan söz ediyor sandım. Sormadım.',
+          'Kapıda, “Sayımda bir terslik var, Astrid. Güvendiğim biri, pazartesi bunu söylemem gerekecek,” dedi. Komisyondan söz ediyor sandım. Sormadım.',
         ),
         facts: ['Vera said something was wrong with the count, and it was someone she trusted'],
         claims: [{

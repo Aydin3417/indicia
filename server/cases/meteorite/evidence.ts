@@ -126,6 +126,9 @@ export const evidence: CaseDefinition['evidence'] = [
     description: L('One frame per tray, with what each frame shows. The number painted on a specimen’s edge is noted for every one.', 'Her tabla için bir kare ve karede ne göründüğü. Her numunenin kenarına boyanmış numara tek tek not edilmiş.'),
     body: [
       L('RECOUNT · photo log · N. Falk · 25–26 November · raking flash, one frame per tray', 'YENİDEN SAYIM · fotoğraf kaydı · N. Falk · 25–26 Kasım · yandan flaş, her tabla için tek kare'),
+      // wave 15 (W14-C5 open issue): the deputy lays out trays every day of the recount, so "S.E." on Thursday's drawer
+      // is routine on its face; what matters is that he did it alone, before the photographer came in
+      L('Wed 09:40 · drawers 5–8 · trays laid out by S.E. and N.F.', 'Çar 09:40 · çekmece 5–8 · tablaları S.E. ile N.F. hazırladı'),
       L('IMG_4469 · Wed 10:10 · drawer 6 · M-0388 Gibeon, slice · edge: 388', 'IMG_4469 · Çar 10:10 · çekmece 6 · M-0388 Gibeon, dilim · kenar: 388'),
       L('IMG_4471 · Wed 10:12 · drawer 6 · M-0390 Muonionalusta, slice · {{?f-mt-edge-wed|edge: 390}}', 'IMG_4471 · Çar 10:12 · çekmece 6 · M-0390 Muonionalusta, dilim · {{?f-mt-edge-wed|kenar: 390}}'),
       L('IMG_4472 · Wed 10:13 · drawer 6 · M-0391 Gibeon, end piece · edge: 391', 'IMG_4472 · Çar 10:13 · çekmece 6 · M-0391 Gibeon, uç parça · kenar: 391'),
@@ -411,7 +414,11 @@ export const analyses: CaseDefinition['analyses'] = [
     result: [L('The duty judge reads the application.', 'Nöbetçi hâkim talebi okuyor.')],
     conclusion: L('The warrant is signed.', 'Arama kararı imzalandı.'),
     reveals: ['ev-mt-warrant'],
-    v2: { minutes: 360, locked: true },
+    v2: {
+      minutes: 360, locked: true,
+      // wave 15: with the van filed on day 1 the judge signs that evening anyway (n1-mt-warrant) — the job is not offered
+      overnightReason: L('No need to send it: the duty judge signs this evening.', 'Göndermene gerek yok: nöbetçi hâkim bu akşam imzalıyor.'),
+    },
   },
   {
     id: 'a-mt-dashcam', evidenceId: 'ev-mt-vancam', discipline: 'digital', name: L('The van’s dashcam', 'Minibüsün araç kamerası'),

@@ -45,7 +45,7 @@ export const deductions: DeductionDef[] = [
     title: L('The message', 'Mesaj'),
     prompt: L(
       'The voice on the 23:14 message was recorded {when}. What is heard behind it: {heard} Why that sound means eleven at night: {hoot} What the harbour logged that night: {night}',
-      '23.14 mesajındaki sesin kaydedildiği zaman: {when}. Arkada duyulan: {heard} O sesin gece on biri işaret etmesinin sebebi: {hoot} Limanın o gece kayda geçirdiği: {night}',
+      '23:14 mesajındaki sesin kaydedildiği zaman: {when}. Arkada duyulan: {heard} O sesin gece on biri işaret etmesinin sebebi: {hoot} Limanın o gece kayda geçirdiği: {night}',
     ),
     blanks: [
       {
@@ -67,7 +67,7 @@ export const deductions: DeductionDef[] = [
       'Not yet. A horn behind a voice proves nothing until you know when that horn sounds, and whether it sounded that night.',
       'Henüz değil. Bir sesin arkasındaki düdük, o düdüğün ne zaman çaldığını ve o gece çalıp çalmadığını bilmeden hiçbir şey kanıtlamaz.',
     ),
-    conclusion: L('The 23:14 message was recorded on another night.', '23.14 mesajı başka bir gece kaydedilmiş.'),
+    conclusion: L('The 23:14 message was recorded on another night.', '23:14 mesajı başka bir gece kaydedilmiş.'),
     confirmText: L(
       'The message was made on another night: the 23:00 ferry is in it, and on Friday it never sailed.',
       'Mesaj başka bir gece kaydedilmiş: içinde 23:00 feribotu var, cuma günü ise o feribot hiç kalkmadı.',
@@ -86,10 +86,10 @@ export const deductions: DeductionDef[] = [
       { id: 'msg', type: 'time', label: L('the message', 'mesaj'), accept: ['23:14'] },
     ],
     requires: { facts: ['f-vm-watch-2250'] },
-    conclusion: L('Elin died at 22:50, before the message.', 'Elin mesajdan önce, 22.50’de öldü.'),
+    conclusion: L('Elin died at 22:50, before the message.', 'Elin mesajdan önce, 22:50’de öldü.'),
     confirmText: L(
       'She died at 22:50, twenty-four minutes before her phone said she was home.',
-      'Telefonu “eve vardım” demeden yirmi dört dakika önce, 22.50’de ölmüştü.',
+      'Telefonu “eve vardım” demeden yirmi dört dakika önce, 22:50’de ölmüştü.',
     ),
   },
   {
@@ -116,10 +116,10 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { facts: ['f-vm-emblem'] },
     effects: [{ type: 'unlock', target: 'analysis:a-vm-nightbook' }],
-    conclusion: L('A Sundby Line car was on the point from 22:29 to 23:18.', '22.29 ile 23.18 arasında burunda bir Sundby Hattı arabası vardı.'),
+    conclusion: L('A Sundby Line car was on the point from 22:29 to 23:18.', '22:29 ile 23:18 arasında burunda bir Sundby Hattı arabası vardı.'),
     confirmText: L(
       'A Sundby Line car was on the point from 22:29 to 23:18, across the time she died.',
-      'Elin’in öldüğü saati de kapsayan 22.29–23.18 arasında burunda bir Sundby Hattı arabası vardı.',
+      'Elin’in öldüğü saati de kapsayan 22:29–23:18 arasında burunda bir Sundby Hattı arabası vardı.',
     ),
   },
   {
@@ -127,12 +127,12 @@ export const deductions: DeductionDef[] = [
     title: L('The pickup at the barrier', 'Bariyerdeki kamyonet'),
     prompt: L(
       'The pickup that stopped at the barrier at {time} belonged to {who}. Where its driver was at 22:50: {where} Why it got no further: {barrier}',
-      'Saat {time} olduğunda bariyerde duran kamyonetin sahibi: {who}. Sürücünün 22.50’de bulunduğu yer: {where} Daha ileri gidememesinin sebebi: {barrier}',
+      'Saat {time} olduğunda bariyerde duran kamyonetin sahibi: {who}. Sürücünün 22:50’de bulunduğu yer: {where} Daha ileri gidememesinin sebebi: {barrier}',
     ),
     blanks: [
       { id: 'time', type: 'time', label: L('at the barrier', 'bariyerde'), accept: ['23:31'] },
       { id: 'who', type: 'person', label: L('whose', 'kimin'), accept: ['aksel'] },
-      { id: 'where', type: 'fact', label: L('at 22:50', '22.50’de'), accept: ['f-vm-bar-2248', 'f-vm-aksel-skipper'] },
+      { id: 'where', type: 'fact', label: L('at 22:50', '22:50’de'), accept: ['f-vm-bar-2248', 'f-vm-aksel-skipper'] },
       { id: 'barrier', type: 'fact', label: L('no further', 'daha ileri değil'), accept: ['f-vm-closed-2320'] },
     ],
     requires: { facts: ['f-vm-pickup-2331'] },
@@ -166,12 +166,12 @@ export const deductions: DeductionDef[] = [
     title: L('The first listener', 'İlk dinleyen'),
     prompt: L(
       'The note was first sent at {first}, to {who}. Where that person was at 22:50: {where}',
-      'Notun ilk gönderildiği saat: {first}. Alıcısı: {who}. Alıcının 22.50’de bulunduğu yer: {where}',
+      'Notun ilk gönderildiği saat: {first}. Alıcısı: {who}. Alıcının 22:50’de bulunduğu yer: {where}',
     ),
     blanks: [
       { id: 'first', type: 'time', label: L('first sent', 'ilk gönderim'), accept: ['23:02'] },
       { id: 'who', type: 'person', label: L('to whom', 'kime'), accept: ['ida'] },
-      { id: 'where', type: 'fact', label: L('at 22:50', '22.50’de'), accept: ['f-vm-onair'] },
+      { id: 'where', type: 'fact', label: L('at 22:50', '22:50’de'), accept: ['f-vm-onair'] },
     ],
     requires: { facts: ['f-vm-original-ida'] },
     notYet: L(
@@ -179,8 +179,8 @@ export const deductions: DeductionDef[] = [
       'Henüz değil. Mesajın ilk kimde olduğunu biliyorsun; Elin öldüğünde o kişinin nerede olduğunu değil.',
     ),
     effects: [{ type: 'unlock', target: 'topic:ida:t-october' }],
-    conclusion: L('Ida was live on air at 23:00.', 'Ida 23.00’te canlı yayındaydı.'),
-    confirmText: L('Ida had the message, not the phone: she was live on air at 23:00.', 'Mesaj Ida’daydı ama telefon değil: saat 23.00’te canlı yayındaydı.'),
+    conclusion: L('Ida was live on air at 23:00.', 'Ida 23:00’te canlı yayındaydı.'),
+    confirmText: L('Ida had the message, not the phone: she was live on air at 23:00.', 'Mesaj Ida’daydı ama telefon değil: saat 23:00’te canlı yayındaydı.'),
   },
   {
     id: 'd-vm-car', kind: 'fill',
@@ -197,10 +197,10 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { facts: ['f-vm-sl1-2352'] },
     effects: [{ type: 'unlock', target: 'analysis:a-vm-print' }],
-    conclusion: L('Maren’s car came from the point, through the gate at 23:52.', 'Maren’in arabası burundan geldi; kapıdan 23.52’de girdi.'),
+    conclusion: L('Maren’s car came from the point, through the gate at 23:52.', 'Maren’in arabası burundan geldi; kapıdan 23:52’de girdi.'),
     confirmText: L(
       'Maren’s car was on the point, not at the harbour: it reached the gate at 23:52 and she came onto the quay soaked.',
-      'Maren’in arabası limanda değil burundaydı: kapıya 23.52’de vardı, Maren de rıhtıma sırılsıklam çıktı.',
+      'Maren’in arabası limanda değil burundaydı: kapıya 23:52’de vardı, Maren de rıhtıma sırılsıklam çıktı.',
     ),
   },
   {
@@ -269,10 +269,10 @@ export const deductions: DeductionDef[] = [
     requires: {
       facts: ['f-vm-left-2145', 'f-vm-in-2229', 'f-vm-watch-2250', 'f-vm-unlock-2313', 'f-vm-out-2318', 'f-vm-closed-2320', 'f-vm-pickup-2331', 'f-vm-forwarded'],
     },
-    conclusion: L('Someone was with Elin from 22:29 to 23:18 and used her phone.', '22.29 ile 23.18 arasında biri Elin’in yanındaydı ve telefonunu kullandı.'),
+    conclusion: L('Someone was with Elin from 22:29 to 23:18 and used her phone.', '22:29 ile 23:18 arasında biri Elin’in yanındaydı ve telefonunu kullandı.'),
     confirmText: L(
       'Someone was with her from 22:29 to 23:18 and used her phone after she died. Then the causeway closed behind them.',
-      'Biri 22.29’dan 23.18’e kadar yanındaydı ve öldükten sonra telefonunu kullandı. Sonra geçit arkasından kapandı.',
+      'Biri 22:29’dan 23:18’e kadar yanındaydı ve öldükten sonra telefonunu kullandı. Sonra geçit arkasından kapandı.',
     ),
   },
 
@@ -290,7 +290,7 @@ export const deductions: DeductionDef[] = [
       { id: 'time', type: 'time', label: L('unlocked', 'kilit açıldı'), accept: ['23:13'] },
     ],
     requires: { facts: ['f-vm-print-maren'] },
-    conclusion: L('Maren unlocked Elin’s phone at 23:13.', 'Maren, Elin’in telefonunun kilidini 23.13’te açtı.'),
-    confirmText: L('Maren unlocked her sister’s phone at 23:13.', 'Maren, kardeşinin telefonunun kilidini 23.13’te açtı.'),
+    conclusion: L('Maren unlocked Elin’s phone at 23:13.', 'Maren, Elin’in telefonunun kilidini 23:13’te açtı.'),
+    confirmText: L('Maren unlocked her sister’s phone at 23:13.', 'Maren, kardeşinin telefonunun kilidini 23:13’te açtı.'),
   },
 ];

@@ -100,6 +100,7 @@ const S = {
   claim_closed: { en: 'That claim is no longer on the table.', tr: 'Bu iddia artık masada değil.' },
   not_owned: { en: 'That is not in your notebook.', tr: 'Bu senin defterinde yok.' },
   locked: { en: 'Not available yet.', tr: 'Henüz açık değil.' },
+  lab_overnight: { en: 'No need to send it: tonight’s call brings it.', tr: 'Göndermene gerek yok: bu geceki telefonla gelecek.' },
   unknown: { en: 'Nothing there.', tr: 'Orada bir şey yok.' },
   already: { en: 'Already done.', tr: 'Bu zaten yapıldı.' },
   needs_tool: { en: 'You need the right tool for that.', tr: 'Bunun için doğru alet gerekiyor.' },

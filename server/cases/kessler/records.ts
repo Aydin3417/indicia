@@ -283,7 +283,7 @@ export const hints: CaseDefinition['hints'] = [
     id: 'h-jonas', requires: { facts: ['f-call-jonas'] }, until: { statements: ['s-jonas-call'] },
     text: L(
       'Jonas told the police the 22:43 call was missed. It lasted three minutes. He is at the workshop only until 13:00 on the first day.',
-      'Jonas polise 22:43’teki aramanın cevapsız kaldığını söyledi. Arama üç dakika sürmüş. İlk gün yalnızca 13.00’e kadar atölyede.',
+      'Jonas polise 22:43’teki aramanın cevapsız kaldığını söyledi. Arama üç dakika sürmüş. İlk gün yalnızca 13:00’e kadar atölyede.',
     ),
   },
   {
@@ -319,7 +319,7 @@ export const hints: CaseDefinition['hints'] = [
     id: 'h-copy', requires: { evidence: ['ev-copyreport'] }, until: { deductions: ['d-copy'] },
     text: L(
       'A copy carries its maker’s brand, and its maker knows who paid. The owner should hear it from you — she only sees the police until 13:00.',
-      'Kopya, yapanın damgasını taşır; yapan da parayı kimin ödediğini bilir. Sahibi bunu senden duymalı — polisi yalnızca 13.00’e kadar kabul ediyor.',
+      'Kopya, yapanın damgasını taşır; yapan da parayı kimin ödediğini bilir. Sahibi bunu senden duymalı — polisi yalnızca 13:00’e kadar kabul ediyor.',
     ),
   },
   {
