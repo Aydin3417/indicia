@@ -31,7 +31,10 @@ export default function Headquarters() {
   if (error && !profile) return <ErrorState message={error} onRetry={refresh} />;
   if (!cases || !profile) return <Loading label={t('hq.loading')} />;
 
-  const active = cases.find((c) => c.session?.status === 'active');
+  // the most recently played open case, not the first in catalogue order (an abandoned tutorial used to hold this slot)
+  const active = cases
+    .filter((c) => c.session?.status === 'active')
+    .sort((a, b) => (b.session?.updatedAt ?? 0) - (a.session?.updatedAt ?? 0))[0];
   const featured = active ?? cases.find((c) => !c.session) ?? cases[0];
   const name = profile.displayName === 'Investigator' ? t('desk.room.investigator') : profile.displayName;
   const next = profile.nextRank;

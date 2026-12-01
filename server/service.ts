@@ -344,7 +344,7 @@ export class GameService {
         locked: def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus',
         ...(def.meta.tutorial ? { tutorial: true } : {}),
         crime: v2.legacyCrime(v2.crimeOf(def)), offence: v2.crimeOf(def),
-        session: latest ? { id: latest.id, status: latest.status, score: latest.score, stars: starsOf(latest) } : undefined,
+        session: latest ? { id: latest.id, status: latest.status, score: latest.score, stars: starsOf(latest), updatedAt: latest.updatedAt } : undefined,
         ...(best.length ? { bestStars: Math.max(...best) } : {}),
       };
     });

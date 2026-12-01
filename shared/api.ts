@@ -35,7 +35,8 @@ export interface CaseSummary {
   /** wave 7: the exact offence ('arson' etc.); prefer it over `crime` */
   offence?: OffenceKind;
   /** player's latest session on this case, if any (stars once a v2 case is closed) */
-  session?: { id: string; status: SessionStatus; score?: number; stars?: number };
+  /** `updatedAt` (ms): when that session last changed; HQ resumes the most recent open one */
+  session?: { id: string; status: SessionStatus; score?: number; stars?: number; updatedAt?: number };
   /** best star count over all closed sessions of this case (0â€“3) */
   bestStars?: number;
 }
