@@ -636,6 +636,11 @@ export interface FinaleView {
   collapse?: { defence: string; text: string };
   confession?: string;
   /**
+   * Wave 17: false while the viewer has not read the confession yet (POST /v2/finale/seen). A client reopening a closed
+   * case plays the confession again before the verdict while this is false. Absent when there is no confession.
+   */
+  confessionSeen?: boolean;
+  /**
    * Wave 10: the accused's counter-move, once it came up (after the round it follows is won). While `status` is
    * 'current' the next POST /v2/finale/answer rebuts it (two tries; outcomes counter_won | counter_lost | retry); a lost
    * counter overturns that round. `roundIndex` still points at the round it followed until it is settled.
@@ -745,7 +750,9 @@ export type V2EventKind =
   /** wave 5 (co-op, all free) */
   | 'intent' | 'done' | 'share' | 'draft' | 'suggest' | 'finale_suggest' | 'handover'
   /** wave 10: POST /v2/assist { level } (free) */
-  | 'assist';
+  | 'assist'
+  /** wave 17: POST /v2/finale/seen (free) — the viewer has read the confession */
+  | 'confession_seen';
 
 export interface SpokenLine {
   speakerId: string;

@@ -214,6 +214,7 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
   app.post('/sessions/:id/v2/end-day', async (c) => c.json(await service.endDay(uid(c), sid(c), loc(c))));
   app.post('/sessions/:id/v2/assist', async (c) => c.json(await service.setAssist(uid(c), sid(c), (await body(c, schemas.assist)).level, loc(c))));
   app.post('/sessions/:id/v2/finale', async (c) => c.json(await service.finaleStart(uid(c), sid(c), (await body(c, schemas.finaleStart)).accusedId, loc(c))));
+  app.post('/sessions/:id/v2/finale/seen', async (c) => c.json(await service.confessionSeen(uid(c), sid(c), loc(c))));
   app.post('/sessions/:id/v2/finale/answer', async (c) => c.json(await service.finaleAnswer(uid(c), sid(c), (await body(c, schemas.finaleAnswer)).itemId, loc(c))));
   // ── wave 5: co-op team (CONTRACT_V2 §14)
   app.post('/sessions/:id/v2/intent', async (c) => {

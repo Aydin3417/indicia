@@ -1,37 +1,65 @@
 // The daily cold case on the headquarters desk: today's number, solved / unsolved, the streak. Reads GET /v2/daily
 // (no writes) every time HQ comes into focus; quietly renders nothing if the request fails.
-import { useCallback, useState } from 'react';
+// W17: also the hook on the verdict (`compact`): unsolved → the streak it keeps alive; settled → the countdown to
+// tomorrow's case next to the streak.
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import type { DailyView } from '../../../shared/api';
 import { api } from '../../api/client';
-import { useT } from '../../i18n';
+import { fmtCountdown, useT } from '../../i18n';
+import { dailyHook } from '../../state/dailyHook';
 import { Eyebrow, T, tap } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { color, font, radius, space } from '../../theme/tokens';
 
-export function HqDailyCard() {
-  const t = useT();
-  const [view, setView] = useState<DailyView | null>(null);
+/** Today's cold case (GET /v2/daily), fetched whenever the screen comes into focus; null until it arrives or on failure. */
+export function useDaily(enabled = true): { view: DailyView; fetchedAt: number } | null {
+  const [state, setState] = useState<{ view: DailyView; fetchedAt: number } | null>(null);
   useFocusEffect(useCallback(() => {
+    if (!enabled) return undefined;
     let live = true;
-    api.daily().then((v) => { if (live) setView(v); }).catch(() => undefined);
+    api.daily().then((v) => { if (live) setState({ view: v, fetchedAt: Date.now() }); }).catch(() => undefined);
     return () => { live = false; };
-  }, []));
-  if (!view) return null;
+  }, [enabled]));
+  return state;
+}
+
+/** Re-renders every 30 s while mounted (the countdown moves on by itself). */
+function useMinuteTick() {
+  const [, setN] = useState(0);
+  useEffect(() => {
+    const h = setInterval(() => setN((n) => n + 1), 30_000);
+    return () => clearInterval(h);
+  }, []);
+}
+
+export function HqDailyCard({ compact, daily }: { compact?: boolean; daily?: { view: DailyView; fetchedAt: number } | null } = {}) {
+  const t = useT();
+  const own = useDaily(daily === undefined);
+  useMinuteTick();
+  const got = daily === undefined ? own : daily;
+  if (!got) return null;
+  const view = got.view;
 
   const st = view.play.status;
   const label = st === 'solved' ? t('daily.hq.solved') : st === 'failed' ? t('daily.hq.failed')
     : st === 'unopened' ? t('daily.hq.unopened') : t('daily.hq.open');
   const tint = st === 'solved' ? color.greenBright : st === 'failed' ? color.burgundyBright : color.amber;
   const n = view.streak.current;
+  const hook = dailyHook(st, n, view.msToNext, got.fetchedAt, Date.now());
+  const streakText = n > 0 ? `🔥 ${t(n === 1 ? 'daily.hq.streak_one' : 'daily.hq.streak', { n })}` : '';
+  const extra = hook.done
+    ? [t('w17.daily.nextIn', { time: fmtCountdown(t, hook.msLeft) }), streakText].filter(Boolean)
+    : hook.keep > 0 ? [`🔥 ${t('w17.daily.keep', { n: hook.keep })}`] : [];
 
   return (
     <Pressable
       onPress={() => { tap(); router.push('/daily'); }}
       accessibilityRole="button"
-      accessibilityLabel={`${t('daily.hq.title')} #${view.number}. ${label}`}
-      style={({ pressed }) => [s.card, pressed && { backgroundColor: color.elevated }]}
+      accessibilityLabel={[`${t('daily.hq.title')} #${view.number}. ${label}`, ...extra].join(' · ')}
+      style={({ pressed }) => [s.card, compact && { marginTop: space.md }, pressed && { backgroundColor: color.elevated }]}
+      testID="daily-hook"
     >
       <View style={s.num}>
         <Text style={s.hash}>#</Text>
@@ -43,7 +71,7 @@ export function HqDailyCard() {
         <View style={s.meta}>
           <View style={[s.dot, { backgroundColor: tint }]} />
           <T v="small" style={{ color: tint }}>{label}</T>
-          {n > 0 ? <T v="small">· 🔥 {t(n === 1 ? 'daily.hq.streak_one' : 'daily.hq.streak', { n })}</T> : null}
+          {extra.map((x) => <T key={x} v="small">· {x}</T>)}
         </View>
       </View>
       <Icon name="chevron" size={16} tint={color.textDim} />

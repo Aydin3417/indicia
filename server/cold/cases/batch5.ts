@@ -28,7 +28,7 @@ export const coinsOnly: ColdCase = {
     role: B('driver, seen near the car park', 'sürücü, otoparkın yakınında görülmüş'),
     claim: B(
       'At two o’clock I was at the Ostkai machine, Komiser, paying with my bank card — the thing took ages to read it. Then I walked back to the car. I never went up to the square.',
-      'Saat ikide Ostkai’deki makinenin başındaydım Komiser, banka kartımla ödüyordum; makine kartı okuyana kadar yaş geçti. Sonra arabaya döndüm. Meydana hiç çıkmadım.',
+      'Saat ikide Ostkai’deki makinenin başındaydım, Komiser, banka kartımla ödüyordum; makine kartı okuyana kadar yaş geçti. Sonra arabaya döndüm. Meydana hiç çıkmadım.',
     ),
   },
   records: [
@@ -79,7 +79,7 @@ export const drainedPool: ColdCase = {
     role: B('verger, harbour chapel', 'zangoç, liman şapeli'),
     claim: B(
       'On Tuesday evening I was swimming my lengths at the baths, Komiser, six till seven, same as every week. The chapel was locked when I left it at half past five.',
-      'Salı akşamı havuzda kulaç atıyordum Komiser, altıdan yediye, her hafta olduğu gibi. Beş buçukta çıktığımda şapel kilitliydi.',
+      'Salı akşamı havuzda kulaç atıyordum, Komiser, altıdan yediye, her hafta olduğu gibi. Beş buçukta çıktığımda şapel kilitliydi.',
     ),
   },
   records: [
@@ -130,7 +130,7 @@ export const postponedMatch: ColdCase = {
     role: B('car owner, Kroken Road', 'araç sahibi, Kroken Yolu'),
     claim: B(
       'I was home all evening with the radio on, Komiser — Hallstedt against Lindby. I remember the winner in the last minute, about twenty to nine; I nearly fell off my chair. The dent’s from a post in the supermarket car park, weeks ago.',
-      'Bütün akşam evdeydim Komiser, radyo açıktı: Hallstedt–Lindby. Son dakika golünü hatırlıyorum, dokuza yirmi kala gibiydi; az kalsın sandalyeden düşüyordum. Göçük haftalar önce süpermarketin otoparkındaki direkten.',
+      'Bütün akşam evdeydim, Komiser, radyo açıktı: Hallstedt–Lindby. Son dakika golünü hatırlıyorum, dokuza yirmi kala gibiydi; az kalsın sandalyeden düşüyordum. Göçük haftalar önce süpermarketin otoparkındaki direkten.',
     ),
   },
   records: [
@@ -181,7 +181,7 @@ export const redSticker: ColdCase = {
     role: B('neighbour, Kroken Road 14', 'komşu, Kroken Yolu 14'),
     claim: B(
       'I saw it on his step when I left for work, Komiser — quarter past eight, big red sticker, I nearly tripped over it. So it went after that. Anyone could have walked by during the day.',
-      'İşe çıkarken basamağında gördüm Komiser; sekizi çeyrek geçiyordu, kocaman kırmızı etiketli, az kalsın takılıp düşüyordum. Demek ki ondan sonra gitti. Gün içinde yoldan geçen herkes alabilirdi.',
+      'İşe çıkarken basamağında gördüm, Komiser; sekizi çeyrek geçiyordu, kocaman kırmızı etiketli, az kalsın takılıp düşüyordum. Demek ki ondan sonra gitti. Gün içinde yoldan geçen herkes alabilirdi.',
     ),
   },
   records: [
@@ -231,7 +231,7 @@ export const highRoof: ColdCase = {
     role: B('builder, Kroken', 'inşaatçı, Kroken'),
     claim: B(
       'Saturday night the van was under Harbour Square, Komiser, bottom level. It’s the high-roof one — two and a half metres, I can stand up inside it — so I keep it somewhere dry. I’ve got the ticket.',
-      'Cumartesi gecesi minibüs Liman Meydanı’nın altındaydı Komiser, en alt katta. Yüksek tavanlı olanı; iki buçuk metre, içinde ayakta durabiliyorum. O yüzden kuru bir yerde tutarım. Bileti de bende.',
+      'Cumartesi gecesi minibüs Liman Meydanı’nın altındaydı, Komiser, en alt katta. Yüksek tavanlı olanı; iki buçuk metre, içinde ayakta durabiliyorum. O yüzden kuru bir yerde tutarım. Bileti de bende.',
     ),
   },
   records: [
@@ -281,7 +281,7 @@ export const muralSelfie: ColdCase = {
     role: B('scout leader', 'izci lideri'),
     claim: B(
       'I was on Kolholm the whole afternoon, Komiser. That photo’s me at the lighthouse at twenty past three — you can see the sea behind me. I didn’t come back to town till the evening.',
-      'Bütün öğleden sonra Kolholm’daydım Komiser. O fotoğrafta üçü yirmi geçe fenerin önündeyim; arkamda denizi görüyorsunuz. Şehre ancak akşam döndüm.',
+      'Bütün öğleden sonra Kolholm’daydım, Komiser. O fotoğrafta üçü yirmi geçe fenerin önündeyim; arkamda denizi görüyorsunuz. Şehre ancak akşam döndüm.',
     ),
   },
   records: [
@@ -331,7 +331,7 @@ export const halsted: ColdCase = {
     role: B('ran the corner kiosk for twenty years', 'köşedeki büfeyi yirmi yıl işletti'),
     claim: B(
       'I don’t write letters, Komiser. Not to her, not to the council, not to anybody — never have. I said my piece to her face in January, and that was the end of it.',
-      'Ben mektup yazmam Komiser. Ne ona, ne belediyeye, ne başka birine; hiç yazmadım. Ocakta söyleyeceğimi yüzüne söyledim, orada bitti.',
+      'Ben mektup yazmam, Komiser. Ne ona, ne belediyeye, ne başka birine; hiç yazmadım. Ocakta söyleyeceğimi yüzüne söyledim, orada bitti.',
     ),
   },
   records: [
@@ -382,7 +382,7 @@ export const firstWages: ColdCase = {
     role: B('owner of the boathouse, Kroken', 'kayıkhane sahibi, Kroken'),
     claim: B(
       'That boat’s mine, Komiser. I bought the Ellida off old Myr in 1984 and paid for her with my first wages from the fish hall. I lent her out years ago, and now I’ve taken back what’s mine.',
-      'O tekne benim Komiser. Ellida’yı 1984’te ihtiyar Myr’den aldım, parasını balık halinden aldığım ilk maaşımla ödedim. Yıllar önce ödünç verdim, şimdi de malımı geri aldım.',
+      'O tekne benim, Komiser. Ellida’yı 1984’te ihtiyar Myr’den aldım, parasını balık halinden aldığım ilk maaşımla ödedim. Yıllar önce ödünç verdim, şimdi de malımı geri aldım.',
     ),
   },
   records: [
@@ -432,7 +432,7 @@ export const cliffBeach: ColdCase = {
     role: B('landowner, Måsnes', 'arazi sahibi, Måsnes'),
     claim: B(
       'I walked along the beach under the cliffs at about ten, Komiser, Kroken to the hide and back. The door was shut and everything was quiet. Whoever did it came after me.',
-      'Saat ona doğru falezlerin dibindeki kumsalda yürüdüm Komiser; Kroken’den kulübeye, oradan geri. Kapı kapalıydı, her şey sessizdi. Bunu kim yaptıysa benden sonra gelmiş.',
+      'Saat ona doğru falezlerin dibindeki kumsalda yürüdüm, Komiser; Kroken’den kulübeye, oradan geri. Kapı kapalıydı, her şey sessizdi. Bunu kim yaptıysa benden sonra gelmiş.',
     ),
   },
   records: [
@@ -482,7 +482,7 @@ export const fobThree: ColdCase = {
     role: B('former marina office clerk', 'marina ofisinin eski memuru'),
     claim: B(
       'I haven’t set foot in that marina since they sacked me in June, Komiser. My car was on my drive all night, and I was in bed. They can keep their marina.',
-      'Beni haziranda kovduklarından beri o marinaya adımımı atmadım Komiser. Arabam bütün gece evin önündeydi, ben de yataktaydım. Marinaları kendilerine kalsın.',
+      'Beni haziranda kovduklarından beri o marinaya adımımı atmadım, Komiser. Arabam bütün gece evin önündeydi, ben de yataktaydım. Marinaları kendilerine kalsın.',
     ),
   },
   records: [
@@ -534,7 +534,7 @@ export const zReport: ColdCase = {
     role: B('pharmacist, Strandvej', 'eczacı, Strandvej'),
     claim: B(
       'I’d already closed the till and printed the day’s total when he came in at five past six, Komiser. He made me open the drawer again and took the lot — twelve hundred euros. I locked up shaking.',
-      'Adam altıyı beş geçe girdiğinde ben kasayı kapatmış, gün sonunu da basmıştım Komiser. Çekmeceyi yeniden açtırdı, ne varsa aldı: bin iki yüz avro. Dükkânı titreye titreye kilitledim.',
+      'Adam altıyı beş geçe girdiğinde ben kasayı kapatmış, gün sonunu da basmıştım, Komiser. Çekmeceyi yeniden açtırdı, ne varsa aldı: bin iki yüz avro. Dükkânı titreye titreye kilitledim.',
     ),
   },
   records: [
@@ -584,7 +584,7 @@ export const weighbridge: ColdCase = {
     role: B('odd-job man, Kroken', 'gündelikçi, Kroken'),
     claim: B(
       'A bucket of old pipe ends from my own bathroom, Komiser — ten kilos at the very most. I got a few euros for it. I know nothing about any cable on Ostkai.',
-      'Kendi banyomdan çıkan bir kova eski boru ucu Komiser; en fazla on kilo. Birkaç avro aldım. Ostkai’deki kablo mablodan haberim yok.',
+      'Kendi banyomdan çıkan bir kova eski boru ucu, Komiser; en fazla on kilo. Birkaç avro aldım. Ostkai’deki kablo mablodan haberim yok.',
     ),
   },
   records: [
@@ -635,7 +635,7 @@ export const taxiMeter: ColdCase = {
     role: B('taxi driver, car 4', 'taksi şoförü, 4 numaralı araç'),
     claim: B(
       'I don’t write the totals, Komiser, the meter does. Twenty-three kilometres at the day rate, start fee and all — that’s what the machine printed, and that’s what I handed in.',
-      'Tutarları ben yazmıyorum Komiser, taksimetre yazıyor. Gündüz tarifesiyle yirmi üç kilometre, açılışıyla birlikte; makine ne bastıysa onu teslim ettim.',
+      'Tutarları ben yazmıyorum, Komiser, taksimetre yazıyor. Gündüz tarifesiyle yirmi üç kilometre, açılışıyla birlikte; makine ne bastıysa onu teslim ettim.',
     ),
   },
   records: [
@@ -685,7 +685,7 @@ export const lateSnow: ColdCase = {
     role: B('home helper', 'evde bakım görevlisi'),
     claim: B(
       'I left at ten, Komiser, and it was already snowing hard — I could barely see the road. Those tracks to the back door aren’t mine. Mine were covered over long before morning.',
-      'Onda çıktım Komiser, kar çoktan bastırmıştı; yolu zor görüyordum. Arka kapıya giden o izler benim değil. Benimkiler sabaha çok önceden kapanmıştı.',
+      'Onda çıktım, Komiser, kar çoktan bastırmıştı; yolu zor görüyordum. Arka kapıya giden o izler benim değil. Benimkiler sabaha çok önceden kapanmıştı.',
     ),
   },
   records: [
@@ -735,7 +735,7 @@ export const lostWallet: ColdCase = {
     role: B('desk clerk, town hall', 'masa görevlisi, belediye'),
     claim: B(
       'That wallet came in empty, Komiser. The postwoman put it on my desk and went; I wrote it in the book and locked it in the cupboard. Cards, yes. Not a cent of money.',
-      'O cüzdan boş geldi Komiser. Postacı masama bırakıp gitti; ben deftere yazıp dolaba kilitledim. Kartlar vardı, evet. Tek kuruş para yoktu.',
+      'O cüzdan boş geldi, Komiser. Postacı masama bırakıp gitti; ben deftere yazıp dolaba kilitledim. Kartlar vardı, evet. Tek kuruş para yoktu.',
     ),
   },
   records: [
