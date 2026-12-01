@@ -24,6 +24,7 @@ import { useT } from '../../i18n';
 import { useHq } from '../../state/hq';
 import { nextCase } from '../../state/catalog';
 import { HqDailyCard, useDaily } from '../daily/HqDailyCard';
+import { VerdictShareButton } from '../share/ShareButtons';
 
 export interface FinaleScreenProps {
   view: InvestigationView;
@@ -929,6 +930,8 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
       <Rise delay={after} style={{ marginTop: space.md }}>
         <Text style={s.starCount}>{fmt(t('finale.verdict.count'), { n: r.starCount })}</Text>
       </Rise>
+      {/* W19-S: the spoiler-free verdict card (story / square), one tap to the share sheet */}
+      <Rise delay={after + 120} style={{ marginTop: space.md }}><VerdictShareButton view={view} small /></Rise>
       <RankBar t={t} delay={after + 200} />
       {/* W17: the daily cold case, compact: unsolved → the streak it keeps; settled → tomorrow's countdown */}
       <Rise delay={after + 250}><HqDailyCard compact /></Rise>
@@ -1082,6 +1085,8 @@ function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; o
         <Ledger k={t('finale.debrief.left')} v={duration(t, 'finale', r.minutesLeft)} />
       </View>
 
+      {/* W19-S: the card never shows the names above, only how the case went */}
+      <VerdictShareButton view={view} kind="ghost" small style={{ marginTop: space.lg }} />
       {next ? <NextCard next={next} /> : null}
       {/* room for the second button in the action bar */}
       {next ? <View style={{ height: 48 }} /> : null}

@@ -14,6 +14,7 @@ import { Btn, LandingStamp, Rise, feel } from '../deduction/kit';
 import { toast } from '../../state/toasts';
 import { color, font, radius, space, type } from '../../theme/tokens';
 import { shareResult } from './share';
+import { DailyShareButton } from '../share/ShareButtons';
 import { usePrefs } from '../../state/prefs';
 import { useShellT } from '../../i18n/shell';
 import { askReminderPermission, reminderSupported, syncDailyReminder } from '../../notify/reminder';
@@ -285,7 +286,9 @@ function Closed({ t, view, fresh, receivedAt, onReload, onBack }: {
             <Text style={s.shareText} selectable>{play.share}</Text>
           </View>
         ) : null}
-        <Btn label={t('daily.share')} onPress={share} style={{ marginTop: space.md }} />
+        {/* W19-S: the picture (Wordle-style grid + streak) first; the text line stays for chat apps */}
+        <DailyShareButton view={view} style={{ marginTop: space.md }} />
+        <Btn label={t('daily.share')} kind="secondary" onPress={share} style={{ marginTop: space.sm }} />
         {solved ? <ReminderAsk view={view} /> : null}
         <Hint style={{ marginTop: space.lg, textAlign: 'center' }}>
           {left > 0 ? t('daily.next', { time: fmtCountdown(t, left) }) : t('daily.nextSoon')}
