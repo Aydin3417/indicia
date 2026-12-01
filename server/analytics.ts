@@ -121,4 +121,6 @@ export const CLIENT_EVENTS = new Set([
   'paywall_viewed', 'purchase_started', 'purchase_cancelled', 'invite_shared', 'onboarding_completed',
   // wave 11: the daily cold case share card (daily_open / daily_solved / daily_failed are sent by the server)
   'daily_shared',
+  // wave 13: the local "next cold case" reminder (product.md analytics 6): opt-in answer and a tapped reminder
+  'notification_opt_in', 'notification_opened',
 ]);

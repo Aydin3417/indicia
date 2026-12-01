@@ -14,6 +14,9 @@ import { Btn, LandingStamp, Rise, feel } from '../deduction/kit';
 import { toast } from '../../state/toasts';
 import { color, font, radius, space, type } from '../../theme/tokens';
 import { hhmm, shareResult } from './share';
+import { usePrefs } from '../../state/prefs';
+import { useShellT } from '../../i18n/shell';
+import { askReminderPermission, reminderSupported, syncDailyReminder } from '../../notify/reminder';
 
 type Item = { id: string; text: string; label?: string };
 
@@ -36,6 +39,8 @@ export function DailyScreen() {
     }
   }, [t]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
+  // wave 13: keep the "next cold case" reminder in step with the case (closed → schedule, in progress → cancel)
+  useEffect(() => { if (view) syncDailyReminder(view).catch(() => undefined); }, [view]);
 
   const run = async (fn: () => ReturnType<typeof api.dailyStart>) => {
     setBusy(true);
@@ -280,12 +285,53 @@ function Closed({ t, view, fresh, receivedAt, onReload, onBack }: {
           </View>
         ) : null}
         <Btn label={t('daily.share')} onPress={share} style={{ marginTop: space.md }} />
+        {solved ? <ReminderAsk view={view} /> : null}
         <Hint style={{ marginTop: space.lg, textAlign: 'center' }}>
           {left > 0 ? t('daily.next', { time: hhmm(left) }) : t('daily.nextSoon')}
         </Hint>
         <Btn label={t('daily.back')} kind="ghost" onPress={onBack} style={{ marginTop: space.sm }} />
       </Rise>
     </View>
+  );
+}
+
+/**
+ * Wave 13: the one in-app offer of the morning reminder — after the first solved cold case, never on app start.
+ * Either answer closes it for good; after that the switch lives in Settings only. The OS prompt only follows "Remind me".
+ */
+function ReminderAsk({ view }: { view: DailyView }) {
+  const st = useShellT();
+  const asked = usePrefs((p) => p.reminderAsked);
+  const on = usePrefs((p) => p.dailyReminder);
+  const setPrefs = usePrefs((p) => p.set);
+  const [busy, setBusy] = useState(false);
+  if (!reminderSupported || asked || on) return null;
+  const yes = async () => {
+    setBusy(true);
+    const ok = await askReminderPermission();
+    setBusy(false);
+    setPrefs({ reminderAsked: true, dailyReminder: ok });
+    api.event('notification_opt_in', { granted: ok, from: 'daily' });
+    if (ok) {
+      toast({ title: st('shell.notify.on'), tone: 'neutral' });
+      syncDailyReminder(view).catch(() => undefined);
+    } else {
+      toast({ title: st('shell.notify.denied'), text: st('shell.notify.deniedText'), tone: 'neutral' });
+    }
+  };
+  const no = () => {
+    setPrefs({ reminderAsked: true });
+    api.event('notification_opt_in', { granted: false, from: 'daily', dismissed: true });
+  };
+  return (
+    <Rise style={s.ask}>
+      <T v="heading">{st('shell.notify.ask.title')}</T>
+      <T v="small" style={{ marginTop: space.xs }}>{st('shell.notify.ask.text')}</T>
+      <View style={[s.footerRow, { marginTop: space.md }]}>
+        <Btn label={st('shell.notify.ask.no')} kind="ghost" onPress={no} disabled={busy} style={{ flex: 1 }} small />
+        <Btn label={st('shell.notify.ask.yes')} kind="secondary" onPress={yes} busy={busy} style={{ flex: 1.4 }} small />
+      </View>
+    </Rise>
   );
 }
 
@@ -339,6 +385,7 @@ const s = StyleSheet.create({
   proofLine: { fontFamily: font.serifItalic, fontSize: 16, lineHeight: 23, color: color.amber, marginTop: space.md },
   streak: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.xl, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
   flame: { fontSize: 24 },
+  ask: { marginTop: space.xl, padding: space.lg, borderWidth: 1, borderColor: color.border, borderRadius: radius.md, backgroundColor: color.surface },
   shareCard: { marginTop: space.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: color.border, borderRadius: radius.md, padding: space.lg, alignItems: 'center' },
   shareText: { fontFamily: font.monoMedium, fontSize: 15, lineHeight: 22, color: color.text, textAlign: 'center' },
 });

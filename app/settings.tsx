@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { AppState, Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, Divider, Screen, Section, Segmented, T, TopBar } from '../src/components/ui';
 import { usePrefs } from '../src/state/prefs';
@@ -12,6 +12,10 @@ import { useCreditsT } from '../src/i18n/credits';
 import { Icon } from '../src/components/Icon';
 import type { Profile } from '../shared/api';
 import { color, space } from '../src/theme/tokens';
+import {
+  askReminderPermission, cancelDailyReminder, getReminderPermission, reminderSupported, syncDailyReminder,
+  type ReminderPermission,
+} from '../src/notify/reminder';
 
 type LangChoice = Locale | 'device';
 
@@ -20,7 +24,31 @@ export default function Settings() {
   const assist = useAssistLevel();
   useEffect(() => { hydrateAssistLevel().catch(() => undefined); }, []);
   const c = useCreditsT();
-  const { haptics, idleAssist, set } = usePrefs();
+  const { haptics, idleAssist, dailyReminder, set } = usePrefs();
+  // wave 13: the daily cold-case reminder. Native only (hidden on the web); re-read the OS permission when the
+  // player comes back from the phone's settings.
+  const [notifyPerm, setNotifyPerm] = useState<ReminderPermission | null>(null);
+  useEffect(() => {
+    if (!reminderSupported) return;
+    const read = () => { getReminderPermission().then(setNotifyPerm).catch(() => undefined); };
+    read();
+    const sub = AppState.addEventListener('change', (st) => { if (st === 'active') read(); });
+    return () => sub.remove();
+  }, []);
+  const reminderOn = dailyReminder && notifyPerm === 'granted';
+  const toggleReminder = async (on: boolean) => {
+    if (!on) {
+      set({ dailyReminder: false });
+      cancelDailyReminder().catch(() => undefined);
+      return;
+    }
+    const ok = await askReminderPermission();
+    setNotifyPerm(await getReminderPermission());
+    set({ dailyReminder: ok, reminderAsked: true });
+    api.event('notification_opt_in', { granted: ok, from: 'settings' });
+    // schedule straight away if today's case is already closed
+    if (ok) api.daily().then(syncDailyReminder).catch(() => undefined);
+  };
   const choice = useI18n((s) => s.choice);
   const choose = useI18n((s) => s.choose);
   const sfx = useSoundPrefs((x) => x.sfx);
@@ -70,6 +98,24 @@ export default function Settings() {
           <Switch value={ambience} onValueChange={(v) => setSound({ ambience: v })} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
         </Pressable>
       </Section>
+      {reminderSupported ? (
+        <Section title={t('shell.settings.notify')}>
+          <Pressable style={s.row} onPress={() => toggleReminder(!reminderOn)} disabled={notifyPerm === null} accessibilityRole="switch" accessibilityState={{ checked: reminderOn }} testID="settings-daily-reminder">
+            <View style={{ flex: 1, paddingRight: space.md }}>
+              <T>{t('shell.settings.notify.daily')}</T>
+              <T v="small" style={{ marginTop: 2 }}>{t('shell.settings.notify.dailyNote')}</T>
+            </View>
+            <Switch value={reminderOn} disabled={notifyPerm === null} onValueChange={toggleReminder} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
+          </Pressable>
+          {notifyPerm === 'blocked' ? (
+            <View style={{ marginTop: space.xs }}>
+              <T v="small">{t('shell.settings.notify.blocked')}</T>
+              <Button label={t('shell.settings.notify.openSettings')} kind="secondary" compact style={{ marginTop: space.sm, alignSelf: 'flex-start' }}
+                onPress={() => { Linking.openSettings().catch(() => undefined); }} />
+            </View>
+          ) : null}
+        </Section>
+      ) : null}
       <Section title={t('shell.settings.assist')}>
         {/* wave 10: one control for how much the game helps (guided ↔ detective); see src/state/assist.ts */}
         <Segmented<AssistLevel>
