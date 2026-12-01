@@ -31,3 +31,19 @@ export function hqHeading(displayName: string, defaults: readonly string[], loca
   if (isDefault) return { title: rank || localDefault, rankLine: false };
   return { title: displayName, rankLine: true };
 }
+
+/**
+ * The library order (PLAYTEST_V8): the case wearing the "new" badge comes first. It is the newest release, so in
+ * catalogue order it sat last, below the fold on a phone, and the badge was the one thing nobody saw. Everything else
+ * keeps catalogue order.
+ */
+export function libraryOrder<T extends Entry>(cases: readonly T[]): T[] {
+  const fresh = newCaseId(cases);
+  if (!fresh) return [...cases];
+  return [...cases.filter((c) => c.id === fresh), ...cases.filter((c) => c.id !== fresh)];
+}
+
+/** A title that never breaks inside itself in a run-on list ("Kül ve / Sır" on the paywall). */
+export function keepTogether(title: string): string {
+  return title.replace(/ /g, '\u00a0');
+}

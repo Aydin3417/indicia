@@ -347,17 +347,19 @@ function LabBench({ view, t }: { view: InvestigationView; t: Translate }) {
       </View>
       {full && available.length ? <T v="small" style={{ marginTop: space.sm, color: color.amber }}>{t('desk.lab.fullNote')}</T> : null}
 
-      {locked.length ? (
-        <View style={{ marginTop: space.lg, gap: 6 }}>
-          <Eyebrow>{t('desk.lab.locked')}</Eyebrow>
-          {locked.map((o) => (
+      {/* V8: a job with its own reason (the judge signs tonight, the fire service keeps the heater) is not "needs a
+          warrant or a lead", so it sits under a neutral heading; only reasonless locks keep the old hint */}
+      {[locked.filter((o) => !o.lockedReason), locked.filter((o) => !!o.lockedReason)].map((group, gi) => group.length ? (
+        <View key={gi} style={{ marginTop: space.lg, gap: 6 }}>
+          <Eyebrow>{t(gi === 0 ? 'desk.lab.locked' : 'desk.lab.lockedWhy')}</Eyebrow>
+          {group.map((o) => (
             <View key={o.id} style={s.lockedRow}>
               <Icon name="lock" size={14} tint={color.textFaint} />
               <T v="small" style={{ flex: 1 }}>{o.name}{o.lockedReason ? ` — ${o.lockedReason}` : ''}</T>
             </View>
           ))}
         </View>
-      ) : null}
+      ) : null)}
 
       {done.length ? (
         <View style={{ marginTop: space.lg, gap: space.sm }}>

@@ -15,7 +15,7 @@ import { useHq } from '../src/state/hq';
 import { useLocale } from '../src/i18n';
 import { useShellT } from '../src/i18n/shell';
 import { PAYWALL_HERO_CASE } from '../src/theme/keyArt';
-import { paywallHero } from '../src/state/catalog';
+import { keepTogether, paywallHero } from '../src/state/catalog';
 import { color, font, radius, space } from '../src/theme/tokens';
 
 let configuredFor: string | null = null;
@@ -146,7 +146,7 @@ export default function Premium() {
   const heroId = paywallHero(cases, (id) => !!coverArt(id), fromCase, PAYWALL.heroCase);
   const heroCase = cases?.find((c) => c.id === heroId);
   // every Plus case by name, newest first, so the paywall sells the shelf and not one cover
-  const plusTitles = (cases ?? []).filter((c) => c.tier === 'plus').map((c) => c.title).reverse();
+  const plusTitles = (cases ?? []).filter((c) => c.tier === 'plus').map((c) => keepTogether(c.title)).reverse();
   const hero = coverArt(heroId);
   const colW = Math.min(width, 760);
   // short screens (360×640) keep the plans and the button above the fold
