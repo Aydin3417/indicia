@@ -326,6 +326,26 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
 
+  {
+    // wave 13: the night in order (d-timeline) puts this on the duty judge's desk. The signed warrant (ev-warrant) comes
+    // with the Sunday-night call (n2-warrant) — or, for a timeline filed on Monday, from the lab line (a-warrant).
+    // Either way the desk, the files and the house are day-3 work for a player who files the timeline on Sunday.
+    id: 'ev-warrantreq', code: 'F-34', name: L('Search warrant application: Oskar Dahl', 'Arama kararı talebi: Oskar Dahl'), kind: 'document', role: 'supporting', reliability: 'confirmed',
+    foundAt: L('The prosecutor’s office', 'Savcılık'), relatedPeople: ['oskar'],
+    description: L(
+      'The prosecutor’s application to the duty judge: the yard office desk, the lease files and the house on Strandvej. Not signed yet.',
+      'Savcılığın nöbetçi hâkime başvurusu: avlu ofisindeki masa, kira dosyaları ve Strandvej’deki ev. Henüz imzalanmadı.',
+    ),
+  },
+  {
+    id: 'ev-warrant', code: 'F-35', name: L('Search warrant: Oskar Dahl', 'Arama kararı: Oskar Dahl'), kind: 'document', role: 'supporting', reliability: 'confirmed',
+    foundAt: L('Signed by the duty judge', 'Nöbetçi hâkimin imzasıyla'), relatedPeople: ['oskar'],
+    description: L(
+      'Signed and stamped: the yard office (desk and lease files) and the house on Strandvej.',
+      'İmzalı ve mühürlü: avlu ofisi (masa ve kira dosyaları) ile Strandvej’deki ev.',
+    ),
+  },
+
   // ── Dahl’s house (warrant)
   {
     id: 'ev-coat', code: 'F-28', name: L('Dark overcoat', 'Koyu renk palto'), kind: 'physical', role: 'supporting', reliability: 'confirmed', locationId: 'loc-house',
@@ -416,6 +436,19 @@ export const analyses: CaseDefinition['analyses'] = [
     conclusion: L('This heater was never on.', 'Bu ısıtıcı hiç çalışmamış.'),
     v2: { minutes: 180, locked: true, facts: ['f-heater-cold'] },
   },
+  {
+    // wave 13: the judge's signature for a timeline filed too late for the Sunday-night call (n2-warrant). Four hours:
+    // even the earliest Sunday filing (the recorder's log is back at 12:50 at best) is signed only on Monday
+    id: 'a-warrant', evidenceId: 'ev-warrantreq', discipline: 'records', name: L('Search warrant (duty judge)', 'Arama kararı (nöbetçi hâkim)'),
+    lockedReason: L(
+      'No judge signs a warrant for a landlord’s desk on a hunch. Put the night in order first.',
+      'Nöbetçi hâkim bir ev sahibinin masasını sırf şüpheyle aratmaz. Önce geceyi sıraya koy.',
+    ),
+    result: [L('Signed by the duty judge: the yard office (desk and lease files) and the house on Strandvej.', 'Nöbetçi hâkim imzaladı: avlu ofisi (masa ve kira dosyaları) ve Strandvej’deki ev.')],
+    conclusion: L('Dahl’s desk, his files and his house are open to you.', 'Dahl’ın masası, dosyaları ve evi artık sana açık.'),
+    reveals: ['ev-warrant'],
+    v2: { minutes: 240, locked: true },
+  },
 ];
 
 export const statements: CaseDefinition['statements'] = [
@@ -502,6 +535,14 @@ export const hints: CaseDefinition['hints'] = [
   {
     id: 'fy-h5', requires: { deductions: ['d-gate'] }, until: { deductions: ['d-timeline'] },
     text: L('The landlord says a taxi took him home. The Harbour Club keeps a cloakroom book and a taxi book.', 'Ev sahibi eve taksiyle döndüğünü söylüyor. Harbour Club’ın bir vestiyer defteri, bir de taksi defteri var.'),
+  },
+  {
+    // wave 13: the motive is Monday's paperwork now
+    id: 'fy-h7', requires: { deductions: ['d-timeline'] }, until: { deductions: ['d-motive'] },
+    text: L(
+      'The warrant opens his desk and his lease files. Read them before he leaves for the insurer at eleven.',
+      'Arama kararı masasını ve kira dosyalarını açıyor. Dahl saat on birde sigortacıya gidiyor; ondan önce oku.',
+    ),
   },
   {
     id: 'fy-h6',

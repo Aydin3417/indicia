@@ -129,7 +129,10 @@ export const fennickV2Layer: CaseV2 = {
       },
     },
     // 10 of the 12 questions: the airtight case may skip two (side questions, or an innocent's)
-    stars: { proofDeductions: 0.8 },
+    // wave 13: the desk and the files are Monday's work now (the warrant is signed overnight), so the Clock star moves
+    // from day 3 10:45 to 11:10 (23 % left instead of 25 %); with 25 % a three-player team running the ideal path missed
+    // it by 7 minutes on Dahl's last interview
+    stars: { proofDeductions: 0.8, clockRemaining: 0.23 },
   },
 
   // shared investigations: the club’s cloakroom attendant and the house search show their books to one investigator;
@@ -232,11 +235,22 @@ export const fennickV2Layer: CaseV2 = {
       grants: { facts: ['f-nyberg-monday'] },
     },
     {
+      // wave 13: the usual Sunday night — the timeline is filed, the judge signs overnight, the papers are Monday's.
+      // Points at Dahl's 11:00 (he is at the insurer's after that) without saying what the desk holds.
+      id: 'n2-warrant', afterDay: 2, requires: { deductions: ['d-timeline'] },
+      title: L('The prosecutor calls', 'Savcı arıyor'),
+      grants: { evidence: ['ev-warrant'] },
+      text: L(
+        '“The judge has signed: his desk, his lease files, his house. Start there in the morning — he sees the insurer at eleven, and I’d rather he saw you first. The crew clears that room at four. Bring me a name before then, with the means, the motive and the night.”',
+        '“Hâkim imzaladı: masası, kira dosyaları, evi. Sabah oradan başla — on birde sigortacıyla görüşecek, ondan önce seni görmesini isterim. Ekip saat dörtte o odayı boşaltıyor. O saate kadar bana bir isim getir; yöntemiyle, saikiyle ve o geceyle birlikte.”',
+      ),
+    },
+    {
       id: 'n-day2', afterDay: 2,
       title: L('The prosecutor calls', 'Savcı arıyor'),
       text: L(
-        '“The crew clears that room at four tomorrow and the insurer pays on Tuesday. Bring me a name in the morning — with the means, the motive and the night.”',
-        '“Ekip yarın saat dörtte o odayı boşaltıyor, sigorta da salı günü ödüyor. Sabah bana bir isim getir — yöntemiyle, saikiyle ve o geceyle birlikte.”',
+        '“The crew clears that room at four tomorrow and the insurer pays on Tuesday. Bring me a name before the crew gets there — with the means, the motive and the night.”',
+        '“Ekip yarın saat dörtte o odayı boşaltıyor, sigorta da salı günü ödüyor. Ekip gelmeden bana bir isim getir — yöntemiyle, saikiyle ve o geceyle birlikte.”',
       ),
     },
   ],
@@ -359,13 +373,18 @@ export const fennickV2Layer: CaseV2 = {
     { do: 'leave', suspect: 'oskar' },
     { do: 'deduce', deduction: 'd-gate', fills: { time: '01:36', who: 'oskar', proof: 'f-codes-reset' } },
     { do: 'deduce', deduction: 'd-walk', fills: { how: 'o-foot', time: '01:10', proof: 'f-teo-foot', seen: '01:31' } },
-    // the recorder's log is due at 13:50: wait for it (in a shared investigation waiting costs nobody's budget)
-    { do: 'wait', minutes: 15 },
+    // the recorder's log is due at 13:50: walk back to the office meanwhile, where tomorrow's search starts
+    { do: 'travel', to: 'loc-office' },
     { do: 'labCollect' },
     { do: 'collect', evidence: 'ev-dvrlog', fact: 'f-dvr-paused' },
     { do: 'deduce', deduction: 'd-timeline', order: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6'], outlier: 'k7' },
     { do: 'deduce', deduction: 'd-recorder', fills: { log: 'f-dvr-paused', who: 'oskar', club: 'f-coat-0108' } },
-    { do: 'travel', to: 'loc-office' },
+    // wave 13: the timeline sends the application to the duty judge, who signs overnight (n2-warrant) — no lab line
+    { do: 'endDay' },
+
+    // ── day 3 (Monday): the heater is the lab's business; the warrant opens his desk and files; Dahl sees his own
+    // paperwork before he leaves for the insurer at 11:00; then the prosecutor at 10:30 (Clock star: by 11:10)
+    { do: 'nightChoice', option: 'fk-seal' },
     { do: 'inspect', zone: 'z-ho-desk' },
     { do: 'collect', evidence: 'ev-contract', fact: 'f-norrhavn' },
     { do: 'inspect', zone: 'z-ho-files' },
@@ -374,10 +393,10 @@ export const fennickV2Layer: CaseV2 = {
     { do: 'deduce', deduction: 'd-motive', fills: { who: 'oskar', deal: 'f-norrhavn', clause: 'f-clause14', offer: 'f-oskar-offer' } },
     { do: 'collect', evidence: 'ev-firereport', fact: 'f-alarm-silent' },
     { do: 'deduce', deduction: 'd-alarm', fills: { empty: 'f-alarm-silent', battery: 'f-battery-found', who: 'oskar', when: 'f-inspection' } },
-    { do: 'endDay' },
-
-    // ── day 3 (Monday): the heater is the lab's business; straight to the prosecutor
-    { do: 'nightChoice', option: 'fk-seal' },
+    { do: 'interview', suspect: 'oskar' },
+    { do: 'topic', suspect: 'oskar', topic: 't-deal' },
+    { do: 'present', suspect: 'oskar', claim: 'c-oskar-notforsale', item: 'f-norrhavn' },
+    { do: 'leave', suspect: 'oskar' },
     { do: 'finale', accused: 'oskar', answers: ['d-timeline', 'f-no-taxi', 'f-inspection', 'd-motive', 'd-oil', 'd-staged', 'f-socket-off'] },
   ],
 };
