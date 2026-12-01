@@ -260,6 +260,7 @@ Equivalents are accepted (several facts may prove the same point).
 
 * `CaseSummary.tutorial` — the teaching case (`meta.tutorial` in the case). The app opens it on first launch; do not match ids.
 * `CaseSummary.session.stars` (latest session, once closed) and `CaseSummary.bestStars` (best over all closed sessions).
+* `CaseSummary.session.updatedAt` (ms, optional): when that session last changed. HQ resumes the most recently changed open session (PLAYTEST_V7).
 * `Profile.stars` (sum of best stars per case), `Profile.history[].stars`, localised `Profile.rank` / `nextRank.name`; ranks: 0 / 2 / 4 / 6 / 9 / 12 stars.
 * `V2Event.claimId` on every press / present event.
 
