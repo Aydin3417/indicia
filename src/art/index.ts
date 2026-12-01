@@ -27,7 +27,7 @@ export const evidenceArt = (id: string | undefined): ArtImage | undefined => (id
 export const coverArt = (caseId: string | undefined): ArtImage | undefined => (caseId ? covers[caseId] : undefined);
 export const textureArt = (name: TextureName): ArtImage | undefined => textures[name];
 // wave 6: the in-app emblem is shown at 132 pt — a 17 KB webp instead of the 373 KB store PNG on the first screen
-export const iconArt = (): ArtImage | undefined => icon['288'] ?? icon['512'] ?? icon['1024'];
+export const iconArt = (): ArtImage | undefined => icon['288'];
 
 // ── wave 4: fallbacks for items without a picture of their own, day reports, night events ─────────────────────────
 

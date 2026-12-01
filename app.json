@@ -12,7 +12,8 @@
       "bundleIdentifier": "com.hellocotidie.indicia",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "requireFullScreen": true
     },
     "android": {
       "package": "com.hellocotidie.indicia",
@@ -20,7 +21,8 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/art/icon/icon-1024.png",
         "backgroundColor": "#111315"
-      }
+      },
+      "blockedPermissions": ["android.permission.RECORD_AUDIO"]
     },
     "web": {
       "bundler": "metro",

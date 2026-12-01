@@ -3,9 +3,10 @@ import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeIn } from 'react-native-reanimated';
-import { Button, Chip, ErrorState, Eyebrow, Hint, Loading, Screen, T, Tag, tap } from '../../src/components/ui';
+import { Button, Chip, ErrorState, Eyebrow, Hint, Screen, T, Tag, tap } from '../../src/components/ui';
 import { Icon, type IconName } from '../../src/components/Icon';
 import { Stars } from '../../src/components/Stars';
+import { HqSkeleton } from '../../src/components/Skeleton';
 import { Wordmark } from '../../src/components/Wordmark';
 import { Scrim } from '../../src/components/Scrim';
 import { CoverCard } from '../../src/art/components';
@@ -30,7 +31,7 @@ export default function Headquarters() {
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
 
   if (error && !profile) return <ErrorState message={error} onRetry={refresh} />;
-  if (!cases || !profile) return <Loading label={t('hq.loading')} />;
+  if (!cases || !profile) return <HqSkeleton label={t('hq.loading')} />;
 
   // W17: the same pick as the verdict's "what next" (src/state/catalog.ts nextCase): the open investigation most recently
   // touched, else the best unplayed case for this player (a Plus player is offered an unplayed Plus case before free

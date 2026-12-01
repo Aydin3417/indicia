@@ -9,7 +9,7 @@ import { Platform } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import type { Locale, Profile } from '../../shared/api';
-import { api, setNetworkMessage, setRequestLocale } from '../api/client';
+import { api, setNetworkMessage, setRequestLocale, setServerMessage } from '../api/client';
 import { en } from './en';
 import { tr } from './tr';
 import { loadFeatureStrings } from './features';
@@ -83,6 +83,7 @@ export function onLocaleChange(fn: (l: Locale) => void) {
 const apply = (locale: Locale) => {
   setRequestLocale(locale);
   setNetworkMessage(translate(locale, 'common.network'));
+  setServerMessage(translate(locale, 'common.server'));
   // web: CSS text-transform follows the document language (Turkish dotted İ in uppercase labels)
   if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = locale;
 };

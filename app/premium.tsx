@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Profile } from '../shared/api';
-import { Button, Eyebrow, Hint, IconButton, Loading, Screen, T, Tag, tap } from '../src/components/ui';
+import { Button, ErrorState, Eyebrow, Hint, IconButton, Screen, T, Tag, tap } from '../src/components/ui';
+import { PageSkeleton } from '../src/components/Skeleton';
 import { Icon } from '../src/components/Icon';
 import { Scrim } from '../src/components/Scrim';
 import { StampIn } from '../src/feel/juice';
@@ -74,28 +75,34 @@ export default function Premium() {
   // opened straight from a link: load the catalogue so the hero can be the actual Plus case
   useEffect(() => { if (!useHq.getState().cases) refreshHq().catch(() => undefined); }, [refreshHq]);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const me = await api.me();
-        setProfile(me);
-        if (configuredFor !== me.userId) {
-          await store.configure(me.userId);
-          configuredFor = me.userId;
-        }
-        const list = await store.plans();
-        setPlans(list);
-        setChosen((list.find((p) => p.period === PAYWALL.badgePeriod) ?? list[0])?.id ?? null);
-        if (!tracked.current) {
-          tracked.current = true;
-          api.event('paywall_viewed', { source: source ?? 'direct', plan: me.plan });
-        }
-      } catch (e) {
-        toast({ title: e instanceof ApiFailure ? e.message : t('premium.storeDown'), tone: 'alert' });
-        setPlans([]);
+  // W19-R: when the profile cannot be fetched the page used to spin forever (plans were set, the profile never was)
+  const [failed, setFailed] = useState<string | null>(null);
+  const load = useCallback(async () => {
+    setFailed(null);
+    let me: Profile | null = null;
+    try {
+      me = await api.me();
+      setProfile(me);
+      if (configuredFor !== me.userId) {
+        await store.configure(me.userId);
+        configuredFor = me.userId;
       }
-    })();
+      const list = await store.plans();
+      setPlans(list);
+      setChosen((list.find((p) => p.period === PAYWALL.badgePeriod) ?? list[0])?.id ?? null);
+      if (!tracked.current) {
+        tracked.current = true;
+        api.event('paywall_viewed', { source: source ?? 'direct', plan: me.plan });
+      }
+    } catch (e) {
+      const msg = e instanceof ApiFailure ? e.message : t('premium.storeDown');
+      setPlans([]);
+      // no profile: a full-page error with a retry; a profile but no store: the page shows and the toast says why
+      if (!me) setFailed(msg);
+      else toast({ title: msg, tone: 'alert' });
+    }
   }, [source, t]);
+  useEffect(() => { load(); }, [load]);
 
   const finish = async (devGrant: boolean, verb: string) => {
     const me = await api.syncEntitlement(devGrant);
@@ -137,7 +144,8 @@ export default function Premium() {
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/hq'));
 
-  if (!profile || !plans) return <Loading label={t('premium.loading')} />;
+  if (failed && !profile) return <ErrorState message={failed} onRetry={load} />;
+  if (!profile || !plans) return <PageSkeleton label={t('premium.loading')} />;
   const active = profile.plan === 'plus';
   const testMode = store.kind === 'test';
 

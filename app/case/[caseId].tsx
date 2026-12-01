@@ -1,7 +1,8 @@
 import { useCallback, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Button, Divider, ErrorState, Eyebrow, Hint, KeyValue, Loading, Paper, PaperText, Screen, Stamp, T, TopBar } from '../../src/components/ui';
+import { Button, Divider, ErrorState, Eyebrow, Hint, KeyValue, Paper, PaperText, Screen, Stamp, T, TopBar } from '../../src/components/ui';
+import { PageSkeleton } from '../../src/components/Skeleton';
 import { Stars } from '../../src/components/Stars';
 import { CoverCard, FaceCrop } from '../../src/art/components';
 import { useShellT } from '../../src/i18n/shell';
@@ -22,10 +23,11 @@ export default function CaseDetail() {
 
   if (error && !cases) return <ErrorState message={error} onRetry={refresh} />;
   const c = cases?.find((x) => x.id === caseId);
-  if (!cases) return <Loading />;
+  if (!cases) return <PageSkeleton />;
   if (!c) return <ErrorState message={t('case.missing')} />;
 
   const open = async (restart: boolean) => {
+    if (busy) return; // W19-R: one file opening at a time (a double tap used to start two sessions)
     setBusy(restart ? 'restart' : 'open');
     try {
       if (c.session?.status === 'closed' && !restart) {
@@ -47,6 +49,7 @@ export default function CaseDetail() {
   };
 
   const openRoom = async () => {
+    if (busy) return;
     setBusy('coop');
     try {
       const { sessionId } = await api.start(c.id, false, 'coop');
