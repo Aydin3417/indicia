@@ -151,14 +151,15 @@ function Intro({ t, view, busy, onOpen }: { t: Translate; view: DailyView; busy:
   );
 }
 
-/** Three slots: a wrong pick is a burgundy mark, the right one green, unused ones empty. */
+/**
+ * Three slots, one per try, in the order they were used: a wrong pick is a burgundy mark, the right one green, unused
+ * ones empty — the same order as the share line (🔎🟩). The right pick used to be appended as a fourth slot.
+ */
 function Trail({ view }: { view: DailyView }) {
-  const slots = Array.from({ length: view.maxAttempts }, (_, i) => view.play.picks.filter((p) => !p.ok)[i]);
-  const right = view.play.picks.some((p) => p.ok);
+  const slots = Array.from({ length: Math.max(view.maxAttempts, view.play.picks.length) }, (_, i) => view.play.picks[i]);
   return (
     <View style={s.trail} accessibilityLabel={`${view.play.attemptsLeft}`}>
-      {slots.map((miss, i) => <View key={i} style={[s.slot, miss ? s.slotMiss : null]} />)}
-      {right ? <View style={[s.slot, s.slotHit]} /> : null}
+      {slots.map((pick, i) => <View key={i} style={[s.slot, pick ? (pick.ok ? s.slotHit : s.slotMiss) : null]} />)}
     </View>
   );
 }
