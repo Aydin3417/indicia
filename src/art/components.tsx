@@ -219,7 +219,7 @@ export function CoverCard({ caseId, width, height, eyebrow, title, tagline, righ
       {onPress ? <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={StyleSheet.absoluteFill} /> : null}
       <View style={s.coverHead} pointerEvents="none">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-          {eyebrow ? <Text style={s.coverEyebrow} numberOfLines={1}>{eyebrow}</Text> : <View />}
+          {eyebrow ? <Text style={s.coverEyebrow} numberOfLines={2}>{eyebrow}</Text> : <View />}
           {right}
         </View>
         <Text style={[s.coverTitle, { fontSize: width < 220 ? 22 : width < 320 ? 28 : 34, lineHeight: width < 220 ? 26 : width < 320 ? 32 : 38 }]}>{title}</Text>
@@ -238,7 +238,7 @@ export function CoverCard({ caseId, width, height, eyebrow, title, tagline, righ
 const s = StyleSheet.create({
   cover: { borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge },
   coverHead: { position: 'absolute', left: 0, right: 0, top: 0, padding: 16 },
-  coverEyebrow: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1.6, color: color.amber, textTransform: 'uppercase', flexShrink: 1 },
+  coverEyebrow: { fontFamily: font.mono, fontSize: 11, lineHeight: 15, letterSpacing: 1.6, color: color.amber, textTransform: 'uppercase', flexShrink: 1, minWidth: 0 },
   coverTitle: { fontFamily: font.serif, color: color.text, marginTop: 8, letterSpacing: -0.3 },
   coverTag: { fontFamily: font.serifItalic, fontSize: 15, lineHeight: 21, color: color.text },
   coverFoot: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 14, backgroundColor: 'rgba(14,15,16,0.88)' },
