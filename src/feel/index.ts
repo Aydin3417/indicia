@@ -17,6 +17,7 @@ export type FeelKind =
   | 'line'          // a press yielded something new
   | 'breakthrough'  // present: break
   | 'resist'        // present: resist
+  | 'caught'        // present: caught in a lie (the contradiction, no break route) — W18-J
   | 'patience'      // present: wrong / ended
   | 'confirmed'     // deduction confirmed
   | 'wrong'         // deduction wrong
@@ -24,7 +25,7 @@ export type FeelKind =
   | 'won' | 'lost' | 'retry' // finale round
   | 'verdict';      // case result
 
-export type Haptic = 'light' | 'medium' | 'double' | 'heavy' | 'warning';
+export type Haptic = 'light' | 'medium' | 'double' | 'heavy' | 'warning' | 'select' | 'success' | 'sting' | 'land';
 
 /** Haptic dictionary (PLAN §5): fact light · break medium+double · stamp heavy · patience warning. */
 export const HAPTIC: Partial<Record<FeelKind, Haptic>> = {
@@ -33,6 +34,7 @@ export const HAPTIC: Partial<Record<FeelKind, Haptic>> = {
   line: 'light',
   breakthrough: 'double',
   resist: 'light',
+  caught: 'sting',
   patience: 'warning',
   confirmed: 'heavy',
   wrong: 'warning',
@@ -51,6 +53,7 @@ export function feelsFor(e: V2Event): FeelKind[] {
     case 'present':
       if (o === 'break') out.push('breakthrough');
       else if (o === 'resist') out.push('resist');
+      else if (o === 'caught') out.push('caught');
       else if (o === 'wrong' || o === 'ended') out.push('patience');
       break;
     case 'press':
@@ -72,11 +75,32 @@ export function feelsFor(e: V2Event): FeelKind[] {
   return out;
 }
 
+/** True when a haptic may play: not on web (no engine there) and the player has not turned haptics off. */
+export function hapticsOn(): boolean {
+  if (Platform.OS === 'web') return false;
+  try { return usePrefs.getState().haptics !== false; } catch { return true; }
+}
+
+/**
+ * The one haptic vocabulary (W18-J: every feature's own helper now ends here, so the Settings switch and the web
+ * guard hold everywhere). `sting` is the contradiction beat (a sharp medium, then a light echo); `land` is a stamp
+ * or card landing with weight (heavy, then a soft settle).
+ */
 export function haptic(kind: Haptic) {
-  if (Platform.OS === 'web') return;
-  if (!usePrefs.getState().haptics) return;
-  const impact = (s: Haptics.ImpactFeedbackStyle) => Haptics.impactAsync(s).catch(() => undefined);
+  if (!hapticsOn()) return;
+  const impact = (s: Haptics.ImpactFeedbackStyle) => { try { Haptics.impactAsync(s).catch(() => undefined); } catch { /* unavailable */ } };
+  const notify = (t: Haptics.NotificationFeedbackType) => { try { Haptics.notificationAsync(t).catch(() => undefined); } catch { /* unavailable */ } };
   switch (kind) {
+    case 'select': try { Haptics.selectionAsync().catch(() => undefined); } catch { /* unavailable */ } break;
+    case 'success': notify(Haptics.NotificationFeedbackType.Success); break;
+    case 'sting':
+      impact(Haptics.ImpactFeedbackStyle.Rigid);
+      setTimeout(() => impact(Haptics.ImpactFeedbackStyle.Light), 70);
+      break;
+    case 'land':
+      impact(Haptics.ImpactFeedbackStyle.Heavy);
+      setTimeout(() => impact(Haptics.ImpactFeedbackStyle.Soft), 110);
+      break;
     case 'light': impact(Haptics.ImpactFeedbackStyle.Light); break;
     case 'medium': impact(Haptics.ImpactFeedbackStyle.Medium); break;
     case 'heavy': impact(Haptics.ImpactFeedbackStyle.Heavy); break;
@@ -84,7 +108,7 @@ export function haptic(kind: Haptic) {
       impact(Haptics.ImpactFeedbackStyle.Medium);
       setTimeout(() => impact(Haptics.ImpactFeedbackStyle.Medium), 120);
       break;
-    case 'warning': Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => undefined); break;
+    case 'warning': notify(Haptics.NotificationFeedbackType.Warning); break;
   }
 }
 
@@ -115,6 +139,7 @@ export const SOUND: Partial<Record<FeelKind, SfxId>> = {
   line: 'press',
   breakthrough: 'breakthrough',
   resist: 'resist',
+  caught: 'caught',
   patience: 'patience',
   confirmed: 'confirmed',
   wrong: 'wrong',
@@ -140,6 +165,9 @@ function verdictSound(e?: V2Event): SfxId {
   return o === 'weak' || o === 'wrongful' ? 'verdict_bad' : 'verdict';
 }
 
+/** W18-J: moments drawn as a stamp sound on the stamp's impact frame, not on the server's reply (ms after it). */
+const LAND_DELAY: Partial<Record<FeelKind, number>> = { confirmed: 220, won: 330 };
+
 /**
  * One event → at most one main sound, so a busy action does not stack cues: the strongest moment wins, except that
  * a press which turns up a fact sounds like a find. A lab result that finished meanwhile follows as its own cue, and
@@ -149,7 +177,7 @@ export function soundsFor(kinds: FeelKind[], e?: V2Event): { id: SfxId; delay: n
   const out: { id: SfxId; delay: number }[] = [];
   let main = kinds.find((k) => k === 'verdict' || SOUND[k]);
   if (main === 'line' && kinds.includes('fact')) main = 'fact';
-  if (main) out.push({ id: main === 'verdict' ? verdictSound(e) : SOUND[main]!, delay: 0 });
+  if (main) out.push({ id: main === 'verdict' ? verdictSound(e) : SOUND[main]!, delay: LAND_DELAY[main] ?? 0 });
   if (main !== 'lab' && kinds.includes('lab')) out.push({ id: 'lab', delay: main ? 450 : 0 });
   if (main === 'day' && e?.report?.night) out.push({ id: 'night', delay: 1900 });
   return out;

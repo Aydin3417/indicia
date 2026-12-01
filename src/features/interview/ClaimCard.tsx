@@ -10,7 +10,7 @@ import { color, font, radius, space } from '../../theme/tokens';
 import { Clamp } from './Clamp';
 import type { Say } from './useStrings';
 
-export type CardFx = { kind: 'crack' | 'shake' | 'nudge'; key: number };
+export type CardFx = { kind: 'crack' | 'shake' | 'nudge' | 'caught'; key: number };
 
 export function ClaimCard({ claim, selected, onPress, fx, isNew, say }: {
   claim: ClaimView; selected: boolean; onPress: () => void; fx?: CardFx; isNew: boolean; say: Say;

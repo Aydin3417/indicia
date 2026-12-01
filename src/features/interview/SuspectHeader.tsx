@@ -7,7 +7,8 @@ import { PortraitPrint } from '../../art/components';
 import { nextStage, portraitArt, preload } from '../../art';
 import { color, font, radius, space } from '../../theme/tokens';
 import { duration, type Say } from './useStrings';
-import { CardSlam, InkStamp, useJolt } from '../../feel/juice';
+import { CardSlam, Flash, InkStamp, TickCount, useJolt } from '../../feel/juice';
+import { feel } from './feel';
 
 const STAGES: Composure[] = ['composed', 'uneasy', 'strained', 'breaking'];
 export const composureTint: Record<Composure, string> = {
@@ -19,7 +20,7 @@ export const composureTint: Record<Composure, string> = {
  * expression with their composure. Name, composure and patience sit on a charcoal band across its foot; the clock
  * and the way out sit in its top corners. Tap the print to fold it to a strip (more room for the transcript).
  */
-export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onNotebook, reactKey, costFlash, emotion, width, height, compact, onToggle, stage: stageOverride, slam }: {
+export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onNotebook, reactKey, costFlash, emotion, width, height, compact, onToggle, stage: stageOverride, slam, caught }: {
   suspect: SuspectV2View; clock: ClockView; notebookCount: number; say: Say; onLeave: () => void;
   /** wave 9: the notebook counter opens the notebook inside the room */
   onNotebook?: () => void;
@@ -35,11 +36,15 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
   stage?: Composure;
   /** wave 10 (ui.md C1): the item just presented, slammed onto the print on a break */
   slam?: { key: number; label: string; sub?: string } | null;
+  /** W18-J: bumps when the suspect is caught in a lie (the print flinches under a brass flash) */
+  caught?: number | null;
 }) {
   const { interview } = suspect;
   const stage = stageOverride ?? suspect.composure;
   // the print jolts 4 px as the card lands (reduce motion: no jolt)
   const jolt = useJolt(slam?.key, 4, 200);
+  // W18-J: caught in a lie is a smaller, sharper flinch than a break, at once (reduce motion: none)
+  const flinch = useJolt(caught ?? 0, 3, 0);
   const sub = [emotion ? say(`interview.emotion.${emotion}` as never) : null, suspect.occupation].filter(Boolean).join(' · ');
   // warm the next expression so a break lands without a blank frame
   useEffect(() => { preload([portraitArt(suspect.id, suspect.composure), portraitArt(suspect.id, nextStage(suspect.composure))]); }, [suspect.id, suspect.composure]);
@@ -55,6 +60,7 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
           <View>
             <PortraitPrint id={suspect.id} stage={stage} width={52} height={66} reactKey={reactKey} initials={suspect.initials} tone={suspect.portraitTone} anchorY={0.45} style={s.mini} />
             <BreakFlash reactKey={reactKey} />
+            <Flash trigger={caught ?? 0} tint={color.amber} peak={0.28} duration={480} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.name} numberOfLines={1}>{suspect.name}</Text>
@@ -75,11 +81,20 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
     <View style={[s.wrap, { height }]}>
       <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel={say(compact ? 'interview.portrait.open' : 'interview.portrait.fold')} style={StyleSheet.absoluteFill} testID="interview-portrait">
         <Animated.View style={[s.print, jolt]}>
-          <PortraitPrint
-            id={suspect.id} stage={stage} width={printW} height={height - space.sm} reactKey={reactKey}
-            initials={suspect.initials} tone={suspect.portraitTone} anchorY={compact ? 0.62 : 0.4}
-          />
+          <Animated.View style={[StyleSheet.absoluteFill, flinch]}>
+            <PortraitPrint
+              id={suspect.id} stage={stage} width={printW} height={height - space.sm} reactKey={reactKey}
+              initials={suspect.initials} tone={suspect.portraitTone} anchorY={compact ? 0.62 : 0.4}
+            />
+          </Animated.View>
           <BreakFlash reactKey={reactKey} />
+          <Flash trigger={caught ?? 0} tint={color.amber} peak={0.22} duration={480} />
+          {caught ? (
+            // W18-J: the contradiction's stamp, smaller and brass (a lie noted, not a break), over the brow
+            <View key={caught} pointerEvents="none" style={[s.caughtAt, { top: Math.round(height * 0.16) }]}>
+              <InkStamp label={say('interview.log.caught')} tint={color.amber} size={16} rotate={-6} delay={60} style={s.caughtStamp} testID="interview-caught-stamp" />
+            </View>
+          ) : null}
           {slam ? <BreakBeat key={slam.key} slam={slam} say={say} height={height} /> : null}
         </Animated.View>
       </Pressable>
@@ -203,21 +218,18 @@ function Pip({ on }: { on: boolean }) {
   return <Animated.View style={[s.pip, on ? s.pipOn : s.pipOff, st]} />;
 }
 
+/** W18-J: the count ticks (bump + brass flash + a light tap) as the flying chip arrives, not when the reply lands. */
 function NotebookCounter({ count, say }: { count: number; say: Say }) {
-  const sc = useSharedValue(1);
-  const prev = useRef(count);
-  useEffect(() => {
-    if (count > prev.current) sc.value = withSequence(withTiming(1, { duration: 520 }), withTiming(1.3, { duration: 120 }), withSpring(1, { damping: 7 }));
-    prev.current = count;
-  }, [count, sc]);
-  const st = useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
   return (
-    <Animated.View style={[s.nb, st]} accessibilityLabel={`${say('interview.notebook')}: ${count}`}>
+    <View style={s.nb} accessibilityLabel={`${say('interview.notebook')}: ${count}`}>
       <Icon name="note" size={15} tint={color.amber} />
-      <Text style={s.nbText}>{count}</Text>
-    </Animated.View>
+      <TickCount value={count} delay={NOTE_LAND_MS} style={s.nbText} onTick={() => feel('light')} testID="interview-notebook-count" />
+    </View>
   );
 }
+
+/** InterviewScreen's FlyChip reaches the counter after about this long. */
+const NOTE_LAND_MS = 600;
 
 const BAND = 'rgba(14,15,16,0.86)';
 const s = StyleSheet.create({
@@ -229,6 +241,9 @@ const s = StyleSheet.create({
     position: 'absolute', left: space.md, right: space.md, top: space.sm, bottom: 0, borderRadius: radius.sm, overflow: 'hidden',
     borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge,
   },
+  caughtAt: { position: 'absolute', left: 0, right: 0, alignItems: 'center' },
+  // a darker ground under the brass so it reads on a lit painting
+  caughtStamp: { backgroundColor: 'rgba(14,15,16,0.62)' },
   flash: { borderWidth: 2, borderColor: color.burgundyBright, borderRadius: radius.sm },
   topRow: { position: 'absolute', left: space.md + 8, right: space.md + 8, top: space.sm + 8, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   chipBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: BAND, alignItems: 'center', justifyContent: 'center' },

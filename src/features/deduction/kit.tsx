@@ -1,9 +1,10 @@
 // Small building blocks shared by the deduction book, the notebook and the finale.
 // Kept inside the feature folders so the three features stay self-contained.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Image, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, Easing } from 'react-native-reanimated';
-import * as Haptics from 'expo-haptics';
+import { haptic } from '../../feel';
+import { InkBleed, useReduceMotion } from '../../feel/juice';
 import type { ChipType, ChipView } from '../../../shared/api';
 import { color, font, radius, space } from '../../theme/tokens';
 import type { Translate } from './types';
@@ -12,24 +13,12 @@ import { FaceCrop } from '../../art/components';
 
 // ─────────────────────────────────────────────────────────── feel
 
-export type FeelKind = 'light' | 'medium' | 'heavy' | 'double' | 'warning' | 'success';
+export type FeelKind = 'light' | 'medium' | 'heavy' | 'double' | 'warning' | 'success' | 'land' | 'sting';
 
-/** Haptic vocabulary (PLAN §5). No-op on web. */
+/** Haptic vocabulary (PLAN §5). W18-J: goes through the feel layer's one `haptic`, so it is a no-op on web and when
+ * the player turned haptics off in Settings (this helper used to ignore that switch). */
 export function feel(kind: FeelKind) {
-  if (Platform.OS === 'web') return;
-  const run = () => {
-    switch (kind) {
-      case 'light': return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      case 'medium': return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      case 'heavy': return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-      case 'warning': return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      case 'success': return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      case 'double':
-        return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).then(() =>
-          new Promise((r) => setTimeout(r, 90)).then(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)));
-    }
-  };
-  try { run()?.catch(() => undefined); } catch { /* haptics unavailable */ }
+  try { haptic(kind); } catch { /* haptics unavailable */ }
 }
 
 // ─────────────────────────────────────────────────────────── text helpers
@@ -171,23 +160,43 @@ export function Chip({ chip, onPress, selected, dim, lines = 2, style, accessibi
 
 // ─────────────────────────────────────────────────────────── motion
 
-/** A rubber stamp that lands: drops from large and tilted, settles with a slight bounce. */
-export function LandingStamp({ label, tint = color.stamp, delay = 0, rotate = -7, size = 'lg', onLanded }: {
-  label: string; tint?: string; delay?: number; rotate?: number; size?: 'md' | 'lg'; onLanded?: () => void;
+/**
+ * A rubber stamp that lands (W18-J: with weight). It drops from large and tilted in 220 ms, hits a hair past its
+ * resting size (the squash of a hand pressing down), springs back and settles, and its ink bleeds into the paper on
+ * impact; `onLanded` fires on the impact frame (put the haptic there, not on the server reply). The whole beat is
+ * about 480 ms and never blocks a touch. `still` draws it already at rest (a page revisited). Reduce motion: a short
+ * fade at the resting angle.
+ */
+export function LandingStamp({ label, tint = color.stamp, delay = 0, rotate = -7, size = 'lg', onLanded, still }: {
+  label: string; tint?: string; delay?: number; rotate?: number; size?: 'md' | 'lg'; onLanded?: () => void; still?: boolean;
 }) {
-  const p = useSharedValue(0);
+  const reduce = useReduceMotion();
+  const at = still ? 1 : 0;
+  const p = useSharedValue(at);
+  const squash = useSharedValue(0);
+  const cb = useRef(onLanded);
+  cb.current = onLanded;
   useEffect(() => {
-    p.value = withDelay(delay, withTiming(1, { duration: 260, easing: Easing.in(Easing.quad) }));
-    const id = setTimeout(() => onLanded?.(), delay + 250);
+    if (still) return;
+    const fall = reduce ? 120 : 220;
+    p.value = withDelay(delay, withTiming(1, { duration: fall, easing: reduce ? Easing.out(Easing.quad) : Easing.in(Easing.cubic) }));
+    if (!reduce) squash.value = withDelay(delay + fall, withSequence(withTiming(1, { duration: 60 }), withSpring(0, { damping: 8, stiffness: 300 })));
+    const id = setTimeout(() => cb.current?.(), delay + fall);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const st = useAnimatedStyle(() => ({
-    opacity: p.value,
-    transform: [{ scale: 1 + (1 - p.value) * 1.4 }, { rotate: `${rotate - (1 - p.value) * 10}deg` }],
-  }));
+  const st = useAnimatedStyle(() => (reduce || still
+    ? { opacity: p.value, transform: [{ rotate: `${rotate}deg` }] }
+    : {
+        opacity: Math.min(1, p.value * 1.4),
+        transform: [
+          { scale: 1 + (1 - p.value) * 1.5 - squash.value * 0.06 },
+          { rotate: `${rotate - (1 - p.value) * 12 + squash.value * 1.2}deg` },
+        ],
+      }));
   return (
     <Animated.View style={[k.stamp, size === 'md' && k.stampMd, { borderColor: tint }, st]} accessibilityLabel={label}>
+      <InkBleed tint={tint} delay={still ? 0 : delay + (reduce ? 0 : 220)} radius={4} rest={still ? 0.08 : 0.1} />
       <Text style={[k.stampText, size === 'md' && { fontSize: 13 }, { color: tint }]}>{label}</Text>
     </Animated.View>
   );

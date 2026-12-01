@@ -108,7 +108,23 @@ const SOUNDS: Record<string, Def> = {
     tier: 'everyday', len: 0.38, what: 'paper / page turn: a cloud of sub-3 ms air grains (>3 kHz) under a lift-flutter-settle arch',
     build: (b) => paper(b, 5),
   },
+  caught: {
+    // W18-J: the contradiction beat in an interview (right item, no break route). Sharper than `press`, smaller than
+    // `breakthrough`: a high glint, then E6 and A6 (a fourth) struck together and stopped short.
+    tier: 'everyday', len: 0.42, what: 'caught in a lie: a quick A6 glint, then E6 and A6 struck together, damped short',
+    build: (b) => b
+      .grain(0.001, 0.0012, 0.06, 23)
+      .voice(N.A6, P.glass, { decay: 0.03, attack: 0.004, gain: 0.45 })
+      .voice(N.E6, P.glass, { at: 0.055, decay: 0.085, attack: 0.005 })
+      .voice(N.A6, P.glass, { at: 0.062, decay: 0.07, attack: 0.005, gain: 0.5 }),
+  },
   // ── moments ────────────────────────────────────────────────────────────────
+  rank: {
+    // W18-J: a rank-up on the verdict screen. Rarer than a star, so it sits a tier under the star (moment, not reward)
+    // and climbs slower: a brass-ish bell D5 · A5 · D6 · F#6 rolled, the last held.
+    tier: 'moment', len: 1.6, what: 'promoted: a slow rising D major bell roll ending on F#6',
+    build: (b) => strum(b, [N.D5, N.A5, N.D6, N.Fs6], 0.09, 0.5, P.bell),
+  },
   lab: {
     tier: 'notify', len: 0.95, what: 'lab result ready: a bell rising a fifth (A5 → E6)',
     build: (b) => b
