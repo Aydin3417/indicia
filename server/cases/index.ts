@@ -4,13 +4,15 @@ import { kessler } from './kessler.ts';
 import { FIRST_WATCH_ID, firstWatch } from './first-watch.ts';
 import { fennick } from './fennick.ts';
 import { voicemail } from './voicemail.ts';
+import { meteorite } from './meteorite.ts';
 
 /**
  * Kessler stays first (the case list's default); the tutorial carries meta.tutorial (→ CaseSummary.tutorial).
  * Wave 7: "Ash and Glaze" (fennick-yard, arson) — the first Detective Plus case (meta.tier 'plus').
  * Wave 11: "The Voicemail" (skarnes-point, murder) — the second Plus case, listed after Ash and Glaze.
+ * Wave 14: "Nothing Was Stolen" (meteorite-gallery, murder) — the third Plus case, listed after The Voicemail.
  */
-export const ALL_CASES: CaseDefinition[] = [kessler, firstWatch, fennick, voicemail];
+export const ALL_CASES: CaseDefinition[] = [kessler, firstWatch, fennick, voicemail, meteorite];
 
 /** The tutorial ("İlk Nöbet / First Watch"); clients read CaseSummary.tutorial instead of this id. */
 export const TUTORIAL_CASE_ID = FIRST_WATCH_ID;
