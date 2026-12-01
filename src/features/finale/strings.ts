@@ -85,6 +85,8 @@ const en = {
   'finale.star.proofNeed': 'Deductions confirmed: {d} (the star needs {need} of {dt}) · first-time answers: {first} (needs {needFirst})',
   'finale.intro.proof': '★ Proof star: {need} of {total} questions confirmed and {first} of {rounds} defences answered at the first try. You have {d} confirmed.',
   'finale.star.clockWhy': '{left} of the budget left (the star needs at least {need})',
+  'finale.star.clockWeak': 'Only a charge that sticks earns the Clock star.',
+  'finale.star.proofThrown': 'A charge was thrown out, and the Proof star went with it.',
   'finale.star.void': 'Nothing counts against the wrong name.',
 
   'finale.debrief.eyebrow': 'Debrief',
@@ -206,6 +208,8 @@ const tr: Record<keyof typeof en, string> = {
   'finale.star.proofNeed': 'Kesin çıkarım: {d} (yıldız için {dt} sorudan {need} gerekir) · İlk denemede: {first} (gereken {needFirst})',
   'finale.intro.proof': '★ Kanıt yıldızı için {total} sorudan {need} tanesi kesinleşmeli ve {rounds} savunmanın {first} tanesi ilk denemede çürütülmeli. Şu an {d} soru kesin.',
   'finale.star.clockWhy': 'Bütçeden {left} kaldı (yıldız için en az {need})',
+  'finale.star.clockWeak': 'Saat yıldızı yalnızca tutan bir suçlamaya verilir.',
+  'finale.star.proofThrown': 'Bir suçlama reddedildi; Kanıt yıldızı da onunla gitti.',
   'finale.star.void': 'Yanlış isimle hiçbir şey sayılmaz.',
 
   'finale.debrief.eyebrow': 'Değerlendirme',
