@@ -72,6 +72,8 @@ const en = {
 
   'scene.closeup.back': 'Back to the room',
   'scene.closeup.found': 'Found here',
+  'scene.closeup.read': 'Read it here',
+  'scene.closeup.readHint': 'Tap the underlined line to note it.',
   'scene.closeup.nothingMore': 'Nothing else catches your eye.',
   'scene.closeup.something': 'Something here',
   'scene.closeup.tapHere': 'This spot',
@@ -168,6 +170,8 @@ const tr: Record<SceneStringKey, string> = {
 
   'scene.closeup.back': 'Odaya dön',
   'scene.closeup.found': 'Burada bulunanlar',
+  'scene.closeup.read': 'Burada oku',
+  'scene.closeup.readHint': 'Not almak için altı çizili satıra dokun.',
   'scene.closeup.nothingMore': 'Başka bir şey gözüne çarpmıyor.',
   'scene.closeup.something': 'Burada bir şey var',
   'scene.closeup.tapHere': 'Bu nokta',

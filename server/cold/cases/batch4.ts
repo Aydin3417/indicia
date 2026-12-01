@@ -27,7 +27,7 @@ export const falckWill: ColdCase = {
     name: 'Viktor Sand',
     role: B('nephew of the deceased', 'merhumenin yeğeni'),
     claim: B(
-      'Aunt Ingrid typed every word of that herself, Komiser, on the old machine in her front room. I only found it in the drawer. She wanted me to have the house — she told me so all summer.',
+      'Aunt Ingrid typed every word of that herself, Detective, on the old machine in her front room. I only found it in the drawer. She wanted me to have the house — she told me so all summer.',
       'O vasiyetin her kelimesini teyzem kendisi yazdı Komiser, ön odadaki eski daktilosunda. Ben sadece çekmecede buldum. Evin bana kalmasını istiyordu; bütün yaz bunu söyleyip durdu.',
     ),
   },
@@ -78,7 +78,7 @@ export const dryBasin: ColdCase = {
     name: 'Per Ulvik',
     role: B('owner of the boat at berth 16', '16 numaralı yerdeki teknenin sahibi'),
     claim: B(
-      'I rowed out to my boat at two o’clock, Komiser, to pump the rain out of her. Brask’s motor was on his skiff, I’d swear to it. Whoever took it came later. I was home by three.',
+      'I rowed out to my boat at two o’clock, Detective, to pump the rain out of her. Brask’s motor was on his skiff, I’d swear to it. Whoever took it came later. I was home by three.',
       'Saat ikide kürek çekip tekneme gittim Komiser, içine dolan yağmur suyunu boşaltmak için. Brask’ın motoru sandalının üstündeydi, yemin ederim. Kim aldıysa sonra gelmiş. Ben üçte evdeydim.',
     ),
   },
@@ -128,7 +128,7 @@ export const silentBell: ColdCase = {
     name: 'Rolf Engen',
     role: B('retired net maker, Market Square', 'emekli ağ ustası, Market Meydanı'),
     claim: B(
-      'I was at my own front door when the church bell struck eleven, Komiser — I counted the strokes, I always do. Whatever happened on the square happened after I’d gone to bed.',
+      'I was at my own front door when the church bell struck eleven, Detective — I counted the strokes, I always do. Whatever happened on the square happened after I’d gone to bed.',
       'Kilise çanı on biri vurduğunda ben kendi kapımın önündeydim Komiser. Vuruşları saydım, hep sayarım. Meydanda ne olduysa ben yattıktan sonra olmuş.',
     ),
   },
@@ -178,7 +178,7 @@ export const raffle: ColdCase = {
     name: 'Astrid Myhre',
     role: B('treasurer, lifeboat association', 'sayman, cankurtaran derneği'),
     claim: B(
-      'We sold ninety tickets, Komiser, at two euros — a hundred and eighty, and every cent of it went to the bank on Monday. It rained half the afternoon. Nobody buys raffle tickets in the rain.',
+      'We sold ninety tickets, Detective, at two euros — a hundred and eighty, and every cent of it went to the bank on Monday. It rained half the afternoon. Nobody buys raffle tickets in the rain.',
       'Doksan bilet sattık Komiser, tanesi iki avrodan; yüz seksen eder. Kuruşu kuruşuna pazartesi bankaya yatırdım. Öğleden sonranın yarısı yağmur yağdı. Yağmurda kimse piyango bileti almaz.',
     ),
   },
@@ -229,7 +229,7 @@ export const dartsHand: ColdCase = {
     name: 'Bent Ostby',
     role: B('fisherman, lost his berth in May', 'balıkçı, mayısta yerini kaybetti'),
     claim: B(
-      'I do everything with my right hand, Komiser — write, eat, throw, the lot. Always have. Whoever you’ve got on that camera, working left-handed, it isn’t me.',
+      'I do everything with my right hand, Detective — write, eat, throw, the lot. Always have. Whoever you’ve got on that camera, working left-handed, it isn’t me.',
       'Ben her şeyi sağ elimle yaparım Komiser; yazarım, yerim, atarım, ne varsa. Hep öyleydi. O kamerada sol eliyle çalışan her kimse, ben değilim.',
     ),
   },
@@ -279,7 +279,7 @@ export const thursdayMarket: ColdCase = {
     name: 'Erik Bakke',
     role: B('fishmonger, stall 9', 'balıkçı, 9 numaralı tezgâh'),
     claim: B(
-      'The 5th? That was the Thursday, Komiser — market day. I was on stall 9 from eight till one selling smoked fish. Thirty people saw me. I didn’t go near Ostkai.',
+      'The 5th? That was the Thursday, Detective — market day. I was on stall 9 from eight till one selling smoked fish. Thirty people saw me. I didn’t go near Ostkai.',
       'Ayın 5’i mi? O gün perşembeydi Komiser, pazar günü. Sekizden bire kadar 9 numaralı tezgâhta füme balık sattım. Otuz kişi gördü beni. Ostkai’nin yanına bile gitmedim.',
     ),
   },
@@ -329,7 +329,7 @@ export const mondayPaper: ColdCase = {
     name: 'Cecilie Brun',
     role: B('goldsmith, Strandvej', 'kuyumcu, Strandvej'),
     claim: B(
-      'I took that picture on Saturday at closing, Komiser, just before I locked up. Everything in it was in the window when the thief came that night. By Sunday morning it was all gone.',
+      'I took that picture on Saturday at closing, Detective, just before I locked up. Everything in it was in the window when the thief came that night. By Sunday morning it was all gone.',
       'O fotoğrafı cumartesi kapanışta çektim Komiser, kilitlemeden hemen önce. İçinde ne görüyorsanız, o gece hırsız geldiğinde vitrindeydi. Pazar sabahı hepsi gitmişti.',
     ),
   },
@@ -379,7 +379,7 @@ export const toolStore: ColdCase = {
     name: 'Jens Tangen',
     role: B('storeman, Norrhavn boatyard', 'ambar sorumlusu, Norrhavn tersanesi'),
     claim: B(
-      'Those three drills went missing in the hull shed, Komiser. Aune never brought them back — I’ve been chasing him all week. Nothing goes out of my store without a signature, and nothing went.',
+      'Those three drills went missing in the hull shed, Detective. Aune never brought them back — I’ve been chasing him all week. Nothing goes out of my store without a signature, and nothing went.',
       'O üç matkap tekne hangarında kayboldu Komiser. Aune onları hiç geri getirmedi, bütün hafta peşinden koştum. Benim ambarımdan imzasız bir şey çıkmaz; çıkmadı da.',
     ),
   },
@@ -429,7 +429,7 @@ export const flatCalm: ColdCase = {
     name: 'Mons Lykke',
     role: B('member, Hallstedt Yacht Club', 'üye, Hallstedt Yat Kulübü'),
     claim: B(
-      'I was out sailing from two till ten past four, Komiser. A good westerly — I went out past the light and back on one tack. Ask anyone on the jetty, they saw me come in.',
+      'I was out sailing from two till ten past four, Detective. A good westerly — I went out past the light and back on one tack. Ask anyone on the jetty, they saw me come in.',
       'İkiden dördü on geçeye kadar denizdeydim Komiser. Güzel bir batı rüzgârı vardı; fenerin açığına kadar gidip tek kontra döndüm. İskelede kime sorsanız gelişimi görmüştür.',
     ),
   },
@@ -481,7 +481,7 @@ export const masterCard: ColdCase = {
     name: 'Malin Ask',
     role: B('housekeeper, Strand Hotel', 'kat görevlisi, Strand Oteli'),
     claim: B(
-      'I never went into twelve that day, Komiser. The sign was on all day, and we don’t even knock when the sign’s on. I did ten, eleven and fourteen, that’s all.',
+      'I never went into twelve that day, Detective. The sign was on all day, and we don’t even knock when the sign’s on. I did ten, eleven and fourteen, that’s all.',
       'O gün on ikiye hiç girmedim Komiser. Levha bütün gün asılıydı; levha asılıyken kapıyı çalmayız bile. On, on bir ve on dördü yaptım, o kadar.',
     ),
   },
@@ -531,7 +531,7 @@ export const nightExpress: ColdCase = {
     name: 'Axel Rønne',
     role: B('Liv’s boyfriend, 18', 'Liv’in erkek arkadaşı, 18 yaşında'),
     claim: B(
-      'I walked her to the church stop in Kroken and put her on the night express at about ten to twelve, Komiser. I watched it pull away. Then I went home to bed. I don’t know how she ended up in Lindby.',
+      'I walked her to the church stop in Kroken and put her on the night express at about ten to twelve, Detective. I watched it pull away. Then I went home to bed. I don’t know how she ended up in Lindby.',
       'Onu Kroken’deki kilise durağına kadar yürüttüm, on ikiye on kala gibi gece ekspresine bindirdim Komiser. Kalkışını izledim. Sonra eve gidip yattım. Lindby’ye nasıl düştüğünü bilmiyorum.',
     ),
   },
@@ -582,7 +582,7 @@ export const firemanBoots: ColdCase = {
     name: 'Dag Furu',
     role: B('neighbour, volunteer firefighter', 'komşu, gönüllü itfaiyeci'),
     claim: B(
-      'Size forty-one, Komiser. Small feet my whole life — my wife buys my shoes in the boys’ department. Whatever left those prints by the fence, it wasn’t me.',
+      'Size forty-one, Detective. Small feet my whole life — my wife buys my shoes in the boys’ department. Whatever left those prints by the fence, it wasn’t me.',
       'Kırk bir numara giyerim Komiser. Ömrüm boyu ayağım küçük oldu; ayakkabılarımı karım çocuk reyonundan alır. Çitin dibine o izleri her kim bıraktıysa, ben değilim.',
     ),
   },
@@ -633,7 +633,7 @@ export const coldRoom: ColdCase = {
     name: 'Greger Alm',
     role: B('fishmonger, owner of Alm & Son', 'balıkçı, Alm & Oğlu’nun sahibi'),
     claim: B(
-      'The compressor died at about ten that night, Komiser. When I opened up at twenty to seven the cold room was as warm as my kitchen. Three and a half thousand euros of fish, straight in the bin.',
+      'The compressor died at about ten that night, Detective. When I opened up at twenty to seven the cold room was as warm as my kitchen. Three and a half thousand euros of fish, straight in the bin.',
       'Kompresör o gece ona doğru öldü Komiser. Yediye yirmi kala açtığımda soğuk oda mutfağım kadar sıcaktı. Üç buçuk bin avroluk balık, doğru çöpe.',
     ),
   },
@@ -683,7 +683,7 @@ export const plainAsDay: ColdCase = {
     name: 'Ivar Moss',
     role: B('neighbour across from the school', 'okulun karşısındaki komşu'),
     claim: B(
-      'It was still light, Komiser — ten past five, I’d just looked at the kitchen clock. I saw the Rist boy plain as day, face and all, throwing that stone. I’d know him anywhere.',
+      'It was still light, Detective — ten past five, I’d just looked at the kitchen clock. I saw the Rist boy plain as day, face and all, throwing that stone. I’d know him anywhere.',
       'Hava daha aydınlıktı Komiser; beşi on geçiyordu, mutfak saatine daha yeni bakmıştım. Rist’lerin oğlanı gün gibi gördüm, yüzü gözüyle, o taşı atarken. Nerede görsem tanırım.',
     ),
   },
@@ -733,7 +733,7 @@ export const blueTrail: ColdCase = {
     name: 'Hedda Lie',
     role: B('walker, Hallstedt', 'yürüyüşçü, Hallstedt'),
     claim: B(
-      'I only did the blue trail, Komiser — the short one through the wood, and slowly, my knee’s bad. Left the car at twenty to one, back before quarter to three. I never went near the lighthouse.',
+      'I only did the blue trail, Detective — the short one through the wood, and slowly, my knee’s bad. Left the car at twenty to one, back before quarter to three. I never went near the lighthouse.',
       'Ben sadece mavi parkuru yürüdüm Komiser; ormandaki kısa olanı, o da yavaş yavaş, dizim ağrıyor. Arabadan bire yirmi kala çıktım, üçe çeyrek kala dönmüştüm. Fenerin yanına bile gitmedim.',
     ),
   },

@@ -87,7 +87,7 @@ export const firstWatch: CaseDefinition = {
       ),
       L(
         'At ten past one she rang the bell and told Nils she had forgotten her glasses. Five minutes later the chronometer was in her bag and the case was locked again. On her way out she patted her coat pocket for Nils — “Found them.” Her glasses were still in their case on her bench, under the evening’s dust.',
-        'Biri on geçe zili çaldı ve Nils’e gözlüğünü unuttuğunu söyledi. Beş dakika sonra kronometre çantasındaydı, vitrin yeniden kilitlenmişti. Çıkarken paltosunun cebine vurup Nils’e “Buldum” dedi. Oysa gözlüğü bütün gece kutusunun içinde, tezgâhının üstünde, akşamdan kalma tozun altında durdu.',
+        'Saat biri on geçe zili çaldı ve Nils’e gözlüğünü unuttuğunu söyledi. Beş dakika sonra kronometre çantasındaydı, vitrin yeniden kilitlenmişti. Çıkarken paltosunun cebine vurup Nils’e “Buldum” dedi. Oysa gözlüğü bütün gece kutusunun içinde, tezgâhının üstünde, akşamdan kalma tozun altında durdu.',
       ),
       L(
         'Nils wrote her in and out himself. That honest line in his log is what caught her.',
@@ -476,8 +476,17 @@ export const firstWatch: CaseDefinition = {
           { id: 'proof', type: 'fact', label: L('proof', 'kanıt'), accept: ['f-bag-heavy'] },
         ],
         requires: { facts: ['f-lund-0110'] },
+        // W17: the newcomer reaches this card with a name and a time but nothing that gives her away; say where to look
+        notYet: L(
+          'Not yet. You have a name and a time, but nothing that gives her away. Nils sat at the door all night: ask him about his night and press him for details.',
+          'Henüz değil. Bir isim ve bir saat var, onu ele veren bir şey yok. Nils bütün gece kapıdaydı: ona gecesini sor, ayrıntı için üstele.',
+        ),
         conclusion: L('Ada opened the case at 01:10; her bag gave her away.', 'Vitrini 01:10’da gelen Ada açtı; çantası onu ele verdi.'),
-        confirmText: L('The only visitor, and the bag gave her away. Now prove it to her face.', 'Tek ziyaretçi o; çanta da onu ele verdi. Şimdi bunu yüzüne karşı kanıtla.'),
+        // W17: the stamp says what comes next (the room first, then the gavel), not only "prove it"
+        confirmText: L(
+          'The only visitor, and the bag gave her away. Before you charge her, search what is left of the room. Then the gavel, top right.',
+          'Tek ziyaretçi o; çanta da onu ele verdi. Suçlamadan önce odada bakmadığın yeri bırakma. Sonra sağ üstteki tokmak.',
+        ),
       },
     ],
     finale: {

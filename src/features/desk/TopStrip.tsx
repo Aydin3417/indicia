@@ -63,7 +63,10 @@ export function TopStrip({ view }: { view: InvestigationView }) {
   // strip until they say "got it" (PLAYTEST_V7: the only star whose rule was never shown before the verdict)
   const prefsReady = usePrefs((p) => p.ready);
   const starTaught = usePrefs((p) => p.coached.includes('clockStar'));
-  const teachStar = prefsReady && !starTaught && view.clock.clockStar?.state === 'open' && phase === 'investigating';
+  // W17: in the tutorial the star's rule waited on top of the very first screen, ahead of "start at the scene". It now
+  // comes when it matters: once the first deduction is filed and the charge is the next thing to do.
+  const starTime = !view.case.tutorial || view.deductions.some((d) => d.status === 'confirmed');
+  const teachStar = prefsReady && !starTaught && starTime && view.clock.clockStar?.state === 'open' && phase === 'investigating';
   const learnStar = () => { tap(); usePrefs.getState().markCoached('clockStar'); setStarOpen(false); };
   useEffect(() => {
     if (!starOpen) return;

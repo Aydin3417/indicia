@@ -29,7 +29,7 @@ export const evidence: CaseDefinition['evidence'] = [
       L('Since the summer I walk both museums, one round an hour. I write every round in my book. It’s on my desk across the quay.', 'Yazdan beri iki müzeyi birden geziyorum, saatte bir tur. Her turu defterime yazarım. Defter rıhtımın karşısında, masamda.'),
       L('{{?f-mt-fans|At about ten to ten, crossing the quay, I heard the store’s fans going. I thought: early tonight}}.', '{{?f-mt-fans|Ona on kala gibi rıhtımdan geçerken deponun fanlarını duydum. Bu gece erken başladı, dedim}}.'),
       L('{{f-mt-found-0540|At twenty to six the store lamp was on. I went down. Dr Lindahl was on the floor between the cabinets}}.', '{{f-mt-found-0540|Altıya yirmi kala deponun lambası yanıyordu. Aşağı indim. Dr. Lindahl dolapların arasında yerdeydi}}.'),
-      L('Second time this year, Komiser. In February it was a clock. I wrote that down too.', 'Bu yıl ikinci oluyor, Komiser. Şubatta bir saatti. Onu da yazmıştım.'),
+      L('Second time this year, Detective. In February it was a clock. I wrote that down too.', 'Bu yıl ikinci oluyor, Komiser. Şubatta bir saatti. Onu da yazmıştım.'),
     ],
   },
   {
@@ -365,7 +365,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Ostkai, Saturday night, on his round', 'Ostkai, cumartesi gecesi, turunda'), relatedPeople: ['p-nils', 'konrad'],
     description: L('What he remembered standing where he stood at 21:35.', '21:35’te durduğu yerde dururken hatırladıkları.'),
     body: [
-      L('I write the round after I’ve walked it, Komiser. So 21:35 is when I wrote it, not when I saw it.', 'Turu yürüdükten sonra yazarım, Komiser. Yani 21:35 yazdığım saat, gördüğüm değil.'),
+      L('I write the round after I’ve walked it, Detective. So 21:35 is when I wrote it, not when I saw it.', 'Turu yürüdükten sonra yazarım, Komiser. Yani 21:35 yazdığım saat, gördüğüm değil.'),
       L(
         '{{f-mt-nils-foot|He came on foot from the town end of the quay. The van’s door never opened; the driver sat there smoking}}.',
         '{{f-mt-nils-foot|Adam rıhtımın şehir tarafından yürüyerek geldi. Minibüsün kapısı hiç açılmadı; sürücü oturmuş, sigara içiyordu}}.',

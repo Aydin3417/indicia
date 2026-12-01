@@ -10,7 +10,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Line, Path } from 'react-native-svg';
-import type { DetailView, InvestigationView, V2Event, ZoneView } from '../../../shared/api';
+import type { DetailView, EvidenceV2View, InvestigationView, Segment, V2Event, ZoneView } from '../../../shared/api';
 import { color, font } from '../../theme/tokens';
 import { CloseUp } from './CloseUp';
 import { makeFeel } from './feel';
@@ -224,9 +224,11 @@ export function SceneScreen(props: SceneScreenProps) {
     minSc.value = Math.min(width / CANVAS_W, height / CANVAS_H);
     maxSc.value = cover * MAX_ZOOM;
     if (sc.value === 0) {
-      sc.value = cover;
-      ox.value = clampOffset((width - CANVAS_W * cover) / 2, width, CANVAS_W * cover);
-      oy.value = clampOffset((height - CANVAS_H * cover) / 2, height, CANVAS_H * cover);
+      // W17: the tutorial opens on the whole room, so the guard's desk and the bench are on screen without a pinch
+      const start = view.case.tutorial ? minSc.value : cover;
+      sc.value = start;
+      ox.value = clampOffset((width - CANVAS_W * start) / 2, width, CANVAS_W * start);
+      oy.value = clampOffset((height - CANVAS_H * start) / 2, height, CANVAS_H * start);
       tx.value = width / 2;
       ty.value = height / 2;
     } else {
@@ -438,6 +440,8 @@ export function SceneScreen(props: SceneScreenProps) {
         say(ev.message ?? tt('scene.msg.nothing'));
       }
     }
+    // W17: a line read in the close-up that holds nothing says so (free)
+    if (ev.kind === 'collect' && !fl.length && ev.message) say(ev.message);
     if (ev.kind === 'detail') {
       setSelectedDetail(ev.detailId ?? null);
       if (ev.outcome === 'already') say(tt('scene.msg.alreadyFound'));
@@ -555,6 +559,17 @@ export function SceneScreen(props: SceneScreenProps) {
 
   // ── close-up details
   const openZone = openZoneId ? zones.find((z) => z.id === openZoneId) : undefined;
+  // W17: documents found at the open spot, readable (and notable) right in the close-up
+  const openDocs = (openZone?.closeUp?.documents ?? [])
+    .map((id) => view.notebook.evidence.find((e) => e.id === id))
+    .filter((e): e is EvidenceV2View => !!e && !!e.body?.length && !e.private);
+  const [docKey, setDocKey] = useState<string | null>(null);
+  const onCollect = async (doc: EvidenceV2View, seg: Segment) => {
+    if (!seg.key || seg.collected || busy) return;
+    setDocKey(seg.key);
+    await run('/collect', { evidenceId: doc.id, key: seg.key }, { x: rootSize.w / 2, y: rootSize.h * 0.6 });
+    setDocKey(null);
+  };
   const onDetail = (d: DetailView) => {
     if (!openZone || busy) return;
     const from = { x: rootSize.w / 2, y: area.y + area.h * 0.4 };
@@ -746,6 +761,9 @@ export function SceneScreen(props: SceneScreenProps) {
             bare={detective}
             onTap={onTap}
             tapAt={tapAt}
+            docs={openDocs}
+            onCollect={canAct ? onCollect : undefined}
+            busyKey={docKey}
           />
         ) : null}
       </View>

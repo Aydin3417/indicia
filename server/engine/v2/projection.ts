@@ -5,7 +5,7 @@ import type {
   ChipView, ClaimView, DayReportView, DeductionDraftView, DeductionView, EvidenceV2View, FactView, FinaleView, InterviewLineView, InvestigationView,
   LabOptionView, NightForkView, PlaceView, SceneView, Segment, SuspectV2View, TeammateMark, TeamView, ZoneView,
 } from '../../../shared/api.ts';
-import type { AvailabilityWindow, CaseDefinition, Locale, Text } from '../types.ts';
+import type { AvailabilityWindow, CaseDefinition, Locale, Text, ZoneDef } from '../types.ts';
 import type { SessionState } from '../state.ts';
 import { meets } from '../state.ts';
 import { composureOf } from '../interrogation.ts';
@@ -109,6 +109,8 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
           id: z.id, label: L(z.label), shape: z.shape, reveal: z.reveal ?? 'visible', inspected,
           closeUp: inspected ? {
             text: L(z.closeUp.text), art: z.closeUp.art,
+            // W17: the documents this spot put in the notebook, so the close-up can show them to read in place
+            ...(zoneDocs(def, z).length ? { documents: zoneDocs(def, z) } : {}),
             // wave 10 (M1): found details by id; unfound ones only in Guided play, under an opaque token (for the ring)
             details: z.details.flatMap((d) => {
               const found = s.details.includes(`${z.id}/${d.id}`);
@@ -675,6 +677,13 @@ export function forkRoadClosed(def: CaseDefinition, s: V2State, analysisId: stri
 export const FINALE_DECOYS = 3;
 
 /** Small stable string hash (FNV-1a), for orders that must look random but never change between requests. */
+/** W17: the readable documents a zone yields when it is opened (its hotspot's and its own evidence, with a body). */
+function zoneDocs(def: CaseDefinition, z: ZoneDef): string[] {
+  const h = z.hotspotId ? def.locations.flatMap((l) => l.hotspots).find((x) => x.id === z.hotspotId) : undefined;
+  const ids = [...(h?.reveals ?? []), ...(z.evidence ?? [])];
+  return [...new Set(ids)].filter((id) => !!def.evidence.find((e) => e.id === id)?.body?.length);
+}
+
 function hash(text: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {

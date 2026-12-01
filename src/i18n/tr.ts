@@ -185,6 +185,7 @@ export const tr: Record<ShellKey, string> = {
   'coach.dismiss': 'Anladım',
   'coach.scene': 'Olay yerinden başla: Ara’ya dokun, feneri gezdir, gözüne ne takılırsa ona dokun.',
   'coach.notebook': 'Bulduğun şey Defter’de: orada Kanıtlar’ı aç, altı çizili satıra dokun; deftere geçsin.',
+  'coach.talk': 'Elinde bir isim var. Kişiler’e geç, birini sorguya al: bir konu aç, sonra iddiasına dokun.',
   'coach.present': 'Söylediklerinde altı çizili bir iddiaya dokun, sonra onu çürüten notu Kanıt göster’le önüne koy.',
   'coach.deduction': 'Çıkarımlar’da bir soru açıldı. Boşlukları bulduklarınla doldur, sonra dosyala.',
   'premium.plan.year': 'Yıllık',

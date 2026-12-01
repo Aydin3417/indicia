@@ -232,10 +232,15 @@ test('the voicemail view never contains the truth: not at the start, not at the 
 });
 
 test('Turkish: register and glossary (narrator sen, no banned shapes)', () => {
-  const banned = ['svap', 'Bayan ', 'izin belgesi', 'Müfettiş', 'müfettiş', 'Dedektif', 'Detective', 'korkarım', 'Korkarım', 'kastet', 'dair en ufak', 'hakkını aldı',
+  const banned = ['svap', 'Bayan ', 'izin belgesi', 'Müfettiş', 'müfettiş', 'Dedektif', 'korkarım', 'Korkarım', 'kastet', 'dair en ufak', 'hakkını aldı',
     'yokluğunu hissed', 'Olta', 'kaçırdım', 'bir virgül', 'stops writing', 'glass that isn', 'Close. Not close enough', 'I know how it looks', 'You’re guessing'];
   const json = JSON.stringify(def);
   for (const b of banned) assert.ok(!json.includes(b), `banned: ${b}`);
+  // W17: English addresses the player as "Detective" (one EN title across the game); Turkish keeps "Komiser"
+  const trOnly = JSON.stringify(def, (_k, v) => (v && typeof v === 'object' && typeof v.en === 'string' && typeof v.tr === 'string' ? v.tr : v));
+  assert.ok(!trOnly.includes('Detective'), 'banned in Turkish: Detective');
+  const enOnly = JSON.stringify(def, (_k, v) => (v && typeof v === 'object' && typeof v.en === 'string' && typeof v.tr === 'string' ? v.en : v));
+  assert.ok(!enOnly.includes('Komiser'), 'English says Detective, not Komiser');
   // stage directions in Turkish never address the player with siz
   const tr = JSON.stringify(def.suspects.map((s) => s.topics.map((t) => t.tiers.map((x) => tx(x.line, 'tr')))));
   for (const m of tr.matchAll(/\(([^)]*)\)/g)) assert.doesNotMatch(m[1], /\bsize\b|\bsizin\b|sorunuz|defteriniz/i, m[1]);

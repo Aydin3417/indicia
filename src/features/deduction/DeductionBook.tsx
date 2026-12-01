@@ -19,7 +19,7 @@ type ViewRef = ComponentRef<typeof View>;
 
 type Outcome =
   | { kind: 'confirmed'; message?: string; unlocked: NonNullable<V2Event['unlocked']>; newDeductions: string[] }
-  | { kind: 'wrong'; message?: string; cost: number; timeline?: boolean }
+  | { kind: 'wrong'; message?: string; cost: number; timeline?: boolean; nudge?: string }
   | { kind: 'error'; message: string };
 
 export function DeductionBook({ view, act, t, initialDeductionId, onEvent }: DeductionBookProps) {
@@ -299,7 +299,9 @@ function Question({ view, d, act, t, onBack, onOpen }: {
     } else {
       feel('warning');
       shake();
-      setOutcome({ kind: 'wrong', message: e.message, cost: e.cost, timeline: d.kind === 'timeline' });
+      // W17: when the server names the blank (the nudge), say that one thing instead of "look at each blank"
+      const nudge = r.view?.deductions.find((x) => x.id === d.id)?.nudge;
+      setOutcome({ kind: 'wrong', message: nudge ? t('deduction.wrong') : e.message, cost: e.cost, timeline: d.kind === 'timeline', nudge });
       setRefused(attempt);
     }
   };
@@ -568,7 +570,9 @@ function OutcomePanel({ view, outcome, t, onOpen, onBack }: {
           <Text style={s.wrongTitle}>{outcome.message || t('deduction.wrong')}</Text>
           {outcome.cost ? <Text style={s.penalty}>−{duration(t, 'deduction', outcome.cost)}</Text> : null}
         </View>
-        <Text style={s.outcomeBody}>{t(outcome.timeline ? 'deduction.wrongBodyTimeline' : 'deduction.wrongBody')}</Text>
+        {outcome.nudge
+          ? <Text style={[s.outcomeBody, { color: color.amber }]}>{outcome.nudge}</Text>
+          : <Text style={s.outcomeBody}>{t(outcome.timeline ? 'deduction.wrongBodyTimeline' : 'deduction.wrongBody')}</Text>}
         <Text style={s.clockNow}>{fmt(t('deduction.clockNow'), { time: view.clock.timeLabel, left: duration(t, 'deduction', view.clock.remainingToday) })}</Text>
       </Rise>
     );

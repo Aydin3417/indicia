@@ -37,7 +37,7 @@ export const simon: SuspectDef = {
   baseline: { trust: 60, stress: 25 },
   shutdownStress: 85,
   opening: L(
-    'Komiser. I’ve been here since twenty past six; I’ve made coffee for your people twice. Ask me anything. I know where everything is.',
+    'Detective. I’ve been here since twenty past six; I’ve made coffee for your people twice. Ask me anything. I know where everything is.',
     'Komiser. Altıyı yirmi geçeden beri buradayım; ekibinize iki kez kahve yaptım. Ne isterseniz sorun. Her şeyin yerini bilirim.',
   ),
   deflections: [
@@ -45,7 +45,7 @@ export const simon: SuspectDef = {
     L('Ask me about the collection. I know every drawer.', 'Bana koleksiyonu sorun. Her çekmeceyi bilirim.'),
   ],
   dismissals: [
-    L('That isn’t a specimen, Komiser. That’s gravel.', 'Bu numune değil, Komiser. Bu çakıl.'),
+    L('That isn’t a specimen, Detective. That’s gravel.', 'Bu numune değil, Komiser. Bu çakıl.'),
     L('(He turns the lens on its cord.) No provenance. Next.', '(Büyüteci ipinde çevirir.) Kökeni yok. Sıradaki.'),
     L('That wouldn’t earn a number in my register.', 'Bu benim envanterimde numara almaz.'),
     L('You’re holding it upside down, if I may.', 'Affedersiniz ama tersinden tutuyorsunuz.'),
@@ -53,7 +53,7 @@ export const simon: SuspectDef = {
     L('Interesting. Wrong drawer.', 'İlginç. Ama yanlış çekmece.'),
   ],
   resists: [
-    L('(The lens stops.) A provenance needs more than one paper, Komiser.', '(Büyüteç durur.) Bir köken için tek kâğıt yetmez, Komiser.'),
+    L('(The lens stops.) A provenance needs more than one paper, Detective.', '(Büyüteç durur.) Bir köken için tek kâğıt yetmez, Komiser.'),
     L('A card without its specimen proves nothing.', 'Numunesi olmayan bir kart hiçbir şey kanıtlamaz.'),
   ],
   pushback: [L('There’s no need for that tone in Vera’s building.', 'Vera’nın binasında bu tona gerek yok.')],
@@ -99,7 +99,7 @@ export const simon: SuspectDef = {
             anchor: L('I never went down to the store.', 'Depoya hiç inmedim.'),
             refutedBy: ['f-mt-drips', 'f-mt-palm-out', 'f-mt-scuffs', 'f-mt-manual', 'f-mt-knuckles', 'd-mt-purge', 'd-mt-time'],
             caught: L(
-              '(He lifts the lens and looks through it at nothing.) Drips on a floor. A mark on a door. Say it to the prosecutor, Komiser, not to me.',
+              '(He lifts the lens and looks through it at nothing.) Drips on a floor. A mark on a door. Say it to the prosecutor, Detective, not to me.',
               '(Büyüteci kaldırıp onunla hiçbir şeye bakar.) Yerde damlalar. Kapıda bir iz. Bunu bana değil, savcıya söyleyin, Komiser.',
             ),
           }],
@@ -114,7 +114,7 @@ export const simon: SuspectDef = {
         {
           stance: 'lie', emotion: 'calm', statements: ['s-mt-simon-found'],
           line: L(
-            'Thursday, a quarter to eight, drawer nine. A card in brown ink and a slice under fifty years of dust. Two hundred and twelve grams, exactly what the 1881 register says. I sat down on the floor, Komiser.',
+            'Thursday, a quarter to eight, drawer nine. A card in brown ink and a slice under fifty years of dust. Two hundred and twelve grams, exactly what the 1881 register says. I sat down on the floor, Detective.',
             'Perşembe, sekize çeyrek kala, dokuz numaralı çekmece. Kahverengi mürekkepli bir kart ve elli yıllık tozun altında bir dilim. İki yüz on iki gram; 1881 envanterinde ne yazıyorsa o. Yere oturdum, Komiser.',
           ),
           facts: ['Says he found the Brunnsvik in drawer 9 on Thursday, misfiled since the flood'],
@@ -138,7 +138,7 @@ export const simon: SuspectDef = {
             anchor: L('Nora laid them out, Nora lit them.', 'Onları Nora dizdi, Nora ışıkladı.'),
             refutedBy: ['f-mt-tray9-se', 'f-mt-job-simon', 'ev-mt-jobbook', 'f-mt-ink', 'f-mt-offcut', 'd-mt-forger'],
             caught: L(
-              '(He picks the lens up again and does not look through it.) Papers, Komiser. In this building anyone can write anything on a card.',
+              '(He picks the lens up again and does not look through it.) Papers, Detective. In this building anyone can write anything on a card.',
               '(Büyüteci yeniden alır ama içinden bakmaz.) Kâğıtlar, Komiser. Bu binada herkes bir karta her şeyi yazabilir.',
             ),
           }],
@@ -153,13 +153,13 @@ export const simon: SuspectDef = {
         {
           stance: 'lie', emotion: 'calm', statements: ['s-mt-simon-nowiik'],
           line: L(
-            'Konrad Wiik has tried to buy this collection for ten years. I keep him out of the stores. I’ve never done business with him, Komiser. He sells meteorites by the gram; we keep them.',
+            'Konrad Wiik has tried to buy this collection for ten years. I keep him out of the stores. I’ve never done business with him, Detective. He sells meteorites by the gram; we keep them.',
             'Konrad Wiik on yıldır bu koleksiyonu satın almaya çalışıyor. Onu depolardan uzak tutarım. Onunla hiç iş yapmadım, Komiser. O göktaşını gramla satar; biz saklarız.',
           ),
           facts: ['Says he has never done business with Wiik'],
           claims: [{
             id: 'c-mt-simon-nowiik', text: L('I’ve never done business with Konrad Wiik.', 'Konrad Wiik’le hiç iş yapmadım.'),
-            anchor: L('I’ve never done business with him, Komiser.', 'Onunla hiç iş yapmadım, Komiser.'),
+            anchor: L('I’ve never done business with him, Detective.', 'Onunla hiç iş yapmadım, Komiser.'),
             press: { line: L('Ask him where his Gibeons come from. Ask him for a provenance.', 'Gibeon’larını nereden bulduğunu sorun. Kökenini sorun.') },
             breaks: [{ by: ['f-mt-job-simon', 'ev-mt-jobbook'] }],
           }],
@@ -167,13 +167,13 @@ export const simon: SuspectDef = {
         {
           stance: 'partial', emotion: 'guarded', stress: 10,
           line: L(
-            '(A long breath through the nose.) October. A slice that needed re-polishing; since the cuts we have no saw of our own. Museum work, Komiser. I paid him out of my own pocket because the budget is gone.',
+            '(A long breath through the nose.) October. A slice that needed re-polishing; since the cuts we have no saw of our own. Museum work, Detective. I paid him out of my own pocket because the budget is gone.',
             '(Burnundan uzun bir nefes alır.) Ekimde. Yeniden parlatılması gereken bir dilim vardı; kesintilerden beri kendi testeremiz yok. Müze işi, Komiser. Bütçe kalmadığı için parasını kendi cebimden verdim.',
           ),
           facts: ['Admits he took a slice to Wiik in October “to be re-polished”'],
           claims: [{
             id: 'c-mt-simon-polish', text: L('I took him a slice to be re-polished: museum work.', 'Ona parlatılsın diye bir dilim götürdüm: müze işi.'),
-            anchor: L('Museum work, Komiser.', 'Müze işi, Komiser.'),
+            anchor: L('Museum work, Detective.', 'Müze işi, Komiser.'),
             facts: ['f-mt-simon-polish'],
           }],
         },
@@ -221,13 +221,13 @@ export const simon: SuspectDef = {
         {
           stance: 'partial', emotion: 'distressed', stress: 15,
           line: L(
-            '(The lens stops between his fingers.) “No object of national significance.” They’d close the room on Thursday and sell the irons by the kilo to the man in the van. I built that room in 2009, Komiser. Every case. Every lamp.',
+            '(The lens stops between his fingers.) “No object of national significance.” They’d close the room on Thursday and sell the irons by the kilo to the man in the van. I built that room in 2009, Detective. Every case. Every lamp.',
             '(Büyüteç parmaklarının arasında durur.) “Ulusal önemi olan tek bir parça bile yok.” Perşembe salonu kapatıp demirleri kiloyla minibüsteki adama satacaklardı. O salonu 2009’da ben kurdum, Komiser. Her vitrini. Her lambayı.',
           ),
           facts: ['Admits the vote would close the gallery he built'],
           claims: [{
             id: 'c-mt-simon-room', text: L('I built that gallery in 2009.', 'O salonu 2009’da ben kurdum.'),
-            anchor: L('I built that room in 2009, Komiser.', 'O salonu 2009’da ben kurdum, Komiser.'),
+            anchor: L('I built that room in 2009, Detective.', 'O salonu 2009’da ben kurdum, Komiser.'),
             facts: ['f-mt-simon-built'],
           }],
         },
@@ -268,7 +268,7 @@ export const nora: SuspectDef = {
     L('Ask me about the photographs. That I can do.', 'Bana fotoğrafları sorun. O konuda yardımcı olurum.'),
   ],
   dismissals: [
-    L('That’s out of focus, Komiser.', 'Bu flu, Komiser.'),
+    L('That’s out of focus, Detective.', 'Bu flu, Komiser.'),
     L('(She turns the lens cap over.) Wrong frame.', '(Objektif kapağını çevirir.) Yanlış kare.'),
     L('Overexposed. There’s nothing in it.', 'Fazla ışık almış. İçinde bir şey yok.'),
     L('I’d crop that out.', 'Ben onu kadrajdan çıkarırdım.'),
@@ -276,7 +276,7 @@ export const nora: SuspectDef = {
     L('Next shot.', 'Sonraki kare.'),
   ],
   resists: [
-    L('(The cap stops.) That’s one exposure, Komiser. I’d want the whole bracket.', '(Kapak durur.) Bu tek poz, Komiser. Ben serinin tamamını isterdim.'),
+    L('(The cap stops.) That’s one exposure, Detective. I’d want the whole bracket.', '(Kapak durur.) Bu tek poz, Komiser. Ben serinin tamamını isterdim.'),
     L('You need a second angle.', 'İkinci bir açı lazım.'),
   ],
   pushback: [L('Please don’t shout. I’m on a six-month contract; I’m frightened enough.', 'Lütfen bağırmayın. Altı aylık sözleşmeyle çalışıyorum; zaten yeterince korkuyorum.')],
@@ -540,7 +540,7 @@ export const konrad: SuspectDef = {
     L('That wouldn’t fetch a krone a gram.', 'Bunun gramı beş para etmez.'),
     L('(He rolls the cigarillo between his fingers.) You’ll have to do better.', '(Puroyu parmaklarının arasında yuvarlar.) Daha iyisini bulmanız lazım.'),
     L('Thirty years in the trade. I’ve been shown worse fakes than that.', 'Otuz yıldır bu piyasadayım. Bana bundan beter sahteler gösterildi.'),
-    L('That’s a pebble, Komiser. Not a fall.', 'Bu bir çakıl taşı, Komiser. Düşüş değil.'),
+    L('That’s a pebble, Detective. Not a fall.', 'Bu bir çakıl taşı, Komiser. Düşüş değil.'),
     L('I don’t deal in paper.', 'Ben kâğıtla iş yapmam.'),
     L('Lovely. Put it in a case and charge admission.', 'Çok güzel. Bir vitrine koyun, giriş ücreti alın.'),
   ],
@@ -548,7 +548,7 @@ export const konrad: SuspectDef = {
     L('(The cigarillo stops.) You haven’t got the whole lot yet.', '(Puro durur.) Malın hepsi daha elinizde değil.'),
     L('Come back with the rest of the invoice.', 'Faturanın gerisiyle gelin.'),
   ],
-  pushback: [L('Shout at your suspects, Komiser. I’m a witness.', 'Şüphelilerinize bağırın, Komiser. Ben tanığım.')],
+  pushback: [L('Shout at your suspects, Detective. I’m a witness.', 'Şüphelilerinize bağırın, Komiser. Ben tanığım.')],
   shutdownLines: [L('I’m going out for a smoke.', 'Dışarıda bir sigara içeceğim.')],
   guarded: [],
   topics: [
@@ -567,7 +567,7 @@ export const konrad: SuspectDef = {
           claims: [{
             id: 'c-mt-wiik-oslo', text: L('I was in Oslo on Friday night.', 'Cuma gecesi Oslo’daydım.'),
             anchor: L('I drove back this morning.', 'Bu sabah arabayla döndüm.'),
-            press: { line: L('The buyer’s name? Discretion is the trade, Komiser.', 'Alıcının adı mı? Bu piyasada ağız sıkı olur, Komiser.') },
+            press: { line: L('The buyer’s name? Discretion is the trade, Detective.', 'Alıcının adı mı? Bu piyasada ağız sıkı olur, Komiser.') },
             breaks: [{ by: ['f-mt-van-2135', 'ev-mt-roundlog', 'd-mt-van', 'f-mt-driver-stayed', 'ev-mt-dashcam'] }],
           }],
         },

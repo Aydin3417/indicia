@@ -51,7 +51,7 @@ export const voicemailV2Layer: CaseV2 = {
         assist: ['d-vm-car', 'd-vm-night'], refutes: ['s-vm-maren-office'],
         decoys: ['d-vm-henrik', 'f-vm-sl2-1748', 'f-vm-pickup-2331'],
         win: L('(She checks her watch against the clock on the wall. They agree.) … I drove out to see her. Yes.', '(Kol saatini duvardaki saatle karşılaştırır. Aynı.) … Onu görmeye gittim. Evet.'),
-        lose: L('A grey car on a wet night. The company has two, Komiser, and half the coast drives one like it.', 'Yağmurlu bir gecede gri bir araba. Şirketin iki tane var, Komiser; kıyının yarısı da öyle bir araba kullanıyor.'),
+        lose: L('A grey car on a wet night. The company has two, Detective, and half the coast drives one like it.', 'Yağmurlu bir gecede gri bir araba. Şirketin iki tane var, Komiser; kıyının yarısı da öyle bir araba kullanıyor.'),
       },
       {
         id: 'r-vm-means', kind: 'means',
@@ -61,7 +61,7 @@ export const voicemailV2Layer: CaseV2 = {
         accept: ['d-vm-fall'],
         pair: {
           accept: ['f-vm-grip', 'f-vm-balusters', 'f-vm-rug', 'f-vm-palm'],
-          half: L('(The lawyer leans in.) A theory, Komiser. Show my client one thing on that landing, or on her, that bears it out.', '(Avukat öne eğilir.) Bir teori, Komiser. Müvekkilime o sahanlıkta ya da onun üstünde bunu doğrulayan tek bir şey gösterin.'),
+          half: L('(The lawyer leans in.) A theory, Detective. Show my client one thing on that landing, or on her, that bears it out.', '(Avukat öne eğilir.) Bir teori, Komiser. Müvekkilime o sahanlıkta ya da onun üstünde bunu doğrulayan tek bir şey gösterin.'),
         },
         assist: ['d-vm-fall'], refutes: ['s-vm-maren-found'],
         decoys: ['d-vm-time', 'f-vm-fall-look', 'f-vm-slipper'],
@@ -76,7 +76,7 @@ export const voicemailV2Layer: CaseV2 = {
         assist: ['d-vm-print'], refutes: ['s-vm-maren-nophone'],
         decoys: ['f-vm-unlock-2313', 'f-vm-phone-step', 'f-vm-still'],
         win: L('Father’s birthday. I chose it so she’d never forget it. (A breath.) She never did.', 'Babamın doğum günü. Hiç unutmasın diye ben seçtim. (Bir nefes.) Hiç unutmadı da.'),
-        lose: L('Anyone who has met our family could guess that code, Komiser.', 'Ailemizi tanıyan herkes o şifreyi tahmin edebilir, Komiser.'),
+        lose: L('Anyone who has met our family could guess that code, Detective.', 'Ailemizi tanıyan herkes o şifreyi tahmin edebilir, Komiser.'),
       },
       {
         id: 'r-vm-staging', kind: 'staging',
@@ -185,7 +185,7 @@ export const voicemailV2Layer: CaseV2 = {
       id: 'n1-vm-maren', afterDay: 1, requires: { deductions: ['d-vm-time'] },
       title: L('The sister rings', 'Abla arıyor'),
       text: L(
-        'At 20:40 Maren Sundby rings the desk to ask when the body will be released. Before she rings off she says, unasked: “She was home safe at a quarter past eleven, Komiser. Hold on to that.”',
+        'At 20:40 Maren Sundby rings the desk to ask when the body will be released. Before she rings off she says, unasked: “She was home safe at a quarter past eleven, Detective. Hold on to that.”',
         'Saat 20:40’ta Maren Sundby masayı arayıp cesedin ne zaman teslim edileceğini soruyor. Kapatmadan önce, kimse sormadan ekliyor: “On biri çeyrek geçe evdeydi, sağ salimdi, Komiser. Buna tutunun.”',
       ),
     },

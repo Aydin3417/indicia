@@ -4,7 +4,7 @@ import { altOf, closeUpArt, preload } from '../../art';
 import { useLocale } from '../../i18n';
 import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
-import type { DetailView, ZoneView } from '../../../shared/api';
+import type { DetailView, EvidenceV2View, Segment, ZoneView } from '../../../shared/api';
 import { color, font } from '../../theme/tokens';
 import { CloseUpArt } from './CloseUpArt';
 import { useReduceMotion } from '../../feel/juice';
@@ -69,8 +69,43 @@ function FoundBurst({ size }: { size: number }) {
   return <Animated.View pointerEvents="none" style={[st, { position: 'absolute', width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: '#FFE2B0' }]} />;
 }
 
+/**
+ * W17 (first ten minutes): a document this spot put in the notebook, readable in the close-up itself. A newcomer used to
+ * see the log on the guard's desk, tap it, get "nothing there", and have to find it again under Notebook → Evidence.
+ */
+function DocInPlace({ doc, tt, busyKey, onCollect }: {
+  doc: EvidenceV2View; tt: (k: SceneStringKey) => string; busyKey: string | null; onCollect: (doc: EvidenceV2View, seg: Segment) => void;
+}) {
+  const open = (doc.body ?? []).some((line) => line.some((x) => x.key && !x.collected && x.mark === 'underline'));
+  return (
+    <View style={st.doc} testID={`closeup-doc-${doc.id}`}>
+      <Text style={st.docName}>{doc.code} · {doc.name}</Text>
+      {open ? <Text style={st.docHint}>{tt('scene.closeup.readHint')}</Text> : null}
+      {(doc.body ?? []).map((line, i) => (
+        <Text key={i} style={st.docLine}>
+          {line.map((seg, j) => {
+            if (!seg.key) return <Text key={j}>{seg.text}</Text>;
+            const style = seg.collected ? st.segDone : seg.mark === 'underline' ? st.segUnder : undefined;
+            return (
+              <Text
+                key={j}
+                style={[style, busyKey === seg.key && { opacity: 0.5 }]}
+                onPress={seg.collected ? undefined : () => onCollect(doc, seg)}
+                accessibilityRole={seg.collected ? undefined : 'link'}
+                suppressHighlighting
+              >
+                {seg.text}
+              </Text>
+            );
+          })}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
 export function CloseUp({
-  zone, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare, onTap, tapAt,
+  zone, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare, onTap, tapAt, docs, onCollect, busyKey,
 }: {
   zone: ZoneView;
   tool: SceneTool;
@@ -85,9 +120,14 @@ export function CloseUp({
   onTap?: (x: number, y: number) => void;
   /** where the pending / last tap is (0..1), drawn as a small reticle */
   tapAt?: { x: number; y: number } | null;
+  /** W17: the readable documents found at this spot (already in the notebook), and how to note a line from them */
+  docs?: EvidenceV2View[];
+  onCollect?: (doc: EvidenceV2View, seg: Segment) => void;
+  busyKey?: string | null;
 }) {
   // the close-up fills the card's width (a square print with a thin paper border, ART_BIBLE §7)
-  const plate = Math.max(120, Math.min(width - 38, 440));
+  // W17: a spot with a document to read keeps a smaller print, so the page itself is on screen without scrolling
+  const plate = Math.max(120, Math.min(width - 38, 440, docs?.length && onCollect ? Math.round(width * 0.62) : 440));
   const art = closeUpArt(zone.id);
   const locale = useLocale();
   useEffect(() => { if (tool === 'uv' && art?.uv) preload([art.uv]); }, [tool, art]);
@@ -159,6 +199,12 @@ export function CloseUp({
           })}
         </Animated.View>
         {zone.closeUp?.text ? <Text style={st.text}>{zone.closeUp.text}</Text> : null}
+        {docs?.length && onCollect ? (
+          <View style={st.found}>
+            <Text style={st.eyebrow}>{tt('scene.closeup.read')}</Text>
+            {docs.map((d) => <DocInPlace key={d.id} doc={d} tt={tt} busyKey={busyKey ?? null} onCollect={onCollect} />)}
+          </View>
+        ) : null}
         <Text style={st.hint}>{bare ? tt('scene.hint.closeupTap') : found.length === details.length ? tt('scene.closeup.nothingMore') : tt('scene.hint.closeup')}</Text>
         {found.length ? (
           <View style={st.found}>
@@ -193,4 +239,10 @@ const st = StyleSheet.create({
   itemOn: { borderLeftColor: color.amber, backgroundColor: 'rgba(184,154,98,0.08)' },
   itemLabel: { fontFamily: font.sansMedium, fontSize: 14, color: color.text },
   itemText: { fontFamily: font.sans, fontSize: 13, lineHeight: 18, color: color.textDim },
+  doc: { backgroundColor: '#E6E1D3', borderRadius: 2, paddingHorizontal: 14, paddingVertical: 12, gap: 6 },
+  docName: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1, color: '#5C564B', textTransform: 'uppercase' },
+  docHint: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: '#7A2E2E' },
+  docLine: { fontFamily: font.mono, fontSize: 13.5, lineHeight: 20, color: '#1E1C19' },
+  segUnder: { textDecorationLine: 'underline', textDecorationColor: '#8E2F2F', color: '#5A1E1E' },
+  segDone: { backgroundColor: 'rgba(110,140,110,0.28)' },
 });

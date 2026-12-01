@@ -305,7 +305,11 @@ export interface ZoneView {
   reveal: 'visible' | 'uv' | 'dust';
   inspected: boolean;
   /** present once inspected */
-  closeUp?: { text: string; art?: string; details: DetailView[] };
+  closeUp?: {
+    text: string; art?: string; details: DetailView[];
+    /** W17 (additive): evidence ids with a readable body that opening this spot put in the notebook (read in place) */
+    documents?: string[];
+  };
 }
 
 export interface SceneView {
