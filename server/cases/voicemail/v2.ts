@@ -20,15 +20,15 @@ export const voicemailV2Layer: CaseV2 = {
     startLocationId: null,
     availability: {
       maren: [
-        { day: 1, from: 240, note: L('With her mother at the undertaker’s until 13:00', '13.00’e kadar annesiyle cenaze işlerinde') },
+        { day: 1, from: 240, note: L('With her mother at the undertaker’s until 13:00', '13:00’e kadar annesiyle cenaze işlerinde') },
         { day: 2 },
       ],
       henrik: [
-        { day: 1, to: 330, note: L('On the quay until 14:30, then asleep after the night', '14.30’a kadar rıhtımda, sonra geceden yorgun, uyuyor') },
+        { day: 1, to: 330, note: L('On the quay until 14:30, then asleep after the night', '14:30’a kadar rıhtımda, sonra geceden yorgun, uyuyor') },
         { day: 2 },
       ],
       ida: [
-        { day: 2, from: 30, note: L('On Ølund with her parents; back on Sunday’s 09:30 ferry', 'Ølund’da, annesiyle babasının yanında; pazar 09.30 feribotuyla dönüyor') },
+        { day: 2, from: 30, note: L('On Ølund with her parents; back on Sunday’s 09:30 ferry', 'Ølund’da, annesiyle babasının yanında; pazar 09:30 feribotuyla dönüyor') },
       ],
     },
   },
@@ -39,8 +39,8 @@ export const voicemailV2Layer: CaseV2 = {
 
   finale: {
     intro: L(
-      'The prosecutor gives you one hour with the accused and a lawyer on Sunday evening. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
-      'Savcı pazar akşamı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha gür konuşur.',
+      'The prosecutor gives you one hour with the accused and a lawyer. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
+      'Savcı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha gür konuşur.',
     ),
     rounds: [
       {
@@ -51,7 +51,7 @@ export const voicemailV2Layer: CaseV2 = {
         assist: ['d-vm-car', 'd-vm-night'], refutes: ['s-vm-maren-office'],
         decoys: ['d-vm-henrik', 'f-vm-sl2-1748', 'f-vm-pickup-2331'],
         win: L('(She checks her watch against the clock on the wall. They agree.) … I drove out to see her. Yes.', '(Kol saatini duvardaki saatle karşılaştırır. Aynı.) … Onu görmeye gittim. Evet.'),
-        lose: L('A grey car on a wet night. The company has two, Komiser, and half the coast drives one like it.', 'Yağmurlu bir gecede gri bir araba. Şirketin iki tane var Komiser; kıyının yarısı da öyle bir araba kullanıyor.'),
+        lose: L('A grey car on a wet night. The company has two, Komiser, and half the coast drives one like it.', 'Yağmurlu bir gecede gri bir araba. Şirketin iki tane var, Komiser; kıyının yarısı da öyle bir araba kullanıyor.'),
       },
       {
         id: 'r-vm-means', kind: 'means',
@@ -118,7 +118,7 @@ export const voicemailV2Layer: CaseV2 = {
     confession: {
       line: L(
         'At the top of the stairs she said, “You never had a life, Maren. That isn’t my fault.” I took her arm to make her look at me. Then she wasn’t on the stairs any more. … Three weeks ago I held that phone at her door and told her to sound happy. She laughed, and the ferry hooted. The last time she was happy, and I spent it on an alibi.',
-        'Merdivenin başında, “Senin hiç hayatın olmadı Maren. Bu benim suçum değil,” dedi. Yüzüme baksın diye kolunu tuttum. Sonra merdivende değildi artık. … Üç hafta önce o telefonu kapısının önünde ben tuttum; “Mutlu gibi konuş,” dedim. Güldü, feribot düdük çaldı. Mutlu olduğu son andı o. Ben de onu bir mazerete harcadım.',
+        'Merdivenin başında, “Senin hiç hayatın olmadı, Maren. Bu benim suçum değil,” dedi. Yüzüme baksın diye kolunu tuttum. Sonra merdivende değildi artık. … Üç hafta önce o telefonu kapısının önünde ben tuttum; “Mutlu gibi konuş,” dedim. Güldü, feribot düdük çaldı. Mutlu olduğu son andı o. Ben de onu bir mazerete harcadım.',
       ),
       statementId: 's-vm-maren-confession',
     },
@@ -186,7 +186,7 @@ export const voicemailV2Layer: CaseV2 = {
       title: L('The sister rings', 'Abla arıyor'),
       text: L(
         'At 20:40 Maren Sundby rings the desk to ask when the body will be released. Before she rings off she says, unasked: “She was home safe at a quarter past eleven, Komiser. Hold on to that.”',
-        'Saat 20:40’ta Maren Sundby masayı arayıp cesedin ne zaman teslim edileceğini soruyor. Kapatmadan önce, kimse sormadan ekliyor: “On biri çeyrek geçe evdeydi, sağ salimdi Komiser. Buna tutunun.”',
+        'Saat 20:40’ta Maren Sundby masayı arayıp cesedin ne zaman teslim edileceğini soruyor. Kapatmadan önce, kimse sormadan ekliyor: “On biri çeyrek geçe evdeydi, sağ salimdi, Komiser. Buna tutunun.”',
       ),
     },
     {

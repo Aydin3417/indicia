@@ -11,7 +11,7 @@ import { durationText, markedFacts, sys, SYS_KEYS, tx, type SysKey } from '../i1
 import { COMPOSURE_STEPS, composureOf } from '../interrogation.ts';
 import type { Classification } from '../matcher.ts';
 import {
-  absNow, claimsOf, costsOf, type FinaleRoundState, deductionVisible, elapsedOf, indexOf, isUnlocked, locationOpen, patienceOf, proofNeeds,
+  absNow, calendarLeft, claimsOf, costsOf, type FinaleRoundState, deductionVisible, elapsedOf, indexOf, isUnlocked, locationOpen, patienceOf, proofNeeds,
   remainingToday, shapeContains, totalBudget, zoneOpen, assistOf, type AssistLevel, type FactSource, type LineRef, type LogEntry, type V2State,
 } from './state.ts';
 import { refutersOf } from './refute.ts';
@@ -376,7 +376,27 @@ export function labStatus(ctx: Ctx, analysisId: string): 'locked' | 'available' 
   if (job) return job.readyAt <= absNow(v2, s) ? 'ready' : 'running';
   if (a.v2?.locked && !isUnlocked(s, `analysis:${a.id}`)) return 'locked';
   if (!meets(a.requires, ctx.st)) return 'locked';
+  if (overnightNight(ctx.def, ctx.st, a.id)) return 'locked';
   return 'available';
+}
+
+/**
+ * Wave 15 (PLAYTEST_V7 friction #2): the story event that will fire TONIGHT as things stand (the first matching story
+ * event of this evening, the same rule `endDay` uses) and already grants everything this analysis reveals — e.g. the
+ * duty judge's signature (Ash and Glaze `a-warrant` vs `n2-warrant`) — when the job could not finish before that night
+ * anyway. While both hold, the lab job is not offered: sending it would only tie up a line for a result the night
+ * brings first. A job that would still finish today (Kessler's `a-anchor` on a Sunday morning, ahead of `n2-ruben`) is
+ * offered as before, and a job already running is left alone.
+ */
+export function overnightNight(def: CaseDefinition, st: SessionState, analysisId: string): NightEventDef | undefined {
+  const s = st.v2;
+  const a = def.analyses.find((x) => x.id === analysisId);
+  if (!s || !a?.reveals?.length || s.phase !== 'investigating') return undefined;
+  if (s.day >= (def.v2?.clock.days ?? 0)) return undefined; // no night ahead, only the prosecutor
+  if (s.sim || labMinutes(a) <= calendarLeft(def.v2!, s)) return undefined; // it would be back before the night
+  const tonight = (def.v2?.nightEvents ?? []).find((ev) => !ev.choice && ev.afterDay === s.day && meets(ev.requires, st));
+  if (!tonight || !a.reveals.every((id) => tonight.grants?.evidence?.includes(id))) return undefined;
+  return tonight;
 }
 
 export function labSubmit(ctx: Ctx, analysisId: string): V2Event {
@@ -388,6 +408,7 @@ export function labSubmit(ctx: Ctx, analysisId: string): V2Event {
   if (!(a.evidenceId in ctx.st.evidence)) fail(ctx, 'not_owned', 'bad_request', 'not_owned');
   const status = labStatus(ctx, a.id);
   if (status === 'locked') {
+    if (overnightNight(ctx.def, ctx.st, a.id)) throw new ActionError(a.v2?.overnightReason ? tx(a.v2.overnightReason, ctx.locale) : sys('lab_overnight', ctx.locale), 'locked', 'locked');
     throw new ActionError(a.lockedReason ? tx(a.lockedReason, ctx.locale) : sys('locked', ctx.locale), 'locked', 'locked');
   }
   if (status !== 'available') fail(ctx, 'already', 'conflict', 'already');
@@ -1117,17 +1138,21 @@ export function endDay(ctx: Ctx): V2Event {
 /** The most a charge the prosecutor throws out can cost (wave 10): the morning's paperwork and an alibi to check. */
 export const THROWN_OUT_MINUTES = 180;
 /**
- * Wave 12 (PLAYTEST_V6): the cost grows with the case — an eighth of a day for each day it has run, in 15-minute
- * steps, at most THROWN_OUT_MINUTES. Kessler and The Voicemail (480-minute days): 1 h on day 1, 2 h on day 2, 3 h on
- * day 3; Ash and Glaze (420): 1 h, 1 h 45, 2 h 45; the one-night tutorial (300): 45 min. A flat three hours ate 38 %
- * of a Kessler first day and pushed a day-1 plan past Jonas's morning hours; later, where the slack is, it still bites.
+ * Wave 12 (PLAYTEST_V6): the cost grows with the case. Wave 15 (PLAYTEST_V7 "the 5 changes" #3): it is counted per
+ * NIGHT the case has run, not per day — an eighth of a day for each night, in 15-minute steps, at most
+ * THROWN_OUT_MINUTES. Before the first night a thrown-out charge costs no time (the Proof star still goes, and the
+ * interviews close): day 1 is where newcomers guess, and Kessler's ideal day 1 has only 15 minutes of slack, so a 1 h
+ * cost pushed Clara's interview to day 2. Kessler and The Voicemail (480-minute days): 0 on day 1, 1 h on day 2, 2 h on
+ * day 3; Ash and Glaze (420): 0, 1 h, 1 h 45; the one-day tutorial: 0. Later, where the slack is, it still bites.
  */
 export const THROWN_OUT_DAY_SHARE = 1 / 8;
 
 /** What throwing out a charge costs now: the scaled cost, cut to what is left of today (never into tomorrow). */
 export function thrownOutCost(v2: CaseV2, s: V2State): number {
   if (s.phase !== 'investigating') return 0;
-  const raw = v2.clock.minutesPerDay * THROWN_OUT_DAY_SHARE * Math.max(1, s.day);
+  const nights = Math.max(0, s.day - 1);
+  if (nights === 0) return 0;
+  const raw = v2.clock.minutesPerDay * THROWN_OUT_DAY_SHARE * nights;
   const scaled = Math.min(THROWN_OUT_MINUTES, Math.max(15, Math.round(raw / 15) * 15));
   return s.sim ? scaled : Math.min(scaled, remainingToday(v2, s));
 }

@@ -263,6 +263,11 @@ export interface LabAnalysisDef {
     locked?: boolean;
     /** facts written into the notebook when the result is collected */
     facts?: string[];
+    /**
+     * wave 15: why the job is not offered while tonight's story event will bring its result anyway (see
+     * `overnightNight`); falls back to a generic line
+     */
+    overnightReason?: Text;
   };
 }
 

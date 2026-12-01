@@ -18,8 +18,8 @@ export const fennickV2Layer: CaseV2 = {
     startLocationId: null,
     availability: {
       selma: [
-        { day: 1, to: 330, note: L('At the yard until 14:30, helping the fire crew carry out what is left', '14.30’a kadar avluda; itfaiyeyle birlikte enkazı taşıyor') },
-        { day: 2, from: 120, note: L('Sunday morning at the prize office, begging for an extension; free from 11:00', 'Pazar sabahı ödül ofisinde süre uzatımı için yalvarıyor; 11.00’den sonra müsait') },
+        { day: 1, to: 330, note: L('At the yard until 14:30, helping the fire crew carry out what is left', '14:30’a kadar avluda; itfaiyeyle birlikte enkazı taşıyor') },
+        { day: 2, from: 120, note: L('Sunday morning at the prize office, begging for an extension; free from 11:00', 'Pazar sabahı ödül ofisinde süre uzatımı için yalvarıyor; 11:00’den sonra müsait') },
         { day: 3 },
       ],
       bram: [
@@ -28,9 +28,9 @@ export const fennickV2Layer: CaseV2 = {
         { day: 3 },
       ],
       oskar: [
-        { day: 1, from: 120, note: L('With the insurer’s adjuster until 11:00', '11.00’e kadar sigortacının eksperiyle') },
-        { day: 2, to: 240, note: L('Until 13:00; Sunday lunch with his solicitor', '13.00’e kadar; pazar öğle yemeği avukatıyla') },
-        { day: 3, to: 120, note: L('Until 11:00; then at the insurer’s', '11.00’e kadar; sonra sigorta şirketinde') },
+        { day: 1, from: 120, note: L('With the insurer’s adjuster until 11:00', '11:00’e kadar sigortacının eksperiyle') },
+        { day: 2, to: 240, note: L('Until 13:00; Sunday lunch with his solicitor', '13:00’e kadar; pazar öğle yemeği avukatıyla') },
+        { day: 3, to: 120, note: L('Until 11:00; then at the insurer’s', '11:00’e kadar; sonra sigorta şirketinde') },
       ],
     },
   },

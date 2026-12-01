@@ -447,7 +447,11 @@ export const analyses: CaseDefinition['analyses'] = [
     result: [L('Signed by the duty judge: the yard office (desk and lease files) and the house on Strandvej.', 'Nöbetçi hâkim imzaladı: avlu ofisi (masa ve kira dosyaları) ve Strandvej’deki ev.')],
     conclusion: L('Dahl’s desk, his files and his house are open to you.', 'Dahl’ın masası, dosyaları ve evi artık sana açık.'),
     reveals: ['ev-warrant'],
-    v2: { minutes: 240, locked: true },
+    v2: {
+      minutes: 240, locked: true,
+      // wave 15: on Sunday, with the timeline filed, the judge signs overnight anyway (n2-warrant) — the job is not offered
+      overnightReason: L('No need to send it: the duty judge signs tonight, and the prosecutor will call.', 'Göndermene gerek yok: nöbetçi hâkim bu gece imzalıyor, savcı seni arayacak.'),
+    },
   },
 ];
 

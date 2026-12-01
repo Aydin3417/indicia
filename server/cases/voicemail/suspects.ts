@@ -48,7 +48,7 @@ export const maren: SuspectDef = {
     L('You’re reading the wrong page of it.', 'Yanlış sayfayı okuyorsunuz.'),
   ],
   resists: [
-    L('(Her watch, then the clock on the wall.) You’re early, Komiser. Come back when it’s due.', '(Kol saati, sonra duvardaki saat.) Erken geldiniz Komiser. Vakti gelince gelin.'),
+    L('(Her watch, then the clock on the wall.) You’re early, Komiser. Come back when it’s due.', '(Kol saati, sonra duvardaki saat.) Erken geldiniz, Komiser. Vakti gelince gelin.'),
     L('Half a timetable is no timetable.', 'Yarım tarife, tarife değildir.'),
   ],
   pushback: [L('Lower your voice. My mother is outside.', 'Sesinizi alçaltın. Annem dışarıda.')],
@@ -106,7 +106,7 @@ export const maren: SuspectDef = {
             refutedBy: ['f-vm-grip', 'f-vm-balusters', 'f-vm-rug', 'f-vm-palm', 'd-vm-fall'],
             caught: L(
               '(She checks her watch, then the wall clock, then her watch.) Bruises. Banisters. Say it to the prosecutor, Komiser, with my mother out of the room.',
-              '(Kol saatine, sonra duvardaki saate, sonra yine kol saatine bakar.) Morluklar. Tırabzanlar. Bunu savcının önünde söyleyin Komiser; annem odada yokken.',
+              '(Kol saatine, sonra duvardaki saate, sonra yine kol saatine bakar.) Morluklar. Tırabzanlar. Bunu savcının önünde söyleyin, Komiser; annem odada yokken.',
             ),
           }],
         },

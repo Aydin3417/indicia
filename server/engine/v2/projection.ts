@@ -17,7 +17,7 @@ import {
 } from './state.ts';
 import { asPlayer, isDone, leftFor, membersOf, notesOf, privateLocation, teamOf } from './coop.ts';
 import {
-  caughtText, chargeOpen, crimeOf, detailToken, knownTimes, labMinutes, labStatus, LATE_WRONG_LIMIT, legacyCrime, nudgeText, owns, piecesNeeded, pressState, resistText, resultView, resumesFree,
+  caughtText, chargeOpen, crimeOf, detailToken, knownTimes, labMinutes, labStatus, LATE_WRONG_LIMIT, legacyCrime, nudgeText, overnightNight, owns, piecesNeeded, pressState, resistText, resultView, resumesFree,
   suspectAvailableNow, topicAvailable, WAIT_MAX, WAIT_MIN, waitMinutes, type Ctx,
 } from './actions.ts';
 import { claimSpans } from './anchors.ts';
@@ -158,7 +158,9 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     const job = s.lab.find((j) => j.analysisId === a.id);
     return [{
       id: a.id, name: L(a.name), discipline: a.discipline, minutes: labMinutes(a), status,
-      lockedReason: status === 'locked' && a.lockedReason ? L(a.lockedReason) : undefined,
+      lockedReason: status !== 'locked' ? undefined
+        : overnightNight(def, st, a.id) ? (a.v2?.overnightReason ? L(a.v2.overnightReason) : sys('lab_overnight', locale))
+        : a.lockedReason ? L(a.lockedReason) : undefined,
       readyAt: job ? gameTime(v2, job.readyAt) : undefined,
       ...(status === 'done' ? { result: txs(a.result, locale), conclusion: L(a.conclusion) } : {}),
     }];
