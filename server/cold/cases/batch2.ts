@@ -29,7 +29,7 @@ export const glasses: ColdCase = {
     name: 'Jon Halvorsen',
     role: B('fish-quota trader, the victim’s rival', 'balık kotası tüccarı, mağdurun rakibi'),
     claim: B(
-      'I sat in the corner on my own, Komiser. One glass of red, a water, some almonds. I paid and I left. I didn’t talk to a soul, and I certainly didn’t bring anyone a drink upstairs.',
+      'I sat in the corner on my own, Detective. One glass of red, a water, some almonds. I paid and I left. I didn’t talk to a soul, and I certainly didn’t bring anyone a drink upstairs.',
       'Köşede tek başıma oturdum, Komiser. Bir kadeh kırmızı, bir su, biraz badem. Hesabı ödedim, çıktım. Kimseyle tek kelime konuşmadım, yukarıya kimseye içki falan da götürmedim.',
     ),
   },
@@ -80,7 +80,7 @@ export const tide: ColdCase = {
     name: 'Arvid Sund',
     role: B('fisherman, lives on Strandvej', 'balıkçı, Strandvej’de oturuyor'),
     claim: B(
-      'I walked out at half past two, Komiser, had a look round the old station from outside and walked back at three. The sand was dry the whole way. I was home before four with nothing but my boots.',
+      'I walked out at half past two, Detective, had a look round the old station from outside and walked back at three. The sand was dry the whole way. I was home before four with nothing but my boots.',
       'İki buçukta yürüyerek gittim, Komiser, eski istasyona dışarıdan bir göz attım, üçte yürüyerek döndüm. Yol boyu kum kupkuruydu. Dörtten önce evdeydim, üstümde çizmelerimden başka bir şey yoktu.',
     ),
   },
@@ -133,7 +133,7 @@ export const twoSeater: ColdCase = {
     name: 'Signe Ahl',
     role: B('owner of the red car', 'kırmızı arabanın sahibi'),
     claim: B(
-      'We were four in my car the whole evening, Komiser: me, Kalle, Nora and Tor. We left for Lindby at nine and came back after one. I drove there and back. Ask any of them.',
+      'We were four in my car the whole evening, Detective: me, Kalle, Nora and Tor. We left for Lindby at nine and came back after one. I drove there and back. Ask any of them.',
       'Bütün akşam arabamda dört kişiydik, Komiser: ben, Kalle, Nora ve Tor. Dokuzda Lindby’ye çıktık, birden sonra döndük. Gidişte de dönüşte de direksiyonda bendim. Hangisine isterseniz sorun.',
     ),
   },
@@ -185,7 +185,7 @@ export const wedding: ColdCase = {
     name: 'Bo Lindqvist',
     role: B('treasurer of the sailing club', 'yelken kulübünün saymanı'),
     claim: B(
-      'My daughter got married that Saturday, Komiser. I was in Lindby from the morning till well past midnight, with two hundred guests to swear to it. I was nowhere near a bank.',
+      'My daughter got married that Saturday, Detective. I was in Lindby from the morning till well past midnight, with two hundred guests to swear to it. I was nowhere near a bank.',
       'Kızım o cumartesi evlendi, Komiser. Sabahtan gece yarısını epey geçene kadar Lindby’deydim, iki yüz davetli de şahidimdir. Bankanın semtine bile uğramadım.',
     ),
   },

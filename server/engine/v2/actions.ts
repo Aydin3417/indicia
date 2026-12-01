@@ -877,8 +877,9 @@ export function deduce(ctx: Ctx, deductionId: string, filing: DeductionFiling): 
     if (late) rec.late = (rec.late ?? 0) + 1;
     else if (short) rec.short = (rec.short ?? 0) + 1;
     rec.wrong = (rec.wrong ?? 0) + 1;
-    // from the second wrong filing of the same question: a free nudge (which blank, never the answer)
-    if (rec.wrong >= 2) rec.nudge = nudgeOf(d, filing);
+    // from the second wrong filing of the same question: a free nudge (which blank, never the answer). W17: in the
+    // tutorial from the first, so a newcomer's first miss says which blank is off instead of "look at them all again"
+    if (rec.wrong >= (ctx.def.meta.tutorial ? 1 : 2)) rec.nudge = nudgeOf(d, filing);
     const nudge = rec.nudge ? ` ${nudgeText(d, rec.nudge, ctx.locale)}` : '';
     return { kind: 'deduce', ok: true, cost, outcome: 'wrong', message: `${sys('deduction_wrong', ctx.locale)}${nudge}` };
   }

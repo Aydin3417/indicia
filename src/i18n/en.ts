@@ -184,6 +184,7 @@ export const en = {
   'coach.dismiss': 'Got it',
   'coach.scene': 'Start at the scene: tap Search, sweep the torch and tap whatever catches your eye.',
   'coach.notebook': 'Your find is in the Notebook: open Evidence there and tap the underlined line to note it.',
+  'coach.talk': 'You have a name. Go to People and question someone: open a topic, then tap what they claim.',
   'coach.present': 'Tap an underlined claim in what she says, then Present the note that contradicts it.',
   'coach.deduction': 'A question opened in Deductions. Fill its blanks with what you found, then file it.',
   'premium.plan.year': 'Yearly',

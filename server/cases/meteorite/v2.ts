@@ -54,7 +54,7 @@ export const meteoriteV2Layer: CaseV2 = {
         assist: ['d-mt-inside'], refutes: ['s-mt-simon-home'],
         decoys: ['d-mt-van', 'f-mt-nora-out', 'f-mt-astrid-out'],
         win: L('(The lens stops turning.) My phone, on the quay. I walked past. Walking past is not being inside.', '(Büyüteç dönmeyi bırakır.) Telefonum rıhtımdaydı. Önünden geçtim. Önünden geçmek içeride olmak değildir.'),
-        lose: L('Half the staff live on Ostkai, Komiser. Our phones say hello to that network every evening.', 'Personelin yarısı Ostkai’de oturur, Komiser. Telefonlarımız her akşam o ağa bir uğrar.'),
+        lose: L('Half the staff live on Ostkai, Detective. Our phones say hello to that network every evening.', 'Personelin yarısı Ostkai’de oturur, Komiser. Telefonlarımız her akşam o ağa bir uğrar.'),
       },
       {
         id: 'r-mt-means', kind: 'means',
@@ -64,12 +64,12 @@ export const meteoriteV2Layer: CaseV2 = {
         accept: ['d-mt-purge'],
         pair: {
           accept: ['f-mt-manual', 'f-mt-scuffs', 'f-mt-palm-out', 'f-mt-knuckles', 'f-mt-panel-wiped'],
-          half: L('(The lawyer taps the table once.) That is a conclusion, Komiser, not a thing. Show us the thing.', '(Avukat masaya bir kez vurur.) Bu bir sonuç, Komiser; kanıt değil. Elle tutulur bir şey gösterin.'),
+          half: L('(The lawyer taps the table once.) That is a conclusion, Detective, not a thing. Show us the thing.', '(Avukat masaya bir kez vurur.) Bu bir sonuç, Komiser; kanıt değil. Elle tutulur bir şey gösterin.'),
         },
         assist: ['d-mt-purge'], refutes: ['s-mt-simon-bay'],
         decoys: ['d-mt-time', 'f-mt-alarm-off', 'f-mt-all-knew'],
         win: L('(His hand lies flat on the table, the way you hold a door.) She knocked. I kept thinking she would stop.', '(Eli masaya, bir kapıyı tutar gibi yapışır.) Vurdu. Duracak sandım hep.'),
-        lose: L('A smear on a door. The store has had people in gloves in and out all week, Komiser.', 'Kapıda bir leke. Depoya bütün hafta eldivenli insanlar girip çıktı, Komiser.'),
+        lose: L('A smear on a door. The store has had people in gloves in and out all week, Detective.', 'Kapıda bir leke. Depoya bütün hafta eldivenli insanlar girip çıktı, Komiser.'),
       },
       {
         id: 'r-mt-lie', kind: 'lie',
@@ -103,14 +103,14 @@ export const meteoriteV2Layer: CaseV2 = {
         assist: ['d-mt-motive'], refutes: ['s-mt-simon-fine'],
         decoys: ['f-mt-wiik-offer', 'f-mt-press', 'd-mt-astrid'],
         win: L('(He takes the lens from round his neck and lays it on the table.) Eleven visitors a day. I built it for the twelfth.', '(Büyüteci boynundan çıkarıp masaya koyar.) Günde on bir ziyaretçi. Ben o salonu on ikinci için kurdum.'),
-        lose: L('Every keeper in the country is fighting a committee, Komiser. None of us kills for it.', 'Bu ülkedeki bütün küratörler bir komisyonla savaşıyor, Komiser. Hiçbirimiz bunun için adam öldürmüyor.'),
+        lose: L('Every keeper in the country is fighting a committee, Detective. None of us kills for it.', 'Bu ülkedeki bütün küratörler bir komisyonla savaşıyor, Komiser. Hiçbirimiz bunun için adam öldürmüyor.'),
       },
     ],
     // wave 10: the accused's counter-move — his own staff-door record, after the phone has put him on the quay
     counter: {
       afterRound: 'r-mt-opportunity',
       defence: L(
-        '(He slides a printout across the table.) Our own staff door, Komiser. Out at five past six, and no card after that, mine or anyone’s. Nobody walks through a card reader.',
+        '(He slides a printout across the table.) Our own staff door, Detective. Out at five past six, and no card after that, mine or anyone’s. Nobody walks through a card reader.',
         '(Masanın üstünden bir çıktı iter.) Kendi personel kapımız, Komiser. Altıyı beş geçe çıkış; ondan sonra ne benim kartım var ne başkasının. Kimse bir kart okuyucusunun içinden geçemez.',
       ),
       exhibit: L('Staff door card log, Friday: 18:05 OUT · S. EKDAHL. No further entry until Saturday 06:20.', 'Personel kapısı kart kaydı, cuma: 18:05 ÇIKIŞ · S. EKDAHL. Cumartesi 06:20’ye kadar başka giriş yok.'),
@@ -159,7 +159,7 @@ export const meteoriteV2Layer: CaseV2 = {
       id: 'n1-mt-nils', afterDay: 1, requires: { deductions: ['d-mt-purge'] },
       title: L('Two calls at ten', 'Saat onda iki telefon'),
       text: L(
-        'At 22:00 the museum’s IT contractor rings: he can pull the staff Wi-Fi log overnight if someone signs for it. Ten minutes later Nils Brekke rings from his desk on Ostkai. “I wrote down someone at the bay. I keep seeing it. Walk the round with me, Komiser, at the same time as last night.”',
+        'At 22:00 the museum’s IT contractor rings: he can pull the staff Wi-Fi log overnight if someone signs for it. Ten minutes later Nils Brekke rings from his desk on Ostkai. “I wrote down someone at the bay. I keep seeing it. Walk the round with me, Detective, at the same time as last night.”',
         'Saat 22:00’de müzenin bilgi işlem firması arıyor: biri imza atarsa personel ağının kaydını gece çıkarabilirmiş. On dakika sonra Nils Brekke Ostkai’deki masasından arıyor. “Yükleme kapısında birini yazmıştım. Gözümün önünden gitmiyor. Dün geceki saatte turu benimle yürüyün, Komiser.”',
       ),
       choice: {
@@ -189,7 +189,7 @@ export const meteoriteV2Layer: CaseV2 = {
       id: 'n1-mt-warrant', afterDay: 1, requires: { deductions: ['d-mt-van'] },
       title: L('The judge signs', 'Hâkim imzaladı'),
       text: L(
-        'At 21:10 the duty judge signs the warrant for Wiik’s workshop and van. Earlier, at 20:30, Simon Ekdahl rang the desk to ask whether Monday’s press conference may go ahead. “It’s what she would have wanted, Komiser.”',
+        'At 21:10 the duty judge signs the warrant for Wiik’s workshop and van. Earlier, at 20:30, Simon Ekdahl rang the desk to ask whether Monday’s press conference may go ahead. “It’s what she would have wanted, Detective.”',
         'Saat 21:10’da nöbetçi hâkim Wiik’in atölyesi ve minibüsü için arama kararını imzalıyor. Daha önce, 20:30’da, Simon Ekdahl masayı arayıp pazartesi basın toplantısının yapılıp yapılamayacağını sormuş. “O da bunu isterdi, Komiser.”',
       ),
       grants: { evidence: ['ev-mt-warrant'] },
@@ -198,7 +198,7 @@ export const meteoriteV2Layer: CaseV2 = {
       id: 'n1-mt-simon', afterDay: 1, requires: { deductions: ['d-mt-twice'] },
       title: L('The deputy rings', 'Küratör yardımcısı arıyor'),
       text: L(
-        'At 20:30 Simon Ekdahl rings the desk to ask whether Monday’s press conference may go ahead. “It’s what she would have wanted, Komiser.” He asks, too, when the gallery can be opened again.',
+        'At 20:30 Simon Ekdahl rings the desk to ask whether Monday’s press conference may go ahead. “It’s what she would have wanted, Detective.” He asks, too, when the gallery can be opened again.',
         'Saat 20:30’da Simon Ekdahl masayı arayıp pazartesi basın toplantısının yapılıp yapılamayacağını soruyor. “O da bunu isterdi, Komiser.” Salonun ne zaman yeniden açılabileceğini de soruyor.',
       ),
     },

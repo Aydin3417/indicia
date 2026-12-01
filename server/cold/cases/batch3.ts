@@ -28,7 +28,7 @@ export const choir: ColdCase = {
     name: 'Henrik Moe',
     role: B('organist, St. Olav’s', 'orgcu, St. Olav'),
     claim: B(
-      'I packed up my music and left at about ten to ten, Komiser. Mira was still there, counting the money — she always locks up last. I never touched that box.',
+      'I packed up my music and left at about ten to ten, Detective. Mira was still there, counting the money — she always locks up last. I never touched that box.',
       'Notalarımı topladım, dokuza on kala gibi çıktım, Komiser. Mira hâlâ içerideydi, parayı sayıyordu; salonu hep en son o kilitler. O kutuya elimi bile sürmedim.',
     ),
   },
@@ -80,7 +80,7 @@ export const saga: ColdCase = {
     name: 'Ylva Rask',
     role: B('fishmonger, Saturday market', 'balıkçı, cumartesi pazarı'),
     claim: B(
-      'Every fish on my stall came off the Saga, Komiser. My brother went out on Thursday night and landed on Friday morning, area four, all legal. I have the slip right here. I don’t buy from anyone else.',
+      'Every fish on my stall came off the Saga, Detective. My brother went out on Thursday night and landed on Friday morning, area four, all legal. I have the slip right here. I don’t buy from anyone else.',
       'Tezgâhımdaki her balık Saga’dan çıktı, Komiser. Ağabeyim perşembe gecesi açıldı, cuma sabahı karaya çıktı; 4. bölge, her şey usulünce. Fişi işte burada. Ben başkasından mal almam.',
     ),
   },
@@ -132,7 +132,7 @@ export const square: ColdCase = {
     name: 'Lisa Fjell',
     role: B('runs Café Fjell, the witness', 'Café Fjell’in sahibi, tanık'),
     claim: B(
-      'I saw him as clearly as I see you, Komiser. Half past ten, under the street lamp by the pharmacy door. Green coat, grey cap. It was Erik Lunde — I know him from the harbour.',
+      'I saw him as clearly as I see you, Detective. Half past ten, under the street lamp by the pharmacy door. Green coat, grey cap. It was Erik Lunde — I know him from the harbour.',
       'Sizi nasıl görüyorsam onu da öyle gördüm, Komiser. On buçukta, eczane kapısının yanındaki sokak lambasının altındaydı. Yeşil mont, gri kasket. Erik Lunde’ydi; limandan tanırım.',
     ),
   },
@@ -183,7 +183,7 @@ export const postmark: ColdCase = {
     name: 'Lena Voss',
     role: B('member of the harbour board', 'liman kurulu üyesi'),
     claim: B(
-      'It was in my letterbox when I got back from Lindby on Monday evening, the ninth, Komiser. I opened it standing in the hall and my hands were shaking. I brought it straight to the board on Wednesday.',
+      'It was in my letterbox when I got back from Lindby on Monday evening, the ninth, Detective. I opened it standing in the hall and my hands were shaking. I brought it straight to the board on Wednesday.',
       'Dokuzunda, pazartesi akşamı Lindby’den döndüğümde posta kutumdaydı, Komiser. Daha antrede ayakta açtım, ellerim titriyordu. Çarşamba günü doğruca kurula getirdim.',
     ),
   },
@@ -237,7 +237,7 @@ export const ice: ColdCase = {
     name: 'Pål Rydén',
     role: B('owner and driver, Rydén Transport', 'sahibi ve şoförü, Rydén Nakliyat'),
     claim: B(
-      'The coast road was black ice from Lindby to Kroken, Komiser. I’ve never seen it worse. I crawled along at thirty and nearly went into the ditch twice. That’s why it took three hours instead of one.',
+      'The coast road was black ice from Lindby to Kroken, Detective. I’ve never seen it worse. I crawled along at thirty and nearly went into the ditch twice. That’s why it took three hours instead of one.',
       'Sahil yolu Lindby’den Kroken’e kadar gizli buzdu, Komiser. Böylesini görmedim. Saatte otuzla süründüm, iki kere az kalsın hendeğe giriyordum. Bir saatlik yol o yüzden üç saat sürdü.',
     ),
   },

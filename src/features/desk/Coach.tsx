@@ -12,11 +12,11 @@ import { useT } from '../../i18n';
 import { color, font, radius, space } from '../../theme/tokens';
 import { useChrome, type Rect } from './chrome';
 
-export type CoachStep = 'scene' | 'notebook' | 'present' | 'deduction';
+export type CoachStep = 'scene' | 'notebook' | 'talk' | 'present' | 'deduction';
 export type CoachWhere = 'tabs' | 'interview';
 export type DeskTab = 'index' | 'notebook' | 'deductions' | 'people';
 
-const ORDER: CoachStep[] = ['scene', 'notebook', 'present', 'deduction'];
+const ORDER: CoachStep[] = ['scene', 'notebook', 'talk', 'present', 'deduction'];
 
 /** Is this step's lesson still ahead of the player? (true = the coach line is useful now) */
 export function coachDue(view: InvestigationView, step: CoachStep): boolean {
@@ -30,17 +30,23 @@ export function coachDue(view: InvestigationView, step: CoachStep): boolean {
       const unread = view.notebook.evidence.some((e) => e.body?.some((line) => line.some((seg) => seg.key && seg.mark !== 'plain' && !seg.collected)));
       return !fromDocs && unread;
     }
+    // W17: after the first noted line nothing said "now go and ask someone"; the deduction tip pointed at a question
+    // that could not be filed yet. This step sends the player to the people the moment there is a name to ask about.
+    case 'talk':
+      return view.notebook.facts.some((f) => f.source.type === 'document') && view.suspects.every((x) => x.log.length === 0);
     case 'present': {
       const broke = view.suspects.some((x) => x.log.some((l) => l.outcome === 'break'));
       const onTable = view.suspects.some((x) => x.topics.some((t) => t.claims.some((c) => c.status === 'active')));
       return !broke && onTable;
     }
     case 'deduction':
-      return view.deductions.some((d) => d.status === 'open') && !view.deductions.some((d) => d.status === 'confirmed');
+      // only once a question can actually be filed (`notYet` gone): "fill the blanks" over a question that still
+      // waits on a fact was a dead end (W17 newcomer run)
+      return view.deductions.some((d) => d.status === 'open' && !d.notYet) && !view.deductions.some((d) => d.status === 'confirmed');
   }
 }
 
-const AT: Record<CoachStep, CoachWhere> = { scene: 'tabs', notebook: 'tabs', present: 'interview', deduction: 'tabs' };
+const AT: Record<CoachStep, CoachWhere> = { scene: 'tabs', notebook: 'tabs', talk: 'tabs', present: 'interview', deduction: 'tabs' };
 
 /** The step due now at `where` (null when nothing is), and the retire bookkeeping ("shown once"). */
 function useCoachStep(view: InvestigationView, where: CoachWhere): CoachStep | null {
@@ -82,6 +88,7 @@ export function CoachMark({ view, where, style }: { view: InvestigationView; whe
 const HOME: Record<Exclude<CoachStep, 'present'>, { tab: DeskTab; anchor: string }> = {
   scene: { tab: 'index', anchor: 'coach-scene' },
   notebook: { tab: 'notebook', anchor: 'coach-notebook' },
+  talk: { tab: 'people', anchor: 'coach-talk' },
   deduction: { tab: 'deductions', anchor: 'coach-deduction' },
 };
 const TAB_ORDER: DeskTab[] = ['index', 'notebook', 'deductions', 'people'];
@@ -109,6 +116,10 @@ export function CoachTip({ view, tab, bar }: { view: InvestigationView; tab: Des
     if (!key || seen.has(key)) return;
     seen.add(key);
     setLive(key);
+    // W17: a tip that was mounted only for a moment (the desk renders once before the briefing is pushed over it)
+    // was never seen; it must not count as shown, or the very first tip of the game never appears
+    const at = Date.now();
+    return () => { if (Date.now() - at < 1500) seen.delete(key); };
   }, [key]);
   useEffect(() => {
     if (!live) return;
