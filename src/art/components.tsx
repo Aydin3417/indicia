@@ -195,6 +195,12 @@ export function Textured({ name, children, style, opacity = 1, tint }: {
 }
 
 /**
+ * Where a cropped cover sits: 0 keeps the poster's top (the default), 1 its foot. The Voicemail's clue — the phone on
+ * the step — is at the very bottom of its poster, and its empty sky is deep enough for the title after the shift.
+ */
+const COVER_FOCUS: Record<string, number> = { 'skarnes-point': 0.8 };
+
+/**
  * A case cover: the crime-poster key art with the title set in Newsreader over its dark, empty top (ART_BIBLE §4).
  * `height` crops the poster (it keeps the top, where the title sits); `children` sit on a dark strip at the foot.
  */
@@ -209,7 +215,7 @@ export function CoverCard({ caseId, width, height, eyebrow, title, tagline, righ
   const imgH = width * (art ? art.h / art.w : 4 / 3);
   return (
     <View style={[{ width, height: H, overflow: 'hidden', borderRadius: 3, backgroundColor: '#0D0E0F' }, s.cover, style]} accessibilityLabel={altOf(art, locale)}>
-      {art && ready ? <Image source={art.src} style={{ position: 'absolute', left: 0, top: 0, width, height: Math.max(imgH, H) }} resizeMode="cover" {...hidden} /> : null}
+      {art && ready ? <Image source={art.src} style={{ position: 'absolute', left: 0, top: -Math.max(0, imgH - H) * (COVER_FOCUS[caseId] ?? 0), width, height: Math.max(imgH, H) }} resizeMode="cover" {...hidden} /> : null}
       {onPress ? <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={StyleSheet.absoluteFill} /> : null}
       <View style={s.coverHead} pointerEvents="none">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
