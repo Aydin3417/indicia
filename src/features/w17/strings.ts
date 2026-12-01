@@ -20,7 +20,7 @@ const en = {
   'w17.next.coldWhy': 'Five minutes, one lie to find.',
   'w17.next.home': 'Back to headquarters',
   // the daily cold-case hook (verdict and HQ)
-  'w17.daily.nextIn': 'next one in {time}',
+  'w17.daily.nextIn': 'Next one in {time}',
   'w17.daily.keep': 'keep your {n}-day streak',
 };
 
@@ -39,7 +39,7 @@ const tr = {
   'w17.next.cold': 'Günün soğuk dosyası',
   'w17.next.coldWhy': 'Beş dakika, bulunacak tek bir yalan.',
   'w17.next.home': 'Merkeze dön',
-  'w17.daily.nextIn': 'yenisi {time} sonra',
+  'w17.daily.nextIn': 'Yenisi {time} sonra',
   'w17.daily.keep': '{n} günlük seriyi koru',
 };
 

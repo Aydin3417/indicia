@@ -182,7 +182,7 @@ const S = {
   act_hint: { en: 'asked the desk sergeant for a pointer', tr: 'nöbetçi amirden ipucu istedi' },
   former_member: { en: 'Former member', tr: 'Eski üye' },
   // wave 8: the default display name every new profile gets, shown in the viewer's language (co-op rooms, team, log)
-  default_investigator: { en: 'Investigator', tr: 'Komiser' },
+  default_investigator: { en: 'Detective', tr: 'Komiser' },
   act_open: { en: 'opened the room', tr: 'odayı açtı' },
   act_join: { en: 'joined the investigation', tr: 'soruşturmaya katıldı' },
   act_left: { en: 'left the room', tr: 'odadan ayrıldı' },
@@ -190,12 +190,12 @@ const S = {
   act_unlock: { en: 'reopened the room', tr: 'odayı yeniden açtı' },
   act_remove: { en: 'removed {0} from the room', tr: '{0} adlı kişiyi odadan çıkardı' },
   // ranks (grow with the best stars per case)
-  rank_0: { en: 'Trainee Investigator', tr: 'Komiser Adayı' },
+  rank_0: { en: 'Trainee Detective', tr: 'Komiser Adayı' },
   rank_1: { en: 'Junior Detective', tr: 'Komiser Yardımcısı' },
   rank_2: { en: 'Detective', tr: 'Komiser' },
   rank_3: { en: 'Senior Detective', tr: 'Başkomiser' },
-  rank_4: { en: 'Lead Investigator', tr: 'Emniyet Amiri' },
-  rank_5: { en: 'Chief Investigator', tr: 'Emniyet Müdürü' },
+  rank_4: { en: 'Lead Detective', tr: 'Emniyet Amiri' },
+  rank_5: { en: 'Chief of Detectives', tr: 'Emniyet Müdürü' },
   // refusals outside the engine
   quota_free: { en: 'You have used today’s free questions. Detective Plus raises the limit.', tr: 'Bugünkü ücretsiz soru hakkını kullandın. Dedektif Plus bu sınırı yükseltir.' },
   quota_plus: { en: 'Daily question limit reached. It resets at midnight UTC.', tr: 'Günlük soru sınırına ulaştın. Gece yarısı (UTC) sıfırlanır.' },
