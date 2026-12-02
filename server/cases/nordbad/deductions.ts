@@ -47,7 +47,7 @@ export const deductions: DeductionDef[] = [
     title: L('Before the snow', 'Kardan önce'),
     prompt: L(
       'He opened the ladder gate at {gate}. The snow began at {snow}. What the snow covered on the bench: {towel}',
-      'Merdiven kapısını açtığı saat: {gate}. Karın başladığı saat: {snow}. Karın banktaki örttüğü: {towel}',
+      'Merdiven kapısını açtığı saat: {gate}. Karın başladığı saat: {snow}. Bankta karın altında kalan: {towel}',
     ),
     blanks: [
       { id: 'gate', type: 'time', label: L('the gate', 'kapı'), accept: ['23:09'] },
@@ -179,7 +179,7 @@ export const deductions: DeductionDef[] = [
       {
         id: 'so', type: 'choice', label: L('so', 'yani'),
         options: [
-          { id: 'o-inside', text: L('was still inside when she came', 'o geldiğinde hâlâ içerideydi') },
+          { id: 'o-inside', text: L('was still inside when the first swimmer came', 'ilk yüzücü geldiğinde hâlâ içerideydi') },
           { id: 'o-left', text: L('left before the snow stopped', 'kar dinmeden çıkıp gitti') },
           { id: 'o-boat', text: L('left by boat from the ladder', 'merdivenden bir tekneyle gitti') },
           { id: 'o-swam', text: L('swam ashore in the dark', 'karanlıkta kıyıya yüzdü') },
@@ -298,8 +298,8 @@ export const deductions: DeductionDef[] = [
     },
     conclusion: L('Someone was in the bathhouse from before the snow until the morning.', 'Biri kar başlamadan önceden sabaha kadar sauna evindeydi.'),
     confirmText: L(
-      'Between the car leaving and the first swimmer arriving, the only footsteps on that pier were Tor’s, going out. Whoever kept the stove warm walked in before the snow and never walked out.',
-      'Arabanın çıkışıyla ilk yüzücünün gelişi arasında o iskeledeki tek ayak sesleri Tor’undu, gidişte. Sobayı sıcak tutan kişi kardan önce yürüyüp gelmiş ve hiç geri yürümemişti.',
+      'Between the car leaving and the first swimmer arriving, nobody walked that pier in either direction; the last steps on the deck were Tor’s, down the ladder. Whoever kept the stove warm came before the snow and never walked out.',
+      'Arabanın çıkışıyla ilk yüzücünün gelişi arasında o iskelede kimse ne gitti ne geldi; güvertedeki son adımlar Tor’undu, merdivenden aşağı. Sobayı sıcak tutan kişi kardan önce gelmiş ve bir daha hiç dışarı yürümemişti.',
     ),
   },
 

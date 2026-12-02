@@ -1105,6 +1105,8 @@ interface NextAction {
   title: string;
   sub?: string;
   caseId?: string;
+  /** the drawn cover's stamp (a case without painted art); without it the stamp would read "CASE FILE" */
+  caseNumber?: string;
   button: string;
   go: () => void;
 }
@@ -1143,7 +1145,7 @@ function useNextAction(view: InvestigationView): { next: NextAction | null } {
     replay: { eyebrow: 'w17.next.eyebrow.replay', button: 'w17.next.replay', href: `/case/${c.id}` },
   }[pick.kind];
   return { next: {
-    kind: pick.kind, eyebrow: t(byKind.eyebrow), title: c.title, caseId: c.id, button: t(byKind.button), go: () => leave(byKind.href),
+    kind: pick.kind, eyebrow: t(byKind.eyebrow), title: c.title, caseId: c.id, caseNumber: c.caseNumber, button: t(byKind.button), go: () => leave(byKind.href),
     sub: pick.kind === 'replay' ? fmt(t('w17.next.replayWhy'), { n: c.bestStars ?? c.session?.stars ?? 0 }) : c.tagline,
   } };
 }
@@ -1153,7 +1155,7 @@ function NextCard({ next }: { next: NextAction }) {
   return (
     <Pressable onPress={() => { feel('light'); next.go(); }} accessibilityRole="button" accessibilityLabel={`${next.eyebrow}: ${next.title}`} style={({ pressed }) => [s.nextCard, pressed && { opacity: 0.85 }]} testID="debrief-next">
       {cover ? <Image source={cover.src} style={s.nextCover} resizeMode="cover" accessibilityIgnoresInvertColors />
-        : next.caseId ? <DrawnCover caseId={next.caseId} width={56} height={74} clearTop={0.02} clearBottom={0.02} style={s.nextCover} /> : null}
+        : next.caseId ? <DrawnCover caseId={next.caseId} caseNumber={next.caseNumber} width={56} height={74} clearTop={0.02} clearBottom={0.02} style={s.nextCover} /> : null}
       <View style={{ flex: 1 }}>
         <Eyebrow tint={color.amber}>{next.eyebrow}</Eyebrow>
         <Text style={s.nextTitle} numberOfLines={2}>{next.title}</Text>

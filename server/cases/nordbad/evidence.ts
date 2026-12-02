@@ -37,7 +37,7 @@ export const evidence: CaseDefinition['evidence'] = [
     body: [
       L(
         'I swim at twenty to seven every morning; my doctor’s orders. {{f-nb-ilse-0638|I keyed in at the gate at 06:38}}. I always look at my watch.',
-        'Doktorumun sözüyle her sabah yediye yirmi kala yüzerim. {{f-nb-ilse-0638|Kapıya şifremi 06:38’de girdim}}. Saatime hep bakarım.',
+        'Doktorum öyle istediği için her sabah yediye yirmi kala yüzerim. {{f-nb-ilse-0638|Kapıya şifremi 06:38’de girdim}}. Saatime hep bakarım.',
       ),
       L(
         '{{f-nb-found-0640|Tor was in the water at the foot of the ladder, face down, the gate shut above him}}.',

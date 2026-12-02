@@ -64,7 +64,7 @@ export const nordbadV2Layer: CaseV2 = {
         },
         assist: ['d-nb-blow'],
         decoys: ['d-nb-time', 'f-nb-iced', 'f-nb-aquavit'],
-        win: L('(His hand closes on nothing, around a shaft that isn’t there.) He came up the ladder with the sea running off him. I had it in my hand already.', '(Eli, orada olmayan bir sapın çevresinde boşluğu kavrar.) Merdivenden üstünden deniz akarak çıktı. Kanca zaten elimdeydi.'),
+        win: L('(His hand closes on nothing, around a shaft that isn’t there.) He came up the ladder with the sea running off him. I had it in my hand already.', '(Eli, orada olmayan bir sapın çevresinde boşluğu kavrar.) Merdivenden üstünden sular süzülerek çıktı. Kanca zaten elimdeydi.'),
         lose: L('A bruise on an old man on an iced ladder. Every winter, Detective. Ask the harbourmaster.', 'Buzlu bir merdivende yaşlı bir adamda bir morluk. Her kış olur, Komiser. Liman başkanına sorun.'),
       },
       {
@@ -98,7 +98,7 @@ export const nordbadV2Layer: CaseV2 = {
         accept: ['d-nb-why', 'f-nb-letter-truth', 'f-nb-rota-2009', 'f-nb-viggo-duty'],
         assist: ['d-nb-why'], refutes: ['s-nb-viggo-2009'],
         decoys: ['d-nb-elias', 'f-nb-marit-banned', 'f-nb-henny-blame'],
-        win: L('(He takes the bronze coin out of his pocket and puts it on the table.) Twelve children on Saturdays. They call it Elias’s course. They’d have learned whose it was.', '(Cebinden bronz jetonu çıkarıp masaya koyar.) Cumartesileri on iki çocuk. Ona Elias’ın kursu diyorlar. Kimin olduğunu öğreneceklerdi.'),
+        win: L('(He takes the bronze coin out of his pocket and puts it on the table.) Twelve children on Saturdays. They call it Elias’s course. They’d have learned whose ladder it was.', '(Cebinden bronz jetonu çıkarıp masaya koyar.) Cumartesileri on iki çocuk. Ona Elias’ın kursu diyorlar. O gece merdivende kimin olduğunu öğreneceklerdi.'),
         lose: L('A rota from 2009 with my name on it. Names get swapped on rotas every week, Detective.', 'Üstünde benim adım olan 2009’dan kalma bir çizelge. Çizelgelerde isimler her hafta değişir, Komiser.'),
       },
     ],
@@ -117,7 +117,7 @@ export const nordbadV2Layer: CaseV2 = {
     confession: {
       line: L(
         'He came up the ladder with the sea running off him and said, “Sunday, Viggo. You’ll stand next to me.” The hook was in my hand. Then it snowed, and I sat by his stove all night because I couldn’t walk past him. … Seventeen years sober, a course with the boy’s name on it. I paid for all of it with the one man who covered for me.',
-        'Merdivenden üstünden deniz akarak çıktı ve “Pazar, Viggo. Yanımda duracaksın,” dedi. Kanca elimdeydi. Sonra kar yağdı; onun önünden geçip gidemediğim için bütün gece sobasının başında oturdum. … On yedi yıl ayıklık, çocuğun adını taşıyan bir kurs. Hepsinin bedelini beni koruyan tek adamla ödedim.',
+        'Merdivenden üstünden sular süzülerek çıktı ve “Pazar, Viggo. Yanımda duracaksın,” dedi. Kanca elimdeydi. Sonra kar yağdı; onu orada bırakıp yürüyüp gidemedim, bütün gece sobasının başında oturdum. … On yedi yıl ayıklık, çocuğun adını taşıyan bir kurs. Hepsinin bedelini, beni koruyan tek adama ödettim.',
       ),
       statementId: 's-nb-viggo-confession',
     },

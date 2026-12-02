@@ -14,7 +14,7 @@ export const scenes: SceneDef[] = [
           art: 'nordbad/ladder',
           text: L(
             'A steel ladder going down into black water. At the top, a waist-high gate with a keypad on the deck side, a plain handle on the sea side and a small grey box that prints.',
-            'Kara suya inen çelik bir merdiven. Başında bel hizasında bir kapı: güverte tarafında bir tuş takımı, deniz tarafında sade bir kol ve yazdırma yapan küçük gri bir kutu.',
+            'Kara suya inen çelik bir merdiven. Başında bel hizasında bir kapı: güverte tarafında bir tuş takımı, deniz tarafında sade bir kol ve her açılışı kâğıda basan küçük gri bir kutu.',
           ),
         },
         details: [
@@ -54,7 +54,7 @@ export const scenes: SceneDef[] = [
           art: 'nordbad/stove',
           text: L(
             'A small cedar sauna, its benches still warm to the hand. A black iron wood stove with a glass door, a basket of birch logs beside it, a brass plate riveted to the side.',
-            'Sedir kaplı küçük bir sauna; bankları hâlâ elinizi ısıtıyor. Cam kapaklı siyah dökme demir bir odun sobası, yanında bir sepet huş odunu, yanına perçinlenmiş pirinç bir levha.',
+            'Sedir kaplı küçük bir sauna; bankları hâlâ elini ısıtıyor. Cam kapaklı siyah dökme demir bir odun sobası, yanında bir sepet huş odunu, yanına perçinlenmiş pirinç bir levha.',
           ),
         },
         details: [
@@ -246,7 +246,7 @@ export const scenes: SceneDef[] = [
         id: 'z-nb-cab', label: L('The cab', 'Kabin'), shape: { kind: 'rect', x: 0.1, y: 0.2, w: 0.3, h: 0.3 },
         closeUp: {
           art: 'nordbad/cab',
-          text: L('Two seats and a bench, a thermos in the door, a folded towel on the passenger seat with a pair of gloves on top.', 'İki koltuk ve bir sedir, kapı cebinde bir termos, yolcu koltuğunda üstünde bir çift eldiven olan katlanmış bir havlu.'),
+          text: L('Two seats and a bench, a thermos in the door, a folded towel on the passenger seat with a pair of gloves on top.', 'İki koltuk ve arkada bir oturak, kapı cebinde bir termos, yolcu koltuğunda üstünde bir çift eldiven olan katlanmış bir havlu.'),
         },
         details: [
           { id: 'dt-nb-gloves', label: L('Towel and gloves', 'Havlu ve eldivenler'), text: L('A blue Nordbad towel that smells of birch smoke. Leather work gloves, the fingers black with soot.', 'Huş dumanı kokan mavi bir Nordbad havlusu. Parmakları isten kararmış deri iş eldivenleri.'), x: 0.6, y: 0.5, facts: ['f-nb-soot-gloves'] },

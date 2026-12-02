@@ -65,8 +65,8 @@ export const briefing: CaseDefinition['briefing'] = {
       'Saat 23:20’de bu kışın ilk karı yağmaya başladı. Sabaha iskele dört santim karın altındaydı.',
     ),
     L(
-      'At 06:40 on Friday a member, Ilse Varga, found him in the water. The sauna master, Viggo Strand, helped her pull him onto the deck.',
-      'Cuma sabahı 06:40’ta kulüp üyesi Ilse Varga onu suda buldu. Sauna sorumlusu Viggo Strand onu güverteye çekmesine yardım etti.',
+      'At 06:40 on Friday a member, Ilse Varga, found him in the water. The sauna master, Viggo Strand, helped her pull him onto the deck; he says he had come at a quarter past six to light the morning sauna.',
+      'Cuma sabahı 06:40’ta kulüp üyesi Ilse Varga onu suda buldu. Sauna sorumlusu Viggo Strand onu güverteye çekmesine yardım etti; sabah saunasını yakmak için altıyı çeyrek geçe geldiğini söylüyor.',
     ),
   ],
   preliminaryFindings: [
