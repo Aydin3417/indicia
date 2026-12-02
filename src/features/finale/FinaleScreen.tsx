@@ -26,6 +26,7 @@ import { useHq } from '../../state/hq';
 import { nextCase } from '../../state/catalog';
 import { HqDailyCard, useDaily } from '../daily/HqDailyCard';
 import { VerdictShareButton } from '../share/ShareButtons';
+import { PerkUnlocked, VerdictMedals } from '../career/Career';
 
 export interface FinaleScreenProps {
   view: InvestigationView;
@@ -907,6 +908,9 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
   // W18-J: 560 ms apart, each star's own beat (pop, ring, tap, glass) fits inside it
   const STEP = 560;
   const after = STAR0 + 3 * STEP;
+  // W22-M: the commendations this case earned are counted by the server; read them from a fresh profile
+  const profile = useHq((x) => x.profile);
+  useEffect(() => { useHq.getState().refresh(); }, []);
   return (
     <Beat eyebrow={t('finale.verdict.eyebrow')} action={<Btn label={t('finale.verdict.next')} onPress={onNext} />}>
       {/* wave 10: the right name earns the commendation (assets/art/ranks/medal.webp) */}
@@ -936,6 +940,7 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
       {/* W19-S: the spoiler-free verdict card (story / square), one tap to the share sheet */}
       <Rise delay={after + 120} style={{ marginTop: space.md }}><VerdictShareButton view={view} small /></Rise>
       <RankBar t={t} delay={after + 200} />
+      <VerdictMedals sessionId={view.sessionId} profile={profile} delay={after + 900} />
       {/* W17: the daily cold case, compact: unsolved → the streak it keeps; settled → tomorrow's countdown */}
       <Rise delay={after + 250}><HqDailyCard compact /></Rise>
       {/* the explanations stay one tap away, folded */}
@@ -997,6 +1002,8 @@ function RankBar({ t, delay }: { t: Translate; delay: number }) {
         <Text style={s.rankNext}>{p.next ? fmt(t('w10.verdict.rank'), { n: p.next.needed, rank: p.next.name }) : fmt(t('w10.verdict.rankTop'), { rank: p.rank })}</Text>
       </View>
       <FillBar from={p.promoted ? 0 : Math.max(0, frac - 0.15)} to={frac} delay={p.promoted ? stampAt + 240 : delay + 200} style={{ marginTop: 6 }} />
+      {/* W22-M: a promotion puts something on the desk */}
+      {p.promoted ? <PerkUnlocked rankIndex={p.rankIndex} delay={stampAt + 400} /> : null}
     </Rise>
   );
 }

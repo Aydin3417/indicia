@@ -19,6 +19,7 @@ import { useLocale } from '../../src/i18n';
 import { useShellT } from '../../src/i18n/shell';
 import { DESK_ART, rankInsignia } from '../../src/theme/keyArt';
 import { HqDailyCard } from '../../src/features/daily';
+import { DeskTitle } from '../../src/features/career/Career';
 import { color, font, radius, space } from '../../src/theme/tokens';
 
 export default function Headquarters() {
@@ -70,7 +71,8 @@ export default function Headquarters() {
           <Eyebrow tint={color.amber}>{t('hq.eyebrow')}</Eyebrow>
           {heading.rankLine ? (
             <>
-              <T v="title" style={{ marginTop: 4, fontSize: 28, lineHeight: 33 }} numberOfLines={1}>{heading.title}</T>
+              {/* W22-M: the name in the rank's ink, on a brass plate from Senior Detective up */}
+              <View style={{ marginTop: 4 }}><DeskTitle text={heading.title} rankIndex={profile.rankIndex} style={{ fontSize: 28, lineHeight: 33 }} /></View>
               <View style={s.rankLine}>
                 <Image source={rankInsignia(profile.rankIndex)} style={s.insignia} accessibilityIgnoresInvertColors />
                 <T v="small" style={{ color: color.text }}>{profile.rank}</T>
@@ -79,7 +81,7 @@ export default function Headquarters() {
           ) : (
             <View style={[s.rankLine, { marginTop: 4, gap: space.sm }]}>
               <Image source={rankInsignia(profile.rankIndex)} style={s.insigniaBig} accessibilityIgnoresInvertColors />
-              <T v="title" style={{ fontSize: 28, lineHeight: 33, flexShrink: 1 }} numberOfLines={1}>{heading.title}</T>
+              <View style={{ flexShrink: 1 }}><DeskTitle text={heading.title} rankIndex={profile.rankIndex} style={{ fontSize: 28, lineHeight: 33 }} /></View>
             </View>
           )}
           {next ? (

@@ -159,6 +159,11 @@ export interface V2State {
   thrownOut?: { accusedId: string; day: number; minute: number }[];
   /** wave 10: assist level per player ('guided' when absent) */
   assist?: Record<string, AssistLevel>;
+  /**
+   * W22-M: the most helpful assist level each player acted under in this run ('guided' once any action was taken in
+   * Guided). Drives the "Detective from start to finish" commendation; absent on runs started before W22-M.
+   */
+  assistRun?: Record<string, AssistLevel>;
   /** wave 10: close-up taps that hit nothing, per zone (the first few are free) */
   misses?: Record<string, number>;
   /** per viewer: highest seq already seen (for "new" marks) */

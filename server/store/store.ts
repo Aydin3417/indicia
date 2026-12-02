@@ -6,6 +6,7 @@
 import type { SessionState } from '../engine/state.ts';
 import type { CaseDefinition } from '../engine/types.ts';
 import type { Usage } from '../ai/gateway.ts';
+import { careerFacts, type SessionCareer } from '../career.ts';
 
 export interface SessionRecord {
   id: string;
@@ -40,6 +41,8 @@ export interface SessionSummary {
   culpritCorrect?: boolean;
   /** free questions asked in this session, per member */
   asked?: Record<string, number>;
+  /** W22-M: what the closed run did (service record, commendations); absent while open and on pre-W22 rows */
+  career?: SessionCareer;
 }
 
 export interface ProfileRecord {
@@ -184,6 +187,7 @@ export function summarize(rec: SessionRecord): SessionSummary {
     ...(st.status === 'closed' && stars ? { stars: Number(stars.truth) + Number(stars.proof) + Number(stars.clock) } : {}),
     ...(st.result ? { score: st.result.score, rating: st.result.rating, culpritCorrect: st.result.culpritCorrect } : {}),
     ...(Object.keys(asked).length ? { asked } : {}),
+    ...((() => { const c = careerFacts(st); return c ? { career: c } : {}; })()),
   };
 }
 

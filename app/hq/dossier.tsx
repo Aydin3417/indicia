@@ -1,17 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Image, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Button, Card, Divider, ErrorState, Eyebrow, KeyValue, Screen, Section, T, Tag } from '../../src/components/ui';
 import { Stars } from '../../src/components/Stars';
 import { ArtBox } from '../../src/art/components';
 import { coverArt } from '../../src/art';
 import { DrawnCover } from '../../src/art/fallback';
-import { rankInsignia } from '../../src/theme/keyArt';
 import { useHq } from '../../src/state/hq';
 import { api, ApiFailure } from '../../src/api/client';
 import { toast } from '../../src/state/toasts';
 import { PageSkeleton } from '../../src/components/Skeleton';
 import { useLocale, useT } from '../../src/i18n';
+import { CaseFiles, Commendations, InkName, Insignia, RankLadder, ServiceTotals } from '../../src/features/career/Career';
 import { color, font, space } from '../../src/theme/tokens';
 
 export default function Dossier() {
@@ -38,14 +38,37 @@ export default function Dossier() {
     } finally { setSaving(false); }
   };
   const date = (ms: number) => new Date(ms).toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-GB');
+  // W22-M: an older server sends no career; the old ledger and history stay as they were
+  const career = profile.career;
+  const shown = career ? profile.history.filter((h) => h.status !== 'closed') : profile.history;
+  const old = (
+      <Section title={t('dossier.record')}>
+        {/* the service record as a ledger line, not a form */}
+        <View style={s.ledger}>
+          {[
+            [t('hq.stat.closed'), String(profile.stats.casesClosed)],
+            [t('hq.stat.correct'), String(profile.stats.correctAccusations)],
+            [t('hq.stat.stars'), profile.stars ? String(profile.stars) : '—'],
+            [t('dossier.questions'), String(profile.stats.questionsAsked)],
+          ].map(([k, v]) => (
+            <View key={k} style={{ flex: 1, minWidth: 0 }}>
+              <T v="title">{v}</T>
+              <Eyebrow style={{ marginTop: 2 }} >{k}</Eyebrow>
+            </View>
+          ))}
+        </View>
+      </Section>
+  );
 
   return (
     <Screen texture="desk">
       <View style={{ marginTop: space.xl }}>
         {/* the rank, as the patch on the shoulder (assets/art/ranks, one per rank_0 … rank_5) */}
-        <Image source={rankInsignia(profile.rankIndex)} style={{ position: 'absolute', right: 0, top: 0, width: 88, height: 88, borderRadius: 8 }} accessibilityLabel={profile.rank} />
+        {/* W22-M: the gold laurel frames it at the top rank (a rank perk) */}
+        <View style={{ position: 'absolute', right: 0, top: 0 }}><Insignia rankIndex={profile.rankIndex} label={profile.rank} /></View>
         <Eyebrow>{t('dossier.eyebrow')}</Eyebrow>
-        <T v="display" style={{ marginTop: space.sm, marginRight: 100 }}>{profile.displayName === 'Investigator' ? t('desk.room.investigator') : profile.displayName}</T>
+        {/* W22-M: the name in the pen the rank allows */}
+        <InkName rankIndex={profile.rankIndex} style={{ marginTop: space.sm, marginRight: 100 }} name={profile.displayName === 'Investigator' ? t('desk.room.investigator') : profile.displayName} />
         <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.md }}>
           <Tag label={profile.rank} tint={color.text} />
           {profile.plan === 'plus' ? <Tag label={t('hq.planPlusName')} tint={color.amber} /> : null}
@@ -54,6 +77,38 @@ export default function Dossier() {
           <T v="small" style={{ marginTop: space.md }}>{t('dossier.nextRank', { n: profile.nextRank.needed, rank: profile.nextRank.name })}</T>
         ) : null}
       </View>
+
+      {career ? (
+        <>
+          {/* W22-M: the dossier as a trophy case */}
+          <Section title={t('career.record')}><ServiceTotals career={career} /></Section>
+          <Commendations career={career} />
+          <CaseFiles career={career} rankIndex={profile.rankIndex} />
+        </>
+      ) : old}
+      {shown.length || !career ? (
+      <Section title={career ? t('career.open') : t('dossier.history')}>
+        {shown.length === 0 ? <T v="bodyDim">{t('dossier.noCases')}</T> : null}
+        <View style={{ gap: space.sm }}>
+          {shown.map((h) => (
+            <Card key={h.sessionId} onPress={() => router.push(h.status === 'closed' ? `/desk/${h.sessionId}/finale` : `/desk/${h.sessionId}`)}>
+              <View style={s.row}>
+                {coverArt(h.caseId) ? <ArtBox art={coverArt(h.caseId)} width={36} height={48} style={s.thumb} />
+                  : <DrawnCover caseId={h.caseId} width={36} height={48} clearTop={0.02} clearBottom={0.02} style={s.thumb} />}
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <T v="heading">{h.title}</T>
+                  <T v="small" style={{ marginTop: 2 }}>{h.status === 'closed' ? t('dossier.closed') : t('dossier.inProgress')} · {date(h.at)}</T>
+                </View>
+                {h.status === 'closed' && h.stars !== undefined ? <Stars count={h.stars} />
+                  : <Tag label={h.status === 'closed' ? t('dossier.closed') : t('dossier.open')} tint={h.status === 'closed' ? color.greenBright : color.burgundyBright} />}
+              </View>
+            </Card>
+          ))}
+        </View>
+      </Section>
+      ) : null}
+
+      {career ? <RankLadder career={career} rankIndex={profile.rankIndex} /> : null}
 
       <Section title={t('dossier.plan')}>
         <Card accent={profile.plan === 'plus' ? color.amber : undefined}>
@@ -71,43 +126,6 @@ export default function Dossier() {
             onPress={() => router.push('/premium?source=dossier')}
           />
         </Card>
-      </Section>
-
-      <Section title={t('dossier.record')}>
-        {/* the service record as a ledger line, not a form */}
-        <View style={s.ledger}>
-          {[
-            [t('hq.stat.closed'), String(profile.stats.casesClosed)],
-            [t('hq.stat.correct'), String(profile.stats.correctAccusations)],
-            [t('hq.stat.stars'), profile.stars ? String(profile.stars) : '—'],
-            [t('dossier.questions'), String(profile.stats.questionsAsked)],
-          ].map(([k, v]) => (
-            <View key={k} style={{ flex: 1, minWidth: 0 }}>
-              <T v="title">{v}</T>
-              <Eyebrow style={{ marginTop: 2 }} >{k}</Eyebrow>
-            </View>
-          ))}
-        </View>
-      </Section>
-
-      <Section title={t('dossier.history')}>
-        {profile.history.length === 0 ? <T v="bodyDim">{t('dossier.noCases')}</T> : null}
-        <View style={{ gap: space.sm }}>
-          {profile.history.map((h) => (
-            <Card key={h.sessionId} onPress={() => router.push(h.status === 'closed' ? `/desk/${h.sessionId}/finale` : `/desk/${h.sessionId}`)}>
-              <View style={s.row}>
-                {coverArt(h.caseId) ? <ArtBox art={coverArt(h.caseId)} width={36} height={48} style={s.thumb} />
-                  : <DrawnCover caseId={h.caseId} width={36} height={48} clearTop={0.02} clearBottom={0.02} style={s.thumb} />}
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <T v="heading">{h.title}</T>
-                  <T v="small" style={{ marginTop: 2 }}>{h.status === 'closed' ? t('dossier.closed') : t('dossier.inProgress')} · {date(h.at)}</T>
-                </View>
-                {h.status === 'closed' && h.stars !== undefined ? <Stars count={h.stars} />
-                  : <Tag label={h.status === 'closed' ? t('dossier.closed') : t('dossier.open')} tint={h.status === 'closed' ? color.greenBright : color.burgundyBright} />}
-              </View>
-            </Card>
-          ))}
-        </View>
       </Section>
 
       <Section title={t('dossier.name')}>

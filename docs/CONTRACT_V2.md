@@ -735,3 +735,23 @@ running confrontation with the culprit.
   ids); sessions closed before wave 17 have no list, so their confession replays once.
 * No new case content. The cold cases' Turkish lines now set the vocative off with a comma ("…planlamadım, Komiser.");
   `COLD_EPOCH` is still a placeholder, so no published edition changed.
+
+## 20. Wave 22 — the detective's career (stream M). Additive.
+
+* `Profile.career?: Career` on `GET /me` (and every route that returns a Profile): `totals` (cases closed, confessions,
+  lies caught, deductions confirmed, cold-case solved / best streak, commendations n / total), `cases: CaseRecordView[]`
+  (one per case closed at least once: best stars and which stars that run earned, strongest verdict, fewest days, most
+  lies, Detective run, the best run's `sessionId`, an open run's id, and `needs` = the spoiler-free numbers of each
+  star on that case), `commendations: CommendationView[]` (19 fixed + one sealed secret per published case; `earned`,
+  `at`, the `sessionId` that earned it, `progress` for counted ones; a sealed secret has placeholder copy) and `ranks`
+  (the localised ladder with the stars each rank needs). Everything is derived from session summaries and daily plays
+  on every read; nothing new is stored per player. An older client ignores the field.
+* `SessionSummary.career?: SessionCareer` (server/career.ts `careerFacts`): the closed run's outcome, star flags, day,
+  lies (claims broken or caught), deductions confirmed / wrong filings, hints, first-try finale, thrown-out charges and
+  the players who acted only in Detective. Written by `summarize` on every save, so the Supabase `summary` JSON gains it
+  on the next save; rows closed before W22 lack it and count only where `culpritCorrect` / `stars` are enough.
+* `V2State.assistRun?: Record<playerId, 'guided' | 'detective'>`: set after every accepted action except `assist` and
+  `finale/seen`; once a player acts in Guided it stays `guided`. Runs started before W22 have none and never earn the
+  Detective commendation.
+* The verdict's medal moment is `career.commendations.filter(c => c.earned && c.sessionId === view.sessionId)`.
+* "Reopen in Detective mode" is `POST /sessions { caseId, restart: true }` then `POST …/v2/assist { level: 'detective' }`.
