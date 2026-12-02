@@ -7,6 +7,7 @@ import { ArtBox } from '../../src/art/components';
 import { coverArt } from '../../src/art';
 import { DrawnCover } from '../../src/art/fallback';
 import { useHq } from '../../src/state/hq';
+import { hqHeading } from '../../src/state/catalog';
 import { api, ApiFailure } from '../../src/api/client';
 import { toast } from '../../src/state/toasts';
 import { PageSkeleton } from '../../src/components/Skeleton';
@@ -17,7 +18,7 @@ import { color, font, space } from '../../src/theme/tokens';
 export default function Dossier() {
   const t = useT();
   const locale = useLocale();
-  const { profile, error, refresh } = useHq();
+  const { profile, cases, error, refresh } = useHq();
   const [name, setName] = useState('');
   const [saving, setSaving] = useState(false);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
@@ -40,7 +41,16 @@ export default function Dossier() {
   const date = (ms: number) => new Date(ms).toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-GB');
   // W22-M: an older server sends no career; the old ledger and history stay as they were
   const career = profile.career;
-  const shown = career ? profile.history.filter((h) => h.status !== 'closed') : profile.history;
+  // W23: an investigation left open when the player restarted the case, and then closed in the new run, is not
+  // "open" any more in any sense a player would mean: hide it once a later run of the same case was closed
+  const superseded = (h: (typeof profile.history)[number]) =>
+    h.status !== 'closed' && profile.history.some((o) => o.caseId === h.caseId && o.status === 'closed' && o.at > h.at);
+  const shown = career ? profile.history.filter((h) => h.status !== 'closed' && !superseded(h)) : profile.history;
+  // the drawn covers print the case number (else the stamp falls back to an English "CASE FILE")
+  const caseNumbers: Record<string, string> = Object.fromEntries((cases ?? []).map((c) => [c.id, c.caseNumber]));
+  // W23: same heading rule as HQ: with the default name the title is the rank (a "Komiser" title over a
+  // "Komiser Yardımcısı" chip read as two different ranks), and the rank chip is then not repeated
+  const heading = hqHeading(profile.displayName, ['Investigator', t('desk.room.investigator')], t('desk.room.investigator'), profile.rank);
   const old = (
       <Section title={t('dossier.record')}>
         {/* the service record as a ledger line, not a form */}
@@ -68,9 +78,9 @@ export default function Dossier() {
         <View style={{ position: 'absolute', right: 0, top: 0 }}><Insignia rankIndex={profile.rankIndex} label={profile.rank} /></View>
         <Eyebrow>{t('dossier.eyebrow')}</Eyebrow>
         {/* W22-M: the name in the pen the rank allows */}
-        <InkName rankIndex={profile.rankIndex} style={{ marginTop: space.sm, marginRight: 100 }} name={profile.displayName === 'Investigator' ? t('desk.room.investigator') : profile.displayName} />
+        <InkName rankIndex={profile.rankIndex} style={{ marginTop: space.sm, marginRight: 100 }} name={heading.title} />
         <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.md }}>
-          <Tag label={profile.rank} tint={color.text} />
+          {heading.rankLine ? <Tag label={profile.rank} tint={color.text} /> : null}
           {profile.plan === 'plus' ? <Tag label={t('hq.planPlusName')} tint={color.amber} /> : null}
         </View>
         {profile.nextRank ? (
@@ -83,7 +93,7 @@ export default function Dossier() {
           {/* W22-M: the dossier as a trophy case */}
           <Section title={t('career.record')}><ServiceTotals career={career} /></Section>
           <Commendations career={career} />
-          <CaseFiles career={career} rankIndex={profile.rankIndex} />
+          <CaseFiles career={career} rankIndex={profile.rankIndex} caseNumbers={caseNumbers} />
         </>
       ) : old}
       {shown.length || !career ? (
@@ -94,7 +104,7 @@ export default function Dossier() {
             <Card key={h.sessionId} onPress={() => router.push(h.status === 'closed' ? `/desk/${h.sessionId}/finale` : `/desk/${h.sessionId}`)}>
               <View style={s.row}>
                 {coverArt(h.caseId) ? <ArtBox art={coverArt(h.caseId)} width={36} height={48} style={s.thumb} />
-                  : <DrawnCover caseId={h.caseId} width={36} height={48} clearTop={0.02} clearBottom={0.02} style={s.thumb} />}
+                  : <DrawnCover caseId={h.caseId} caseNumber={caseNumbers[h.caseId]} width={36} height={48} clearTop={0.02} clearBottom={0.02} style={s.thumb} />}
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <T v="heading">{h.title}</T>
                   <T v="small" style={{ marginTop: 2 }}>{h.status === 'closed' ? t('dossier.closed') : t('dossier.inProgress')} · {date(h.at)}</T>

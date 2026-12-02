@@ -189,7 +189,11 @@ export interface CaseRecordView {
   /** an investigation of this case is open right now (a reopen would replace it) */
   openSessionId?: string;
   /** what each star needs on this case (spoiler-free numbers for the "how to earn it" line) */
-  needs: { rounds: number; firstTry: number; deductions: number; deductionsTotal: number; clockMinutes: number };
+  needs: {
+    rounds: number; firstTry: number; deductions: number; deductionsTotal: number; clockMinutes: number;
+    /** W23: the Clock star's deadline for a solo run ("by day 3, 13:07"), as the desk shows it */
+    clockBy?: { day: number; time: string };
+  };
 }
 
 export type CommendationGroup = 'case' | 'skill' | 'career' | 'cold' | 'secret';

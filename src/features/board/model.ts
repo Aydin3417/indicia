@@ -15,7 +15,8 @@ export type BoardNav =
   | { to: 'scene'; locationId: string }
   | { to: 'person'; suspectId: string }
   | { to: 'people' }
-  | { to: 'notebook' }
+  /** W23: with `evidenceId`, the notebook opens on that item (the document reader), not just the tab */
+  | { to: 'notebook'; evidenceId?: string }
   | { to: 'deductions' }
   | { to: 'briefing' }
   | { to: 'map' };
@@ -353,7 +354,7 @@ export function buildBoard(view: InvestigationView): Board {
     const e = it.e;
     add({
       id: `evidence:${e.id}`, kind: 'evidence', ref: e.id, x, y, w: G.cw, h: G.evidenceH, tilt: tiltOf(e.id),
-      title: e.name, tag: e.code, meta: e.foundAt, body: e.description, people: e.relatedPeople.map((p) => p.id), isNew: e.isNew, nav: { to: 'notebook' },
+      title: e.name, tag: e.code, meta: e.foundAt, body: e.description, people: e.relatedPeople.map((p) => p.id), isNew: e.isNew, nav: { to: 'notebook', evidenceId: e.id },
       art: { id: e.id, kind: e.kind },
     });
   };
@@ -481,6 +482,11 @@ function factNav(view: InvestigationView, f: FactView, zonePlace: Map<string, st
     }
     case 'deduction': return { to: 'deductions' };
     case 'start': return { to: 'briefing' };
+    case 'document': {
+      // a fact read off a document opens that document, when it is in the notebook
+      const ev = src.ref ? view.notebook.evidence.find((e) => e.id === src.ref) : undefined;
+      return ev ? { to: 'notebook', evidenceId: ev.id } : { to: 'notebook' };
+    }
     default: return { to: 'notebook' };
   }
 }

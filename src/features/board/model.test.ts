@@ -70,3 +70,13 @@ test('the timeline reads a night in order (23:10 before 00:40)', () => {
   assert.ok(timeOrder('01:10') > timeOrder('23:50'));
   assert.ok(timeOrder('21:40') < timeOrder('23:00'));
 });
+
+test('W23: an item, and a fact read off a document, route to that item in the notebook', () => {
+  const v = view('guided');
+  v.notebook.facts.push({ id: 'f3', text: 'The glove is wet.', about: [], source: { type: 'document', ref: 'e1', label: 'Glove' }, found: at, isNew: false } as never);
+  const b = buildBoard(v);
+  assert.deepEqual(b.cards.find((c) => c.id === 'evidence:e1')!.nav, { to: 'notebook', evidenceId: 'e1' });
+  assert.deepEqual(b.cards.find((c) => c.id === 'fact:f3')!.nav, { to: 'notebook', evidenceId: 'e1' });
+  // a night fact has no document to open: the notebook itself
+  assert.deepEqual(b.cards.find((c) => c.id === 'fact:f2')!.nav, { to: 'notebook' });
+});

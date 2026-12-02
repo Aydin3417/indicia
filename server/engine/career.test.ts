@@ -166,6 +166,19 @@ test('buildCareer: improved on a replay, counted lies cross 25 on the right run,
   assert.equal(c.totals.liesCaught, 27);
 });
 
+test('W23: a run outlived by a closed run of the same case is not offered as "Resume"; the clock deadline is a time', () => {
+  const closed = row({ id: 'c1', caseId: kessler.id, updatedAt: 200, stars: 2, career: facts() });
+  const stale = row({ id: 'o1', caseId: kessler.id, updatedAt: 100, status: 'active' });
+  let rec = buildCareer({ ...base, sessions: [stale, closed] }).cases.find((x) => x.caseId === kessler.id)!;
+  assert.equal(rec.openSessionId, undefined, 'left open by a restart, before the run that closed the case');
+  const fresh = row({ id: 'o2', caseId: kessler.id, updatedAt: 300, status: 'active' });
+  rec = buildCareer({ ...base, sessions: [stale, closed, fresh] }).cases.find((x) => x.caseId === kessler.id)!;
+  assert.equal(rec.openSessionId, 'o2', 'a reopened file is still offered');
+  // the same deadline the desk shows for the Clock star
+  assert.match(rec.needs.clockBy?.time ?? '', /^\d\d:\d\d$/);
+  assert.ok((rec.needs.clockBy?.day ?? 0) >= 1 && (rec.needs.clockBy?.day ?? 9) <= kessler.v2!.clock.days);
+});
+
 test('buildCareer: cold commendations from plays (first look, perfect week, streak progress)', () => {
   const day = (n: number) => `2026-11-${String(n).padStart(2, '0')}`;
   const play = (n: number, picks: string[], solved = true): DailyPlay => ({ userId: 'u', day: day(n), number: n, caseId: 'c', picks, solved, failed: !solved, startedAt: n * 1000, endedAt: n * 1000 + 10 });

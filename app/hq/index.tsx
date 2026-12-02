@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -14,6 +14,7 @@ import { useHq, difficultyLabel, caseHref, caseStars } from '../../src/state/hq'
 import { hqHeading, nextCase } from '../../src/state/catalog';
 import { toast } from '../../src/state/toasts';
 import { applyAssistDefault } from '../../src/state/assist';
+import { noteRankShown } from '../../src/state/rankSeen';
 import { api, ApiFailure } from '../../src/api/client';
 import { useLocale } from '../../src/i18n';
 import { useShellT } from '../../src/i18n/shell';
@@ -30,6 +31,8 @@ export default function Headquarters() {
   const [w, setW] = useState(343);
   const [open, setOpen] = useState<'join' | 'orders' | null>(null);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+  // W23: remember the rank HQ shows, so the verdict can stamp the first promotion too
+  useEffect(() => { if (profile) noteRankShown(profile.rankIndex); }, [profile]);
 
   if (error && !profile) return <ErrorState message={error} onRetry={refresh} />;
   if (!cases || !profile) return <HqSkeleton label={t('hq.loading')} />;

@@ -149,6 +149,14 @@ export const jorunn: SuspectDef = {
               facts: ['f-sv-jorunn-key'],
               press: { line: L('(She rubs the pale band.) Ask him what he took off the office computer on Wednesday night. Then tell me he isn’t a cuckoo.', '(Soluk izi ovar.) Çarşamba gecesi ofis bilgisayarından ne aldığını ona sorun. Sonra bana onun guguk kuşu olmadığını söyleyin.') },
               breaks: [{ by: ['d-sv-cuckoo', 'd-sv-wryneck', 'ev-sv-archive', 'f-sv-first-2014', 'f-sv-first-2019', 'f-sv-jorunn-knew', 'f-sv-mats-wryneck'] }],
+              // W23 (PLAYTEST_V11): the sharp day-1 reading is never punished. The notebook's own Wryneck wants the
+              // series (that is the scientist), the Cuckoo answers for the July chicks, and the register says who ringed
+              // them: showing her any of those catches the lie for free; only the archive breaks it.
+              refutedBy: ['f-sv-nb-wryneck', 'f-sv-nb-july', 'f-sv-chicks', 'f-sv-nest-jv', 'f-sv-anchors'],
+              caught: L(
+                '(Her thumb stops on the pale band, then moves on.) You’ve been reading her book closely. She’d have liked you. It’s still a joke, Detective, not a register.',
+                '(Başparmağı soluk izin üstünde durur, sonra yoluna devam eder.) Defterini dikkatle okumuşsunuz. Sizi severdi. Ama o bir şaka, Komiser; kayıt defteri değil.',
+              ),
             },
             {
               id: 'c-sv-jorunn-goldcrest', text: L('She called me a Goldcrest.', 'Bana Çalıkuşu derdi.'),

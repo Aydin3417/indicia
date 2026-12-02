@@ -2,10 +2,10 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { caseArtKey, preload, reportArt } from '../../../src/art';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { CostTableView } from '../../../shared/api';
+import type { CostTableView, InvestigationView } from '../../../shared/api';
 import { Button, Card, Eyebrow, Paper, PaperText, Screen, Section, T, TopBar } from '../../../src/components/ui';
 import { useDesk } from '../../../src/state/desk';
-import { fmtCost, fmtMinutes, useT } from '../../../src/i18n';
+import { fmtCost, fmtMinutes, useT, type Translate } from '../../../src/i18n';
 import { useAction } from '../../../src/features/desk/useAction';
 import { fmtGameTime } from '../../../src/features/desk/format';
 import { WaitCard } from '../../../src/features/desk/WaitCard';
@@ -119,7 +119,7 @@ export default function DayEnd() {
           {COST_ROWS.map((k) => (
             <View key={k} style={s.costRow}>
               <PaperText style={{ flex: 1 }}>{t(`desk.costs.${k}`)}</PaperText>
-              <PaperText mono style={s.cost}>{fmtCost(t, clock.costs[k])}</PaperText>
+              <PaperText mono style={s.cost}>{k === 'travel' ? travelCost(t, view, clock.costs.travel) : fmtCost(t, clock.costs[k])}</PaperText>
             </View>
           ))}
           <View style={s.costRow}>
@@ -151,3 +151,15 @@ const s = StyleSheet.create({
   costRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.paperEdge },
   cost: { fontFamily: font.monoMedium, color: color.stamp },
 });
+
+/**
+ * W23 (PLAYTEST_V11): travel is priced per place (10 min across the island, an hour across the water); the sheet said
+ * a flat 30 min that no button on the map ever showed. It now gives the range the map shows.
+ */
+function travelCost(t: Translate, view: InvestigationView, fallback: number): string {
+  const costs = view.map.places.map((p) => p.travelCost).filter((m) => m > 0);
+  if (!costs.length) return fmtCost(t, fallback);
+  const lo = Math.min(...costs);
+  const hi = Math.max(...costs);
+  return lo === hi ? fmtCost(t, lo) : `${fmtCost(t, lo)} – ${fmtCost(t, hi)}`;
+}

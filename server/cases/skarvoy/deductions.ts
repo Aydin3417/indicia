@@ -285,7 +285,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Rakel’s Wryneck is Mats, and she had decided to let him have the series.', 'Rakel’in Boyunçevireni Mats; seriyi ona bırakmaya karar vermişti.'),
     confirmText: L(
       'A wryneck in the first net on 9 September 2019, the day the scientist first came. The bird at her door with its questions was Mats, and she had written: let it have the series.',
-      '9 Eylül 2019’da, bilim insanının ilk geldiği gün ilk ağa düşen kuş bir boyunçeviren. Soruları ve kapısına gelen kuş Mats’ti; Rakel de yazmıştı: seriyi alsın.',
+      '9 Eylül 2019’da, bilim insanının ilk geldiği gün ağa ilk düşen kuş bir boyunçeviren. Soruları ve kapısına gelen kuş Mats’tı; Rakel de yazmıştı: seriyi alsın.',
     ),
   },
   {
@@ -310,7 +310,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Rakel’s Cuckoo is Jorunn, who brought her the coffee at 21:40.', 'Rakel’in Guguk Kuşu, kahvesini 21:40’ta getiren Jorunn.'),
     confirmText: L(
       'A cuckoo in the first net at ten past five on 14 May 2014, the morning Jorunn Vik stepped off the boat. Every line about the Cuckoo you read on Thursday was about her: the coffee at twenty to ten, “tomorrow I ring the Centre”, the July chicks and the eagle owl. And she was the one who told you it was Mats. The duty judge signs a search of her room.',
-      '14 Mayıs 2014’te, Jorunn Vik’in tekneden indiği sabah beşi on geçe ilk ağa düşen kuş bir guguk kuşu. Perşembe günü okuduğun Guguk Kuşu satırlarının hepsi onunla ilgiliydi: dokuza yirmi kala gelen kahve, “yarın Merkez’i arıyorum”, temmuz yavruları ve puhu. Sana onun Mats olduğunu söyleyen de oydu. Nöbetçi hâkim odasında arama kararını imzalıyor.',
+      '14 Mayıs 2014’te, Jorunn Vik’in tekneden indiği sabah, beşi on geçe ağa ilk düşen kuş bir guguk kuşu. Perşembe günü okuduğun Guguk Kuşu satırlarının hepsi onunla ilgiliydi: dokuza yirmi kala gelen kahve, “yarın Merkez’i arıyorum”, temmuz yavruları ve puhu. Sana onun Mats olduğunu söyleyen de oydu. Nöbetçi hâkim odasında arama kararını imzalıyor.',
     ),
   },
   {

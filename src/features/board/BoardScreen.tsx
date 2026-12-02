@@ -16,7 +16,7 @@ import { useReduceMotion } from '../../feel/juice';
 import { color, font, space } from '../../theme/tokens';
 import { buildBoard, focusSet, G, hitCard, hitSlot, neighbourhood, type Board, type BoardCard, type BoardNav } from './model';
 import { CorkLayer, StringsLayer } from './Cork';
-import { CardShadow, CardView, PinIn, Timeline } from './Cards';
+import { CardShadow, CardView, PinIn, Timeline, upper } from './Cards';
 
 const MIN_SCALE = 0.22;
 const MAX_SCALE = 2.2;
@@ -321,7 +321,7 @@ function navLabel(t: Translate, nav: BoardNav, view: InvestigationView): string 
     case 'scene': return t('board.go.scene');
     case 'person': return view.suspects.find((x) => x.id === nav.suspectId)?.interview.open ? t('board.go.interview') : t('board.go.people');
     case 'people': return t('board.go.people');
-    case 'notebook': return t('board.go.notebook');
+    case 'notebook': return nav.evidenceId ? t('board.go.item') : t('board.go.notebook');
     case 'deductions': return t('board.go.deductions');
     case 'briefing': return t('board.go.briefing');
     case 'map': return t('board.go.map');
@@ -339,7 +339,7 @@ function go(view: InvestigationView, nav: BoardNav) {
       return;
     }
     case 'people': router.navigate(`${base}/people`); return;
-    case 'notebook': router.navigate(`${base}/notebook`); return;
+    case 'notebook': router.navigate(nav.evidenceId ? `${base}/notebook?open=${encodeURIComponent(nav.evidenceId)}` : `${base}/notebook`); return;
     case 'deductions': router.navigate(`${base}/deductions`); return;
     case 'briefing': router.push(`${base}/briefing`); return;
     case 'map': router.navigate(base); return;
@@ -371,7 +371,7 @@ function DetailSheet({ card, board, view, t, onClose, victimLabel }: {
   return (
     <View style={s.sheet} testID="board-sheet">
       <View style={s.sheetHead}>
-        <Text style={s.sheetKind} numberOfLines={1}>{kindLabel(t, card, victimLabel).toUpperCase()}</Text>
+        <Text style={s.sheetKind} numberOfLines={1}>{upper(kindLabel(t, card, victimLabel), t)}</Text>
         <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('board.close')}>
           <Icon name="close" size={18} tint={color.inkDim} />
         </Pressable>
@@ -381,7 +381,7 @@ function DetailSheet({ card, board, view, t, onClose, victimLabel }: {
         {body ? <Text style={s.sheetBody} selectable>{body}</Text> : null}
         {strung.length ? (
           <View style={{ marginTop: space.sm }}>
-            <Text style={s.sheetKind}>{t('board.filed').toUpperCase()}</Text>
+            <Text style={s.sheetKind}>{upper(t('board.filed'), t)}</Text>
             {strung.slice(0, 6).map((c) => (
               <Text key={c.id} style={s.sheetLink} numberOfLines={1}>— {c.title}</Text>
             ))}

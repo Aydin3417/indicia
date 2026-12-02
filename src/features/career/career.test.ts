@@ -31,4 +31,7 @@ test('trophies: earned newest first, then open, sealed last; medal moment filter
   assert.deepEqual(trophyOrder(list).map((x) => x.id), ['d', 'b', 'a', 'x']);
   assert.deepEqual(earnedBy(list, 's1').map((x) => x.id), ['b']);
   assert.deepEqual(earnedBy(undefined, 's1'), []);
+  // W23: the case's secret leads the medal moment (only the first six are pinned; it used to be the one cut)
+  const run = [c('m1', { earned: true, sessionId: 's3' }), c('m2', { earned: true, sessionId: 's3' }), c('sec', { earned: true, sessionId: 's3', group: 'secret' })];
+  assert.deepEqual(earnedBy(run, 's3').map((x) => x.id), ['sec', 'm1', 'm2']);
 });
