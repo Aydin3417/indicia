@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { InvestigationView } from '../../../shared/api';
-import { buildBoard, hitCard, timeOrder } from './model.ts';
+import { buildBoard, cardCamera, clampPan, fitCamera, hitCard, minScale, navHref, PAN_SLACK, READ_MIN_SCALE, timeOrder } from './model.ts';
 
 const at = { day: 1, minute: 10, label: '09:10' };
 function view(level: 'guided' | 'detective'): InvestigationView {
@@ -79,4 +79,76 @@ test('W23: an item, and a fact read off a document, route to that item in the no
   assert.deepEqual(b.cards.find((c) => c.id === 'fact:f3')!.nav, { to: 'notebook', evidenceId: 'e1' });
   // a night fact has no document to open: the notebook itself
   assert.deepEqual(b.cards.find((c) => c.id === 'fact:f2')!.nav, { to: 'notebook' });
+});
+
+test('W24: every board route deep-links — the question, the close-up, the person', () => {
+  const v = view('guided');
+  v.notebook.facts.push(
+    { id: 'f4', text: 'Ann lied about the time.', about: ['a'], source: { type: 'deduction', ref: 'd1', label: 'Where was Ann?' }, found: at, isNew: false } as never,
+    { id: 'f5', text: 'Wit saw a car.', about: ['w1'], source: { type: 'claim', ref: 'cl1', label: 'Ann' }, found: at, isNew: false } as never,
+  );
+  const b = buildBoard(v);
+  const nav = (id: string) => b.cards.find((c) => c.id === id)!.nav;
+  // a deduction card (proven or open) opens that question; a fact deduced from one opens it too
+  assert.deepEqual(nav('deduction:d1'), { to: 'deductions', deductionId: 'd1' });
+  assert.deepEqual(nav('deduction:d2'), { to: 'deductions', deductionId: 'd2' });
+  assert.deepEqual(nav('fact:f4'), { to: 'deductions', deductionId: 'd1' });
+  // a scene fact opens the close-up of the spot it came from (z1 was examined)
+  assert.deepEqual(nav('fact:f1'), { to: 'scene', locationId: 'p1', zoneId: 'z1' });
+  // a named person opens People on that person; a suspect, their interview or their card in People
+  assert.deepEqual(nav('person:w1'), { to: 'people', personId: 'w1' });
+  assert.deepEqual(nav('suspect:a'), { to: 'person', suspectId: 'a' });
+  assert.deepEqual(nav('contradiction:cl1'), { to: 'person', suspectId: 'a' });
+
+  assert.deepEqual(navHref(v, nav('deduction:d1')), { href: '/desk/s/deductions?open=d1', push: false });
+  assert.deepEqual(navHref(v, nav('fact:f1')), { href: '/desk/s/scene/p1?zone=z1', push: true });
+  assert.deepEqual(navHref(v, nav('person:w1')), { href: '/desk/s/people?focus=w1', push: false });
+  assert.deepEqual(navHref(v, nav('suspect:a')), { href: '/desk/s/people?focus=a', push: false });
+  assert.deepEqual(navHref(v, { to: 'notebook', evidenceId: 'e 1' }), { href: '/desk/s/notebook?open=e%201', push: false });
+  assert.deepEqual(navHref(v, { to: 'deductions' }), { href: '/desk/s/deductions', push: false });
+  // an open interview is resumed (never started: that would cost time)
+  (v.suspects[0].interview as { open: boolean }).open = true;
+  assert.deepEqual(navHref(v, { to: 'person', suspectId: 'a' }), { href: '/desk/s/interview/a', push: true });
+});
+
+test('W24: a scene fact from a spot not yet examined opens the scene, not a close-up that would cost time', () => {
+  const v = view('guided');
+  v.scenes[0].zones[0].inspected = false;
+  const b = buildBoard(v);
+  assert.deepEqual(b.cards.find((c) => c.id === 'fact:f1')!.nav, { to: 'scene', locationId: 'p1' });
+});
+
+test('W24: whole board fits both ways, centred; pinch can reach it', () => {
+  // a tall board on a phone: height decides
+  const f = fitCamera(375, 600, 1536, 4800);
+  assert.ok(f.s * 4800 <= 600 - 24 + 1e-6 && f.s * 1536 <= 375);
+  assert.ok(Math.abs(f.y - (600 - 4800 * f.s) / 2) < 1e-9);
+  assert.ok(Math.abs(f.x - (375 - 1536 * f.s) / 2) < 1e-9);
+  assert.ok(f.x > 0, 'centred across');
+  // a wide board on a wide window: width decides
+  const w = fitCamera(1200, 900, 3000, 1000);
+  assert.ok(Math.abs(w.s * 3000 - (1200 - 24)) < 1e-6);
+  // never blown up past 1:1
+  assert.equal(fitCamera(1200, 900, 300, 200).s, 1);
+  // the pinch floor is the whole board when it is big, the reading floor when it is small
+  assert.equal(minScale(375, 600, 1536, 4800), f.s);
+  assert.equal(minScale(1200, 900, 300, 200), READ_MIN_SCALE);
+});
+
+test('W24: a fitted (smaller-than-window) board can sit centred; a big one stops at its edges', () => {
+  // content smaller than the view: the centred offset is allowed
+  assert.equal(clampPan(140, 375, 100), 140);
+  assert.equal(clampPan(900, 375, 100), 375 - 100 + PAN_SLACK);
+  // content larger: the old behaviour (drag until the far edge is in view, plus slack)
+  assert.equal(clampPan(200, 375, 1000), PAN_SLACK);
+  assert.equal(clampPan(-5000, 375, 1000), 375 - 1000 - PAN_SLACK);
+});
+
+test('W24: following a string brings the card to the middle at a readable zoom', () => {
+  const card = { x: 1000, y: 2000, w: 160, h: 92 };
+  const cam = cardCamera(card, 375, 700, 0.3);
+  assert.equal(cam.s, 0.75);
+  assert.ok(Math.abs(cam.x + (card.x + card.w / 2) * cam.s - 375 / 2) < 1e-9);
+  assert.ok(cam.y + (card.y + card.h / 2) * cam.s < 700 / 2, 'a little above the middle (the sheet sits low)');
+  assert.equal(cardCamera(card, 375, 700, 1.4).s, 1.4, 'a closer zoom is kept');
 });

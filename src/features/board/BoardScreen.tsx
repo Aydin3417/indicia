@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDecay, withTiming } from 'react-native-reanimated';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { InvestigationView } from '../../../shared/api';
@@ -14,22 +14,18 @@ import { tap } from '../../components/ui';
 import type { Translate } from '../../i18n';
 import { useReduceMotion } from '../../feel/juice';
 import { color, font, space } from '../../theme/tokens';
-import { buildBoard, focusSet, G, hitCard, hitSlot, neighbourhood, type Board, type BoardCard, type BoardNav } from './model';
+import {
+  buildBoard, cardCamera, clampPan, fitCamera, focusSet, G, hitCard, hitSlot, MAX_SCALE, minScale, navHref, neighbourhood, panRange,
+  type Board, type BoardCard, type BoardNav,
+} from './model';
 import { CorkLayer, StringsLayer } from './Cork';
 import { CardShadow, CardView, PinIn, Timeline, upper } from './Cards';
-
-const MIN_SCALE = 0.22;
-const MAX_SCALE = 2.2;
 
 /** Per session, the cards already pinned on this run (new ones pin in) and where the camera was. */
 const seenBy = new Map<string, Set<string>>();
 const cameraBy = new Map<string, { s: number; x: number; y: number }>();
 
-function clampOffset(o: number, view: number, content: number) {
-  'worklet';
-  const lo = Math.min(0, view - content) - 60;
-  return Math.max(lo, Math.min(60, o));
-}
+const clampOffset = clampPan;
 
 export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate }) {
   const board = useMemo(() => buildBoard(view), [view]);
@@ -59,7 +55,16 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
   const vh = useSharedValue(600);
   const bw = useSharedValue(board.width);
   const bh = useSharedValue(board.height);
-  useEffect(() => { bw.value = board.width; bh.value = board.height; }, [board, bw, bh]);
+  /** W24: the furthest a pinch zooms out — the whole board both ways, not a fixed floor */
+  const lo = useSharedValue(0.22);
+  useEffect(() => {
+    bw.value = board.width;
+    bh.value = board.height;
+    if (size) lo.value = minScale(size.w, size.h, board.width, board.height);
+  }, [board, size, bw, bh, lo]);
+  /** where the camera was before "whole board", so a second press goes back there */
+  const beforeFit = useRef<{ s: number; x: number; y: number } | null>(null);
+  const [fitted, setFitted] = useState(false);
   const s0 = useSharedValue(1);
   const ox0 = useSharedValue(0);
   const oy0 = useSharedValue(0);
@@ -88,28 +93,51 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
   useEffect(() => remember, [remember]);
 
   const moveTo = useCallback((s: number, x: number, y: number) => {
-    const k = Math.max(MIN_SCALE, Math.min(MAX_SCALE, s));
+    const k = Math.max(lo.value, Math.min(MAX_SCALE, s));
     const cx = clampOffset(x, vw.value, board.width * k);
     const cy = clampOffset(y, vh.value, board.height * k);
-    const cfg = { duration: reduce ? 0 : 320, easing: Easing.out(Easing.cubic) };
+    const cfg = { duration: reduce ? 0 : 360, easing: Easing.out(Easing.cubic) };
     sc.value = withTiming(k, cfg);
     ox.value = withTiming(cx, cfg);
     oy.value = withTiming(cy, cfg);
     cameraBy.set(view.sessionId, { s: k, x: cx, y: cy });
-  }, [board, reduce, sc, ox, oy, vw, vh, view.sessionId]);
+  }, [board, reduce, sc, ox, oy, vw, vh, lo, view.sessionId]);
+
+  const unfit = useCallback(() => { beforeFit.current = null; setFitted(false); }, []);
 
   const zoomBy = useCallback((f: number, fx?: number, fy?: number) => {
+    unfit();
     const s = sc.value;
-    const k = Math.max(MIN_SCALE, Math.min(MAX_SCALE, s * f));
+    const k = Math.max(lo.value, Math.min(MAX_SCALE, s * f));
     const px = fx ?? vw.value / 2;
     const py = fy ?? vh.value / 2;
     moveTo(k, px - ((px - ox.value) * k) / s, py - ((py - oy.value) * k) / s);
-  }, [moveTo, sc, ox, oy, vw, vh]);
+  }, [moveTo, unfit, sc, ox, oy, vw, vh, lo]);
 
+  // W24: "whole board" fits both ways and centres it. Pressed again before you move, it goes back to where you were.
   const fit = useCallback(() => {
-    const k = Math.max(MIN_SCALE, Math.min(1, vw.value / board.width, vh.value / board.height));
-    moveTo(k, (vw.value - board.width * k) / 2, 0);
-  }, [board, moveTo, vw, vh]);
+    if (beforeFit.current) {
+      const b = beforeFit.current;
+      unfit();
+      moveTo(b.s, b.x, b.y);
+      return;
+    }
+    const f = fitCamera(vw.value, vh.value, board.width, board.height);
+    beforeFit.current = { s: sc.value, x: ox.value, y: oy.value };
+    setFitted(true);
+    moveTo(f.s, f.x, f.y);
+  }, [board, moveTo, unfit, sc, ox, oy, vw, vh]);
+
+  /** W24: follow a string — the camera runs to the card at the other end and opens it */
+  const flyTo = useCallback((id: string) => {
+    const c = board.cards.find((x) => x.id === id);
+    if (!c) return;
+    const cam = cardCamera(c, vw.value, vh.value, sc.value);
+    unfit();
+    moveTo(cam.s, cam.x, cam.y);
+    setFocus(null);
+    setSelected(id);
+  }, [board, moveTo, unfit, sc, vw, vh]);
 
   // ── taps (hit-tested here, in board units)
   const onTapBoard = useCallback((bx: number, by: number) => {
@@ -123,15 +151,30 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
   tapRef.current = onTapBoard;
   const callTap = useCallback((x: number, y: number) => tapRef.current(x, y), []);
   const saveCam = useCallback(() => remember(), [remember]);
+  const unfitRN = useCallback(() => unfit(), [unfit]);
 
   const pan = usePanGesture({
     minDistance: 6,
     maxPointers: 1,
+    onBegin: () => {
+      'worklet';
+      // a finger down catches a sliding board
+      cancelAnimation(ox);
+      cancelAnimation(oy);
+    },
     onUpdate: (e) => {
       'worklet';
       if (pinching.value) return;
       ox.value = clampOffset(ox.value + e.changeX, vw.value, bw.value * sc.value);
       oy.value = clampOffset(oy.value + e.changeY, vh.value, bh.value * sc.value);
+    },
+    onDeactivate: (e) => {
+      'worklet';
+      scheduleOnRN(unfitRN);
+      if (pinching.value) return;
+      // W24: a flick carries on and settles at the edge, like a sheet sliding on cork
+      ox.value = withDecay({ velocity: e.velocityX, deceleration: 0.994, clamp: panRange(vw.value, bw.value * sc.value) });
+      oy.value = withDecay({ velocity: e.velocityY, deceleration: 0.994, clamp: panRange(vh.value, bh.value * sc.value) });
     },
     onFinalize: () => {
       'worklet';
@@ -150,7 +193,7 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
     },
     onUpdate: (e) => {
       'worklet';
-      const s = Math.min(MAX_SCALE, Math.max(MIN_SCALE, s0.value * e.scale));
+      const s = Math.min(MAX_SCALE, Math.max(lo.value, s0.value * e.scale));
       const k = s / (s0.value || 1);
       ox.value = clampOffset(e.focalX - (f0x.value - ox0.value) * k, vw.value, bw.value * s);
       oy.value = clampOffset(e.focalY - (f0y.value - oy0.value) * k, vh.value, bh.value * s);
@@ -160,6 +203,7 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
       'worklet';
       pinching.value = 0;
       scheduleOnRN(saveCam);
+      scheduleOnRN(unfitRN);
     },
   });
   const tapG = useTapGesture({
@@ -208,6 +252,7 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
     if (!id || focus === id) return;
     const col = board.columns.find((c) => c.id === id);
     if (col) {
+      unfit();
       const s = Math.max(sc.value, 0.7);
       moveTo(s, -(col.x - 16) * s, -(G.top - 30) * s);
     }
@@ -259,9 +304,9 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
         <View style={s.zoom} pointerEvents="box-none">
           <ZoomButton icon="plus" label={t('board.zoomIn')} onPress={() => zoomBy(1.25)} />
           <ZoomButton icon="minus" label={t('board.zoomOut')} onPress={() => zoomBy(1 / 1.25)} />
-          <ZoomButton icon="fit" label={t('board.fit')} onPress={fit} />
+          <ZoomButton icon="fit" label={t(fitted ? 'board.fitBack' : 'board.fit')} on={fitted} onPress={fit} />
         </View>
-        {card ? <DetailSheet card={card} board={board} view={view} t={t} onClose={() => setSelected(null)} victimLabel={victimLabel} /> : null}
+        {card ? <DetailSheet card={card} board={board} view={view} t={t} onClose={() => setSelected(null)} victimLabel={victimLabel} onFollow={flyTo} /> : null}
       </View>
     </View>
   );
@@ -306,44 +351,63 @@ function BoardSurface({ board, view, t, animate, dimmed, lit, victimLabel, empty
   );
 }
 
-function ZoomButton({ icon, label, onPress }: { icon: 'plus' | 'minus' | 'fit'; label: string; onPress: () => void }) {
+function ZoomButton({ icon, label, onPress, on }: { icon: 'plus' | 'minus' | 'fit'; label: string; onPress: () => void; on?: boolean }) {
   return (
-    <Pressable onPress={() => { tap(); onPress(); }} style={s.zoomBtn} accessibilityRole="button" accessibilityLabel={label} hitSlop={4}>
+    <Pressable
+      onPress={() => { tap(); onPress(); }}
+      style={[s.zoomBtn, on && s.zoomOn]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={on === undefined ? undefined : { selected: on }}
+      hitSlop={4}
+    >
       {icon === 'plus' ? <Icon name="plus" size={18} tint={color.text} />
         : icon === 'minus' ? <View style={{ width: 13, height: 1.6, backgroundColor: color.text }} />
-          : <View style={{ width: 14, height: 14, borderWidth: 1.5, borderColor: color.text, borderRadius: 2 }} />}
+          : <FitGlyph in={!!on} />}
     </Pressable>
+  );
+}
+
+/** Four corner marks: pointing out (the whole board), or, once fitted, pointing in (back to where you were). */
+function FitGlyph({ in: inward }: { in: boolean }) {
+  const c = inward ? '#E9B48F' : color.text;
+  const w = 1.6;
+  return (
+    <View style={{ width: 16, height: 16 }}>
+      {([[true, true], [true, false], [false, true], [false, false]] as const).map(([top, left], i) => (
+        <View
+          key={i}
+          style={[
+            { position: 'absolute', width: 6, height: 6, borderColor: c },
+            top ? { top: 0 } : { bottom: 0 },
+            left ? { left: 0 } : { right: 0 },
+            // outward: the corner's own edges; inward: the edges facing the middle (an "exit full screen" mark)
+            (top !== inward) ? { borderTopWidth: w } : { borderBottomWidth: w },
+            (left !== inward) ? { borderLeftWidth: w } : { borderRightWidth: w },
+          ]}
+        />
+      ))}
+    </View>
   );
 }
 
 function navLabel(t: Translate, nav: BoardNav, view: InvestigationView): string {
   switch (nav.to) {
-    case 'scene': return t('board.go.scene');
-    case 'person': return view.suspects.find((x) => x.id === nav.suspectId)?.interview.open ? t('board.go.interview') : t('board.go.people');
-    case 'people': return t('board.go.people');
+    case 'scene': return nav.zoneId ? t('board.go.closeUp') : t('board.go.scene');
+    case 'person': return view.suspects.find((x) => x.id === nav.suspectId)?.interview.open ? t('board.go.interview') : t('board.go.person');
+    case 'people': return nav.personId ? t('board.go.person') : t('board.go.people');
     case 'notebook': return nav.evidenceId ? t('board.go.item') : t('board.go.notebook');
-    case 'deductions': return t('board.go.deductions');
+    case 'deductions': return nav.deductionId ? t('board.go.deduction') : t('board.go.deductions');
     case 'briefing': return t('board.go.briefing');
     case 'map': return t('board.go.map');
   }
 }
 
 function go(view: InvestigationView, nav: BoardNav) {
-  const base = `/desk/${view.sessionId}`;
-  switch (nav.to) {
-    case 'scene': router.push(`${base}/scene/${nav.locationId}`); return;
-    case 'person': {
-      // the board never spends time: an open interview is resumed, otherwise the People tab (where the cost is shown)
-      if (view.suspects.find((x) => x.id === nav.suspectId)?.interview.open) router.push(`${base}/interview/${nav.suspectId}`);
-      else router.navigate(`${base}/people`);
-      return;
-    }
-    case 'people': router.navigate(`${base}/people`); return;
-    case 'notebook': router.navigate(nav.evidenceId ? `${base}/notebook?open=${encodeURIComponent(nav.evidenceId)}` : `${base}/notebook`); return;
-    case 'deductions': router.navigate(`${base}/deductions`); return;
-    case 'briefing': router.push(`${base}/briefing`); return;
-    case 'map': router.navigate(base); return;
-  }
+  // W24: every route deep-links (the close-up, the person, the question); see navHref in model.ts
+  const { href, push } = navHref(view, nav);
+  if (push) router.push(href as never);
+  else router.navigate(href as never);
 }
 
 function kindLabel(t: Translate, c: BoardCard, victimLabel: string): string {
@@ -360,8 +424,8 @@ function kindLabel(t: Translate, c: BoardCard, victimLabel: string): string {
 }
 
 /** The card, read: its words in full, what is strung to it, and the way to where it came from. */
-function DetailSheet({ card, board, view, t, onClose, victimLabel }: {
-  card: BoardCard; board: Board; view: InvestigationView; t: Translate; onClose: () => void; victimLabel: string;
+function DetailSheet({ card, board, view, t, onClose, victimLabel, onFollow }: {
+  card: BoardCard; board: Board; view: InvestigationView; t: Translate; onClose: () => void; victimLabel: string; onFollow: (id: string) => void;
 }) {
   const strung = board.links
     .filter((l) => l.from === card.id || l.to === card.id)
@@ -382,8 +446,19 @@ function DetailSheet({ card, board, view, t, onClose, victimLabel }: {
         {strung.length ? (
           <View style={{ marginTop: space.sm }}>
             <Text style={s.sheetKind}>{upper(t('board.filed'), t)}</Text>
+            {/* W24: a string can be followed — the camera runs along it to the card at the other end and opens it */}
             {strung.slice(0, 6).map((c) => (
-              <Text key={c.id} style={s.sheetLink} numberOfLines={1}>— {c.title}</Text>
+              <Pressable
+                key={c.id}
+                onPress={() => { tap(); onFollow(c.id); }}
+                style={({ pressed }) => [s.sheetLinkRow, pressed && { opacity: 0.6 }]}
+                accessibilityRole="button"
+                accessibilityLabel={t('board.follow', { title: c.title })}
+              >
+                <View style={[s.knot, c.kind === 'deduction' && { backgroundColor: color.ink }]} />
+                <Text style={s.sheetLink} numberOfLines={1}>{c.title}</Text>
+                <Icon name="chevron" size={13} tint={color.inkDim} />
+              </Pressable>
             ))}
             {strung.length > 6 ? <Text style={s.sheetLink}>{t('board.more', { n: strung.length - 6 })}</Text> : null}
           </View>
@@ -416,6 +491,7 @@ const s = StyleSheet.create({
   labelText: { fontFamily: font.serifItalic, fontSize: 22, color: '#EADCBD', opacity: 0.9, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } },
   emptyText: { position: 'absolute', fontFamily: font.serifItalic, fontSize: 17, lineHeight: 24, color: '#EADCBD', opacity: 0.8 },
   zoom: { position: 'absolute', right: 12, top: 12, gap: 8 },
+  zoomOn: { borderColor: '#B4492E', backgroundColor: 'rgba(58,30,22,0.92)' },
   zoomBtn: {
     width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
     backgroundColor: 'rgba(17,19,21,0.82)', borderWidth: 1, borderColor: color.border,
@@ -430,7 +506,12 @@ const s = StyleSheet.create({
   sheetTitle: { fontFamily: font.serif, fontSize: 17, lineHeight: 23, color: color.ink, marginTop: 6 },
   sheetLie: { textDecorationLine: 'line-through', textDecorationColor: color.stamp, fontFamily: font.serifItalic },
   sheetBody: { fontFamily: font.sans, fontSize: 13, lineHeight: 18, color: color.inkDim, marginTop: 6 },
-  sheetLink: { fontFamily: font.serif, fontSize: 13, lineHeight: 18, color: color.ink, marginTop: 2 },
+  sheetLink: { fontFamily: font.serif, fontSize: 13.5, lineHeight: 18, color: color.ink, flex: 1, minWidth: 0 },
+  sheetLinkRow: {
+    flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 34,
+    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.paperEdge,
+  },
+  knot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#B4492E' },
   sheetGo: {
     marginTop: space.md, minHeight: 44, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6,
     backgroundColor: color.ink, borderRadius: 3,

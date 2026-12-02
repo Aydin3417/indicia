@@ -51,6 +51,11 @@ const en = {
   'board.close': 'Close',
   'board.refutedBy': 'Caught with: {item}',
   'board.filed': 'Pinned to it',
+  'board.fitBack': 'Back to where you were',
+  'board.go.closeUp': 'Open the close-up',
+  'board.go.person': 'See them in People',
+  'board.go.deduction': 'Open this question',
+  'board.follow': 'Follow the string to {title}',
 };
 
 const tr: typeof en = {
@@ -103,6 +108,11 @@ const tr: typeof en = {
   'board.close': 'Kapat',
   'board.refutedBy': 'Şununla yakalandı: {item}',
   'board.filed': 'Buna iğnelenenler',
+  'board.fitBack': 'Kaldığın yere dön',
+  'board.go.closeUp': 'Yakın plana bak',
+  'board.go.person': 'Kişiler’de gör',
+  'board.go.deduction': 'Bu soruyu aç',
+  'board.follow': 'İpi izle: {title}',
 };
 
 export const strings = { en, tr };
