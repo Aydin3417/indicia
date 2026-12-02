@@ -12,6 +12,7 @@ import { toast } from '../../../src/state/toasts';
 import { fmtMinutes, useT } from '../../../src/i18n';
 import { fmtGameTime } from '../../../src/features/desk/format';
 import { useAction } from '../../../src/features/desk/useAction';
+import { useMusic } from '../../../src/sound/music';
 import { color, font, space } from '../../../src/theme/tokens';
 
 const MAX_FACTS = 6;
@@ -43,6 +44,8 @@ export default function DayReport() {
   // the decision step: an open fork the player can answer
   const deciding = !!fork && fork.pending && !fork.chosen && lead;
   useEffect(() => { preload([nightPic]); }, [nightPic]);
+  // W23-A: the night motif when the report opens fresh after a day (not when it is reread from the history)
+  useMusic(isFresh ? 'night' : null, { delayMs: 900 });
   // once the page opened as a decision it keeps that layout after the choice (no jump of the card to the bottom)
   const stepMode = useRef(false);
   if (deciding) stepMode.current = true;

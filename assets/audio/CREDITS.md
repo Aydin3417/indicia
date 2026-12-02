@@ -7,7 +7,17 @@ Nothing in this folder was bought or paid for with credits.
 All 22 files are original: rendered by `scripts/sound/render-sfx.ts` (modal synthesis, `scripts/sound/modal.ts`).
 No samples, no third-party material. Owned by the project.
 
-## Room tones — `rooms/*.m4a` (masters `master/rooms/*.wav`)
+## Location beds (W23-A) — `rooms/{harbour,snow,coast,museum,radio,cottage,rain,ward}.m4a`
+
+Original: synthesised by `scripts/sound/build-beds.py` (numpy/scipy — filtered noise, additive tones, a synthetic
+reverb; seeded, so the masters rebuild bit-for-bit). No recordings, no samples, no downloads. Owned by the project.
+
+## Music (W23-A) — `music/*.m4a` (masters `master/music/*.wav`)
+
+Original: the Indicia motif, composed and synthesised by `scripts/sound/build-music.py` (additive piano, cello and
+brass voices, a synthetic hall). No samples, no third-party material. Owned by the project.
+
+## Recorded room tones — `rooms/*.m4a` (masters `master/rooms/*.wav`)
 
 Built by `scripts/sound/build-rooms.py` from the recordings below (cut, filtered, mixed, loop-crossfaded, levelled),
 then encoded to AAC by `scripts/sound/encode.py` (wave 7). The in-app credits screen (`app/credits.tsx`, Settings →

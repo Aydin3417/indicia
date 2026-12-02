@@ -135,6 +135,8 @@ export const en = {
   'settings.sfxNote': 'Finds, a claim cracking, the confirmation stamp, the day turning. Silent when your phone is on silent.',
   'settings.ambience': 'Room tone',
   'settings.ambienceNote': 'The sound of the room at scenes and in the interview room, kept very low.',
+  'settings.music': 'Music',
+  'settings.musicNote': 'A short theme at headquarters, after a night and at the verdict. Never during an interview.',
   'settings.idleAssist': 'Glow when stuck at a scene',
   'settings.idleAssistNote': 'After a while without a find, a faint glow appears near something you have not examined.',
   'settings.privacy': 'Privacy',

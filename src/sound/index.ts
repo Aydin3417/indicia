@@ -2,12 +2,12 @@
 // every server event goes through `feelEvent`). Moments that are not server events (torch, tool switch, a document
 // opening, a verdict star appearing) call `playSound` directly.
 import { sound } from './engine';
-import { LOCATION_ROOM, type RoomId, type SfxId } from './catalog';
+import { FALLBACK_ROOM, LOCATION_ROOM, type RoomId, type SfxId } from './catalog';
 
 export { sound } from './engine';
 export type { SoundLogEntry } from './engine';
 export { useSoundPrefs } from './prefs';
-export type { RoomId, SfxId } from './catalog';
+export type { MusicId, RoomId, SfxId } from './catalog';
 
 /** Plays one interface sound; never throws, silent when the player turned sound effects off. */
 export function playSound(id: SfxId): void {
@@ -18,6 +18,6 @@ export function playSound(id: SfxId): void {
 export function roomForPath(path: string): RoomId | null {
   const m = /\/desk\/[^/]+\/(scene|interview|finale)(?:\/([^/?#]+))?/.exec(path);
   if (!m) return null;
-  if (m[1] === 'scene') return LOCATION_ROOM[decodeURIComponent(m[2] ?? '')] ?? 'workshop';
+  if (m[1] === 'scene') return LOCATION_ROOM[decodeURIComponent(m[2] ?? '')] ?? FALLBACK_ROOM;
   return 'interview';
 }

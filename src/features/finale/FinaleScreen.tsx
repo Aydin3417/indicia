@@ -19,6 +19,7 @@ import { hydrateSessionMemory, useSessionMemory } from '../../state/session';
 import { Notebook } from '../notebook/Notebook';
 import { MEDAL_ART, PROSECUTOR_ART, rankInsignia } from '../../theme/keyArt';
 import { playSound } from '../../sound';
+import { useMusic, verdictMusic } from '../../sound/music';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useT } from '../../i18n';
@@ -908,6 +909,9 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
   // W18-J: 560 ms apart, each star's own beat (pop, ring, tap, glass) fits inside it
   const STEP = 560;
   const after = STAR0 + 3 * STEP;
+  // W23-A: the motif closes the case once the stars have sounded — resolved for a confession or a charge, unresolved
+  // for a weak case (src/sound/music.ts)
+  useMusic(verdictMusic(r.outcome), { delayMs: after + 700 });
   // W22-M: the commendations this case earned are counted by the server; read them from a fresh profile
   const profile = useHq((x) => x.profile);
   useEffect(() => { useHq.getState().refresh(); }, []);

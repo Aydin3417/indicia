@@ -136,6 +136,8 @@ export const tr: Record<ShellKey, string> = {
   'settings.sfxNote': 'Bulgu, çatlayan ifade, onay damgası, gün dönümü. Telefon sessizdeyken çalmaz.',
   'settings.ambience': 'Ortam sesi',
   'settings.ambienceNote': 'Olay yerinde ve sorgu odasında, odanın kendi sesi. Çok kısık çalar.',
+  'settings.music': 'Müzik',
+  'settings.musicNote': 'Merkezde, geceden sonra ve hükümde kısa bir tema. Sorgu sırasında asla çalmaz.',
   'settings.idleAssist': 'Olay yerinde takılınca parıltı',
   'settings.idleAssistNote': 'Bir süre bir şey bulamazsan, bakmadığın bir yerin yakınında hafif bir ışık belirir.',
   'settings.privacy': 'Gizlilik',
