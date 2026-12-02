@@ -187,7 +187,9 @@ export class Browser {
   }
 
   async close() {
-    try { await this.send('Browser.close'); } catch { /* gone */ }
+    // the socket can drop before Chromium answers: never wait on that reply for long
+    try { await Promise.race([this.send('Browser.close'), wait(3000)]); } catch { /* gone */ }
+    try { this.ws.close(); } catch { /* gone */ }
     await wait(500);
     try { this.proc.kill(); } catch { /* gone */ }
     await wait(300);
