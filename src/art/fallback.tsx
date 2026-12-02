@@ -6,6 +6,7 @@ import { memo, useMemo } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import type { Composure } from '../../shared/api';
+import { useLocale } from '../i18n';
 import { bustSvg, coverSvg, detailSvg, planSvg, type PlanScene } from './procedural';
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
@@ -61,8 +62,9 @@ export function PlanPlate({ scene, width, height, title, style }: {
   scene: PlanScene; width: number | '100%'; height: number | '100%'; title?: string; style?: StyleProp<ViewStyle>;
 }) {
   const sig = planSig(scene);
+  const locale = useLocale() === 'tr' ? 'tr' : 'en';
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const xml = useMemo(() => planSvg(scene, { seedKey: scene.locationId, title }), [sig, title]);
+  const xml = useMemo(() => planSvg(scene, { seedKey: scene.locationId, title, locale }), [sig, title, locale]);
   return <DrawnArt xml={xml} width={width} height={height} style={style} />;
 }
 
@@ -77,7 +79,8 @@ export function PlanThumb({ scene, width, height }: { scene: PlanScene; width: n
 /** The evidence card for a close-up without a painting. */
 export function EvidenceCard({ scene, zoneId, size, index, caseNumber }: { scene: PlanScene; zoneId: string; size: number; index?: number; caseNumber?: string }) {
   const sig = planSig(scene);
+  const locale = useLocale() === 'tr' ? 'tr' : 'en';
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const xml = useMemo(() => detailSvg(scene, zoneId, { seedKey: scene.locationId, index, caseNumber }), [sig, zoneId, index, caseNumber]);
+  const xml = useMemo(() => detailSvg(scene, zoneId, { seedKey: scene.locationId, index, caseNumber, locale }), [sig, zoneId, index, caseNumber, locale]);
   return <DrawnArt xml={xml} width={size} height={size} />;
 }

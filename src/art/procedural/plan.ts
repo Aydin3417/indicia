@@ -359,6 +359,8 @@ export interface PlanOpts {
   seedKey?: string;
   /** the room's name for the title block; left out = no title block */
   title?: string;
+  /** the viewer's language (Turkish upper-cases i as İ) */
+  locale?: 'tr' | 'en';
 }
 
 /** Drawn plates by their inputs: a room is drawn once per session, not on every mount (plate, thumbnail, close-up). */
@@ -387,7 +389,7 @@ function drawPlan(sc: PlanScene, opts: PlanOpts): string {
   // a plan note in the bottom-right corner (an exit arrow) takes the place of the scale bar
   const corner = sc.plan.some((q) => q.t === 'text' && q.y > 0.9 && q.x > 0.55);
   const block = title
-    ? `<g opacity="0.85"><text x="40" y="${PLAN_H - 12}" font-family="${FONT.mono}" font-size="14" letter-spacing="3" fill="${INK.brass}">${esc(`PLAN · ${title}`.toLocaleUpperCase(/[ğışİöüç]/i.test(title) ? 'tr' : 'en').slice(0, 60))}</text>` +
+    ? `<g opacity="0.85"><text x="40" y="${PLAN_H - 12}" font-family="${FONT.mono}" font-size="14" letter-spacing="3" fill="${INK.brass}">${esc(`PLAN · ${title}`.toLocaleUpperCase(opts.locale ?? (/[ğışİöüç]/i.test(title) ? 'tr' : 'en')).slice(0, 60))}</text>` +
       (corner ? '' : `<path d="M${PLAN_W - 210} ${PLAN_H - 18}h120" stroke="${INK.bone}" stroke-width="2" opacity="0.6"/>` +
       `<path d="M${PLAN_W - 210} ${PLAN_H - 18}h30M${PLAN_W - 150} ${PLAN_H - 18}h30" stroke="${INK.bone}" stroke-width="6" opacity="0.5"/>` +
       `<text x="${PLAN_W - 82} " y="${PLAN_H - 13}" font-family="${FONT.mono}" font-size="12" fill="${INK.bone}" opacity="0.55">5 m</text>` +
@@ -412,6 +414,7 @@ export interface DetailOpts {
   /** the evidence tent's number (1-based) */
   index?: number;
   caseNumber?: string;
+  locale?: 'tr' | 'en';
 }
 
 function zoneBox(s: ZoneShapeView): { x: number; y: number; w: number; h: number } {
@@ -455,7 +458,7 @@ function drawDetail(sc: PlanScene, zoneId: string, opts: DetailOpts): string {
   // the forensic scale under the photo: six alternating centimetres
   let scale = '';
   for (let i = 0; i < 6; i++) scale += `<rect x="${n(M + 6 + i * 11)}" y="${n(M + PH + 10)}" width="11" height="6" fill="${i % 2 ? INK.bone : '#0C0C0D'}" stroke="${INK.bone}" stroke-width="0.6"/>`;
-  const caption = `${(opts.caseNumber ?? '').toUpperCase()}${opts.caseNumber ? ' · ' : ''}ITEM ${idx}`;
+  const caption = `${(opts.caseNumber ?? '').toUpperCase()}${opts.caseNumber ? ' · ' : ''}${opts.locale === 'tr' ? 'DELİL' : 'ITEM'} ${idx}`;
   const defs =
     p.defs +
     `<clipPath id="${id}-ph"><rect x="${M}" y="${M}" width="${P}" height="${PH}"/></clipPath>` +

@@ -18,6 +18,8 @@ export interface CaseLook {
 const CASES: Record<string, CaseLook> = {
   // Nothing Was Stolen: the etched iron slice in its brass mount, and the gallery key lost in July (G-3)
   'meteorite-gallery': { motif: 'meteorite', accent: '#9FB4C2', second: 'key' },
+  // First Snow: the cold, ice-blue rim of a winter pier; the club's letter (spoiler-free on its own)
+  'nordbad-pier': { motif: 'letter', accent: '#A9C2CF', second: 'key' },
   // the painted cases, for completeness (only used if their poster were ever missing)
   'kessler-workshop': { motif: 'key', accent: '#E7B46A', second: 'letter' },
   'first-watch': { motif: 'clock', accent: '#E7B46A' },
@@ -54,6 +56,11 @@ const PEOPLE: Record<string, BustLook> = {
   'p-vera': { build: 'slim', hair: 'bun', hat: 'none', collar: 'shirt', glasses: true },
   'p-nils': { build: 'broad', hair: 'short', hat: 'cap', collar: 'coat' },
   'p-bjork': { build: 'medium', hair: 'bald', hat: 'none', collar: 'suit' },
+  // First Snow
+  viggo: { build: 'broad', hair: 'cropped', hat: 'none', collar: 'turtleneck', glasses: false },
+  henny: { build: 'slim', hair: 'bun', hat: 'none', collar: 'coat', glasses: false },
+  marit: { build: 'slim', hair: 'long', hat: 'none', collar: 'turtleneck', glasses: false },
+  'p-tor': { build: 'medium', hair: 'short', hat: 'cap', collar: 'coat', glasses: false },
 };
 
 const pick = <T,>(list: readonly T[], v: number) => list[v % list.length];
