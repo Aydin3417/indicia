@@ -13,7 +13,8 @@ import { DrawnCover } from '../src/art/fallback';
 import { api, ApiFailure } from '../src/api/client';
 import { store, type Plan } from '../src/purchases';
 import { toast } from '../src/state/toasts';
-import { useHq } from '../src/state/hq';
+import { difficultyLabel, useHq } from '../src/state/hq';
+import { freeCaseTitles, joinList } from '../src/features/ftue/ftue';
 import { useLocale } from '../src/i18n';
 import { useShellT } from '../src/i18n/shell';
 import { PAYWALL_HERO_CASE } from '../src/theme/keyArt';
@@ -159,6 +160,11 @@ export default function Premium() {
   const boughtFor = fromCase ? cases?.find((c) => c.id === fromCase) : undefined;
   // every Plus case by name, newest first, so the paywall sells the shelf and not one cover
   const plusTitles = (cases ?? []).filter((c) => c.tier === 'plus').map((c) => keepTogether(c.title)).reverse();
+  // W24-F (PLAYTEST_V12 #7): sell the stories, not a list of titles — every Plus case with its cover, length and its
+  // own catalogue hook line (spoiler-free by design: the same line the case list shows)
+  const plusCases = (cases ?? []).filter((c) => c.tier === 'plus').reverse();
+  // what stays free is read from the catalogue (the copy used to name two free cases when there were three)
+  const freeTitles = freeCaseTitles(cases);
   const hero = coverArt(heroId);
   const colW = Math.min(width, 760);
   // short screens (360×640) keep the plans and the button above the fold
@@ -238,6 +244,32 @@ export default function Premium() {
         </View>
         {terms ? <Hint style={{ textAlign: 'center' }}>{t('premium.legal')}</Hint> : null}
 
+        {plusCases.length ? (
+          <View style={{ marginTop: space.xl }} testID="paywall-shelf">
+            <T v="heading">{t('w24f.premium.shelf')}</T>
+            <View style={{ marginTop: space.md, gap: space.md }}>
+              {plusCases.map((c) => {
+                const art = coverArt(c.id);
+                return (
+                  <View key={c.id} style={s.shelfRow}>
+                    <View style={s.shelfThumb}>
+                      {art ? <Image source={art.src} style={{ width: 52, height: 70 }} resizeMode="cover" accessibilityIgnoresInvertColors />
+                        : <DrawnCover caseId={c.id} caseNumber={c.caseNumber} width={52} height={70} clearTop={0.02} clearBottom={0.02} />}
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <T v="heading" style={{ fontFamily: font.serif, fontSize: 18, lineHeight: 23 }}>{c.title}</T>
+                      <Text style={s.shelfMeta}>
+                        {[c.category, difficultyLabel(c.difficulty), t('w24f.premium.minutes', { from: c.durationMinutes[0], to: c.durationMinutes[1] }).replace(/ /g, '\u00a0')].filter(Boolean).join(' · ')}
+                      </Text>
+                      <T v="bodyDim" style={{ marginTop: 4, fontSize: 13.5, lineHeight: 19 }}>{c.tagline}</T>
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        ) : null}
+
         <T v="heading" style={{ marginTop: space.xl }}>{t('shell.premium.included')}</T>
         <View style={{ marginTop: space.md, gap: space.lg }}>
           {PAYWALL.benefits.map((b) => (
@@ -245,7 +277,9 @@ export default function Premium() {
               <Icon name="check" size={18} tint={color.amber} />
               <View style={{ flex: 1 }}>
                 <T v="heading">{t(`${b}.title`)}</T>
-                <T v="bodyDim" style={{ marginTop: 2 }}>{t(`${b}.text`)}</T>
+                <T v="bodyDim" style={{ marginTop: 2 }}>
+                  {b === 'premium.b2' && freeTitles.length ? t('w24f.premium.freeStay', { list: joinList(freeTitles, locale) }) : t(`${b}.text`)}
+                </T>
               </View>
             </View>
           ))}
@@ -280,5 +314,8 @@ const s = StyleSheet.create({
   link: { minHeight: 44, paddingHorizontal: space.md, justifyContent: 'center' },
   linkText: { fontFamily: font.sans, fontSize: 13, color: color.textDim, textDecorationLine: 'underline' },
   linkDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: color.textDecor },
+  shelfRow: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
+  shelfThumb: { width: 52, height: 70, borderRadius: 2, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, backgroundColor: '#0D0E0F' },
+  shelfMeta: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 0.8, color: color.amber, textTransform: 'uppercase', marginTop: 2 },
   testBox: { marginTop: space.xl, borderWidth: 1, borderColor: color.amber, borderStyle: 'dashed', borderRadius: radius.md, padding: space.md },
 });

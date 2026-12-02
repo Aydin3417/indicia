@@ -1,7 +1,7 @@
 // The deduction book (PLAN §3.5): open questions with typed blanks, filled from chips; a timeline variant;
 // confirmed deductions stay readable as the case's reasoning so far.
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -17,6 +17,7 @@ import { Mark, useScrollToMarked } from '../desk/Marked';
 import type { DeepLink } from '../desk/deepLink';
 import { draftKey, hydrateSessionMemory, useSessionMemory, type Draft } from '../../state/session';
 import { failureText, isOk, type Act, type DeductionBookProps, type Translate } from './types';
+import { nothingElseOpen } from '../ftue/ftue';
 
 type ViewRef = ComponentRef<typeof View>;
 
@@ -390,7 +391,7 @@ function Question({ view, d, act, t, onBack, onOpen }: {
                 />
               </Animated.View>
             )}
-            {outcome ? <OutcomePanel view={view} outcome={outcome} t={t} onOpen={onOpen} onBack={onBack} /> : null}
+            {outcome ? <OutcomePanel view={view} id={d.id} outcome={outcome} t={t} onOpen={onOpen} onBack={onBack} /> : null}
           </>
         ) : (
           <>
@@ -434,7 +435,7 @@ function Question({ view, d, act, t, onBack, onOpen }: {
               ) : null}
             </Animated.View>
             {!confirmed && d.notYet && !outcome ? <Text style={[s.notYet, { marginTop: space.md }]} testID="question-not-yet">{d.notYet}</Text> : null}
-            {outcome ? <OutcomePanel view={view} outcome={outcome} t={t} onOpen={onOpen} onBack={onBack} /> : null}
+            {outcome ? <OutcomePanel view={view} id={d.id} outcome={outcome} t={t} onOpen={onOpen} onBack={onBack} /> : null}
 
             {!confirmed && settled && !outcome ? (
               <Text style={[s.trayHint, { marginTop: space.md, textAlign: 'center' }]} testID="question-ready">{t('deduction.readyToFile')}</Text>
@@ -580,8 +581,8 @@ function DragChip({ chip, used, compact, onTap, onStart, onMove, onDrop }: {
   );
 }
 
-function OutcomePanel({ view, outcome, t, onOpen, onBack }: {
-  view: InvestigationView; outcome: Outcome; t: Translate; onOpen: (id: string) => void; onBack: () => void;
+function OutcomePanel({ view, id, outcome, t, onOpen, onBack }: {
+  view: InvestigationView; id: string; outcome: Outcome; t: Translate; onOpen: (id: string) => void; onBack: () => void;
 }) {
   if (outcome.kind === 'error') {
     return <Rise style={[s.outcome, { borderColor: color.border }]}><Text style={s.outcomeBody}>{outcome.message}</Text></Rise>;
@@ -623,8 +624,14 @@ function OutcomePanel({ view, outcome, t, onOpen, onBack }: {
           ))}
         </Rise>
       ) : null}
-      <Rise delay={520} style={{ marginTop: space.lg }}>
-        <Btn label={t('deduction.backToBook')} kind="paper" onPress={onBack} />
+      <Rise delay={520} style={{ marginTop: space.lg, gap: space.sm }}>
+        {/* W24-F (PLAYTEST_V12 #5): with no other question open the book is empty; the next move is in the case */}
+        {!newQs.length && nothingElseOpen(view.deductions, id) && view.phase === 'investigating' ? (
+          <>
+            <Btn label={t('w24f.deduction.toCase')} kind="paper" onPress={() => router.navigate(`/desk/${view.sessionId}` as never)} />
+            <Btn label={t('deduction.backToBook')} kind="ghost" small onPress={onBack} />
+          </>
+        ) : <Btn label={t('deduction.backToBook')} kind="paper" onPress={onBack} />}
       </Rise>
     </Thump>
   );
