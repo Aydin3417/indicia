@@ -1,9 +1,13 @@
-// W20-A: the scene plate for a room without a painting: a measured floor plan on dark drafting paper under a lamp.
-// Drawn in the scene's own units (1000 × 820, the canvas aspect), from the plan the server sends and the zones'
-// rectangles, so every tappable spot sits exactly where its drawn object is. Close-ups of such a room get an
-// evidence card: the same plan, enlarged around the spot, framed like a forensic photograph with a scale and a tent.
+// W20-A / W21-S: the scene plate for a room without a painting. Drawn in the scene's own units (1000 × 820, the canvas
+// aspect), from the plan the server sends and the zones' rectangles, so every tappable spot sits exactly where its
+// drawn object is. W21-S turned the measured floor plan into an ink plate of the room seen from above: a ground
+// (boards, stone, concrete, cobbles, snow), walls with thickness or a fence or a deck over the sea, light pools, and
+// a recognisable object for each rectangle (see rooms.ts for which, objects.ts for how). Close-ups of such a room get
+// an evidence card: the same plate, enlarged around the spot, framed like a forensic photograph with a scale and a tent.
 import type { PlanShape, ZoneShapeView } from '../../../shared/api';
-import { FONT, INK, esc, grain, hash, hatch, n, rng, svgRoot } from './svg';
+import { FONT, INK, esc, grain, hash, n, rng, svgRoot } from './svg';
+import { AREA_KINDS, classify, roomLook, type Ground, type ObjKind, type RoomLook } from './rooms';
+import { C, drawObject, type Side } from './objects';
 
 export const PLAN_W = 1000;
 export const PLAN_H = 820;
@@ -15,23 +19,26 @@ export interface PlanScene {
   zones: { id: string; label?: string; shape: ZoneShapeView; reveal?: string }[];
 }
 
-type Rct = { x: number; y: number; w: number; h: number; label?: string; dashed?: boolean };
+type Rct = { x: number; y: number; w: number; h: number; label?: string; dashed?: boolean; zoneId?: string; zoneLabel?: string };
 
 const X = (v: number) => v * PLAN_W;
 const Y = (v: number) => v * PLAN_H;
+const near = (a: number, b: number, t: number) => Math.abs(a - b) < t;
 
-/** Rectangles to draw: the plan's own, plus visible zone rectangles the plan does not already have. */
+/** Rectangles to draw: the plan's own (each matched to the visible zone at the same place), plus visible zone rectangles the plan does not already have. */
 function rects(sc: PlanScene): Rct[] {
   const out: Rct[] = sc.plan.filter((p): p is Extract<PlanShape, { t: 'rect' }> => p.t === 'rect').map((p) => ({ ...p }));
   for (const z of sc.zones) {
     if (z.shape.kind !== 'rect' || (z.reveal && z.reveal !== 'visible')) continue;
     const s = z.shape;
-    const known = out.some((r) => Math.abs(r.x - s.x) < 0.012 && Math.abs(r.y - s.y) < 0.012 && Math.abs(r.w - s.w) < 0.02 && Math.abs(r.h - s.h) < 0.02);
-    if (!known) out.push({ x: s.x, y: s.y, w: s.w, h: s.h });
+    const known = out.find((r) => near(r.x, s.x, 0.012) && near(r.y, s.y, 0.012) && near(r.w, s.w, 0.02) && near(r.h, s.h, 0.02));
+    if (known) { known.zoneId = z.id; known.zoneLabel = z.label; } else out.push({ x: s.x, y: s.y, w: s.w, h: s.h, zoneId: z.id, zoneLabel: z.label });
   }
   // big pieces first, so small ones lie on top
   return out.sort((a, b) => b.w * b.h - a.w * a.h);
 }
+
+const holds = (a: Rct, b: Rct) => a !== b && b.x >= a.x - 0.005 && b.y >= a.y - 0.005 && b.x + b.w <= a.x + a.w + 0.005 && b.y + b.h <= a.y + a.h + 0.005 && a.w * a.h > b.w * b.h * 1.4;
 
 function fitLabel(text: string, w: number, max: number): { size: number; inside: boolean } {
   const per = 0.66; // mono advance per em, plus tracking
@@ -40,112 +47,311 @@ function fitLabel(text: string, w: number, max: number): { size: number; inside:
   return { size, inside: text.length * size * per <= w - 12 };
 }
 
-function furniture(r: Rct, i: number, id: string, rnd: () => number): { defs: string; body: string } {
-  const x = X(r.x), y = Y(r.y), w = X(r.w), h = Y(r.h);
-  if (r.dashed) {
-    const lab = r.label ? fitLabel(r.label, w, 15) : null;
-    return {
-      defs: '',
-      body:
-        `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="none" stroke="${INK.bone}" stroke-width="1.4" stroke-dasharray="10 7" opacity="0.4"/>` +
-        (r.label && lab ? `<text x="${n(x + 10)}" y="${n(y + h - 10)}" font-family="${FONT.mono}" font-size="${lab.size}" letter-spacing="2" fill="${INK.bone}" opacity="0.4">${esc(r.label)}</text>` : ''),
-    };
+// ─────────────────────────────────────────────────────────────── grounds
+
+const GROUND_FILL: Record<Ground, string> = {
+  boards: '#3E3329', stone: '#3B3935', concrete: '#3C3B37', tiles: '#3C3A35', lino: '#363731', cobbles: '#35332F', snow: '#7A848B',
+};
+
+function ground(kind: Ground, x: number, y: number, w: number, h: number, r: () => number, idp: string): { defs: string; body: string } {
+  const g = groundRaw(kind, x, y, w, h, r, idp);
+  return { defs: g.defs + `<clipPath id="${idp}-gc"><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/></clipPath>`, body: `<g clip-path="url(#${idp}-gc)">${g.body}</g>` };
+}
+
+function groundRaw(kind: Ground, x: number, y: number, w: number, h: number, r: () => number, idp: string): { defs: string; body: string } {
+  const base = `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${GROUND_FILL[kind]}"/>`;
+  let a = '', b = '', c = '';
+  const x2 = x + w, y2 = y + h;
+  if (kind === 'boards') {
+    for (let yy = y + 26; yy < y2; yy += 26) {
+      a += `M${n(x)} ${n(yy)}H${n(x2)}`;
+      for (let xx = x + r() * 180; xx < x2; xx += 140 + r() * 160) b += `M${n(xx)} ${n(yy - 26)}v26`;
+      if (r() < 0.5) c += `M${n(x + r() * w * 0.6)} ${n(yy - 13 + (r() - 0.5) * 8)}h${n(60 + r() * 160)}`;
+    }
+    return { defs: '', body: base + `<path d="${a}" stroke="#16110C" stroke-width="2" opacity="0.7"/><path d="${b}" stroke="#16110C" stroke-width="1.6" opacity="0.6"/><path d="${c}" stroke="#7A6248" stroke-width="1" opacity="0.25"/>` };
   }
-  const cid = `${id}-r${i}`;
-  const lab = r.label ? fitLabel(r.label, w, 15) : null;
-  const tick = Math.min(12, w / 4, h / 4);
-  const ticks = `M${n(x - 3)} ${n(y + tick)}V${n(y - 3)}H${n(x + tick)} M${n(x + w - tick)} ${n(y - 3)}H${n(x + w + 3)}V${n(y + tick)} M${n(x - 3)} ${n(y + h - tick)}V${n(y + h + 3)}H${n(x + tick)} M${n(x + w - tick)} ${n(y + h + 3)}H${n(x + w + 3)}V${n(y + h - tick)}`;
-  const angle = rnd() < 0.5 ? 45 : 135;
-  let label = '';
-  if (r.label && lab) {
-    label = lab.inside
-      ? `<text x="${n(x + w / 2)}" y="${n(y + h / 2 + lab.size * 0.35)}" text-anchor="middle" font-family="${FONT.mono}" font-size="${lab.size}" letter-spacing="1.6" fill="${INK.bone}" opacity="0.72">${esc(r.label)}</text>`
-      : `<text x="${n(x + w / 2)}" y="${n(y > 60 ? y - 9 : y + h + 18)}" text-anchor="middle" font-family="${FONT.mono}" font-size="12" letter-spacing="1.4" fill="${INK.bone}" opacity="0.6">${esc(r.label)}</text>`;
+  if (kind === 'stone' || kind === 'tiles' || kind === 'lino') {
+    const sw = kind === 'stone' ? 120 : kind === 'tiles' ? 60 : 50, sh = kind === 'stone' ? 80 : sw;
+    let row = 0;
+    for (let yy = y; yy < y2; yy += sh, row++) {
+      a += `M${n(x)} ${n(yy)}H${n(x2)}`;
+      const off = kind === 'stone' && row % 2 ? sw / 2 : 0;
+      for (let xx = x + off; xx < x2; xx += sw) {
+        a += `M${n(xx)} ${n(yy)}v${n(Math.min(sh, y2 - yy))}`;
+        const pick = r();
+        const tw = Math.min(sw, x2 - xx), th = Math.min(sh, y2 - yy);
+        if (kind === 'lino' ? (Math.round((xx - x) / sw) + row) % 2 === 0 : pick < 0.22) b += `M${n(xx)} ${n(yy)}h${n(tw)}v${n(th)}h${n(-tw)}z`;
+        else if (kind === 'stone' && pick > 0.85) c += `M${n(xx)} ${n(yy)}h${n(tw)}v${n(th)}h${n(-tw)}z`;
+      }
+    }
+    return { defs: '', body: base + `<path d="${b}" fill="#000" opacity="${kind === 'lino' ? 0.18 : 0.12}"/><path d="${c}" fill="#E8DCC4" opacity="0.05"/><path d="${a}" stroke="#14110E" stroke-width="${kind === 'stone' ? 2.2 : 1.4}" opacity="0.75"/>` };
   }
+  if (kind === 'concrete') {
+    for (let xx = x + 200; xx < x2; xx += 200) a += `M${n(xx)} ${n(y)}V${n(y2)}`;
+    for (let yy = y + 200; yy < y2; yy += 200) a += `M${n(x)} ${n(yy)}H${n(x2)}`;
+    for (let i = 0; i < 10; i++) b += `<ellipse cx="${n(x + r() * w)}" cy="${n(y + r() * h)}" rx="${n(40 + r() * 90)}" ry="${n(30 + r() * 60)}" fill="${r() < 0.5 ? '#000' : '#E8DCC4'}" opacity="0.05"/>`;
+    for (let i = 0; i < 4; i++) { let px = x + r() * w, py = y + r() * h; c += `M${n(px)} ${n(py)}`; for (let k = 0; k < 5; k++) { px += (r() - 0.5) * 50; py += 10 + r() * 20; c += `L${n(px)} ${n(py)}`; } }
+    return { defs: '', body: base + b + `<path d="${a}" stroke="#191816" stroke-width="2" opacity="0.7"/><path d="${c}" fill="none" stroke="#191816" stroke-width="1" opacity="0.5"/>` };
+  }
+  if (kind === 'cobbles') {
+    let row = 0;
+    for (let yy = y; yy < y2; yy += 17, row++) {
+      a += `M${n(x)} ${n(yy)}H${n(x2)}`;
+      for (let xx = x + (row % 2) * 9 + r() * 4; xx < x2; xx += 18 + r() * 8) {
+        a += `M${n(xx)} ${n(yy)}v17`;
+        if (r() < 0.2) b += `M${n(xx + 2)} ${n(yy + 2)}h11v11h-11z`;
+      }
+    }
+    return { defs: '', body: base + `<path d="${b}" fill="#E8DCC4" opacity="0.06"/><path d="${a}" stroke="#151412" stroke-width="1.8" opacity="0.55"/>` };
+  }
+  // snow: drifts and the blue shadows between them
+  const gid = `${idp}-snow`;
+  for (let i = 0; i < 10; i++) b += `<ellipse cx="${n(x + r() * w)}" cy="${n(y + r() * h)}" rx="${n(50 + r() * 110)}" ry="${n(14 + r() * 26)}" fill="${r() < 0.5 ? '#C9D1D6' : '#4E5A63'}" opacity="0.12"/>`;
+  // wind ripples in the snow
+  let a2 = '';
+  for (let i = 0; i < Math.round((w * h) / 9000); i++) { const px = x + r() * w, py = y + r() * h, l = 14 + r() * 30; a2 += `M${n(px)} ${n(py)}q${n(l / 2)} ${n(-4 - r() * 3)} ${n(l)} 0`; }
+  for (let i = 0; i < 220; i++) c += `M${n(x + r() * w)} ${n(y + r() * h)}h1`;
+  b += `<path d="${a2}" fill="none" stroke="#525E67" stroke-width="1.4" opacity="0.35"/>`;
   return {
-    defs: `<clipPath id="${cid}"><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}"/></clipPath>`,
-    body:
-      `<rect x="${n(x + 6)}" y="${n(y + 9)}" width="${n(w)}" height="${n(h)}" fill="#000" opacity="0.45"/>` +
-      `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#24211D"/>` +
-      `<path clip-path="url(#${cid})" d="${hatch(x, y, w, h, 9, angle)}" stroke="${INK.bone}" stroke-width="0.8" opacity="0.1"/>` +
-      `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="none" stroke="${INK.bone}" stroke-width="2" opacity="0.55"/>` +
-      `<rect x="${n(x + 4)}" y="${n(y + 4)}" width="${n(Math.max(0, w - 8))}" height="${n(Math.max(0, h - 8))}" fill="none" stroke="${INK.bone}" stroke-width="0.7" opacity="0.22"/>` +
-      `<path d="${ticks}" fill="none" stroke="${INK.brass}" stroke-width="1.6" opacity="0.75"/>` +
-      label,
+    defs: `<linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#859098"/><stop offset="1" stop-color="#6C767E"/></linearGradient>`,
+    body: `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="url(#${gid})"/>` + b + `<path d="${c}" stroke="#F4F7F8" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>`,
   };
 }
 
-function door(d: Extract<PlanShape, { t: 'door' }>): string {
+function sea(x: number, y: number, w: number, h: number, r: () => number): string {
+  let d = '';
+  for (let i = 0; i < Math.round((w * h) / 2600); i++) d += `M${n(x + r() * w)} ${n(y + r() * h)}q6 -3 12 0t12 0`;
+  return `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${C.water}"/><path d="${d}" fill="none" stroke="#6A8896" stroke-width="1.2" opacity="0.3"/>`;
+}
+
+// ─────────────────────────────────────────────────────────────── areas (parts of the floor)
+
+const SUBFLOOR: Record<Ground, Ground> = { boards: 'lino', stone: 'boards', concrete: 'tiles', tiles: 'boards', lino: 'boards', cobbles: 'concrete', snow: 'boards' };
+
+function area(kind: ObjKind, b: Rct, look: RoomLook, box: { x: number; y: number; w: number; h: number }, r: () => number, idp: string): { defs: string; body: string } {
+  const x = X(b.x), y = Y(b.y), w = X(b.w), h = Y(b.h);
+  if (kind === 'room') {
+    const sub = look.ground === 'snow' ? 'boards' : SUBFLOOR[look.ground];
+    const g = ground(sub, x, y, w, h, r, `${idp}r`);
+    // the room's own walls, where they are not the outer wall
+    const T = 0.012;
+    let d = '';
+    if (!near(b.y, box.y, T)) d += `M${n(x)} ${n(y)}H${n(x + w)}`;
+    if (!near(b.y + b.h, box.y + box.h, T)) d += `M${n(x)} ${n(y + h)}H${n(x + w)}`;
+    if (!near(b.x, box.x, T)) d += `M${n(x)} ${n(y)}V${n(y + h)}`;
+    if (!near(b.x + b.w, box.x + box.w, T)) d += `M${n(x + w)} ${n(y)}V${n(y + h)}`;
+    const warm = look.ground === 'snow' ? `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#8B5A34" opacity="0.35"/>` : '';
+    return { defs: g.defs, body: g.body + warm + wallStroke(d, 12) };
+  }
+  if (kind === 'deck') {
+    let d = '';
+    for (let xx = x + 22; xx < x + w; xx += 22) d += `M${n(xx)} ${n(y)}V${n(y + h)}`;
+    return { defs: '', body: `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#7B6A57" opacity="0.18"/><path d="${d}" stroke="#2A221A" stroke-width="1.6" opacity="0.22"/>` };
+  }
+  if (kind === 'corridor') {
+    const g = ground('lino', x, y, w, h, r, `${idp}c`);
+    const along = w >= h;
+    const stripe = along ? `M${n(x + 10)} ${n(y + h - 14)}H${n(x + w - 10)}` : `M${n(x + w - 14)} ${n(y + 10)}V${n(y + h - 10)}`;
+    return { defs: g.defs, body: g.body + `<path d="${stripe}" stroke="#C9A23A" stroke-width="5" stroke-dasharray="30 14" opacity="0.45"/>` };
+  }
+  if (kind === 'carpark') {
+    let d = '';
+    for (let xx = x + 30; xx < x + w - 20; xx += 70) d += `M${n(xx)} ${n(y + 10)}v${n(h * 0.32)}M${n(xx)} ${n(y + h - 10)}v${n(-h * 0.32)}`;
+    const snowy = look.snow;
+    return { defs: '', body: `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${snowy ? '#8E979D' : '#2C2D2E'}" opacity="${snowy ? 0.55 : 1}"/><path d="${d}" stroke="${snowy ? '#5E676E' : '#C9C4B6'}" stroke-width="4" opacity="0.5"/><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="none" stroke="#4A4F53" stroke-width="5" opacity="0.6"/>` };
+  }
+  if (kind === 'quay') {
+    let d = '';
+    for (let xx = x; xx < x + w; xx += 90) d += `M${n(xx)} ${n(y)}v${n(h)}`;
+    d += `M${n(x)} ${n(y + h * 0.5)}H${n(x + w)}`;
+    let bol = '';
+    for (let xx = x + 60; xx < x + w - 30; xx += 190) bol += `<circle cx="${n(xx + 4)}" cy="${n(y + h - 16)}" r="13" fill="#000" opacity="0.35"/><circle cx="${n(xx)}" cy="${n(y + h - 20)}" r="12" fill="#22201E" stroke="${C.ink}" stroke-width="2"/><circle cx="${n(xx)}" cy="${n(y + h - 20)}" r="6" fill="none" stroke="#5A5650" stroke-width="2"/>`;
+    return { defs: '', body: `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#4A4843"/><path d="${d}" stroke="#1E1D1B" stroke-width="2" opacity="0.7"/><rect x="${n(x)}" y="${n(y + h - 8)}" width="${n(w)}" height="10" fill="#6E6B64" stroke="${C.ink}" stroke-width="1.6"/>` + bol };
+  }
+  if (kind === 'pier') {
+    const along = h >= w;
+    let d = '', slush = '';
+    if (along) { for (let yy = y + 12; yy < y + h; yy += 12) d += `M${n(x)} ${n(yy)}h${n(w)}`; }
+    else for (let xx = x + 12; xx < x + w; xx += 12) d += `M${n(xx)} ${n(y)}v${n(h)}`;
+    for (let i = 0; i < 18; i++) slush += `<ellipse cx="${n(x + w * (0.2 + r() * 0.6))}" cy="${n(y + r() * h)}" rx="${n(along ? 4 + r() * 6 : 8 + r() * 12)}" ry="${n(along ? 7 + r() * 10 : 4 + r() * 6)}" fill="#3C3A36" opacity="0.3"/>`;
+    const tracks = along ? `M${n(x + w * 0.38)} ${n(y)}V${n(y + h)}M${n(x + w * 0.62)} ${n(y)}V${n(y + h)}` : `M${n(x)} ${n(y + h * 0.38)}H${n(x + w)}M${n(x)} ${n(y + h * 0.62)}H${n(x + w)}`;
+    const edge = along ? `M${n(x)} ${n(y)}V${n(y + h)}M${n(x + w)} ${n(y)}V${n(y + h)}` : `M${n(x)} ${n(y)}H${n(x + w)}M${n(x)} ${n(y + h)}H${n(x + w)}`;
+    return {
+      defs: '',
+      body: `<rect x="${n(x + 6)}" y="${n(y + 8)}" width="${n(w)}" height="${n(h)}" fill="#000" opacity="0.35"/><rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#6D5A45"/><path d="${d}" stroke="#2A221A" stroke-width="2"/>` +
+        (look.snow ? `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${C.snow}" opacity="0.55"/>` : '') + slush +
+        `<path d="${tracks}" stroke="#2E2C29" stroke-width="3" opacity="0.5"/><path d="${edge}" stroke="#3E2F21" stroke-width="7"/>`,
+    };
+  }
+  // a yard: wet concrete with puddles
+  let p = '';
+  for (let i = 0; i < 5; i++) p += `<ellipse cx="${n(x + r() * w)}" cy="${n(y + r() * h)}" rx="${n(20 + r() * 40)}" ry="${n(10 + r() * 18)}" fill="#1C2328" opacity="0.5"/>`;
+  return { defs: '', body: `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#46443F"/>` + p };
+}
+
+/** Wall lines with thickness: a light outline either side of a dark core (the cut walls of a plan). */
+const wallStroke = (d: string, t: number) => (d ? `<path d="${d}" stroke="#A8977A" stroke-width="${t + 3}" stroke-linecap="square" opacity="0.4"/><path d="${d}" stroke="#110E0B" stroke-width="${t}" stroke-linecap="square"/>` : '');
+
+function door(d: Extract<PlanShape, { t: 'door' }>, floor: string): string {
   const x = X(d.x), y = Y(d.y);
   const r = d.r * PLAN_W;
   const a = (d.angle * Math.PI) / 180;
   const b = a + Math.PI / 2;
   const ex = x + Math.cos(a) * r, ey = y + Math.sin(a) * r;
   const bx = x + Math.cos(b) * r, by = y + Math.sin(b) * r;
+  const lx = Math.cos(b) * 3.5, ly = Math.sin(b) * 3.5;
   return (
-    `<path d="M${n(x)} ${n(y)}L${n(ex)} ${n(ey)}" stroke="#141618" stroke-width="14"/>` +
-    `<path d="M${n(x)} ${n(y)}L${n(bx)} ${n(by)}" stroke="${INK.bone}" stroke-width="2.4" opacity="0.7"/>` +
-    `<path d="M${n(bx)} ${n(by)}A${n(r)} ${n(r)} 0 0 0 ${n(ex)} ${n(ey)}" fill="none" stroke="${INK.bone}" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.5"/>`
+    `<path d="M${n(x)} ${n(y)}L${n(ex)} ${n(ey)}" stroke="${floor}" stroke-width="24"/>` +
+    `<path d="M${n(x)} ${n(y)}L${n(ex)} ${n(ey)}" stroke="#000" stroke-width="24" opacity="0.2"/>` +
+    `<path d="M${n(bx)} ${n(by)}A${n(r)} ${n(r)} 0 0 0 ${n(ex)} ${n(ey)}" fill="none" stroke="${INK.bone}" stroke-width="1.3" stroke-dasharray="5 5" opacity="0.5"/>` +
+    `<path d="M${n(x + lx)} ${n(y + ly)}L${n(bx + lx)} ${n(by + ly)}" stroke="#000" stroke-width="7" opacity="0.35"/>` +
+    `<path d="M${n(x)} ${n(y)}L${n(bx)} ${n(by)}" stroke="${C.wood}" stroke-width="7"/>` +
+    `<circle cx="${n(x)}" cy="${n(y)}" r="4" fill="${INK.brass}"/>`
   );
 }
 
 /** A chalk outline where the body lay. */
 function body(b: Extract<PlanShape, { t: 'body' }>): string {
-  const d = 'M0 -46 C9 -46 11 -36 8 -30 L22 -24 L40 -6 L36 -1 L18 -14 L14 4 L20 40 L13 42 L3 12 L-3 12 L-13 42 L-20 40 L-14 4 L-18 -14 L-36 -1 L-40 -6 L-22 -24 L-8 -30 C-11 -36 -9 -46 0 -46Z';
-  return `<g transform="translate(${n(X(b.x))} ${n(Y(b.y))}) rotate(${n(b.angle + 90)}) scale(1.3)"><path d="${d}" fill="none" stroke="#E8E5DE" stroke-width="2.2" stroke-dasharray="7 3" stroke-linejoin="round" opacity="0.7"/></g>`;
+  const d = 'M6 -41L20 -38L38 -50L50 -66L57 -60L45 -42L28 -26L24 -4L26 14L34 48L40 80L30 85L22 52L6 20L-4 20L-12 50L-24 76L-33 73L-24 46L-24 14L-22 -4L-28 -24L-44 -6L-50 14L-58 10L-52 -12L-36 -36L-20 -38L-6 -41Z';
+  const g = `translate(${n(X(b.x))} ${n(Y(b.y))}) rotate(${n(b.angle + 90)}) scale(0.95)`;
+  return `<g transform="${g}"><path d="${d}" fill="none" stroke="#000" stroke-width="6" stroke-linejoin="round" opacity="0.35"/><circle cx="0" cy="-54" r="12" fill="none" stroke="#000" stroke-width="6" opacity="0.35"/>` +
+    `<path d="${d}" fill="none" stroke="#F2EFE8" stroke-width="2.6" stroke-linejoin="round" opacity="0.9"/><circle cx="0" cy="-54" r="12" fill="none" stroke="#F2EFE8" stroke-width="2.6" opacity="0.9"/></g>`;
+}
+
+function nearestSide(r: Rct, box: { x: number; y: number; w: number; h: number }): Side {
+  const d: [Side, number][] = [['t', r.y - box.y], ['b', box.y + box.h - (r.y + r.h)], ['l', r.x - box.x], ['r', box.x + box.w - (r.x + r.w)]];
+  return d.sort((a, b) => a[1] - b[1])[0][0];
+}
+
+function tag(text: string, x: number, y: number, w: number, h: number): string {
+  const lab = fitLabel(text, w, 12);
+  const size = lab.size;
+  const tw = text.length * size * 0.66 + 12, th = size + 8;
+  const cx = x + w / 2;
+  const inside = lab.inside && h >= 44;
+  const ty = inside ? y + h - th - 5 : y + h + th + 6 > PLAN_H - 30 ? y - th - 4 : y + h + 5;
+  return `<rect x="${n(cx - tw / 2)}" y="${n(ty)}" width="${n(tw)}" height="${n(th)}" rx="3" fill="#0D0B09" opacity="0.72"/>` +
+    `<text x="${n(cx)}" y="${n(ty + th / 2 + size * 0.36)}" text-anchor="middle" font-family="${FONT.mono}" font-size="${size}" letter-spacing="1.4" fill="${INK.bone}" opacity="0.88">${esc(text)}</text>`;
 }
 
 /** The whole plan's drawing (no root), in plan units. `id` keeps gradient ids unique when nested. */
-function planBody(sc: PlanScene, id: string, seed: number): { defs: string; body: string } {
-  const rnd = rng(seed);
+function planBody(sc: PlanScene, id: string, seed: number, withLabels = true): { defs: string; body: string } {
   const walls = sc.plan.filter((p): p is Extract<PlanShape, { t: 'wall' }> => p.t === 'wall');
   const wallD = walls.map((w) => `M${n(X(w.x1))} ${n(Y(w.y1))}L${n(X(w.x2))} ${n(Y(w.y2))}`).join('');
-  // the floor inside the walls (their bounding box), with faint boards
-  let floor = '';
-  if (walls.length) {
-    const xs = walls.flatMap((w) => [w.x1, w.x2]);
-    const ys = walls.flatMap((w) => [w.y1, w.y2]);
-    const fx = X(Math.min(...xs)), fy = Y(Math.min(...ys)), fw = X(Math.max(...xs)) - fx, fh = Y(Math.max(...ys)) - fy;
-    let boards = '';
-    for (let yy = fy + 22; yy < fy + fh; yy += 22) boards += `M${n(fx)} ${n(yy)}H${n(fx + fw)}`;
-    floor = `<rect x="${n(fx)}" y="${n(fy)}" width="${n(fw)}" height="${n(fh)}" fill="#1B1C1D"/><path d="${boards}" stroke="#000" stroke-width="1" opacity="0.25"/>`;
-  }
-  let grid = '';
-  let major = '';
-  for (let gx = 0; gx <= PLAN_W; gx += 25) (gx % 100 ? (grid += `M${gx} 0V${PLAN_H}`) : (major += `M${gx} 0V${PLAN_H}`));
-  for (let gy = 0; gy <= PLAN_H; gy += 25) (gy % 100 ? (grid += `M0 ${gy}H${PLAN_W}`) : (major += `M0 ${gy}H${PLAN_W}`));
-
+  const list = rects(sc);
+  const look = roomLook(sc.locationId, list.map((r) => `${r.label ?? ''} ${r.zoneLabel ?? ''}`).concat(sc.name ?? ''));
+  const xs = walls.flatMap((w) => [w.x1, w.x2]);
+  const ys = walls.flatMap((w) => [w.y1, w.y2]);
+  const box = walls.length ? { x: Math.min(...xs), y: Math.min(...ys), w: Math.max(...xs) - Math.min(...xs), h: Math.max(...ys) - Math.min(...ys) } : { x: 0, y: 0, w: 1, h: 1 };
+  const bx = X(box.x), by = Y(box.y), bw = X(box.w), bh = Y(box.h);
   let defs = '';
-  let pieces = '';
-  rects(sc).forEach((r, i) => {
-    const f = furniture(r, i, id, rnd);
-    defs += f.defs;
-    pieces += f.body;
+  let out = `<rect width="${PLAN_W}" height="${PLAN_H}" fill="#0E0D0C"/>`;
+
+  // ground (outside: the whole plate; inside: the walls' box), the sea, a building front
+  const rg = rng(seed ^ 0x9e3779b9);
+  const whole = look.outdoor && look.shell !== 'deck';
+  if (look.sea?.side === 'around') out += sea(0, 0, PLAN_W, PLAN_H, rg);
+  const g = whole ? ground(look.ground, 0, 0, PLAN_W, PLAN_H, rg, id) : ground(look.ground, bx, by, bw, bh, rg, id);
+  defs += g.defs;
+  out += g.body;
+  if (look.sea && look.sea.side !== 'around') {
+    const at = look.sea.from ?? 0.9;
+    if (look.sea.side === 'bottom') {
+      const sy = Y(at);
+      let rocks = '';
+      for (let xx = 0; xx < PLAN_W; xx += 18 + rg() * 20) rocks += `<ellipse cx="${n(xx)}" cy="${n(sy + (rg() - 0.3) * 6)}" rx="${n(10 + rg() * 12)}" ry="${n(5 + rg() * 5)}" fill="#24221F" stroke="${C.ink}" stroke-width="1"/>`;
+      out += sea(0, sy, PLAN_W, PLAN_H - sy, rg) + rocks + (look.snow ? `<path d="M0 ${n(sy - 4)}H${PLAN_W}" stroke="${C.snow}" stroke-width="4" opacity="0.6"/>` : '');
+    } else {
+      const sx = X(at);
+      out += sea(sx, 0, PLAN_W - sx, PLAN_H, rg);
+    }
+  }
+  if (look.facade) {
+    let win = '';
+    for (let xx = 30; xx < PLAN_W - 30; xx += 64) win += `<rect x="${n(xx)}" y="6" width="22" height="${n(by - 16)}" fill="${rg() < 0.35 ? INK.lamp : '#1E2226'}" opacity="${rg() < 0.35 ? 0.55 : 0.9}"/>`;
+    out += `<rect width="${PLAN_W}" height="${n(by)}" fill="#1A1917"/>` + win + `<rect x="${n(PLAN_W / 2 - 8)}" y="0" width="16" height="${n(by)}" fill="#0E0D0C"/><path d="M0 ${n(by)}H${PLAN_W}" stroke="#5A564F" stroke-width="5"/>`;
+  }
+
+  // the shell
+  if (look.shell === 'walls') {
+    // walls go on last (after the furniture), the paper beyond them now
+    out += `<path d="M0 0H${PLAN_W}V${PLAN_H}H0Z M${n(bx)} ${n(by)}V${n(by + bh)}H${n(bx + bw)}V${n(by)}Z" fill="#0E0D0C" fill-rule="evenodd"/>`;
+  }
+
+  // areas and objects, big first
+  const floorColor = GROUND_FILL[look.ground];
+  let labels = '';
+  let ticks = '';
+  list.forEach((r, i) => {
+    const kind = classify(look, r, [r.label, r.zoneLabel], r.zoneId, list.some((o) => holds(r, o)));
+    const x = X(r.x), y = Y(r.y), w = X(r.w), h = Y(r.h);
+    const rr = rng(hash(`${sc.locationId}/${r.zoneId ?? `${r.x},${r.y}`}`));
+    if (AREA_KINDS.has(kind)) {
+      const a = area(kind, r, look, box, rr, `${id}-a${i}`);
+      defs += a.defs;
+      out += `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#0B0907" opacity="0.1"/>` + a.body;
+      if (r.label) labels += `<text x="${n(x + 18)}" y="${n(y + 32)}" font-family="${FONT.mono}" font-size="${n(Math.min(18, fitLabel(r.label, w, 18).size))}" letter-spacing="4" fill="${kind === 'carpark' || kind === 'deck' ? '#1A1D20' : INK.bone}" opacity="0.42">${esc(r.label)}</text>`;
+    } else {
+      out += `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#0B0907" opacity="0.14"/>` +
+        drawObject(kind, { x, y, w, h }, { r: rr, side: nearestSide(r, box), plainDoor: kind === 'door' && sc.plan.some((q) => q.t === 'door' && q.x >= r.x - 0.01 && q.x <= r.x + r.w + 0.01 && q.y >= r.y - 0.01 && q.y <= r.y + r.h + 0.01), snow: !!look.snow && !insideRoom(r, list, look), outdoor: !!look.outdoor, id: `${id}-o${i}` });
+      if (r.label) labels += tag(r.label, x, y, w, h);
+    }
+    if (r.zoneId && !AREA_KINDS.has(kind)) {
+      const t = Math.min(12, w / 4, h / 4);
+      ticks += `M${n(x - 3)} ${n(y + t)}V${n(y - 3)}H${n(x + t)} M${n(x + w - t)} ${n(y - 3)}H${n(x + w + 3)}V${n(y + t)} M${n(x - 3)} ${n(y + h - t)}V${n(y + h + 3)}H${n(x + t)} M${n(x + w - t)} ${n(y + h + 3)}H${n(x + w + 3)}V${n(y + h - t)}`;
+    }
   });
+
+  // walls, fence or deck edge over everything on the floor
+  const edge = `M${n(bx)} ${n(by)}H${n(bx + bw)}V${n(by + bh)}H${n(bx)}Z`;
+  if (look.shell === 'walls') out += wallStroke(wallD, 20);
+  else if (look.shell === 'fence' || look.shell === 'deck') {
+    let posts = '';
+    const step = 46;
+    for (let xx = bx; xx <= bx + bw + 1; xx += step) posts += `M${n(xx - 4)} ${n(by - 4)}h8v8h-8zM${n(xx - 4)} ${n(by + bh - 4)}h8v8h-8z`;
+    for (let yy = by + step; yy < by + bh; yy += step) posts += `M${n(bx - 4)} ${n(yy - 4)}h8v8h-8zM${n(bx + bw - 4)} ${n(yy - 4)}h8v8h-8z`;
+    const deck = look.shell === 'deck';
+    out += `<path d="${edge}" fill="none" stroke="#000" stroke-width="${deck ? 16 : 8}" opacity="0.4" transform="translate(4 6)"/>` +
+      `<path d="${edge}" fill="none" stroke="${deck ? '#4A3A2A' : '#5A4A38'}" stroke-width="${deck ? 12 : 5}"/>` +
+      `<path d="${posts}" fill="#2E241A" stroke="${C.ink}" stroke-width="1"/>` +
+      (look.snow ? `<path d="${edge}" fill="none" stroke="${C.snow}" stroke-width="${deck ? 4 : 2}" opacity="0.75" transform="translate(-1 -2)"/>` : '');
+  }
   const extras = sc.plan.map((p) => {
-    if (p.t === 'door') return door(p);
+    if (p.t === 'door') return door(p, look.shell === 'walls' ? floorColor : '#4A3A2A');
     if (p.t === 'body') return body(p);
-    if (p.t === 'text') return `<text x="${n(X(p.x))}" y="${n(Y(p.y) + 6)}" font-family="${FONT.mono}" font-size="15" letter-spacing="2" fill="${INK.brass}" opacity="0.75">${esc(p.text)}</text>`;
+    if (p.t === 'text') {
+      const tx = X(p.x), ty = Y(p.y) + 6;
+      return `<text x="${n(tx)}" y="${n(ty)}" font-family="${FONT.mono}" font-size="15" letter-spacing="2" fill="none" stroke="#0B0907" stroke-width="4" opacity="0.7">${esc(p.text)}</text>` +
+        `<text x="${n(tx)}" y="${n(ty)}" font-family="${FONT.mono}" font-size="15" letter-spacing="2" fill="${INK.brassHi}" opacity="0.9">${esc(p.text)}</text>`;
+    }
     return '';
   }).join('');
-  const ringX = 120 + rnd() * 760;
-  const ringY = 120 + rnd() * 580;
-  const ring = `<circle cx="${n(ringX)}" cy="${n(ringY)}" r="44" fill="none" stroke="#7A5530" stroke-width="4" opacity="0.13" stroke-dasharray="90 8 40 6"/>`;
-  return {
-    defs,
-    body:
-      `<rect width="${PLAN_W}" height="${PLAN_H}" fill="#121315"/>` +
-      `<path d="${grid}" stroke="${INK.brass}" stroke-width="0.6" opacity="0.06"/>` +
-      `<path d="${major}" stroke="${INK.brass}" stroke-width="1" opacity="0.1"/>` +
-      floor +
-      `<path d="${grid}" stroke="${INK.brass}" stroke-width="0.6" opacity="0.035"/>` +
-      ring +
-      pieces +
-      `<path d="${wallD}" stroke="#050506" stroke-width="16" stroke-linecap="square"/>` +
-      `<path d="${wallD}" stroke="${INK.bone}" stroke-width="16" stroke-linecap="square" opacity="0.07"/>` +
-      `<path d="${wallD}" stroke="${INK.bone}" stroke-width="1.6" stroke-linecap="square" opacity="0.6"/>` +
-      extras,
-  };
+
+  // light pools
+  let lights = '';
+  (look.lamps ?? autoLamps(list)).forEach((l, i) => {
+    const gid = `${id}-L${i}`;
+    const col = l.warm ? '#F2C27C' : '#BFD6E4';
+    const k = l.k ?? 1;
+    defs += `<radialGradient id="${gid}" cx="${n(X(l.x))}" cy="${n(Y(l.y))}" r="${n(X(l.r))}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${col}" stop-opacity="${n(0.26 * k)}"/><stop offset="0.45" stop-color="${col}" stop-opacity="${n(0.1 * k)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
+    lights += `<circle cx="${n(X(l.x))}" cy="${n(Y(l.y))}" r="${n(X(l.r))}" fill="url(#${gid})"/>`;
+  });
+  if (look.outdoor) out += `<rect width="${PLAN_W}" height="${PLAN_H}" fill="#0A1622" opacity="0.3"/>`;
+  // a close-up names its spot in its own title, and its detail rings sit where a tag would: no tags there
+  out += extras + lights + `<path d="${ticks}" fill="none" stroke="${INK.brassHi}" stroke-width="1.6" opacity="0.6"/>` + (withLabels ? labels : '');
+  return { defs, body: out };
+}
+
+/** Is this rectangle inside a room (under a roof), on an outdoor plate? Then no snow lies on it. */
+function insideRoom(r: Rct, list: Rct[], look: RoomLook): boolean {
+  if (!look.outdoor) return true;
+  return list.some((o) => holds(o, r) && classify(look, o, [o.label, o.zoneLabel], o.zoneId, true) === 'room');
+}
+
+/** Rooms without hand-set lamps: a warm pool over each of the two biggest objects and a soft one over the middle. */
+function autoLamps(list: Rct[]) {
+  const big = list.filter((r) => !r.dashed).slice(0, 2);
+  return [{ x: 0.5, y: 0.45, r: 0.45, warm: true, k: 0.6 }, ...big.map((r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2, r: Math.max(0.14, Math.max(r.w, r.h) * 0.7), warm: true, k: 0.9 }))];
 }
 
 export interface PlanOpts {
@@ -155,18 +361,37 @@ export interface PlanOpts {
   title?: string;
 }
 
+/** Drawn plates by their inputs: a room is drawn once per session, not on every mount (plate, thumbnail, close-up). */
+const CACHE = new Map<string, string>();
+const CACHE_MAX = 40;
+function memo(kind: string, sc: PlanScene, extra: unknown, make: () => string): string {
+  const key = JSON.stringify([kind, sc.locationId, sc.name, sc.plan, sc.zones.map((z) => [z.id, z.label, z.reveal, z.shape]), extra]);
+  const hit = CACHE.get(key);
+  if (hit !== undefined) { CACHE.delete(key); CACHE.set(key, hit); return hit; }
+  const svg = make();
+  CACHE.set(key, svg);
+  if (CACHE.size > CACHE_MAX) CACHE.delete(CACHE.keys().next().value as string);
+  return svg;
+}
+
 /** The full scene plate, 1000 × 820. */
 export function planSvg(sc: PlanScene, opts: PlanOpts = {}): string {
+  return memo('plan', sc, opts, () => drawPlan(sc, opts));
+}
+
+function drawPlan(sc: PlanScene, opts: PlanOpts): string {
   const seed = hash(opts.seedKey ?? sc.locationId);
   const id = `p${(seed % 99991).toString(36)}`;
   const p = planBody(sc, id, seed);
   const title = opts.title ?? sc.name;
+  // a plan note in the bottom-right corner (an exit arrow) takes the place of the scale bar
+  const corner = sc.plan.some((q) => q.t === 'text' && q.y > 0.9 && q.x > 0.55);
   const block = title
-    ? `<g opacity="0.85"><text x="40" y="${PLAN_H - 12}" font-family="${FONT.mono}" font-size="14" letter-spacing="3" fill="${INK.brass}">${esc(`PLAN · ${title}`.toUpperCase().slice(0, 60))}</text>` +
-      `<path d="M${PLAN_W - 210} ${PLAN_H - 18}h120" stroke="${INK.bone}" stroke-width="2" opacity="0.6"/>` +
+    ? `<g opacity="0.85"><text x="40" y="${PLAN_H - 12}" font-family="${FONT.mono}" font-size="14" letter-spacing="3" fill="${INK.brass}">${esc(`PLAN · ${title}`.toLocaleUpperCase(/[ğışİöüç]/i.test(title) ? 'tr' : 'en').slice(0, 60))}</text>` +
+      (corner ? '' : `<path d="M${PLAN_W - 210} ${PLAN_H - 18}h120" stroke="${INK.bone}" stroke-width="2" opacity="0.6"/>` +
       `<path d="M${PLAN_W - 210} ${PLAN_H - 18}h30M${PLAN_W - 150} ${PLAN_H - 18}h30" stroke="${INK.bone}" stroke-width="6" opacity="0.5"/>` +
       `<text x="${PLAN_W - 82} " y="${PLAN_H - 13}" font-family="${FONT.mono}" font-size="12" fill="${INK.bone}" opacity="0.55">5 m</text>` +
-      `<path d="M${PLAN_W - 40} ${PLAN_H - 10} l8 -24 l8 24 l-8 -6z" fill="${INK.brass}"/><text x="${PLAN_W - 32}" y="${PLAN_H - 38}" text-anchor="middle" font-family="${FONT.mono}" font-size="11" fill="${INK.brass}">N</text></g>`
+      `<path d="M${PLAN_W - 40} ${PLAN_H - 10} l8 -24 l8 24 l-8 -6z" fill="${INK.brass}"/><text x="${PLAN_W - 32}" y="${PLAN_H - 38}" text-anchor="middle" font-family="${FONT.mono}" font-size="11" fill="${INK.brass}">N</text>`) + '</g>'
     : '';
   const defs =
     p.defs +
@@ -199,6 +424,10 @@ function zoneBox(s: ZoneShapeView): { x: number; y: number; w: number; h: number
 
 /** A close-up for a spot without a painting: the plan around it as a framed evidence photograph, 300 × 300. */
 export function detailSvg(sc: PlanScene, zoneId: string, opts: DetailOpts = {}): string {
+  return memo('detail', sc, [zoneId, opts], () => drawDetail(sc, zoneId, opts));
+}
+
+function drawDetail(sc: PlanScene, zoneId: string, opts: DetailOpts): string {
   const seed = hash(`${opts.seedKey ?? sc.locationId}/${zoneId}`);
   const id = `d${(seed % 99991).toString(36)}`;
   const zone = sc.zones.find((z) => z.id === zoneId);
@@ -206,7 +435,7 @@ export function detailSvg(sc: PlanScene, zoneId: string, opts: DetailOpts = {}):
   const M = 16; // the photo's paper border
   const P = S - 2 * M; // photo side
   const PH = P - 30; // photo height (the scale strip sits under it)
-  const p = planBody(sc, id, hash(opts.seedKey ?? sc.locationId));
+  const p = planBody(sc, id, hash(opts.seedKey ?? sc.locationId), false);
   // the crop: the spot enlarged to fill about half the photo, kept inside the plan
   const b = zone ? zoneBox(zone.shape) : { x: 0.35, y: 0.35, w: 0.3, h: 0.3 };
   const bx = X(b.x), by = Y(b.y), bw = X(b.w), bh = Y(b.h);

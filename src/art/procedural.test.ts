@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bustSvg, caseLook, coverSvg, detailSvg, planSvg, svgDataUri, type PlanScene } from './procedural/index.ts';
+import { classify, roomLook } from './procedural/rooms.ts';
 
 const STAGES = ['composed', 'uneasy', 'strained', 'breaking'] as const;
 const wellFormed = (svg: string) => {
@@ -70,4 +71,76 @@ test('plan plates: every visible spot is drawn where it is tapped; hidden spots 
     wellFormed(card);
     assert.ok(card.includes('ITEM 03'));
   }
+});
+
+// W21-S: the drawn rooms. Two real rooms (geometry copied from the case files, which the client may not import).
+const box = (x1: number, y1: number, x2: number, y2: number): PlanScene['plan'] => [
+  { t: 'wall', x1, y1, x2, y2: y1 }, { t: 'wall', x1: x2, y1, x2, y2 }, { t: 'wall', x1: x2, y1: y2, x2: x1, y2 }, { t: 'wall', x1, y1: y2, x2: x1, y2: y1 },
+];
+const deck: PlanScene = {
+  locationId: 'loc-nb-deck', name: 'The bathhouse: deck and sauna',
+  plan: [
+    ...box(0.04, 0.06, 0.96, 0.94),
+    { t: 'rect', x: 0.06, y: 0.1, w: 0.36, h: 0.32, label: 'SAUNA' }, { t: 'rect', x: 0.1, y: 0.14, w: 0.22, h: 0.24, label: 'STOVE' },
+    { t: 'rect', x: 0.5, y: 0.08, w: 0.46, h: 0.84, dashed: true, label: 'DECK' }, { t: 'rect', x: 0.82, y: 0.44, w: 0.1, h: 0.16, label: 'LADDER' },
+    { t: 'rect', x: 0.62, y: 0.2, w: 0.14, h: 0.08, label: 'BENCH' }, { t: 'rect', x: 0.62, y: 0.64, w: 0.14, h: 0.08, label: 'PEGS' },
+    { t: 'rect', x: 0.6, y: 0.82, w: 0.3, h: 0.06, label: 'RAIL' }, { t: 'door', x: 0.42, y: 0.3, r: 0.06, angle: 0 },
+    { t: 'body', x: 0.78, y: 0.52, angle: 90 }, { t: 'text', x: 0.84, y: 0.03, text: 'SEA →' },
+  ],
+  zones: [
+    { id: 'z-nb-ladder', label: 'Ladder and gate', shape: { kind: 'rect', x: 0.82, y: 0.44, w: 0.1, h: 0.16 }, reveal: 'visible' },
+    { id: 'z-nb-bench', label: 'Bench', shape: { kind: 'rect', x: 0.62, y: 0.2, w: 0.14, h: 0.08 }, reveal: 'visible' },
+    { id: 'z-nb-thermo', label: 'Thermometer', shape: { kind: 'rect', x: 0.34, y: 0.14, w: 0.06, h: 0.08 }, reveal: 'visible' },
+    { id: 'z-nb-hidden', label: 'Mark', shape: { kind: 'rect', x: 0.7, y: 0.4, w: 0.05, h: 0.05 }, reveal: 'uv' },
+  ],
+};
+const store: PlanScene = {
+  locationId: 'loc-mt-store', name: 'Basement: the iron dry store',
+  plan: [
+    ...box(0.04, 0.06, 0.96, 0.94),
+    { t: 'rect', x: 0.06, y: 0.06, w: 0.6, h: 0.34, label: 'DRY STORE' }, { t: 'rect', x: 0.1, y: 0.1, w: 0.14, h: 0.12, label: 'DRAWER 6' },
+    { t: 'rect', x: 0.1, y: 0.26, w: 0.34, h: 0.1, label: 'DRAWERS 1–12' }, { t: 'rect', x: 0.06, y: 0.42, w: 0.9, h: 0.18, dashed: true, label: 'CORRIDOR' },
+    { t: 'rect', x: 0.82, y: 0.44, w: 0.12, h: 0.18, label: 'LOADING BAY' }, { t: 'door', x: 0.36, y: 0.4, r: 0.06, angle: 90 },
+  ],
+  zones: [
+    { id: 'z-mt-storedoor', label: 'Store door', shape: { kind: 'rect', x: 0.3, y: 0.36, w: 0.12, h: 0.1 }, reveal: 'visible' },
+    { id: 'z-mt-held', label: 'Outside', shape: { kind: 'circle', x: 0.36, y: 0.49, r: 0.035 }, reveal: 'dust' },
+  ],
+};
+const elements = (svg: string) => (svg.match(/<[a-zA-Z]/g) ?? []).length;
+
+test('drawn rooms: objects by kind, exact footprints, deterministic, inside a complexity budget', () => {
+  for (const sc of [deck, store, gallery]) {
+    const svg = planSvg(sc);
+    wellFormed(svg);
+    assert.equal(svg, planSvg(JSON.parse(JSON.stringify(sc))), 'same room, same plate (also through the cache)');
+    // every visible zone rectangle is drawn at exactly its tap rectangle (plan units)
+    for (const z of sc.zones) {
+      if (z.shape.kind !== 'rect' || (z.reveal && z.reveal !== 'visible')) continue;
+      const s = z.shape;
+      const r = (v: number) => String(Math.round(v * 10) / 10);
+      assert.ok(svg.includes(`x="${r(s.x * 1000)}" y="${r(s.y * 820)}" width="${r(s.w * 1000)}" height="${r(s.h * 820)}"`), `${sc.locationId}/${z.id} footprint`);
+    }
+    // budget: a plate stays a light, static drawing
+    assert.ok(svg.length < 90_000, `${sc.locationId}: ${svg.length} bytes`);
+    assert.ok(elements(svg) < 600, `${sc.locationId}: ${elements(svg)} elements`);
+    for (const z of sc.zones) wellFormed(detailSvg(sc, z.id, { index: 1 }));
+  }
+  // hidden (UV) spots never show on the plate
+  assert.ok(!planSvg(deck).includes('x="700" y="328"'));
+});
+
+test('drawn rooms: kinds come from the room config, then from label words in either language', () => {
+  const look = roomLook('loc-nb-deck', []);
+  assert.equal(look.outdoor, true);
+  assert.equal(classify(look, { x: 0.82, y: 0.44, w: 0.1, h: 0.16 }, ['LADDER'], 'z-nb-ladder'), 'ladder');
+  const plain = roomLook('a-room-written-tomorrow', ['DESK']);
+  assert.equal(classify(plain, { x: 0.1, y: 0.1, w: 0.2, h: 0.1 }, ['MERDİVEN']), 'ladder');
+  assert.equal(classify(plain, { x: 0.1, y: 0.1, w: 0.2, h: 0.1 }, ['Yangın kapısı']), 'firedoor');
+  assert.equal(classify(plain, { x: 0.1, y: 0.1, w: 0.2, h: 0.1 }, ['Members’ book shelf']), 'shelf');
+  assert.equal(classify(plain, { x: 0.1, y: 0.1, w: 0.2, h: 0.1 }, ['Something odd']), 'generic');
+  assert.equal(classify(plain, { x: 0.1, y: 0.1, w: 0.6, h: 0.4 }, ['OFFICE'], undefined, true), 'room');
+  assert.equal(roomLook('somewhere', ['CAR PARK', 'PIER']).outdoor, true);
+  // a room nobody configured still draws, well formed
+  wellFormed(planSvg({ ...deck, locationId: 'loc-unknown' }));
 });
