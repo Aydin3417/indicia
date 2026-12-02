@@ -12,6 +12,7 @@ import { Icon } from '../../components/Icon';
 import { tap } from '../../components/ui';
 import { fmtMinutes, useT } from '../../i18n';
 import { useFeelCue } from '../../feel';
+import { useStageFree } from '../../feel/stage';
 import { useDesk } from '../../state/desk';
 import { useChrome } from './chrome';
 import { starChipParts } from './starChip';
@@ -66,7 +67,14 @@ export function TopStrip({ view }: { view: InvestigationView }) {
   // W17: in the tutorial the star's rule waited on top of the very first screen, ahead of "start at the scene". It now
   // comes when it matters: once the first deduction is filed and the charge is the next thing to do.
   const starTime = !view.case.tutorial || view.deductions.some((d) => d.status === 'confirmed');
-  const teachStar = prefsReady && !starTaught && starTime && view.clock.clockStar?.state === 'open' && phase === 'investigating';
+  // W24-P (PLAYTEST_V12 #8): and not while a big moment owns the screen; it used to push the strip down while the
+  // DEDUCTION HELD stamp was landing. It comes in once the stamp has settled.
+  const stageFree = useStageFree();
+  // Once up it stays up until "got it", even if another moment claims the stage meanwhile.
+  const [starShown, setStarShown] = useState(false);
+  const starDue = prefsReady && !starTaught && starTime && view.clock.clockStar?.state === 'open' && phase === 'investigating';
+  useEffect(() => { if (starDue && stageFree) setStarShown(true); }, [starDue, stageFree]);
+  const teachStar = starDue && (stageFree || starShown);
   const learnStar = () => { tap(); usePrefs.getState().markCoached('clockStar'); setStarOpen(false); };
   useEffect(() => {
     if (!starOpen) return;

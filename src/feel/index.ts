@@ -8,6 +8,7 @@ import { create } from 'zustand';
 import type { V2Event } from '../../shared/api';
 import { usePrefs } from '../state/prefs';
 import { playSound, sound, type SfxId } from '../sound';
+import { useStage } from './stage';
 
 /** The vocabulary of moments that the player should feel. */
 export type FeelKind =
@@ -195,6 +196,8 @@ export function feelEvent(e: V2Event, opts: FeelOptions = {}): FeelKind[] {
     const strongest = kinds.find((k) => HAPTIC[k]);
     if (strongest) haptic(HAPTIC[strongest]!);
   }
+  // W24-P: a big moment claims the stage first, so overlays that react to the cues below already see it busy
+  useStage.getState().claim(kinds);
   const { emit } = useFeel.getState();
   for (const k of kinds) emit(k, e);
   for (const s of soundsFor(kinds, e)) {

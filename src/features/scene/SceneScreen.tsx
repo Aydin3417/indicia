@@ -29,6 +29,8 @@ import { ToolRail, toolAccent } from './ToolRail';
 import { isFailure, type ActFailure, type ActionResult, type SceneScreenProps, type SceneTool } from './types';
 import { playSound } from '../../sound';
 import { ToastGuard } from '../../components/Toasts';
+import { usePrefs } from '../../state/prefs';
+import { railTools, toolCoachKey } from '../polish/logic';
 
 const IDLE_MS = 20_000;
 /** before the first close-up of a case the glow comes much earlier (PLAYTEST_V2 §7.8) */
@@ -598,8 +600,13 @@ export function SceneScreen(props: SceneScreenProps) {
     feel.warning();
   };
 
+  // W24-P (PLAYTEST_V12 #4): the tutorial's rail is the torch alone; in a real case a tool never picked up wears a
+  // "new" mark until it is, so UV, powder and the camera are met one at a time
+  const coached = usePrefs((p) => p.coached);
+  const rail = useMemo(() => railTools(!!view.case.tutorial, coached), [view.case.tutorial, coached]);
   const chooseTool = (k: SceneTool) => {
     if (k === tool) return;
+    if (k !== 'torch') usePrefs.getState().markCoached(toolCoachKey(k));
     feel.select();
     // the lamp warming up, the torch clicking back on, or a plain tool picked up (handoff L)
     playSound(k === 'uv' ? 'uv_on' : k === 'torch' ? 'torch_on' : 'tool');
@@ -819,7 +826,7 @@ export function SceneScreen(props: SceneScreenProps) {
             </Pressable>
           ) : null}
         </View>
-        <ToolRail tool={tool} onChange={chooseTool} tt={tt} disabled={busy} />
+        <ToolRail tool={tool} tools={rail} onChange={chooseTool} tt={tt} disabled={busy} />
       </View>
 
       {flights.map((f) => <FlyChip key={f.key} f={f} />)}
