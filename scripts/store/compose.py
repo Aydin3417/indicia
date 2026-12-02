@@ -1,0 +1,244 @@
+"""Store-listing kit, step 2: compose the raw captures into store screenshots.
+
+    python scripts/store/compose.py            # every shot, EN + TR
+    python scripts/store/compose.py --lang tr  # one language
+
+Reads   docs/store/raw/<lang>/<shot>.png   (430x932 @3x captures from scripts/store/capture.ts)
+Writes  docs/store/shots/<lang>/ios-67/<nn>-<shot>.jpg   1290x2796  (App Store, iPhone 6.7")
+        docs/store/shots/<lang>/play/<nn>-<shot>.jpg     1080x1920  (Google Play phone)
+        docs/store/shots/<lang>/_sheet.jpg               contact sheet for review
+
+Only Pillow. Fonts and textures come from the app itself (Newsreader from node_modules, IBM Plex Mono from
+assets/fonts, the dark desk paper and the title key art from assets/art), so the shots match the game's identity.
+Headlines live in HEADLINES below: 2-5 words, noir, TR written in Turkish (not translated).
+"""
+from __future__ import annotations
+
+import argparse
+import os
+import random
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+RAW = os.path.join(ROOT, "docs", "store", "raw")
+OUT = os.path.join(ROOT, "docs", "store", "shots")
+NEWS = os.path.join(ROOT, "node_modules", "@expo-google-fonts", "newsreader")
+F_SERIF = os.path.join(NEWS, "600SemiBold", "Newsreader_600SemiBold.ttf")
+F_ITALIC = os.path.join(NEWS, "500Medium_Italic", "Newsreader_500Medium_Italic.ttf")
+F_MONO = os.path.join(ROOT, "assets", "fonts", "IBMPlexMono_500Medium.ttf")
+TEX_DESK = os.path.join(ROOT, "assets", "art", "textures", "desk.webp")
+KEY_TITLE = os.path.join(ROOT, "assets", "art", "key", "title.webp")
+
+# the app's tokens (src/theme/tokens.ts)
+BG = (17, 19, 21)
+TEXT = (232, 229, 222)
+DIM = (165, 167, 165)
+BRASS = (184, 154, 98)
+BURGUNDY = (198, 110, 115)
+STAMP = (140, 47, 51)
+
+# order = store order. The first two sell the fantasy; the rest prove the depth.
+# `hl` is the headline; words wrapped in *stars* are set in brass. `sub` is one quiet mono line under it.
+SHOTS = ["lie", "scene", "board", "deduction", "finale", "dossier"]
+HEADLINES = {
+    "en": {
+        "lie":       {"hl": "Every lie\nleaves a *mark.*",   "sub": "Catch them out mid-interrogation"},
+        "scene":     {"hl": "Search\nthe *dark.*",           "sub": "Torch, UV lamp, powder, camera"},
+        "board":     {"hl": "Pull every\n*thread.*",         "sub": "Your case board builds itself as you work"},
+        "deduction": {"hl": "No hunches.\nOnly *proof.*",    "sub": "File deductions. The case stamps them true"},
+        "finale":    {"hl": "Make them\n*confess.*",         "sub": "Round by round, face to face"},
+        "dossier":   {"hl": "Earn your\n*badge.*",           "sub": "Ranks, stars and commendations"},
+    },
+    "tr": {
+        "lie":       {"hl": "Yalanı\n*yüzüne* vur.",         "sub": "Sorgunun ortasında açığını yakala"},
+        "scene":     {"hl": "Karanlıkta\n*iz* sür.",         "sub": "Fener, UV lambası, toz, fotoğraf"},
+        "board":     {"hl": "Bütün ipler\n*sende.*",         "sub": "Pano, sen çalıştıkça kendini kurar"},
+        "deduction": {"hl": "Tahmin yok,\n*kanıt* var.",     "sub": "Çıkarımını dosyala, dava mühürlesin"},
+        "finale":    {"hl": "İtirafı\n*sen* al.",            "sub": "Tur tur, yüz yüze"},
+        "dossier":   {"hl": "Rütbeni\n*kazan.*",             "sub": "Rütbe, yıldız ve nişanlar"},
+    },
+}
+
+
+def font(path: str, size: int) -> ImageFont.FreeTypeFont:
+    return ImageFont.truetype(path, size)
+
+
+def backdrop(w: int, h: int, seed: int, key_art: bool) -> Image.Image:
+    """dark desk paper + a warm lamp pool at the top + vignette; shot 1 also gets the title key art, faded"""
+    tex = Image.open(TEX_DESK).convert("RGB")
+    s = max(w, h) / tex.width * 1.15
+    tex = tex.resize((int(tex.width * s), int(tex.height * s)), Image.LANCZOS)
+    rnd = random.Random(seed)
+    ox, oy = rnd.randint(0, tex.width - w), rnd.randint(0, tex.height - h)
+    img = tex.crop((ox, oy, ox + w, oy + h))
+    img = Image.blend(Image.new("RGB", (w, h), BG), img, 0.85)
+    if key_art:
+        art = Image.open(KEY_TITLE).convert("RGB")
+        k = w / art.width
+        art = art.resize((w, int(art.height * k)), Image.LANCZOS)
+        mask = Image.new("L", art.size, 0)
+        md = ImageDraw.Draw(mask)
+        for y in range(art.height):  # strongest in the middle band, gone at both ends
+            t = y / art.height
+            a = max(0.0, min(1.0, (t - 0.05) / 0.3)) * max(0.0, min(1.0, (0.85 - t) / 0.3))
+            md.line([(0, y), (w, y)], fill=int(110 * a))
+        img.paste(art, (0, 0), mask)
+    # lamp pool
+    glow = Image.new("L", (w, h), 0)
+    gd = ImageDraw.Draw(glow)
+    gd.ellipse([int(-0.2 * w), int(-0.35 * h), int(1.2 * w), int(0.32 * h)], fill=70)
+    glow = glow.filter(ImageFilter.GaussianBlur(w * 0.12))
+    img = Image.composite(Image.new("RGB", (w, h), (120, 96, 58)), img, glow)
+    # vignette
+    vig = Image.new("L", (w, h), 0)
+    vd = ImageDraw.Draw(vig)
+    vd.ellipse([int(-0.25 * w), int(-0.1 * h), int(1.25 * w), int(1.1 * h)], fill=255)
+    vig = vig.filter(ImageFilter.GaussianBlur(w * 0.15))
+    img = Image.composite(img, Image.new("RGB", (w, h), (6, 7, 8)), vig)
+    return img
+
+
+def wordmark(draw: ImageDraw.ImageDraw, cx: int, y: int, size: int):
+    """INDICIA as in src/components/Wordmark.tsx: Newsreader 600 caps, 0.22em tracking, burgundy dot over the first I"""
+    f = font(F_SERIF, size)
+    track = size * 0.22
+    widths = [draw.textlength(ch, font=f) for ch in "INDICIA"]
+    total = sum(widths) + track * 6
+    x = cx - total / 2
+    asc = f.getbbox("I")[1]
+    for i, ch in enumerate("INDICIA"):
+        draw.text((x, y), ch, font=f, fill=TEXT)
+        if i == 0:
+            d = max(4, round(size * 0.14))
+            dx = x + widths[0] / 2
+            draw.ellipse([dx - d / 2, y + asc - d * 1.9, dx + d / 2, y + asc - d * 0.9], fill=BURGUNDY)
+        x += widths[i] + track
+
+
+def headline(draw: ImageDraw.ImageDraw, text: str, cx: int, y: int, size: int, max_w: int) -> int:
+    """centred serif headline; *word* in brass. Shrinks to fit max_w. Returns the y under it."""
+    while True:
+        f = font(F_SERIF, size)
+        lines = text.split("\n")
+        widest = max(draw.textlength(l.replace("*", ""), font=f) for l in lines)
+        if widest <= max_w or size < 40:
+            break
+        size -= 4
+    lh = int(size * 1.08)
+    for line in lines:
+        parts = line.split("*")
+        x = cx - draw.textlength(line.replace("*", ""), font=f) / 2
+        for i, part in enumerate(parts):
+            draw.text((x, y), part, font=f, fill=BRASS if i % 2 else TEXT)
+            x += draw.textlength(part, font=f)
+        y += lh
+    return y
+
+
+def rule(draw: ImageDraw.ImageDraw, cx: int, y: int, half: int, color=BRASS):
+    draw.line([(cx - half, y), (cx + half, y)], fill=color, width=3)
+    draw.ellipse([cx - 7, y - 7, cx + 7, y + 7], fill=BG, outline=color, width=3)
+
+
+def phone(shot: Image.Image, width: int) -> tuple[Image.Image, Image.Image]:
+    """the capture inside a slim dark bezel with a brass hairline; returns (rgba, shadow-mask)"""
+    k = width / shot.width
+    inner = shot.convert("RGB").resize((width, int(shot.height * k)), Image.LANCZOS)
+    pad = max(10, width // 45)
+    r_in = int(width * 0.085)
+    W, H = inner.width + pad * 2, inner.height + pad * 2
+    body = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(body)
+    bd.rounded_rectangle([0, 0, W - 1, H - 1], radius=r_in + pad, fill=(12, 13, 14, 255), outline=(120, 100, 66, 255), width=3)
+    m = Image.new("L", inner.size, 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, inner.width - 1, inner.height - 1], radius=r_in, fill=255)
+    body.paste(inner, (pad, pad), m)
+    shadow = Image.new("L", (W, H), 0)
+    ImageDraw.Draw(shadow).rounded_rectangle([0, 0, W - 1, H - 1], radius=r_in + pad, fill=255)
+    return body, shadow
+
+
+def compose(lang: str, shot: str, idx: int, W: int, H: int, layout: dict) -> Image.Image:
+    raw = Image.open(os.path.join(RAW, lang, f"{shot}.png"))
+    img = backdrop(W, H, seed=idx * 7 + 3, key_art=(idx == 0))
+    d = ImageDraw.Draw(img)
+    cx = W // 2
+    y = layout["top"]
+    if idx == 0:
+        wordmark(d, cx, y, layout["mark"])
+        y += int(layout["mark"] * 1.6)
+    else:
+        f = font(F_MONO, layout["eyebrow"])
+        eb = f"{idx + 1:02d} / {len(SHOTS):02d}"
+        d.text((cx - d.textlength(eb, font=f) / 2, y), eb, font=f, fill=DIM)
+        y += int(layout["eyebrow"] * 2.2)
+    h = HEADLINES[lang][shot]
+    y = headline(d, h["hl"], cx, y, layout["hl"], int(W * 0.88))
+    y += int(layout["hl"] * 0.18)
+    rule(d, cx, y + 8, int(W * 0.07))
+    y += int(layout["hl"] * 0.38)
+    f = font(F_MONO, layout["sub"])
+    sub = h["sub"].upper()
+    d.text((cx - d.textlength(sub, font=f) / 2, y), sub, font=f, fill=DIM)
+    y += int(layout["sub"] * 2.4)
+
+    # the phone: as wide as the layout allows, top under the copy, bottom allowed to run off the canvas
+    pw = layout["phone_w"]
+    body, shadow = phone(raw, pw)
+    px, py = cx - body.width // 2, max(y, layout["phone_top"])
+    sh = Image.new("L", (W, H), 0)
+    sh.paste(shadow, (px, py + 30))
+    sh = sh.filter(ImageFilter.GaussianBlur(40))
+    img = Image.composite(Image.new("RGB", (W, H), (0, 0, 0)), img, sh.point(lambda v: int(v * 0.75)))
+    img.paste(body, (px, py), body)
+    return img
+
+
+LAYOUTS = {
+    # App Store 6.7": 1290x2796
+    "ios-67": dict(size=(1290, 2796), top=150, mark=74, eyebrow=34, hl=150, sub=34, phone_w=1010, phone_top=760),
+    # Google Play phone: 1080x1920 (9:16)
+    "play": dict(size=(1080, 1920), top=90, mark=52, eyebrow=26, hl=104, sub=25, phone_w=700, phone_top=520),
+}
+
+
+def sheet(paths: list[str], dest: str):
+    thumbs = [Image.open(p).convert("RGB") for p in paths]
+    th = 900
+    thumbs = [t.resize((int(t.width * th / t.height), th), Image.LANCZOS) for t in thumbs]
+    W = sum(t.width for t in thumbs) + 20 * (len(thumbs) + 1)
+    out = Image.new("RGB", (W, th + 40), (40, 40, 40))
+    x = 20
+    for t in thumbs:
+        out.paste(t, (x, 20))
+        x += t.width + 20
+    out.save(dest, quality=85)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--lang", choices=["en", "tr"])
+    a = ap.parse_args()
+    for lang in [a.lang] if a.lang else ["en", "tr"]:
+        made = []
+        for kind, L in LAYOUTS.items():
+            d = os.path.join(OUT, lang, kind)
+            os.makedirs(d, exist_ok=True)
+            for i, shot in enumerate(SHOTS):
+                if not os.path.exists(os.path.join(RAW, lang, f"{shot}.png")):
+                    print(f"  skip {lang}/{shot}: no capture, skipped")
+                    continue
+                img = compose(lang, shot, i, *L["size"], L)
+                # JPEG (both stores take it; RGB, no alpha) keeps the kit small enough to live in git
+                p = os.path.join(d, f"{i + 1:02d}-{shot}.jpg")
+                img.save(p, quality=92, optimize=True, progressive=True, subsampling=0)
+                if kind == "ios-67":
+                    made.append(p)
+                print(f"  ok {os.path.relpath(p, ROOT)}  {img.size[0]}x{img.size[1]}")
+        if made:
+            sheet(made, os.path.join(OUT, lang, "_sheet.jpg"))
+
+
+if __name__ == "__main__":
+    main()
