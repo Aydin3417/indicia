@@ -35,7 +35,7 @@ export const viggo: SuspectDef = {
   shutdownStress: 85,
   opening: L(
     'Detective. I pulled him out with Ilse. I’ve made the stove up for your people; it’s bitter on that deck. Ask what you want.',
-    'Komiser. Onu Ilse’yle birlikte sudan ben çıkardım. Sizinkiler için sobayı yaktım; güverte buz gibi. Ne isterseniz sorun.',
+    'Komiser. Onu Ilse’yle birlikte sudan ben çıkardım. Ekibiniz için sobayı yaktım; güverte buz gibi. Ne isterseniz sorun.',
   ),
   deflections: [
     L('One thing at a time, if you would.', 'Bir seferde bir şey sorun, lütfen.'),
@@ -126,10 +126,12 @@ export const viggo: SuspectDef = {
           id: 'c-nb-viggo-0615', text: L('I came at a quarter past six to light the stove.', 'Sobayı yakmak için altıyı çeyrek geçe geldim.'),
           anchor: L('I came at a quarter past six, got the stove going', 'Altıyı çeyrek geçe geldim, sobayı yaktım'),
           press: { line: L('Ilse’s always early. Twenty to seven: you could set the harbour clock by her.', 'Ilse hep erken gelir. Yediye yirmi kala; liman saatini ona göre ayarlayabilirsiniz.') },
-          refutedBy: ['f-nb-pier-none', 'ev-nb-pierlog', 'f-nb-clean-pier', 'f-nb-one-line', 'd-nb-nobody', 'd-nb-morning', 'f-nb-van-snow'],
+          // playtest V10: Ilse's 80° at ten to seven and the stove's hour from cold already disprove him on day 1; a sharp
+          // player who sees it is caught out for free (noted for the confrontation), never punished with a dismissal
+          refutedBy: ['f-nb-pier-none', 'ev-nb-pierlog', 'f-nb-clean-pier', 'f-nb-one-line', 'd-nb-nobody', 'd-nb-morning', 'f-nb-van-snow', 'f-nb-sauna-80', 'f-nb-hour-to-heat'],
           caught: L(
-            '(He draws his thumb slowly across his fingertips.) Snow and a keypad. I walked that pier at six. You weren’t there, Detective.',
-            '(Başparmağını parmak uçlarında yavaşça gezdirir.) Kar ve bir tuş takımı. O iskelede saat altıda yürüdüm. Siz orada değildiniz, Komiser.',
+            '(He draws his thumb slowly across his fingertips.) A hot stove, a keypad, a bit of snow. I walked that pier at six and I lit that fire. You weren’t there, Detective.',
+            '(Başparmağını parmak uçlarında yavaşça gezdirir.) Sıcak bir soba, bir tuş takımı, biraz kar. Saat altıda o iskeleden yürüdüm, o ateşi de ben yaktım. Siz orada değildiniz, Komiser.',
           ),
         }],
       }],

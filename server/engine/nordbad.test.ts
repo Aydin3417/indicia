@@ -304,6 +304,20 @@ test('the duel on day 2: the sauna master breaks on the morning he never had, an
   assert.equal(s.minute, before);
 });
 
+test('playtest V10: a sharp player who sees the 80° sauna on day 1 is not punished for it', () => {
+  // the end of day 1: Ilse's statement (80° at ten to seven) is on the desk; the morning story has not been broken yet
+  const { s, ctx } = upTo(endOfDay1);
+  A.interviewStart(ctx(), 'viggo');
+  A.openTopic(ctx(), 'viggo', 't-morning');
+  const p = s.interviews.viggo.patience;
+  const before = s.minute;
+  const c = A.present(ctx(), 'viggo', 'c-nb-viggo-0615', 'f-nb-sauna-80');
+  assert.equal(c.outcome, 'caught');
+  assert.equal(c.cost, 0);
+  assert.equal(s.minute, before);
+  assert.equal(s.interviews.viggo.patience, p);
+});
+
 test('the confession: one image of the act, the personal truth, the loss — and no lawyer', () => {
   for (const l of ['en', 'tr'] as const) {
     const line = tx(def.v2!.finale.confession.line, l);
