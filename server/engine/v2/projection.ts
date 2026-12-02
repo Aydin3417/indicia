@@ -199,6 +199,8 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
         body: e.body?.map((line, i) => segmentsOf(id, line, i)),
         foundAt: L(e.foundAt), reliability: e.reliability,
         locationName: e.locationId ? L(def.locations.find((l) => l.id === e.locationId)?.name) : undefined,
+        // W22: the id too, so the case board can pin it under its place
+        ...(e.locationId ? { locationId: e.locationId } : {}),
         relatedPeople: e.relatedPeople.map((p) => ({ id: p, name: nameOf(def, p) })),
         found: at(f.day, f.minute), isNew: f.seq > seen, analyses: analysesOf(id),
       };

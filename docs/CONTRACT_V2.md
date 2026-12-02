@@ -735,3 +735,13 @@ running confrontation with the culprit.
   ids); sessions closed before wave 17 have no list, so their confession replays once.
 * No new case content. The cold cases' Turkish lines now set the vocative off with a comma ("…planlamadım, Komiser.");
   `COLD_EPOCH` is still a placeholder, so no published edition changed.
+
+## 20. Wave 22 — the Case Board (stream B). Additive.
+
+* **`EvidenceV2View.locationId?: string`.** The id of the place an item belongs to (the place `locationName` names),
+  present only when the case sets one. The client's Case Board pins an item under its place card with it (it falls
+  back to matching `locationName` against `map.places[].name`). Nothing new is revealed: the name was already sent.
+* Everything else on the board is derived on the client from the view as it was (`src/features/board/model.ts`):
+  facts (`source`, `about`, `time`), evidence (`relatedPeople`, `analyses`), confirmed deductions' `blanks[].filled`
+  (the pieces a proof pins), claims with `status: 'broken'` or `caught` (lies caught, crossed out) and the interview
+  log's `present` lines (what caught them). No engine rule changed; no case hash changed.
