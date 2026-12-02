@@ -28,6 +28,12 @@ export const evidence: CaseDefinition['evidence'] = [
         'J. Vik, assistant warden, {{?f-sv-jorunn-said|says she was in the ringing hut from half past nine until eleven, then in the common room}}.',
         'Müdür yardımcısı J. Vik {{?f-sv-jorunn-said|dokuz buçuktan on bire kadar halkalama kulübesinde, sonra ortak salonda olduğunu söylüyor}}.',
       ),
+      // W24 (PLAYTEST_V11): the recorder is on the desk from the first minute, so a player who wanders still sends its
+      // card to the lab on Thursday (it was the ideal run's last step, and a lost hour pushed the time of death to day 2)
+      L(
+        'Out on the heath, a small sound recorder on a stake, still running. Not ours; left where it stands.',
+        'Fundalıkta bir kazığa takılmış, hâlâ çalışan küçük bir ses kayıt cihazı. Bizim değil; olduğu yerde bırakıldı.',
+      ),
       L('Station boat at the jetty. — PC A. Lunde', 'İstasyon teknesi iskelede. — Polis Memuru A. Lunde'),
     ],
   },
@@ -361,7 +367,10 @@ export const analyses: CaseDefinition['analyses'] = [
     result: [L('An hour and a half of the heath on Wednesday night, listened to and timed.', 'Çarşamba gecesi fundalıkta geçen bir buçuk saat; dinlenmiş ve zamanlanmış.')],
     conclusion: L('The heath heard the tower.', 'Fundalık kuleyi duymuş.'),
     reveals: ['ev-sv-recording'],
-    v2: { minutes: 240 },
+    // W24: the analyst times every sound in it overnight. Sent on Thursday morning it comes back with the night (the
+    // clock breaks on Friday, as designed); missed on Thursday, Liv hands it over herself once the label or her boots
+    // break her story (see skarvoy.test.ts, "a player who missed the recorder")
+    v2: { minutes: 360 },
   },
   {
     // the night fork's default option starts it overnight; "The boat went out" unlocks it for everyone else
@@ -481,7 +490,8 @@ export const hints: CaseDefinition['hints'] = [
   },
   {
     id: 'sv-h6', requires: { deductions: ['d-sv-key'] }, until: { deductions: ['d-sv-cuckoo'] },
-    text: L('The rule needs two things for every bird: the day the person first came, and the first bird ringed that day.', 'Kuralın her kuş için iki şeye ihtiyacı var: kişinin ilk geldiği gün ve o gün halkalanan ilk kuş.'),
+    // W24: the Wryneck is filed on day 2 from the scientist's own memory; the Cuckoo still needs the archive
+    text: L('The rule needs two things for every bird: the day the person first came, and the first bird ringed that day. Some of them remember what she called them; for the rest there is the Ringing Centre’s archive.', 'Kuralın her kuş için iki şeye ihtiyacı var: kişinin ilk geldiği gün ve o gün halkalanan ilk kuş. Bazıları Rakel’in onlara ne dediğini hatırlıyor; ötekiler için Halkalama Merkezi’nin arşivi var.'),
   },
   {
     id: 'sv-h7',

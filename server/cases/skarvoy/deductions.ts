@@ -1,9 +1,10 @@
 // SERVER-ONLY. Night Passage — the deduction notebook (15 questions) and what each confirmation opens.
 // Day 1: not a slip (murder) · her birds are people · the copy in the night · the boat went out.
 // Day 2: birds in the rain (the count was written) · a quarter to eleven (the real time) · the boat's crossing and the
-//        girl on the heath (two clearings) · the rule of her books (the key, tested on the one bird you can check).
-// Day 3: the Wryneck and the Cuckoo (the decode, and the twist) · on the jetty (the scientist cleared) · the ring came
-//        home (why) · the timeline. Side question: the ring on the gallery.
+//        girl on the heath (two clearings) · the rule of her books (the key, tested on the one bird you can check) ·
+//        the Wryneck (the rule tested again, on the scientist: so the Cuckoo is somebody else).
+// Day 3: the Cuckoo (the decode, and the twist) · on the jetty (the scientist cleared) · the ring came home (why) ·
+//        the timeline. Side question: the ring on the gallery.
 // Prompts are open sentences (VOICE_GUIDE §4.7): they never print the conclusion, never name the culprit and put no
 // gendered pronoun next to a person blank. Turkish prompts never attach a case suffix to a blank. `conclusion` is the
 // short chip label (CONTRACT_V2 §18); `confirmText` is the stamp's narration.
@@ -265,27 +266,39 @@ export const deductions: DeductionDef[] = [
     ),
   },
   {
+    // W24 (PLAYTEST_V11): the Wryneck used to be the Cuckoo's twin on day 3 (the same four-blank fill twice in a row,
+    // both off the archive). It is now day 2's second test of the rule, on the scientist's own memory, and it says only
+    // what one bird per person implies: whoever the Cuckoo is, it is not Mats. Which day was a cuckoo stays the archive's.
     id: 'd-sv-wryneck', kind: 'fill',
     title: L('The Wryneck', 'Boyunçeviren'),
     prompt: L(
-      'The first bird ringed on that day: {first} Who first came to the island that day: {arr} The Wryneck in her notebook: {entry} So the Wryneck is {who}.',
-      'O gün halkalanan ilk kuş: {first} O gün adaya ilk kez gelen: {arr} Defterindeki Boyunçeviren: {entry} Yani Boyunçeviren: {who}.',
+      'What the scientist says Rakel called him, the summer he first came: {called} The Wryneck in her notebook: {entry} So the Wryneck is {who}, and the Cuckoo {cuckoo}.',
+      'Bilim insanının, ilk geldiği yaz Rakel’in ona taktığını söylediği ad: {called} Defterindeki Boyunçeviren: {entry} Yani Boyunçeviren: {who}. Guguk Kuşu ise: {cuckoo}.',
     ),
     blanks: [
-      { id: 'first', type: 'fact', label: L('the first bird', 'ilk kuş'), accept: ['f-sv-first-2019', 'f-sv-mats-wryneck'] },
-      { id: 'arr', type: 'fact', label: L('who came', 'gelen'), accept: ['f-sv-arr-mats'] },
+      { id: 'called', type: 'fact', label: L('his bird', 'kuşu'), accept: ['f-sv-mats-wryneck', 'f-sv-first-2019'] },
       { id: 'entry', type: 'fact', label: L('the notebook', 'defter'), accept: ['f-sv-nb-wryneck'] },
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['mats'] },
+      {
+        id: 'cuckoo', type: 'choice', label: L('the Cuckoo', 'Guguk Kuşu'),
+        options: [
+          { id: 'o-other', text: L('is somebody else', 'başka biri') },
+          { id: 'o-both', text: L('is him as well: she gave him two names', 'yine o: ona iki ad vermiş') },
+          { id: 'o-bird', text: L('is a real bird, not a person', 'gerçek bir kuş, insan değil') },
+          { id: 'o-joke', text: L('is whoever she was cross with that day', 'o gün kime kızgınsa o') },
+        ],
+        accept: ['o-other'],
+      },
     ],
     requires: { deductions: ['d-sv-key'] },
     notYet: L(
-      'Not yet. You know her rule; you need the first bird of the right day.',
-      'Henüz değil. Kuralını biliyorsun; doğru günün ilk kuşu hâlâ eksik.',
+      'Not yet. You know her rule; you need the bird she gave the scientist when he came.',
+      'Henüz değil. Kuralını biliyorsun; bilim insanı geldiğinde ona hangi kuşun adını verdiği hâlâ eksik.',
     ),
-    conclusion: L('Rakel’s Wryneck is Mats, and she had decided to let him have the series.', 'Rakel’in Boyunçevireni Mats; seriyi ona bırakmaya karar vermişti.'),
+    conclusion: L('Rakel’s Wryneck is Mats, so her Cuckoo is somebody else.', 'Rakel’in Boyunçevireni Mats; demek ki Guguk Kuşu başka biri.'),
     confirmText: L(
-      'A wryneck in the first net on 9 September 2019, the day the scientist first came. The bird at her door with its questions was Mats, and she had written: let it have the series.',
-      '9 Eylül 2019’da, bilim insanının ilk geldiği gün ağa ilk düşen kuş bir boyunçeviren. Soruları ve kapısına gelen kuş Mats’tı; Rakel de yazmıştı: seriyi alsın.',
+      'A wryneck, the summer of 2019: he remembers it because it stung. The bird at her door with its questions, the one she had decided to let have the series, was Mats. One person, one bird. Whoever Rakel’s Cuckoo was, it was not him, and somebody told you it was. Which morning began with a cuckoo in the net, only the Ringing Centre’s archive can say.',
+      '2019 yazı, bir boyunçeviren: Mats bunu hatırlıyor, çünkü canını yakmış. Sorularıyla kapısına gelen, Rakel’in seriyi bırakmaya karar verdiği kuş oydu. Bir insan, bir kuş. Rakel’in Guguk Kuşu her kimse Mats değildi; biri sana öyle olduğunu söyledi. Hangi sabah ağa ilk guguk kuşunun düştüğünü yalnızca Halkalama Merkezi’nin arşivi söyleyebilir.',
     ),
   },
   {

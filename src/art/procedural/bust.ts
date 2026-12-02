@@ -54,6 +54,8 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
 
   let hairBack = '';
   let hairTop = '';
+  let front = ''; // W24: drawn over the shoulders and collar (a plait, hood strings, binoculars)
+  const hairFill = look.hairTone || ink;
   const crown = hy - hh - 4;
   switch (look.hair) {
     case 'short':
@@ -73,17 +75,49 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
       hairTop = `M${cx - hw - 12} ${hy + 40} C${cx - hw - 22} ${crown - 24} ${cx + hw + 22} ${crown - 24} ${cx + hw + 12} ${hy + 40} L${cx + hw - 4} ${hy + 42} C${cx + hw} ${hy - 20} ${cx + 20} ${hy - 44} ${cx - 10} ${hy - 40} C${cx - hw} ${hy - 30} ${cx - hw + 4} ${hy} ${cx - hw + 4} ${hy + 42}Z`;
       break;
     case 'bun':
-      hairBack = `<circle cx="${cx + 8}" cy="${crown - 6}" r="22" fill="${ink}"/>`;
+      hairBack = `<circle cx="${cx + 8}" cy="${crown - 6}" r="22" fill="${hairFill}"/>`;
       hairTop = `M${cx - hw - 3} ${hy} C${cx - hw - 6} ${crown - 14} ${cx + hw + 6} ${crown - 14} ${cx + hw + 3} ${hy} C${cx + hw - 6} ${hy - 30} ${cx - hw + 6} ${hy - 30} ${cx - hw - 3} ${hy}Z`;
       break;
+    case 'pixie':
+      // W24: short hair with a soft fringe swept across the brow and the sides to the ear (an older woman's own cut)
+      hairTop = `M${cx - hw - 6} ${hy + 18} C${cx - hw - 12} ${crown - 20} ${cx + hw + 12} ${crown - 20} ${cx + hw + 6} ${hy + 18} L${cx + hw - 3} ${hy + 16} C${cx + hw - 3} ${hy - 6} ${cx + hw - 10} ${hy - 22} ${cx + 18} ${hy - 26} C${cx} ${hy - 14} ${cx - 24} ${hy - 10} ${cx - hw + 3} ${hy - 4} L${cx - hw + 3} ${hy + 16}Z`;
+      break;
+    case 'plait': {
+      // W24: hair drawn back close to the head, and one thick braid brought forward over the right shoulder
+      hairTop = `M${cx - hw - 4} ${hy + 4} C${cx - hw - 8} ${crown - 18} ${cx + hw + 8} ${crown - 18} ${cx + hw + 4} ${hy + 4} C${cx + hw - 4} ${hy - 32} ${cx - hw + 4} ${hy - 32} ${cx - hw - 4} ${hy + 4}Z`;
+      let braid = '';
+      for (let i = 0; i < 7; i++) {
+        const t = i / 6;
+        const bx = cx + hw + 4 + Math.sin(t * 2.2) * 14;
+        const by = hy + 34 + t * 118;
+        const r = 11 - t * 3.5;
+        braid += `<ellipse cx="${n(bx + (i % 2 ? 3 : -3))}" cy="${n(by)}" rx="${n(r)}" ry="${n(r * 1.25)}" fill="${hairFill}" stroke="${ink}" stroke-width="1.2"/>`;
+      }
+      front += braid + `<path d="M${n(cx + hw + 16)} ${n(hy + 158)} l3 12 l-6 0z" fill="${hairFill}"/>`;
+      break;
+    }
     case 'bald':
       break;
   }
-  const hairBackEl = hairBack.startsWith('<') ? hairBack : hairBack ? `<path d="${hairBack}" fill="${ink}"/>` : '';
-  const hairTopEl = hairTop ? `<path d="${hairTop}" fill="${ink}"/>` : '';
+  const hairBackEl = hairBack.startsWith('<') ? hairBack : hairBack ? `<path d="${hairBack}" fill="${hairFill}"/>` : '';
+  const hairTopEl = hairTop ? `<path d="${hairTop}" fill="${hairFill}"/>` : '';
 
   let hat = '';
-  if (look.hat === 'fedora') {
+  let hoodBack = '';
+  if (look.hat === 'beanie') {
+    // W24: a knitted watch cap pulled down to the ears, with a turned-up cuff
+    hat =
+      `<path d="M${cx - hw - 5} ${hy - 14} C${cx - hw - 9} ${crown - 30} ${cx + hw + 9} ${crown - 30} ${cx + hw + 5} ${hy - 14}Z" fill="#161718"/>` +
+      `<path d="M${cx - hw - 7} ${hy - 30} Q${cx} ${hy - 40} ${cx + hw + 7} ${hy - 30} L${cx + hw + 6} ${hy - 12} Q${cx} ${hy - 20} ${cx - hw - 6} ${hy - 12}Z" fill="#1E1F20" stroke="#2B2A28" stroke-width="1.5"/>` +
+      Array.from({ length: 9 }, (_, i) => `<path d="M${n(cx - hw + 2 + i * hw * 0.24)} ${n(hy - 34 + Math.abs(i - 4) * 0.8)} v16" stroke="#2B2A28" stroke-width="1" opacity="0.8"/>`).join('');
+  } else if (look.hat === 'hood') {
+    // W24: a raised rain hood framing the face, the toggle strings hanging in front
+    hoodBack = `<path d="M${cx - hw - 20} 262 C${cx - hw - 30} ${hy + 30} ${cx - hw - 30} ${crown - 34} ${cx} ${crown - 34} C${cx + hw + 30} ${crown - 34} ${cx + hw + 30} ${hy + 30} ${cx + hw + 20} 262Z" fill="#1A201C"/>`;
+    hat = `<path d="M${cx - hw - 6} ${hy + 46} C${cx - hw - 16} ${hy - 20} ${cx - hw + 2} ${crown - 20} ${cx} ${crown - 20} C${cx + hw - 2} ${crown - 20} ${cx + hw + 16} ${hy - 20} ${cx + hw + 6} ${hy + 46}" fill="none" stroke="#222A24" stroke-width="13" stroke-linecap="round"/>` +
+      `<path d="M${cx - hw - 6} ${hy + 46} C${cx - hw - 16} ${hy - 20} ${cx - hw + 2} ${crown - 20} ${cx} ${crown - 20}" fill="none" stroke="${st.light}" stroke-width="1.4" opacity="0.35"/>`;
+    front += `<path d="M${cx - 16} 252 L${cx - 20} 318 M${cx + 16} 252 L${cx + 14} 312" stroke="#8C877C" stroke-width="1.8" opacity="0.8"/>` +
+      `<rect x="${cx - 24}" y="316" width="8" height="12" rx="3" fill="#2A2B2C"/><rect x="${cx + 10}" y="310" width="8" height="12" rx="3" fill="#2A2B2C"/>`;
+  } else if (look.hat === 'fedora') {
     hat =
       `<ellipse cx="${cx}" cy="${crown + 26}" rx="${hw + 44}" ry="13" fill="${ink}"/>` +
       `<path d="M${cx - hw - 4} ${crown + 26} C${cx - hw} ${crown - 34} ${cx - 12} ${crown - 30} ${cx} ${crown - 22} C${cx + 12} ${crown - 30} ${cx + hw} ${crown - 34} ${cx + hw + 4} ${crown + 26}Z" fill="${ink}"/>` +
@@ -111,6 +145,17 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
     collar = `<path d="M${cx - 23} 254 L${cx - 30} 280 L${cx - 4} 266Z M${cx + 23} 254 L${cx + 30} 280 L${cx + 4} 266Z" fill="#6E685C" opacity="0.6"/>`;
   }
 
+  if (look.extra === 'binoculars') {
+    // W24: field binoculars on their strap, resting on the chest
+    front +=
+      `<path d="M${cx - 26} 254 L${cx - 30} 300 M${cx + 26} 254 L${cx + 30} 300" stroke="#2B2A28" stroke-width="3" fill="none"/>` +
+      `<rect x="${cx - 36}" y="298" width="28" height="40" rx="7" fill="#1C1D1E" stroke="${st.light}" stroke-opacity="0.45" stroke-width="1.6"/>` +
+      `<rect x="${cx + 8}" y="298" width="28" height="40" rx="7" fill="#1C1D1E" stroke="${st.light}" stroke-opacity="0.45" stroke-width="1.6"/>` +
+      `<rect x="${cx - 9}" y="306" width="18" height="10" rx="2" fill="#101112"/>` +
+      `<ellipse cx="${cx - 22}" cy="336" rx="11" ry="3.5" fill="${st.light}" opacity="0.18"/><ellipse cx="${cx + 22}" cy="336" rx="11" ry="3.5" fill="${st.light}" opacity="0.18"/>` +
+      `<path d="M${cx - 33} 304 v28 M${cx + 11} 304 v28" stroke="${st.light}" stroke-width="1.4" opacity="0.4"/>`;
+  }
+
   const glasses = look.glasses
     ? `<g fill="none" stroke="${st.light}" stroke-width="1.6" opacity="0.75"><ellipse cx="${cx - 18}" cy="${hy + 4}" rx="13" ry="10"/><ellipse cx="${cx + 18}" cy="${hy + 4}" rx="13" ry="10"/><path d="M${cx - 5} ${hy + 3} q5 -4 10 0"/></g>` +
       `<path d="M${cx - 26} ${hy - 1} q4 -4 9 -4" stroke="#FFF5DC" stroke-width="1.6" opacity="0.6" fill="none"/>`
@@ -118,8 +163,8 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
 
   // the head turns around the neck; everything above the collar moves with it
   const headT = `rotate(${st.tilt} ${cx} 250) translate(0 ${st.drop})`;
-  const headGroup = `<g transform="${headT}">${hairBackEl}<path d="${neck}" fill="url(#${uid}-sk)"/>${ears}<path d="${head}" fill="url(#${uid}-sk)"/>${hairTopEl}${hat}${glasses}</g>`;
-  const figure = `${headGroup}<path d="${shoulders}" fill="url(#${uid}-cl)"/>${collar}`;
+  const headGroup = `<g transform="${headT}">${hoodBack}${hairBackEl}<path d="${neck}" fill="url(#${uid}-sk)"/>${ears}<path d="${head}" fill="url(#${uid}-sk)"/>${hairTopEl}${hat}${glasses}</g>`;
+  const figure = `${headGroup}<path d="${shoulders}" fill="url(#${uid}-cl)"/>${collar}${front}`;
 
   // the rim: the same silhouette stroked in the stage's light, kept to the lit side by a clip
   const lit = st.lightX < 0.4 ? 'left' : 'top';

@@ -184,8 +184,10 @@ test('two theories survive day 1: the scientist named as the Cuckoo, and the boa
 
 test('two theories into day 3: the scientist off on the jetty with no proof yet, the assistant warden alone in a hut that was empty', () => {
   const { st, s } = upTo(endOfDay(2));
-  for (const d of ['d-sv-count', 'd-sv-time', 'd-sv-liv', 'd-sv-arne', 'd-sv-key']) assert.ok(s.deductions[d]?.confirmed, d);
-  for (const d of ['d-sv-cuckoo', 'd-sv-wryneck', 'd-sv-mats', 'd-sv-rings']) assert.ok(!s.deductions[d]?.confirmed, d);
+  // W24: the Wryneck is day 2's second test of the rule (Mats is the Wryneck, so the Cuckoo is somebody else)
+  for (const d of ['d-sv-count', 'd-sv-time', 'd-sv-liv', 'd-sv-arne', 'd-sv-key', 'd-sv-wryneck']) assert.ok(s.deductions[d]?.confirmed, d);
+  for (const d of ['d-sv-cuckoo', 'd-sv-mats', 'd-sv-rings']) assert.ok(!s.deductions[d]?.confirmed, d);
+  assert.ok(!s.claims['c-sv-jorunn-key']?.broken, 'who the Cuckoo is still waits for the archive');
   assert.equal(st.suspects.mats.tiers['t-night'], 2, 'he says he was on the jetty');
   for (const f of ['f-sv-mats-jetty', 'f-sv-hut-empty']) assert.ok(f in s.facts, f);
   for (const f of ['f-sv-mast-mats', 'f-sv-first-2014', 'f-sv-first-2019']) assert.ok(!(f in s.facts), f);
@@ -241,6 +243,64 @@ test('the clock: the count sheet runs to half past twelve, the rain and the heat
   for (const f of ['f-sv-sevens', 'f-sv-rain-rule', 'f-sv-tue-rain', 'f-sv-hand-jv']) assert.ok(ids.includes(f), f);
   // the time of death is a second route: the recording, or the volunteer once she tells the truth
   assert.deepEqual(def.v2!.deductions.find((x) => x.id === 'd-sv-time')!.blanks!.find((b) => b.id === 'heard')!.accept, ['f-sv-rec-thud', 'f-sv-liv-2246']);
+});
+
+test('W24: the recorder is on the desk at nine, and the ideal day 1 no longer ends on it', () => {
+  // the first officer's note points at it from the first minute
+  const note = def.evidence.find((e) => e.id === 'ev-sv-incident')!.body!;
+  for (const l of ['en', 'tr'] as const) assert.ok(note.some((x) => /recorder|kayıt cihazı/.test(tx(x, l))), l);
+  // the ideal run sends the card before noon, and it still comes back with the night (the clock breaks on Friday)
+  const i = path.findIndex((x) => x.do === 'lab' && x.analysis === 'a-sv-audio');
+  const sent = runPath(def, path.slice(0, i + 1));
+  assert.deepEqual(sent.failures, []);
+  assert.ok(sent.st.v2!.day === 1 && sent.st.v2!.minute <= 150, `sent at ${sent.st.v2!.minute}`);
+  const job = sent.st.v2!.lab.find((j) => j.analysisId === 'a-sv-audio')!;
+  assert.ok(job.readyAt - job.submittedAt + sent.st.v2!.minute > def.v2!.clock.minutesPerDay, 'it comes with the night');
+  assert.ok(i < endDays[0] - 30, 'the recorder is not the last thing on Thursday');
+  const day1 = runPath(def, path.slice(0, endDays[0])).st.v2!.minute;
+  assert.ok(day1 <= 0.88 * def.v2!.clock.minutesPerDay, `day 1 uses ${day1}`);
+});
+
+test('W24: a player who missed the recorder on Thursday still has the time of death on Friday morning', () => {
+  const heath = (x: PathStep) => (x.do === 'travel' && x.to === 'loc-sv-heath') || ((x.do === 'inspect' || x.do === 'detail') && x.zone === 'z-sv-recorder') || (x.do === 'lab' && x.analysis === 'a-sv-audio');
+  // Thursday as the ideal run plays it, but the walk to the heath is an hour lost elsewhere
+  const day1 = path.slice(0, endDays[0] + 1).flatMap((x): PathStep[] => (x.do === 'travel' && x.to === 'loc-sv-heath' ? [{ do: 'wait', minutes: 40 }] : heath(x) ? [] : [x]));
+  const friday: PathStep[] = [
+    { do: 'nightChoice', option: 'fk-sv-seal' },
+    { do: 'travel', to: 'loc-sv-heath' },
+    { do: 'inspect', zone: 'z-sv-recorder' },
+    { do: 'detail', zone: 'z-sv-recorder', detail: 'dt-sv-label' },
+    { do: 'detail', zone: 'z-sv-recorder', detail: 'dt-sv-view' },
+    { do: 'travel', to: 'loc-sv-house' },
+    { do: 'interview', suspect: 'liv' },
+    { do: 'topic', suspect: 'liv', topic: 't-night' },
+    // her own name on the recorder breaks the story, and she hands the recording over herself
+    { do: 'present', suspect: 'liv', claim: 'c-sv-liv-slept', item: 'f-sv-recorder-ls' },
+    { do: 'leave', suspect: 'liv' },
+    { do: 'collect', evidence: 'ev-sv-recording', fact: 'f-sv-rec-quiet' },
+    { do: 'collect', evidence: 'ev-sv-recording', fact: 'f-sv-rec-thud' },
+    { do: 'collect', evidence: 'ev-sv-recording', fact: 'f-sv-rec-latch2' },
+    { do: 'deduce', deduction: 'd-sv-count', fills: { rain: '23:15', quiet: 'f-sv-rec-quiet', sheet: 'f-sv-tally-rain', so: 'o-ahead' } },
+    { do: 'deduce', deduction: 'd-sv-time', fills: { cry: '22:46', heard: 'f-sv-rec-thud', latch: '22:52' } },
+  ];
+  const r = runPath(def, [...day1, ...friday]);
+  assert.deepEqual(r.failures, []);
+  assert.ok(r.st.v2!.deductions['d-sv-time']?.confirmed);
+  assert.equal(r.st.v2!.day, 2);
+  assert.ok(r.st.v2!.minute <= 150, `Friday ${r.st.v2!.minute} min in (by 11:30)`);
+});
+
+test('W24: the Wryneck is day 2, a second test of the rule on the scientist, and a different fill from the Cuckoo', () => {
+  const g = upTo((x) => x.do === 'deduce' && x.deduction === 'd-sv-wryneck');
+  assert.equal(g.s.day, 2);
+  // one person, one bird: "she gave him two names" is refused
+  assert.notEqual(A.deduce(g.ctx(), 'd-sv-wryneck', { fills: { called: 'f-sv-mats-wryneck', entry: 'f-sv-nb-wryneck', who: 'mats', cuckoo: 'o-both' } }).outcome, 'confirmed');
+  assert.equal(A.deduce(g.ctx(), 'd-sv-wryneck', { fills: { called: 'f-sv-mats-wryneck', entry: 'f-sv-nb-wryneck', who: 'mats', cuckoo: 'o-other' } }).outcome, 'confirmed');
+  const blanks = (id: string) => def.v2!.deductions.find((d) => d.id === id)!.blanks!.map((b) => b.id).join(',');
+  assert.notEqual(blanks('d-sv-wryneck'), blanks('d-sv-cuckoo'));
+  // day 3 decodes only the Cuckoo
+  const day3 = path.slice(endDays[1]).filter((x) => x.do === 'deduce').map((x) => (x as { deduction: string }).deduction);
+  assert.ok(day3.includes('d-sv-cuckoo') && !day3.includes('d-sv-wryneck'));
 });
 
 test('the counter-move: she lays down the boathouse door; the coffee an hour before death rebuts it', () => {
