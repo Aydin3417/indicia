@@ -9,7 +9,8 @@
 import type { CaseRecordView, Career, CommendationGroup, CommendationView, Locale, StarKey, VerdictOutcome } from '../shared/api.ts';
 import type { SessionState } from './engine/state.ts';
 import type { CaseDefinition } from './engine/types.ts';
-import { proofNeeds } from './engine/v2/state.ts';
+import { clockLabel, hm, proofNeeds } from './engine/v2/state.ts';
+import type { CaseV2 } from './engine/types.ts';
 import type { DailyPlay, SessionSummary } from './store/store.ts';
 import { streakOf } from './cold/judge.ts';
 
@@ -143,7 +144,10 @@ export function buildCareer(inp: CareerInput): Career {
     const outcomes = runs.map((s) => s.career?.outcome).filter((o): o is VerdictOutcome => !!o);
     const days = runs.filter((s) => s.career && right(s)).map((s) => s.career!.day);
     const lies = runs.map((s) => s.career?.lies).filter((n): n is number => n !== undefined);
-    const open = inp.sessions.filter((s) => s.caseId === def.id && s.status !== 'closed' && s.userId === userId)
+    // W23 (PLAYTEST_V11): a run left open by a restart, then outlived by a closed run of the same case, is not
+    // "open" for the replay card ("Resume" sent the player back into the abandoned run of a case already closed)
+    const lastClose = Math.max(...runs.map((s) => s.updatedAt));
+    const open = inp.sessions.filter((s) => s.caseId === def.id && s.status !== 'closed' && s.userId === userId && s.updatedAt > lastClose)
       .sort((a, b) => b.updatedAt - a.updatedAt)[0];
     const v2 = def.v2;
     const needs = v2 ? proofNeeds(v2) : { firstTry: 0, deductions: 0 };
@@ -167,6 +171,8 @@ export function buildCareer(inp: CareerInput): Career {
         deductions: needs.deductions,
         deductionsTotal: v2?.deductions.length ?? 0,
         clockMinutes: v2 ? Math.ceil(v2.clock.days * v2.clock.minutesPerDay * (v2.finale.stars?.clockRemaining ?? 0.25)) : 0,
+        // W23: the same deadline the desk shows ("at the prosecutor by day 3, 13:07"), easier to aim for than minutes
+        ...(v2 ? { clockBy: clockDeadline(v2) } : {}),
       },
     });
   }
@@ -290,6 +296,15 @@ export function buildCareer(inp: CareerInput): Career {
     commendations: list,
     ranks: inp.ranks ?? [],
   };
+}
+
+/** The Clock star's deadline for a solo run, as the desk shows it: the latest day and time to reach the prosecutor. */
+export function clockDeadline(v2: CaseV2): { day: number; time: string } {
+  const perDay = v2.clock.minutesPerDay;
+  const total = v2.clock.days * perDay;
+  const latest = total - Math.ceil(total * (v2.finale.stars?.clockRemaining ?? 0.25));
+  const day = Math.min(v2.clock.days, Math.floor(latest / perDay) + 1);
+  return { day, time: clockLabel(hm(v2.clock.dayStart) + latest - (day - 1) * perDay) };
 }
 
 function dayAfter(day: string): string {

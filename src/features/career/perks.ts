@@ -49,9 +49,14 @@ export function closingNote(r: Pick<CaseRecordView, 'outcome' | 'fewestDays' | '
   };
 }
 
-/** Commendations earned by this investigation (the verdict's medal moment), in ladder order. */
-export const earnedBy = (list: readonly CommendationView[] | undefined, sessionId: string): CommendationView[] =>
-  (list ?? []).filter((c) => c.earned && c.sessionId === sessionId);
+/**
+ * Commendations earned by this investigation (the verdict's medal moment), in ladder order, except that the case's
+ * sealed secret comes first: it is the rarest, and the moment shows only the first few (W23: it used to be cut).
+ */
+export const earnedBy = (list: readonly CommendationView[] | undefined, sessionId: string): CommendationView[] => {
+  const mine = (list ?? []).filter((c) => c.earned && c.sessionId === sessionId);
+  return [...mine.filter((c) => c.group === 'secret'), ...mine.filter((c) => c.group !== 'secret')];
+};
 
 /** The dossier's order: earned first (newest first), then the open ones, sealed secrets last. */
 export function trophyOrder(list: readonly CommendationView[]): CommendationView[] {

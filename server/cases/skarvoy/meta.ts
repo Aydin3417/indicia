@@ -33,7 +33,7 @@ export const meta: CaseDefinition['meta'] = {
       'Her count sheet runs until half past twelve. Her notebook names nobody: only birds.',
     'Perşembe sabahı altıyı on geçe gönüllülerden biri, otuz dört yıldır Skarvøy kuş gözlem istasyonunun başında olan Rakel Hovde’yi eski fenerin dibinde buldu. ' +
       'Her sonbahar gecesi olduğu gibi, karanlıkta geçen ardıç kuşlarını saymak için tek başına yukarı çıkmıştı. ' +
-      'Sayım kâğıdı gece yarısını yarım saat geçeye kadar dolu. Defterinde hiç insan adı yok; yalnızca kuşlar.',
+      'Sayım kâğıdı gece yarısını yarım saat geçene kadar dolu. Defterinde hiç insan adı yok; yalnızca kuşlar.',
   ),
   // the seventh case (wave 22): the Detective Plus flagship
   tier: 'plus',

@@ -38,15 +38,21 @@ export interface NotebookProps {
   initialTab?: NotebookTab;
   /** render without its own vertical ScrollView (when placed inside another scroll view) */
   embedded?: boolean;
+  /** W23: open this item's document reader (the board's "Open it in the notebook"); `n` changes on every request */
+  openDoc?: { id: string; n: number };
 }
 
-export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fact', 'evidence', 'person'], initialTab = 'facts', embedded }: NotebookProps) {
+export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fact', 'evidence', 'person'], initialTab = 'facts', embedded, openDoc }: NotebookProps) {
   const picking = mode === 'pick' && !!onPick;
   const all: NotebookTab[] = ['facts', 'evidence', 'people'];
   const tabs = !picking ? all : all.filter((tb) => accept.includes(tb === 'facts' ? 'fact' : tb === 'evidence' ? 'evidence' : 'person'));
   const [tab, setTab] = useState<NotebookTab>(tabs.includes(initialTab) ? initialTab : tabs[0] ?? 'facts');
   const [person, setPerson] = useState<string | null>(null);
   const [doc, setDoc] = useState<string | null>(null);
+  useEffect(() => {
+    if (openDoc && view.notebook.evidence.some((e) => e.id === openDoc.id)) { setTab('evidence'); setDoc(openDoc.id); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openDoc?.id, openDoc?.n]);
   // tutorial coach (wave 10): off the Evidence tab, the notebook tip points at the Evidence tab itself
   const evTabRef = useRef<ComponentRef<typeof View>>(null);
   useCoachAnchor('coach-notebook', evTabRef, !picking && !doc && tab !== 'evidence');

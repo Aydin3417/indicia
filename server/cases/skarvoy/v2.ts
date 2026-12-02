@@ -60,7 +60,7 @@ export const skarvoyV2Layer: CaseV2 = {
       },
       {
         id: 'r-sv-means', kind: 'means',
-        defence: L('She leaned out over that rail every night to hear the high ones. I told her a hundred times. Sixty-three, in a rising wind.', 'Yüksektekileri duymak için her gece o korkuluktan sarkardı. Yüz kere söyledim. Altmış üç yaşında, artan bir rüzgârda.'),
+        defence: L('She leaned out over that rail every night to hear the high ones. I told her a hundred times. Sixty-three, in a rising wind.', 'Tepeden geçenleri duymak için her gece o korkuluktan sarkardı. Yüz kere söyledim. Altmış üç yaşında, artan bir rüzgârda.'),
         prompt: L('Show that she was put over the rail.', 'Korkuluktan atıldığını göster.'),
         // two pieces: the conclusion, and a thing from her body or the boards that bears it out
         accept: ['d-sv-pushed'],
@@ -75,7 +75,7 @@ export const skarvoyV2Layer: CaseV2 = {
       },
       {
         id: 'r-sv-lie', kind: 'lie',
-        defence: L('I was in the hut writing up the day. If you want whoever took her coffee, it’s in her book: the Cuckoo. Ask Mats.', 'Kulübede günü yazıyordum. Kahvesini kimin götürdüğünü arıyorsanız defterinde yazıyor: Guguk Kuşu. Mats’e sorun.'),
+        defence: L('I was in the hut writing up the day. If you want whoever took her coffee, it’s in her book: the Cuckoo. Ask Mats.', 'Kulübede günü yazıyordum. Kahvesini kimin götürdüğünü arıyorsanız defterinde yazıyor: Guguk Kuşu. Mats’a sorun.'),
         prompt: L('Show who the Cuckoo is.', 'Guguk Kuşu’nun kim olduğunu göster.'),
         accept: ['d-sv-cuckoo', 'f-sv-jorunn-knew', 'f-sv-first-2014'],
         assist: ['d-sv-cuckoo'], refutes: ['s-sv-jorunn-key', 's-sv-jorunn-hut'],
@@ -99,7 +99,7 @@ export const skarvoyV2Layer: CaseV2 = {
       },
       {
         id: 'r-sv-motive', kind: 'motive',
-        defence: L('Why would I hurt her? She was handing me the station this winter. I had everything to lose.', 'Ona neden zarar vereyim? Bu kış istasyonu bana devrediyordu. Kaybedecek her şey bendeydi.'),
+        defence: L('Why would I hurt her? She was handing me the station this winter. I had everything to lose.', 'Ona neden zarar vereyim? Bu kış istasyonu bana devrediyordu. Kaybedecek her şeyi olan bendim.'),
         prompt: L('Show what Thursday morning would have cost her.', 'Perşembe sabahının ona neye mal olacağını göster.'),
         accept: ['d-sv-rings', 'f-sv-recovery', 'f-sv-burned', 'f-sv-buyer', 'f-sv-jorunn-sold'],
         assist: ['d-sv-rings'], refutes: ['s-sv-jorunn-owl'],
@@ -151,9 +151,10 @@ export const skarvoyV2Layer: CaseV2 = {
       },
     },
     // three quarters of the fifteen questions: the airtight case may skip the side question and two others
-    // three days: day 3 still has real work after the archive and the warrant, so the Clock star asks for a little
-    // under a fifth of the budget left (a quarter would leave day 3 nothing but the prosecutor)
-    stars: { proofDeductions: 0.75, clockRemaining: 0.18 },
+    // three days: day 3 still has real work after the archive and the warrant. W23 (PLAYTEST_V11): 18 % left meant
+    // "at the prosecutor by day 3, 12:27" with the ideal run at 11:55, 32 minutes of slack for a human over a 120-step
+    // case; 15 % moves it to 13:07 (72 minutes, Kessler's margin). The ideal run still leaves 20 %.
+    stars: { proofDeductions: 0.75, clockRemaining: 0.15 },
   },
 
   // The first story event whose requirement is met fires; the fork is a separate channel.
@@ -180,10 +181,10 @@ export const skarvoyV2Layer: CaseV2 = {
           {
             id: 'fk-sv-cross', label: L('Break the seal and take him across yourself', 'Mührü kır, onu kendin geçir'), minutes: 120,
             text: L(
-              'You sit in the stern while Arne takes his boat across the black water, slowly, the way he did on Wednesday. On the way he talks. You start Friday two hours late.',
-              'Arne tekneyi kara sudan, çarşamba gecesi yaptığı gibi ağır ağır geçirirken sen kıçta oturursun. Yolda konuşur. Cumaya iki saat geç başlarsın.',
+              'You sit in the stern while Arne takes his boat across the black water, slowly, the way he did on Wednesday. On the way he talks; at the ward the night nurse lets you read Wednesday’s log. You start Friday two hours late.',
+              'Arne tekneyi kara sudan, çarşamba gecesi yaptığı gibi ağır ağır geçirirken sen kıçta oturursun. Yolda konuşur; serviste gece hemşiresi çarşamba gecesinin defterini okumana izin verir. Cumaya iki saat geç başlarsın.',
             ),
-            grants: { evidence: ['ev-sv-arne2'] },
+            grants: { evidence: ['ev-sv-arne2', 'ev-sv-wardlog'] },
           },
         ],
       },
@@ -193,7 +194,7 @@ export const skarvoyV2Layer: CaseV2 = {
       title: L('Rakel’s sister rings', 'Rakel’in kız kardeşi arıyor'),
       text: L(
         'At 21:30 Gunn Hovde rings from Tromsø. “She’s named people for birds since she was nine. Never for what they were like, Detective; she thought that was cheap. There was a rule. She wrote it in her very first book.”',
-        'Saat 21:30’da Gunn Hovde Tromsø’den arıyor. “Dokuz yaşından beri insanlara kuş adı verirdi. Neye benzediklerine göre asla, Komiser; bunu ucuz bulurdu. Bir kuralı vardı. En ilk defterine yazmıştı.”',
+        'Saat 21:30’da Gunn Hovde Tromsø’den arıyor. “Dokuz yaşından beri insanlara kuş adı verirdi. Neye benzediklerine göre asla, Komiser; bunu ucuz bulurdu. Bir kuralı vardı. Ta ilk defterine yazmıştı.”',
       ),
     },
     {
@@ -234,20 +235,39 @@ export const skarvoyV2Layer: CaseV2 = {
         ],
       },
     },
+    // W23 (PLAYTEST_V11): the night-1 fork has a human consequence the player hears about. Eva Rønning dies on
+    // Friday morning either way; whether Arne was there depends on the boat. Only the first matching story event
+    // fires, so each night-2 event comes in two versions: Arne crossed with you (you hold his statement) or not.
+    {
+      id: 'n2-sv-jorunn-eva', afterDay: 2, requires: { deductions: ['d-sv-count'], evidence: ['ev-sv-arne2'] },
+      title: L('The ward, then the assistant warden', 'Önce servis, sonra müdür yardımcısı'),
+      text: L(
+        'At 19:00 Henny Sørli rings from the ward before her shift: Eva Rønning died at twenty to six this morning. Arne was holding her hand. “Tell the detective thank you,” he said. It was all he said. At 21:15 Jorunn Vik rings the desk to offer to help you read Rakel’s notebook tomorrow. “Nobody alive knows her birds better than I do, Detective.”',
+        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Arne elini tutuyordu. “Komisere teşekkür ettiğimi söyleyin,” dedi. Başka bir şey söylemedi. Saat 21:15’te Jorunn Vik masayı arıyor; yarın Rakel’in defterini okumana yardım etmeyi öneriyor. “Onun kuşlarını yaşayanlar içinde benden iyi bilen yok, Komiser.”',
+      ),
+    },
     {
       id: 'n2-sv-jorunn', afterDay: 2, requires: { deductions: ['d-sv-count'] },
-      title: L('The assistant warden rings', 'Müdür yardımcısı arıyor'),
+      title: L('The ward, then the assistant warden', 'Önce servis, sonra müdür yardımcısı'),
       text: L(
-        'At 21:15 Jorunn Vik rings the desk to offer to help you read Rakel’s notebook tomorrow. “Nobody alive knows her birds better than I do, Detective.”',
-        'Saat 21:15’te Jorunn Vik masayı arıyor; yarın Rakel’in defterini okumana yardım etmeyi öneriyor. “Onun kuşlarını yaşayanlar içinde benden iyi bilen yok, Komiser.”',
+        'At 19:00 Henny Sørli rings from the ward before her shift: Eva Rønning died at twenty to six this morning. The launch brought Arne in at a quarter to eight. He sat with her another hour and asked nobody anything. At 21:15 Jorunn Vik rings the desk to offer to help you read Rakel’s notebook tomorrow. “Nobody alive knows her birds better than I do, Detective.”',
+        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Polis teknesi Arne’yi sekize çeyrek kala getirdi. Bir saat daha yanında oturdu, kimseye bir şey sormadı. Saat 21:15’te Jorunn Vik masayı arıyor; yarın Rakel’in defterini okumana yardım etmeyi öneriyor. “Onun kuşlarını yaşayanlar içinde benden iyi bilen yok, Komiser.”',
+      ),
+    },
+    {
+      id: 'n-sv-day2-eva', afterDay: 2, requires: { evidence: ['ev-sv-arne2'] },
+      title: L('Night desk', 'Gece masası'),
+      text: L(
+        'At 19:00 Henny Sørli rings from the ward before her shift: Eva Rønning died at twenty to six this morning. Arne was holding her hand. “Tell the detective thank you,” he said. It was all he said. The night desk leaves a note: the coroner’s officer has the accident form typed. He will sign it on Saturday afternoon unless told otherwise.',
+        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Arne elini tutuyordu. “Komisere teşekkür ettiğimi söyleyin,” dedi. Başka bir şey söylemedi. Gece masası bir not bırakmış: adli tıp memuru kaza formunu yazdırmış. Aksi söylenmezse cumartesi öğleden sonra imzalayacak.',
       ),
     },
     {
       id: 'n-sv-day2', afterDay: 2,
       title: L('Night desk', 'Gece masası'),
       text: L(
-        'The night desk leaves a note: the coroner’s officer has the accident form typed. He will sign it on Saturday afternoon unless told otherwise.',
-        'Gece masası bir not bırakmış: adli tıp memuru kaza formunu yazdırmış. Aksi söylenmezse cumartesi öğleden sonra imzalayacak.',
+        'At 19:00 Henny Sørli rings from the ward before her shift: Eva Rønning died at twenty to six this morning. The launch brought Arne in at a quarter to eight. He sat with her another hour and asked nobody anything. The night desk leaves a note: the coroner’s officer has the accident form typed. He will sign it on Saturday afternoon unless told otherwise.',
+        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Polis teknesi Arne’yi sekize çeyrek kala getirdi. Bir saat daha yanında oturdu, kimseye bir şey sormadı. Gece masası bir not bırakmış: adli tıp memuru kaza formunu yazdırmış. Aksi söylenmezse cumartesi öğleden sonra imzalayacak.',
       ),
     },
   ],

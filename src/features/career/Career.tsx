@@ -151,7 +151,8 @@ export function ReplayPull({ record, compact, detectiveOnly }: { record: CaseRec
   };
   const how = (k: StarKey) => (k === 'truth' ? t('career.how.truth')
     : k === 'proof' ? t('career.how.proof', { first: record.needs.firstTry, rounds: record.needs.rounds, d: record.needs.deductions, dt: record.needs.deductionsTotal })
-    : t('career.how.clock', { time: fmtMinutes(t, record.needs.clockMinutes) }));
+    : record.needs.clockBy ? t('career.how.clockBy', { day: record.needs.clockBy.day, time: record.needs.clockBy.time })
+      : t('career.how.clock', { time: fmtMinutes(t, record.needs.clockMinutes) }));
   return (
     <View style={{ marginTop: space.md, gap: space.sm }} testID={`replay-${record.caseId}`}>
       {left <= 0 ? <T v="small" style={{ color: color.greenBright }}>{t('career.left.none')}</T> : (
@@ -186,7 +187,7 @@ export function ReplayPull({ record, compact, detectiveOnly }: { record: CaseRec
   );
 }
 
-export function CaseFiles({ career, rankIndex }: { career: Career; rankIndex: number }) {
+export function CaseFiles({ career, rankIndex, caseNumbers }: { career: Career; rankIndex: number; caseNumbers?: Record<string, string> }) {
   const t = useT();
   const stamp = hasPerk(rankIndex, 'stamp');
   return (
@@ -197,7 +198,7 @@ export function CaseFiles({ career, rankIndex }: { career: Career; rankIndex: nu
           <Card key={r.caseId}>
             <Pressable onPress={() => router.push(`/desk/${r.sessionId}/finale`)} accessibilityRole="button" accessibilityLabel={`${r.title}, ${t('career.verdictLink')}`} style={s.fileHead}>
               {coverArt(r.caseId) ? <ArtBox art={coverArt(r.caseId)} width={40} height={54} style={s.thumb} />
-                : <DrawnCover caseId={r.caseId} width={40} height={54} clearTop={0.02} clearBottom={0.02} style={s.thumb} />}
+                : <DrawnCover caseId={r.caseId} caseNumber={caseNumbers?.[r.caseId]} width={40} height={54} clearTop={0.02} clearBottom={0.02} style={s.thumb} />}
               <View style={{ flex: 1, minWidth: 0 }}>
                 <T v="heading" numberOfLines={1}>{r.title}</T>
                 <T v="small" style={{ marginTop: 2 }} numberOfLines={2}>{noteLine(t, r)}</T>
@@ -313,12 +314,21 @@ export function VerdictMedals({ sessionId, profile, delay = 0 }: { sessionId: st
   const list = earnedBy(profile?.career?.commendations, sessionId);
   if (!list.length) return null;
   const STEP = 520;
+  const SHOWN = 6;
   return (
     <Appear delay={delay} style={s.verdictBox}>
       <View testID="verdict-medals">
         <Eyebrow tint={color.amber}>{t('career.verdict.eyebrow')}</Eyebrow>
         <T v="small" style={{ marginTop: 2, marginBottom: space.sm }}>{list.length === 1 ? t('career.verdict.one') : t('career.verdict.many', { n: list.length })}</T>
-        {list.slice(0, 6).map((c, i) => <MedalPin key={c.id} c={c} delay={delay + 200 + i * STEP} first={i === 0} />)}
+        {list.slice(0, SHOWN).map((c, i) => <MedalPin key={c.id} c={c} delay={delay + 200 + i * STEP} first={i === 0} />)}
+        {/* W23: "the Chief signed 8" with six on screen read as two missing; say where the rest are */}
+        {list.length > SHOWN ? (
+          <Pressable onPress={() => router.push('/hq/dossier')} accessibilityRole="link" hitSlop={6} style={{ marginTop: space.sm }}>
+            <Appear delay={delay + 200 + SHOWN * STEP}>
+              <T v="small" style={{ color: color.amber }}>{t('career.verdict.more', { n: list.length - SHOWN })}</T>
+            </Appear>
+          </Pressable>
+        ) : null}
       </View>
     </Appear>
   );

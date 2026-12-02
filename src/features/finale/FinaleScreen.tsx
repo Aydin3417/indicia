@@ -22,6 +22,7 @@ import { playSound } from '../../sound';
 import { useMusic, verdictMusic } from '../../sound/music';
 import { router } from 'expo-router';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { RANK_SEEN } from '../../state/rankSeen';
 import { useT } from '../../i18n';
 import { useHq } from '../../state/hq';
 import { nextCase } from '../../state/catalog';
@@ -1012,8 +1013,6 @@ function RankBar({ t, delay }: { t: Translate; delay: number }) {
   );
 }
 
-/** The device's last shown rank index (W18-J rank-up moment). */
-const RANK_SEEN = 'indicia.rankSeen.v1';
 
 /** A seal pressed in: from 1.35x and faint to 1x with a small overshoot, `delay` ms in. Off: renders its child as is. */
 function Seal({ on, delay, children }: { on: boolean; delay: number; children: ReactNode }) {

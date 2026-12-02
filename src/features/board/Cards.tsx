@@ -13,6 +13,9 @@ import type { Translate } from '../../i18n';
 import { color, font } from '../../theme/tokens';
 import { G, type Board, type BoardCard, type TimelineSlot } from './model';
 
+/** W23: capitals in the board's language ("ŞÜPHELİ", not "ŞÜPHELI"; "DELİL", not "DELIL"). */
+export const upper = (s: string, t: Translate) => s.toLocaleUpperCase(t('board.locale'));
+
 const paper = '#E9E3D3';
 const paperShade = '#D6CDB7';
 const manila = '#CDB47F';
@@ -48,10 +51,10 @@ export function CardShadow() {
   return <View style={s.shadow} pointerEvents="none" />;
 }
 
-function Stamp({ label, tint, rotate = -8, style }: { label: string; tint: string; rotate?: number; style?: object }) {
+function Stamp({ label, tint, rotate = -8, style, t }: { label: string; tint: string; rotate?: number; style?: object; t: Translate }) {
   return (
     <View style={[s.stamp, { borderColor: tint, transform: [{ rotate: `${rotate}deg` }] }, style]} pointerEvents="none">
-      <Text style={[s.stampText, { color: tint }]} numberOfLines={1}>{label.toUpperCase()}</Text>
+      <Text style={[s.stampText, { color: tint }]} numberOfLines={1}>{upper(label, t)}</Text>
     </View>
   );
 }
@@ -59,7 +62,7 @@ function Stamp({ label, tint, rotate = -8, style }: { label: string; tint: strin
 export const CardView = memo(function CardView({ card, view, t, victimLabel }: { card: BoardCard; view: InvestigationView; t: Translate; victimLabel: string }) {
   switch (card.kind) {
     case 'victim':
-    case 'suspect': return <PortraitPin card={card} label={card.kind === 'victim' ? victimLabel : t('board.suspect')} />;
+    case 'suspect': return <PortraitPin card={card} label={card.kind === 'victim' ? victimLabel : t('board.suspect')} t={t} />;
     case 'person': return <PersonPin card={card} t={t} />;
     case 'place': return <PlacePin card={card} view={view} t={t} />;
     case 'evidence': return <EvidencePin card={card} />;
@@ -69,7 +72,7 @@ export const CardView = memo(function CardView({ card, view, t, victimLabel }: {
   }
 });
 
-function PortraitPin({ card, label }: { card: BoardCard; label: string }) {
+function PortraitPin({ card, label, t }: { card: BoardCard; label: string; t: Translate }) {
   const a = card.art!;
   const victim = card.kind === 'victim';
   return (
@@ -79,7 +82,7 @@ function PortraitPin({ card, label }: { card: BoardCard; label: string }) {
         {victim ? <View style={s.victimBand} pointerEvents="none" /> : null}
       </View>
       <Text style={s.photoName} numberOfLines={1}>{card.title}</Text>
-      <Text style={[s.photoRole, victim && { color: color.stamp }]} numberOfLines={1}>{label.toUpperCase()}{card.meta ? ` · ${card.meta}` : ''}</Text>
+      <Text style={[s.photoRole, victim && { color: color.stamp }]} numberOfLines={1}>{upper(label, t)}{card.meta ? ` · ${card.meta}` : ''}</Text>
     </View>
   );
 }
@@ -92,7 +95,7 @@ function PersonPin({ card, t }: { card: BoardCard; t: Translate }) {
         <FaceCrop id={a.id} size={48} initials={a.initials} />
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={s.handName} numberOfLines={2}>{card.title}</Text>
-          <Text style={s.src} numberOfLines={1}>{t('board.witness').toUpperCase()}</Text>
+          <Text style={s.src} numberOfLines={1}>{upper(t('board.witness'), t)}</Text>
         </View>
       </View>
       {card.meta ? <Text style={[s.small, { marginTop: 6 }]} numberOfLines={2}>{card.meta}</Text> : null}
@@ -116,7 +119,7 @@ function PlacePin({ card, view, t }: { card: BoardCard; view: InvestigationView;
         <PlatePicture view={view} id={card.ref} w={card.w - 16} h={84} />
       </View>
       <Text style={s.photoName} numberOfLines={1}>{card.title}</Text>
-      <Text style={s.photoRole} numberOfLines={1}>{t('board.place').toUpperCase()}</Text>
+      <Text style={s.photoRole} numberOfLines={1}>{upper(t('board.place'), t)}</Text>
     </View>
   );
 }
@@ -146,7 +149,7 @@ function FactPin({ card, t }: { card: BoardCard; t: Translate }) {
   return (
     <View style={[s.fill, s.slip]}>
       <View style={s.slipHead}>
-        <Text style={s.src} numberOfLines={1}>{t(`board.src.${card.source ?? 'start'}`).toUpperCase()}{card.meta ? ` · ${card.meta}` : ''}</Text>
+        <Text style={s.src} numberOfLines={1}>{upper(t(`board.src.${card.source ?? 'start'}`), t)}{card.meta ? ` · ${card.meta}` : ''}</Text>
         {card.tag ? <Text style={s.time}>{card.tag}</Text> : null}
       </View>
       <Text style={s.factText} numberOfLines={4}>{card.title}</Text>
@@ -164,13 +167,13 @@ function DeductionPin({ card, t }: { card: BoardCard; t: Translate }) {
       <View style={s.indexMargin} />
       {done ? (
         <>
-          <Text style={s.indexTitle} numberOfLines={1}>{card.body}</Text>
+          <Text style={s.indexTitle} numberOfLines={1}>{upper(card.body ?? '', t)}</Text>
           <Text style={s.indexText} numberOfLines={4}>{card.title}</Text>
-          <Stamp label={t('board.stamp.proven')} tint={color.stamp} rotate={-9} style={{ position: 'absolute', right: 8, bottom: 8 }} />
+          <Stamp t={t} label={t('board.stamp.proven')} tint={color.stamp} rotate={-9} style={{ position: 'absolute', right: 8, bottom: 8 }} />
         </>
       ) : (
         <>
-          <Text style={[s.indexTitle, { color: pencil }]} numberOfLines={1}>{t('board.stamp.open')}</Text>
+          <Text style={[s.indexTitle, { color: pencil }]} numberOfLines={1}>{upper(t('board.stamp.open'), t)}</Text>
           <Text style={[s.indexText, { color: pencil, fontFamily: font.serifItalic }]} numberOfLines={2}>{card.title}</Text>
           <Text style={s.query}>?</Text>
         </>
@@ -185,7 +188,7 @@ function ContradictionPin({ card, t }: { card: BoardCard; t: Translate }) {
     <View style={[s.fill, s.slip, { backgroundColor: '#E2DACA' }]}>
       <Text style={[s.src, { marginTop: 12 }]} numberOfLines={1}>“ ”</Text>
       <Text style={s.lie} numberOfLines={4}>{card.title}</Text>
-      <Stamp label={t(broken ? 'board.stamp.broken' : 'board.stamp.caught')} tint={broken ? color.stamp : '#7A5A2A'} rotate={-12} style={{ position: 'absolute', right: 6, bottom: 6 }} />
+      <Stamp t={t} label={t(broken ? 'board.stamp.broken' : 'board.stamp.caught')} tint={broken ? color.stamp : '#7A5A2A'} rotate={-12} style={{ position: 'absolute', right: 6, bottom: 6 }} />
     </View>
   );
 }
@@ -246,7 +249,7 @@ const s = StyleSheet.create({
   indexTop: { position: 'absolute', left: 0, right: 0, top: 33, height: 1.5, backgroundColor: margin, opacity: 0.8 },
   indexRule: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: rule, opacity: 0.55 },
   indexMargin: { position: 'absolute', left: 14, top: 0, bottom: 0, width: 1, backgroundColor: margin, opacity: 0.5 },
-  indexTitle: { fontFamily: font.mono, fontSize: 9, letterSpacing: 0.8, color: color.inkDim, marginTop: 4, textTransform: 'uppercase' },
+  indexTitle: { fontFamily: font.mono, fontSize: 9, letterSpacing: 0.8, color: color.inkDim, marginTop: 4 },
   indexText: { fontFamily: font.serif, fontSize: 14, lineHeight: 19, color: color.ink, marginTop: 9, paddingRight: 4 },
   query: { position: 'absolute', right: 14, bottom: 2, fontFamily: font.serifItalic, fontSize: 40, color: '#8C877C' },
   lie: {

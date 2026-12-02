@@ -315,6 +315,43 @@ test('the moral fork after day 1: keep the boat sealed, or take the boatman to h
   for (const o of def.v2!.nightEvents!.find((n) => n.id === 'n1-sv-ward')!.choice!.options) for (const l of ['en', 'tr'] as const) assert.doesNotMatch(tx(o.text, l), /right|wrong|doğru|yanlış/i);
 });
 
+test('W23: the moral fork has a consequence: the ward log comes with the crossing, and night 2 says how Eva died', () => {
+  // the ideal run keeps the boat sealed: night 2 tells you Arne came by the launch, too late
+  const ideal = runPath(def, path.slice(0, endDays[1] + 1));
+  assert.deepEqual(ideal.failures, []);
+  const nightOf = (st: typeof ideal.st, day: number) => st.v2!.reports.find((r) => r.day === day)?.night?.id;
+  assert.equal(nightOf(ideal.st, 2), 'n2-sv-jorunn');
+  // the same two days with the seal broken: the night nurse's log is in your hands, and Arne was holding her hand
+  const alt = path.slice(0, endDays[1] + 1).map((x) => (x.do === 'nightChoice' && x.option === 'fk-sv-seal' ? { ...x, option: 'fk-sv-cross' } : x));
+  const r = runPath(def, alt);
+  assert.ok('ev-sv-wardlog' in r.st.evidence, 'you read the ward log at the nurses’ station');
+  // nothing is lost but the plotter (the crossing replaces it), and the boatman can still be cleared
+  for (const f of r.failures) assert.match(f.what, /ev-sv-track|f-sv-track|d-sv-arne/, JSON.stringify(f));
+  assert.equal(nightOf(r.st, 2), 'n2-sv-jorunn-eva');
+  const said = (id: string, l: 'en' | 'tr') => tx(def.v2!.nightEvents!.find((n) => n.id === id)!.text, l);
+  assert.match(said('n2-sv-jorunn-eva', 'en'), /holding her hand/);
+  assert.match(said('n2-sv-jorunn', 'en'), /launch brought Arne/);
+  for (const id of ['n2-sv-jorunn-eva', 'n2-sv-jorunn', 'n-sv-day2-eva', 'n-sv-day2']) for (const l of ['en', 'tr'] as const) assert.doesNotMatch(said(id, l), /right|wrong|doğru|yanlış/i, id);
+});
+
+test('W23: the sharp day-1 reading of the notebook catches the false key for free; only the archive breaks it', () => {
+  const g = upTo((x) => x.do === 'present' && x.suspect === 'jorunn' && x.claim === 'c-sv-jorunn-key');
+  A.interviewStart(g.ctx(), 'jorunn');
+  // the Wryneck wants the series: that is the scientist, so the Cuckoo is the other one off Monday's boat
+  const body = def.evidence.find((x) => x.id === 'ev-sv-notebook')!.body!;
+  const li = body.findIndex((l) => markedFacts(tx(l, 'en')).includes('f-sv-nb-wryneck'));
+  A.collect(g.ctx(), 'ev-sv-notebook', `${li}.0`);
+  const p = g.s.interviews.jorunn.patience;
+  const before = g.s.minute;
+  const c = A.present(g.ctx(), 'jorunn', 'c-sv-jorunn-key', 'f-sv-nb-wryneck');
+  assert.equal(c.outcome, 'caught');
+  assert.equal(c.cost, 0);
+  assert.equal(g.s.minute, before, 'being right early costs no time');
+  assert.equal(g.s.interviews.jorunn.patience, p, '…and no patience');
+  assert.ok(g.s.claims['c-sv-jorunn-key']?.caught);
+  assert.ok(!g.s.claims['c-sv-jorunn-key']?.broken, 'the decode still needs the archive');
+});
+
 test('the duel on day 3: the assistant warden breaks on the decode, and her last story is caught for free', () => {
   const { st, s, ctx } = upTo((x) => x.do === 'present' && x.suspect === 'jorunn' && x.claim === 'c-sv-jorunn-hut');
   A.interviewStart(ctx(), 'jorunn');
