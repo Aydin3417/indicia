@@ -1,0 +1,105 @@
+// W20-A: a designed cover for a case without its painted poster. A case file under a desk lamp: the folder with its
+// tab, a typed sheet, the case's key object lit in brass and its accent light, the file-number stamp, grain and
+// vignette. The top stays dark and empty (the title is set there, like on the painted posters, ART_BIBLE §4).
+import { caseLook } from './config';
+import { placeMotif } from './motifs';
+import { FONT, INK, grain, hash, hatch, n, o2, rng, stamp, svgRoot } from './svg';
+
+export interface CoverOpts {
+  /** "HCID 52-1128": printed on the stamp (left out when unknown) */
+  caseNumber?: string;
+  /** fraction of the height kept clear at the top (title) and at the foot (tagline strip) */
+  clearTop?: number;
+  clearBottom?: number;
+}
+
+/** The cover for `caseId` drawn for a box of w × h (any aspect; the composition follows the free band). */
+export function coverSvg(caseId: string, w: number, h: number, opts: CoverOpts = {}): string {
+  const W = 600;
+  const H = Math.max(300, Math.round((W * h) / Math.max(1, w)));
+  const look = caseLook(caseId);
+  const seed = hash(caseId);
+  const r = rng(seed);
+  const id = `c${(seed % 99991).toString(36)}`;
+  const top = H * (opts.clearTop ?? 0.3);
+  const bottom = H * (1 - (opts.clearBottom ?? 0.08));
+  const band = Math.max(120, bottom - top);
+  const cy = top + band * 0.52;
+  const cx = W * (0.5 + (r() - 0.5) * 0.08);
+  const motifSize = Math.min(W * 0.62, band * 1.05);
+
+  const motif = placeMotif(look.motif, { id: `${id}m`, accent: look.accent, seed: seed ^ 0x5bd1 }, cx, cy - band * 0.04, motifSize, (r() - 0.5) * 10);
+  const second = look.second
+    ? placeMotif(look.second, { id: `${id}s`, accent: look.accent, seed: seed ^ 0x9e37 }, cx + W * 0.27, cy + band * 0.3, motifSize * 0.42, 24 + r() * 10)
+    : { defs: '', body: '' };
+
+  const defs =
+    `<radialGradient id="${id}-lamp" gradientUnits="userSpaceOnUse" cx="${n(cx)}" cy="${n(cy - band * 0.1)}" r="${n(W * 0.78)}">` +
+    `<stop offset="0" stop-color="${INK.lamp}" stop-opacity="0.34"/><stop offset="0.35" stop-color="${INK.lampDeep}" stop-opacity="0.28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="${id}-rim" cx="0.82" cy="0.18" r="0.7"><stop offset="0" stop-color="${look.accent}" stop-opacity="0.16"/><stop offset="1" stop-color="${look.accent}" stop-opacity="0"/></radialGradient>` +
+    `<radialGradient id="${id}-vig" cx="0.5" cy="0.55" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.82"/></radialGradient>` +
+    `<linearGradient id="${id}-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08090A" stop-opacity="0.95"/><stop offset="1" stop-color="#08090A" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="${id}-folder" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#4A3D2B"/><stop offset="1" stop-color="#211B13"/></linearGradient>` +
+    motif.defs +
+    second.defs;
+
+  // the folder lies under the lamp, a little askew, its tab up and to the left
+  const fw = W * 0.86;
+  const fh = Math.min(band * 0.92, W * 0.75);
+  const fx = cx - fw / 2;
+  const fy = cy - fh * 0.42;
+  const tilt = -4 + r() * 3;
+  const lines = Array.from({ length: 7 }, (_, i) => {
+    const lw = (0.35 + r() * 0.5) * fw * 0.6;
+    return `M${n(fx + fw * 0.2)} ${n(fy - fh * 0.06 + 18 + i * 13)}h${n(lw)}`;
+  }).join('');
+  const folder =
+    `<g transform="rotate(${n(tilt)} ${n(cx)} ${n(cy)})">` +
+    // shadow, back cover, the typed sheet sliding out, front cover with its tab
+    `<rect x="${n(fx + 10)}" y="${n(fy + 14)}" width="${n(fw)}" height="${n(fh)}" rx="4" fill="#000" opacity="0.55"/>` +
+    `<rect x="${n(fx)}" y="${n(fy - fh * 0.04)}" width="${n(fw)}" height="${n(fh)}" rx="4" fill="#2A2219"/>` +
+    `<g transform="rotate(${n(3 + r() * 2)} ${n(cx)} ${n(fy)})">` +
+    `<rect x="${n(fx + fw * 0.14)}" y="${n(fy - fh * 0.12)}" width="${n(fw * 0.7)}" height="${n(fh * 0.6)}" fill="#B9AF98"/>` +
+    `<rect x="${n(fx + fw * 0.14)}" y="${n(fy - fh * 0.12)}" width="${n(fw * 0.7)}" height="${n(fh * 0.6)}" fill="#000" opacity="0.35"/>` +
+    `<path d="${lines}" stroke="#2B2620" stroke-width="3" opacity="0.55"/>` +
+    `</g>` +
+    `<path d="M${n(fx)} ${n(fy + 22)} h${n(fw * 0.08)} l10 -22 h${n(fw * 0.26)} l10 22 H${n(fx + fw)} V${n(fy + fh)} H${n(fx)}z" fill="url(#${id}-folder)" stroke="#120E09" stroke-width="2"/>` +
+    `<text x="${n(fx + fw * 0.11)}" y="${n(fy + 15)}" font-family="${FONT.mono}" font-size="11" letter-spacing="2.4" fill="${INK.brass}" opacity="0.85">HALLSTEDT CID</text>` +
+    `<path d="M${n(fx + 14)} ${n(fy + 40)} H${n(fx + fw - 14)}" stroke="${INK.brass}" stroke-width="0.8" opacity="0.25"/>` +
+    `<path d="${hatch(fx, fy + fh * 0.55, fw, fh * 0.45, 7, 60)}" stroke="#000" stroke-width="1" opacity="0.18"/>` +
+    // a paperclip
+    `<path d="M${n(fx + fw * 0.78)} ${n(fy - fh * 0.1)} v${n(fh * 0.2)} a7 7 0 0 0 14 0 v${n(-fh * 0.22)} a5 5 0 0 0 -10 0 v${n(fh * 0.17)}" fill="none" stroke="${INK.brass}" stroke-width="2.2" opacity="0.8"/>` +
+    `</g>`;
+
+  const stampText = (opts.caseNumber ?? '').toUpperCase() || 'CASE FILE';
+  const stampSize = Math.min(20, W * 0.034);
+  const stampEl = stamp(seed ^ 0x77, cx - fw * 0.22, Math.min(bottom - 26, cy + fh * 0.44), stampText, stampSize, -7 + r() * 4, INK.stamp, '#2A2219');
+
+  // engraved hatching in the dark corners, a ring left by a cup, the corner ticks of the print
+  const corner = `<path d="${hatch(0, top * 0.2, W * 0.24, H * 0.5, 6, 120)}" stroke="${INK.bone}" stroke-width="0.6" opacity="0.035"/>`;
+  const ringX = W * (0.15 + r() * 0.2);
+  const ringY = cy + band * (0.1 + r() * 0.25);
+  const ring = `<circle cx="${n(ringX)}" cy="${n(ringY)}" r="${n(W * 0.085)}" fill="none" stroke="#6B4A2A" stroke-width="3" opacity="0.18" stroke-dasharray="60 6 30 4"/>`;
+  const t = 14;
+  const ticks = `<path d="M${t} ${t + 16}V${t}H${t + 16} M${W - t - 16} ${t}H${W - t}V${t + 16} M${t} ${H - t - 16}V${H - t}H${t + 16} M${W - t - 16} ${H - t}H${W - t}V${H - t - 16}" fill="none" stroke="${INK.brass}" stroke-width="1.2" opacity="0.35"/>`;
+
+  const body =
+    `<rect width="${W}" height="${H}" fill="#0C0D0E"/>` +
+    `<rect width="${W}" height="${H}" fill="url(#${id}-lamp)"/>` +
+    `<rect width="${W}" height="${H}" fill="url(#${id}-rim)"/>` +
+    corner +
+    folder +
+    ring +
+    second.body +
+    motif.body +
+    stampEl +
+    `<rect width="${W}" height="${n(top * 1.1)}" fill="url(#${id}-top)"/>` +
+    grain(seed, W, H, Math.round((W * H) / 900), 1) +
+    `<rect width="${W}" height="${H}" fill="url(#${id}-vig)"/>` +
+    ticks;
+  return svgRoot(W, H, body, defs);
+}
+
+/** The words a screen reader gets for a drawn cover. */
+export const coverAlt = (title: string, locale: string) =>
+  locale === 'tr' ? `${title}: dosya kapağı, lamba ışığında bir dava klasörü.` : `${title}: case-file cover, a folder under a desk lamp.`;

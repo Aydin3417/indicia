@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { altOf, closeUpArt, preload } from '../../art';
+import { EvidenceCard } from '../../art/fallback';
+import type { PlanScene } from '../../art/procedural';
 import { useLocale } from '../../i18n';
 import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -105,9 +107,12 @@ function DocInPlace({ doc, tt, busyKey, onCollect }: {
 }
 
 export function CloseUp({
-  zone, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare, onTap, tapAt, docs, onCollect, busyKey,
+  zone, scene, caseNumber, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare, onTap, tapAt, docs, onCollect, busyKey,
 }: {
   zone: ZoneView;
+  /** W20-A: the room, for the drawn evidence card when the spot has no painting */
+  scene?: PlanScene;
+  caseNumber?: string;
   tool: SceneTool;
   tt: (k: SceneStringKey) => string;
   width: number;
@@ -150,6 +155,9 @@ export function CloseUp({
         <Animated.View entering={FadeInDown.duration(260)} style={[st.plate, { width: plate + 6, height: plate + 6 }]} testID="closeup-plate">
           {art ? (
             <Image source={(tool === 'uv' && art.uv ? art.uv : art.base).src} style={{ width: plate, height: plate }} resizeMode="cover" accessibilityLabel={altOf(tool === 'uv' && art.uv ? art.uv : art.base, locale)} />
+          ) : scene ? (
+            // W20-A: no painting for this spot: the plan around it as a framed evidence photograph
+            <EvidenceCard scene={scene} zoneId={zone.id} size={plate} index={Math.max(1, scene.zones.findIndex((z) => z.id === zone.id) + 1)} caseNumber={caseNumber} />
           ) : <CloseUpArt artKey={artKey} size={plate} />}
           {tool === 'uv' && !art?.uv ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(40,20,120,0.35)' }]} /> : null}
           {onTap ? (

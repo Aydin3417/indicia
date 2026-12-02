@@ -9,6 +9,7 @@ import { useLocale } from '../i18n';
 import { color, font } from '../theme/tokens';
 import { altOf, coverArt, faceCentre, portraitArt, textureArt, type ArtImage, type TextureName } from './index';
 import { faces } from './registry';
+import { DrawnCover, InkBust } from './fallback';
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
 
@@ -45,14 +46,6 @@ export function coverBox(w: number, h: number, iw: number, ih: number, fx = 0.5,
   return { width: W, height: H, left, top };
 }
 
-/** Initials on a tinted card: the stand-in for anyone without a portrait. */
-function Initials({ initials, tone, w, h, round }: { initials: string; tone: string; w: number; h: number; round?: boolean }) {
-  return (
-    <View style={{ width: w, height: h, backgroundColor: tone, alignItems: 'center', justifyContent: 'center', borderRadius: round ? w / 2 : 0 }}>
-      <Text style={{ fontFamily: font.serif, fontSize: Math.min(w, h) * 0.38, color: 'rgba(232,229,222,0.86)', letterSpacing: 1 }}>{initials}</Text>
-    </View>
-  );
-}
 
 /**
  * A portrait print. Switching `stage` cross-fades to the new expression (180 ms) with a 1.5 % "flinch"; bumping
@@ -95,7 +88,18 @@ export function PortraitPrint({ id, stage = 'composed', width, height, reactKey,
   const ready = useArtReady();
   if (!width || !height) return <View style={[{ width, height }, style]} />;
   if (!art) {
-    return <View style={[{ width, height, overflow: 'hidden' }, style]}><Initials initials={initials ?? '?'} tone={tone ?? color.elevated} w={width} h={height} />{children}</View>;
+    // W20-A: no painted portrait yet: an ink silhouette bust (seeded per person) that still changes with the stage
+    return (
+      <View style={[{ width, height, overflow: 'hidden', backgroundColor: color.surface }, style]} accessibilityRole="image" accessibilityLabel={initials}>
+        <Animated.View style={[StyleSheet.absoluteFill, zoom]}>
+          {prev ? <View style={StyleSheet.absoluteFill}><InkBust id={id} stage={prev.stage} tone={tone} initials={initials} width={width} height={height} anchorY={anchorY} /></View> : null}
+          <Animated.View style={[StyleSheet.absoluteFill, topStyle]}>
+            <InkBust id={id} stage={stage} tone={tone} initials={initials} width={width} height={height} anchorY={anchorY} />
+          </Animated.View>
+        </Animated.View>
+        {children}
+      </View>
+    );
   }
   const [fx, fy] = faceCentre(id);
   const box = coverBox(width, height, art.w, art.h, fx, fy, 0.5, anchorY);
@@ -135,7 +139,12 @@ export function FaceCrop({ id, size, stage, initials, tone, ring }: {
   const ready = useArtReady();
   const border = ring ? { borderWidth: 1.5, borderColor: ring } : { borderWidth: StyleSheet.hairlineWidth, borderColor: color.border };
   if (!art) {
-    return <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden' }, border]}><Initials initials={initials ?? '?'} tone={tone ?? color.elevated} w={size} h={size} round /></View>;
+    // W20-A: the head of the ink bust instead of initials
+    return (
+      <View style={[{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: tone ?? color.elevated }, border]} accessibilityLabel={initials}>
+        <InkBust id={id} stage={stage} tone={tone} width={size} height={size} crop="face" />
+      </View>
+    );
   }
   // wave 7 (T): a 192 px face thumbnail (~8 KB) already cropped like the circle below, instead of the 720×960 portrait
   const set = faces[id];
@@ -204,8 +213,10 @@ const COVER_FOCUS: Record<string, number> = { 'skarnes-point': 0.8 };
  * A case cover: the crime-poster key art with the title set in Newsreader over its dark, empty top (ART_BIBLE §4).
  * `height` crops the poster (it keeps the top, where the title sits); `children` sit on a dark strip at the foot.
  */
-export function CoverCard({ caseId, width, height, eyebrow, title, tagline, right, children, style, onPress }: {
+export function CoverCard({ caseId, caseNumber, width, height, eyebrow, title, tagline, right, children, style, onPress }: {
   caseId: string; width: number; height?: number; eyebrow?: string; title: string; tagline?: string;
+  /** W20-A: printed on the drawn cover's stamp when the case has no poster yet */
+  caseNumber?: string;
   right?: ReactNode; children?: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void;
 }) {
   const locale = useLocale();
@@ -216,6 +227,18 @@ export function CoverCard({ caseId, width, height, eyebrow, title, tagline, righ
   return (
     <View style={[{ width, height: H, overflow: 'hidden', borderRadius: 3, backgroundColor: '#0D0E0F' }, s.cover, style]} accessibilityLabel={altOf(art, locale)}>
       {art && ready ? <Image source={art.src} style={{ position: 'absolute', left: 0, top: -Math.max(0, imgH - H) * (COVER_FOCUS[caseId] ?? 0), width, height: Math.max(imgH, H) }} resizeMode="cover" {...hidden} /> : null}
+      {!art && width > 0 ? (
+        // W20-A: no poster yet: the designed case-file cover, its object kept between the title and the foot strip
+        <DrawnCover
+          caseId={caseId}
+          caseNumber={caseNumber ?? (eyebrow && /^HCID/i.test(eyebrow) ? eyebrow : undefined)}
+          width={width}
+          height={H}
+          clearTop={Math.min(0.5, (width < 320 ? 104 : 124) / H)}
+          clearBottom={Math.min(0.45, ((tagline ? 84 : 0) + (children ? 62 : 0) + 8) / H)}
+          style={StyleSheet.absoluteFill}
+        />
+      ) : null}
       {onPress ? <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={title} style={StyleSheet.absoluteFill} /> : null}
       <View style={s.coverHead} pointerEvents="none">
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>

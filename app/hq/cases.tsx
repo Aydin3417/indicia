@@ -7,6 +7,7 @@ import { Icon } from '../../src/components/Icon';
 import { Stars } from '../../src/components/Stars';
 import { ArtBox } from '../../src/art/components';
 import { coverArt } from '../../src/art';
+import { DrawnCover } from '../../src/art/fallback';
 import { useHq, difficultyLabel, caseStars } from '../../src/state/hq';
 import { libraryOrder, newCaseId } from '../../src/state/catalog';
 import { useT } from '../../src/i18n';
@@ -32,7 +33,8 @@ export default function CaseLibrary() {
         {ordered.map((c) => (
           <Card key={c.id} onPress={() => router.push(`/case/${c.id}`)} accent={c.session?.status === 'active' ? color.burgundyBright : undefined} style={[{ padding: space.md }, c.tier === 'plus' && s.plus]}>
             <View style={s.top}>
-              <ArtBox art={coverArt(c.id)} width={92} height={124} style={s.thumb} />
+              {coverArt(c.id) ? <ArtBox art={coverArt(c.id)} width={92} height={124} style={s.thumb} />
+                : <DrawnCover caseId={c.id} caseNumber={c.caseNumber} width={92} height={124} clearTop={0.04} clearBottom={0.04} style={s.thumb} />}
               <View style={{ flex: 1, minWidth: 0 }}>
                 <View style={s.row}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 }}>

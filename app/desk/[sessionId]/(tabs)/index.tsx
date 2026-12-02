@@ -2,10 +2,11 @@ import { useEffect, useRef, type ComponentRef } from 'react';
 import { useCoachAnchor, useCollapseOnScroll } from '../../../../src/features/desk/chrome';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
-import type { InvestigationView, LabOptionView } from '../../../../shared/api';
+import type { InvestigationView, LabOptionView, SceneView } from '../../../../shared/api';
 import { Button, Card, Eyebrow, Section, T, Tag, tap } from '../../../../src/components/ui';
 import { FaceCrop, Textured, useArtReady } from '../../../../src/art/components';
-import { labArt, sceneArt } from '../../../../src/art';
+import { labArt, sceneArt, type Layered } from '../../../../src/art';
+import { PlanThumb } from '../../../../src/art/fallback';
 import { ForkWaiting } from '../../../../src/features/night';
 import { Icon } from '../../../../src/components/Icon';
 import { useDesk } from '../../../../src/state/desk';
@@ -153,13 +154,19 @@ function Where({ view, t }: { view: InvestigationView; t: Translate }) {
   );
 }
 
-/** The place's plate as a cover crop, or nothing when the place has no scene art. */
-function PlateCrop({ art, width, height, dim }: { art: ReturnType<typeof sceneArt>; width: number | '100%'; height: number | '100%'; dim?: boolean }) {
+type Plate = { art?: Layered; scene?: SceneView };
+
+/**
+ * The place's plate as a cover crop: the painting, or (W20-A) for a room without one its drawn floor plan.
+ * Nothing when the place has no scene at all.
+ */
+function PlateCrop({ plate, width, height, dim }: { plate: Plate | undefined; width: number | '100%'; height: number | '100%'; dim?: boolean }) {
   const ready = useArtReady();
-  if (!art) return null;
+  if (!plate) return null;
+  const { art, scene } = plate;
   return (
     <View style={[s.plateBox, { width, height }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {ready ? <Image source={art.base.src} style={s.plateImg} resizeMode="cover" /> : null}
+      {art ? (ready ? <Image source={art.base.src} style={s.plateImg} resizeMode="cover" /> : null) : scene ? <PlanThumb scene={scene} width="100%" height="100%" /> : null}
       {dim ? <View style={s.plateDim} /> : null}
     </View>
   );
@@ -181,7 +188,11 @@ function Places({ view, t }: { view: InvestigationView; t: Translate }) {
     const r = await run(`travel:${id}`, 'travel', { locationId: id });
     if (r && hasScene) router.push(`/desk/${view.sessionId}/scene/${id}`);
   };
-  const plateOf = (id: string) => sceneArt(view.scenes.find((sc) => sc.locationId === id)?.art);
+  const plateOf = (id: string): Plate | undefined => {
+    const scene = view.scenes.find((sc) => sc.locationId === id);
+    const art = sceneArt(scene?.art);
+    return art || scene ? { art, scene } : undefined;
+  };
   return (
     <Section title={t('desk.map.places')}>
       <View style={{ gap: space.sm }}>
@@ -212,7 +223,7 @@ function Places({ view, t }: { view: InvestigationView; t: Translate }) {
             return (
               <View key={p.id} style={s.hereCard} testID={`place-${p.id}`}>
                 <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`${p.name}. ${t('desk.map.search')}`} style={s.hereImg}>
-                  <PlateCrop art={plate} width="100%" height="100%" />
+                  <PlateCrop plate={plate} width="100%" height="100%" />
                   <View style={s.badgeRow} pointerEvents="none">
                     {badge ? <Text style={[s.badge, p.zonesLeft ? s.badgeHot : null]}>{badge}</Text> : <View />}
                     <Text style={[s.badge, s.badgeHere]}>{t('desk.map.here')}</Text>
@@ -235,7 +246,7 @@ function Places({ view, t }: { view: InvestigationView; t: Translate }) {
               <View style={s.placeRow} testID={`place-${p.id}`}>
                 {plate ? (
                   <View>
-                    <PlateCrop art={plate} width={THUMB_W} height={THUMB_H} dim={closed} />
+                    <PlateCrop plate={plate} width={THUMB_W} height={THUMB_H} dim={closed} />
                     {badge && p.zonesLeft ? <Text style={[s.badge, s.badgeHot, s.thumbBadge]} numberOfLines={1}>{p.zonesLeft}</Text> : null}
                   </View>
                 ) : null}

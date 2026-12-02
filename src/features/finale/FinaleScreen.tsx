@@ -5,6 +5,7 @@ import { createContext, useContext, useEffect, useMemo, useRef, useState, type R
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FaceCrop, PortraitPrint } from '../../art/components';
 import { coverArt, faceCentre, finaleStage, hasStages, portraitArt, preload, STAGES } from '../../art';
+import { DrawnCover } from '../../art/fallback';
 import Svg, { Defs, LinearGradient as SvgGradient, Rect as SvgRect, Stop } from 'react-native-svg';
 import { FillBar, InkStamp, StarPop, useBump, usePushIn, useReduceMotion } from '../../feel/juice';
 import { api } from '../../api/client';
@@ -193,7 +194,8 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
   const accusedId = beat.k === 'confirm' || beat.k === 'thrown' ? beat.id : view.finale?.accusedId ?? view.result?.accusedId;
   const backdropBeat = ['confirm', 'prelude', 'round', 'reaction', 'counterReaction', 'confession', 'collapseDefence', 'verdict', 'thrown'].includes(beat.k);
   // before a name is given (and in the debrief) the case's own poster sits behind the prosecutor's words
-  const coverBeat = ['intro', 'choose', 'collapse'].includes(beat.k) && !!coverArt(view.case.id);
+  // (W20-A: a case without its poster gets its drawn cover here too)
+  const coverBeat = ['intro', 'choose', 'collapse'].includes(beat.k);
   const won = view.finale?.rounds.filter((r) => r.status === 'won').length ?? 0;
   const wrongful = !!view.finale?.collapse || view.result?.outcome === 'wrongful';
   const stage = beat.k === 'confirm' || beat.k === 'thrown' || wrongful ? 'composed'
@@ -225,7 +227,7 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
   return (
     <LangRoot lang={view.locale} style={s.root}>
       {portrait ? <Backdrop id={accusedId!} stage={shownStage} pushKey={faceStamp?.won ? faceStamp.key : undefined} /> : null}
-      {coverBeat ? <CoverBackdrop caseId={view.case.id} /> : null}
+      {coverBeat ? <CoverBackdrop caseId={view.case.id} caseNumber={view.case.caseNumber} /> : null}
       <BackdropContext.Provider value={portrait ? 'portrait' : coverBeat ? 'cover' : null}>
         <PanelTop.Provider value={panelTop}>{body}</PanelTop.Provider>
       </BackdropContext.Provider>
@@ -265,16 +267,17 @@ function useLaggedStage(stage: Composure, delay: number): Composure {
 }
 
 /** The case poster behind the prosecutor's office beats, darker than a portrait (it carries no face to read). */
-function CoverBackdrop({ caseId }: { caseId: string }) {
+function CoverBackdrop({ caseId, caseNumber }: { caseId: string; caseNumber?: string }) {
   const { width, height } = useWindowDimensions();
-  const art = coverArt(caseId)!;
+  const art = coverArt(caseId);
   const w = Math.min(width, 520);
-  const h = w * (art.h / art.w);
+  const h = w * (art ? art.h / art.w : 4 / 3);
   // the poster sits at the foot, above the action bar; its own empty dark top runs under the words
   const top = Math.max(0, height - h - 150);
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Image source={art.src} style={{ position: 'absolute', left: (width - w) / 2, top, width: w, height: h }} resizeMode="cover" />
+      {art ? <Image source={art.src} style={{ position: 'absolute', left: (width - w) / 2, top, width: w, height: h }} resizeMode="cover" />
+        : <DrawnCover caseId={caseId} caseNumber={caseNumber} width={w} height={h} clearTop={0.22} clearBottom={0.04} style={{ position: 'absolute', left: (width - w) / 2, top }} />}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(12,13,14,0.5)' }]} />
     </View>
   );
@@ -1149,7 +1152,8 @@ function NextCard({ next }: { next: NextAction }) {
   const cover = next.caseId ? coverArt(next.caseId) : undefined;
   return (
     <Pressable onPress={() => { feel('light'); next.go(); }} accessibilityRole="button" accessibilityLabel={`${next.eyebrow}: ${next.title}`} style={({ pressed }) => [s.nextCard, pressed && { opacity: 0.85 }]} testID="debrief-next">
-      {cover ? <Image source={cover.src} style={s.nextCover} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      {cover ? <Image source={cover.src} style={s.nextCover} resizeMode="cover" accessibilityIgnoresInvertColors />
+        : next.caseId ? <DrawnCover caseId={next.caseId} width={56} height={74} clearTop={0.02} clearBottom={0.02} style={s.nextCover} /> : null}
       <View style={{ flex: 1 }}>
         <Eyebrow tint={color.amber}>{next.eyebrow}</Eyebrow>
         <Text style={s.nextTitle} numberOfLines={2}>{next.title}</Text>

@@ -5,6 +5,7 @@ import { Button, Card, Divider, ErrorState, Eyebrow, KeyValue, Screen, Section, 
 import { Stars } from '../../src/components/Stars';
 import { ArtBox } from '../../src/art/components';
 import { coverArt } from '../../src/art';
+import { DrawnCover } from '../../src/art/fallback';
 import { rankInsignia } from '../../src/theme/keyArt';
 import { useHq } from '../../src/state/hq';
 import { api, ApiFailure } from '../../src/api/client';
@@ -95,7 +96,8 @@ export default function Dossier() {
           {profile.history.map((h) => (
             <Card key={h.sessionId} onPress={() => router.push(h.status === 'closed' ? `/desk/${h.sessionId}/finale` : `/desk/${h.sessionId}`)}>
               <View style={s.row}>
-                <ArtBox art={coverArt(h.caseId)} width={36} height={48} style={s.thumb} />
+                {coverArt(h.caseId) ? <ArtBox art={coverArt(h.caseId)} width={36} height={48} style={s.thumb} />
+                  : <DrawnCover caseId={h.caseId} width={36} height={48} clearTop={0.02} clearBottom={0.02} style={s.thumb} />}
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <T v="heading">{h.title}</T>
                   <T v="small" style={{ marginTop: 2 }}>{h.status === 'closed' ? t('dossier.closed') : t('dossier.inProgress')} · {date(h.at)}</T>
