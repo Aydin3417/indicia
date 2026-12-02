@@ -11,12 +11,13 @@ import { toast } from '../../src/state/toasts';
 import { applyAssistDefault } from '../../src/state/assist';
 import { api, ApiFailure } from '../../src/api/client';
 import { useT } from '../../src/i18n';
+import { ReplayPull } from '../../src/features/career/Career';
 import { color, space } from '../../src/theme/tokens';
 
 export default function CaseDetail() {
   const t = useT();
   const { caseId } = useLocalSearchParams<{ caseId: string }>();
-  const { cases, error, refresh } = useHq();
+  const { cases, profile, error, refresh } = useHq();
   const [busy, setBusy] = useState<'open' | 'restart' | 'coop' | null>(null);
   const [w, setW] = useState(343);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
@@ -92,6 +93,11 @@ export default function CaseDetail() {
           <T v="small">{t('case.bestStars')}</T>
         </View>
       ) : null}
+      {/* W22-M: what is still on the table, how to earn it, and the Detective challenge */}
+      {(() => {
+        const record = !c.locked ? profile?.career?.cases.find((r) => r.caseId === c.id) : undefined;
+        return record ? <ReplayPull record={record} detectiveOnly /> : null;
+      })()}
 
       <View style={{ marginTop: space.xl }}>
         <KeyValue k={t('case.difficulty')} v={difficultyLabel(c.difficulty)} />

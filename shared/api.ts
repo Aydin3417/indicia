@@ -154,6 +154,79 @@ export interface Profile {
   /** v2: the player's chosen content language; absent = follow the device (Accept-Language) */
   locale?: Locale;
   history: { sessionId: string; caseId: string; title: string; status: SessionStatus; score?: number; stars?: number; rating?: string; at: number }[];
+  /** W22-M: the service record (per-case trophies, career totals, commendations). Derived on the server, never stored. */
+  career?: Career;
+}
+
+// ─────────────────────────────────────────────────────────────── W22-M: career (additive)
+
+export type VerdictOutcome = 'confession' | 'charged' | 'weak' | 'wrongful';
+export type StarKey = 'truth' | 'proof' | 'clock';
+
+/** One case in the service record: the best run, and what is still left to earn on it. */
+export interface CaseRecordView {
+  caseId: string;
+  title: string;
+  /** times closed (any verdict) */
+  closed: number;
+  /** best star count over the closed runs */
+  bestStars: number;
+  /** which stars the best run earned; absent for runs closed before W22-M on a store that kept no detail */
+  flags?: Record<StarKey, boolean>;
+  /** strongest verdict over the runs (confession > charged > weak > wrongful) */
+  outcome?: VerdictOutcome;
+  /** fewest case days used on a run that named the right person */
+  fewestDays?: number;
+  /** days the case allows */
+  days: number;
+  /** most lies put on record in one run */
+  lies?: number;
+  /** a run with the right name played in Detective assist from start to finish */
+  detective?: boolean;
+  /** the best run (the verdict screen of it) */
+  sessionId: string;
+  at: number;
+  /** an investigation of this case is open right now (a reopen would replace it) */
+  openSessionId?: string;
+  /** what each star needs on this case (spoiler-free numbers for the "how to earn it" line) */
+  needs: { rounds: number; firstTry: number; deductions: number; deductionsTotal: number; clockMinutes: number };
+}
+
+export type CommendationGroup = 'case' | 'skill' | 'career' | 'cold' | 'secret';
+
+export interface CommendationView {
+  id: string;
+  /** localised; a sealed secret shows a placeholder name and description */
+  name: string;
+  desc: string;
+  group: CommendationGroup;
+  earned: boolean;
+  /** secret and not earned yet */
+  sealed?: boolean;
+  /** when it was earned (ms) */
+  at?: number;
+  /** the investigation that earned it (verdict screen: "earned in this case") */
+  sessionId?: string;
+  caseId?: string;
+  /** counted ones: how far along */
+  progress?: { n: number; of: number };
+}
+
+export interface Career {
+  totals: {
+    casesClosed: number;
+    confessions: number;
+    liesCaught: number;
+    deductionsConfirmed: number;
+    coldSolved: number;
+    coldBestStreak: number;
+    commendations: number;
+    commendationsTotal: number;
+  };
+  cases: CaseRecordView[];
+  commendations: CommendationView[];
+  /** the rank ladder (localised names, best stars needed), index = Profile.rankIndex; each rank unlocks a cosmetic perk on the client */
+  ranks: { name: string; stars: number }[];
 }
 
 export interface ApiError {

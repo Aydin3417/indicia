@@ -25,6 +25,8 @@ import { fetchEntitlement, interpretWebhook, safeEqual, webhookSubject, type Bil
 import { CLIENT_EVENTS, NoopAnalytics, type Analytics, type Props } from './analytics.ts';
 import { ColdDesk, ColdError, type AnswerBody } from './cold/desk.ts';
 import type { DailyResponse, DailyView } from '../shared/api.ts';
+import { buildCareer, markAssistRun } from './career.ts';
+import { coldDay } from './cold/calendar.ts';
 
 export class ServiceError extends Error {
   constructor(
@@ -640,6 +642,8 @@ export class GameService {
         throw e;
       }
       rec.state.version += 1;
+      // W22-M: which assist level this player acted under (the Detective commendation); the switch itself is not play
+      if (event.ok && event.kind !== 'assist' && event.kind !== 'confession_seen') markAssistRun(rec.state.v2, userId);
       if (rec.state.mode === 'coop' && event.ok) {
         const a = opts.activity?.(event, def);
         if (a) logActivity(rec.state, userId, sys(a[0], 'en', ...a[1].map((x) => refText(def, x, 'en'))), now, a[0], a[1]);
@@ -978,6 +982,14 @@ export class GameService {
           sessionId: s.id, caseId: s.caseId, title: tx(reg.get(s.caseId)?.def.meta.title ?? s.caseId, locale), status: s.status,
           score: s.score, stars: starsOf(s), rating: s.rating, at: s.updatedAt,
         })),
+      career: buildCareer({
+        userId, locale, sessions,
+        plays: await this.store.listDailyPlays(userId, 400),
+        today: coldDay(this.opts.daily?.now?.() ?? Date.now()),
+        cases: [...reg.values()].map((x) => x.def),
+        title: (def) => tx(def.meta.title, locale),
+        ranks: RANK_STARS.map((n, i) => ({ name: rankName(i), stars: n })),
+      }),
     };
   }
 
