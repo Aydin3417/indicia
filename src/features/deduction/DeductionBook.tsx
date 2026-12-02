@@ -258,10 +258,13 @@ function Question({ view, d, act, t, onBack, onOpen }: {
     if (d.status === 'confirmed') useSessionMemory.getState().clearDraft(view.sessionId, d.id);
   }, [d.status, d.id, view.sessionId]);
 
-  // the timeline's verdict sits below the cards: bring it into view
+  // the verdict sits below the sentence or the cards: bring it into view. W24-P: for every kind, not only the
+  // timeline; at 375 pt a fill-in's stamp landed at the fold with its unlocks and "Back to the case" under the tabs
   useEffect(() => {
-    if (outcome && d.kind === 'timeline') setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 60);
-  }, [outcome, d.kind]);
+    if (!outcome || outcome.kind === 'error') return;
+    const id = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 60);
+    return () => clearTimeout(id);
+  }, [outcome]);
 
   const confirmed = d.status === 'confirmed';
   // filing stays open after the last day (no time left to charge; the server caps wrong tries per question)

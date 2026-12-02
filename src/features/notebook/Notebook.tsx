@@ -15,6 +15,8 @@ import { color, font, radius, space } from '../../theme/tokens';
 import { Btn, Eyebrow, LangRoot, MoreText, NewDot, Rise, feel, fmt } from '../deduction/kit';
 import { isOk, type Act, type Translate } from '../deduction/types';
 import { playSound } from '../../sound';
+import Animated, { FadeOut } from 'react-native-reanimated';
+import { InkStamp } from '../../feel/juice';
 
 export type NotebookTab = 'facts' | 'evidence' | 'people';
 
@@ -271,6 +273,14 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
 }) {
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [gained, setGained] = useState<string[]>([]);
+  // W24-P: the line just taken gets a small ink stamp where the finger was (the only other sign was a toast at the
+  // top and the "collected" block below the fold)
+  const [noted, setNoted] = useState<{ line: number; n: number } | null>(null);
+  useEffect(() => {
+    if (!noted) return;
+    const id = setTimeout(() => setNoted((x) => (x?.n === noted.n ? null : x)), 1500);
+    return () => clearTimeout(id);
+  }, [noted]);
   // wave 10: every line can be tapped; a line that holds nothing says so (free)
   const [nothing, setNothing] = useState<{ key: number; text: string } | null>(null);
   const factText = (id: string) => view.notebook.facts.find((f) => f.id === id)?.text;
@@ -278,7 +288,7 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
   // a document lifted off the pile: the page sound (handoff L), once per document opened
   useEffect(() => { playSound('page'); }, [ev.id]);
 
-  const collect = async (seg: Segment) => {
+  const collect = async (seg: Segment, line: number) => {
     if (!seg.key || seg.collected || busyKey) return;
     setBusyKey(seg.key);
     const r = await act('/collect', { evidenceId: ev.id, key: seg.key });
@@ -287,6 +297,7 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
       feel('light');
       setNothing(null);
       setGained((g) => [...r.event.newFacts!, ...g]);
+      setNoted({ line, n: Date.now() });
     } else if (isOk(r) && r.event.outcome === 'nothing') {
       setNothing({ key: Date.now(), text: r.event.message ?? t('notebook.lineNothing') });
     }
@@ -322,7 +333,8 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
         <View style={s.paper}>
           <Text style={s.paperHint}>{t('notebook.readHint')}</Text>
           {ev.body.map((line, i) => (
-            <Text key={i} style={s.docLine}>
+            <View key={i}>
+            <Text style={s.docLine}>
               {line.map((seg, j) => {
                 if (!seg.key) return <Text key={j}>{seg.text}</Text>;
                 const style = seg.collected ? s.segCollected : seg.mark === 'underline' ? s.segUnderline : s.segPlain;
@@ -330,7 +342,7 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
                   <Text
                     key={j}
                     style={[style, busyKey === seg.key && { opacity: 0.5 }]}
-                    onPress={seg.collected ? undefined : () => collect(seg)}
+                    onPress={seg.collected ? undefined : () => collect(seg, i)}
                     // 'link', not 'button': on the web a button is an inline-block, so the full stop after an
                     // underlined phrase could wrap onto a line of its own (PLAYTEST_V5 §5.7)
                     accessibilityRole={seg.collected ? undefined : 'link'}
@@ -341,6 +353,12 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
                 );
               })}
             </Text>
+            {noted?.line === i ? (
+              <Animated.View key={noted.n} exiting={FadeOut.duration(260)} pointerEvents="none" style={s.noted}>
+                <InkStamp label={t('w24p.doc.noted')} tint={color.stamp} size={11} rotate={-7} style={s.notedStamp} testID="doc-noted" />
+              </Animated.View>
+            ) : null}
+            </View>
           ))}
         </View>
       ) : null}
@@ -481,6 +499,8 @@ const s = StyleSheet.create({
   docLine: { fontFamily: font.mono, fontSize: 12.5, lineHeight: 20, color: color.ink },
   segUnderline: { textDecorationLine: 'underline', textDecorationColor: color.stamp, color: color.ink, fontFamily: font.monoMedium },
   segPlain: { color: color.ink },
+  noted: { position: 'absolute', right: -6, top: -10 },
+  notedStamp: { backgroundColor: color.paper },
   segCollected: { backgroundColor: 'rgba(116,133,117,0.28)', color: color.ink },
   gained: { marginTop: space.lg, borderLeftWidth: 2, borderLeftColor: color.amber, paddingLeft: space.md, gap: 4 },
   gainedText: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.text },

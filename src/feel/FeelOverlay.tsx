@@ -10,6 +10,7 @@ import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withDelay,
 import { usePathname } from 'expo-router';
 import { useFeelCue } from './index';
 import { useReduceMotion } from './juice';
+import { useStageFree } from './stage';
 import { caseArtKey, reportArt, type ArtImage } from '../art';
 import { useDesk } from '../state/desk';
 import { useToasts, type Toast } from '../state/toasts';
@@ -34,7 +35,7 @@ function useCaseSound() {
  * While `on`, every toast that is up or arrives is taken off the screen and kept; when it ends they come back (fresh
  * timers, at most the newest two), so nothing the player should read is lost under the overlay.
  */
-function useHoldToasts(on: boolean) {
+export function useHoldToasts(on: boolean) {
   useEffect(() => {
     if (!on) return;
     const held: Omit<Toast, 'id'>[] = [];
@@ -70,7 +71,9 @@ export function FeelOverlay() {
     const id = setTimeout(() => setDay(null), VEIL_MS);
     return () => clearTimeout(id);
   }, [day]);
-  useHoldToasts(!!day);
+  // W24-P: toasts also wait while a stamp or a broken claim is landing, then come in after it (the stage)
+  const stageFree = useStageFree();
+  useHoldToasts(!!day || !stageFree);
 
   if (!day) return null;
   return (

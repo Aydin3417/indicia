@@ -106,13 +106,13 @@ No prices, products, entitlement checks or purchase code were changed. No server
 ## Not fixed (and why)
 
 - Desk suspect chip → People tab instead of the interview (3). Small, and People shows the "Back to the room" button
-  right there; worth a look in a desk pass.
+  right there; worth a look in a desk pass. **Fixed on `w24-polish`** (W24-P #1).
 - Tutorial shows all four scene tools (4). Hiding tools per case is a scene-screen change with knock-on effects on the
-  coach and the tool-hint copy; better done with the scene owner.
+  coach and the tool-hint copy; better done with the scene owner. **Fixed on `w24-polish`** (W24-P #2).
 - "Two people were in the building" folded in the briefing (2): case content (`server/cases/first-watch.ts`), owned by
   another stream this wave.
 - Clock-star banner over the deduction stamp (8): the banner is a once-per-case explainer; moving it is a desk-chrome
-  decision.
+  decision. **Fixed on `w24-polish`** (W24-P #3, the stage).
 - Library order puts a locked case first for free players (15): intentional (V8), and it is the shelf's job now to
   present Plus.
 - "Dedektif Plus" vs "Komiser" (16): product name, matches the store listing; flagged for the owner.

@@ -20,10 +20,15 @@ export function ToolIcon({ tool, size = 22, tint }: { tool: SceneTool; size?: nu
   );
 }
 
-export function ToolRail({ tool, onChange, tt, disabled }: { tool: SceneTool; onChange: (t: SceneTool) => void; tt: (k: SceneStringKey) => string; disabled?: boolean }) {
+export function ToolRail({ tool, tools, onChange, tt, disabled }: {
+  tool: SceneTool; onChange: (t: SceneTool) => void; tt: (k: SceneStringKey) => string; disabled?: boolean;
+  /** W24-P: the tools on the rail and which are new to the player (default: all four, none new) */
+  tools?: { tool: SceneTool; fresh: boolean }[];
+}) {
+  const list = tools ?? TOOLS.map((k) => ({ tool: k, fresh: false }));
   return (
-    <View style={st.rail} accessibilityRole="tablist">
-      {TOOLS.map((k) => {
+    <View style={[st.rail, list.length === 1 && st.railOne]} accessibilityRole="tablist">
+      {list.map(({ tool: k, fresh }) => {
         const on = k === tool;
         return (
           <Pressable
@@ -37,6 +42,7 @@ export function ToolRail({ tool, onChange, tt, disabled }: { tool: SceneTool; on
             style={({ pressed }) => [st.tool, on && { borderColor: ACCENT[k], backgroundColor: 'rgba(255,255,255,0.04)' }, pressed && { opacity: 0.7 }]}
           >
             <ToolIcon tool={k} tint={on ? ACCENT[k] : color.textFaint} />
+            {fresh ? <View style={[st.fresh, { backgroundColor: ACCENT[k] }]} testID={`tool-${k}-new`} /> : null}
             <Text style={[st.label, { color: on ? ACCENT[k] : color.textFaint }]} numberOfLines={1}>{tt(`scene.tool.${k}` as SceneStringKey)}</Text>
           </Pressable>
         );
@@ -49,6 +55,8 @@ export const toolAccent = (t: SceneTool) => ACCENT[t];
 
 const st = StyleSheet.create({
   rail: { flexDirection: 'row', gap: 6, paddingHorizontal: 12, paddingTop: 6 },
-  tool: { flex: 1, alignItems: 'center', gap: 3, paddingVertical: 7, borderWidth: 1, borderColor: 'transparent', borderRadius: 6 },
+  railOne: { justifyContent: 'center' },
+  fresh: { position: 'absolute', top: 5, right: '30%', width: 6, height: 6, borderRadius: 3 },
+  tool: { flex: 1, maxWidth: 120, alignItems: 'center', gap: 3, paddingVertical: 7, borderWidth: 1, borderColor: 'transparent', borderRadius: 6 },
   label: { fontFamily: font.mono, fontSize: 10, letterSpacing: 0.6, textTransform: 'uppercase' },
 });

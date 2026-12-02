@@ -14,6 +14,7 @@ import { fmtCost, fmtMinutes, useT, type Translate } from '../../../../src/i18n'
 import { useAction } from '../../../../src/features/desk/useAction';
 import { availabilityLine, fits, fmtGameTime } from '../../../../src/features/desk/format';
 import { WaitCard } from '../../../../src/features/desk/WaitCard';
+import { suspectChipMove } from '../../../../src/features/polish/logic';
 import { color, font, radius, space } from '../../../../src/theme/tokens';
 import { TeamMarks, TeamPanel } from '../../../../src/features/coop';
 
@@ -25,8 +26,15 @@ export default function MapTab() {
   const scroll = useRef<ScrollViewInstance>(null);
   const labY = useRef(0);
 
+  // W24-P: the strip's lab button lands on the bench. When the map tab mounts with the request (coming from another
+  // tab) the bench has not been laid out yet at 60 ms and the scroll went to the top: wait for its layout instead.
+  const labWanted = useRef(false);
+  const toLab = () => { labWanted.current = false; scroll.current?.scrollTo({ y: Math.max(0, labY.current - 8), animated: true }); };
   useEffect(() => {
-    if (focus === 'lab') setTimeout(() => scroll.current?.scrollTo({ y: Math.max(0, labY.current - 8), animated: true }), 60);
+    if (focus !== 'lab') return;
+    labWanted.current = true;
+    const id = setTimeout(() => { if (labY.current > 0) toLab(); }, 60);
+    return () => clearTimeout(id);
   }, [focus, at]);
 
   const ended = view.phase !== 'investigating';
@@ -49,7 +57,7 @@ export default function MapTab() {
       {view.team ? <TeamPanel view={view} /> : null}
       <Places view={view} t={t} />
       {ended ? null : <Around view={view} t={t} />}
-      <View onLayout={(e) => { labY.current = e.nativeEvent.layout.y; }}>
+      <View onLayout={(e) => { labY.current = e.nativeEvent.layout.y; if (labWanted.current && labY.current > 0) setTimeout(toLab, 30); }}>
         {/* a case with no lab work at all (the tutorial) does not show an empty bench */}
         {view.lab.jobs.length || view.notebook.evidence.some((e) => e.analyses.length) || !view.case.tutorial ? <LabBench view={view} t={t} /> : null}
       </View>
@@ -277,17 +285,34 @@ const THUMB_W = 112;
 const THUMB_H = 63;
 
 function Around({ view, t }: { view: InvestigationView; t: Translate }) {
+  const { run, pending } = useAction();
+  const people = (id?: string) => router.navigate(`/desk/${view.sessionId}/people${id ? `?focus=${id}` : ''}` as never);
   return (
-    <Section title={t('desk.map.around')} right={<Pressable onPress={() => router.navigate(`/desk/${view.sessionId}/people`)} hitSlop={8}><T v="small" style={{ color: color.textDim }}>{t('desk.map.allPeople')}</T></Pressable>}>
+    <Section title={t('desk.map.around')} right={<Pressable onPress={() => people()} hitSlop={8}><T v="small" style={{ color: color.textDim }}>{t('desk.map.allPeople')}</T></Pressable>}>
       <View style={s.aroundGrid}>
         {view.suspects.map((p) => {
           const a = availabilityLine(t, p, view.clock);
+          // W24-P (PLAYTEST_V12 #3): a chip for someone who can be seen now goes straight into the room; the cost is
+          // on the chip first. Anyone else opens People, scrolled to them.
+          const cost = p.interview.resumeFree ? 0 : view.clock.costs.startInterview;
+          const move = suspectChipMove({
+            investigating: view.phase === 'investigating', open: p.interview.open, now: a.now,
+            refusedToday: p.interview.refusedToday, cost, remainingToday: view.clock.remainingToday,
+          });
+          const go = async () => {
+            tap();
+            if (move === 'people') { people(p.id); return; }
+            if (move === 'start' && !(await run(`chip:${p.id}`, 'interview', { suspectId: p.id }))) return;
+            router.push(`/desk/${view.sessionId}/interview/${p.id}` as never);
+          };
+          const cta = move === 'start' ? (cost ? t('desk.people.interview', { cost: fmtCost(t, cost) }) : t('desk.people.resume')) : null;
           return (
-            <Pressable key={p.id} style={s.aroundItem} onPress={() => { tap(); router.navigate(`/desk/${view.sessionId}/people`); }} accessibilityRole="button" accessibilityLabel={`${p.name}: ${a.text}`}>
+            <Pressable key={p.id} style={({ pressed }) => [s.aroundItem, move !== 'people' && s.aroundLive, pressed && { opacity: 0.75 }]} onPress={go} disabled={pending === `chip:${p.id}`} accessibilityRole="button" accessibilityLabel={`${p.name}: ${a.text}${cta ? ` · ${cta}` : ''}`} testID={`around-${p.id}`}>
               <FaceCrop id={p.id} size={36} stage={p.composure} initials={p.initials} tone={p.portraitTone} ring={a.now ? color.greenBright : undefined} />
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={s.aroundName} numberOfLines={1}>{p.name.split(' ')[0]}</Text>
-                <Text style={[s.aroundWhen, a.now && { color: color.greenBright }]} numberOfLines={2}>{a.text}</Text>
+                <Text style={[s.aroundWhen, a.now && { color: color.greenBright }]} numberOfLines={cta ? 1 : 2}>{a.text}</Text>
+                {cta ? <Text style={s.aroundCta} numberOfLines={1}>{cta}</Text> : null}
               </View>
             </Pressable>
           );
@@ -460,7 +485,9 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: space.sm, width: '48.5%', padding: space.sm,
     borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, backgroundColor: color.surface,
   },
+  aroundLive: { borderColor: 'rgba(154,174,155,0.45)' },
   aroundName: { fontFamily: font.sansMedium, fontSize: 13, color: color.text },
+  aroundCta: { fontFamily: font.monoMedium, fontSize: 10.5, letterSpacing: 0.3, color: color.amber, marginTop: 2 },
   aroundWhen: { fontFamily: font.sans, fontSize: 11, lineHeight: 14, color: color.textDim, marginTop: 1 },
   slots: { flexDirection: 'row', gap: space.sm },
   slot: { flex: 1, minHeight: 92, padding: space.md, borderWidth: 1, borderStyle: 'dashed', borderColor: color.border, borderRadius: radius.md },
