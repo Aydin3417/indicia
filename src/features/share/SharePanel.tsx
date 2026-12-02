@@ -21,7 +21,7 @@ export interface SharePanelProps {
   /** the chat-app text (already includes the link) */
   text: string;
   /** verdict cards: the case's key art and its pixel size */
-  cover?: { src: ImageSourcePropType; w: number; h: number };
+  cover?: { src: ImageSourcePropType; w: number; h: number; xml?: string };
   /** file name stem for the saved picture */
   name: string;
 }
@@ -88,7 +88,7 @@ export function SharePanel({ visible, onClose, card, text, cover, name }: ShareP
               ))}
             </View>
             <View style={s.frame}>
-              <CardSvg ref={svg} ops={ops} format={format} width={previewW} cover={cover?.src} label={cardStrings(card).join(' · ')} />
+              <CardSvg ref={svg} ops={ops} format={format} width={previewW} cover={cover?.src} coverXml={cover?.xml} label={cardStrings(card).join(' · ')} />
             </View>
             <Text style={s.hint}>{t(card.kind === 'verdict' ? 'share.hint' : 'share.hintDaily')}</Text>
           </ScrollView>

@@ -2,13 +2,13 @@
 // and on iOS / Android the source of the shared PNG (Svg#toDataURL, no capture library needed).
 import { forwardRef } from 'react';
 import type { ImageSourcePropType } from 'react-native';
-import Svg, { Circle, Defs, G, Image as SvgImage, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Image as SvgImage, Line, LinearGradient, Path, Rect, Stop, SvgXml, Text as SvgText } from 'react-native-svg';
 import { CARD_SIZE, starPath, type CardFormat, type Op } from './layout';
 import { FAMILY } from './families';
 const ANCHOR = { left: 'start', center: 'middle', right: 'end' } as const;
 
-export const CardSvg = forwardRef<Svg, { ops: Op[]; format: CardFormat; width: number; cover?: ImageSourcePropType; label: string }>(
-  function CardSvg({ ops, format, width, cover, label }, ref) {
+export const CardSvg = forwardRef<Svg, { ops: Op[]; format: CardFormat; width: number; cover?: ImageSourcePropType; coverXml?: string; label: string }>(
+  function CardSvg({ ops, format, width, cover, coverXml, label }, ref) {
     const { w, h } = CARD_SIZE[format];
     const grads = ops.filter((o): o is Extract<Op, { k: 'vgrad' }> => o.k === 'vgrad');
     return (
@@ -29,6 +29,8 @@ export const CardSvg = forwardRef<Svg, { ops: Op[]; format: CardFormat; width: n
             case 'vgrad':
               return <Rect key={i} x={o.x} y={o.y} width={o.w} height={o.h} fill={`url(#g-${o.id})`} />;
             case 'cover':
+              // W20-A: a drawn cover is nested as SVG (an <image> of an SVG data URI does not draw on native)
+              if (coverXml) return <G key={i} opacity={o.opacity}><SvgXml xml={coverXml} x={o.x} y={o.y} width={o.w} height={o.h} /></G>;
               return cover ? <SvgImage key={i} href={cover} x={o.x} y={o.y} width={o.w} height={o.h} preserveAspectRatio="xMidYMid slice" opacity={o.opacity} /> : null;
             case 'text': {
               const el = (

@@ -1,0 +1,196 @@
+// W20-A: the key objects for code-drawn covers, each drawn in ink with brass and a rim of the case's accent light.
+// Every motif is laid out in a 200×200 box centred on (100, 100); the cover scales and places it.
+import type { Motif } from './config';
+import { INK, hatch, n, rng } from './svg';
+
+export interface MotifCtx {
+  /** unique id prefix for gradients / clip paths (several motifs can share one SVG) */
+  id: string;
+  accent: string;
+  seed: number;
+}
+
+/** Shared gradients: brass in lamp light, dark iron, bone paper. */
+function metalDefs(c: MotifCtx): string {
+  return (
+    `<linearGradient id="${c.id}-brass" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0" stop-color="${INK.brassHi}"/><stop offset="0.45" stop-color="${INK.brass}"/><stop offset="1" stop-color="#4A3A20"/></linearGradient>` +
+    `<linearGradient id="${c.id}-iron" x1="0" y1="0" x2="1" y2="1">` +
+    `<stop offset="0" stop-color="#5C6266"/><stop offset="0.4" stop-color="#34383B"/><stop offset="1" stop-color="#151718"/></linearGradient>`
+  );
+}
+
+/** A soft contact shadow under an object (no filters: stacked translucent ellipses read as a blur on every renderer). */
+export function contactShadow(cx: number, cy: number, rx: number, ry: number): string {
+  let s = '';
+  for (let i = 0; i < 4; i++) {
+    const k = 1 + i * 0.16;
+    s += `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx * k)}" ry="${n(ry * k)}" fill="#000" opacity="0.2"/>`;
+  }
+  return s;
+}
+
+function meteorite(c: MotifCtx): { defs: string; body: string } {
+  const r = rng(c.seed);
+  const pts: [number, number][] = [];
+  const N = 15;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + (r() - 0.5) * 0.18;
+    const rad = 1 - r() * 0.14;
+    pts.push([100 + Math.cos(a) * 80 * rad, 100 + Math.sin(a) * 62 * rad]);
+  }
+  const poly = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${n(x)} ${n(y)}`).join('') + 'Z';
+  // Widmanstätten lattice: three families of long, slightly wavering bands, clipped to the slice
+  let lattice = '';
+  let fine = '';
+  for (const ang of [12, 72, 132]) {
+    const rad = (ang * Math.PI) / 180;
+    const dx = Math.cos(rad);
+    const dy = Math.sin(rad);
+    for (let o = -110; o <= 110; o += 9 + r() * 8) {
+      const px = 100 - dy * o;
+      const py = 100 + dx * o;
+      const seg = `M${n(px - dx * 130)} ${n(py - dy * 130)}L${n(px + dx * 130)} ${n(py + dy * 130)}`;
+      if (r() < 0.55) lattice += seg;
+      else fine += seg;
+    }
+  }
+  const defs =
+    metalDefs(c) +
+    `<clipPath id="${c.id}-slice"><path d="${poly}"/></clipPath>` +
+    `<radialGradient id="${c.id}-sheen" cx="0.35" cy="0.3" r="0.8"><stop offset="0" stop-color="${c.accent}" stop-opacity="0.45"/><stop offset="0.6" stop-color="${c.accent}" stop-opacity="0.06"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>`;
+  const body =
+    contactShadow(104, 168, 86, 12) +
+    `<path d="${poly}" fill="url(#${c.id}-iron)"/>` +
+    `<g clip-path="url(#${c.id}-slice)">` +
+    `<path d="${lattice}" stroke="${c.accent}" stroke-width="2.4" opacity="0.32"/>` +
+    `<path d="${fine}" stroke="#E9EEF0" stroke-width="0.8" opacity="0.22"/>` +
+    `<rect x="0" y="0" width="200" height="200" fill="url(#${c.id}-sheen)"/>` +
+    `<path d="${hatch(20, 100, 170, 80, 5, 135)}" stroke="#000" stroke-width="1" opacity="0.35"/>` +
+    `</g>` +
+    `<path d="${poly}" fill="none" stroke="#050505" stroke-width="3"/>` +
+    // the brass mount that hides the edge: a cradle under the slice with two screws
+    `<path d="M24 128 Q100 196 176 128" fill="none" stroke="#2A2014" stroke-width="13" stroke-linecap="round"/>` +
+    `<path d="M24 128 Q100 196 176 128" fill="none" stroke="url(#${c.id}-brass)" stroke-width="9" stroke-linecap="round"/>` +
+    `<path d="M40 140 Q100 186 160 140" fill="none" stroke="${INK.brassHi}" stroke-width="1.2" opacity="0.6"/>` +
+    `<circle cx="38" cy="143" r="3.4" fill="#2A2014"/><circle cx="162" cy="143" r="3.4" fill="#2A2014"/>` +
+    `<path d="M${n(pts[10][0])} ${n(pts[10][1])}Q100 20 ${n(pts[13][0])} ${n(pts[13][1])}" fill="none" stroke="${c.accent}" stroke-width="2" opacity="0.5"/>`;
+  return { defs, body };
+}
+
+function key(c: MotifCtx): { defs: string; body: string } {
+  const body =
+    contactShadow(104, 132, 84, 10) +
+    `<g transform="rotate(-18 100 100)">` +
+    // bow
+    `<circle cx="42" cy="100" r="26" fill="url(#${c.id}-brass)" stroke="#1C150C" stroke-width="3"/>` +
+    `<circle cx="42" cy="100" r="12" fill="#0C0D0E" stroke="#1C150C" stroke-width="2"/>` +
+    `<path d="M24 86 A24 24 0 0 1 56 80" fill="none" stroke="${INK.brassHi}" stroke-width="2" opacity="0.7"/>` +
+    // collar + shaft
+    `<rect x="66" y="94" width="10" height="12" rx="2" fill="url(#${c.id}-brass)" stroke="#1C150C" stroke-width="2"/>` +
+    `<rect x="76" y="96" width="96" height="8" rx="2" fill="url(#${c.id}-brass)" stroke="#1C150C" stroke-width="2"/>` +
+    // bit with wards
+    `<path d="M146 104 h26 v26 h-6 v-8 h-5 v8 h-6 v-14 h-5 v14 h-4z" fill="url(#${c.id}-brass)" stroke="#1C150C" stroke-width="2" stroke-linejoin="round"/>` +
+    `<path d="M80 97 h88" stroke="${c.accent}" stroke-width="1.4" opacity="0.7"/>` +
+    // a paper tag on a string
+    `<path d="M30 118 q-10 22 4 40" fill="none" stroke="${INK.bone}" stroke-width="1.2" opacity="0.7"/>` +
+    `<g transform="rotate(14 40 168)"><rect x="22" y="156" width="40" height="22" rx="2" fill="${INK.bone}" opacity="0.85"/>` +
+    `<circle cx="29" cy="167" r="2.4" fill="#0C0D0E"/><path d="M36 163h20M36 170h14" stroke="#2B2620" stroke-width="1.6" opacity="0.7"/></g>` +
+    `</g>`;
+  return { defs: metalDefs(c), body };
+}
+
+function phone(c: MotifCtx): { defs: string; body: string } {
+  // a desk telephone's handset lying on its side, the coiled cord running off
+  const cord = Array.from({ length: 11 }, (_, i) => `M${n(150 + i * 4.5)} ${n(126 + i * 5)}a6 6 0 1 1 5 5`).join('');
+  const body =
+    contactShadow(100, 140, 86, 12) +
+    `<g transform="rotate(-10 100 100)">` +
+    `<path d="M44 112 Q100 52 156 112" fill="none" stroke="#050505" stroke-width="26" stroke-linecap="round"/>` +
+    `<path d="M44 112 Q100 52 156 112" fill="none" stroke="#1A1B1C" stroke-width="20" stroke-linecap="round"/>` +
+    `<path d="M52 100 Q100 58 148 100" fill="none" stroke="${c.accent}" stroke-width="2" opacity="0.55"/>` +
+    `<g transform="rotate(-28 44 116)"><rect x="18" y="104" width="52" height="30" rx="14" fill="#151617" stroke="#050505" stroke-width="3"/>` +
+    `<ellipse cx="44" cy="112" rx="18" ry="5" fill="${c.accent}" opacity="0.25"/></g>` +
+    `<g transform="rotate(28 156 116)"><rect x="130" y="104" width="52" height="30" rx="14" fill="#151617" stroke="#050505" stroke-width="3"/>` +
+    `<ellipse cx="156" cy="112" rx="18" ry="5" fill="${c.accent}" opacity="0.25"/></g>` +
+    `<path d="${cord}" fill="none" stroke="#2A2C2E" stroke-width="2.6"/>` +
+    `</g>`;
+  return { defs: metalDefs(c), body };
+}
+
+function flame(c: MotifCtx): { defs: string; body: string } {
+  const defs =
+    metalDefs(c) +
+    `<radialGradient id="${c.id}-fire" cx="0.5" cy="0.7" r="0.6"><stop offset="0" stop-color="#FFF1C9"/><stop offset="0.35" stop-color="${INK.lamp}"/><stop offset="0.8" stop-color="${c.accent}" stop-opacity="0.6"/><stop offset="1" stop-color="${c.accent}" stop-opacity="0"/></radialGradient>`;
+  const body =
+    contactShadow(100, 176, 70, 8) +
+    `<circle cx="100" cy="70" r="56" fill="url(#${c.id}-fire)" opacity="0.35"/>` +
+    `<path d="M100 26 q22 30 14 54 q-4 14 -14 18 q-14 -4 -16 -20 q-2 -18 10 -28 q-2 14 6 18 q4 -20 0 -42z" fill="url(#${c.id}-fire)"/>` +
+    `<rect x="96" y="96" width="8" height="78" rx="2" fill="#6B4E2E" stroke="#1C150C" stroke-width="2"/>` +
+    `<ellipse cx="100" cy="98" rx="7" ry="9" fill="#1A1210"/>` +
+    `<path d="M98 104 v66" stroke="${INK.lamp}" stroke-width="1" opacity="0.5"/>`;
+  return { defs, body };
+}
+
+function glass(c: MotifCtx): { defs: string; body: string } {
+  const defs =
+    metalDefs(c) +
+    `<radialGradient id="${c.id}-lens" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="${c.accent}" stop-opacity="0.32"/><stop offset="0.7" stop-color="#0C0D0E" stop-opacity="0.2"/><stop offset="1" stop-color="#0C0D0E" stop-opacity="0.6"/></radialGradient>`;
+  const body =
+    contactShadow(110, 160, 82, 11) +
+    `<g transform="rotate(-30 100 100)">` +
+    `<rect x="128" y="94" width="66" height="14" rx="6" fill="#2A1C12" stroke="#0A0806" stroke-width="2.5"/>` +
+    `<rect x="118" y="95" width="14" height="12" rx="2" fill="url(#${c.id}-brass)" stroke="#1C150C" stroke-width="2"/>` +
+    `<circle cx="72" cy="101" r="48" fill="url(#${c.id}-lens)"/>` +
+    `<circle cx="72" cy="101" r="48" fill="none" stroke="url(#${c.id}-brass)" stroke-width="8"/>` +
+    `<circle cx="72" cy="101" r="52.5" fill="none" stroke="#1C150C" stroke-width="1.5"/>` +
+    `<path d="M44 80 a36 36 0 0 1 30 -16" fill="none" stroke="#FFF5DC" stroke-width="3" opacity="0.45" stroke-linecap="round"/>` +
+    `</g>`;
+  return { defs, body };
+}
+
+function letter(c: MotifCtx): { defs: string; body: string } {
+  const body =
+    contactShadow(100, 150, 88, 10) +
+    `<g transform="rotate(7 100 100)">` +
+    `<rect x="22" y="52" width="156" height="96" rx="3" fill="#C9BFA8" stroke="#2B2620" stroke-width="2"/>` +
+    `<rect x="22" y="52" width="156" height="96" rx="3" fill="#000" opacity="0.28"/>` +
+    `<path d="M22 54 L100 106 L178 54" fill="none" stroke="#2B2620" stroke-width="2"/>` +
+    `<path d="M22 146 L84 96 M178 146 L116 96" stroke="#2B2620" stroke-width="1.2" opacity="0.5"/>` +
+    `<circle cx="100" cy="106" r="14" fill="${INK.stamp}" stroke="#3A1416" stroke-width="2"/>` +
+    `<circle cx="100" cy="106" r="7" fill="none" stroke="#C66E73" stroke-width="1.2" opacity="0.7"/>` +
+    `<path d="M40 66 h40 M40 74 h28" stroke="#2B2620" stroke-width="2" opacity="0.4"/>` +
+    `<path d="M24 54 h152" stroke="${c.accent}" stroke-width="1.4" opacity="0.6"/>` +
+    `</g>`;
+  return { defs: metalDefs(c), body };
+}
+
+function clock(c: MotifCtx): { defs: string; body: string } {
+  let ticks = '';
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    const r1 = i % 3 ? 40 : 36;
+    ticks += `M${n(100 + Math.cos(a) * r1)} ${n(106 + Math.sin(a) * r1)}L${n(100 + Math.cos(a) * 45)} ${n(106 + Math.sin(a) * 45)}`;
+  }
+  const body =
+    contactShadow(104, 166, 66, 10) +
+    `<path d="M100 44 q-26 -18 -40 -36" fill="none" stroke="url(#${c.id}-brass)" stroke-width="3"/>` +
+    `<rect x="93" y="38" width="14" height="12" rx="3" fill="url(#${c.id}-brass)" stroke="#1C150C" stroke-width="2"/>` +
+    `<circle cx="100" cy="106" r="58" fill="url(#${c.id}-brass)" stroke="#1C150C" stroke-width="3"/>` +
+    `<circle cx="100" cy="106" r="49" fill="#D8CDB4" stroke="#1C150C" stroke-width="2"/>` +
+    `<circle cx="100" cy="106" r="49" fill="#000" opacity="0.3"/>` +
+    `<path d="${ticks}" stroke="#1E1D1B" stroke-width="2.2"/>` +
+    `<path d="M100 106 L100 72 M100 106 L122 116" stroke="#1E1D1B" stroke-width="3" stroke-linecap="round"/>` +
+    `<circle cx="100" cy="106" r="3.5" fill="#1E1D1B"/>` +
+    `<path d="M56 80 a52 52 0 0 1 40 -30" fill="none" stroke="${c.accent}" stroke-width="2" opacity="0.6"/>`;
+  return { defs: metalDefs(c), body };
+}
+
+const DRAW: Record<Motif, (c: MotifCtx) => { defs: string; body: string }> = { meteorite, key, phone, flame, glass, letter, clock };
+
+/** The motif's defs and body, placed with its centre at (cx, cy), scaled so its 200-unit box is `size` wide. */
+export function placeMotif(m: Motif, c: MotifCtx, cx: number, cy: number, size: number, rot = 0): { defs: string; body: string } {
+  const { defs, body } = DRAW[m](c);
+  const k = size / 200;
+  return { defs, body: `<g transform="translate(${n(cx)} ${n(cy)}) rotate(${n(rot)}) scale(${k.toFixed(3)}) translate(-100 -100)">${body}</g>` };
+}

@@ -9,6 +9,7 @@ import { Icon } from '../src/components/Icon';
 import { Scrim } from '../src/components/Scrim';
 import { StampIn } from '../src/feel/juice';
 import { coverArt } from '../src/art';
+import { DrawnCover } from '../src/art/fallback';
 import { api, ApiFailure } from '../src/api/client';
 import { store, type Plan } from '../src/purchases';
 import { toast } from '../src/state/toasts';
@@ -150,8 +151,10 @@ export default function Premium() {
   const testMode = store.kind === 'test';
 
   // the product is the hero: the case the player tapped, else the newest Plus case with a cover (W15-U: it used to
-  // be the oldest), else the fallback
-  const heroId = paywallHero(cases, (id) => !!coverArt(id), fromCase, PAYWALL.heroCase);
+  // be the oldest), else the fallback. W20-A: the case the player tapped wins even before its poster exists (it is
+  // shown with its drawn cover, the same one they just saw); browsing the shelf still leads with a painted poster.
+  const tapped = fromCase && cases?.some((c) => c.id === fromCase) ? fromCase : undefined;
+  const heroId = tapped ?? paywallHero(cases, (id) => !!coverArt(id), fromCase, PAYWALL.heroCase);
   const heroCase = cases?.find((c) => c.id === heroId);
   const boughtFor = fromCase ? cases?.find((c) => c.id === fromCase) : undefined;
   // every Plus case by name, newest first, so the paywall sells the shelf and not one cover
@@ -168,6 +171,8 @@ export default function Premium() {
           // a cover's top 30 % is empty title space: frame the poster's subject (≈ 62 % down) in the banner instead
           <Image source={hero.src} style={{ position: 'absolute', left: 0, width: colW, height: colW * (hero.h / hero.w), top: Math.min(0, safe.top + heroH * 0.55 - colW * (hero.h / hero.w) * 0.62) }} resizeMode="cover"
             accessibilityLabel={locale === 'tr' ? hero.alt.tr : hero.alt.en} />
+        ) : heroId ? (
+          <DrawnCover caseId={heroId} caseNumber={heroCase?.caseNumber} width={colW} height={safe.top + heroH} clearTop={0.18} clearBottom={0.02} style={{ position: 'absolute', left: 0, top: 0 }} />
         ) : null}
         <Scrim stops={[[0, 0.55], [0.45, 0.1], [0.7, 0.45], [1, 1]]} />
         <View style={[s.heroTop, { paddingTop: safe.top + space.xs }]}>

@@ -21,7 +21,7 @@ import { isDetective } from '../desk/assist';
 /** sessions whose first find has had its stamp (once per case on this device run) */
 const firstStamped = new Set<string>();
 import { CANVAS_H, CANVAS_W, UNITS_H, UNITS_W, clampOffset, flatten, zoneCentre, zoneUnderLight, type FlatZone } from './geometry';
-import { SceneArt } from './SceneArt';
+import { PlanPlate } from '../../art/fallback';
 import { DustLayer, UvTraces, ZoneMarks } from './SceneLayers';
 import { duration, fmt, withFallback, type SceneStringKey } from './strings';
 import { Torch, BEAM } from './Torch';
@@ -722,13 +722,16 @@ export function SceneScreen(props: SceneScreenProps) {
               {plate ? (
                 // the painted room (ART_BIBLE §7): drawn to the full canvas, zone x/y are fractions of the image
                 <Image source={plate.base.src} style={st.plate} resizeMode="stretch" accessibilityLabel={altOf(plate.base, view.locale)} />
-              ) : <SceneArt plan={scene.plan} zones={zones} seedKey={locationId} />}
+              ) : (
+                // W20-A: a room without a painting is drawn as its measured floor plan (zones sit on their objects)
+                <View style={st.plate} accessibilityLabel={scene.name}><PlanPlate scene={scene} width={CANVAS_W} height={CANVAS_H} /></View>
+              )}
               {tool === 'uv' && !plate ? <View style={StyleSheet.absoluteFill} pointerEvents="none"><UvTraces plan={scene.plan} zones={zones} seedKey={locationId} /></View> : null}
               <View style={StyleSheet.absoluteFill} pointerEvents="none"><DustCanvas ref={dust} zones={zones} /></View>
               <View style={StyleSheet.absoluteFill} pointerEvents="none"><ZoneMarks zones={zones} litId={openZone ? null : markId} tool={tool} /></View>
             </Animated.View>
             {tool === 'uv' && plate && area.w > 0 ? <UvWindow plate={plate} zones={zones} tx={tx} ty={ty} ox={ox} oy={oy} sc={sc} /> : null}
-            {area.w > 0 ? <Torch x={tx} y={ty} size={torchSize} tool={tool} ambient={!!plate} /> : null}
+            {area.w > 0 ? <Torch x={tx} y={ty} size={torchSize} tool={tool} ambient /> : null}
             <Animated.View style={[st.canvas, canvasStyle]} pointerEvents="none">
               {idle && !openZone ? (() => { const c = zoneCentre(idle.shape); return <Shimmer x={c.x * CANVAS_W} y={c.y * CANVAS_H} />; })() : null}
               {pending && (pending.kind === 'inspect' || pending.kind === 'probe') && !openZone ? <Reticle x={pending.sx * CANVAS_W} y={pending.sy * CANVAS_H} tint={accent} /> : null}
@@ -753,6 +756,8 @@ export function SceneScreen(props: SceneScreenProps) {
         {openZone ? (
           <CloseUp
             zone={openZone}
+            scene={scene}
+            caseNumber={view.case.caseNumber}
             tool={tool}
             tt={tt}
             width={area.w}

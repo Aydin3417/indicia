@@ -5,6 +5,7 @@ import type { StyleProp, ViewStyle } from 'react-native';
 import type { DailyView, InvestigationView, Locale } from '../../../shared/api';
 import { api } from '../../api/client';
 import { coverArt } from '../../art';
+import { coverSvg, svgDataUri } from '../../art/procedural';
 import { useI18n, useT } from '../../i18n';
 import { Btn } from '../deduction/kit';
 import { shareLink } from './config';
@@ -49,6 +50,14 @@ export function dailyInput(view: DailyView, locale: Locale, link: string): Daily
   };
 }
 
+/** The drawn cover for a case without a poster, sized like the story card's art (1080 × 1440): as a picture (the web
+ *  canvas export draws it like any image) and as SVG markup (the in-app preview and the native export draw it inline). */
+export function drawnShareCover(caseId: string, caseNumber?: string) {
+  const xml = coverSvg(caseId, 1080, 1440, { caseNumber, clearTop: 0.16, clearBottom: 0.34 });
+  // the picture needs its pixel size spelled out, or a canvas reads an SVG as 300 × 150
+  return { src: { uri: svgDataUri(xml.replace('<svg ', '<svg width="1080" height="1440" ')) }, w: 1080, h: 1440, xml };
+}
+
 export function VerdictShareButton({ view, label, kind = 'secondary', small, style }: {
   view: InvestigationView; label?: string; kind?: 'secondary' | 'ghost'; small?: boolean; style?: StyleProp<ViewStyle>;
 }) {
@@ -58,7 +67,10 @@ export function VerdictShareButton({ view, label, kind = 'secondary', small, sty
   const link = shareLink({ kind: 'case', caseId: view.case.id });
   const input = useMemo(() => verdictInput(view, link, rank), [view, link, rank]);
   const art = coverArt(view.case.id);
-  const cover = useMemo(() => (art ? { src: art.src, w: art.w, h: art.h } : undefined), [art]);
+  const caseId = view.case.id;
+  const caseNumber = view.case.caseNumber;
+  // W20-A: a case without its poster shares its drawn cover (the same drawing as in the app), at the card's art size
+  const cover = useMemo(() => (art ? { src: art.src, w: art.w, h: art.h } : drawnShareCover(caseId, caseNumber)), [art, caseId, caseNumber]);
   const card = useMemo(() => (input ? verdictCard(input) : null), [input]);
   if (!input || !card) return null;
   const show = () => {
