@@ -435,6 +435,8 @@ export interface EvidenceV2View {
   foundAt: string;
   reliability: string;
   locationName?: string;
+  /** W22 (additive): the place it belongs to (the id of `locationName`), for the case board's clusters */
+  locationId?: string;
   relatedPeople: { id: string; name: string }[];
   found: GameTime;
   isNew: boolean;

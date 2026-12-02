@@ -55,7 +55,7 @@ function Flyer({ card, bar }: { card: Card; bar: Rect }) {
   }, [p, reduce]);
   const W = 200;
   const w = Math.min(bar.w, 760);
-  const tabX = bar.x + (bar.w - w) / 2 + (w / 4) * 1.5; // the Notebook tab's centre
+  const tabX = bar.x + (bar.w - w) / 2 + (w / 5) * 1.5; // the Notebook tab's centre (2nd of 5 tabs since W22's Board)
   const from = { x: win.width / 2, y: win.height * 0.45 };
   const to = { x: tabX, y: bar.y + 16 };
   const st = useAnimatedStyle(() => {

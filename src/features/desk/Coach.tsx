@@ -14,7 +14,7 @@ import { useChrome, type Rect } from './chrome';
 
 export type CoachStep = 'scene' | 'notebook' | 'talk' | 'present' | 'deduction';
 export type CoachWhere = 'tabs' | 'interview';
-export type DeskTab = 'index' | 'notebook' | 'deductions' | 'people';
+export type DeskTab = 'index' | 'notebook' | 'board' | 'deductions' | 'people';
 
 const ORDER: CoachStep[] = ['scene', 'notebook', 'talk', 'present', 'deduction'];
 
@@ -91,7 +91,8 @@ const HOME: Record<Exclude<CoachStep, 'present'>, { tab: DeskTab; anchor: string
   talk: { tab: 'people', anchor: 'coach-talk' },
   deduction: { tab: 'deductions', anchor: 'coach-deduction' },
 };
-const TAB_ORDER: DeskTab[] = ['index', 'notebook', 'deductions', 'people'];
+// W22: the Board tab sits between Notebook and Deductions
+const TAB_ORDER: DeskTab[] = ['index', 'notebook', 'board', 'deductions', 'people'];
 const SHOW_MS = 9000;
 /** steps already shown on a tab in this run of the app ("once per tab") */
 const seen = new Set<string>();
@@ -139,7 +140,8 @@ export function CoachTip({ view, tab, bar }: { view: InvestigationView; tab: Des
     const w = Math.min(bar.w, 760);
     const left = bar.x + (bar.w - w) / 2;
     const i = TAB_ORDER.indexOf(home.tab);
-    target = { x: left + (w / 4) * i, y: bar.y, w: w / 4, h: bar.h };
+    const n = TAB_ORDER.length;
+    target = { x: left + (w / n) * i, y: bar.y, w: w / n, h: bar.h };
   }
 
   const W = Math.min(300, win.width - 24);

@@ -755,3 +755,13 @@ running confrontation with the culprit.
   Detective commendation.
 * The verdict's medal moment is `career.commendations.filter(c => c.earned && c.sessionId === view.sessionId)`.
 * "Reopen in Detective mode" is `POST /sessions { caseId, restart: true }` then `POST …/v2/assist { level: 'detective' }`.
+
+## 21. Wave 22 — the Case Board (stream B). Additive.
+
+* **`EvidenceV2View.locationId?: string`.** The id of the place an item belongs to (the place `locationName` names),
+  present only when the case sets one. The client's Case Board pins an item under its place card with it (it falls
+  back to matching `locationName` against `map.places[].name`). Nothing new is revealed: the name was already sent.
+* Everything else on the board is derived on the client from the view as it was (`src/features/board/model.ts`):
+  facts (`source`, `about`, `time`), evidence (`relatedPeople`, `analyses`), confirmed deductions' `blanks[].filled`
+  (the pieces a proof pins), claims with `status: 'broken'` or `caught` (lies caught, crossed out) and the interview
+  log's `present` lines (what caught them). No engine rule changed; no case hash changed.
