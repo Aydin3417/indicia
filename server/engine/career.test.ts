@@ -6,6 +6,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { kessler } from '../cases/kessler.ts';
+import { ALL_CASES } from '../cases/index.ts';
 import { firstWatch } from '../cases/first-watch.ts';
 import type { Profile, V2Response } from '../../shared/api.ts';
 import { runPath } from './v2/validate.ts';
@@ -100,7 +101,7 @@ test('service: the assist switch is not play; actions under Detective are record
   assert.equal(career.totals.casesClosed, 1);
   assert.equal(career.ranks.length, 6, 'the rank ladder rides along (perks are client-side cosmetics)');
   assert.equal(career.totals.confessions, 1);
-  assert.equal(career.totals.commendationsTotal, COMMENDATIONS.length + 6, '19 commendations + one secret per case');
+  assert.equal(career.totals.commendationsTotal, COMMENDATIONS.length + ALL_CASES.length, '19 commendations + one secret per case');
   const kess = career.cases.find((c) => c.caseId === kessler.id)!;
   assert.equal(kess.closed, 1);
   assert.equal(kess.outcome, 'confession');
