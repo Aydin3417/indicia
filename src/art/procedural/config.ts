@@ -20,6 +20,8 @@ const CASES: Record<string, CaseLook> = {
   'meteorite-gallery': { motif: 'meteorite', accent: '#9FB4C2', second: 'key' },
   // First Snow: the cold, ice-blue rim of a winter pier; the club's letter (spoiler-free on its own)
   'nordbad-pier': { motif: 'letter', accent: '#A9C2CF', second: 'key' },
+  // Night Passage: the lighthouse lens under a sea-green rim, and Rakel's notebook beside it (spoiler-free on their own)
+  'skarvoy-station': { motif: 'glass', accent: '#8FB3A8', second: 'letter' },
   // the painted cases, for completeness (only used if their poster were ever missing)
   'kessler-workshop': { motif: 'key', accent: '#E7B46A', second: 'letter' },
   'first-watch': { motif: 'clock', accent: '#E7B46A' },
@@ -61,6 +63,12 @@ const PEOPLE: Record<string, BustLook> = {
   henny: { build: 'slim', hair: 'bun', hat: 'none', collar: 'coat', glasses: false },
   marit: { build: 'slim', hair: 'long', hat: 'none', collar: 'turtleneck', glasses: false },
   'p-tor': { build: 'medium', hair: 'short', hat: 'cap', collar: 'coat', glasses: false },
+  // Night Passage (Henny Sørli is First Snow's, above)
+  jorunn: { build: 'medium', hair: 'long', hat: 'none', collar: 'coat', glasses: false },
+  mats: { build: 'slim', hair: 'short', hat: 'none', collar: 'shirt', glasses: true },
+  arne: { build: 'broad', hair: 'short', hat: 'cap', collar: 'turtleneck', glasses: false },
+  liv: { build: 'slim', hair: 'bob', hat: 'none', collar: 'coat', glasses: false },
+  'p-rakel': { build: 'slim', hair: 'cropped', hat: 'none', collar: 'coat', glasses: false },
 };
 
 const pick = <T,>(list: readonly T[], v: number) => list[v % list.length];

@@ -6,6 +6,7 @@ import { fennick } from './fennick.ts';
 import { voicemail } from './voicemail.ts';
 import { meteorite } from './meteorite.ts';
 import { nordbad } from './nordbad.ts';
+import { skarvoy } from './skarvoy.ts';
 
 /**
  * Kessler stays first (the case list's default); the tutorial carries meta.tutorial (→ CaseSummary.tutorial).
@@ -14,8 +15,10 @@ import { nordbad } from './nordbad.ts';
  * Wave 14: "Nothing Was Stolen" (meteorite-gallery, murder) — the third Plus case, listed after The Voicemail.
  * Wave 20: "First Snow" (nordbad-pier, murder) — the second free case. Listed last, so it is the newest release (the
  *   library's "new" badge) and, as the only unplayed free case after Kessler, a free player's next case (catalog.ts).
+ * Wave 22: "Night Passage" (skarvoy-station, murder) — the fourth Plus case, the three-day flagship. Listed last: the
+ *   newest release, and the first case offered to a Plus player.
  */
-export const ALL_CASES: CaseDefinition[] = [kessler, firstWatch, fennick, voicemail, meteorite, nordbad];
+export const ALL_CASES: CaseDefinition[] = [kessler, firstWatch, fennick, voicemail, meteorite, nordbad, skarvoy];
 
 /** The tutorial ("İlk Nöbet / First Watch"); clients read CaseSummary.tutorial instead of this id. */
 export const TUTORIAL_CASE_ID = FIRST_WATCH_ID;
