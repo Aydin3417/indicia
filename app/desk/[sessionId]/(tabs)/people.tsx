@@ -8,8 +8,10 @@ import { fmtCost, useT, type Translate } from '../../../../src/i18n';
 import { useAction } from '../../../../src/features/desk/useAction';
 import { useCollapseOnScroll } from '../../../../src/features/desk/chrome';
 import { availabilityLine, fits } from '../../../../src/features/desk/format';
-import { color, space } from '../../../../src/theme/tokens';
+import { color, radius, space } from '../../../../src/theme/tokens';
 import { TeamMarks } from '../../../../src/features/coop';
+import { useDeepLink } from '../../../../src/features/desk/deepLink';
+import { Mark, useScrollToMarked } from '../../../../src/features/desk/Marked';
 
 const composureTint: Record<Composure, string> = {
   composed: color.textDim, uneasy: color.amber, strained: color.burgundyBright, breaking: color.burgundyBright,
@@ -20,19 +22,30 @@ export default function PeopleTab() {
   const t = useT();
   const view = useDesk((s) => s.view)!;
   const onScroll = useCollapseOnScroll();
+  // W24: `?focus=<personId>` (from the board) scrolls to that person and marks them
+  const focus = useDeepLink('focus');
+  const { scroll, content, register } = useScrollToMarked(focus, true);
+  const marked = (id: string) => focus?.id === id;
   return (
     <Textured name="desk" style={{ flex: 1 }}>
-    <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false} testID="desk-people" onScroll={onScroll} scrollEventThrottle={32}>
+    <ScrollView ref={scroll} contentContainerStyle={s.page} showsVerticalScrollIndicator={false} testID="desk-people" onScroll={onScroll} scrollEventThrottle={32}>
+    <View ref={content} collapsable={false}>
       <Section title={t('desk.people.suspects')}>
         <View style={{ gap: space.md }}>
-          {view.suspects.map((p) => <Suspect key={p.id} p={p} view={view} t={t} />)}
+          {view.suspects.map((p) => (
+            <View key={p.id} ref={register(p.id)} collapsable={false}>
+              <Mark on={marked(p.id)} n={focus?.n} radius={radius.md + 3}><Suspect p={p} view={view} t={t} /></Mark>
+            </View>
+          ))}
         </View>
       </Section>
       {view.people.length ? (
         <Section title={t('desk.people.others')}>
           <View style={{ gap: space.sm }}>
             {view.people.map((p) => (
-              <Card key={p.id} style={{ paddingVertical: space.md }}>
+              <View key={p.id} ref={register(p.id)} collapsable={false}>
+              <Mark on={marked(p.id)} n={focus?.n} radius={radius.md + 3}>
+              <Card style={{ paddingVertical: space.md }}>
                 <View style={s.other}>
                   <FaceCrop id={p.id} size={48} initials={p.name.split(' ').map((w) => w[0]).join('').slice(0, 2)} />
                   <View style={{ flex: 1, minWidth: 0 }}>
@@ -42,10 +55,13 @@ export default function PeopleTab() {
                 </View>
                 <T v="small" style={{ marginTop: space.sm }} selectable>{p.description}</T>
               </Card>
+              </Mark>
+              </View>
             ))}
           </View>
         </Section>
       ) : null}
+    </View>
     </ScrollView>
     </Textured>
   );

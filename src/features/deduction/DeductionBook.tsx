@@ -13,6 +13,8 @@ import { Btn, Chip, Eyebrow, LandingStamp, LangRoot, MoreText, NewDot, Rise, dur
 import { chipIndex, chipsForBlank, flowUnits, labelFor, sentence, tokenize } from './chips';
 import { Timeline } from './Timeline';
 import { useCoachAnchor, useCollapseOnScroll } from '../desk/chrome';
+import { Mark, useScrollToMarked } from '../desk/Marked';
+import type { DeepLink } from '../desk/deepLink';
 import { draftKey, hydrateSessionMemory, useSessionMemory, type Draft } from '../../state/session';
 import { failureText, isOk, type Act, type DeductionBookProps, type Translate } from './types';
 
@@ -23,8 +25,16 @@ type Outcome =
   | { kind: 'wrong'; message?: string; cost: number; timeline?: boolean; nudge?: string }
   | { kind: 'error'; message: string };
 
-export function DeductionBook({ view, act, t, initialDeductionId, onEvent }: DeductionBookProps) {
+export function DeductionBook({ view, act, t, initialDeductionId, onEvent, focus }: DeductionBookProps) {
   const [openId, setOpenId] = useState<string | null>(initialDeductionId ?? null);
+  // W24: sent here from the board — back to the book, scrolled to that question, which is marked
+  const [marked, setMarked] = useState<DeepLink | undefined>(undefined);
+  useEffect(() => {
+    if (!focus || !view.deductions.some((d) => d.id === focus.id)) return;
+    setOpenId(null);
+    setMarked(focus);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [focus]);
   // questions announced by the last action (they also carry isNew in the view)
   const [announced, setAnnounced] = useState<string[]>([]);
   const open = openId ? view.deductions.find((d) => d.id === openId) : undefined;
@@ -49,7 +59,7 @@ export function DeductionBook({ view, act, t, initialDeductionId, onEvent }: Ded
       <Textured name="charcoal" style={{ flex: 1 }} opacity={0.9}>
         {open
           ? <Question key={open.id} view={view} d={open} act={run} t={t} onBack={() => setOpenId(null)} onOpen={setOpenId} />
-          : <Book view={view} t={t} announced={announced} onOpen={(id) => { setAnnounced([]); setOpenId(id); }} />}
+          : <Book view={view} t={t} announced={announced} marked={marked} onOpen={(id) => { setAnnounced([]); setMarked(undefined); setOpenId(id); }} />}
       </Textured>
     </LangRoot>
   );
@@ -57,7 +67,9 @@ export function DeductionBook({ view, act, t, initialDeductionId, onEvent }: Ded
 
 // ─────────────────────────────────────────────────────────── the book
 
-function Book({ view, t, announced, onOpen }: { view: InvestigationView; t: Translate; announced: string[]; onOpen: (id: string) => void }) {
+function Book({ view, t, announced, marked, onOpen }: {
+  view: InvestigationView; t: Translate; announced: string[]; marked?: DeepLink; onOpen: (id: string) => void;
+}) {
   const index = useMemo(() => chipIndex(view), [view]);
   const openQs = view.deductions.filter((d) => d.status === 'open');
   const done = view.deductions.filter((d) => d.status === 'confirmed');
@@ -68,9 +80,12 @@ function Book({ view, t, announced, onOpen }: { view: InvestigationView; t: Tran
   const onScroll = useCollapseOnScroll();
   const firstRef = useRef<ComponentRef<typeof View>>(null);
   useCoachAnchor('coach-deduction', firstRef, openQs.length > 0);
+  const { scroll, content, register } = useScrollToMarked(marked, true);
+  const isMarked = (id: string) => marked?.id === id;
 
   return (
-    <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32}>
+    <ScrollView ref={scroll} contentContainerStyle={s.page} showsVerticalScrollIndicator={false} onScroll={onScroll} scrollEventThrottle={32}>
+    <View ref={content} collapsable={false}>
       <Eyebrow>{t('deduction.eyebrow')}</Eyebrow>
       <Text style={s.h1}>{t('deduction.title')}</Text>
       <Text style={s.sub}>{fmt(t('deduction.counts'), { open: openQs.length, done: done.length, total: view.deductionsTotal })}</Text>
@@ -94,7 +109,8 @@ function Book({ view, t, announced, onOpen }: { view: InvestigationView; t: Tran
         {openQs.length === 0 ? <Text style={s.empty}>{t('deduction.noneOpen')}</Text> : null}
         {openQs.map((d, i) => (
           <Rise key={d.id} delay={i * 40}>
-            <View ref={i === 0 ? firstRef : undefined} collapsable={false}>
+            <View ref={(r) => { if (i === 0) firstRef.current = r; register(d.id)(r); }} collapsable={false}>
+            <Mark on={isMarked(d.id)} n={marked?.n} radius={radius.md + 3}>
             <Pressable
               onPress={() => { feel('light'); onOpen(d.id); }}
               accessibilityRole="button"
@@ -116,6 +132,7 @@ function Book({ view, t, announced, onOpen }: { view: InvestigationView; t: Tran
               </View>
               {d.nudge ? <Text style={s.nudge} numberOfLines={2}>{d.nudge}</Text> : null}
             </Pressable>
+            </Mark>
             </View>
           </Rise>
         ))}
@@ -130,7 +147,9 @@ function Book({ view, t, announced, onOpen }: { view: InvestigationView; t: Tran
           <Eyebrow>{t('deduction.reasoning')}</Eyebrow>
           <Textured name="paper" opacity={0.7} style={s.reasoning}>
             {done.map((d, i) => (
-              <Pressable key={d.id} onPress={() => onOpen(d.id)} accessibilityRole="button" style={[s.reasonRow, i > 0 && s.reasonRule]}>
+              <View key={d.id} ref={register(d.id)} collapsable={false}>
+              <Mark on={isMarked(d.id)} n={marked?.n} radius={4}>
+              <Pressable onPress={() => onOpen(d.id)} accessibilityRole="button" style={[s.reasonRow, i > 0 && s.reasonRule]}>
                 <Text style={s.reasonNum}>{String(i + 1).padStart(2, '0')}</Text>
                 <View style={{ flex: 1 }}>
                   <Text style={s.reasonTitle}>{d.title}</Text>
@@ -138,10 +157,13 @@ function Book({ view, t, announced, onOpen }: { view: InvestigationView; t: Tran
                   {d.confirmText ? <Text style={s.reasonNote}>{d.confirmText}</Text> : null}
                 </View>
               </Pressable>
+              </Mark>
+              </View>
             ))}
           </Textured>
         </View>
       ) : null}
+    </View>
     </ScrollView>
   );
 }

@@ -12,12 +12,15 @@ export type CardKind = 'victim' | 'suspect' | 'person' | 'place' | 'evidence' | 
 
 /** Where tapping a card's "open" takes the player (never an action that costs time). */
 export type BoardNav =
-  | { to: 'scene'; locationId: string }
+  /** W24: with `zoneId`, the scene opens on that spot's close-up (only a spot already examined, so it is free) */
+  | { to: 'scene'; locationId: string; zoneId?: string }
   | { to: 'person'; suspectId: string }
-  | { to: 'people' }
+  /** W24: with `personId`, the People tab scrolls to that person and marks them */
+  | { to: 'people'; personId?: string }
   /** W23: with `evidenceId`, the notebook opens on that item (the document reader), not just the tab */
   | { to: 'notebook'; evidenceId?: string }
-  | { to: 'deductions' }
+  /** W24: with `deductionId`, the book scrolls to that question and marks it */
+  | { to: 'deductions'; deductionId?: string }
   | { to: 'briefing' }
   | { to: 'map' };
 
@@ -254,7 +257,7 @@ export function buildBoard(view: InvestigationView): Board {
       const p = others.find((x) => x.id === c.id)!;
       add({
         id: `person:${p.id}`, kind: 'person', ref: p.id, x, y: G.top, w: G.cw, h: G.personH, tilt: tiltOf(p.id, 1.6),
-        title: p.name, meta: p.role, body: p.description, people: [p.id], isNew: false, nav: { to: 'people' },
+        title: p.name, meta: p.role, body: p.description, people: [p.id], isNew: false, nav: { to: 'people', personId: p.id },
         art: { id: p.id, initials: p.name.split(' ').map((w) => w[0]).join('').slice(0, 2) },
       });
     }
@@ -311,7 +314,7 @@ export function buildBoard(view: InvestigationView): Board {
         id: `deduction:${d.id}`, kind: 'deduction', ref: d.id, x: G.margin + j * (G.dedW + 24), y: dy, w: G.dedW, h, tilt: tiltOf(d.id, 1.8),
         title: done ? (d.conclusion || d.title) : d.title, body: done ? d.title : undefined, status: done ? 'confirmed' : 'open',
         people: filled.filter((id) => id === victim.id || suspectIds.has(id) || view.people.some((p) => p.id === id)),
-        isNew: d.isNew, nav: { to: 'deductions' },
+        isNew: d.isNew, nav: { to: 'deductions', deductionId: d.id },
       });
       // the player's own strings: a confirmed deduction pins every piece filed in it
       if (done) for (const v of new Set(filled)) links.push({ id: `support:${d.id}:${v}`, from: c.id, to: v, kind: 'support', auto: false });
@@ -471,16 +474,24 @@ function factNav(view: InvestigationView, f: FactView, zonePlace: Map<string, st
   const src = f.source;
   switch (src.type) {
     case 'scene': {
-      const loc = zonePlace.get(String(src.ref ?? '').split('/')[0]);
+      const zoneId = String(src.ref ?? '').split('/')[0];
+      const loc = zonePlace.get(zoneId);
       const p = loc ? view.map.places.find((x) => x.id === loc) : undefined;
-      return p?.hasScene ? { to: 'scene', locationId: p.id } : { to: 'notebook' };
+      if (!p?.hasScene) return { to: 'notebook' };
+      // the close-up opens only on a spot already examined (re-opening it is free; a fresh one would cost time)
+      const z = view.scenes.find((x) => x.locationId === p.id)?.zones.find((x) => x.id === zoneId);
+      return z?.inspected ? { to: 'scene', locationId: p.id, zoneId } : { to: 'scene', locationId: p.id };
     }
     case 'claim':
     case 'press': {
       const who = claimOwner(view, src.ref);
-      return who ? { to: 'person', suspectId: who } : { to: 'people' };
+      if (who && view.suspects.some((x) => x.id === who)) return { to: 'person', suspectId: who };
+      return who ? { to: 'people', personId: who } : { to: 'people' };
     }
-    case 'deduction': return { to: 'deductions' };
+    case 'deduction': {
+      const d = src.ref ? view.deductions.find((x) => x.id === src.ref) : undefined;
+      return d ? { to: 'deductions', deductionId: d.id } : { to: 'deductions' };
+    }
     case 'start': return { to: 'briefing' };
     case 'document': {
       // a fact read off a document opens that document, when it is in the notebook
@@ -524,4 +535,67 @@ export function hitCard(board: Board, x: number, y: number): BoardCard | undefin
 /** A timeline note under a board point. */
 export function hitSlot(board: Board, x: number, y: number): TimelineSlot | undefined {
   return board.timeline.slots.find((s) => x >= s.x && x <= s.x + G.slotW - 8 && y >= s.y && y <= s.y + G.slotH);
+}
+
+// ── W24: where a card's button goes, and the camera maths (pure, so the tests can hold them)
+
+/**
+ * The desk route a card's button opens. `push` routes stack (scene, interview, briefing); `navigate` routes are desk
+ * tabs. The deep-link params (`zone`, `focus`, `open`) are read once by the target screen and then cleared.
+ * The board never spends time: an interview is resumed only when it is already open; otherwise People, on that person.
+ */
+export function navHref(view: InvestigationView, nav: BoardNav): { href: string; push: boolean } {
+  const base = `/desk/${view.sessionId}`;
+  const q = (k: string, v: string | undefined) => (v ? `?${k}=${encodeURIComponent(v)}` : '');
+  switch (nav.to) {
+    case 'scene': return { href: `${base}/scene/${nav.locationId}${q('zone', nav.zoneId)}`, push: true };
+    case 'person':
+      return view.suspects.find((x) => x.id === nav.suspectId)?.interview.open
+        ? { href: `${base}/interview/${nav.suspectId}`, push: true }
+        : { href: `${base}/people${q('focus', nav.suspectId)}`, push: false };
+    case 'people': return { href: `${base}/people${q('focus', nav.personId)}`, push: false };
+    case 'notebook': return { href: `${base}/notebook${q('open', nav.evidenceId)}`, push: false };
+    case 'deductions': return { href: `${base}/deductions${q('open', nav.deductionId)}`, push: false };
+    case 'briefing': return { href: `${base}/briefing`, push: true };
+    case 'map': return { href: base, push: false };
+  }
+}
+
+/** How far the board may be dragged past its edges (board units on screen). */
+export const PAN_SLACK = 60;
+
+/**
+ * The allowed camera offset on one axis. A board wider than the window can be dragged until its far edge is in view
+ * (plus a little slack); a board smaller than the window can move anywhere inside it, so a whole-board view can sit
+ * centred. Runs on the UI thread too.
+ */
+export function panRange(view: number, content: number): [number, number] {
+  'worklet';
+  return [Math.min(0, view - content) - PAN_SLACK, Math.max(0, view - content) + PAN_SLACK];
+}
+export function clampPan(o: number, view: number, content: number): number {
+  'worklet';
+  const [lo, hi] = panRange(view, content);
+  return Math.max(lo, Math.min(hi, o));
+}
+
+/** The closest the board zooms out to when reading, and the furthest it zooms in. */
+export const READ_MIN_SCALE = 0.22;
+export const MAX_SCALE = 2.2;
+
+/** The whole board in the window, both ways, centred, with a small margin; never larger than 1:1. */
+export function fitCamera(vw: number, vh: number, bw: number, bh: number, pad = 12): { s: number; x: number; y: number } {
+  const s = Math.max(0.02, Math.min(1, (vw - pad * 2) / bw, (vh - pad * 2) / bh));
+  return { s, x: (vw - bw * s) / 2, y: (vh - bh * s) / 2 };
+}
+
+/** The furthest out a pinch may go: the whole board, or the reading floor if the board is small. */
+export function minScale(vw: number, vh: number, bw: number, bh: number): number {
+  return Math.min(READ_MIN_SCALE, fitCamera(vw, vh, bw, bh).s);
+}
+
+/** A camera that brings one card to the middle of the window (a little above, the sheet sits low), at a readable zoom. */
+export function cardCamera(card: Pick<BoardCard, 'x' | 'y' | 'w' | 'h'>, vw: number, vh: number, s: number): { s: number; x: number; y: number } {
+  const k = Math.max(0.75, Math.min(MAX_SCALE, s));
+  return { s: k, x: vw / 2 - (card.x + card.w / 2) * k, y: vh * 0.36 - (card.y + card.h / 2) * k };
 }

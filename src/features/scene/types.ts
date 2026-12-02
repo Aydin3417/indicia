@@ -20,6 +20,8 @@ export interface SceneScreenProps {
   idleAssist?: boolean;
   /** haptic feedback on native (default on) */
   haptics?: boolean;
+  /** W24: a deep link (from the board) — open this zone's close-up, when it has been examined (re-opening is free) */
+  openZone?: { id: string; n: number };
 }
 
 export const isFailure = (r: ActionResult | ActFailure | null): r is ActFailure | null => !r || !('view' in r);

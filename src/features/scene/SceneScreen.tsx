@@ -141,7 +141,7 @@ function ExitIcon() {
 }
 
 export function SceneScreen(props: SceneScreenProps) {
-  const { view: propView, locationId, act, onExit, t, idleAssist = true, haptics = true } = props;
+  const { view: propView, locationId, act, onExit, t, idleAssist = true, haptics = true, openZone: linkZone } = props;
   const tt = useMemo(() => withFallback(t), [t]);
   const feel = useMemo(() => makeFeel(haptics), [haptics]);
   const insets = useSafeAreaInsets();
@@ -212,6 +212,16 @@ export function SceneScreen(props: SceneScreenProps) {
   useEffect(() => { flat.value = zones.map((z) => flatten(z.id, z.shape)); }, [zones, flat]);
   useEffect(() => { brushing.value = tool === 'dust' && !openZoneId ? 1 : 0; }, [tool, openZoneId, brushing]);
   useEffect(() => { lastProgress.current = Date.now(); setIdleZone(null); setPending(null); setOpenZoneId(null); }, [locationId]);
+  // W24: arriving from the board on a spot already examined opens its close-up straight away (it costs nothing).
+  // Declared after the room reset above, which also runs on mount.
+  useEffect(() => {
+    if (!linkZone) return;
+    const z = (scene?.zones ?? []).find((x) => x.id === linkZone.id);
+    if (!z?.inspected) return;
+    setSelectedDetail(null);
+    setOpenZoneId(z.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linkZone]);
 
   const onArea = (e: LayoutChangeEvent) => {
     const { x, y, width, height } = e.nativeEvent.layout;

@@ -16,6 +16,8 @@ export interface DeductionBookProps {
   t: Translate;
   /** optional: open a specific question first */
   initialDeductionId?: string;
+  /** W24: a deep link from the board — scroll the book to this question and mark it (`n` changes per arrival) */
+  focus?: { id: string; n: number };
   /** optional: called after every action with the event (the shell may want to tick the clock / toast) */
   onEvent?: (event: V2Event) => void;
 }
