@@ -3,9 +3,11 @@
     python scripts/sound/encode.py            # encode everything, then verify
     python scripts/sound/encode.py --verify   # verify the shipped files only
     python scripts/sound/encode.py --md       # verify and print markdown tables (docs/handoff/R.md)
+    python scripts/sound/encode.py --kinds rooms,music   # encode only those, then verify everything
 
-Masters (rendered / built, never shipped): assets/audio/master/{sfx,rooms}/*.wav
-Shipped (required by src/sound/catalog.ts):  assets/audio/{sfx,rooms}/*.m4a
+Masters (rendered / built, never shipped): assets/audio/master/{sfx,rooms,music}/*.wav
+Shipped (required by src/sound/catalog.ts):  assets/audio/{sfx,rooms,music}/*.m4a
+(W23-A: `music` added — one-shot cues from scripts/sound/build-music.py; rooms now try 32 kb/s first.)
 
 Why AAC in MP4 (.m4a): it is the one compressed format every target decodes natively — iOS (AVPlayer), Android
 (Media3/ExoPlayer, MediaPlayer), and every web browser including Safari. Ogg/Opus would be smaller but iOS cannot play
@@ -51,16 +53,23 @@ MASTER = ROOT / "master"
 # The "fast" coder at 128 kb/s, PNS off, passes every sound (worst ΔLUFS 0.22, worst true-peak rise +0.02 dB) at
 # 276 KB for all 22 — smaller than twoloop at 128k. The later rungs are only a safety net for future sounds.
 LADDER = {
-    "rooms": [["-b:a", "40k"]],
+    # W23-A: twelve beds now, so 32 kb/s first (the beds are hushes; ~4 KB/s), 40k as before if a bed fails
+    # (radio's static fooled PNS into +0.9 LU at 32k; with PNS off it passes)
+    "rooms": [["-b:a", "32k"], ["-b:a", "40k"], ["-b:a", "32k", "-aac_pns", "0"], ["-b:a", "40k", "-aac_pns", "0"],
+              ["-b:a", "48k"]],
+    # music (W23-A): piano/strings/brass at 32 kHz, one-shots; PNS off for the same reason as the bells above
+    "music": [["-b:a", "64k", "-aac_coder", "fast", "-aac_pns", "0"],
+              ["-b:a", "96k", "-aac_coder", "fast", "-aac_pns", "0"]],
     "sfx": [["-b:a", "128k", "-aac_coder", "fast", "-aac_pns", "0"],
             ["-b:a", "160k", "-aac_coder", "fast", "-aac_pns", "0"],
             ["-b:a", "192k", "-aac_pns", "0", "-cutoff", "20000"]],
 }
 ROOM_MAX_BYTES = 250 * 1024
+KINDS = ("rooms", "music", "sfx")
 
 
 def ffmpeg(*args: str) -> None:
-    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], check=True)
+    subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *args], check=True, stdin=subprocess.DEVNULL)
 
 
 def level_problems(x: np.ndarray, y: np.ndarray, sr: int) -> tuple[list[str], dict, dict]:
@@ -151,7 +160,7 @@ def verify(md: bool) -> bool:
     rows = []
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
-        for kind in ("rooms", "sfx"):
+        for kind in KINDS:
             for src in sorted((MASTER / kind).glob("*.wav")):
                 out = ROOT / kind / f"{src.stem}.m4a"
                 x, sr = sf.read(str(src), dtype="float64")
@@ -185,7 +194,7 @@ def verify(md: bool) -> bool:
                  f"{r['step_ratio']:.2f}" if "step_ratio" in r else "–", f"{r['rms_db_master']:+.2f} → {r['rms_db']:+.2f}" if "rms_db" in r else "–",
                  str(r["near_events"] + r["near_defects"]) if "near_events" in r else "–", r["bad"]]
         print("| " + " | ".join(cells) + " |" if md else "  ".join(c.ljust(14) for c in cells))
-    for kind in ("rooms", "sfx"):
+    for kind in KINDS:
         w = sum(r["wav"] for r in rows if r["kind"] == kind)
         m = sum(r["m4a"] for r in rows if r["kind"] == kind)
         print(f"{'' if not md else '| '}{kind}: WAV {w / 1024:.0f} KB → M4A {m / 1024:.0f} KB ({100 * m / w:.0f} %)")
@@ -194,7 +203,9 @@ def verify(md: bool) -> bool:
 
 def main() -> None:
     if "--verify" not in sys.argv and "--md" not in sys.argv:
-        for kind in ("rooms", "sfx"):
+        # --kinds rooms,music: re-encode only those families (W23-A: leaves the shipped sfx bytes untouched)
+        kinds = sys.argv[sys.argv.index("--kinds") + 1].split(",") if "--kinds" in sys.argv else KINDS
+        for kind in kinds:
             for src in sorted((MASTER / kind).glob("*.wav")):
                 print(f"{kind}/{src.stem}: {encode(kind, src)}", flush=True)
     if not verify("--md" in sys.argv):

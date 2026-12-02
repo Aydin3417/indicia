@@ -3,27 +3,41 @@
 //    limit with priorities, and a duck of the room tone while a cue plays;
 //  - room tones: seamless AAC loops (.m4a, sample-exact via the MP4 edit list; scripts/sound/encode.py), loaded on
 //    first use, crossfaded when the room changes, faded by a 50 ms ticker;
+//  - W23-A: twelve location beds, equal-power crossfades of XFADE_MS (900 ms) on a scene change, a linear duck
+//    (DUCK_ATTACK_MS down, DUCK_RELEASE_MS back) under every cue, and a music channel: one-shot motif cues that wait
+//    for a moment sting to finish, duck the room under them, step down under later cues, fade out in XFADE_MS and
+//    are stopped whenever the interview room comes up (never under dialogue);
 //  - silent when the app is in the background (AppState), off-switches in Settings (src/sound/prefs.ts);
 //  - iOS: `playsInSilentMode: false`, so the ring/silent switch mutes the game like any other UI sound;
 //  - web: browsers refuse audio before the first user gesture, so nothing plays until one (pointer/key/touch)
 //    has happened; nothing here ever throws into the caller.
 import { AppState, Platform, type AppStateStatus } from 'react-native';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
-import { DUCK, MAX_VOICES, ROOMS, ROOM_GAIN, SFX, type RoomId, type SfxId } from './catalog';
+import {
+  BED_TRIM, DUCK, DUCK_ATTACK_MS, DUCK_RELEASE_MS, MAX_VOICES, MUSIC, MUSIC_DUCK, MUSIC_GAIN, MUSIC_UNDER_SFX, ROOMS,
+  ROOM_GAIN, SFX, XFADE_MS, type MusicId, type RoomId, type SfxId,
+} from './catalog';
 import { useSoundPrefs } from './prefs';
 
 export interface SoundLogEntry {
   /** ms since the engine started */
   t: number;
-  kind: 'sfx' | 'room';
+  kind: 'sfx' | 'room' | 'music';
   id: string;
   /** what happened: played / or why not */
-  result: 'played' | 'set' | 'off' | 'locked' | 'background' | 'not-ready' | 'dropped' | 'error' | 'stop';
+  result: 'played' | 'set' | 'off' | 'locked' | 'background' | 'not-ready' | 'dropped' | 'error' | 'stop' | 'queued';
 }
 
 interface Voice { id: SfxId; player: AudioPlayer; until: number; priority: number }
 
+interface MusicState { id: MusicId; at: number; player?: AudioPlayer; startedAt?: number; stopping?: boolean }
+
 const now = () => Date.now();
+const ROOM_IDS = Object.keys(ROOMS) as RoomId[];
+/** Interface cues at or above this priority are "moments" (day, night, verdict, …): music waits for them to end. */
+const MOMENT = 4;
+/** A queued music cue that could not start within this long after its time is dropped (it would come too late). */
+const MUSIC_STALE_MS = 12000;
 
 class SoundEngine {
   private started = false;
@@ -34,10 +48,21 @@ class SoundEngine {
   private cursor: Partial<Record<SfxId, number>> = {};
   private voices: Voice[] = [];
   private rooms: Partial<Record<RoomId, AudioPlayer>> = {};
-  private level: Record<RoomId, number> = { workshop: 0, interview: 0, gallery: 0, quiet: 0 };
-  private playing: Record<RoomId, boolean> = { workshop: false, interview: false, gallery: false, quiet: false };
+  /** crossfade position per bed, 0..1 (the heard gain is sin(env·π/2): equal power) */
+  private env = Object.fromEntries(ROOM_IDS.map((id) => [id, 0])) as Record<RoomId, number>;
+  private playing = Object.fromEntries(ROOM_IDS.map((id) => [id, false])) as Record<RoomId, boolean>;
   private wanted: RoomId | null = null;
   private duckUntil = 0;
+  /** the room's duck factor and the music's own step-down under cues, both moved linearly in tick() */
+  private duck = 1;
+  private musicDuck = 1;
+  private lastTick = now();
+  /** a moment cue scheduled with later() holds music back until it has sounded */
+  private momentUntil = 0;
+  private music: MusicState | null = null;
+  private musicEnv = 0;
+  private musicPlayers: Partial<Record<MusicId, AudioPlayer>> = {};
+  private musicOnce = new Set<MusicId>();
   private ticker: ReturnType<typeof setInterval> | null = null;
   private readonly entries: SoundLogEntry[] = [];
 
@@ -53,6 +78,7 @@ class SoundEngine {
       useSoundPrefs.getState().hydrate().then(() => this.apply()).catch(() => undefined);
       useSoundPrefs.subscribe((s, prev) => {
         if (prev.sfx && !s.sfx) this.stopVoices();
+        if (prev.music && !s.music) this.stopMusic();
         if (s.ambience !== prev.ambience || s.ready !== prev.ready) this.apply();
       });
       AppState.addEventListener('change', (st: AppStateStatus) => this.onAppState(st));
@@ -121,14 +147,50 @@ class SoundEngine {
 
   /** Plays `id` after `ms` (cue sequences such as day → night). */
   later(id: SfxId, ms: number): void {
+    const def = SFX[id];
+    if (def.priority >= MOMENT) this.momentUntil = Math.max(this.momentUntil, now() + ms + def.dur * 1000);
     setTimeout(() => this.play(id), ms);
   }
+
+  /**
+   * W23-A: plays a motif cue once, `delayMs` from now and not before any moment cue (day, night, verdict sting) has
+   * finished. `once`: at most once per app launch (the headquarters theme). Off with the Music switch.
+   */
+  playMusic(id: MusicId, delayMs = 0, once = false): void {
+    this.start();
+    const prefs = useSoundPrefs.getState();
+    if (prefs.ready && !prefs.music) return this.log('music', id, 'off');
+    if (once && this.musicOnce.has(id)) return this.log('music', id, 'dropped');
+    // only the verdict may sound in the finale's room, and only on its own beat (after the confession, never under it)
+    if (this.wanted === 'interview' && id !== 'verdict_resolved' && id !== 'verdict_unresolved') return this.log('music', id, 'dropped');
+    if (this.music && this.music.id === id && !this.music.stopping) return;
+    if (this.music) this.stopMusic();
+    if (once) this.musicOnce.add(id);
+    this.music = { id, at: now() + delayMs };
+    this.log('music', id, 'queued');
+    this.ensureTicker();
+  }
+
+  /** Fades the music out (XFADE_MS); `id` given: only if that cue is the one playing or queued. */
+  stopMusic(id?: MusicId): void {
+    const m = this.music;
+    if (!m || (id && m.id !== id)) return;
+    if (!m.player) { this.music = null; return; }
+    m.stopping = true;
+    this.log('music', m.id, 'stop');
+    this.ensureTicker();
+  }
+
+  /** The cue sounding now (not fading out), if any. */
+  get musicPlaying(): MusicId | null { return this.music?.startedAt && !this.music.stopping ? this.music.id : null; }
 
   /** The room tone that should be under the current screen; null for none. */
   setRoom(room: RoomId | null): void {
     this.start();
     if (room === this.wanted) return;
     this.wanted = room;
+    // never music under an interview: the motif belongs to headquarters, the report and the verdict
+    if (room === 'interview') this.stopMusic();
     this.log('room', room ?? 'none', room ? 'set' : 'stop');
     this.apply();
   }
@@ -182,17 +244,17 @@ class SoundEngine {
     return p;
   }
 
-  private target(id: RoomId): number {
+  /** Whether bed `id` should be sounding now. */
+  private on(id: RoomId): boolean {
     const prefs = useSoundPrefs.getState();
-    const on = prefs.ready && prefs.ambience && !this.suspended && this.unlocked && this.wanted === id;
-    return on ? ROOM_GAIN * (now() < this.duckUntil ? DUCK : 1) : 0;
+    return prefs.ready && prefs.ambience && !this.suspended && this.unlocked && this.wanted === id;
   }
 
   /** Re-evaluates what should be sounding and starts the fader. */
   private apply(): void {
     try {
-      for (const id of Object.keys(ROOMS) as RoomId[]) {
-        if (this.target(id) > 0 && !this.playing[id]) {
+      for (const id of ROOM_IDS) {
+        if (this.on(id) && !this.playing[id]) {
           const p = this.roomPlayer(id);
           p.play();
           this.playing[id] = true;
@@ -206,27 +268,98 @@ class SoundEngine {
 
   private ensureTicker() {
     if (this.ticker) return;
+    this.lastTick = now();
     this.ticker = setInterval(() => this.tick(), 50);
   }
 
-  /** One fader step: fast duck down (~100 ms), slow return (~600 ms), crossfades in ~1 s. */
+  /** True while a moment cue is sounding or scheduled: music waits. */
+  private momentBusy(t: number): boolean {
+    return t < this.momentUntil || this.voices.some((v) => v.until > t && v.priority >= MOMENT);
+  }
+
+  private musicPlayer(id: MusicId): AudioPlayer {
+    let p = this.musicPlayers[id];
+    if (!p) {
+      p = createAudioPlayer(MUSIC[id].source);
+      p.loop = false;
+      this.musicPlayers[id] = p;
+    }
+    return p;
+  }
+
+  /** Music, one step: queued → started → ended or faded out. Returns true when there is nothing left to do. */
+  private tickMusic(t: number, dt: number): boolean {
+    const m = this.music;
+    if (!m) return true;
+    const prefs = useSoundPrefs.getState();
+    try {
+      if (!m.player) {
+        if (prefs.ready && !prefs.music) { this.music = null; return true; }
+        if (t - m.at > MUSIC_STALE_MS) { this.log('music', m.id, 'dropped'); this.music = null; return true; }
+        if (t < m.at || !prefs.ready || this.suspended || !this.unlocked || this.momentBusy(t)) return false;
+        const p = this.musicPlayer(m.id);
+        this.musicEnv = 1; // the cues carry their own entry; only the exit is faded
+        this.musicDuck = t < this.duckUntil ? MUSIC_UNDER_SFX : 1;
+        p.volume = MUSIC_GAIN * this.musicDuck;
+        p.seekTo(0).catch(() => undefined);
+        p.play();
+        m.player = p;
+        m.startedAt = t;
+        this.log('music', m.id, 'played');
+        return false;
+      }
+      const ended = t - (m.startedAt ?? t) > MUSIC[m.id].dur * 1000 + 200;
+      if (m.stopping) this.musicEnv = Math.max(0, this.musicEnv - dt / XFADE_MS);
+      const target = t < this.duckUntil ? MUSIC_UNDER_SFX : 1;
+      const span = 1 - MUSIC_UNDER_SFX;
+      this.musicDuck = target < this.musicDuck
+        ? Math.max(target, this.musicDuck - (span * dt) / DUCK_ATTACK_MS)
+        : Math.min(target, this.musicDuck + (span * dt) / DUCK_RELEASE_MS);
+      const g = Math.sin((this.musicEnv * Math.PI) / 2);
+      m.player.volume = Math.max(0, Math.min(1, MUSIC_GAIN * g * this.musicDuck));
+      if (ended || this.musicEnv === 0) {
+        m.player.pause();
+        this.music = null;
+        this.musicEnv = 0;
+        return true;
+      }
+    } catch {
+      this.music = null;
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * One fader step (50 ms ticker): beds crossfade linearly over XFADE_MS on an equal-power curve; the duck goes down
+   * in DUCK_ATTACK_MS under a cue and comes back in DUCK_RELEASE_MS; a playing music cue holds the room at MUSIC_DUCK.
+   */
   private tick() {
-    let settled = true;
-    for (const id of Object.keys(ROOMS) as RoomId[]) {
+    const t = now();
+    const dt = Math.min(200, Math.max(1, t - this.lastTick));
+    this.lastTick = t;
+    let settled = this.tickMusic(t, dt);
+    const musicOn = !!this.music?.player && !this.music.stopping;
+    const target = (t < this.duckUntil ? DUCK : 1) * (musicOn ? MUSIC_DUCK : 1);
+    const span = 1 - DUCK * MUSIC_DUCK;
+    this.duck = target < this.duck
+      ? Math.max(target, this.duck - (span * dt) / DUCK_ATTACK_MS)
+      : Math.min(target, this.duck + (span * dt) / DUCK_RELEASE_MS);
+    if (this.duck !== target) settled = false;
+    for (const id of ROOM_IDS) {
       const p = this.rooms[id];
       if (!p) continue;
-      const target = this.target(id);
-      const cur = this.level[id];
-      const rate = target < cur ? (now() < this.duckUntil ? 0.45 : 0.08) : 0.06;
-      const next = Math.abs(target - cur) < 0.004 ? target : cur + (target - cur) * rate;
-      if (next !== target) settled = false;
-      this.level[id] = next;
+      const goal = this.on(id) ? 1 : 0;
+      const cur = this.env[id];
+      const next = goal > cur ? Math.min(1, cur + dt / XFADE_MS) : Math.max(0, cur - dt / XFADE_MS);
+      if (next !== goal) settled = false;
+      this.env[id] = next;
       try {
-        p.volume = Math.max(0, Math.min(1, next));
+        p.volume = Math.max(0, Math.min(1, ROOM_GAIN * (BED_TRIM[id] ?? 1) * Math.sin((next * Math.PI) / 2) * this.duck));
         if (next === 0 && this.playing[id]) { p.pause(); this.playing[id] = false; }
       } catch { /* player released */ }
     }
-    if (now() < this.duckUntil) settled = false;
+    if (t < this.duckUntil) settled = false;
     if (settled && this.ticker) { clearInterval(this.ticker); this.ticker = null; }
   }
 
@@ -242,13 +375,17 @@ class SoundEngine {
     if (away) {
       // cut at once: timers may be throttled in the background, so no fade
       this.stopVoices();
-      for (const id of Object.keys(ROOMS) as RoomId[]) {
+      for (const id of ROOM_IDS) {
         const p = this.rooms[id];
         if (!p) continue;
         try { p.pause(); p.volume = 0; } catch { /* gone */ }
         this.playing[id] = false;
-        this.level[id] = 0;
+        this.env[id] = 0;
       }
+      // a cue cut off in the background is not resumed: coming back into a half-finished motif sounds broken
+      if (this.music?.player) { try { this.music.player.pause(); } catch { /* gone */ } }
+      this.music = null;
+      this.musicEnv = 0;
       if (this.ticker) { clearInterval(this.ticker); this.ticker = null; }
     } else {
       this.apply();

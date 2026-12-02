@@ -2,6 +2,8 @@
 // built from free recordings (scripts/sound/build-rooms.py) and measured with `ear` before they land here
 // (docs/handoff/L.md). Levels are baked into the files: everyday -24 LUFS, quiet -26, moment -20, lab -18, reward -15;
 // room tones -34 LUFS in the file and played at ROOM_GAIN on top.
+// W23-A (docs/handoff/W23-A.md): every location bed is -30 LUFS in the file (scripts/sound/loudness.py holds them
+// there), the motif cues -24 LUFS; the heard levels are set here (ROOM_GAIN, BED_TRIM, MUSIC_GAIN).
 // Wave 7: the app ships AAC .m4a files encoded from the WAV masters in assets/audio/master/ by
 // scripts/sound/encode.py, which verifies length, alignment, loudness, true peak and the room-tone loop seams.
 
@@ -10,7 +12,13 @@ export type SfxId =
   | 'uv_on' | 'page' | 'lab' | 'day' | 'night' | 'lost' | 'verdict_bad' | 'breakthrough' | 'confirmed' | 'won'
   | 'star' | 'verdict' | 'caught' | 'rank';
 
-export type RoomId = 'workshop' | 'interview' | 'gallery' | 'quiet';
+export type RoomId =
+  | 'workshop' | 'interview' | 'gallery' | 'quiet'
+  // W23-A: procedural beds (scripts/sound/build-beds.py)
+  | 'harbour' | 'snow' | 'coast' | 'museum' | 'radio' | 'cottage' | 'rain' | 'ward';
+
+/** W23-A: the motif cues (scripts/sound/build-music.py). One-shots, never under an interview or dialogue. */
+export type MusicId = 'theme' | 'night' | 'verdict_resolved' | 'verdict_unresolved';
 
 export interface SfxDef {
   source: number;
@@ -56,21 +64,62 @@ export const ROOMS: Record<RoomId, number> = {
   interview: require('../../assets/audio/rooms/interview.m4a'),
   gallery: require('../../assets/audio/rooms/gallery.m4a'),
   quiet: require('../../assets/audio/rooms/quiet.m4a'),
+  harbour: require('../../assets/audio/rooms/harbour.m4a'),
+  snow: require('../../assets/audio/rooms/snow.m4a'),
+  coast: require('../../assets/audio/rooms/coast.m4a'),
+  museum: require('../../assets/audio/rooms/museum.m4a'),
+  radio: require('../../assets/audio/rooms/radio.m4a'),
+  cottage: require('../../assets/audio/rooms/cottage.m4a'),
+  rain: require('../../assets/audio/rooms/rain.m4a'),
+  ward: require('../../assets/audio/rooms/ward.m4a'),
+};
+
+export interface MusicDef {
+  source: number;
+  /** seconds (the file's length; the cue ends by itself) */
+  dur: number;
+}
+
+export const MUSIC: Record<MusicId, MusicDef> = {
+  theme: { source: require('../../assets/audio/music/theme.m4a'), dur: 27.0 },
+  night: { source: require('../../assets/audio/music/night.m4a'), dur: 15.5 },
+  verdict_resolved: { source: require('../../assets/audio/music/verdict_resolved.m4a'), dur: 13.5 },
+  verdict_unresolved: { source: require('../../assets/audio/music/verdict_unresolved.m4a'), dur: 13.5 },
 };
 /* eslint-enable @typescript-eslint/no-require-imports */
 
-/** Player volume for room tones (file -34 LUFS → about -38 LUFS heard; everyday cues sit ~14 LU above). */
-export const ROOM_GAIN = 0.62;
+/** Player volume for room tones. W23-A: the files are -30 LUFS now (were -34), so 0.62 → 0.39 keeps the heard level at
+ * about -38 LUFS (everyday cues sit ~14 LU above). */
+export const ROOM_GAIN = 0.39;
+/** Per-bed trim on top of ROOM_GAIN (linear). `quiet` keeps its designed 3 LU step under the other beds (wave 6);
+ * the open-air beds sit 1.5 dB under a room so wind never reads as noise over the scene. */
+export const BED_TRIM: Partial<Record<RoomId, number>> = { quiet: 0.71, coast: 0.84, snow: 0.84, radio: 0.84 };
 /** Room tone level while a cue plays (≈ -8 dB). */
 export const DUCK = 0.4;
+/** Room tone level while a music cue plays (≈ -6 dB): the motif sits on the room, it does not fight it. */
+export const MUSIC_DUCK = 0.5;
+/** Player volume for music (file -24 LUFS → about -29 LUFS heard: under the everyday cues, over the room). */
+export const MUSIC_GAIN = 0.56;
+/** Music under an interface cue (≈ -4 dB). */
+export const MUSIC_UNDER_SFX = 0.63;
+/** Crossfade between room tones and the fade of music in and out (equal-power, ms). The ask was ≥ 600 ms. */
+export const XFADE_MS = 900;
+/** The duck goes down this fast and comes back this slowly (ms). */
+export const DUCK_ATTACK_MS = 90;
+export const DUCK_RELEASE_MS = 600;
 /** At most this many interface sounds at once; a new one replaces the lowest-priority voice. */
 export const MAX_VOICES = 4;
 
-/** Which room tone belongs to which scene location (case data: server/cases/*). Unknown locations: workshop. */
+/**
+ * Which bed belongs to which scene location (case data: server/cases/*). One table for every case; unknown
+ * locations fall back to FALLBACK_ROOM (a still room — no clock, no weather — so a new case never sounds wrong).
+ * The interview room and the finale always have `interview` (src/sound/index.ts roomForPath).
+ */
 export const LOCATION_ROOM: Record<string, RoomId> = {
+  // tutorial (first-watch) and kessler
   'loc-gallery': 'gallery',
   'loc-workshop': 'workshop',
-  'loc-office': 'workshop',
+  'loc-office': 'workshop', // kessler's front office (also fennick's yard office: same id)
   'loc-vault': 'workshop',
   'loc-back': 'workshop',
   // wave 6: the side trips are closed, carpeted rooms — no pendulum clock (P's request)
@@ -78,4 +127,38 @@ export const LOCATION_ROOM: Record<string, RoomId> = {
   'loc-clara': 'quiet',
   'loc-bank': 'quiet',
   'loc-pawn': 'quiet',
+  // fennick — Ash and Glaze: the burnt studio and the yard in the rain, the Harbour Club and Dahl's house indoors
+  'loc-studio': 'rain',
+  'loc-yard': 'rain',
+  'loc-club': 'rain',
+  'loc-kranz': 'quiet',
+  'loc-house': 'rain',
+  // meteorite — Nothing Was Stolen: the hall and the store under it, the offices, the quay outside
+  'loc-mt-gallery': 'museum',
+  'loc-mt-store': 'museum',
+  'loc-mt-office': 'quiet',
+  'loc-mt-quay': 'harbour',
+  'loc-mt-workshop': 'workshop',
+  // nordbad — First Snow: the pier in snow, the harbourmaster on the water
+  'loc-nb-deck': 'snow',
+  'loc-nb-shore': 'snow',
+  'loc-nb-van': 'snow',
+  'loc-nb-club': 'quiet',
+  'loc-nb-harbour': 'harbour',
+  // skarvoy — Night Passage: wind round the lighthouse, gulls, the station house, the ward in town
+  'loc-sv-tower': 'coast',
+  'loc-sv-heath': 'coast',
+  'loc-sv-hut': 'coast',
+  'loc-sv-jetty': 'harbour',
+  'loc-sv-house': 'cottage',
+  'loc-sv-ward': 'ward',
+  // voicemail — The Voicemail: the keeper's cottage, the causeway, the quay, the big house, the radio station
+  'loc-vm-cottage': 'cottage',
+  'loc-vm-causeway': 'coast',
+  'loc-vm-harbour': 'harbour',
+  'loc-vm-house': 'rain',
+  'loc-vm-radio': 'radio',
 };
+
+/** The bed for a location nobody mapped yet. */
+export const FALLBACK_ROOM: RoomId = 'quiet';

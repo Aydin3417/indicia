@@ -21,6 +21,7 @@ import { DESK_ART, rankInsignia } from '../../src/theme/keyArt';
 import { HqDailyCard } from '../../src/features/daily';
 import { DeskTitle } from '../../src/features/career/Career';
 import { color, font, radius, space } from '../../src/theme/tokens';
+import { useMusic } from '../../src/sound/music';
 
 export default function Headquarters() {
   const t = useShellT();
@@ -30,6 +31,8 @@ export default function Headquarters() {
   const [w, setW] = useState(343);
   const [open, setOpen] = useState<'join' | 'orders' | null>(null);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+  // W23-A: the theme once per launch, when the desk has sat still a few seconds (src/sound/music.ts)
+  useMusic('theme', { delayMs: 4000, once: true });
 
   if (error && !profile) return <ErrorState message={error} onRetry={refresh} />;
   if (!cases || !profile) return <HqSkeleton label={t('hq.loading')} />;

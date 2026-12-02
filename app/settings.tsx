@@ -53,6 +53,7 @@ export default function Settings() {
   const choose = useI18n((s) => s.choose);
   const sfx = useSoundPrefs((x) => x.sfx);
   const ambience = useSoundPrefs((x) => x.ambience);
+  const music = useSoundPrefs((x) => x.music);
   const setSound = useSoundPrefs((x) => x.set);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [deleteStep, setDeleteStep] = useState<'idle' | 'confirm' | 'busy' | 'failed'>('idle');
@@ -96,6 +97,14 @@ export default function Settings() {
             <T v="small" style={{ marginTop: 2 }}>{t('settings.ambienceNote')}</T>
           </View>
           <Switch value={ambience} onValueChange={(v) => setSound({ ambience: v })} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
+        </Pressable>
+        {/* W23-A: the motif (headquarters, the night report, the verdict) has its own switch */}
+        <Pressable style={s.row} onPress={() => setSound({ music: !music })} accessibilityRole="switch" accessibilityState={{ checked: music }} testID="settings-music">
+          <View style={{ flex: 1, paddingRight: space.md }}>
+            <T>{t('settings.music')}</T>
+            <T v="small" style={{ marginTop: 2 }}>{t('settings.musicNote')}</T>
+          </View>
+          <Switch value={music} onValueChange={(v) => setSound({ music: v })} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
         </Pressable>
       </Section>
       {reminderSupported ? (

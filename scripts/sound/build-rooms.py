@@ -32,8 +32,10 @@ SOURCES = {
 }
 EXT = {"pendulum": "wav", "delft": "ogg", "ac": "wav", "road": "flac"}
 
-# integrated loudness of each finished loop in the file; the player adds its own bed gain on top (src/sound)
-TARGET_LUFS = -34.0
+# integrated loudness of each finished loop in the file; the player adds its own bed gain on top (src/sound).
+# W23-A: -30 LUFS for every bed (was -34, quiet -37); the heard level is unchanged — src/sound/catalog.ts ROOM_GAIN
+# came down by the same 4 dB and `quiet` keeps its 3 LU step as a per-bed trim (BED_TRIM) instead of in the file.
+TARGET_LUFS = -30.0
 
 
 def fetch(cache: Path) -> None:
@@ -154,9 +156,10 @@ QUIET_START = 201.5
 def quiet(cache: Path) -> np.ndarray:
     """Quiet rooms away from the workshop (the bank office, the pawnshop, the two flats): only the hush of a still room
     — no clock, no machine, no traffic — softened above 4 kHz and set 3 LU under the other beds, so a side trip
-    sounds like stepping out of the workshop's ticking into a closed, carpeted room."""
+    sounds like stepping out of the workshop's ticking into a closed, carpeted room. (W23-A: the 3 LU are applied by the
+    player, src/sound/catalog.ts BED_TRIM.)"""
     x = lp(hp(load(cache, "delft", QUIET_START, 35.0), 80), 4000)
-    y = level(loop(x, 34.0, 1.0), TARGET_LUFS - 3.0)
+    y = level(loop(x, 34.0, 1.0), TARGET_LUFS)  # W23-A: the 3 LU step is BED_TRIM.quiet now
     # start the file on a zero crossing: rotating a seamless loop keeps it seamless, and the first play out of
     # silence then has no step (ear's start/end-step check)
     s = np.abs(y[: SR // 2])
