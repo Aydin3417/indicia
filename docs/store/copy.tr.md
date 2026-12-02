@@ -103,9 +103,9 @@ Kategori: Oyunlar > Bulmaca (ya da Macera). Play Console etiketleri: Dedektif, G
 
 | # | Ekran | Başlık | Altındaki satır |
 |---|---|---|---|
-| 1 | Sorgu, ifade çöküyor (ÇATLADI damgası) | Yalanı **yüzüne** vur. | Sorgunun ortasında açığını yakala |
+| 1 | Sorgu, bir şüphelinin (suçlu değil) ifadesi çöküyor (ÇATLADI) | Yalanı **yüzüne** vur. | Sorgunun ortasında açığını yakala |
 | 2 | Boyalı olay yeri, fener | Karanlıkta **iz** sür. | Fener, UV lambası, toz, fotoğraf |
 | 3 | Pano, davanın sonlarına doğru | Bütün ipler **sende.** | Pano, sen çalıştıkça kendini kurar |
-| 4 | Çıkarımlar, mühürlü | Tahmin yok, **kanıt** var. | Çıkarımını dosyala, dava mühürlesin |
-| 5 | Final, itiraf | İtirafı **sen** al. | Tur tur, yüz yüze |
+| 4 | Nasıl olduğuna dair bir çıkarım, mühürlü | Tahmin yok, **kanıt** var. | Çıkarımını dosyala, dava mühürlesin |
+| 5 | Final, kimse suçlanmadan önceki sıra | Katili **sen** söyle. | Birini suçla, tur tur kanıtla |
 | 6 | Kariyer dosyası | Rütbeni **kazan.** | (bkz. compose.py) |

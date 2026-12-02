@@ -103,9 +103,9 @@ Category: Games > Puzzle (or Adventure). Tags to pick in Play Console: Detective
 
 | # | Screen | Headline | Line under it |
 |---|---|---|---|
-| 1 | Interview, a lie breaks (CRACKED) | Every lie leaves a **mark.** | Catch them out mid-interrogation |
+| 1 | Interview with a suspect (not the culprit), a lie breaks (CRACKED) | Every lie leaves a **mark.** | Catch them out mid-interrogation |
 | 2 | Painted scene, torch | Search the **dark.** | Torch, UV lamp, powder, camera |
 | 3 | Case board, late in a case | Pull every **thread.** | Your case board builds itself as you work |
-| 4 | Deductions, stamped | No hunches. Only **proof.** | File deductions. The case stamps them true |
-| 5 | Finale, confession | Make them **confess.** | Round by round, face to face |
+| 4 | A how-it-happened deduction, stamped | No hunches. Only **proof.** | File deductions. The case stamps them true |
+| 5 | Finale, the line-up before anyone is accused | Name the **killer.** | Accuse one. Prove it, round by round |
 | 6 | Dossier / career | Earn your **badge.** | (see compose.py) |

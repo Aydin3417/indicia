@@ -37,6 +37,10 @@ BRASS = (184, 154, 98)
 BURGUNDY = (198, 110, 115)
 STAMP = (140, 47, 51)
 
+# SPOILER RULE: no shot may name a culprit, show a confession or a verdict, or state a motive or an act tied to a
+# person. scripts/store/capture.ts enforces it on the captured screen text (its spoiler guard fails the shot); the
+# headlines here must follow it too (CHECK_HEADLINES below refuses the words that would give a case away).
+#
 # order = store order. The first two sell the fantasy; the rest prove the depth.
 # `hl` is the headline; words wrapped in *stars* are set in brass. `sub` is one quiet mono line under it.
 SHOTS = ["lie", "scene", "board", "deduction", "finale", "dossier"]
@@ -46,7 +50,7 @@ HEADLINES = {
         "scene":     {"hl": "Search\nthe *dark.*",           "sub": "Torch, UV lamp, powder, camera"},
         "board":     {"hl": "Pull every\n*thread.*",         "sub": "Your case board builds itself as you work"},
         "deduction": {"hl": "No hunches.\nOnly *proof.*",    "sub": "File deductions. The case stamps them true"},
-        "finale":    {"hl": "Make them\n*confess.*",         "sub": "Round by round, face to face"},
+        "finale":    {"hl": "Name the\n*killer.*",          "sub": "Accuse one. Prove it, round by round"},
         "dossier":   {"hl": "Earn your\n*badge.*",           "sub": "Ranks, stars and commendations"},
     },
     "tr": {
@@ -54,10 +58,56 @@ HEADLINES = {
         "scene":     {"hl": "Karanlıkta\n*iz* sür.",         "sub": "Fener, UV lambası, toz, fotoğraf"},
         "board":     {"hl": "Bütün ipler\n*sende.*",         "sub": "Pano, sen çalıştıkça kendini kurar"},
         "deduction": {"hl": "Tahmin yok,\n*kanıt* var.",     "sub": "Çıkarımını dosyala, dava mühürlesin"},
-        "finale":    {"hl": "İtirafı\n*sen* al.",            "sub": "Tur tur, yüz yüze"},
+        "finale":    {"hl": "Katili\n*sen* söyle.",          "sub": "Birini suçla, tur tur kanıtla"},
         "dossier":   {"hl": "Rütbeni\n*kazan.*",             "sub": "Rütbe, yıldız ve nişanlar"},
     },
 }
+
+
+# gamma lift per shot (<1 brightens): the torch scene is a dark room by design and reads black as a thumbnail
+LIFT = {"scene": 0.72}
+
+# words a headline or sub-line must never carry: a culprit's or victim's name would give a case away
+CHECK_HEADLINES = ["clara", "kessler", "miriam", "jonas", "leo", "thomas", "confess", "confession", "itiraf", "motive", "sebep", "culprit"]
+
+
+def check_headlines():
+    for lang, shots in HEADLINES.items():
+        for shot, h in shots.items():
+            text = (h["hl"] + " " + h["sub"]).lower()
+            bad = [w for w in CHECK_HEADLINES if w in text]
+            if bad:
+                raise SystemExit(f"spoiler rule: {lang}/{shot} headline mentions {bad}")
+
+
+# the Play feature graphic (1024x500): key art, wordmark, one line
+FEATURE = {"en": "Every lie leaves a *mark.*", "tr": "Yalanı *yüzüne* vur."}
+
+
+def feature_graphic(lang: str) -> Image.Image:
+    W, H = 1024, 500
+    img = Image.new("RGB", (W, H), BG)
+    art = Image.open(KEY_TITLE).convert("RGB")
+    # the lane and the torch beam (lower part of the portrait key art) on the right
+    k = W * 0.62 / art.width
+    art = art.resize((int(art.width * k), int(art.height * k)), Image.LANCZOS)
+    top = min(art.height - H, int(art.height * 0.70) - H // 2)
+    art = art.crop((0, top, art.width, top + H))
+    x0 = W - art.width
+    mask = Image.new("L", art.size, 255)
+    md = ImageDraw.Draw(mask)
+    fade = int(art.width * 0.45)
+    for x in range(fade):
+        md.line([(x, 0), (x, H)], fill=int(255 * (x / fade) ** 1.4))
+    tex = backdrop(W, H, seed=11, key_art=False)
+    img.paste(tex, (0, 0))
+    img.paste(art, (x0, 0), mask)
+    d = ImageDraw.Draw(img)
+    cx = int(W * 0.29)
+    wordmark(d, cx, 120, 64)
+    y = headline(d, FEATURE[lang], cx, 232, 46, int(W * 0.50))
+    rule(d, cx, y + 22, 44)
+    return img
 
 
 def font(path: str, size: int) -> ImageFont.FreeTypeFont:
@@ -160,7 +210,10 @@ def phone(shot: Image.Image, width: int) -> tuple[Image.Image, Image.Image]:
 
 
 def compose(lang: str, shot: str, idx: int, W: int, H: int, layout: dict) -> Image.Image:
-    raw = Image.open(os.path.join(RAW, lang, f"{shot}.png"))
+    raw = Image.open(os.path.join(RAW, lang, f"{shot}.png")).convert("RGB")
+    if shot in LIFT:  # a curves lift so a dark room still reads at thumbnail size (tone only, nothing added)
+        g = LIFT[shot]
+        raw = raw.point([int(255 * (i / 255) ** g) for i in range(256)] * 3)
     img = backdrop(W, H, seed=idx * 7 + 3, key_art=(idx == 0))
     d = ImageDraw.Draw(img)
     cx = W // 2
@@ -220,8 +273,14 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lang", choices=["en", "tr"])
     a = ap.parse_args()
+    check_headlines()
     for lang in [a.lang] if a.lang else ["en", "tr"]:
         made = []
+        fg = feature_graphic(lang)
+        os.makedirs(os.path.join(OUT, lang, "play"), exist_ok=True)
+        fp = os.path.join(OUT, lang, "play", "feature-1024x500.jpg")
+        fg.save(fp, quality=92, optimize=True, subsampling=0)
+        print(f"  ok {os.path.relpath(fp, ROOT)}  1024x500")
         for kind, L in LAYOUTS.items():
             d = os.path.join(OUT, lang, kind)
             os.makedirs(d, exist_ok=True)

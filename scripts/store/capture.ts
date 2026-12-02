@@ -125,7 +125,8 @@ async function seed(b: Browser, user: string, locale: Locale, sessions: string[]
   });
 }
 
-type Shot = { name: string; run: (b: Browser, locale: Locale, out: string) => Promise<void> };
+/** `run` brings the screen into the state; the runner then checks it for spoilers of `cases` and captures it */
+type Shot = { name: string; cases: string[]; run: (b: Browser, locale: Locale) => Promise<void> };
 
 const KESSLER = 'kessler-workshop';
 const ASH = 'fennick-yard';
@@ -150,111 +151,173 @@ async function dismissNotes(b: Browser, locale: Locale) {
   }
 }
 
-/** where the torch is held in the workshop shot (CSS px, after one zoom-in) */
-const SCENE_BEAM: [number, number] = [Number(process.env.STORE_BEAM_X ?? 230), Number(process.env.STORE_BEAM_Y ?? 380)];
+/** where the torch is held in the cottage shot (CSS px, after one zoom-in) */
+const SCENE_BEAM: [number, number] = [Number(process.env.STORE_BEAM_X ?? 215), Number(process.env.STORE_BEAM_Y ?? 400)];
+/** how far the board is dragged (CSS px) so the middle suspects fill the frame */
+const BOARD_PAN: [number, number] = [-640, -40];
+
+// ───────────────────────────── spoiler guard
+// Store screenshots must never give a case away. For every case a shot uses, the guard plays it to the end once and
+// collects what would: the confession, the verdict, and every confirmed deduction whose ideal-path answer names the
+// culprit (its conclusion, its stamp narration and the facts filed in it: the motive, the entry, the cover-up …).
+// After each shot is set up, the text actually on screen (inside the viewport) must contain none of it, or the shot
+// fails. The culprit's name alone is not banned (every suspect is named somewhere); what ties it to the crime is.
+const spoilers = new Map<string, string[]>();
+async function spoilerLexicon(locale: Locale, caseId: string): Promise<string[]> {
+  const key = `${locale}/${caseId}`;
+  if (spoilers.has(key)) return spoilers.get(key)!;
+  const def = caseById(caseId);
+  const user = await player('guard', locale);
+  const sid = await play(user, locale, caseId);
+  const v = await view(user, locale, sid);
+  const finale = def.v2!.idealPath.find((s) => s.do === 'finale') as Extract<PathStep, { do: 'finale' }>;
+  const culprit = finale.accused;
+  const chips = new Map<string, string>([...v.chips.facts, ...v.chips.evidence].map((c: any) => [c.id, c.label]));
+  const out: unknown[] = [v.finale?.confession, v.result?.title, v.result?.detail];
+  for (const step of def.v2!.idealPath) {
+    if (step.do !== 'deduce' || !Object.values(step.fills ?? {}).includes(culprit)) continue;
+    const d = v.deductions.find((x: any) => x.id === step.deduction);
+    out.push(d?.conclusion, d?.confirmText);
+    for (const f of Object.values(step.fills ?? {})) if (chips.has(f)) out.push(chips.get(f));
+  }
+  // compare on a distinctive head of each string (rendering may wrap or truncate the rest)
+  const lex = out
+    .filter((x): x is string => typeof x === 'string' && x.trim().length >= 12)
+    .map((x) => x.replace(/\{\{[^|}]*\|([^}]*)\}\}/g, '$1').replace(/\s+/g, ' ').trim().slice(0, 32));
+  console.log(`    spoiler guard ${key}: ${lex.length} phrases`);
+  spoilers.set(key, lex);
+  return lex;
+}
+
+async function guard(b: Browser, locale: Locale, cases: string[]) {
+  const onScreen = await b.eval<string>(`(() => {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const out = []; let n;
+    while ((n = w.nextNode())) {
+      if (!n.textContent.trim()) continue;
+      const r = document.createRange(); r.selectNodeContents(n); const q = r.getBoundingClientRect();
+      if (q.width && q.height && q.bottom > 0 && q.top < innerHeight && q.right > 0 && q.left < innerWidth) out.push(n.textContent);
+    }
+    return out.join(' ').replace(/\\s+/g, ' ');
+  })()`);
+  for (const c of cases) {
+    const hit = (await spoilerLexicon(locale, c)).find((x) => onScreen.includes(x));
+    if (hit) throw new Error(`SPOILER on screen (${c}): "${hit}…"`);
+  }
+}
+
+/** a case's ideal-path deduce step, typed */
+const deduceStep = (caseId: string, id: string) => {
+  const at = stepIndex(caseId, (s) => s.do === 'deduce' && s.deduction === id);
+  return { at, step: caseById(caseId).v2!.idealPath[at] as Extract<PathStep, { do: 'deduce' }> };
+};
 
 const SHOTS: Shot[] = [
   {
-    // a lie caught live: Clara's "my aunt's birthday dinner" against her father's text message, through the real
-    // interview UI (tap the underlined claim → Present → pick the fact → confirm), so the brass stamp and flash show
+    // a lie breaking live: Leo Brandt's "home all evening" against his bicycle's tracks (Leo is a suspect, not the
+    // culprit), through the real interview UI (underlined claim → Present → pick the fact → confirm)
     name: 'lie',
-    run: async (b, locale, out) => {
+    cases: [KESSLER],
+    run: async (b, locale) => {
       const user = await player('lie', locale);
-      const at = stepIndex(KESSLER, (s) => s.do === 'present' && s.claim === 'c-clara-dinner');
+      const at = stepIndex(KESSLER, (s) => s.do === 'present' && s.claim === 'c-leo-home');
       const sid = await play(user, locale, KESSLER, at);
       const v = await view(user, locale, sid);
-      const sms = [...v.chips.facts, ...v.chips.evidence].find((c: any) => c.id === 'f-sms');
-      if (!sms) throw new Error('f-sms is not in the notebook yet');
+      const item = [...v.chips.facts, ...v.chips.evidence].find((c: any) => c.id === 'f-bike-tracks');
+      if (!item) throw new Error('f-bike-tracks is not in the notebook yet');
+      // pick up a finished lab result first, or its "lab result ready" banner sits over the portrait
+      await call(user, 'POST', `/sessions/${sid}/v2/lab/collect`, locale, {}).catch(() => undefined);
       await seed(b, user, locale, [sid]);
-      await b.goto(`${WEB}/desk/${sid}/interview/clara`, 4000);
-      await b.tap('claim-c-clara-dinner');
+      await b.goto(`${WEB}/desk/${sid}/interview/leo`, 4000);
+      await b.tap('claim-c-leo-home');
       await wait(900);
-      await b.click(locale === 'tr' ? 'Kanıt göster' : 'Present', { exact: true }).catch(async () => {
-        console.log('    buttons:', (await b.buttons()).join(' || '));
-        throw new Error('no Present button');
-      });
+      await b.click(locale === 'tr' ? 'Kanıt göster' : 'Present', { exact: true });
       await wait(1200);
-      await b.click(sms.label, { scroll: true });
+      await b.click(item.label, { scroll: true });
       await wait(500);
       await b.click(locale === 'tr' ? 'Kanıt göster ·' : 'Present ·');
-      await wait(1500);
-      await b.screenshot(out);
+      await wait(1000);
+      // the present costs minutes, so a lab result may come in: take it in the app, so its banner leaves the portrait
+      const collect = await b.locate(locale === 'tr' ? 'Al' : 'Collect', { exact: true });
+      if (collect) { await b.clickAt(collect.x, collect.y); await wait(1800); }
     },
   },
   {
-    // the torch in a painted room: the beam held over the workbench
+    // the torch in a painted room: The Voicemail's cottage, zoomed in, the beam held on the stair top
     name: 'scene',
-    run: async (b, locale, out) => {
+    cases: [VOICE],
+    run: async (b, locale) => {
       const user = await player('scene', locale);
-      const sid = await play(user, locale, KESSLER, 1);
+      const sid = await play(user, locale, VOICE, stepIndex(VOICE, (s) => s.do === 'travel') + 1);
       await seed(b, user, locale, [sid]);
-      await b.goto(`${WEB}/desk/${sid}/scene/loc-workshop`, 7000);
+      await b.goto(`${WEB}/desk/${sid}/scene/loc-vm-cottage`, 7000);
       await b.tap('zoom-in');
       await wait(900);
       const [x, y] = SCENE_BEAM;
       await b.dragHold(x - 40, y - 30, x, y);
       await wait(900);
-      await b.screenshot(out);
-      await b.up(x, y);
     },
   },
   {
-    // the corkboard on the last morning: people, cracked lies, proofs and red thread
+    // the corkboard at the end of day one, panned onto the middle suspects: photographs, cracked statements, thread
     name: 'board',
-    run: async (b, locale, out) => {
+    cases: [KESSLER],
+    run: async (b, locale) => {
       const user = await player('board', locale);
-      const at = stepIndex(KESSLER, (s) => s.do === 'finale');
-      const sid = await play(user, locale, KESSLER, at);
+      // just before "who came in at 23:04" is filed (the guard refuses that proof on screen)
+      const sid = await play(user, locale, KESSLER, deduceStep(KESSLER, 'd-entry').at);
       await seed(b, user, locale, [sid]);
       await b.goto(`${WEB}/desk/${sid}/board`, 6000);
       await dismissNotes(b, locale);
-      await wait(800);
-      await b.screenshot(out);
+      const [dx, dy] = BOARD_PAN;
+      await b.dragHold(330, 600, 330 + dx, 600 + dy, 16);
+      await b.up(330 + dx, 600 + dy);
+      await wait(900);
     },
   },
   {
-    // a deduction being stamped: "The motive", all blanks filled (seeded as the player's unfiled draft), filed
-    // through the real UI so the PROVEN stamp lands
+    // a deduction being stamped: The Voicemail's "fall" (how it happened, not who), filed from a full draft through
+    // the real UI so the stamp lands
     name: 'deduction',
-    run: async (b, locale, out) => {
+    cases: [VOICE],
+    run: async (b, locale) => {
       const user = await player('ded', locale);
-      const at = stepIndex(KESSLER, (s) => s.do === 'deduce' && s.deduction === 'd-motive');
-      const step = caseById(KESSLER).v2!.idealPath[at] as Extract<PathStep, { do: 'deduce' }>;
-      const sid = await play(user, locale, KESSLER, at);
+      const { at, step } = deduceStep(VOICE, 'd-vm-fall');
+      const sid = await play(user, locale, VOICE, at);
       const v = await view(user, locale, sid);
-      const title = v.deductions.find((d: any) => d.id === 'd-motive')?.title;
-      await seed(b, user, locale, [sid], { [`${sid}/d-motive`]: { fills: step.fills, at: Date.now() } });
+      const title = v.deductions.find((d: any) => d.id === step.deduction)?.title;
+      await seed(b, user, locale, [sid], { [`${sid}/${step.deduction}`]: { fills: step.fills, at: Date.now() } });
       await b.goto(`${WEB}/desk/${sid}/deductions`, 6000);
       await dismissNotes(b, locale);
       await b.click(title, { scroll: true });
       await wait(1200);
-      const file = locale === 'tr' ? 'Dosyala' : 'File deduction';
-      await b.click(file, { exact: true });
+      await b.click(locale === 'tr' ? 'Dosyala' : 'File deduction', { exact: true });
       await wait(700);
       await b.click(locale === 'tr' ? 'Dosyala' : 'File it', { exact: true });
       await wait(1400);
-      await b.screenshot(out);
     },
   },
   {
+    // the confrontation before anyone is named: the finale's "choose the accused" line-up
     name: 'finale',
-    run: async (b, locale, out) => {
+    cases: [KESSLER],
+    run: async (b, locale) => {
       const user = await player('fin', locale);
-      const sid = await play(user, locale, KESSLER);
+      const sid = await play(user, locale, KESSLER, stepIndex(KESSLER, (s) => s.do === 'finale'));
       await seed(b, user, locale, [sid]);
       await b.goto(`${WEB}/desk/${sid}/finale`, 6000);
-      await b.screenshot(out);
+      await dismissNotes(b, locale);
+      await wait(600);
     },
   },
   {
     // the career dossier after three painted cases closed with three stars
     name: 'dossier',
-    run: async (b, locale, out) => {
+    cases: [KESSLER, VOICE, ASH],
+    run: async (b, locale) => {
       const user = await player('dos', locale);
       const sids = [await play(user, locale, KESSLER), await play(user, locale, VOICE), await play(user, locale, ASH)];
       await seed(b, user, locale, sids);
       await b.goto(`${WEB}/hq/dossier`, 6000);
-      await b.screenshot(out);
     },
   },
 ];
@@ -292,7 +355,10 @@ async function main() {
         if (only && !only.includes(shot.name)) continue;
         const t = Date.now();
         try {
-          await shot.run(b, locale, path.join(dir, `${shot.name}.png`));
+          await shot.run(b, locale);
+          await guard(b, locale, shot.cases);
+          await b.screenshot(path.join(dir, `${shot.name}.png`));
+          await b.up(0, 0); // let go of a held torch or board drag
         } catch (e) {
           console.log(`  ✗ ${locale}/${shot.name}: ${(e as Error).message}`);
           continue;
@@ -302,6 +368,7 @@ async function main() {
     }
   } finally {
     await b.close();
+    (server as unknown as { closeAllConnections?: () => void }).closeAllConnections?.();
     server.close();
     if (metro?.pid) {
       // Metro forks workers: take the whole tree down
