@@ -29,6 +29,8 @@ import { nextCase } from '../../state/catalog';
 import { HqDailyCard, useDaily } from '../daily/HqDailyCard';
 import { VerdictShareButton } from '../share/ShareButtons';
 import { PerkUnlocked, VerdictMedals } from '../career/Career';
+import { Icon } from '../../components/Icon';
+import { firstCaseSkills, nextCaseMeta } from '../ftue/ftue';
 
 export interface FinaleScreenProps {
   view: InvestigationView;
@@ -944,6 +946,8 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
       </Rise>
       {/* W19-S: the spoiler-free verdict card (story / square), one tap to the share sheet */}
       <Rise delay={after + 120} style={{ marginTop: space.md }}><VerdictShareButton view={view} small /></Rise>
+      {/* W24-F: the tutorial's payoff — what the player just did, said back to them, before the rank and medals */}
+      {view.case.tutorial ? <FirstCaseCard view={view} t={t} delay={after + 160} /> : null}
       <RankBar t={t} delay={after + 200} />
       <VerdictMedals sessionId={view.sessionId} profile={profile} delay={after + 900} />
       {/* W17: the daily cold case, compact: unsolved → the streak it keeps; settled → tomorrow's countdown */}
@@ -960,6 +964,32 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
         ) : null}
       </Rise>
     </Beat>
+  );
+}
+
+/**
+ * W24-F (PLAYTEST_V12 #3): the first case closes on a moment of its own. The four moves the tutorial taught are
+ * checked off, but only the ones the player actually made (`firstCaseSkills`), so it reads as earned, not as a
+ * template. Shown only on the tutorial and only for the right name.
+ */
+function FirstCaseCard({ view, t, delay }: { view: InvestigationView; t: Translate; delay: number }) {
+  const r = view.result!;
+  const skills = firstCaseSkills(r);
+  if (!skills.length) return null;
+  return (
+    <Rise delay={delay} style={s.firstCard}>
+      <Eyebrow tint={color.amber}>{t('w24f.first.eyebrow')}</Eyebrow>
+      <Text style={s.firstTitle}>{t('w24f.first.title')}</Text>
+      <View style={{ gap: 6, marginTop: space.sm }}>
+        {skills.map((k, i) => (
+          <Rise key={k} delay={delay + 140 + i * 120} style={s.firstRow}>
+            <View style={s.firstTick}><Icon name="check" size={14} tint={color.greenBright} weight={2.2} /></View>
+            <Text style={s.firstText}>{k === 'defence' ? fmt(t('w24f.first.defence'), { n: r.roundsWon, total: r.roundsTotal }) : t(`w24f.first.${k}`)}</Text>
+          </Rise>
+        ))}
+      </View>
+      <Text style={[s.dim, { marginTop: space.sm }]}>{t('w24f.first.after')}</Text>
+    </Rise>
   );
 }
 
@@ -1114,6 +1144,8 @@ interface NextAction {
   eyebrow: string;
   title: string;
   sub?: string;
+  /** W24-F: free or Plus, and how long (a player fresh off an 8-minute tutorial meets a real case next) */
+  meta?: string;
   caseId?: string;
   /** the drawn cover's stamp (a case without painted art); without it the stamp would read "CASE FILE" */
   caseNumber?: string;
@@ -1157,7 +1189,13 @@ function useNextAction(view: InvestigationView): { next: NextAction | null } {
   return { next: {
     kind: pick.kind, eyebrow: t(byKind.eyebrow), title: c.title, caseId: c.id, caseNumber: c.caseNumber, button: t(byKind.button), go: () => leave(byKind.href),
     sub: pick.kind === 'replay' ? fmt(t('w17.next.replayWhy'), { n: c.bestStars ?? c.session?.stars ?? 0 }) : c.tagline,
+    meta: pick.kind === 'case' || pick.kind === 'teaser' ? metaLine(t, c) : undefined,
   } };
+}
+
+function metaLine(t: Translate, c: Parameters<typeof nextCaseMeta>[0]): string | undefined {
+  const m = nextCaseMeta(c);
+  return m ? fmt(t(`w24f.next.${m.key}`), { from: m.from, to: m.to }) : undefined;
 }
 
 function NextCard({ next }: { next: NextAction }) {
@@ -1170,6 +1208,7 @@ function NextCard({ next }: { next: NextAction }) {
         <Eyebrow tint={color.amber}>{next.eyebrow}</Eyebrow>
         <Text style={s.nextTitle} numberOfLines={2}>{next.title}</Text>
         {next.sub ? <Text style={s.dim} numberOfLines={2}>{next.sub}</Text> : null}
+        {next.meta ? <Text style={s.nextMeta} testID="debrief-next-meta">{next.meta}</Text> : null}
       </View>
     </Pressable>
   );
@@ -1198,6 +1237,15 @@ const s = StyleSheet.create({
     borderWidth: 1, borderColor: color.amber, backgroundColor: color.surface,
   },
   nextCover: { width: 56, height: 74, borderRadius: radius.sm },
+  nextMeta: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.4, color: color.amber, marginTop: 6 },
+  firstCard: {
+    marginTop: space.lg, padding: space.md, borderRadius: radius.md, borderWidth: 1, borderColor: 'rgba(184,154,98,0.55)',
+    backgroundColor: 'rgba(184,154,98,0.07)',
+  },
+  firstTitle: { fontFamily: font.serif, fontSize: 21, lineHeight: 27, color: color.text, marginTop: 4 },
+  firstRow: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' },
+  firstTick: { width: 16, height: 20, justifyContent: 'center' },
+  firstText: { flex: 1, fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.text },
   nextTitle: { fontFamily: font.serif, fontSize: 20, lineHeight: 25, color: color.text, marginTop: 2 },
   page: { padding: space.lg, paddingTop: space.xl, width: '100%', maxWidth: 640, alignSelf: 'center' },
   column: { width: '100%', maxWidth: 608, alignSelf: 'center', gap: space.sm },

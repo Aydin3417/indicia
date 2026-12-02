@@ -10,6 +10,7 @@ import { LampFlicker } from '../src/feel/juice';
 import { usePrefs } from '../src/state/prefs';
 import { tutorialCase } from '../src/state/hq';
 import { api, ApiFailure } from '../src/api/client';
+import type { CaseSummary } from '../shared/api';
 import { useLocale } from '../src/i18n';
 import { useShellT } from '../src/i18n/shell';
 import { TITLE_ART } from '../src/theme/keyArt';
@@ -28,6 +29,8 @@ export default function TitleScreen() {
   const setPrefs = usePrefs((s) => s.set);
   const [error, setError] = useState<string | null>(null);
   const [waiting, setWaiting] = useState(false);
+  // W24-F: the tutorial's own hook line and length, from the catalogue the title already loads
+  const [first, setFirst] = useState<CaseSummary | null>(null);
   const session = useRef<Promise<string> | null>(null);
   const left = useRef(false);
 
@@ -37,6 +40,7 @@ export default function TitleScreen() {
       const cases = await api.cases();
       const c = tutorialCase(cases);
       if (!c) throw new Error(t('onboarding.noCase'));
+      setFirst(c);
       return c.session?.status === 'active' ? c.session.id : (await api.start(c.id)).sessionId;
     })();
     session.current = p;
@@ -78,7 +82,7 @@ export default function TitleScreen() {
     <Pressable style={s.page} onPress={error ? undefined : begin} accessible={false}>
       <Image source={TITLE_ART.src} style={[s.art, art]} resizeMode="cover" accessibilityLabel={locale === 'tr' ? TITLE_ART.alt.tr : TITLE_ART.alt.en} />
       <LampFlicker base={0.06} style={art} />
-      <Scrim stops={[[0, 1], [Math.max(0, art.top / height), 0.9], [Math.min(0.9, art.top / height + 0.18), 0.1], [0.66, 0.15], [1, 0.97]]} />
+      <Scrim stops={[[0, 1], [Math.max(0, art.top / height), 0.9], [Math.min(0.9, art.top / height + 0.18), 0.1], [0.62, 0.15], [0.74, 0.6], [1, 0.97]]} />
 
       <View style={[s.top, { paddingTop: safe.top + space.xxxl }]} pointerEvents="none">
         <Animated.View entering={FadeIn.duration(900)}>
@@ -93,6 +97,13 @@ export default function TitleScreen() {
         <Animated.View entering={FadeIn.delay(700).duration(800)}>
           <Text style={s.hook}>{t('shell.title.hook')}</Text>
         </Animated.View>
+        {/* W24-F (PLAYTEST_V12 #1): the slogan said what the game is about, not what is about to happen. The first
+            case's own line says that, in the case's words, before the first tap. */}
+        {first?.tagline ? (
+          <Animated.View entering={FadeIn.delay(1300).duration(700)}>
+            <Text style={s.pitch} testID="title-pitch">{first.tagline}</Text>
+          </Animated.View>
+        ) : null}
         {error ? (
           <View style={{ gap: space.sm, marginTop: space.lg }}>
             <Hint style={{ textAlign: 'center', color: color.textDim }}>{error}</Hint>
@@ -102,7 +113,9 @@ export default function TitleScreen() {
         ) : (
           <Animated.View entering={FadeInDown.delay(1000).duration(600)} style={{ marginTop: space.xl, gap: space.md }}>
             <Button label={waiting ? t('shell.title.preparing') : t('shell.title.begin')} onPress={begin} busy={waiting} testID="title-begin" />
-            <Hint style={{ textAlign: 'center' }}>{t('shell.title.tap')}</Hint>
+            <Hint style={{ textAlign: 'center' }}>
+              {first?.durationMinutes ? t('w24f.title.meta', { from: first.durationMinutes[0], to: first.durationMinutes[1] }) : t('shell.title.tap')}
+            </Hint>
           </Animated.View>
         )}
       </View>
@@ -117,4 +130,5 @@ const s = StyleSheet.create({
   eyebrow: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1.8, color: color.amber, textTransform: 'uppercase', textAlign: 'center' },
   bottom: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.xl, maxWidth: 520, alignSelf: 'center', width: '100%' },
   hook: { fontFamily: font.serifItalic, fontSize: 24, lineHeight: 31, color: color.text, textAlign: 'center' },
+  pitch: { fontFamily: font.sans, fontSize: 15, lineHeight: 22, color: color.text, opacity: 0.92, textAlign: 'center', marginTop: space.sm, textShadowColor: 'rgba(0,0,0,0.85)', textShadowRadius: 8, textShadowOffset: { width: 0, height: 1 } },
 });

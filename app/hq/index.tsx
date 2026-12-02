@@ -20,6 +20,8 @@ import { useLocale } from '../../src/i18n';
 import { useShellT } from '../../src/i18n/shell';
 import { DESK_ART, rankInsignia } from '../../src/theme/keyArt';
 import { HqDailyCard } from '../../src/features/daily';
+import { PlusShelfCard } from '../../src/features/ftue/PlusShelf';
+import { showPlusShelf } from '../../src/features/ftue/ftue';
 import { DeskTitle } from '../../src/features/career/Career';
 import { color, font, radius, space } from '../../src/theme/tokens';
 import { useMusic } from '../../src/sound/music';
@@ -133,6 +135,9 @@ export default function Headquarters() {
             <Stat label={t('hq.stat.stars')} value={profile.stars || '—'} />
           </View>
         ) : null}
+
+        {/* W24-F: the Plus shelf, once a free player has closed a case (never in the first session) */}
+        {showPlusShelf(profile, cases, teaser) ? <PlusShelfCard cases={cases} /> : null}
 
         <View style={{ marginTop: space.xl }}>
           <Row icon="people" label={t('hq.join')} open={open === 'join'} onPress={() => toggle('join')} />
