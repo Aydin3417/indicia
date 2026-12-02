@@ -44,7 +44,7 @@ test('covers: deterministic per case, distinct between cases, any aspect, the ca
 });
 
 test('busts: one per person, every composure stage a different drawing, a face crop for circles', () => {
-  for (const id of ['simon', 'nora', 'astrid', 'konrad', 'p-vera', 'someone-new']) {
+  for (const id of ['simon', 'nora', 'astrid', 'konrad', 'p-vera', 'someone-new', 'jorunn', 'liv', 'arne', 'p-rakel', 'henny']) {
     const drawn = STAGES.map((stage) => bustSvg(id, { stage, tone: '#3d4447', initials: 'SE' }));
     drawn.forEach(wellFormed);
     assert.equal(new Set(drawn).size, 4, `${id}: four stages`);
@@ -53,6 +53,11 @@ test('busts: one per person, every composure stage a different drawing, a face c
     wellFormed(bustSvg(id, { frame: { aspect: 343 / 233, anchorY: 0.4 } }));
   }
   assert.notEqual(bustSvg('simon'), bustSvg('nora'));
+  // W24: Night Passage's hand-set looks: the warden has short white hair and binoculars (her victim card had shown a
+  // man), the volunteer her hood up, the boatman his watch cap; the cover is the lighthouse, not the generic magnifier
+  assert.ok(bustSvg('p-rakel').includes('#A9A598'), 'white hair');
+  assert.ok(caseLook('skarvoy-station').motif === 'lighthouse' && caseLook('skarvoy-station').second === 'notebook');
+  wellFormed(coverSvg('skarvoy-station', 300, 400, { caseNumber: 'HCID 52-1008' }));
   // a bad tone never reaches the markup
   assert.ok(!bustSvg('x', { tone: '"><script>' }).includes('<script>'));
 });

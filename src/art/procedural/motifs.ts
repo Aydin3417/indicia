@@ -186,7 +186,82 @@ function clock(c: MotifCtx): { defs: string; body: string } {
   return { defs: metalDefs(c), body };
 }
 
-const DRAW: Record<Motif, (c: MotifCtx) => { defs: string; body: string }> = { meteorite, key, phone, flame, glass, letter, clock };
+// W24 (Night Passage): a photograph clipped to the file — the white lighthouse at night, its beam full of passing
+// thrushes, the lantern the one amber light — and the warden's oilcloth field notebook (docs/art/skarvoy.md, cover).
+function lighthouse(c: MotifCtx): { defs: string; body: string } {
+  const r = rng(c.seed);
+  // the birds in the beam: small dark ticks, denser near the lantern
+  let birds = '';
+  for (let i = 0; i < 26; i++) {
+    const side = r() < 0.55 ? -1 : 1;
+    const t = Math.pow(r(), 0.8);
+    const x = 100 + side * (16 + t * 66);
+    const y = 66 - side * t * 10 + (r() - 0.5) * (8 + t * 30);
+    const s = 1.6 + r() * 1.8;
+    birds += `M${n(x - s)} ${n(y - s * 0.5)}q${n(s)} ${n(s * 0.7)} ${n(s)} ${n(s * 0.5)}q${n(s * 0.2)} ${n(-s * 0.8)} ${n(s)} ${n(-s * 0.5)}`;
+  }
+  const defs =
+    metalDefs(c) +
+    `<clipPath id="${c.id}-ph"><rect x="34" y="22" width="132" height="150"/></clipPath>` +
+    `<linearGradient id="${c.id}-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1214"/><stop offset="1" stop-color="#1A2426"/></linearGradient>` +
+    `<linearGradient id="${c.id}-beamL" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="${INK.lamp}" stop-opacity="0.55"/><stop offset="1" stop-color="${c.accent}" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="${c.id}-beamR" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${INK.lamp}" stop-opacity="0.4"/><stop offset="1" stop-color="${c.accent}" stop-opacity="0"/></linearGradient>` +
+    `<linearGradient id="${c.id}-tower" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#C9C2B0"/><stop offset="0.55" stop-color="#8E897C"/><stop offset="1" stop-color="#3C3B37"/></linearGradient>`;
+  const body =
+    contactShadow(104, 182, 76, 9) +
+    `<g transform="rotate(-5 100 100)">` +
+    // the print: a bone border, the night inside
+    `<rect x="26" y="14" width="148" height="174" fill="${INK.bone}" stroke="#2B2620" stroke-width="1.5"/>` +
+    `<rect x="26" y="14" width="148" height="174" fill="#000" opacity="0.22"/>` +
+    `<g clip-path="url(#${c.id}-ph)">` +
+    `<rect x="34" y="22" width="132" height="150" fill="url(#${c.id}-sky)"/>` +
+    // the beam, both ways from the lantern
+    `<path d="M100 62 L20 40 L20 96Z" fill="url(#${c.id}-beamL)"/>` +
+    `<path d="M100 62 L180 50 L180 84Z" fill="url(#${c.id}-beamR)"/>` +
+    `<path d="${birds}" fill="none" stroke="#0A0B0C" stroke-width="1.3" stroke-linecap="round" opacity="0.85"/>` +
+    // sea and the low island
+    `<rect x="34" y="150" width="132" height="22" fill="#0E1517"/>` +
+    `<path d="M34 158 Q60 146 86 150 Q100 144 118 149 Q146 143 166 154 V172 H34Z" fill="#070809"/>` +
+    // the tower: tapering white stone, the iron gallery, the lantern and its cap
+    `<path d="M90 148 L93 76 H107 L110 148Z" fill="url(#${c.id}-tower)"/>` +
+    `<path d="M92 104 H108 M91.5 124 H108.5" stroke="#000" stroke-width="0.8" opacity="0.25"/>` +
+    `<rect x="86" y="72" width="28" height="4" fill="#141617"/>` +
+    `<path d="M86 72 V67 M91 72 V67 M100 72 V67 M109 72 V67 M114 72 V67 M86 67 H114" stroke="#141617" stroke-width="1.1"/>` +
+    `<rect x="94" y="56" width="12" height="12" fill="${INK.lamp}"/>` +
+    `<circle cx="100" cy="62" r="9" fill="${INK.lamp}" opacity="0.35"/>` +
+    `<path d="M94 56 V68 M100 56 V68 M106 56 V68" stroke="#3A2A14" stroke-width="0.8"/>` +
+    `<path d="M92 56 Q100 46 108 56Z" fill="#141617"/><circle cx="100" cy="48.5" r="1.4" fill="#141617"/>` +
+    `<path d="M107 78 V146" stroke="${c.accent}" stroke-width="1" opacity="0.35"/>` +
+    `</g>` +
+    // a strip of tape over the top edge
+    `<rect x="78" y="8" width="44" height="13" fill="#CFC6AE" opacity="0.6" transform="rotate(4 100 14)"/>` +
+    `</g>`;
+  return { defs, body };
+}
+
+function notebook(c: MotifCtx): { defs: string; body: string } {
+  const body =
+    contactShadow(100, 156, 72, 10) +
+    `<g transform="rotate(-9 100 100)">` +
+    // page block, then the oilcloth cover, its worn corner and the elastic band
+    `<rect x="48" y="40" width="108" height="118" rx="5" fill="#BDB39B" stroke="#2B2620" stroke-width="1.5"/>` +
+    `<rect x="42" y="36" width="110" height="120" rx="7" fill="#5A1F24" stroke="#1E0A0C" stroke-width="2.5"/>` +
+    `<rect x="42" y="36" width="110" height="120" rx="7" fill="#000" opacity="0.18"/>` +
+    `<path d="M48 44 Q60 38 80 40" fill="none" stroke="#B5646A" stroke-width="2" opacity="0.5" stroke-linecap="round"/>` +
+    `<path d="M140 150 q8 -2 10 -10" fill="none" stroke="#8C5A4E" stroke-width="2.4" opacity="0.6"/>` +
+    `<rect x="124" y="34" width="6" height="124" fill="#0D0D0E"/>` +
+    `<path d="M126 36 V156" stroke="${c.accent}" stroke-width="0.8" opacity="0.45"/>` +
+    // a plain paper label, illegible
+    `<rect x="62" y="64" width="44" height="22" fill="${INK.bone}" opacity="0.8"/>` +
+    `<path d="M67 72 h30 M67 79 h20" stroke="#2B2620" stroke-width="1.6" opacity="0.45"/>` +
+    // the pencil tucked under the band
+    `<g transform="rotate(-62 126 120)"><rect x="96" y="116" width="66" height="7" fill="url(#${c.id}-brass)" stroke="#1C150C" stroke-width="1.2"/>` +
+    `<path d="M162 116 l8 3.5 l-8 3.5z" fill="#D9C6A0" stroke="#1C150C" stroke-width="1"/></g>` +
+    `</g>`;
+  return { defs: metalDefs(c), body };
+}
+
+const DRAW: Record<Motif, (c: MotifCtx) => { defs: string; body: string }> = { meteorite, key, phone, flame, glass, letter, clock, lighthouse, notebook };
 
 /** The motif's defs and body, placed with its centre at (cx, cy), scaled so its 200-unit box is `size` wide. */
 export function placeMotif(m: Motif, c: MotifCtx, cx: number, cy: number, size: number, rot = 0): { defs: string; body: string } {

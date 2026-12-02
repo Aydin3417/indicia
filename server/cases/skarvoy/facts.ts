@@ -94,7 +94,7 @@ export const facts: FactDef[] = [
   { id: 'f-sv-ward-2352', time: '23:52', about: ['arne'], text: L('Ward night log: at 23:52 Arne Rønning arrived by boat, soaked, and sat with his wife.', 'Servis gece defteri: 23:52’de Arne Rønning tekneyle geldi; sırılsıklamdı, karısının yanına oturdu.') },
   { id: 'f-sv-ward-0430', time: '04:30', about: ['arne'], text: L('Ward night log: at 04:30 Arne Rønning left the ward.', 'Servis gece defteri: 04:30’da Arne Rønning servisten ayrıldı.') },
   { id: 'f-sv-chair', text: L('In room 6, a chair pulled close to the bed; under it, a ring of salt water dried white on the floor.', '6 numaralı odada yatağa iyice yanaştırılmış bir sandalye; altında, yerde beyaz beyaz kurumuş tuzlu su halkası.') },
-  { id: 'f-sv-eva', about: ['arne'], text: L('Eva Rønning, 59, has been on the long-stay ward since March.', 'Eva Rønning, 59 yaşında, martan beri uzun süreli bakım servisinde yatıyor.') },
+  { id: 'f-sv-eva', about: ['arne'], text: L('Eva Rønning, 59, has been on the long-stay ward since March.', 'Eva Rønning, 59 yaşında, marttan beri uzun süreli bakım servisinde yatıyor.') },
 
   // ── the lab
   { id: 'f-sv-grip', text: L('Post-mortem: bruises on both upper arms, made before death by two hands, from the front.', 'Otopsi: iki kolunun üst kısmında ölümden önce oluşmuş morluklar; önden, iki elle kavranmış.') },
