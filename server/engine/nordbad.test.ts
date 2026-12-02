@@ -71,9 +71,9 @@ function playIn(locale: 'en' | 'tr') {
 const endOfDay1 = (x: PathStep) => x.do === 'endDay';
 const finaleStep = path.find((x) => x.do === 'finale') as { do: 'finale'; accused: string; answers: string[] };
 
-test('nordbad-pier is registered last, valid, a murder and a free case', () => {
+test('nordbad-pier is registered after Nothing Was Stolen, valid, a murder and a free case', () => {
   const ids = ALL_CASES.map((c) => c.id);
-  assert.equal(ids[ids.length - 1], def.id, 'the newest release');
+  // wave 22: Night Passage is now the newest release, listed after this case
   assert.equal(ids.indexOf(def.id), ids.indexOf(meteorite.id) + 1);
   const r = validateCase(def);
   assert.deepEqual(r.errors, []);
@@ -104,7 +104,7 @@ test('nordbad-pier is registered last, valid, a murder and a free case', () => {
   for (const o of others) for (const id of keys(o)) assert.ok(!mine.has(id), `art key ${id} is also used by ${o.id}`);
 });
 
-test('a free player goes from Kessler to First Snow; it wears the "new" badge; a Plus player still gets Plus first', () => {
+test('a free player goes from Kessler to First Snow; a Plus player still gets Plus first', () => {
   const cat = ALL_CASES.map((c) => ({ id: c.id, tier: c.meta.tier ?? 'free', tutorial: !!c.meta.tutorial } as { id: string; tier: 'free' | 'plus'; tutorial?: boolean; session?: { id: string; status: 'active' | 'closed' } }));
   const closed = (ids: string[]) => cat.map((c) => (ids.includes(c.id) ? { ...c, session: { id: `s-${c.id}`, status: 'closed' as const } } : c)) as never[];
   const tutorial = ALL_CASES.find((c) => c.meta.tutorial)!.id;
@@ -113,9 +113,11 @@ test('a free player goes from Kessler to First Snow; it wears the "new" badge; a
   assert.deepEqual(nextCase(closed([tutorial, kessler.id]), { plus: false, after: kessler.id }), { kind: 'case', id: def.id });
   // only when both free cases are done does the paywall teaser come
   assert.equal(nextCase(closed([tutorial, kessler.id, def.id]), { plus: false, after: def.id })?.kind, 'teaser');
-  assert.equal(newCaseId(cat as never[]), def.id);
+  // wave 22: the "new" badge and a Plus player's first offer moved to the newest Plus case (Night Passage)
+  const newestPlus = [...ALL_CASES].reverse().find((c) => c.meta.tier === 'plus')!.id;
+  assert.equal(newCaseId(cat as never[]), ALL_CASES[ALL_CASES.length - 1].id);
   // a Plus player is still offered the newest Plus case before the free ones
-  assert.deepEqual(nextCase(closed([tutorial]), { plus: true, after: tutorial }), { kind: 'case', id: meteorite.id });
+  assert.deepEqual(nextCase(closed([tutorial]), { plus: true, after: tutorial }), { kind: 'case', id: newestPlus });
 });
 
 test('Ilse Varga returns from Kessler as a witness, with the same name and her habit of writing times down', () => {
