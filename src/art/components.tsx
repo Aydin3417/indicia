@@ -7,7 +7,7 @@ import { useIsFocused } from 'expo-router';
 import type { Composure } from '../../shared/api';
 import { useLocale } from '../i18n';
 import { color, font } from '../theme/tokens';
-import { altOf, coverArt, faceCentre, portraitArt, textureArt, type ArtImage, type TextureName } from './index';
+import { altOf, artPerson, coverArt, faceCentre, portraitArt, textureArt, type ArtImage, type TextureName } from './index';
 import { faces } from './registry';
 import { DrawnCover, InkBust } from './fallback';
 
@@ -106,7 +106,7 @@ export function PortraitPrint({ id, stage = 'composed', width, height, reactKey,
   const prevArt = prev ? portraitArt(id, prev.stage) : undefined;
   // wave 10 (ui.md D7): while the full print loads, the 192 px face thumbnail (already on hand, ~8 KB) stands in,
   // blurred, at the face's own place and scale — the frame is never an empty box. The print covers it once decoded.
-  const thumbSet = faces[id];
+  const thumbSet = faces[artPerson(id)];
   const thumb = thumbSet ? thumbSet[stage] ?? thumbSet.composed ?? thumbSet.portrait : undefined;
   const side = box.width * 0.46;
   return (
@@ -147,7 +147,7 @@ export function FaceCrop({ id, size, stage, initials, tone, ring }: {
     );
   }
   // wave 7 (T): a 192 px face thumbnail (~8 KB) already cropped like the circle below, instead of the 720×960 portrait
-  const set = faces[id];
+  const set = faces[artPerson(id)];
   const thumb = set ? set[stage ?? 'composed'] ?? set.composed ?? set.portrait : undefined;
   if (thumb && size <= 96) {
     return (

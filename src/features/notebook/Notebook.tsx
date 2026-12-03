@@ -3,7 +3,8 @@
 // the interview's "present" and the deduction book use it as their picker).
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { itemArt, altOf } from '../../art';
+import { itemArt, itemMotif, altOf } from '../../art';
+import { DrawnItem } from '../../art/fallback';
 import { FaceCrop, useArtReady } from '../../art/components';
 import { useCoachAnchor, useCollapseOnScroll } from '../desk/chrome';
 
@@ -248,7 +249,8 @@ function EvidenceCard({ view, e, act, t, onOpen, onPick, coach }: {
     <View ref={ref} collapsable={false} style={[s.evCard, fresh && s.evCardNew, e.private && s.private]} testID={`evidence-${e.id}`}>
       <Pressable onPress={() => { feel('light'); onOpen(e.id); }} accessibilityRole="button" accessibilityLabel={`${e.code} ${e.name}`} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
         <View style={s.evArt}>
-          {pic ? (ready ? <Image source={pic.art.src} style={[s.evArtImg, pic.generic && s.evArtGeneric]} resizeMode="cover" {...noA11y} /> : null) : <Text style={s.evCodeBig}>{e.code}</Text>}
+          {pic ? (ready ? <Image source={pic.art.src} style={[s.evArtImg, pic.generic && s.evArtGeneric]} resizeMode="cover" {...noA11y} /> : null)
+            : itemMotif(e.id) ? <DrawnItem id={e.id} width="100%" height="100%" /> : <Text style={s.evCodeBig}>{e.code}</Text>}
           {fresh ? <View style={s.evNew}><NewDot label={t('notebook.new')} /></View> : null}
         </View>
         <View style={s.evLabel}>
@@ -285,6 +287,7 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
   const [nothing, setNothing] = useState<{ key: number; text: string } | null>(null);
   const factText = (id: string) => view.notebook.facts.find((f) => f.id === id)?.text;
   const pic = itemArt(ev.id, ev.kind);
+  const drawn = !pic && !!itemMotif(ev.id);
   // a document lifted off the pile: the page sound (handoff L), once per document opened
   useEffect(() => { playSound('page'); }, [ev.id]);
 
@@ -308,6 +311,16 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
       <Pressable onPress={onBack} hitSlop={10} accessibilityRole="button" style={s.back}>
         <Text style={s.backText}>‹ {t('notebook.back')}</Text>
       </Pressable>
+      {drawn ? (
+        // W24-N: an object drawn in ink on the same index card
+        <View style={s.card}>
+          <DrawnItem id={ev.id} width={212} height={212} />
+          <View style={s.cardLabel}>
+            <Text style={s.cardCode}>{ev.code}</Text>
+            <Text style={s.cardName} numberOfLines={2}>{ev.name}</Text>
+          </View>
+        </View>
+      ) : null}
       {pic ? (
         // the object on its index card (ART_BIBLE §7): the drawing at ~60 % width, a typed label under it. Items without
         // a picture of their own get their document / lab type's drawing (or the spot they were found at) instead.
@@ -319,7 +332,7 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
           </View>
         </View>
       ) : null}
-      {pic ? <Eyebrow style={{ marginTop: space.lg }}>{ev.foundAt}</Eyebrow> : (
+      {pic || drawn ? <Eyebrow style={{ marginTop: space.lg }}>{ev.foundAt}</Eyebrow> : (
         <>
           <Eyebrow>{ev.code} · {ev.foundAt}</Eyebrow>
           <Text style={s.h1} selectable>{ev.name}</Text>

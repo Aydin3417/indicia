@@ -7,7 +7,8 @@ import { View, type StyleProp, type ViewStyle } from 'react-native';
 import { SvgXml } from 'react-native-svg';
 import type { Composure } from '../../shared/api';
 import { useLocale } from '../i18n';
-import { bustSvg, coverSvg, detailSvg, planSvg, type PlanScene } from './procedural';
+import { bustSvg, coverSvg, detailSvg, itemSvg, planSvg, type Motif, type PlanScene } from './procedural';
+import { itemMotif } from './index';
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
 
@@ -74,6 +75,17 @@ export function PlanThumb({ scene, width, height }: { scene: PlanScene; width: n
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const xml = useMemo(() => planSvg(scene, { seedKey: scene.locationId, title: '' }).replace('preserveAspectRatio="none"', 'preserveAspectRatio="xMidYMid slice"'), [sig]);
   return <DrawnArt xml={xml} width={width} height={height} />;
+}
+
+/**
+ * W24-N: an evidence item drawn in ink (an item with no picture of its own and no painted generic drawing that fits).
+ * Renders nothing for an item that is not drawn, so a caller can try it after `itemArt`.
+ */
+export function DrawnItem({ id, width, height, style }: { id: string; width: number | '100%'; height: number | '100%'; style?: StyleProp<ViewStyle> }) {
+  const motif: Motif | undefined = itemMotif(id);
+  const xml = useMemo(() => (motif ? itemSvg(motif, id) : ''), [motif, id]);
+  if (!motif) return null;
+  return <DrawnArt xml={xml} width={width} height={height} style={style} />;
 }
 
 /** The evidence card for a close-up without a painting. */

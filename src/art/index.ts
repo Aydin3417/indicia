@@ -6,6 +6,7 @@ import { Asset } from 'expo-asset';
 import type { Composure } from '../../shared/api';
 import { closeUps, covers, documents, evidence, icon, labs, nights, portraits, reports, scenes, textures, witnessPortraits } from './registry';
 import type { ArtImage, Layered } from './types';
+import type { Motif } from './procedural/config';
 
 export type { ArtImage, Layered } from './types';
 export type TextureName = 'paper' | 'desk' | 'charcoal';
@@ -15,12 +16,20 @@ export const STAGES: Composure[] = ['composed', 'uneasy', 'strained', 'breaking'
 /** A suspect's portrait at a composure stage (falls back to composed), or a witness's single portrait. */
 export function portraitArt(id: string | undefined, stage: Composure = 'composed'): ArtImage | undefined {
   if (!id) return undefined;
+  id = artPerson(id);
   const set = portraits[id];
   if (set) return set[stage] ?? set.composed;
   return witnessPortraits[id];
 }
 
-export const hasStages = (id: string | undefined) => !!id && !!portraits[id];
+/**
+ * W24-N: people who appear in more than one case under a different person id, but are the same painted portrait
+ * (docs/art/meteorite.md: Nothing Was Stolen's night guard is First Watch's Nils, same man, same job).
+ */
+const PERSON_ALIAS: Record<string, string> = { 'p-nils': 'nils' };
+export const artPerson = (id: string): string => PERSON_ALIAS[id] ?? id;
+
+export const hasStages = (id: string | undefined) => !!id && !!portraits[artPerson(id)];
 export const sceneArt = (key: string | undefined): Layered | undefined => (key ? scenes[key] : undefined);
 export const closeUpArt = (zoneId: string | undefined): Layered | undefined => (zoneId ? closeUps[zoneId] : undefined);
 export const evidenceArt = (id: string | undefined): ArtImage | undefined => (id ? evidence[id] : undefined);
@@ -45,7 +54,8 @@ const EVIDENCE_FALLBACK: Record<string, string> = {
   // First Watch
   'ev-keyregister': 'doc:ledger', 'ev-email': 'doc:folder',
   // Ash and Glaze (fennick-yard, wave 7, handoff S request 3) — generic drawings until its own art lands
-  'ev-gatelog': 'doc:access-log', 'ev-ostkai': 'lab:anpr', 'ev-dvrlog': 'doc:device',
+  // W24-N: the recorder's event log showed a phone in an evidence bag; the recorder's own painted spot instead
+  'ev-gatelog': 'doc:access-log', 'ev-ostkai': 'lab:anpr', 'ev-dvrlog': 'zone:z-ho-recorder',
   'ev-contract': 'doc:contract', 'ev-lease': 'doc:contract', 'ev-codelist': 'doc:contract',
   'ev-cloakbook': 'doc:ledger', 'ev-taxibook': 'doc:ledger', 'ev-loan': 'doc:bank-record',
   'ev-ruth': 'doc:statement', 'ev-agnes': 'doc:statement', 'ev-teo': 'doc:statement', 'ev-kranz': 'doc:statement',
@@ -64,12 +74,31 @@ const EVIDENCE_FALLBACK: Record<string, string> = {
   // Nothing Was Stolen (meteorite-gallery, wave 14) — generic drawings until its own art lands (docs/art/meteorite.md)
   'ev-mt-incident': 'doc:folder', 'ev-mt-nils': 'doc:statement', 'ev-mt-doctor': 'doc:folder', 'ev-mt-insurer': 'doc:contract',
   'ev-mt-pcnote': 'doc:folder', 'ev-mt-alarmlog': 'doc:access-log', 'ev-mt-purgelog': 'doc:access-log', 'ev-mt-oldcard': 'doc:folder',
-  'ev-mt-photolog': 'doc:ledger', 'ev-mt-catalogue': 'doc:ledger', 'ev-mt-calls': 'doc:phone-records', 'ev-mt-printlog': 'doc:device',
+  'ev-mt-photolog': 'doc:ledger', 'ev-mt-catalogue': 'doc:ledger', 'ev-mt-calls': 'doc:phone-records', 'ev-mt-printlog': 'doc:access-log',
   'ev-mt-keyreg': 'doc:ledger', 'ev-mt-committee': 'doc:folder', 'ev-mt-press': 'doc:folder', 'ev-mt-roundlog': 'doc:ledger',
   'ev-mt-cardlog': 'doc:access-log', 'ev-mt-jobbook': 'doc:workbook', 'ev-mt-autopsy': 'lab:autopsy', 'ev-mt-slicereport': 'lab:document',
   'ev-mt-dashcam': 'lab:anpr', 'ev-mt-wifi': 'lab:digital', 'ev-mt-warrantreq': 'doc:folder', 'ev-mt-warrant': 'doc:folder',
   'ev-mt-taxi': 'doc:bank-record', 'ev-mt-jeweller': 'doc:contract', 'ev-mt-nils2': 'doc:statement',
-  'ev-mt-key': 'zone:z-mt-case14', 'ev-mt-slice': 'zone:z-mt-brunnsvik', 'ev-mt-vancam': 'zone:z-mt-van',
+  // W24-N: these spots have no painting yet either, so the objects are drawn (a phone bag had stood in for the print log)
+  'ev-mt-key': 'draw:key', 'ev-mt-slice': 'draw:meteorite', 'ev-mt-vancam': 'draw:sdcard',
+  // Kessler: the swabs from Clara's car are a serology report, not a case file
+  'ev-volvo': 'lab:serology', 'ev-brandl': 'doc:contract',
+  // W24-N — First Snow (nordbad-pier) had no entries: every digital item (the barrier log, the sauna thermometer, the
+  // lock company's code log) showed a phone in an evidence bag. Painted generic drawings where one fits the item,
+  // else the object drawn in ink ("draw:<motif>", src/art/procedural/items.ts)
+  'ev-nb-incident': 'doc:folder', 'ev-nb-doctor': 'doc:folder', 'ev-nb-warrant': 'doc:folder', 'ev-nb-photos': 'doc:folder',
+  'ev-nb-ilse': 'doc:statement', 'ev-nb-ilse2': 'doc:statement', 'ev-nb-book': 'doc:ledger', 'ev-nb-autopsy': 'lab:autopsy',
+  'ev-nb-gatelog': 'doc:access-log', 'ev-nb-barrier': 'doc:access-log', 'ev-nb-pierlog': 'doc:access-log', 'ev-nb-watch': 'lab:digital',
+  'ev-nb-weather': 'draw:printout', 'ev-nb-saunalog': 'draw:printout', 'ev-nb-thermo': 'draw:thermometer', 'ev-nb-hook': 'draw:hook',
+  'ev-nb-keypad': 'draw:keypad', 'ev-nb-camera': 'draw:screen', 'ev-nb-letter': 'draw:letter',
+  // W24-N — Night Passage (skarvoy-station), the same
+  'ev-sv-incident': 'doc:folder', 'ev-sv-doctor': 'doc:folder', 'ev-sv-warrant': 'doc:folder', 'ev-sv-recovery': 'doc:folder',
+  'ev-sv-livstmt': 'doc:statement', 'ev-sv-arne2': 'doc:statement', 'ev-sv-liv2': 'doc:statement', 'ev-sv-autopsy': 'lab:autopsy',
+  'ev-sv-weather': 'doc:ledger', 'ev-sv-tally': 'doc:ledger', 'ev-sv-staffbook': 'doc:ledger', 'ev-sv-register': 'doc:ledger',
+  'ev-sv-boatlog': 'doc:ledger', 'ev-sv-wardlog': 'doc:ledger', 'ev-sv-archive': 'doc:ledger', 'ev-sv-mast': 'doc:phone-records',
+  'ev-sv-notebook': 'draw:notebook', 'ev-sv-ring': 'draw:ring', 'ev-sv-complaint': 'draw:letter', 'ev-sv-envelope': 'draw:letter',
+  'ev-sv-pc': 'draw:screen', 'ev-sv-pclog': 'draw:screen', 'ev-sv-plotter': 'draw:plotter', 'ev-sv-track': 'draw:plotter',
+  'ev-sv-recorder': 'draw:recorder', 'ev-sv-recording': 'draw:recorder',
 };
 /** By evidence kind when the id is unknown (a new case before its art). Physical objects get nothing (icon box). */
 const KIND_FALLBACK: Record<string, string> = {
@@ -87,8 +116,19 @@ function resolve(ref: string | undefined): ArtImage | undefined {
 }
 
 /** A generic drawing for an evidence item that has no picture of its own (document type, lab type or its spot). */
-export const docArt = (id: string | undefined, kind?: string): ArtImage | undefined =>
-  resolve(id ? EVIDENCE_FALLBACK[id] : undefined) ?? resolve(kind ? KIND_FALLBACK[kind] : undefined);
+export const docArt = (id: string | undefined, kind?: string): ArtImage | undefined => {
+  const ref = id ? EVIDENCE_FALLBACK[id] : undefined;
+  // W24-N: an item drawn in ink never falls through to its kind's generic picture
+  if (ref?.startsWith('draw:')) return undefined;
+  return resolve(ref) ?? resolve(kind ? KIND_FALLBACK[kind] : undefined);
+};
+
+/** W24-N: the object to draw for an item with no picture of its own and no painted generic drawing that fits it. */
+export function itemMotif(id: string | undefined): Motif | undefined {
+  if (!id || evidence[id]) return undefined;
+  const ref = EVIDENCE_FALLBACK[id];
+  return ref?.startsWith('draw:') ? (ref.slice(5) as Motif) : undefined;
+}
 
 /** The item's own picture, else its generic drawing. `generic` tells the caller to frame it as a stand-in. */
 export function itemArt(id: string | undefined, kind?: string): { art: ArtImage; generic: boolean } | undefined {
@@ -161,7 +201,7 @@ const FACE: Record<string, [number, number]> = {
   maren: [0.65, 0.33], aksel: [0.65, 0.33], ida: [0.6, 0.36], henrik: [0.63, 0.36],
   'p-elin': [0.42, 0.35], 'p-sigrid': [0.61, 0.35], 'p-rune': [0.64, 0.31],
 };
-export const faceCentre = (id: string | undefined): [number, number] => (id && FACE[id]) || [0.55, 0.32];
+export const faceCentre = (id: string | undefined): [number, number] => (id && FACE[artPerson(id)]) || [0.55, 0.32];
 
 /** The composure the accused shows in the confrontation, by rounds won (ART_BIBLE §7, finale). */
 export function finaleStage(won: number, total: number, broken: boolean): Composure {
