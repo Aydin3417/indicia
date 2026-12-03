@@ -61,16 +61,19 @@ export interface ReminderInput {
   msToNext: number;
   status: 'unopened' | 'open' | 'proving' | 'solved' | 'failed';
   streak: number;
+  /** W25-D: the next case's title (DailyView.tomorrow), so the note says what is waiting, not just a number */
+  nextTitle?: string;
 }
 
 export type ReminderPlan =
   | { kind: 'cancel' }
   | { kind: 'keep' }
-  | { kind: 'schedule'; at: number; number: number; streak: number };
+  | { kind: 'schedule'; at: number; number: number; streak: number; title?: string };
 
 /**
  * What to do with the pending reminder. `enabled` = the setting is on AND the OS allows notifications.
- * The streak shown is the one the player will be protecting tomorrow: today's if today was solved, else none.
+ * The streak shown is the one the player will be protecting tomorrow. W25-D: a failed day a day off covered keeps the
+ * streak, so the server's `current` is used as it is (zero when the run is gone).
  */
 export function planReminder(input: ReminderInput, enabled: boolean, now: number, offsetAt: OffsetAt = deviceOffset): ReminderPlan {
   if (!enabled) return { kind: 'cancel' };
@@ -80,7 +83,8 @@ export function planReminder(input: ReminderInput, enabled: boolean, now: number
     kind: 'schedule',
     at: nextReminderAt(now, input.msToNext, offsetAt),
     number: input.number + 1,
-    streak: input.status === 'solved' ? Math.max(0, input.streak) : 0,
+    streak: Math.max(0, input.streak),
+    ...(input.nextTitle ? { title: input.nextTitle } : {}),
   };
 }
 
@@ -100,11 +104,11 @@ export interface ReminderScheduler {
 export async function applyReminderPlan(
   scheduler: ReminderScheduler,
   plan: ReminderPlan,
-  content: (number: number, streak: number) => Omit<ReminderContent, 'data'>,
+  content: (number: number, streak: number, title?: string) => Omit<ReminderContent, 'data'>,
 ): Promise<void> {
   if (plan.kind === 'keep') return;
   await scheduler.cancel(REMINDER_ID);
   if (plan.kind === 'cancel') return;
-  const c = content(plan.number, plan.streak);
+  const c = content(plan.number, plan.streak, plan.title);
   await scheduler.schedule(REMINDER_ID, plan.at, { ...c, data: { url: REMINDER_ROUTE, kind: 'cold_case', number: plan.number } });
 }

@@ -70,11 +70,15 @@ const scheduler: ReminderScheduler = {
   },
 };
 
-const content = (number: number, streak: number) => {
+const content = (number: number, streak: number, title?: string) => {
   const locale = useI18n.getState().locale;
+  // W25-D: name the waiting file when the view knew it (curiosity beats a bare number)
+  const key = title
+    ? (streak > 0 ? 'shell.notify.bodyTitledStreak' : 'shell.notify.bodyTitled')
+    : (streak > 0 ? 'shell.notify.bodyStreak' : 'shell.notify.body');
   return {
     title: shellTranslate(locale, 'shell.notify.title'),
-    body: shellTranslate(locale, streak > 0 ? 'shell.notify.bodyStreak' : 'shell.notify.body', { n: number, streak }),
+    body: shellTranslate(locale, key, { n: number, streak, title: title ?? '' }),
   };
 };
 
@@ -86,7 +90,7 @@ export function syncDailyReminder(view: DailyView): Promise<void> {
   return serial(async () => {
     const on = usePrefs.getState().dailyReminder && (await getReminderPermission()) === 'granted';
     const plan = planReminder(
-      { number: view.number, msToNext: view.msToNext, status: view.play.status, streak: view.streak.current },
+      { number: view.number, msToNext: view.msToNext, status: view.play.status, streak: view.streak.current, nextTitle: view.tomorrow?.number === view.number + 1 ? view.tomorrow.title : undefined },
       on,
       Date.now(),
     );

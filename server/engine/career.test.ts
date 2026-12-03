@@ -200,6 +200,21 @@ test('buildCareer: cold commendations from plays (first look, perfect week, stre
   assert.equal(c.totals.coldBestStreak, 7);
 });
 
+test('buildCareer (W25-D): the 14-day streak commendation counts a day covered by a day off, like the streak does', () => {
+  const day = (n: number) => `2026-11-${String(n).padStart(2, '0')}`;
+  const play = (n: number): DailyPlay => ({ userId: 'u', day: day(n), number: n, caseId: 'c', picks: ['x'], solved: true, failed: false, startedAt: n * 1000, endedAt: n * 1000 + 10 });
+  // days 1–15 with day 8 missed: 14 solved days, one covered gap
+  const plays = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15].map(play);
+  let by = new Map(buildCareer({ ...base, sessions: [], plays: plays.slice(0, -1), today: day(14) }).commendations.map((x) => [x.id, x]));
+  assert.equal(by.get('cold_14')?.earned, false);
+  assert.deepEqual(by.get('cold_14')?.progress, { n: 13, of: 14 });
+  const c = buildCareer({ ...base, sessions: [], plays, today: day(15) });
+  by = new Map(c.commendations.map((x) => [x.id, x]));
+  assert.equal(by.get('cold_14')?.earned, true);
+  assert.equal(by.get('cold_14')?.at, 15 * 1000 + 10);
+  assert.equal(c.totals.coldBestStreak, 14);
+});
+
 test('commendation copy is spoiler-free: no suspect names from any case, TR present for every one', () => {
   const names = [kessler, firstWatch].flatMap((d) => d.suspects.map((s) => s.name.split(' ')[0]));
   const c = buildCareer({ ...base, sessions: [] });

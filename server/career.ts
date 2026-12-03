@@ -12,7 +12,7 @@ import type { CaseDefinition } from './engine/types.ts';
 import { clockLabel, hm, proofNeeds } from './engine/v2/state.ts';
 import type { CaseV2 } from './engine/types.ts';
 import type { DailyPlay, SessionSummary } from './store/store.ts';
-import { streakOf } from './cold/judge.ts';
+import { streakWalk } from './cold/judge.ts';
 
 /** What one closed run did (kept in the session summary). */
 export interface SessionCareer {
@@ -249,15 +249,12 @@ export function buildCareer(inp: CareerInput): Career {
     }
     progress.set('cold_week', { n: Math.min(best, COUNT.cold_week), of: COUNT.cold_week });
   }
-  const streak = streakOf(inp.plays, inp.today);
+  // W25-D: the same walk as the daily streak (days off included), so the commendation and the streak never disagree
+  const streak = streakWalk(inp.plays, inp.today);
   {
-    let run = 0;
-    let prev: string | undefined;
-    for (const p of solved) {
-      run = prev && dayAfter(prev) === p.day ? run + 1 : 1;
-      prev = p.day;
-      if (run === COUNT.cold_14 && !earned.has('cold_14')) earned.set('cold_14', { at: p.endedAt ?? p.startedAt });
-    }
+    const day14 = streak.reached[COUNT.cold_14 - 1];
+    const p = day14 ? plays.find((x) => x.day === day14) : undefined;
+    if (p) earned.set('cold_14', { at: p.endedAt ?? p.startedAt });
     progress.set('cold_14', { n: Math.min(streak.best, COUNT.cold_14), of: COUNT.cold_14 });
   }
 

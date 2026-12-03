@@ -923,11 +923,29 @@ export interface DailyPlayView {
 }
 
 export interface DailyStreak {
-  /** consecutive solved days up to today (or up to yesterday while today is still open) */
+  /** solved days in a row up to today (or up to yesterday while today is still open); covered days carry it over */
   current: number;
   best: number;
   solvedTotal: number;
   played: number;
+  /** W25-D: days off in the bank. A missed or failed day spends one and the streak carries over. */
+  daysOff: number;
+  daysOffMax: number;
+  /** solved days until the next day off is earned (0 when the bank is full) */
+  nextDayOffIn: number;
+  /** days a day off covered in the last two weeks, newest first */
+  covered: string[];
+  /** the last day a solve earned a day off (absent before the first one) */
+  earnedOn?: string;
+}
+
+/** W25-D: one day of the week strip. `today` = today's case, not opened yet; `before` = before the player's first case. */
+export interface DailyWeekDay {
+  day: string;
+  number: number;
+  status: 'solved' | 'failed' | 'missed' | 'open' | 'today' | 'before';
+  /** a day off covered this day */
+  covered?: boolean;
 }
 
 export interface DailyView {
@@ -943,6 +961,10 @@ export interface DailyView {
   streak: DailyStreak;
   /** the last few days, newest first */
   history: { day: string; number: number; status: 'solved' | 'failed' | 'open'; attempts: number }[];
+  /** W25-D: the seven days ending today, oldest first (the week strip on the daily screen and HQ) */
+  week: DailyWeekDay[];
+  /** W25-D: tomorrow's file, title and paper only (no case text): the hook on the result */
+  tomorrow: { number: number; title: string; kindLabel: string };
 }
 
 /** What the last POST did. */

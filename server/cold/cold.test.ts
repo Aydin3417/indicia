@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COLD_EPOCH, caseIndex, coldDay, coldNumber, isDayKey, msToNextDay, shiftDay } from './calendar.ts';
 import { COLD_CASES } from './cases/index.ts';
-import { JudgeError, MAX_ATTEMPTS, applyPick, applyProof, isClosed, newPlay, shareText, streakOf } from './judge.ts';
+import { DAYS_OFF_EVERY, DAYS_OFF_MAX, DAYS_OFF_START, JudgeError, MAX_ATTEMPTS, applyPick, applyProof, isClosed, newPlay, shareText, streakOf, streakWalk } from './judge.ts';
 import { validateColdCase, validateColdCases } from './validate.ts';
-import { caseView, playView } from './view.ts';
+import { caseView, playView, tomorrowView, weekView } from './view.ts';
 import type { DailyPlay } from '../store/store.ts';
 import type { ColdCase } from './types.ts';
 
@@ -91,27 +91,71 @@ const play = (day: string, how: 'solved' | 'failed' | 'open'): DailyPlay => ({
   userId: 'u', day, number: 1, caseId: 'cc-x', picks: ['d1'], solved: how === 'solved', failed: how === 'failed', startedAt: 0,
 });
 
-test('streak: consecutive solved days; a missed day or a failed day resets; today still open does not', () => {
+test('streak: consecutive solved days; today still open never breaks it', () => {
   const t = '2026-12-10';
   const d = (n: number) => shiftDay(t, -n);
-  assert.deepEqual(streakOf([], t), { current: 0, best: 0, solvedTotal: 0, played: 0 });
+  assert.deepEqual(streakOf([], t), { current: 0, best: 0, solvedTotal: 0, played: 0, daysOff: 0, daysOffMax: DAYS_OFF_MAX, nextDayOffIn: DAYS_OFF_EVERY, covered: [] });
   // solved today and the two days before
   assert.equal(streakOf([play(t, 'solved'), play(d(1), 'solved'), play(d(2), 'solved')], t).current, 3);
   // today not played yet: the run up to yesterday still stands
   assert.equal(streakOf([play(d(1), 'solved'), play(d(2), 'solved')], t).current, 2);
   assert.equal(streakOf([play(t, 'open'), play(d(1), 'solved')], t).current, 1, 'today in progress');
-  // a missed day breaks it
+  // a missed yesterday after a single solve: the starting day off covers it
+  const once = streakOf([play(d(2), 'solved')], t);
+  assert.equal(once.current, 1);
+  assert.deepEqual(once.covered, [d(1)]);
+  assert.equal(once.daysOff, 0);
+});
+
+test('streak (W25-D): a day off covers one missed or failed day; with none left the streak resets', () => {
+  const t = '2026-12-10';
+  const d = (n: number) => shiftDay(t, -n);
+  // one missed day inside a run: covered by the starting day off, the run carries over (the covered day adds nothing)
   const gap = streakOf([play(t, 'solved'), play(d(2), 'solved'), play(d(3), 'solved'), play(d(4), 'solved')], t);
-  assert.equal(gap.current, 1);
-  assert.equal(gap.best, 3, 'the best run is remembered');
-  // a missed yesterday with today unplayed: zero
-  assert.equal(streakOf([play(d(2), 'solved')], t).current, 0);
-  // failing today resets at once
+  assert.equal(gap.current, 4);
+  assert.deepEqual(gap.covered, [d(1)]);
+  assert.equal(gap.daysOff, 0);
+  // two missed days with one day off: the second resets it
+  const two = streakOf([play(t, 'solved'), play(d(3), 'solved'), play(d(4), 'solved')], t);
+  assert.equal(two.current, 1);
+  assert.equal(two.best, 2, 'the best run is remembered');
+  // failing today spends the day off; the streak stands
   const failed = streakOf([play(t, 'failed'), play(d(1), 'solved'), play(d(2), 'solved')], t);
-  assert.equal(failed.current, 0);
-  assert.equal(failed.best, 2);
+  assert.equal(failed.current, 2);
+  assert.deepEqual(failed.covered, [t]);
   assert.equal(failed.played, 3);
   assert.equal(failed.solvedTotal, 2);
+  // failing with an empty bank resets at once
+  const bare = streakOf([play(t, 'failed'), play(d(1), 'failed'), play(d(2), 'solved'), play(d(3), 'solved')], t);
+  assert.equal(bare.current, 0);
+  assert.equal(bare.best, 2);
+  // nothing to protect: a missed day before any solve spends nothing
+  const fresh = streakOf([play(t, 'solved'), play(d(3), 'failed')], t);
+  assert.equal(fresh.current, 1);
+  assert.equal(fresh.daysOff, DAYS_OFF_START);
+});
+
+test('streak (W25-D): days off are earned every few solved days, up to the cap', () => {
+  const t = '2026-12-30';
+  const run = (n: number, from = 0) => Array.from({ length: n }, (_, i) => play(shiftDay(t, -(from + i)), 'solved'));
+  const s5 = streakOf(run(DAYS_OFF_EVERY), t);
+  assert.equal(s5.daysOff, DAYS_OFF_START + 1);
+  assert.equal(s5.earnedOn, t, 'the fifth solve earned it today');
+  const s4 = streakOf(run(DAYS_OFF_EVERY - 1), t);
+  assert.equal(s4.daysOff, DAYS_OFF_START);
+  assert.equal(s4.earnedOn, undefined);
+  assert.equal(s4.nextDayOffIn, 1);
+  const s20 = streakOf(run(20), t);
+  assert.equal(s20.daysOff, DAYS_OFF_MAX, 'never more than the cap');
+  assert.equal(s20.nextDayOffIn, 0);
+  // the bank is spent day by day over a long absence, then the run resets
+  const away = streakOf(run(10, 6), t);
+  assert.equal(away.current, 0);
+  assert.equal(away.best, 10);
+  assert.equal(away.covered.length, DAYS_OFF_MAX);
+  // reached[] marks the first day the running streak hit each length (career commendations)
+  const w = streakWalk(run(3), t);
+  assert.deepEqual(w.reached, [shiftDay(t, -2), shiftDay(t, -1), t]);
 });
 
 test('streak: one row per day — the same day listed twice never counts twice', () => {
@@ -176,7 +220,7 @@ test('the validator catches a missing answer, a missing Turkish line, changed fi
 
 test('before the right pick the view carries no answer, no explanation and no second-step options', () => {
   for (const c of COLD_CASES) {
-    const streak = { current: 0, best: 0, solvedTotal: 0, played: 0 };
+    const streak = { current: 0, best: 0, solvedTotal: 0, played: 0, daysOff: 1, daysOffMax: 2, nextDayOffIn: 5, covered: [] };
     const p = newPlay('u', '2026-12-01', 1, c.id, 0);
     applyPick(p, c, wrongIds(c)[0], 1);
     for (const locale of ['en', 'tr'] as const) {
@@ -191,7 +235,7 @@ test('before the right pick the view carries no answer, no explanation and no se
 
 test('after the right pick the second step appears; the explanation only once the case is closed', () => {
   const c = withProof;
-  const streak = { current: 1, best: 1, solvedTotal: 1, played: 1 };
+  const streak = { current: 1, best: 1, solvedTotal: 1, played: 1, daysOff: 1, daysOffMax: 2, nextDayOffIn: 4, covered: [] };
   const p = newPlay('u', '2026-12-01', 1, c.id, 0);
   applyPick(p, c, c.answer, 1);
   const proving = playView(p, c, streak, 'tr');
@@ -206,4 +250,17 @@ test('after the right pick the second step appears; the explanation only once th
   assert.equal(done.proof?.correct, c.proof!.answer);
   assert.equal(done.explanation, c.explanation.tr);
   assert.match(done.share!, /^Indicia #1 🟩⭐ · 1 dk · 🔥1$/);
+});
+
+test('W25-D: tomorrow’s file carries its title and paper only; the week strip marks covered days and days before the first case', () => {
+  for (const c of COLD_CASES) {
+    const v = tomorrowView(7, c, 'tr');
+    assert.deepEqual(Object.keys(v).sort(), ['kindLabel', 'number', 'title']);
+    assert.equal(v.title, c.title.tr);
+  }
+  const t = '2026-12-10';
+  const plays = [play(shiftDay(t, -4), 'solved'), play(shiftDay(t, -2), 'failed'), play(t, 'open')];
+  const week = weekView(plays, t, [shiftDay(t, -3), shiftDay(t, -2)], () => 0);
+  assert.deepEqual(week.map((w) => w.status), ['before', 'before', 'solved', 'missed', 'failed', 'missed', 'open']);
+  assert.deepEqual(week.map((w) => !!w.covered), [false, false, false, true, true, false, false]);
 });

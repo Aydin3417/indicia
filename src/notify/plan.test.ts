@@ -85,12 +85,18 @@ test('a bad msToNext never gives a moment in the past', () => {
   }
 });
 
-test('plan: closed → schedule the next number; solved keeps the streak, failed drops it', () => {
+test('plan: closed → schedule the next number with the streak as the server has it', () => {
   const now = at('2026-12-01T17:00:00Z');
   const base = { number: 41, msToNext: msToNextIstanbul(now), streak: 5 };
   assert.deepEqual(planReminder({ ...base, status: 'solved' }, true, now, fixed(180)), { kind: 'schedule', at: at('2026-12-02T06:00:00Z'), number: 42, streak: 5 });
   const failed = planReminder({ ...base, status: 'failed', streak: 0 }, true, now, fixed(180));
   assert.equal(failed.kind === 'schedule' && failed.streak, 0);
+  // W25-D: a failed day a day off covered keeps the streak, and the note says so
+  const covered = planReminder({ ...base, status: 'failed', streak: 5 }, true, now, fixed(180));
+  assert.equal(covered.kind === 'schedule' && covered.streak, 5);
+  // W25-D: the next case's title rides along when the view has it
+  const titled = planReminder({ ...base, status: 'solved', nextTitle: 'The green vest' }, true, now, fixed(180));
+  assert.equal(titled.kind === 'schedule' && titled.title, 'The green vest');
 });
 
 test('plan: off = cancel, in progress = cancel, unopened = keep', () => {
@@ -112,11 +118,11 @@ function fakeScheduler() {
   };
   return { s, pending, calls };
 }
-const content = (n: number, streak: number) => ({ title: 'Morning', body: `#${n}${streak ? ` · ${streak}` : ''}` });
+const content = (n: number, streak: number, title?: string) => ({ title: 'Morning', body: `#${n}${title ? ` ${title}` : ''}${streak ? ` · ${streak}` : ''}` });
 
 test('apply: cancel-then-schedule, idempotent, at most one pending', async () => {
   const now = at('2026-12-01T17:00:00Z');
-  const plan = planReminder({ number: 41, msToNext: msToNextIstanbul(now), status: 'solved', streak: 5 }, true, now, fixed(180));
+  const plan = planReminder({ number: 41, msToNext: msToNextIstanbul(now), status: 'solved', streak: 5, nextTitle: 'Ice' }, true, now, fixed(180));
   const f = fakeScheduler();
   await applyReminderPlan(f.s, plan, content);
   await applyReminderPlan(f.s, plan, content);
@@ -125,7 +131,7 @@ test('apply: cancel-then-schedule, idempotent, at most one pending', async () =>
   assert.deepEqual(f.calls.slice(0, 2), [`cancel ${REMINDER_ID}`, `schedule ${REMINDER_ID}`]);
   const p = f.pending.get(REMINDER_ID)!;
   assert.equal(p.at, at('2026-12-02T06:00:00Z'));
-  assert.equal(p.content.body, '#42 · 5');
+  assert.equal(p.content.body, '#42 Ice · 5');
   assert.deepEqual(p.content.data, { url: REMINDER_ROUTE, kind: 'cold_case', number: 42 });
 });
 

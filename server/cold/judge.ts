@@ -1,7 +1,7 @@
 // SERVER-ONLY. Judging a cold case, streaks and the share line. Pure functions over a DailyPlay; no I/O.
 import type { DailyEvent, DailyStreak, Locale } from '../../shared/api.ts';
 import type { DailyPlay } from '../store/store.ts';
-import { dayIndex, shiftDay } from './calendar.ts';
+import { dayFromIndex, dayIndex } from './calendar.ts';
 import type { ColdCase } from './types.ts';
 
 export const MAX_ATTEMPTS = 3;
@@ -59,35 +59,67 @@ export function applyProof(p: DailyPlay, c: ColdCase, optionId: string, now: num
   return optionId === c.proof.answer ? 'proved' : 'disproved';
 }
 
+/** W25-D: days off. A new detective starts with one banked; every DAYS_OFF_EVERY solved days earn another; at most DAYS_OFF_MAX. */
+export const DAYS_OFF_START = 1;
+export const DAYS_OFF_MAX = 2;
+export const DAYS_OFF_EVERY = 5;
+
+/** The full walk behind a streak (career commendations read `reached`). */
+export interface StreakWalk extends DailyStreak {
+  /** `reached[k - 1]` = the first day the running streak reached k */
+  reached: string[];
+}
+
 /**
- * Streak rules: a day counts when its cold case was solved (the right item found within the attempts). A missed day
- * or a failed day ends the run. Today still open does not break it: the run then ends at yesterday. One row per day,
- * so replays never count twice.
+ * Streak rules (W25-D, forgiving): a day counts when its cold case was solved (the right item found within the
+ * attempts). A missed day or a failed day uses a banked day off when the streak is running and one is in the bank:
+ * the streak carries over (it does not grow that day). With no day off left, it resets. Today still open (or not
+ * started) never breaks anything: the run then ends at yesterday. One row per day, so replays never count twice.
+ * Nothing is stored: the bank is replayed from the player's history every time, from their first play to today.
  */
-export function streakOf(plays: DailyPlay[], today: string): DailyStreak {
+export function streakWalk(plays: DailyPlay[], today: string): StreakWalk {
   const solved = new Set(plays.filter((p) => p.solved).map((p) => p.day));
-  const failedToday = plays.some((p) => p.day === today && p.failed);
-  let current = 0;
-  if (!failedToday) {
-    let d = solved.has(today) ? today : shiftDay(today, -1);
-    while (solved.has(d)) {
-      current += 1;
-      d = shiftDay(d, -1);
-    }
-  }
-  const idx = [...solved].map(dayIndex).sort((a, b) => a - b);
-  let best = 0;
-  let run = 0;
-  for (let i = 0; i < idx.length; i++) {
-    run = i > 0 && idx[i] === idx[i - 1] + 1 ? run + 1 : 1;
-    best = Math.max(best, run);
-  }
-  return {
-    current,
-    best: Math.max(best, current),
-    solvedTotal: solved.size,
-    played: plays.filter((p) => p.solved || p.failed).length,
+  const failed = new Set(plays.filter((p) => p.failed && !p.solved).map((p) => p.day));
+  const played = new Set(plays.filter((p) => p.solved || p.failed).map((p) => p.day)).size;
+  const days = plays.map((p) => p.day).filter((d) => d <= today).sort();
+  const out: StreakWalk = {
+    current: 0, best: 0, solvedTotal: solved.size, played,
+    daysOff: 0, daysOffMax: DAYS_OFF_MAX, nextDayOffIn: DAYS_OFF_EVERY, covered: [], reached: [],
   };
+  if (!days.length) return out;
+  let bank = DAYS_OFF_START;
+  let since = 0;
+  const end = dayIndex(today);
+  for (let i = dayIndex(days[0]); i <= end; i++) {
+    const d = dayFromIndex(i);
+    if (solved.has(d)) {
+      out.current += 1;
+      if (out.reached.length < out.current) out.reached.push(d);
+      if (bank < DAYS_OFF_MAX && ++since >= DAYS_OFF_EVERY) {
+        bank += 1;
+        since = 0;
+        out.earnedOn = d;
+      }
+    } else if (d === today && !failed.has(d)) {
+      break; // today still to play: nothing is decided yet
+    } else if (out.current > 0 && bank > 0) {
+      bank -= 1; // missed or failed, covered: the streak carries over
+      out.covered.push(d);
+    } else {
+      out.current = 0;
+      since = 0;
+    }
+    out.best = Math.max(out.best, out.current);
+  }
+  out.daysOff = bank;
+  out.nextDayOffIn = bank >= DAYS_OFF_MAX ? 0 : DAYS_OFF_EVERY - since;
+  out.covered = out.covered.filter((d) => d >= dayFromIndex(end - 13)).reverse();
+  return out;
+}
+
+export function streakOf(plays: DailyPlay[], today: string): DailyStreak {
+  const { reached: _reached, ...streak } = streakWalk(plays, today);
+  return streak;
 }
 
 export const playSeconds = (p: DailyPlay): number | undefined =>

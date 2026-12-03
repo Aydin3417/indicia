@@ -12,6 +12,8 @@ import { dailyHook } from '../../state/dailyHook';
 import { Eyebrow, T, tap } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { color, font, radius, space } from '../../theme/tokens';
+import { syncDailyReminder } from '../../notify/reminder';
+import { WeekStrip } from './WeekStrip';
 
 /** Today's cold case (GET /v2/daily), fetched whenever the screen comes into focus; null until it arrives or on failure. */
 export function useDaily(enabled = true): { view: DailyView; fetchedAt: number } | null {
@@ -19,7 +21,12 @@ export function useDaily(enabled = true): { view: DailyView; fetchedAt: number }
   useFocusEffect(useCallback(() => {
     if (!enabled) return undefined;
     let live = true;
-    api.daily().then((v) => { if (live) setState({ view: v, fetchedAt: Date.now() }); }).catch(() => undefined);
+    api.daily().then((v) => {
+      if (!live) return;
+      setState({ view: v, fetchedAt: Date.now() });
+      // W25-D: keep the morning note in step from HQ too (a case closed on another screen, a late finish)
+      syncDailyReminder(v).catch(() => undefined);
+    }).catch(() => undefined);
     return () => { live = false; };
   }, [enabled]));
   return state;
@@ -34,7 +41,7 @@ function useMinuteTick() {
   }, []);
 }
 
-export function HqDailyCard({ compact, daily }: { compact?: boolean; daily?: { view: DailyView; fetchedAt: number } | null } = {}) {
+export function HqDailyCard({ compact, first, daily }: { compact?: boolean; first?: boolean; daily?: { view: DailyView; fetchedAt: number } | null } = {}) {
   const t = useT();
   const own = useDaily(daily === undefined);
   useMinuteTick();
@@ -58,12 +65,14 @@ export function HqDailyCard({ compact, daily }: { compact?: boolean; daily?: { v
       onPress={() => { tap(); router.push('/daily'); }}
       accessibilityRole="button"
       accessibilityLabel={[`${t('daily.hq.title')} #${view.number}. ${label}`, ...extra].join(' · ')}
-      style={({ pressed }) => [s.card, compact && { marginTop: space.md }, pressed && { backgroundColor: color.elevated }]}
+      style={({ pressed }) => [s.card, compact && { marginTop: space.md }, first && { marginTop: 0, marginBottom: space.xl }, pressed && { backgroundColor: color.elevated }]}
       testID="daily-hook"
     >
       <View style={s.num}>
         <Text style={s.hash}>#</Text>
         <Text style={s.numText}>{view.number}</Text>
+        {/* W25-D: what is new on the desk today, pinned to the file number like a tab */}
+        {st === 'unopened' && !compact ? <Text style={s.new} numberOfLines={1}>{t('daily.hq.new')}</Text> : null}
       </View>
       <View style={{ flex: 1 }}>
         <Eyebrow>{t('daily.hq.title')}</Eyebrow>
@@ -76,6 +85,8 @@ export function HqDailyCard({ compact, daily }: { compact?: boolean; daily?: { v
         {extra.length > 0 && (
           <T v="small" style={{ marginTop: 2, color: hook.done ? color.textDim : color.amber }}>{extra.join(' · ')}</T>
         )}
+        {/* W25-D: the week strip, once there is a week to show */}
+        {!compact && view.week && view.streak.played > 0 ? <View style={{ marginTop: space.sm }}><WeekStrip week={view.week} compact /></View> : null}
       </View>
       <Icon name="chevron" size={16} tint={color.textDim} />
     </Pressable>
@@ -93,4 +104,8 @@ const s = StyleSheet.create({
   numText: { fontFamily: font.serifBold, fontSize: 22, color: color.ink },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4, flexWrap: 'wrap' },
   dot: { width: 6, height: 6, borderRadius: 3 },
+  new: {
+    position: 'absolute', top: -8, left: -6, right: -6, textAlign: 'center', fontFamily: font.monoMedium, fontSize: 9, letterSpacing: 1.2,
+    textTransform: 'uppercase', color: color.bg, backgroundColor: color.amber, paddingVertical: 1, borderRadius: radius.sm, overflow: 'hidden',
+  },
 });
