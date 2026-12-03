@@ -152,6 +152,14 @@ export const LOCATION_ROOM: Record<string, RoomId> = {
   'loc-sv-jetty': 'harbour',
   'loc-sv-house': 'cottage',
   'loc-sv-ward': 'ward',
+  // reperbanen — Return to Sender: the study and kitchen of a wooden house, the lane above the harbour, the post office,
+  // the chess club over a bakery
+  'loc-rp-study': 'cottage',
+  'loc-rp-hall': 'cottage',
+  'loc-rp-street': 'harbour',
+  'loc-rp-post': 'quiet',
+  'loc-rp-back': 'quiet',
+  'loc-rp-club': 'quiet',
   // voicemail — The Voicemail: the keeper's cottage, the causeway, the quay, the big house, the radio station
   'loc-vm-cottage': 'cottage',
   'loc-vm-causeway': 'coast',

@@ -99,6 +99,13 @@ const EVIDENCE_FALLBACK: Record<string, string> = {
   'ev-sv-notebook': 'draw:notebook', 'ev-sv-ring': 'draw:ring', 'ev-sv-complaint': 'draw:letter', 'ev-sv-envelope': 'draw:letter',
   'ev-sv-pc': 'draw:screen', 'ev-sv-pclog': 'draw:screen', 'ev-sv-plotter': 'draw:plotter', 'ev-sv-track': 'draw:plotter',
   'ev-sv-recorder': 'draw:recorder', 'ev-sv-recording': 'draw:recorder',
+  // W24 — Return to Sender (reperbanen-post), after docs/art/reperbanen.md "Reuse"
+  'ev-rp-incident': 'doc:folder', 'ev-rp-doctor': 'doc:folder', 'ev-rp-warrant': 'doc:folder', 'ev-rp-autopsy': 'lab:autopsy',
+  'ev-rp-bodil': 'doc:statement', 'ev-rp-ingrid1': 'doc:statement', 'ev-rp-ride': 'doc:statement',
+  'ev-rp-gamebook': 'doc:ledger', 'ev-rp-pad': 'draw:notebook', 'ev-rp-phonelog': 'doc:phone-records', 'ev-rp-scanner': 'doc:access-log',
+  'ev-rp-pawn': 'doc:pawn-ticket', 'ev-rp-ticket': 'doc:bank-record', 'ev-rp-fender': 'lab:serology',
+  'ev-rp-jletter': 'draw:letter', 'ev-rp-carbon': 'draw:letter', 'ev-rp-complaint': 'draw:letter', 'ev-rp-appt': 'draw:letter',
+  'ev-rp-card': 'draw:letter', 'ev-rp-jerzy': 'draw:letter', 'ev-rp-handset': 'draw:screen', 'ev-rp-handheld': 'draw:screen',
 };
 /** By evidence kind when the id is unknown (a new case before its art). Physical objects get nothing (icon box). */
 const KIND_FALLBACK: Record<string, string> = {

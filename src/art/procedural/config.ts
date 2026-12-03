@@ -26,6 +26,8 @@ const CASES: Record<string, CaseLook> = {
   // Night Passage (W24: was the generic magnifier): a photograph of the white lighthouse at night with thrushes in its
   // beam, under a sea-green rim, and Rakel's burgundy oilcloth notebook beside it (docs/art/skarvoy.md, cover)
   'skarvoy-station': { motif: 'lighthouse', accent: '#8FB3A8', second: 'notebook' },
+  // Return to Sender: a postcard under a post-box red rim, and the clock of a game by post (spoiler-free on their own)
+  'reperbanen-post': { motif: 'letter', accent: '#C27C64', second: 'clock' },
   // the painted cases, for completeness (only used if their poster were ever missing)
   'kessler-workshop': { motif: 'key', accent: '#E7B46A', second: 'letter' },
   'first-watch': { motif: 'clock', accent: '#E7B46A' },
@@ -94,6 +96,14 @@ const PEOPLE: Record<string, BustLook> = {
   arne: { build: 'broad', hair: 'short', hat: 'beanie', collar: 'turtleneck', glasses: false },
   liv: { build: 'slim', hair: 'bob', hat: 'hood', collar: 'coat', glasses: false },
   'p-rakel': { build: 'slim', hair: 'pixie', hat: 'none', collar: 'coat', glasses: false, hairTone: '#A9A598', extra: 'binoculars' },
+  // Return to Sender
+  gunnar: { build: 'broad', hair: 'short', hat: 'cap', collar: 'coat', glasses: true, hairTone: '#8E8A80' },
+  sindre: { build: 'slim', hair: 'parted', hat: 'none', collar: 'turtleneck', glasses: false },
+  ingrid: { build: 'medium', hair: 'bob', hat: 'none', collar: 'coat', glasses: true, hairTone: '#8A8478' },
+  derya: { build: 'slim', hair: 'bun', hat: 'none', collar: 'shirt', glasses: false, hairTone: '#231C18' },
+  'p-halvor': { build: 'slim', hair: 'bald', hat: 'none', collar: 'turtleneck', glasses: true, hairTone: '#DAD6CC' },
+  'p-bodil': { build: 'medium', hair: 'bun', hat: 'none', collar: 'coat', glasses: true, hairTone: '#DAD6CC' },
+  'p-jerzy': { build: 'medium', hair: 'short', hat: 'fedora', collar: 'coat', glasses: false },
 };
 
 const pick = <T,>(list: readonly T[], v: number) => list[v % list.length];

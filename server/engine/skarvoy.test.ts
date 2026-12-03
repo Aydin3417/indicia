@@ -73,9 +73,9 @@ const endDays = path.flatMap((x, i) => (x.do === 'endDay' ? [i] : []));
 const endOfDay = (n: number) => (x: PathStep) => path.indexOf(x) === endDays[n - 1];
 const finaleStep = path.find((x) => x.do === 'finale') as { do: 'finale'; accused: string; answers: string[] };
 
-test('skarvoy-station is registered last, valid, a murder, a three-day Plus case', () => {
+test('skarvoy-station is registered after First Snow, valid, a murder, a three-day Plus case', () => {
   const ids = ALL_CASES.map((c) => c.id);
-  assert.equal(ids[ids.length - 1], def.id, 'the newest release');
+  // wave 24: Return to Sender is now the newest release, listed after this case
   assert.equal(ids.indexOf(def.id), ids.indexOf(nordbad.id) + 1);
   const r = validateCase(def);
   assert.deepEqual(r.errors, []);
@@ -109,15 +109,17 @@ test('skarvoy-station is registered last, valid, a murder, a three-day Plus case
   for (const s of def.suspects) assert.ok(!names.has(s.name), `${s.name} already exists`);
 });
 
-test('a Plus player is offered Night Passage first; it wears the "new" badge; a free player still gets the teaser after the free cases', () => {
+test('the newest Plus case is offered to a Plus player first and wears the "new" badge; a free player still gets the teaser after the free cases', () => {
   const cat = ALL_CASES.map((c) => ({ id: c.id, tier: c.meta.tier ?? 'free', tutorial: !!c.meta.tutorial } as { id: string; tier: 'free' | 'plus'; tutorial?: boolean; session?: { id: string; status: 'active' | 'closed' } }));
   const closed = (ids: string[]) => cat.map((c) => (ids.includes(c.id) ? { ...c, session: { id: `s-${c.id}`, status: 'closed' as const } } : c)) as never[];
   const tutorial = ALL_CASES.find((c) => c.meta.tutorial)!.id;
-  assert.deepEqual(nextCase(closed([tutorial]), { plus: true, after: tutorial }), { kind: 'case', id: def.id });
-  assert.equal(newCaseId(cat as never[]), def.id);
-  // a free player is never offered it as a case, only as the teaser once the free cases are done
+  // wave 24: the badge and the first offer moved to the newest Plus case (Return to Sender)
+  const newestPlus = [...ALL_CASES].reverse().find((c) => c.meta.tier === 'plus')!.id;
+  assert.deepEqual(nextCase(closed([tutorial]), { plus: true, after: tutorial }), { kind: 'case', id: newestPlus });
+  assert.equal(newCaseId(cat as never[]), ALL_CASES[ALL_CASES.length - 1].id);
+  // a free player is never offered a Plus case, only the teaser once the free cases are done
   const free = ALL_CASES.filter((c) => c.meta.tier === 'free' && !c.meta.tutorial).map((c) => c.id);
-  assert.deepEqual(nextCase(closed([tutorial, ...free]), { plus: false, after: free[free.length - 1] }), { kind: 'teaser', id: def.id });
+  assert.deepEqual(nextCase(closed([tutorial, ...free]), { plus: false, after: free[free.length - 1] }), { kind: 'teaser', id: newestPlus });
 });
 
 test('Henny Sørli returns from First Snow as a witness, with the same name and her night log', () => {
