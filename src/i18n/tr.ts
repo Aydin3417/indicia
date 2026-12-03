@@ -268,6 +268,7 @@ export const tr: Record<ShellKey, string> = {
   'desk.lab.collect': 'Al',
   'desk.lab.collectAll': 'Sonuçları al',
   'desk.lab.send': 'Gönderilebilir',
+  'desk.lab.new': 'Yeni',
   'desk.lab.nothing': 'Gönderecek bir şey yok. Bulduğun kanıtlar burada belirir.',
   'desk.lab.resultIn': 'Sonuç {time} sonra',
   'desk.lab.submit': 'Gönder · bedava',

@@ -10,6 +10,7 @@ import { newSessionState } from './state.ts';
 import * as A from './v2/actions.ts';
 import { FINALE_DECOYS, forkRoadClosed, projectV2 } from './v2/projection.ts';
 import { runPath } from './v2/validate.ts';
+import { tx } from './i18n.ts';
 
 function game(def: CaseDefinition = kessler) {
   const st = newSessionState(def, 'h', 0);
@@ -50,7 +51,14 @@ test('interview: stepping out to the notebook and straight back in costs nothing
   A.interviewLeave(ctx(), 'clara');
   A.travel(ctx(), 'loc-office');
   assert.equal(projectV2(def, st, 'sess', 'h').suspects.find((x) => x.id === 'clara')!.interview.resumeFree, undefined);
-  assert.equal(A.interviewStart(ctx(), 'clara').cost, 30);
+  const again = A.interviewStart(ctx(), 'clara');
+  assert.equal(again.cost, 30);
+  // W26-F (PLAYTEST_V13): a paid return is not greeted with the opening line again, but with a short return line
+  const opening = tx(def.suspects.find((x) => x.id === 'clara')!.opening, 'en');
+  assert.ok(again.line?.text && again.line.text !== opening, 'no replayed opening');
+  assert.match(again.line!.text, /Detective/);
+  const said = projectV2(def, st, 'sess', 'h').suspects.find((x) => x.id === 'clara')!;
+  assert.equal(JSON.stringify(said).split(opening).length - 1, 1, 'the opening is in the transcript once');
   // the grace is only for the interview you stepped out of: the next morning it is gone
   A.interviewLeave(ctx(), 'clara');
   A.endDay(ctx());

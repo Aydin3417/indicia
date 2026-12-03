@@ -294,6 +294,11 @@ test('finale: retries, lost rounds, a weak case and the stars', () => {
   assert.equal(e.result!.outcome, 'charged', '3 of 5 rounds holds the charge');
   assert.equal(e.result!.roundsWon, 3);
   assert.equal(e.result!.firstTry, 2);
+  // W26-F: the charged line says which held and which did not (opportunity + lie were lost)
+  assert.equal(e.result!.detail, 'The motive, the means and the staging were proven; the opportunity and the lie were not. The charge holds all the same.');
+  assert.doesNotMatch(e.result!.detail, /anchored/);
+  assert.equal(A.resultView(ctx(), 'tr').detail, 'Saik, araç ve sahneleme kanıtlandı; fırsat ve yalan kanıtlanamadı. Dava yine de sağlam.');
+  assert.equal(st.result?.ratingDetail, e.result!.detail);
   assert.deepEqual(e.result!.stars, { truth: true, proof: false, clock: true });
   assert.equal(st.status, 'closed');
   assert.ok(!('s-clara-confession' in st.statements));

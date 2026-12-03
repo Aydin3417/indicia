@@ -6,7 +6,7 @@ import { placeMotif } from './motifs';
 import { INK, grain, hash, svgRoot } from './svg';
 
 /** The case's accent by the evidence id's prefix (ev-nb-…, ev-sv-…); the lamp colour otherwise. */
-const ACCENT: Record<string, string> = { nb: '#A9C2CF', sv: '#8FB3A8', mt: '#9FB4C2', vm: '#8FA7B5' };
+const ACCENT: Record<string, string> = { nb: '#A9C2CF', sv: '#8FB3A8', mt: '#9FB4C2', vm: '#8FA7B5', rp: '#C27C64' };
 
 export function itemAccent(evidenceId: string): string {
   const m = /^ev-([a-z]{2})-/.exec(evidenceId);

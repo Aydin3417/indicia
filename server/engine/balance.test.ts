@@ -209,6 +209,15 @@ test('verdict wording follows the crime: a theft has a thief, a murder a killer 
   }
 });
 
+test('W26-F: a charge with one lost round names it; with none lost the old line stays', () => {
+  const split = { held: ['opportunity', 'lie', 'means', 'staging'] as const, lost: ['motive'] as const };
+  const sp = { held: [...split.held], lost: [...split.lost] };
+  assert.equal(A.verdictDetail(kessler, 'charged', 'en', sp), 'The opportunity, the lie, the means and the staging were proven; the motive was not. The charge holds all the same.');
+  assert.equal(A.verdictDetail(kessler, 'charged', 'tr', sp), 'Fırsat, yalan, araç ve sahneleme kanıtlandı; saik kanıtlanamadı. Dava yine de sağlam.');
+  assert.equal(A.verdictDetail(kessler, 'charged', 'en', { held: sp.held, lost: [] }), sys('verdict_detail_charged', 'en'));
+  assert.equal(A.verdictDetail(kessler, 'charged', 'en'), sys('verdict_detail_charged', 'en'));
+});
+
 test('First Watch, weak case: the closed view names a thief, and says what the case is', () => {
   const { ctx, st } = upTo(firstWatch, (x) => x.do === 'finale');
   A.finaleStart(ctx(), 'ada');
