@@ -84,8 +84,8 @@ boards, **blue** #2E5CB8 windows, **red** #C0392B the post box.
 | Block | Colour | x, y, w, h | Zone |
 |---|---|---|---|
 | Stove with brass rail | magenta | 0.08, 0.10, 0.22, 0.22 | `z-rp-stove` |
-| Chess table under the window, lamp | green | 0.60, 0.10, 0.20, 0.16 | `z-rp-board` |
-| High-backed armchair, cardigan over it | cyan | 0.60, 0.30, 0.16, 0.14 | `z-rp-chair` |
+| High-backed armchair, back to the window, cardigan over it | cyan | 0.62, 0.10, 0.16, 0.12 | `z-rp-chair` |
+| Chess table in front of the armchair, lamp | green | 0.60, 0.26, 0.20, 0.16 | `z-rp-board` |
 | Rolltop desk with typewriter | cyan | 0.08, 0.62, 0.34, 0.18 | `z-rp-desk` |
 | Locked drawer | yellow | 0.44, 0.66, 0.12, 0.10 | `z-rp-drawer` |
 | Red rug before the stove (chalk outline beside it) | — | 0.06, 0.36, 0.36, 0.20 | — |
@@ -93,9 +93,9 @@ boards, **blue** #2E5CB8 windows, **red** #C0392B the post box.
 | Door to the hall | orange | 0.86, 0.84, 0.08, 0.08 | — |
 
 `{ROOM}`: "a small panelled study seen from above at dusk: a squat black stove with a knee-high brass rail and a red
-rug before it, a chalk outline on the bare boards beside the rug; under the window a small chess table with worn
-boxwood pieces and a green-shaded lamp throwing a warm pool; a high-backed armchair turned to the board with a brown
-cardigan over its back; a rolltop desk with an old typewriter, a bottle of ink and a box of postcards; books to the
+rug before it, a chalk outline on the bare boards beside the rug; under the window a high-backed armchair with its
+back to the window and a brown cardigan over its back, and in front of it a small chess table with worn boxwood pieces
+and a green-shaded lamp throwing a warm pool; a rolltop desk with an old typewriter, a bottle of ink and a box of postcards; books to the
 ceiling". Burgundy: the rug. Amber: the chess lamp's pool.
 
 ### `reperbanen/hall` — number 14: hall and kitchen

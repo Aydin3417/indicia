@@ -23,7 +23,7 @@ export const deductions: DeductionDef[] = [
       {
         id: 'how', type: 'choice', label: L('how', 'nasıl'),
         options: [
-          { id: 'o-shoved', text: L('backwards, held by someone facing him', 'sırtüstü, karşısındaki birinin elinde') },
+          { id: 'o-shoved', text: L('backwards, held by someone facing him', 'sırtüstü, karşısındaki biri onu tutarken') },
           { id: 'o-tripped', text: L('tripping on the rug', 'halıya takılarak') },
           { id: 'o-dizzy', text: L('dizzy, reaching for the stove', 'başı dönüp sobaya uzanırken') },
           { id: 'o-chair', text: L('sliding out of his armchair', 'koltuğundan kayarak') },
@@ -45,10 +45,10 @@ export const deductions: DeductionDef[] = [
   },
   {
     id: 'd-rp-reply', kind: 'fill',
-    title: L('A reply to nothing', 'Hiçliğe cevap'),
+    title: L('A reply to nothing', 'Okunmamış mektuba cevap'),
     prompt: L(
-      'Jerzy’s move, sealed on the mat: {move} The card answers: {card} Halvor’s own note on that answer: {note} So the card was written {who}.',
-      'Paspasta kapalı duran hamle: {move} Kartın cevabı: {card} Halvor’un o cevap için kendi notu: {note} Yani kartı yazan: {who}.',
+      'Jerzy’s move, in Thursday’s letter: {move} The card answers: {card} Halvor’s own note on that answer: {note} So the card was written {who}.',
+      'Perşembe mektubundaki hamle: {move} Kartın cevabı: {card} Halvor’un o cevap için kendi notu: {note} Yani kartı yazan: {who}.',
     ),
     blanks: [
       { id: 'move', type: 'fact', label: L('Jerzy’s move', 'Jerzy’nin hamlesi'), accept: ['f-rp-nf4'] },
@@ -107,8 +107,8 @@ export const deductions: DeductionDef[] = [
     effects: [{ type: 'unlock', target: 'analysis:a-rp-phone' }],
     conclusion: L('Halvor died on Thursday morning, before he read the 11:15 post.', 'Halvor perşembe sabahı, 11:15 postasını okuyamadan öldü.'),
     confirmText: L(
-      'For forty-one years he met Jerzy at the flap with a paper knife. Thursday’s letter lay sealed on the mat all day and all night. Whatever the card, the neighbour and the telephone say about the evening, he was dead by the time the post came. The prosecutor asks the phone company for Thursday’s calls.',
-      'Kırk bir yıl boyunca Jerzy’yi mektup aralığında, elinde kâğıt bıçağıyla karşıladı. Perşembe mektubu bütün gün ve bütün gece paspasta kapalı yattı. Kart, komşu ve telefon akşam hakkında ne derse desin, posta geldiğinde ölmüştü. Savcı telefon şirketinden perşembe aramalarını istiyor.',
+      'For forty-one years he met Jerzy at the flap with a paper knife. Thursday’s letter lay sealed on the mat all day and all night. Whatever the card, the neighbour and the telephone say about the evening, he was dead by the time the post came through the flap. The prosecutor asks the phone company for Thursday’s calls.',
+      'Kırk bir yıl boyunca Jerzy’yi mektup aralığında, elinde kâğıt bıçağıyla karşıladı. Perşembe mektubu bütün gün ve bütün gece paspasta kapalı yattı. Kart, komşu ve telefon akşam hakkında ne derse desin, posta aralıktan düştüğünde ölmüştü. Savcı telefon şirketinden perşembe aramalarını istiyor.',
     ),
   },
   {
@@ -203,8 +203,8 @@ export const deductions: DeductionDef[] = [
     effects: [{ type: 'unlock', target: 'analysis:a-rp-scanner' }],
     conclusion: L('The card was stamped at the post office counter at 07:52, before it opened.', 'Kart postanenin gişesinde, açılmadan önce, 07:52’de damgalandı.'),
     confirmText: L(
-      'Box mail goes to the mail centre and comes back with wavy lines; sixty cards in Gdańsk say so. This one has the round counter stamp, set to 07:52, an hour before the clerk comes in. It never went through the box. The prosecutor asks Posten for Thursday’s round.',
-      'Kutuya atılan posta merkeze gider ve dalgalı çizgilerle damgalanır; Gdańsk’taki altmış kart bunu söylüyor. Bu kartta yuvarlak gişe damgası var, 07:52’ye ayarlı; memur gelmeden bir saat önce. Kutudan hiç geçmemiş. Savcı Posten’den perşembe dağıtımını istiyor.',
+      'Box mail goes to the mail centre and is cancelled there with wavy lines; sixty cards in Gdańsk say so. This one has the round counter stamp, set to 07:52, nearly an hour before the clerk comes in. It never went through the box. The prosecutor asks Posten for Thursday’s round.',
+      'Kutuya atılan posta merkeze gider ve dalgalı çizgilerle damgalanır; Gdańsk’taki altmış kart bunu söylüyor. Bu kartta yuvarlak gişe damgası var, 07:52’ye ayarlı; memur gelmeden neredeyse bir saat önce. Kutudan hiç geçmemiş. Savcı Posten’den perşembe dağıtımını istiyor.',
     ),
   },
   {

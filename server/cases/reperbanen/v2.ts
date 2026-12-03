@@ -59,7 +59,7 @@ export const reperbanenV2Layer: CaseV2 = {
         accept: ['d-rp-pushed'],
         pair: {
           accept: ['f-rp-grip-hands', 'f-rp-backwards', 'f-rp-grip', 'f-rp-fender-trace', 'f-rp-rug-flat'],
-          half: L('(The lawyer turns a page.) That is your reading, Detective. Show the court what you read it from.', '(Avukat bir sayfa çevirir.) Bu sizin yorumunuz, Komiser. Mahkemeye neyi okuyarak bu sonuca vardığınızı gösterin.'),
+          half: L('(The lawyer turns a page.) Half a case, Detective. The court wants the reading and what you read it from.', '(Avukat bir sayfa çevirir.) Bu davanın yarısı, Komiser. Mahkeme hem yorumunuzu hem de neyden yola çıktığınızı görmek ister.'),
         },
         assist: ['d-rp-pushed'],
         decoys: ['d-rp-morning', 'f-rp-knife-floor', 'f-rp-one-fire'],
@@ -83,7 +83,7 @@ export const reperbanenV2Layer: CaseV2 = {
         accept: ['d-rp-stamp'],
         pair: {
           accept: ['f-rp-jerzy-machine', 'ev-rp-jerzy', 'f-rp-green-pen', 'f-rp-rota', 'f-rp-hours', 'f-rp-stamp-own'],
-          half: L('(The lawyer, smoothly.) A stamp is a stamp. Show the court that this one was not the usual kind.', '(Avukat, pürüzsüz bir sesle.) Damga damgadır. Mahkemeye bunun alışılmış damgalardan olmadığını gösterin.'),
+          half: L('(The lawyer, smoothly.) A stamp is a stamp, Detective. Put the whole of it before the court: where this one was struck, and how you know.', '(Avukat, pürüzsüz bir sesle.) Damga damgadır, Komiser. Mahkemeye tamamını gösterin: bu damga nerede vuruldu, siz bunu nereden biliyorsunuz?'),
         },
         assist: ['d-rp-stamp'], refutes: ['s-rp-gunnar-always'],
         decoys: ['d-rp-visitor', 'f-rp-bodil-2155', 'f-rp-box-times'],
@@ -98,7 +98,7 @@ export const reperbanenV2Layer: CaseV2 = {
         assist: ['d-rp-why'], refutes: ['s-rp-gunnar-money'],
         decoys: ['d-rp-visitor', 'f-rp-caddy-short', 'f-rp-sindre-row'],
         win: L('(He takes a photograph out of his wallet and lays it square on the table: a woman at a window over a fjord.) She still knows the fjord.', '(Cüzdanından bir fotoğraf çıkarıp masaya düzgünce koyar: fiyorda bakan bir pencerenin önünde bir kadın.) Fiyordu hâlâ tanıyor.'),
-        lose: L('A letter in my tray. Undeliverable post is my job, Detective. My tray is full of other people’s letters.', 'Tepsimde bir mektup. Dağıtılamayan posta benim işim, Komiser. Tepsim başkalarının mektuplarıyla dolu.'),
+        lose: L('Oslo? People write to Oslo about the post every week, Detective. Nobody ever wrote to them about me.', 'Oslo mu? İnsanlar postayı her hafta Oslo’ya şikâyet eder, Komiser. Benden şikâyet eden olmadı.'),
       },
     ],
     // the accused's counter-move: the twenty-five minutes were Bodil Sand at her gate, "every Thursday"
@@ -109,14 +109,15 @@ export const reperbanenV2Layer: CaseV2 = {
         '(Masanın üstünden bir kâğıt iter.) 9 numaradan Sand Hanım, sizin kendi ifade tutanağınız, Komiser. “Gunnar perşembeleri hep kapımda durup iki laf eder.” Bodil’le yirmi dakika beş dakika gibi geçer.',
       ),
       exhibit: L('Statement, Bodil Sand: “Gunnar from the post always stops at my gate for a word on Thursdays.”', 'İfade, Bodil Sand: “Postaneden Gunnar perşembeleri hep kapımda durup iki laf eder.”'),
-      accept: ['f-rp-bike-gate', 'f-rp-bodil-nowave', 'd-rp-thursday', 'f-rp-box-1141'],
+      // PLAYTEST_V13: the confirmed "Twenty minutes at number 14" answers it too: its title says where the bike stood
+      accept: ['f-rp-bike-gate', 'f-rp-bodil-nowave', 'd-rp-thursday', 'f-rp-box-1141', 'd-rp-sender'],
       win: L('(He folds the statement in half and squares the fold with his thumbnail.)', '(İfadeyi ikiye katlar ve kıvrımı başparmağının tırnağıyla düzeltir.)'),
       lose: L('(The lawyer nods.) Then the round stopped for a neighbour, as it does every week.', '(Avukat başını sallar.) O hâlde dağıtım her hafta olduğu gibi bir komşu için durmuş.'),
     },
     confession: {
       line: L(
-        'He opened the door with the paper knife already in his hand, for Jerzy. “It went to Oslo this morning, Gunnar. In your box.” I only took hold of his arms. … Then I sat at his desk and wrote his move, because I have carried his cards for forty years and never once looked at the game. I paid for Solveig’s window with children’s birthday money, and with the one man who still called me by my first name.',
-        'Kapıyı, Jerzy için elinde hazır tuttuğu kâğıt bıçağıyla açtı. “Sabah Oslo’ya gitti, Gunnar. Senin kutundan.” Ben yalnızca kollarından tuttum. … Sonra masasına oturup hamlesini yazdım; kırk yıl kartlarını taşıdım ama oyuna bir kez bakmadım. Solveig’in penceresini çocukların doğum günü harçlığıyla ödedim; bir de bana hâlâ adımla seslenen tek adamla.',
+        'He opened the door with the paper knife already in his hand, for Jerzy. “It went to Oslo this morning, Gunnar. In your box.” I only took hold of his arms. … Then I sat at his desk and wrote his move. Forty years I carried his cards, and I never once looked at the game. I paid for Solveig’s window with children’s birthday money, and with the one man who still called me by my first name.',
+        'Kapıyı, Jerzy için elinde hazır tuttuğu kâğıt bıçağıyla açtı. “Mektup bu sabah Oslo’ya yola çıktı, Gunnar. Şu an senin kutunda.” Ben yalnızca kollarından tuttum. … Sonra masasına oturup hamlesini yazdım. Kırk yıl kartlarını taşıdım, oyuna bir kez bile bakmadım. Solveig’in penceresinin bedelini çocukların doğum günü harçlığıyla ödedim; sonunda da bana hâlâ adımla seslenen tek adamla.',
       ),
       statementId: 's-rp-gunnar-confession',
     },
@@ -185,7 +186,7 @@ export const reperbanenV2Layer: CaseV2 = {
       title: L('A call from Gdańsk', 'Gdańsk’tan bir telefon'),
       text: L(
         'At 23:15 the night desk puts through a call from Gdańsk: Jerzy Wolski, eighty-four, in slow careful English. “Halvor has not answered my knight. In forty-one years he has never once kept me waiting, Detective. Something is wrong, yes? Tell me it is the post.”',
-        'Saat 23:15’te gece nöbeti Gdańsk’tan gelen bir telefonu bağlıyor: Jerzy Wolski, seksen dört yaşında, yavaş ve özenli bir İngilizceyle. “Halvor atıma cevap vermedi. Kırk bir yılda beni bir kez bile bekletmedi, Komiser. Bir terslik var, değil mi? Bana postadan olduğunu söyleyin.”',
+        'Saat 23:15’te gece nöbeti Gdańsk’tan gelen bir telefonu bağlıyor: Jerzy Wolski, seksen dört yaşında, yavaş ve özenli bir İngilizceyle. “Halvor atıma cevap vermedi. Kırk bir yılda beni bir kez bile bekletmedi, Komiser. Bir terslik var, değil mi? Bana postanın geciktiğini söyleyin.”',
       ),
     },
     {
@@ -193,7 +194,7 @@ export const reperbanenV2Layer: CaseV2 = {
       title: L('Night desk', 'Gece nöbeti'),
       text: L(
         'The night desk leaves a note: the coroner’s officer wants a decision by half past four on Saturday. Underneath, in another hand: “The undertaker rang. The daughter wants him buried with his pen.”',
-        'Gece nöbeti bir not bırakmış: adli tıp memuru cumartesi dört buçuğa kadar karar istiyor. Altında başka bir el yazısıyla: “Cenaze levazımatçısı aradı. Kızı onu kalemiyle birlikte gömmek istiyor.”',
+        'Gece nöbeti bir not bırakmış: adli tıp memuru cumartesi dört buçuğa kadar karar istiyor. Altında başka bir el yazısıyla: “Cenaze firması aradı. Kızı onu kalemiyle birlikte gömmek istiyor.”',
       ),
     },
   ],

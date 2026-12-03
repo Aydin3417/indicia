@@ -98,10 +98,10 @@ const PEOPLE: Record<string, BustLook> = {
   'p-rakel': { build: 'slim', hair: 'pixie', hat: 'none', collar: 'coat', glasses: false, hairTone: '#A9A598', extra: 'binoculars' },
   // Return to Sender
   gunnar: { build: 'broad', hair: 'short', hat: 'cap', collar: 'coat', glasses: true, hairTone: '#8E8A80' },
-  sindre: { build: 'slim', hair: 'parted', hat: 'none', collar: 'turtleneck', glasses: false },
+  sindre: { build: 'slim', hair: 'parted', hat: 'none', collar: 'turtleneck', glasses: false, hairTone: '#6B5440' },
   ingrid: { build: 'medium', hair: 'bob', hat: 'none', collar: 'coat', glasses: true, hairTone: '#8A8478' },
   derya: { build: 'slim', hair: 'bun', hat: 'none', collar: 'shirt', glasses: false, hairTone: '#231C18' },
-  'p-halvor': { build: 'slim', hair: 'bald', hat: 'none', collar: 'turtleneck', glasses: true, hairTone: '#DAD6CC' },
+  'p-halvor': { build: 'slim', hair: 'bald', hat: 'none', collar: 'turtleneck', glasses: true, hairTone: '#DAD6CC', beard: 'short', beardTone: '#DAD6CC' },
   'p-bodil': { build: 'medium', hair: 'bun', hat: 'none', collar: 'coat', glasses: true, hairTone: '#DAD6CC' },
   'p-jerzy': { build: 'medium', hair: 'short', hat: 'fedora', collar: 'coat', glasses: false },
 };

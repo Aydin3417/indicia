@@ -22,8 +22,9 @@ export const locations: CaseDefinition['locations'] = [
     plan: [
       ...box(0.04, 0.06, 0.96, 0.94),
       { t: 'rect', x: 0.08, y: 0.1, w: 0.22, h: 0.22, label: L('STOVE', 'SOBA') },
-      { t: 'rect', x: 0.6, y: 0.1, w: 0.2, h: 0.16, label: L('CHESS TABLE', 'SATRANÇ MASASI') },
-      { t: 'rect', x: 0.6, y: 0.3, w: 0.16, h: 0.14, label: L('ARMCHAIR', 'KOLTUK') },
+      // the armchair sits between the window and the board, its back to the lane: from number 9 you see its high back
+      { t: 'rect', x: 0.62, y: 0.1, w: 0.16, h: 0.12, label: L('ARMCHAIR', 'KOLTUK') },
+      { t: 'rect', x: 0.6, y: 0.26, w: 0.2, h: 0.16, label: L('CHESS TABLE', 'SATRANÇ MASASI') },
       { t: 'rect', x: 0.08, y: 0.62, w: 0.34, h: 0.18, label: L('DESK', 'YAZI MASASI') },
       { t: 'rect', x: 0.44, y: 0.66, w: 0.12, h: 0.1, label: L('DRAWER', 'ÇEKMECE') },
       { t: 'rect', x: 0.06, y: 0.36, w: 0.36, h: 0.2, dashed: true, label: L('RUG', 'HALI') },
@@ -34,7 +35,7 @@ export const locations: CaseDefinition['locations'] = [
     ],
     hotspots: [
       { id: 'h-rp-stove', label: L('The stove', 'Soba'), x: 0.19, y: 0.21, reveals: ['ev-rp-fender'], description: L('The stove and the brass rail round it.', 'Soba ve çevresindeki pirinç korkuluk.') },
-      { id: 'h-rp-board', label: L('Chess table', 'Satranç masası'), x: 0.7, y: 0.18, reveals: ['ev-rp-pad'], description: L('The game in progress, and the notepad beside it.', 'Süren oyun ve yanındaki not defteri.') },
+      { id: 'h-rp-board', label: L('Chess table', 'Satranç masası'), x: 0.7, y: 0.34, reveals: ['ev-rp-pad'], description: L('The game in progress, and the notepad beside it.', 'Süren oyun ve yanındaki not defteri.') },
       { id: 'h-rp-desk', label: L('The desk', 'Yazı masası'), x: 0.25, y: 0.71, reveals: ['ev-rp-gamebook'], description: L('Halvor’s desk, where the game was kept.', 'Halvor’un oyunu kaydettiği masa.') },
     ],
     v2: { travel: 10 },
@@ -56,7 +57,7 @@ export const locations: CaseDefinition['locations'] = [
       { t: 'rect', x: 0.8, y: 0.66, w: 0.14, h: 0.2, label: L('BACK DOOR', 'ARKA KAPI') },
       { t: 'door', x: 0.18, y: 0.94, r: 0.06, angle: 90 },
       { t: 'text', x: 0.06, y: 0.03, text: L('← STUDY', '← ÇALIŞMA ODASI') },
-      { t: 'text', x: 0.1, y: 0.98, text: L('FRONT DOOR ↓ THE LANE', 'ÖN KAPI ↓ SOKAK') },
+      { t: 'text', x: 0.08, y: 0.9, text: L('↓ FRONT DOOR, THE LANE', '↓ ÖN KAPI, SOKAK') },
     ],
     hotspots: [
       { id: 'h-rp-mat', label: L('The doormat', 'Paspas'), x: 0.19, y: 0.81, reveals: ['ev-rp-jletter'], description: L('What came through the letter flap.', 'Mektup aralığından düşenler.') },
@@ -136,7 +137,7 @@ export const locations: CaseDefinition['locations'] = [
       { t: 'rect', x: 0.56, y: 0.1, w: 0.3, h: 0.14, label: L('TRAY', 'TEPSİ') },
       { t: 'rect', x: 0.56, y: 0.5, w: 0.3, h: 0.14, label: L('SHELF', 'RAF') },
       { t: 'door', x: 0.1, y: 0.94, r: 0.06, angle: 90 },
-      { t: 'text', x: 0.1, y: 0.98, text: L('↓ THE COUNTER', '↓ GİŞE') },
+      { t: 'text', x: 0.2, y: 0.9, text: L('← THE COUNTER', '← GİŞE') },
     ],
     hotspots: [
       { id: 'h-rp-tray', label: L('The tray', 'Tepsi'), x: 0.71, y: 0.17, reveals: ['ev-rp-complaint'], description: L('Post that could not be delivered.', 'Dağıtılamayan postalar.') },

@@ -270,7 +270,7 @@ export const evidence: CaseDefinition['evidence'] = [
         'At number 9 Bodil Sand is at her gate in a dressing gown. {{f-rp-bodil-nowave|“Thursday you went past me like I was a lamp post, Gunnar. First Thursday in years.”}}',
         '9 numarada Bodil Sand sabahlığıyla kapısında. {{f-rp-bodil-nowave|“Perşembe önümden sokak lambasıymışım gibi geçtin, Gunnar. Yıllardır ilk kez.”}}',
       ),
-      L('He laughs, squares the bundle in his hand on his knee, and rides on. He does not look at number 14.', 'Güler, elindeki deste mektubu dizinin üstünde hizalar ve bisiklete biner. 14 numaraya bakmaz.'),
+      L('He laughs, squares the bundle in his hand on his knee, and rides on. He does not look at number 14.', 'Güler, elindeki mektup destesini dizinin üstünde hizalar ve bisiklete biner. 14 numaraya bakmaz.'),
     ],
   },
 ];
@@ -299,7 +299,7 @@ export const analyses: CaseDefinition['analyses'] = [
     result: [L('The Gdańsk police photograph Jerzy Wolski’s shoebox of Halvor’s cards and take down a few words from him.', 'Gdańsk polisi Jerzy Wolski’nin Halvor kartlarıyla dolu ayakkabı kutusunu fotoğraflıyor ve ondan birkaç cümle alıyor.')],
     conclusion: L('Sixty cards, and what Jerzy says about all of them.', 'Altmış kart ve Jerzy’nin hepsi hakkında söyledikleri.'),
     reveals: ['ev-rp-jerzy'],
-    v2: { minutes: 360, locked: true },
+    v2: { minutes: 240, locked: true },
   },
   {
     id: 'a-rp-scanner', evidenceId: 'ev-rp-card', discipline: 'digital', name: L('The round’s scans (Posten)', 'Dağıtımın okumaları (Posten)'),
