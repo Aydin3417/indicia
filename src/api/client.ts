@@ -1,7 +1,10 @@
 import type {
   CaseSummary, DailyResponse, DailyView, InvestigationView, Locale, Profile, Pulse, SessionMode, V2Response,
 } from '../../shared/api';
+import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 import { AuthError, accessToken, signOut } from './auth';
+import { resolveApiBase } from './base';
 import { ApiFailure, sendWithRetry, type ResponseLike } from './retry';
 
 export { ApiFailure };
@@ -10,9 +13,18 @@ export { ApiFailure };
  * H5: a release build must name its API. Without EXPO_PUBLIC_API_URL a non-development build used to talk to
  * localhost:8787; now every request fails with a clear message (and app.config.js stops an EAS release build).
  */
-const API_URL = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
-const BASE = API_URL ?? (__DEV__ ? 'http://localhost:8787' : '');
+/**
+ * W26-N: in development on a phone (Expo Go over LAN) the API is the PC Metro runs on, port 8787 (src/api/base.ts).
+ * On the web and in simulators on this PC it stays http://localhost:8787.
+ */
+const metroHostUri = Platform.OS === 'web'
+  ? null
+  : (Constants.expoConfig?.hostUri ?? Constants.expoGoConfig?.debuggerHost ?? null);
+const BASE = resolveApiBase({ envUrl: process.env.EXPO_PUBLIC_API_URL, dev: __DEV__, hostUri: metroHostUri });
 if (!BASE) console.error('[api] EXPO_PUBLIC_API_URL is not set in this build; every request will fail.');
+else if (__DEV__) console.log(`[api] headquarters at ${BASE}`);
+/** The address requests go to (Settings can show it in development). */
+export const apiBase = BASE;
 
 /** Request timeouts (ms). A hung request must never freeze the desk (H5). */
 export const TIMEOUT_MS = 15_000;

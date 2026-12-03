@@ -6,6 +6,7 @@
   "scripts": {
     "start": "expo start",
     "web": "expo start --web",
+    "phone": "node scripts/phone.mjs",
     "server": "tsx watch server/dev.ts",
     "server:once": "tsx server/dev.ts",
     "typecheck": "tsc --noEmit",

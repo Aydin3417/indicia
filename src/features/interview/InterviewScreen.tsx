@@ -226,7 +226,9 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
   const available: TopicV2View[] = suspect.topics.filter((x) => x.state === 'available');
 
   return (
-    <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+    // W26-N: Android draws edge-to-edge (app.json), so the window no longer shrinks for the keyboard (adjustResize is a
+    // no-op); without padding there the ask box sat under the keyboard. Web needs nothing.
+    <KeyboardAvoidingView style={s.root} behavior={Platform.OS === 'web' ? undefined : 'padding'}>
       <View
         style={[s.column, { paddingTop: inset.top }]}
         onLayout={(e) => { const { width, height } = e.nativeEvent.layout; setFrame((f) => ({ ...f, w: width, h: height })); }}
