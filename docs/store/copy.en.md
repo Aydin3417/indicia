@@ -1,7 +1,12 @@
 # Indicia store copy (English)
 
-Character counts include spaces. Store limits: App Store name 30, subtitle 30, promotional text 170, keywords 100;
-Play title 30, short description 80, full description 4000.
+Character counts include spaces (counted by script, W25-S). Store limits: App Store name 30, subtitle 30, promotional
+text 170, keywords 100; Play title 30, short description 80, full description 4000.
+
+Checked against the build at `29d4d13` (8 cases in `server/cases/index.ts`): free = First Watch (tutorial), The
+Kessler Workshop, First Snow (`tier: 'free'`); Detective Plus = Ash and Glaze, The Voicemail, Nothing Was Stolen,
+Night Passage, Return to Sender (`tier: 'plus'`). Daily allowance 80 free / 400 Plus (`DAILY_LIMIT`,
+`server/service.ts`). Co-op: up to six investigators in a room (`case.modeValue`: "shared with up to five friends").
 
 ## App name (30)
 
@@ -14,35 +19,38 @@ on iOS the name is the strongest keyword field. Play uses the same title.
 
 **Catch the lie. Prove the case.** (30)
 
-Alternative to A/B in Product Page Optimization: **Noir detective interrogations** (30), which carries more search
+Alternative to A/B in Product Page Optimization: **Noir detective interrogations** (29), which carries more search
 words ("noir", "detective", "interrogation") and less voice.
 
 ## Promotional text (170, App Store, can change without review)
 
-> Every suspect lies about something. Search dark crime scenes with a torch, catch contradictions mid-interview and
-> make the guilty confess. Today's cold case is waiting. (168)
+> Detective, eight cases are on your desk. New in Plus: Return to Sender, forty-one years of chess by post and a last
+> card that answers a move he never read. (155)
+
+When the next case ships, swap the second sentence for its own catalogue tagline (no review needed for this field).
 
 ## Play short description (80)
 
-> Search the dark, catch every lie, make them confess. A noir detective game. (75)
+> Search the dark, catch every lie, make them confess. 8 noir detective cases. (76)
 
-## Description (App Store and Play full description)
+## Description (App Store and Play full description, 3455 of 4000)
 
-The first three lines are what shows before "more". They carry the hook.
+The first three lines are what shows before "more". They carry the hook. The case one-liners are the catalogue
+taglines (`meta.tagline`), trimmed: spoiler-free by design, the same lines the in-game case list shows.
 
 ```
-Every suspect lies about something. Your job is to prove which lie matters.
+Every suspect lies about something. Your job, Detective, is to prove which lie matters.
 
-Indicia is a noir murder-investigation game. One truth per case, fixed before you start. No guessing your way to the end: you search, you question, you prove, and then you face the accused.
+Indicia is a noir murder-investigation game: eight cases, one truth each, fixed before you start. No guessing your way to the end. You search, you question, you prove, and then you face the accused.
 
 SEARCH THE DARK
-Walk into painted crime scenes with only a torch. Sweep the beam, switch to the UV lamp, dust for prints, photograph what matters. Close-ups hide the detail that breaks the case.
+Walk into crime scenes with only a torch. Sweep the beam, switch to the UV lamp, dust for prints, photograph what matters. Close-ups hide the detail that breaks the case.
 
 CATCH THE LIE
 Interview suspects face to face. Press a claim, or lay a finding on the table against it. When the story does not hold, you see it crack, and the lie is marked for the end.
 
 PULL EVERY THREAD
-Your case board builds itself as you work: people, places, evidence slips, the lies you caught, red thread to every proof. Nothing on the board costs time.
+The Case Board builds itself as you work: people, places, evidence slips, the lies you caught, red string to every proof. Tap a card to go straight back to the scene, the interview or the question it came from, or follow a string to the card at the other end. Nothing on the board costs time.
 
 NO HUNCHES, ONLY PROOF
 File deductions in your notebook by filling them with evidence. The case confirms or refuses them. Order the night into a timeline. Pick the detail that does not belong.
@@ -53,20 +61,32 @@ Every action costs game time. Days end, and nights bring news and hard choices.
 MAKE THEM CONFESS
 The finale is a confrontation over several rounds. Answer every defence with the right proof and you get a confession. Get it wrong and the case collapses. Each case is scored on three stars: Truth, Proof, Clock.
 
+THE CASE FILES
+Free:
+- First Watch (tutorial, 8–15 min): your first night shift. A clock that has kept time since 1851 is gone.
+- The Kessler Workshop (3 days): a violin maker spent forty years listening for flaws. On his last night, he found one.
+- First Snow (2 days): for forty years he swam off the end of the pier every night. On the night of the first snow he drowned at the foot of his own ladder.
+Detective Plus:
+- Ash and Glaze (3 days): forty pieces were drying for the biggest show of a potter's life. By two in the morning they were ash.
+- The Voicemail (2 days): at 23:14 she left a voicemail saying "I'm safe, I'm home." She died at 22:50.
+- Nothing Was Stolen (2 days): someone broke into a museum, opened every case and took nothing. Three days later the curator is dead.
+- Night Passage (3 days): she wrote about everyone on the island as a bird. On the night of the thrushes she fell from her own lighthouse.
+- Return to Sender (2 days): for forty-one years he answered every chess move by post the day it came. His last card answers a move he never read.
+
 ALSO
 - A short daily cold case, 3 to 5 minutes, free for everyone
 - Investigate with friends: share a case with up to five friends
-- A career dossier: ranks, stars and the history of every case you closed
+- A career dossier: ranks, stars, commendations and the history of every case you closed
 - Fully playable in English and Turkish
 
 FREE AND PLUS
-The tutorial and The Kessler Workshop, a full three-day murder case, are free from start to finish, and so is the daily cold case. No ads, no energy, no waiting.
-Detective Plus is an optional subscription. It opens the Plus case files as they are released and raises your daily questions in your own words from 80 to 400. Pressing claims, presenting evidence and raising topics never count against that allowance. Plus never buys game time: the clock is never for sale.
+The tutorial, The Kessler Workshop and First Snow are free from start to finish, and so is the daily cold case. No ads, no energy, no waiting.
+Detective Plus is an optional subscription. It opens the five Plus cases and the ones released after them, and raises your daily questions in your own words from 80 to 400. Pressing claims, presenting evidence and raising topics never count against that allowance. Plus never buys game time: the clock is never for sale.
 Subscriptions renew automatically until cancelled in your App Store or Google Play account settings, at least 24 hours before the period ends.
 ```
 
-Before you paste: confirm "No ads" still holds in the build you ship (true at commit 080858a: no ad SDK in
-`package.json`), and that the Plus case list matches the live catalogue.
+Before you paste: confirm "No ads" still holds in the build you ship (true at `29d4d13`: no ad SDK in
+`package.json`), and that the free/Plus list matches the live catalogue. The case lengths in days are `v2.days`.
 
 ## Keywords (App Store, 100, comma-separated, no spaces)
 
@@ -75,6 +95,9 @@ detective,crime,investigation,noir,clue,whodunit,sleuth,interrogation,evidence,s
 ```
 
 (96)
+
+Unchanged from W23: none of the new content adds a search term worth a slot (the new cases are murders, an arson and
+a theft, all covered by the head terms).
 
 Reasoning:
 
@@ -99,13 +122,24 @@ crime scene, evidence, suspect, interrogation, case). Do not stuff more in; Goog
 
 Category: Games > Puzzle (or Adventure). Tags to pick in Play Console: Detective, Mystery, Puzzle, Noir, Story.
 
+## What the copy does not claim
+
+- No reviews, ratings, awards, press quotes or download counts (there are none yet).
+- Not "painted": cases 5 to 8 use drawn stand-in art (covers, busts, scene plates), so the copy says "crime scenes",
+  not "painted crime scenes".
+- Not "new case every week" or any release schedule: Plus is sold as "the five Plus cases and the ones released after
+  them".
+- The daily cold case is described as it plays (3 to 5 minutes, free for everyone).
+
 ## Screenshot headlines (in `scripts/store/compose.py`)
 
 | # | Screen | Headline | Line under it |
 |---|---|---|---|
 | 1 | Interview with a suspect (not the culprit), a lie breaks (CRACKED) | Every lie leaves a **mark.** | Catch them out mid-interrogation |
-| 2 | Painted scene, torch | Search the **dark.** | Torch, UV lamp, powder, camera |
-| 3 | Case board, late in a case | Pull every **thread.** | Your case board builds itself as you work |
+| 2 | Scene, torch | Search the **dark.** | Torch, UV lamp, powder, camera |
+| 3 | Case Board, late on day one | Pull every **thread.** | Your case board builds itself as you work |
 | 4 | A how-it-happened deduction, stamped | No hunches. Only **proof.** | File deductions. The case stamps them true |
 | 5 | Finale, the line-up before anyone is accused | Name the **killer.** | Accuse one. Prove it, round by round |
-| 6 | Dossier / career | Earn your **badge.** | (see compose.py) |
+| 6 | The Plus case shelf (five Plus cases, covers and hook lines) | Eight cases. **One truth** each. | Three free to the end. Five in Plus |
+
+Play feature graphic: wordmark, "Every lie leaves a **mark.**", and "8 CASES · 3 FREE TO THE END".

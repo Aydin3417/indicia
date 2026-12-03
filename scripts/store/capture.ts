@@ -1,6 +1,6 @@
 // Store-listing kit, step 1: capture real in-game states at 430×932 @3x (1290×2796) in EN and TR.
 //
-//   npx tsx scripts/store/capture.ts [--only=<shot>[,<shot>]] [--lang=en|tr] [--keep] [--metro-ready]
+//   npx tsx scripts/store/capture.ts [--only=<shot>[,<shot>]] [--lang=en|tr] [--keep] [--metro-ready] [--selftest]
 //
 // What it does (nothing in app/ or src/ is touched; every capture hook lives here):
 //   1. runs the real API in-process on :8885 over a throw-away data dir (dev auth on), so it can grant Plus to the
@@ -126,7 +126,7 @@ async function seed(b: Browser, user: string, locale: Locale, sessions: string[]
 }
 
 /** `run` brings the screen into the state; the runner then checks it for spoilers of `cases` and captures it */
-type Shot = { name: string; cases: string[]; run: (b: Browser, locale: Locale) => Promise<void> };
+type Shot = { name: string; cases: string[]; run: (b: Browser, locale: Locale, out: string) => Promise<void | 'captured'> };
 
 const KESSLER = 'kessler-workshop';
 const ASH = 'fennick-yard';
@@ -154,7 +154,7 @@ async function dismissNotes(b: Browser, locale: Locale) {
 /** where the torch is held in the cottage shot (CSS px, after one zoom-in) */
 const SCENE_BEAM: [number, number] = [Number(process.env.STORE_BEAM_X ?? 215), Number(process.env.STORE_BEAM_Y ?? 400)];
 /** how far the board is dragged (CSS px) so the middle suspects fill the frame */
-const BOARD_PAN: [number, number] = [-640, -40];
+const BOARD_PAN: [number, number] = [Number(process.env.STORE_BOARD_DX ?? -600), Number(process.env.STORE_BOARD_DY ?? -40)];
 
 // ───────────────────────────── spoiler guard
 // Store screenshots must never give a case away. For every case a shot uses, the guard plays it to the end once and
@@ -189,7 +189,12 @@ async function spoilerLexicon(locale: Locale, caseId: string): Promise<string[]>
   return lex;
 }
 
-async function guard(b: Browser, locale: Locale, cases: string[]) {
+/** every case in the catalogue, the tutorial included: a shot may show any case's title or cover (the Plus shelf, the
+ *  library), so every shot is checked against all of them, not only the ones it plays */
+const GUARDED = ALL_CASES.map((c) => c.id);
+
+async function guard(b: Browser, locale: Locale, played: string[]) {
+  const cases = [...new Set([...played, ...GUARDED])];
   const onScreen = await b.eval<string>(`(() => {
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); const out = []; let n;
     while ((n = w.nextNode())) {
@@ -217,7 +222,7 @@ const SHOTS: Shot[] = [
     // culprit), through the real interview UI (underlined claim → Present → pick the fact → confirm)
     name: 'lie',
     cases: [KESSLER],
-    run: async (b, locale) => {
+    run: async (b, locale, out) => {
       const user = await player('lie', locale);
       const at = stepIndex(KESSLER, (s) => s.do === 'present' && s.claim === 'c-leo-home');
       const sid = await play(user, locale, KESSLER, at);
@@ -235,10 +240,21 @@ const SHOTS: Shot[] = [
       await b.click(item.label, { scroll: true });
       await wait(500);
       await b.click(locale === 'tr' ? 'Kanıt göster ·' : 'Present ·');
-      await wait(1000);
-      // the present costs minutes, so a lab result may come in: take it in the app, so its banner leaves the portrait
-      const collect = await b.locate(locale === 'tr' ? 'Al' : 'Collect', { exact: true });
-      if (collect) { await b.clickAt(collect.x, collect.y); await wait(1800); }
+      // the break beat is short (W24-P): the presented card slams on and the CRACKED stamp inks in over the face, then
+      // lifts about a second later. Watch for the stamp at full ink and capture that frame here (guarded first).
+      const inked = `(() => { const e = document.querySelector('[data-testid=interview-cracked]'); if (!e) return 0;
+        let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
+        return o; })()`;
+      for (let i = 0; i < 120; i++) {
+        if ((await b.eval<number>(inked)) > 0.9) {
+          await wait(Number(process.env.STORE_LIE_MS ?? 700));
+          await guard(b, locale, [KESSLER]);
+          await b.screenshot(out);
+          return 'captured';
+        }
+        await wait(25);
+      }
+      throw new Error('the CRACKED stamp never showed');
     },
   },
   {
@@ -306,7 +322,30 @@ const SHOTS: Shot[] = [
       await seed(b, user, locale, [sid]);
       await b.goto(`${WEB}/desk/${sid}/finale`, 6000);
       await dismissNotes(b, locale);
-      await wait(600);
+      // past the prosecutor's brief to the line-up itself; nobody is picked
+      await b.click(locale === 'tr' ? 'Sanığı seç' : 'Choose the accused', { exact: true }).catch(() => undefined);
+      await wait(1500);
+    },
+  },
+  {
+    // the Plus case shelf on the subscription page, scrolled so the five Plus cases fill the screen: cover, kind,
+    // difficulty, length and the catalogue's own hook line (spoiler-free by design). A Plus player, so no price shows.
+    name: 'shelf',
+    cases: [],
+    run: async (b, locale) => {
+      const user = await player('shelf', locale);
+      await seed(b, user, locale);
+      await b.goto(`${WEB}/premium`, 6000);
+      await b.waitFor('document.querySelector("[data-testid=paywall-shelf]")', 30_000);
+      await b.eval(`(() => { const e = document.querySelector('[data-testid=paywall-shelf]'); e.scrollIntoView({ block: 'start' });
+        let p = e.parentElement; while (p && !(p.scrollHeight > p.clientHeight + 4 && getComputedStyle(p).overflowY !== 'visible')) p = p.parentElement;
+        if (p) p.scrollTop -= ${Number(process.env.STORE_SHELF_LIFT ?? 24)}; })()`);
+      // the dashed "Development build" note exists only with the test store (no store connected); a shipped build
+      // never shows it, so it is hidden here (visibility only: the layout does not move)
+      // (it is the page's only dashed box; matched by its border, since TR's dotted İ does not survive toLowerCase)
+      await b.eval(`(() => { for (const e of document.querySelectorAll('div')) { const st = getComputedStyle(e);
+        if (st.borderTopStyle === 'dashed' && e.getBoundingClientRect().height < 260) e.style.visibility = 'hidden'; } })()`);
+      await wait(1200);
     },
   },
   {
@@ -348,16 +387,34 @@ async function main() {
     await seed(b, newUser('warm', 'en'), 'en');
     await b.goto(`${WEB}/hq`, 1000, 900_000);
     await b.waitFor('document.querySelectorAll("[role=button]").length > 2', 300_000).catch(() => undefined);
+    if (args.has('selftest')) {
+      // proves the guard bites: a closed case's verdict screen must be refused, for every case in the catalogue
+      for (const locale of langs) for (const c of ALL_CASES) {
+        const user = await player('selftest', locale);
+        const sid = await play(user, locale, c.id);
+        await seed(b, user, locale, [sid]);
+        await b.goto(`${WEB}/desk/${sid}/finale`, 6000);
+        let caught = '';
+        try { await guard(b, locale, [c.id]); } catch (e) { caught = (e as Error).message; }
+        console.log(`  ${caught ? '✓' : '✗'} selftest ${locale}/${c.id}: ${caught || 'the verdict screen passed the guard'}`);
+        if (!caught) process.exitCode = 1;
+      }
+      return;
+    }
     for (const locale of langs) {
+      // build every case's spoiler lexicon up front: a guard check mid-shot must be instant (the CRACKED beat is ~1 s)
+      for (const c of GUARDED) await spoilerLexicon(locale, c);
       const dir = path.join(ROOT, 'docs/store/raw', locale);
       mkdirSync(dir, { recursive: true });
       for (const shot of SHOTS) {
         if (only && !only.includes(shot.name)) continue;
         const t = Date.now();
         try {
-          await shot.run(b, locale);
-          await guard(b, locale, shot.cases);
-          await b.screenshot(path.join(dir, `${shot.name}.png`));
+          const out = path.join(dir, `${shot.name}.png`);
+          if ((await shot.run(b, locale, out)) !== 'captured') {
+            await guard(b, locale, shot.cases);
+            await b.screenshot(out);
+          }
           await b.up(0, 0); // let go of a held torch or board drag
         } catch (e) {
           console.log(`  ✗ ${locale}/${shot.name}: ${(e as Error).message}`);

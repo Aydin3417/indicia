@@ -40,7 +40,7 @@ export class Browser {
   private pending = new Map<number, { ok: (v: any) => void; ko: (e: Error) => void }>();
   private listeners: ((m: any) => void)[] = [];
 
-  async launch(port = 9335) {
+  async launch(port = Number(process.env.STORE_CDP_PORT ?? 9335)) {
     this.profile = mkdtempSync(path.join(tmpdir(), 'indicia-store-chrome-'));
     this.proc = spawn(findChrome(), [
       '--headless', '--mute-audio', '--no-first-run', '--no-default-browser-check', '--disable-extensions',
