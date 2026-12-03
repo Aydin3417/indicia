@@ -2,10 +2,11 @@
 //   unopened / open → the case without answer, explanation or the second step's options (they would hint).
 //   proving         → + the item found and the second step's question and options.
 //   solved / failed → + the answer, the right option, the explanation and the share line.
-import type { DailyDocKind, DailyPlayView, DailyStreak, DailyView, Locale } from '../../shared/api.ts';
+import type { DailyDocKind, DailyPlayView, DailyStreak, DailyView, DailyWeekDay, Locale } from '../../shared/api.ts';
 import type { DailyPlay } from '../store/store.ts';
 import { MAX_ATTEMPTS, isClosed, misses, playSeconds, shareText } from './judge.ts';
 import type { Bi, ColdCase } from './types.ts';
+import { shiftDay } from './calendar.ts';
 
 const tx = (b: Bi, locale: Locale) => (locale === 'tr' ? b.tr || b.en : b.en);
 
@@ -68,4 +69,22 @@ export function historyView(plays: DailyPlay[], limit = 7): DailyView['history']
   return plays.slice(0, limit).map((p) => ({
     day: p.day, number: p.number, status: p.solved ? 'solved' : p.failed ? 'failed' : 'open', attempts: p.picks.length,
   }));
+}
+
+/** W25-D: the seven days ending today, oldest first. Days before the player's first case are `before`, not missed. */
+export function weekView(plays: DailyPlay[], today: string, covered: string[], numberOf: (day: string) => number): DailyWeekDay[] {
+  const byDay = new Map(plays.map((p) => [p.day, p]));
+  const off = new Set(covered);
+  const first = plays.reduce<string | undefined>((m, p) => (m === undefined || p.day < m ? p.day : m), undefined);
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = shiftDay(today, i - 6);
+    const p = byDay.get(day);
+    const status: DailyWeekDay['status'] = p?.solved ? 'solved' : p?.failed ? 'failed' : p ? (day === today ? 'open' : 'missed') : day === today ? 'today' : first === undefined || day < first ? 'before' : 'missed';
+    return { day, number: p?.number ?? numberOf(day), status, ...(off.has(day) ? { covered: true } : {}) };
+  });
+}
+
+/** W25-D: tomorrow's file — its title and the kind of paper, nothing a player could solve from. */
+export function tomorrowView(number: number, c: ColdCase, locale: Locale): DailyView['tomorrow'] {
+  return { number, title: tx(c.title, locale), kindLabel: tx(KIND_LABEL[c.document.kind], locale) };
 }

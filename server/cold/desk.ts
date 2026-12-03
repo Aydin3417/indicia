@@ -6,7 +6,7 @@ import { KeyedMutex, isRevConflict, type DailyPlay, type Store } from '../store/
 import { COLD_EPOCH, caseIndex, coldDay, coldNumber, msToNextDay, shiftDay } from './calendar.ts';
 import { COLD_CASES } from './cases/index.ts';
 import { JudgeError, MAX_ATTEMPTS, applyPick, applyProof, isClosed, misses, newPlay, playSeconds, streakOf, type Outcome } from './judge.ts';
-import { caseView, historyView, playView } from './view.ts';
+import { caseView, historyView, playView, tomorrowView, weekView } from './view.ts';
 import type { ColdCase } from './types.ts';
 
 /** How many past plays are read for the streak (a year and a bit). */
@@ -62,8 +62,10 @@ export class ColdDesk {
     const plays = await this.deps.store.listDailyPlays(userId, HISTORY_LIMIT);
     // the play just written may not be in the list yet on a lagging replica: put it in
     const merged = play ? [play, ...plays.filter((p) => p.day !== play.day)].sort((a, b) => (a.day < b.day ? 1 : -1)) : plays;
-    const streak = streakOf(merged, coldDay(now));
+    const today = coldDay(now);
+    const streak = streakOf(merged, today);
     const { number, case: c } = play ? { number: play.number, case: this.caseOf(play) } : this.caseFor(day);
+    const next = this.caseFor(shiftDay(today, 1));
     return {
       day,
       number,
@@ -73,6 +75,8 @@ export class ColdDesk {
       play: playView(play, c, streak, locale),
       streak,
       history: historyView(merged),
+      week: weekView(merged, today, streak.covered, (d) => coldNumber(d, this.epoch)),
+      tomorrow: tomorrowView(next.number, next.case, locale),
     };
   }
 

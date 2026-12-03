@@ -19,6 +19,8 @@ import { DailyShareButton } from '../share/ShareButtons';
 import { usePrefs } from '../../state/prefs';
 import { useShellT } from '../../i18n/shell';
 import { askReminderPermission, reminderSupported, syncDailyReminder } from '../../notify/reminder';
+import { DaysOff, WeekStrip } from './WeekStrip';
+import { dailyNotice } from './notice';
 
 type Item = { id: string; text: string; label?: string };
 
@@ -146,9 +148,11 @@ function Intro({ t, view, busy, onOpen }: { t: Translate; view: DailyView; busy:
         <View style={s.rule} />
         <Text style={[s.paperBody, { color: color.inkDim }]}>{t('daily.intro.rules')}</Text>
       </Paper>
+      <Notice t={t} view={view} />
       <Btn label={t('daily.intro.open')} busy={busy} onPress={onOpen} style={{ marginTop: space.xl }} />
       <Hint style={{ marginTop: space.md, textAlign: 'center' }}>{t('daily.intro.same')}</Hint>
-      {view.streak.current > 0 ? <StreakRow t={t} view={view} /> : null}
+      {/* W25-D: a returning detective sees the week, the streak and the days off before opening the file */}
+      {view.streak.played > 0 || view.streak.current > 0 ? <StreakRow t={t} view={view} /> : null}
     </Rise>
   );
 }
@@ -270,6 +274,7 @@ function Closed({ t, view, fresh, receivedAt, onReload, onBack }: {
       <Rise delay={fresh ? 450 : 0}>
         <T v="title">{t(solved ? 'daily.solved.title' : 'daily.failed.title')}</T>
         {!solved ? <Hint style={{ marginTop: space.xs }}>{t('daily.failed.text')}</Hint> : null}
+        <Notice t={t} view={view} />
         {play.proof && chosen !== undefined ? (
           <Hint style={{ marginTop: space.xs, color: proofRight ? color.greenBright : color.textFaint }}>{t(proofRight ? 'daily.proof.right' : 'daily.proof.wrong')}</Hint>
         ) : null}
@@ -290,10 +295,9 @@ function Closed({ t, view, fresh, receivedAt, onReload, onBack }: {
         {/* W19-S: the picture (Wordle-style grid + streak) first; the text line stays for chat apps */}
         <DailyShareButton view={view} style={{ marginTop: space.md }} />
         <Btn label={t('daily.share')} kind="secondary" onPress={share} style={{ marginTop: space.sm }} />
-        {solved ? <ReminderAsk view={view} /> : null}
-        <Hint style={{ marginTop: space.lg, textAlign: 'center' }}>
-          {left > 0 ? t('daily.next', { time: fmtCountdown(t, left) }) : t('daily.nextSoon')}
-        </Hint>
+        {/* W25-D: tomorrow's file by name — the reason to come back, before the reminder offer */}
+        <Tomorrow t={t} view={view} left={left} />
+        <ReminderAsk view={view} />
         <Btn label={t('daily.back')} kind="ghost" onPress={onBack} style={{ marginTop: space.sm }} />
       </Rise>
     </View>
@@ -301,7 +305,8 @@ function Closed({ t, view, fresh, receivedAt, onReload, onBack }: {
 }
 
 /**
- * Wave 13: the one in-app offer of the morning reminder — after the first solved cold case, never on app start.
+ * Wave 13: the one in-app offer of the morning reminder — after the first closed cold case, never on app start.
+ * (W25-D: a failed first case is offered it too; that player is the likeliest not to come back.)
  * Either answer closes it for good; after that the switch lives in Settings only. The OS prompt only follows "Remind me".
  */
 function ReminderAsk({ view }: { view: DailyView }) {
@@ -343,15 +348,57 @@ function ReminderAsk({ view }: { view: DailyView }) {
 function StreakRow({ t, view, pop }: { t: Translate; view: DailyView; pop?: boolean }) {
   const n = view.streak.current;
   return (
-    <View style={s.streak}>
-      <View style={{ width: 44, alignItems: 'center' }}>
-        {pop ? <StarPop on delay={900} size={36} label={String(n)} /> : <Text style={s.flame}>🔥</Text>}
+    <View style={s.streakPanel}>
+      <View style={s.streak}>
+        <View style={{ width: 44, alignItems: 'center' }}>
+          {pop ? <StarPop on delay={900} size={36} label={String(n)} /> : <Text style={[s.flame, n === 0 && { opacity: 0.3 }]}>🔥</Text>}
+        </View>
+        <View style={{ flex: 1 }}>
+          <Eyebrow>{t('daily.streak')}</Eyebrow>
+          <T v="heading">{t(n === 1 ? 'daily.streak.days_one' : 'daily.streak.days', { n })}</T>
+        </View>
+        {view.streak.best > 0 ? <T v="small">{t('daily.best', { n: view.streak.best })}</T> : null}
       </View>
-      <View style={{ flex: 1 }}>
-        <Eyebrow>{t('daily.streak')}</Eyebrow>
-        <T v="heading">{t(n === 1 ? 'daily.streak.days_one' : 'daily.streak.days', { n })}</T>
+      {/* W25-D: the week at a glance and the days off that keep a streak through a bad day */}
+      {view.week?.length ? (
+        <View style={{ marginTop: space.md }}>
+          <Eyebrow style={{ marginBottom: space.sm }}>{t('daily.week')}</Eyebrow>
+          <WeekStrip week={view.week} />
+        </View>
+      ) : null}
+      {view.streak.daysOffMax ? <DaysOff streak={view.streak} /> : null}
+    </View>
+  );
+}
+
+/** W25-D: one line about days off covering a bad day, or a streak that ended while the player was away. */
+function Notice({ t, view }: { t: Translate; view: DailyView }) {
+  const n = view.week ? dailyNotice(view) : null;
+  if (!n) return null;
+  const covered = n.key !== 'daily.lost';
+  return (
+    <View style={[s.notice, covered && { borderLeftColor: color.amber }]} testID="daily-notice">
+      <Text style={[s.noticeMark, { color: covered ? color.amber : color.textFaint }]}>{covered ? '◐' : '·'}</Text>
+      <T v="small" style={{ flex: 1, color: covered ? color.text : color.textDim }}>{t(n.key, 'n' in n ? { n: n.n } : undefined)}</T>
+    </View>
+  );
+}
+
+/** W25-D: tomorrow's file — number, title and the kind of paper, with the countdown. Nothing a player could solve. */
+function Tomorrow({ t, view, left }: { t: Translate; view: DailyView; left: number }) {
+  const next = view.tomorrow;
+  if (!next) {
+    return <Hint style={{ marginTop: space.lg, textAlign: 'center' }}>{left > 0 ? t('daily.next', { time: fmtCountdown(t, left) }) : t('daily.nextSoon')}</Hint>;
+  }
+  return (
+    <View style={s.tomorrow} accessible accessibilityLabel={`${t('daily.tomorrow', { n: next.number })}. ${next.title}. ${left > 0 ? t('daily.next', { time: fmtCountdown(t, left) }) : t('daily.nextSoon')}`} testID="daily-tomorrow">
+      <View style={s.tomorrowTab}>
+        <Text style={s.paperKind}>{t('daily.tomorrow', { n: next.number })}</Text>
+        <Text style={[s.paperTitle, { marginBottom: 0, marginTop: 4 }]}>{next.title}</Text>
+        <Text style={[s.paperKind, { color: color.inkDim, marginTop: space.sm, letterSpacing: 0.6, textTransform: 'none' }]}>
+          {left > 0 ? t('daily.tomorrow.kind', { kind: next.kindLabel, time: fmtCountdown(t, left) }) : t('daily.tomorrow.soon', { kind: next.kindLabel })}
+        </Text>
       </View>
-      {view.streak.best > 0 ? <T v="small">{t('daily.best', { n: view.streak.best })}</T> : null}
     </View>
   );
 }
@@ -388,7 +435,12 @@ const s = StyleSheet.create({
   optionKey: { fontFamily: font.monoMedium, fontSize: 13, lineHeight: 21, color: color.amber },
   optionText: { flex: 1, fontFamily: font.sansMedium, fontSize: 15, lineHeight: 21, color: color.text },
   proofLine: { fontFamily: font.serifItalic, fontSize: 16, lineHeight: 23, color: color.amber, marginTop: space.md },
-  streak: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.xl, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
+  streakPanel: { marginTop: space.xl, paddingVertical: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
+  streak: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  notice: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', marginTop: space.lg, paddingLeft: space.md, paddingVertical: space.xs, borderLeftWidth: 2, borderLeftColor: color.border },
+  noticeMark: { fontFamily: font.monoMedium, fontSize: 14, lineHeight: 20 },
+  tomorrow: { marginTop: space.xl, transform: [{ rotate: '-0.6deg' }] },
+  tomorrowTab: { backgroundColor: color.paper, borderRadius: radius.sm, padding: space.lg, borderLeftWidth: 3, borderLeftColor: color.stamp, opacity: 0.94 },
   flame: { fontSize: 24 },
   ask: { marginTop: space.xl, padding: space.lg, borderWidth: 1, borderColor: color.border, borderRadius: radius.md, backgroundColor: color.surface },
   shareCard: { marginTop: space.lg, borderWidth: 1, borderStyle: 'dashed', borderColor: color.border, borderRadius: radius.md, padding: space.lg, alignItems: 'center' },

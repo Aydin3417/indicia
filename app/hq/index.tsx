@@ -19,7 +19,7 @@ import { api, ApiFailure } from '../../src/api/client';
 import { useLocale } from '../../src/i18n';
 import { useShellT } from '../../src/i18n/shell';
 import { DESK_ART, rankInsignia } from '../../src/theme/keyArt';
-import { HqDailyCard } from '../../src/features/daily';
+import { HqDailyCard, useDaily } from '../../src/features/daily';
 import { PlusShelfCard } from '../../src/features/ftue/PlusShelf';
 import { showPlusShelf } from '../../src/features/ftue/ftue';
 import { DeskTitle } from '../../src/features/career/Career';
@@ -31,6 +31,8 @@ export default function Headquarters() {
   const locale = useLocale();
   const safe = useSafeAreaInsets();
   const { cases, profile, error, refresh } = useHq();
+  // W25-D: HQ reads today's cold case itself, so it can put a new file on top of the desk
+  const daily = useDaily();
   const [w, setW] = useState(343);
   const [open, setOpen] = useState<'join' | 'orders' | null>(null);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
@@ -60,6 +62,11 @@ export default function Headquarters() {
   // player's game as rationed)
   const showQuota = profile.usage.questionsToday > 0;
   const toggle = (k: 'join' | 'orders') => { tap(); setOpen((o) => (o === k ? null : k)); };
+  // W25-D: a returning detective (a case closed, or a cold case played) whose cold case today is still to do sees it
+  // first — it is what is new since yesterday. A first-session player keeps the featured case on top (FTUE).
+  const dailyStatus = daily?.view.play.status;
+  const dailyFirst = !!daily && (dailyStatus === 'unopened' || dailyStatus === 'open' || dailyStatus === 'proving')
+    && (profile.stats.casesClosed > 0 || daily.view.streak.played > 0);
 
   return (
     <Screen texture="desk" noInset>
@@ -102,6 +109,7 @@ export default function Headquarters() {
       </View>
 
       <View style={s.body} onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
+        {dailyFirst ? <HqDailyCard daily={daily} first /> : null}
         {featured ? (
           <View>
             <Eyebrow style={{ marginBottom: space.sm }}>{active ? t('hq.open') : featured.session?.status === 'closed' ? t('hq.last') : t('hq.onDesk')}</Eyebrow>
@@ -126,7 +134,7 @@ export default function Headquarters() {
           </View>
         ) : null}
 
-        <HqDailyCard />
+        {dailyFirst ? null : <HqDailyCard daily={daily} />}
 
         {profile.stats.casesClosed > 0 || profile.stars > 0 ? (
           <View style={s.stats}>

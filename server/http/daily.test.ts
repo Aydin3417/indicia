@@ -122,7 +122,7 @@ test('start → wrong pick → right pick → second step; the explanation and s
   assert.ok(analytics.events.some((e) => e.event === 'daily_shared'));
 });
 
-test('three misses: failed, the answer is shown, the streak resets', async () => {
+test('three misses: failed, the answer is shown, the starting day off keeps the streak', async () => {
   const { call, clock } = rig();
   const U = 'daily-fail-0001';
   await solve(call, U);
@@ -134,12 +134,21 @@ test('three misses: failed, the answer is shown, the streak resets', async () =>
   assert.equal(last.view.play.status, 'failed');
   assert.equal(last.view.play.answerId, c.answer);
   assert.equal(last.view.play.explanation, c.explanation.en);
+  // W25-D: the day off a new detective starts with covers the failed day; the run carries over
+  assert.equal(last.view.streak.current, 1);
+  assert.equal(last.view.streak.daysOff, 0);
+  assert.deepEqual(last.view.streak.covered, ['2026-12-02']);
+  assert.deepEqual(last.view.week.slice(-2).map((w) => [w.status, !!w.covered]), [['solved', false], ['failed', true]]);
+  assert.match(last.view.play.share!, /^Indicia #2 🔎🔎🔎🟥 · \d+ min$/);
+  // a second failed day with the bank empty resets it
+  clock.now = noon('2026-12-03');
+  const c3 = caseOn(3);
+  for (const id of wrong(c3).slice(0, 3)) last = (await call<DailyResponse>(U, 'POST', '/v2/daily/answer', { day: '2026-12-03', pickId: id })).json;
   assert.equal(last.view.streak.current, 0);
   assert.equal(last.view.streak.best, 1);
-  assert.match(last.view.play.share!, /^Indicia #2 🔎🔎🔎🟥 · \d+ min$/);
 });
 
-test('streak across days: +1 a day, same-day replays never count twice, a missed day resets', async () => {
+test('streak across days: +1 a day, same-day replays never count twice, a day off covers one missed day', async () => {
   const { call, clock } = rig();
   const U = 'daily-streak-001';
   const days = ['2026-12-01', '2026-12-02', '2026-12-03'];
@@ -162,14 +171,22 @@ test('streak across days: +1 a day, same-day replays never count twice, a missed
   v = (await call<DailyView>(U, 'GET', '/v2/daily')).json;
   assert.equal(v.streak.current, 3);
   assert.equal(v.number, 4);
-  // skip the 4th entirely; on the 5th the run is gone, solving starts a new one
+  assert.equal(v.tomorrow.number, 5);
+  assert.equal(v.tomorrow.title, caseOn(5).title.en);
+  assert.deepEqual(v.week.map((w) => w.status), ['before', 'before', 'before', 'solved', 'solved', 'solved', 'today']);
+  // skip the 4th entirely; on the 5th the day off has covered it and the run goes on
   clock.now = noon('2026-12-05');
   v = (await call<DailyView>(U, 'GET', '/v2/daily')).json;
-  assert.equal(v.streak.current, 0);
-  const r = await solve(call, U);
-  assert.equal(r.view.streak.current, 1);
-  assert.equal(r.view.streak.best, 3);
+  assert.equal(v.streak.current, 3);
+  assert.deepEqual(v.streak.covered, ['2026-12-04']);
+  let r = await solve(call, U);
+  assert.equal(r.view.streak.current, 4);
   assert.deepEqual(r.view.history.map((h) => h.day), ['2026-12-05', '2026-12-03', '2026-12-02', '2026-12-01']);
+  // skip two more days: one bank was spent, nothing left — the run is gone, solving starts a new one
+  clock.now = noon('2026-12-08');
+  r = await solve(call, U);
+  assert.equal(r.view.streak.current, 1);
+  assert.equal(r.view.streak.best, 4);
 });
 
 test('day boundary: a case opened before midnight can be finished after it; older days are closed', async () => {

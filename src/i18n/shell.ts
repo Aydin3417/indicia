@@ -54,7 +54,9 @@ const en: Table = {
   // wave 13: the "next cold case is ready" local reminder (src/notify)
   'shell.notify.title': 'Morning, Detective',
   'shell.notify.body': 'Cold case #{n} is on your desk. One line in it doesn’t hold.',
-  'shell.notify.bodyStreak': 'Cold case #{n} is on your desk. {streak}-day streak — don’t break it.',
+  'shell.notify.bodyStreak': 'Cold case #{n} is on your desk. Your {streak}-day streak is waiting.',
+  'shell.notify.bodyTitled': 'Cold case #{n} is on your desk: “{title}”. One line in it doesn’t hold.',
+  'shell.notify.bodyTitledStreak': 'Cold case #{n} is on your desk: “{title}”. Your {streak}-day streak is waiting.',
   'shell.notify.channel': 'Daily cold case',
   'shell.notify.ask.title': 'Want a note on your desk?',
   'shell.notify.ask.text': 'A new cold case opens every day. We can leave you one reminder the next morning at 9. Nothing else, and you can turn it off in Settings.',
@@ -110,7 +112,9 @@ const tr: Table = {
 
   'shell.notify.title': 'Günaydın Komiser',
   'shell.notify.body': 'Soğuk dosya #{n} masanda. İçinde tutmayan bir satır var.',
-  'shell.notify.bodyStreak': 'Soğuk dosya #{n} masanda. {streak} günlük serin var, bozma.',
+  'shell.notify.bodyStreak': 'Soğuk dosya #{n} masanda. {streak} günlük serin seni bekliyor.',
+  'shell.notify.bodyTitled': 'Soğuk dosya #{n} masanda: “{title}”. İçinde tutmayan bir satır var.',
+  'shell.notify.bodyTitledStreak': 'Soğuk dosya #{n} masanda: “{title}”. {streak} günlük serin seni bekliyor.',
   'shell.notify.channel': 'Günlük soğuk dosya',
   'shell.notify.ask.title': 'Masana not bırakalım mı?',
   'shell.notify.ask.text': 'Her gün yeni bir soğuk dosya açılıyor. İstersen ertesi sabah 9’da tek bir hatırlatma bırakırız. Başka bir şey göndermeyiz, Ayarlar’dan da kapatabilirsin.',
