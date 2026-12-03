@@ -103,7 +103,7 @@ const EVIDENCE_FALLBACK: Record<string, string> = {
   'ev-rp-incident': 'doc:folder', 'ev-rp-doctor': 'doc:folder', 'ev-rp-warrant': 'doc:folder', 'ev-rp-autopsy': 'lab:autopsy',
   'ev-rp-bodil': 'doc:statement', 'ev-rp-ingrid1': 'doc:statement', 'ev-rp-ride': 'doc:statement',
   'ev-rp-gamebook': 'doc:ledger', 'ev-rp-pad': 'draw:notebook', 'ev-rp-phonelog': 'doc:phone-records', 'ev-rp-scanner': 'doc:access-log',
-  'ev-rp-pawn': 'doc:pawn-ticket', 'ev-rp-ticket': 'doc:bank-record', 'ev-rp-fender': 'lab:serology',
+  'ev-rp-pawn': 'doc:pawn-ticket', 'ev-rp-ticket': 'draw:screen', 'ev-rp-fender': 'lab:serology',
   'ev-rp-jletter': 'draw:letter', 'ev-rp-carbon': 'draw:letter', 'ev-rp-complaint': 'draw:letter', 'ev-rp-appt': 'draw:letter',
   'ev-rp-card': 'draw:letter', 'ev-rp-jerzy': 'draw:letter', 'ev-rp-handset': 'draw:screen', 'ev-rp-handheld': 'draw:screen',
 };

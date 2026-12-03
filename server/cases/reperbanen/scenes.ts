@@ -24,7 +24,7 @@ export const scenes: SceneDef[] = [
         ],
       },
       {
-        id: 'z-rp-board', label: L('Chess table', 'Satranç masası'), shape: { kind: 'rect', x: 0.6, y: 0.1, w: 0.2, h: 0.16 }, hotspotId: 'h-rp-board',
+        id: 'z-rp-board', label: L('Chess table', 'Satranç masası'), shape: { kind: 'rect', x: 0.6, y: 0.26, w: 0.2, h: 0.16 }, hotspotId: 'h-rp-board',
         closeUp: {
           art: 'reperbanen/board',
           text: L(
@@ -33,16 +33,16 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-rp-pad', label: L('The exercise book', 'Okul defteri'), text: L('Green ink, two lines under the top one. “If 30… Qd6: 31. Re1! — If 30… Nf4: 31. g3. NOT Re1??”', 'Yeşil mürekkep; üst satırın altı iki kez çizilmiş. “30… Vd6 gelirse: 31. Ke1! — 30… Af4 gelirse: 31. g3. Ke1 DEĞİL??”'), x: 0.78, y: 0.6, facts: ['f-rp-pad-plan'] },
+          { id: 'dt-rp-pad', label: L('The exercise book', 'Okul defteri'), text: L('Green ink, the top line underlined twice. “If 30… Qd6: 31. Re1! — If 30… Nf4: 31. g3. NOT Re1??” On the inside cover, in a child’s capitals: “Q queen · R rook · N knight · B bishop”.', 'Yeşil mürekkep; üst satırın altı iki kez çizilmiş. “30… Vd6 gelirse: 31. Ke1! — 30… Af4 gelirse: 31. g3. Ke1 DEĞİL??” İç kapakta, bir çocuğun büyük harfleriyle: “V vezir · K kale · A at · F fil”.'), x: 0.78, y: 0.6, facts: ['f-rp-pad-plan'] },
         ],
       },
       {
-        id: 'z-rp-chair', label: L('Armchair', 'Koltuk'), shape: { kind: 'rect', x: 0.6, y: 0.3, w: 0.16, h: 0.14 },
+        id: 'z-rp-chair', label: L('Armchair', 'Koltuk'), shape: { kind: 'rect', x: 0.62, y: 0.1, w: 0.16, h: 0.12 },
         closeUp: {
           art: 'reperbanen/chair',
           text: L(
-            'A high-backed armchair drawn up to the board, its back to the room and to the window, a cushion flattened into the shape of one man.',
-            'Tahtaya çekilmiş, yüksek arkalıklı bir koltuk; sırtı odaya ve pencereye dönük, minderi tek bir adamın biçimini almış.',
+            'A high-backed armchair between the window and the board, its back to the window so the light falls over his shoulder, a cushion flattened into the shape of one man.',
+            'Pencereyle tahtanın arasında yüksek arkalıklı bir koltuk; ışık omzunun üstünden düşsün diye sırtı pencereye dönük, minderi tek bir adamın biçimini almış.',
           ),
         },
         details: [

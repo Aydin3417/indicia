@@ -22,10 +22,10 @@ export const gunnar: SuspectDef = {
   name: 'Gunnar Fjell',
   age: 61,
   occupation: L('Postmaster, Reperbanen post office', 'Reperbanen postanesinin müdürü'),
-  relationship: L('Brought Halvor’s post for thirty-one years; his pupil at Bakke school', 'Otuz bir yıl Halvor’un postasını getirdi; Bakke okulunda öğrencisiydi'),
+  relationship: L('Brought Halvor’s post for forty years; his pupil at Bakke school', 'Kırk yıl Halvor’un postasını getirdi; Bakke okulunda öğrencisiydi'),
   initials: 'GF',
   portraitTone: '#40403a',
-  background: 'Halvor’s pupil in 1977; postmaster at Reperbanen since 1995; rides the Thursday round himself. His wife Solveig has dementia and has been at Solbakken care home since 2020 (22 000 kroner a month). Since then he has steamed open birthday cards that felt like they held a note.',
+  background: 'Halvor’s pupil in 1977; postman on the Reperbanen round from 1985, postmaster since 1995; rides the Thursday round himself. His wife Solveig has dementia and has been at Solbakken care home since 2020 (22 000 kroner a month). Since then he has steamed open birthday cards that felt like they held a note.',
   personality: 'Warm, patient, liked by the whole lane. Methodical. Ashamed in a way he has filed away like undeliverable post.',
   speakingStyle: 'Slow, kind, in the words of the job. Knocks whatever paper is in front of him square against the table.',
   vulnerabilities: 'Solveig; Halvor; the idea of being the man who opens letters.',
@@ -47,7 +47,7 @@ export const gunnar: SuspectDef = {
     L('Ask me about the round. That I could do asleep.', 'Bana dağıtımı sorun. Onu uykumda yaparım.'),
   ],
   dismissals: [
-    L('Wrong pigeonhole, Detective.', 'Yanlış göz, Komiser.'),
+    L('Wrong pigeonhole, Detective.', 'Yanlış adres, Komiser.'),
     L('(He knocks a paper square against the table.) That one goes back to sender.', '(Bir kâğıdı masaya vurup hizalar.) Bu göndericisine geri döner.'),
     L('Nothing in that I’d sign for.', 'Bunda imza atacağım bir şey yok.'),
     L('Second-class, that. It can wait.', 'Bu ikinci sınıf. Bekleyebilir.'),
@@ -371,12 +371,12 @@ export const sindre: SuspectDef = {
         stance: 'truth', emotion: 'anxious',
         line: L(
           '(He reads it twice and sets it down square in front of him.) Re1? Against the knight on f4? That’s not a move, that’s a resignation: knight takes on e2, check, and the rook’s gone. Morfar wouldn’t play that blindfold, drunk, at ninety.',
-          '(İki kez okur, kartı önüne düzgünce koyar.) Ke1 mi? f4’teki ata karşı mı? Bu hamle değil, terk etmek: at e2’yi alır, şah, kale gider. Dedem bunu gözü bağlı, sarhoş, doksan yaşında oynamazdı.',
+          '(İki kez okur, kartı önüne düzgünce koyar.) Ke1 mi? f4’teki ata karşı mı? Bu hamle değil, düpedüz terk: at e2’yi alır, şah, kale gider. Dedem bunu gözü bağlı, sarhoş, doksan yaşında oynamazdı.',
         ),
         facts: ['Reads the card: rook to e1 against the knight loses a rook; his grandfather would never play it'],
         claims: [{
           id: 'c-rp-sindre-blunder', text: L('Rook to e1 against the knight loses a rook; my grandfather would never have played it.', 'Ata karşı kale e1 kaleyi kaybettirir; dedem bunu asla oynamazdı.'),
-          anchor: L('That’s not a move, that’s a resignation', 'Bu hamle değil, terk etmek'),
+          anchor: L('That’s not a move, that’s a resignation', 'Bu hamle değil, düpedüz terk'),
           facts: ['f-rp-sindre-blunder'],
         }],
       }],
@@ -408,7 +408,7 @@ export const ingrid: SuspectDef = {
   shutdownStress: 85,
   opening: L(
     'Detective. I’ve rung the undertaker and the school and Jerzy’s club in Gdańsk. I don’t know what else you do. Ask me.',
-    'Komiser. Cenaze levazımatçısını, okulu, Jerzy’nin Gdańsk’taki kulübünü aradım. Başka ne yapılır bilmiyorum. Sorun.',
+    'Komiser. Cenaze firmasını, okulu, Jerzy’nin Gdańsk’taki kulübünü aradım. Başka ne yapılır bilmiyorum. Sorun.',
   ),
   deflections: [
     L('Sorry. Could you say that again, slowly?', 'Kusura bakmayın. Bir daha söyler misiniz, yavaşça?'),
@@ -438,8 +438,8 @@ export const ingrid: SuspectDef = {
         {
           stance: 'lie', emotion: 'guarded', statements: ['s-rp-ingrid-call'],
           line: L(
-            'Eight o’clock, like every evening. He sounded tired. He said Jerzy had sent the knight and he’d post his answer on his walk. That was all. I said goodnight.',
-            'Saat sekizde, her akşam olduğu gibi. Yorgun geliyordu sesi. Jerzy’nin atı oynadığını, cevabını yürüyüşünde atacağını söyledi. O kadar. İyi geceler dedim.',
+            'Eight o’clock, like every evening. He sounded tired. He said Jerzy’s letter had come and he’d post his answer on his walk. That was all. I said goodnight.',
+            'Saat sekizde, her akşam olduğu gibi. Yorgun geliyordu sesi. Jerzy’nin mektubunun geldiğini, cevabını yürüyüşünde atacağını söyledi. O kadar. İyi geceler dedim.',
           ),
           facts: ['Says she spoke to her father at eight on Thursday; he was tired, he would post his card'],
           claims: [{
@@ -575,14 +575,15 @@ export const derya: SuspectDef = {
             id: 'c-rp-derya-log', text: L('I was with him from nine to a quarter to ten, as my log says.', 'Kaydımda yazdığı gibi dokuzdan ona çeyrek kalaya kadar yanındaydım.'),
             anchor: L('Nine to quarter to ten, like every day; it’s in my log.', 'Dokuzdan ona çeyrek kalaya kadar, her gün olduğu gibi; kayıtta yazıyor.'),
             press: { line: L('(She turns the phone face down.) Forty-five minutes is what the municipality pays for. Not one more.', '(Telefonu ters çevirir.) Belediyenin parasını ödediği süre kırk beş dakika. Bir dakika fazla değil.') },
-            breaks: [{ by: ['f-rp-call-1031', 'ev-rp-phonelog'] }],
+            // the redial on his hall phone (day 1) is the first road; the phone company's list (lab) the second
+            breaks: [{ by: ['f-rp-call-1031', 'ev-rp-phonelog', 'f-rp-last-dialled'] }],
           }],
         },
         {
           stance: 'truth', emotion: 'anxious', statements: ['s-rp-derya-real'], revealsEvidence: ['ev-rp-ticket'], stress: 20,
           line: L(
             '(Her hand stays on the phone.) I do breakfasts at the Strand till half ten, cash. I got to him at quarter to eleven. He was cross; he’d rung my office. At ten past he gave me a letter: “Today, Derya, not tomorrow.” I put it in the box at twelve past and ran for the eleven-eighteen.',
-            '(Eli telefonun üstünde kalır.) On buçuğa kadar Strand’da kahvaltıya bakıyorum, elden. Ona on bire çeyrek kala vardım. Kızgındı; büromu aramış. On biri on geçe bana bir mektup verdi: “Bugün, Derya, yarın değil.” On biri on iki geçe kutuya attım, on biri on sekiz geçe otobüsüne koştum.',
+            '(Eli telefonun üstünde kalır.) On buçuğa kadar Strand’da kahvaltıda çalışıyorum, kayıt dışı. Ona on bire çeyrek kala vardım. Kızgındı; büromu aramış. On biri on geçe bana bir mektup verdi: “Bugün, Derya, yarın değil.” On biri on iki geçe kutuya attım, on biri on sekiz otobüsüne koştum.',
           ),
           facts: ['Came at 10:45 after a hotel shift; at 11:10 Halvor gave her a letter, posted 11:12; caught the 11:18 bus'],
           claims: [
@@ -601,8 +602,8 @@ export const derya: SuspectDef = {
               },
             },
             {
-              id: 'c-rp-derya-bus', text: L('I caught the eleven-eighteen bus at the corner.', 'Köşeden on biri on sekiz geçe otobüsüne bindim.'),
-              anchor: L('ran for the eleven-eighteen', 'on biri on sekiz geçe otobüsüne koştum'),
+              id: 'c-rp-derya-bus', text: L('I caught the eleven-eighteen bus at the corner.', 'Köşeden on biri on sekiz otobüsüne bindim.'),
+              anchor: L('ran for the eleven-eighteen', 'on biri on sekiz otobüsüne koştum'),
               press: {
                 line: L('(She looks at the face-down phone.) When the bus pulled out I looked back up the lane. The post bike was leaning on his gate. Gunnar was early, I thought. Or I was late again.', '(Ters duran telefona bakar.) Otobüs kalkarken sokağa doğru dönüp baktım. Posta bisikleti onun bahçe kapısına yaslanmıştı. Gunnar erken geldi, dedim. Ya da ben yine geç kaldım.'),
                 facts: ['f-rp-bike-gate'],

@@ -36,7 +36,7 @@ export const meta: CaseDefinition['meta'] = {
       'Uniform called it a fall. At the post office, his reply to Gdańsk is waiting for you, dated Thursday: by that card he was alive on Thursday night.',
     'Cuma sabahı Ingrid Tangen, Reperbanen’deki baba evinin kapısını kendi anahtarıyla açtı ve babasını çalışma odasında, sobanın dibinde yerde buldu. ' +
       'Halvor Tangen seksen bir yaşındaydı; emekli bir öğretmendi ve 1985’ten beri Gdańsk’taki aynı adamla mektupla satranç oynuyordu. ' +
-      'Devriye düşme diye yazdı. Postanede, Gdańsk’a yazdığı cevap seni bekliyor; tarihi perşembe. O karta bakılırsa perşembe gecesi hâlâ yaşıyordu.',
+      'Devriye bunu düşme diye kaydetti. Postanede, Gdańsk’a yazdığı cevap seni bekliyor; tarihi perşembe. O karta bakılırsa perşembe gecesi hâlâ yaşıyordu.',
   ),
   // the eighth case (wave 24): a two-day Detective Plus case
   tier: 'plus',
@@ -62,7 +62,7 @@ export const briefing: CaseDefinition['briefing'] = {
   incidentReport: [
     L(
       'Halvor Tangen lived alone at Reperbanen 14. For forty-one years he played chess by post with Jerzy Wolski in Gdańsk: one move a week each way, a game every few years.',
-      'Halvor Tangen, Reperbanen 14’te yalnız yaşıyordu. Kırk bir yıldır Gdańsk’taki Jerzy Wolski’yle mektupla satranç oynuyordu: her yöne haftada bir hamle, birkaç yılda bir oyun.',
+      'Halvor Tangen, Reperbanen 14’te yalnız yaşıyordu. Kırk bir yıldır Gdańsk’taki Jerzy Wolski’yle mektupla satranç oynuyordu: iki yönde de haftada bir hamle, birkaç yılda bir oyun.',
     ),
     L(
       'At 08:10 on Friday his daughter Ingrid let herself in and found him in the study. The stove was cold; the lamp by the chessboard was on.',
@@ -80,12 +80,12 @@ export const briefing: CaseDefinition['briefing'] = {
     ),
     L(
       'The coroner’s officer will sign it as an accident on Saturday at half past four unless you give him a reason not to.',
-      'Aksi için bir sebep göstermezsen adli tıp memuru cumartesi dört buçukta bunu kaza diye imzalayacak.',
+      'Aksini gösterecek bir sebep bulamazsan adli tıp memuru cumartesi saat dört buçukta dosyayı kaza diye imzalayacak.',
     ),
   ],
   knownWitnesses: ['ingrid', 'p-bodil'],
   objectives: [
-    L('Find out how Halvor Tangen came to be on the floor of his study.', 'Halvor Tangen’in çalışma odasının zeminine nasıl düştüğünü bul.'),
+    L('Find out how Halvor Tangen came to be on the floor of his study.', 'Halvor Tangen’in çalışma odasında neden yerde yattığını bul.'),
     L('Find out when he died: Thursday morning, or Thursday night.', 'Ne zaman öldüğünü bul: perşembe sabahı mı, perşembe gecesi mi?'),
     L('If somebody killed him: who, how and why. Prove it before the coroner signs on Saturday.', 'Biri öldürdüyse: kim, nasıl ve neden? Adli tıp cumartesi imzalamadan kanıtla.'),
   ],
@@ -125,8 +125,8 @@ export const truth: CaseDefinition['truth'] = {
       'On biri çeyrek geçe posta bisikleti kapısının önünde durdu. Çalışma odasında Gunnar onu kollarından tuttu; Halvor sırtüstü sobanın üstüne düştü. Sonra Gunnar ona bir perşembe gecesi verdi: Halvor’un önceden adres yazdığı kartlardan birine Gdańsk’a bir cevap yazdı, hamleyi not defterinin en üst satırından kopyaladı ve ertesi sabah kartı kendi gişesinde damgaladı.',
     ),
     L(
-      'He had never looked at the game. Jerzy’s move, still sealed on the mat, was the knight; against the knight, Halvor’s own note said, that rook move loses the rook. The card answered a move that never came.',
-      'Oyuna hiç bakmamıştı. Jerzy’nin hamlesi, paspasın üstünde hâlâ kapalı duran zarfta, attı. Halvor’un kendi notuna göre ata karşı o kale hamlesi kaleyi kaybettirir. Kart, hiç gelmemiş bir hamleye cevap veriyordu.',
+      'He had never looked at the game. Jerzy’s move, still sealed on the mat, was the knight; against the knight, Halvor’s own note said, that rook move loses the rook. The card answered a move Jerzy never made.',
+      'Oyuna hiç bakmamıştı. Jerzy’nin hamlesi, paspasın üstünde hâlâ kapalı duran zarfta, attı. Halvor’un kendi notuna göre ata karşı o kale hamlesi kaleyi kaybettirir. Kart, Jerzy’nin hiç yapmadığı bir hamleye cevap veriyordu.',
     ),
     L(
       'The others lied for smaller reasons: Ingrid said she spoke to him at eight because she could not bear that she had not gone round; Sindre took money from the caddy that night and called through a shut door; Derya wrote nine o’clock in her log because her second job would cost her the first.',

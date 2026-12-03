@@ -213,6 +213,11 @@ test('the counter-move: he lays down the neighbour’s “every Thursday”; the
   A.finaleStart(g.ctx(), 'gunnar');
   assert.equal(A.finaleAnswer(g.ctx(), 'd-rp-sender').outcome, 'won');
   assert.equal(A.finaleAnswer(g.ctx(), 'f-rp-bike-gate').outcome, 'counter_won');
+  // the deduction that says "at number 14" answers it as well (PLAYTEST_V13)
+  g = upTo((x) => x.do === 'finale');
+  A.finaleStart(g.ctx(), 'gunnar');
+  A.finaleAnswer(g.ctx(), 'f-rp-gap');
+  assert.equal(A.finaleAnswer(g.ctx(), 'd-rp-sender').outcome, 'counter_won');
   g = upTo((x) => x.do === 'finale');
   A.finaleStart(g.ctx(), 'gunnar');
   A.finaleAnswer(g.ctx(), 'd-rp-sender');
@@ -280,6 +285,26 @@ test('the postmaster on day 1: the box story breaks on the reading of the card, 
   assert.equal(h.s.minute, before, 'being right costs no time');
 });
 
+// PLAYTEST_V13: the hall phone's redial (day 1, on the scene) breaks the carer's "nine o'clock" as well as the phone
+// company's list, so a player who did not send the call list on day 1 can still clear her on day 2; the daughter's lie
+// never knows what was in a letter nobody opened; a slow day 1 still leaves room for Gdańsk and the round on day 2
+test('playtest V13: the redial breaks the carer’s log, the daughter never names the knight, day 2 survives a late Gdańsk', () => {
+  // in the hall on day 1, the phone already looked at
+  const g = upTo((x) => x.do === 'deduce' && x.deduction === 'd-rp-call');
+  A.detail(g.ctx(), 'z-rp-phone', 'dt-rp-redial');
+  assert.ok('f-rp-last-dialled' in g.s.facts);
+  A.interviewStart(g.ctx(), 'derya');
+  A.openTopic(g.ctx(), 'derya', 't-visit');
+  assert.equal(A.present(g.ctx(), 'derya', 'c-rp-derya-log', 'f-rp-last-dialled').outcome, 'break');
+  assert.equal(g.st.suspects.derya.tiers['t-visit'], 1, 'she came at a quarter to eleven');
+  // nobody read Jerzy's letter: the daughter's invented call cannot know his move
+  const ingrid = def.suspects.find((x) => x.id === 'ingrid')!;
+  for (const l of ['en', 'tr'] as const) assert.doesNotMatch(tx(ingrid.topics.find((t) => t.id === 't-call')!.tiers[0].line, l), /knight|atı/i);
+  // the labs that gate day 2 (Gdańsk, then the round) fit inside one day even when Gdańsk is only sent on day 2 at nine
+  const mins = (id: string) => def.analyses.find((a) => a.id === id)!.v2!.minutes!;
+  assert.ok(mins('a-rp-jerzy') + mins('a-rp-scanner') <= 6 * 60, 'Gdańsk + Posten within six hours');
+});
+
 test('the night fork: the stove rail overnight, or the morning round beside the postmaster; both lead on', () => {
   const n = def.v2!.nightEvents!.find((x) => x.id === 'n1-rp-fork')!;
   assert.equal(n.choice!.options[0].lab, 'a-rp-fender');
@@ -300,7 +325,7 @@ test('the confession: one image of the act, the personal truth, the loss — and
     const line = tx(def.v2!.finale.confession.line, l);
     assert.doesNotMatch(line, /lawyer|solicitor|avukat/i);
     assert.match(line, l === 'en' ? /paper knife/ : /kâğıt bıçağı/);
-    assert.match(line, l === 'en' ? /never once looked at the game/ : /oyuna bir kez bakmadım/);
+    assert.match(line, l === 'en' ? /never once looked at the game/ : /oyuna bir kez bile bakmadım/);
     assert.ok(line.split(/\s+/).length <= 80, 'short enough for the screen');
   }
 });

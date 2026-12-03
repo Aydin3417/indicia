@@ -38,7 +38,7 @@ export const facts: FactDef[] = [
 
   // ── the hall and the kitchen
   { id: 'f-rp-unopened', text: L('Jerzy’s letter from Gdańsk, delivered on Thursday, lay sealed on the hall mat.', 'Jerzy’nin perşembe günü gelen Gdańsk mektubu holde, paspasın üstünde, kapalı duruyordu.') },
-  { id: 'f-rp-nf4', text: L('Jerzy’s thirtieth move, in the sealed letter: knight to f4.', 'Kapalı mektuptaki otuzuncu hamle: at f4.') },
+  { id: 'f-rp-nf4', text: L('Jerzy’s thirtieth move, in the sealed letter: knight to f4.', 'Jerzy’nin kapalı mektuptaki otuzuncu hamlesi: at f4.') },
   { id: 'f-rp-missed-2002', time: '20:02', about: ['ingrid'], text: L('Halvor’s phone shows one missed call on Thursday at 20:02, from Ingrid’s mobile.', 'Halvor’un telefonunda perşembe 20:02’de Ingrid’in cep telefonundan bir cevapsız arama görünüyor.') },
   { id: 'f-rp-last-dialled', text: L('The last number dialled from Halvor’s phone was the town’s home-care office.', 'Halvor’un telefonundan en son aranan numara belediyenin evde bakım bürosu.') },
   { id: 'f-rp-crossword', about: ['p-halvor'], text: L('Thursday’s paper lies on the kitchen table, the crossword two-thirds done in green ink.', 'Perşembe gazetesi mutfak masasında duruyor; bulmacanın üçte ikisi yeşil mürekkeple çözülmüş.') },
@@ -54,7 +54,7 @@ export const facts: FactDef[] = [
   { id: 'f-rp-gatepost', text: L('Number 14’s gatepost is rubbed to bare wood at handlebar height.', '14 numaranın kapı direği gidon hizasında aşınıp çıplak tahtaya dönmüş.') },
 
   // ── the post office
-  { id: 'f-rp-card-re1', text: L('Halvor’s card to Gdańsk answers with rook to e1.', 'Halvor’un Gdańsk’a kartındaki cevap: kale e1.') },
+  { id: 'f-rp-card-re1', text: L('Halvor’s card to Gdańsk answers with rook to e1.', 'Halvor’un Gdańsk’a yazdığı karttaki cevap: kale e1.') },
   { id: 'f-rp-card-dated', text: L('In green ink the card says it was received and sent on Thursday 12 November.', 'Kartta yeşil mürekkeple, perşembe 12 Kasım’da alınıp gönderildiği yazıyor.') },
   { id: 'f-rp-counter-stamp', time: '07:52', text: L('The card bears Reperbanen post office’s own counter stamp: Friday 13 November, 07:52.', 'Kartın üstünde Reperbanen postanesinin kendi gişe damgası var: 13 Kasım Cuma, 07:52.') },
   {
