@@ -209,7 +209,7 @@ export default function Premium() {
                 const on = chosen === p.id;
                 const month = p.period === 'year' ? perMonth(p.price) : null;
                 return (
-                  <Pressable key={p.id} onPress={() => { tap(); setChosen(p.id); }} style={[s.plan, on && s.planOn]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
+                  <Pressable key={p.id} onPress={() => { tap(); setChosen(p.id); }} style={({ pressed }) => [s.plan, on && s.planOn, pressed && s.planPressed]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
                     <View style={[s.radio, on && s.radioOn]}>{on ? <Icon name="check" size={12} tint={color.bg} weight={2.4} /> : null}</View>
                     <View style={{ flex: 1, minWidth: 0 }}>
                       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
@@ -305,7 +305,9 @@ const s = StyleSheet.create({
   body: { paddingHorizontal: space.lg, marginTop: -space.sm },
   benefit: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
   plan: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderColor: color.border, borderRadius: radius.md, paddingHorizontal: space.lg, paddingVertical: space.md, minHeight: 60, backgroundColor: color.surface },
-  planOn: { borderColor: color.amber, backgroundColor: '#22201B' },
+  planOn: { borderColor: color.amber, backgroundColor: '#22201B', shadowColor: color.amber, shadowOpacity: 0.22, shadowRadius: 12, shadowOffset: { width: 0, height: 0 }, elevation: 3 },
+  // W26-L: the chosen plan glows faintly in the lamp's colour; a pressed plan gives under the finger
+  planPressed: { transform: [{ scale: 0.985 }], backgroundColor: color.elevated },
   radio: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: color.textFaint, alignItems: 'center', justifyContent: 'center' },
   radioOn: { borderColor: color.amber, backgroundColor: color.amber },
   price: { fontFamily: font.serif, fontSize: 20, color: color.text },

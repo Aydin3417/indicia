@@ -21,6 +21,8 @@ import { MEDAL_ART, PROSECUTOR_ART, rankInsignia } from '../../theme/keyArt';
 import { playSound } from '../../sound';
 import { useMusic, verdictMusic } from '../../sound/music';
 import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Scrim } from '../../components/Scrim';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RANK_SEEN } from '../../state/rankSeen';
 import { useT } from '../../i18n';
@@ -333,12 +335,19 @@ function Beat({ eyebrow, children, action, scroll = true }: { eyebrow?: string; 
     </>
   );
   const content = over === 'portrait' ? <View style={s.panel}>{inner}</View> : inner;
+  const safe = useSafeAreaInsets();
   return (
     <View style={{ flex: 1 }}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[s.page, over === 'portrait' ? { paddingTop: panelTop } : null, action ? { paddingBottom: 132 } : null]} showsVerticalScrollIndicator={false}>{content}</ScrollView>
+        <ScrollView contentContainerStyle={[s.page, over === 'portrait' ? { paddingTop: panelTop } : null, action ? { paddingBottom: 132 + safe.bottom } : null]} showsVerticalScrollIndicator={false}>{content}</ScrollView>
       ) : <View style={[s.page, { flex: 1 }]}>{content}</View>}
-      {action ? <View style={s.action}><View style={s.column}>{action}</View></View> : null}
+      {/* W26-L: the page melts into the action bar (no hard rule), and the bar clears the home indicator */}
+      {action ? (
+        <View style={[s.action, { paddingBottom: space.lg + safe.bottom }]}>
+          <View style={s.actionFade} pointerEvents="none"><Scrim stops={[[0, 0], [1, 1]]} /></View>
+          <View style={s.column}>{action}</View>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -1229,7 +1238,7 @@ function Line({ ok, text }: { ok?: boolean; text: string }) {
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.bg },
-  confQuote: { marginTop: space.md, paddingLeft: space.md, borderLeftWidth: 2, borderLeftColor: color.amber, gap: 6 },
+  confQuote: { marginTop: space.lg, marginBottom: space.lg, paddingLeft: space.lg, paddingVertical: space.xs, borderLeftWidth: 2, borderLeftColor: color.amber, gap: 8 },
   confText: { fontFamily: font.serif, fontStyle: 'italic', fontSize: 18, lineHeight: 26, color: color.text },
   confWho: { fontFamily: font.mono, fontSize: 12, color: color.textDim },
   nextCard: {
@@ -1255,8 +1264,9 @@ const s = StyleSheet.create({
   },
   action: {
     position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, paddingTop: space.md,
-    backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: color.borderSoft, gap: space.sm,
+    backgroundColor: color.bg, gap: space.sm,
   },
+  actionFade: { position: 'absolute', left: 0, right: 0, top: -28, height: 28 },
   h1: { fontFamily: font.serif, fontSize: 26, lineHeight: 32, color: color.text, marginTop: space.md },
   lead: { fontFamily: font.serif, fontSize: 18, lineHeight: 27, color: color.text, marginTop: space.lg },
   leadRead: { color: color.textDim },

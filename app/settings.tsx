@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { AppState, Linking, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { AppState, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Button, Divider, Screen, Section, Segmented, T, TopBar } from '../src/components/ui';
+import { Button, Divider, Screen, Section, Segmented, T, Toggle, TopBar } from '../src/components/ui';
 import { usePrefs } from '../src/state/prefs';
 import { useSoundPrefs } from '../src/sound/prefs';
 import { api, resetIdentity } from '../src/api/client';
@@ -82,21 +82,21 @@ export default function Settings() {
       <Section title={t('settings.feedback')}>
         <Pressable style={s.row} onPress={() => set({ haptics: !haptics })} accessibilityRole="switch" accessibilityState={{ checked: haptics }}>
           <T>{t('settings.haptics')}</T>
-          <Switch value={haptics} onValueChange={(v) => set({ haptics: v })} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
+          <Toggle value={haptics} onChange={(v) => set({ haptics: v })} />
         </Pressable>
         <Pressable style={s.row} onPress={() => setSound({ sfx: !sfx })} accessibilityRole="switch" accessibilityState={{ checked: sfx }} testID="settings-sfx">
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.sfx')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.sfxNote')}</T>
           </View>
-          <Switch value={sfx} onValueChange={(v) => setSound({ sfx: v })} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
+          <Toggle value={sfx} onChange={(v) => setSound({ sfx: v })} />
         </Pressable>
         <Pressable style={s.row} onPress={() => setSound({ ambience: !ambience })} accessibilityRole="switch" accessibilityState={{ checked: ambience }} testID="settings-ambience">
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.ambience')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.ambienceNote')}</T>
           </View>
-          <Switch value={ambience} onValueChange={(v) => setSound({ ambience: v })} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
+          <Toggle value={ambience} onChange={(v) => setSound({ ambience: v })} />
         </Pressable>
         {/* W23-A: the motif (headquarters, the night report, the verdict) has its own switch */}
         <Pressable style={s.row} onPress={() => setSound({ music: !music })} accessibilityRole="switch" accessibilityState={{ checked: music }} testID="settings-music">
@@ -104,7 +104,7 @@ export default function Settings() {
             <T>{t('settings.music')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.musicNote')}</T>
           </View>
-          <Switch value={music} onValueChange={(v) => setSound({ music: v })} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
+          <Toggle value={music} onChange={(v) => setSound({ music: v })} />
         </Pressable>
       </Section>
       {reminderSupported ? (
@@ -114,7 +114,7 @@ export default function Settings() {
               <T>{t('shell.settings.notify.daily')}</T>
               <T v="small" style={{ marginTop: 2 }}>{t('shell.settings.notify.dailyNote')}</T>
             </View>
-            <Switch value={reminderOn} disabled={notifyPerm === null} onValueChange={toggleReminder} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
+            <Toggle value={reminderOn} disabled={notifyPerm === null} onChange={toggleReminder} />
           </Pressable>
           {notifyPerm === 'blocked' ? (
             <View style={{ marginTop: space.xs }}>
@@ -141,7 +141,7 @@ export default function Settings() {
             <T>{t('settings.idleAssist')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.idleAssistNote')}</T>
           </View>
-          <Switch value={idleAssist} onValueChange={(v) => set({ idleAssist: v })} trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)} />
+          <Toggle value={idleAssist} onChange={(v) => set({ idleAssist: v })} />
         </Pressable>
       </Section>
       <Section title={t('settings.privacy')}>
@@ -150,12 +150,7 @@ export default function Settings() {
             <T>{t('settings.analytics')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.analyticsNote')}</T>
           </View>
-          <Switch
-            value={profile ? !profile.analyticsOptOut : true}
-            disabled={!profile}
-            onValueChange={toggleAnalytics}
-            trackColor={{ true: color.burgundy, false: color.border }} thumbColor={color.paper} {...({ activeThumbColor: color.paper } as object)}
-          />
+          <Toggle value={profile ? !profile.analyticsOptOut : true} disabled={!profile} onChange={toggleAnalytics} />
         </Pressable>
       </Section>
       <Section title={t('settings.content')}>
