@@ -3,9 +3,13 @@
 // Nothing here runs on app start except the tap listener; the permission prompt is only ever shown on request
 // (the card after the first solved case, or the Settings switch).
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { LogBox, Platform } from 'react-native';
 import { router } from 'expo-router';
 import * as Notifications from 'expo-notifications';
+
+// W26-N: Expo Go warns on import that push is not supported there. We only use local notifications (which Expo Go
+// supports), so the yellow banner would only confuse a playtester.
+LogBox.ignoreLogs(['`expo-notifications` functionality is not fully supported in Expo Go']);
 import type { DailyView } from '../../shared/api';
 import { usePrefs } from '../state/prefs';
 import { useI18n } from '../i18n';
