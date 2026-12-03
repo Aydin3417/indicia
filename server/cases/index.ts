@@ -7,6 +7,7 @@ import { voicemail } from './voicemail.ts';
 import { meteorite } from './meteorite.ts';
 import { nordbad } from './nordbad.ts';
 import { skarvoy } from './skarvoy.ts';
+import { reperbanen } from './reperbanen.ts';
 
 /**
  * Kessler stays first (the case list's default); the tutorial carries meta.tutorial (→ CaseSummary.tutorial).
@@ -17,8 +18,10 @@ import { skarvoy } from './skarvoy.ts';
  *   library's "new" badge) and, as the only unplayed free case after Kessler, a free player's next case (catalog.ts).
  * Wave 22: "Night Passage" (skarvoy-station, murder) — the fourth Plus case, the three-day flagship. Listed last: the
  *   newest release, and the first case offered to a Plus player.
+ * Wave 24: "Return to Sender" (reperbanen-post, murder) — the fifth Plus case, two days, a game of chess by post. Listed
+ *   last: the newest release, and the first case offered to a Plus player.
  */
-export const ALL_CASES: CaseDefinition[] = [kessler, firstWatch, fennick, voicemail, meteorite, nordbad, skarvoy];
+export const ALL_CASES: CaseDefinition[] = [kessler, firstWatch, fennick, voicemail, meteorite, nordbad, skarvoy, reperbanen];
 
 /** The tutorial ("İlk Nöbet / First Watch"); clients read CaseSummary.tutorial instead of this id. */
 export const TUTORIAL_CASE_ID = FIRST_WATCH_ID;
