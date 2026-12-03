@@ -1,15 +1,31 @@
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { color, font, space } from '../theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { tap } from './ui';
 
+/**
+ * The headquarters tab bar. W26-L: the burgundy rule slides to the chosen tab (reduce motion: it jumps), the bar sits
+ * a shade above the page with a lit top edge, and a pressed tab dims under the finger.
+ */
 export function TabBar({ state, descriptors, emitter, navigateToTab, icons, badges }: BottomTabBarProps & { icons: Record<string, IconName>; badges?: Record<string, number> }) {
   const inset = useSafeAreaInsets();
+  const reduce = useReducedMotion();
+  const [w, setW] = useState(0);
+  const n = state.routes.length;
+  const x = useSharedValue(state.index);
+  useEffect(() => {
+    x.value = reduce ? state.index : withTiming(state.index, { duration: 260, easing: Easing.out(Easing.cubic) });
+  }, [state.index, reduce, x]);
+  const cell = w / Math.max(1, n);
+  const rule = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * cell + cell / 2 - 14 }] }));
   return (
     <View style={[s.bar, { paddingBottom: Math.max(inset.bottom, 8) }]}>
-      <View style={s.inner}>
+      <View style={s.inner} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+        {w > 0 ? <Animated.View style={[s.rule, rule]} pointerEvents="none" /> : null}
         {state.routes.map((route, i) => {
           const focused = state.index === i;
           const label = (descriptors[route.key].options.title ?? route.name) as string;
@@ -25,14 +41,13 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, icons, badg
                 const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
                 if (!focused && !e.defaultPrevented) navigateToTab(route.key);
               }}
-              style={s.item}
+              style={({ pressed }) => [s.item, pressed && { opacity: 0.6 }]}
             >
               <View>
                 <Icon name={icons[route.name] ?? 'file'} size={21} tint={focused ? color.text : color.textFaint} />
                 {badge > 0 ? <View style={s.badge} /> : null}
               </View>
-              <Text style={[s.label, focused && { color: color.text }]}>{label}</Text>
-              {focused ? <View style={s.rule} /> : null}
+              <Text style={[s.label, focused && s.labelOn]}>{label}</Text>
             </Pressable>
           );
         })}
@@ -42,10 +57,14 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, icons, badg
 }
 
 const s = StyleSheet.create({
-  bar: { backgroundColor: color.bg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.border },
+  bar: {
+    backgroundColor: '#0E1012', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#3A3F42',
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: -4 }, elevation: 8,
+  },
   inner: { flexDirection: 'row', maxWidth: 760, width: '100%', alignSelf: 'center' },
-  item: { flex: 1, alignItems: 'center', paddingTop: 10, paddingBottom: 4, gap: 4 },
+  item: { flex: 1, alignItems: 'center', paddingTop: 11, paddingBottom: 4, gap: 5, paddingHorizontal: space.xs },
   label: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1, color: color.textFaint, textTransform: 'uppercase' },
-  rule: { position: 'absolute', top: 0, height: 2, width: 24, backgroundColor: color.burgundyBright },
+  labelOn: { color: color.text },
+  rule: { position: 'absolute', top: 0, left: 0, height: 2, width: 28, borderRadius: 1, backgroundColor: color.burgundyBright },
   badge: { position: 'absolute', top: -2, right: -5, width: 7, height: 7, borderRadius: 4, backgroundColor: color.amber },
 });

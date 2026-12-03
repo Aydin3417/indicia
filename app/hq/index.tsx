@@ -25,6 +25,7 @@ import { showPlusShelf } from '../../src/features/ftue/ftue';
 import { DeskTitle } from '../../src/features/career/Career';
 import { color, font, radius, space } from '../../src/theme/tokens';
 import { useMusic } from '../../src/sound/music';
+import { Appear } from '../../src/feel/juice';
 
 export default function Headquarters() {
   const t = useShellT();
@@ -73,7 +74,8 @@ export default function Headquarters() {
       {/* the desk: a picture header the player's name sits on (DESK_ART is swappable in src/theme/keyArt.ts) */}
       <View style={[s.desk, { height: safe.top + Math.round(Math.min(w * 0.62, 280)) }]}>
         <Image source={DESK_ART.src} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" accessibilityLabel={locale === 'tr' ? DESK_ART.alt.tr : DESK_ART.alt.en} />
-        <Scrim stops={[[0, 0.7], [0.25, 0.1], [0.48, 0.5], [0.72, 0.85], [1, 1]]} />
+        {/* W26-L: the foot is darker sooner, so the eyebrow and the name read off the desk's clutter, then melt into the page */}
+        <Scrim stops={[[0, 0.72], [0.22, 0.08], [0.42, 0.42], [0.62, 0.86], [0.8, 0.96], [1, 1]]} />
         <View style={[s.deskTop, { paddingTop: safe.top + space.md }]}>
           <Wordmark size={18} />
           {profile.plan === 'plus' ? (
@@ -83,7 +85,7 @@ export default function Headquarters() {
           ) : null}
         </View>
         <Animated.View entering={FadeIn.duration(400)} style={s.deskFoot}>
-          <Eyebrow tint={color.amber}>{t('hq.eyebrow')}</Eyebrow>
+          <Eyebrow tint={color.amber} style={s.shadow} numberOfLines={1}>{t('hq.eyebrow')}</Eyebrow>
           {heading.rankLine ? (
             <>
               {/* W22-M: the name in the rank's ink, on a brass plate from Senior Detective up */}
@@ -109,9 +111,9 @@ export default function Headquarters() {
       </View>
 
       <View style={s.body} onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
-        {dailyFirst ? <HqDailyCard daily={daily} first /> : null}
+        {dailyFirst ? <Appear delay={120}><HqDailyCard daily={daily} first /></Appear> : null}
         {featured ? (
-          <View>
+          <Appear delay={dailyFirst ? 220 : 120}>
             <Eyebrow style={{ marginBottom: space.sm }}>{active ? t('hq.open') : featured.session?.status === 'closed' ? t('hq.last') : t('hq.onDesk')}</Eyebrow>
             <CoverCard
               onPress={() => router.push(`/case/${featured.id}`)}
@@ -131,23 +133,25 @@ export default function Headquarters() {
                 onPress={() => router.push(active || featured.session?.status === 'closed' ? caseHref(featured) : `/case/${featured.id}`)}
               />
             </CoverCard>
-          </View>
+          </Appear>
         ) : null}
 
-        {dailyFirst ? null : <HqDailyCard daily={daily} />}
+        {dailyFirst ? null : <Appear delay={220}><HqDailyCard daily={daily} /></Appear>}
 
         {profile.stats.casesClosed > 0 || profile.stars > 0 ? (
-          <View style={s.stats}>
+          <Appear delay={300} style={s.stats}>
             <Stat label={t('hq.stat.closed')} value={profile.stats.casesClosed} />
+            <View style={s.statRule} />
             <Stat label={t('hq.stat.correct')} value={profile.stats.correctAccusations} />
+            <View style={s.statRule} />
             <Stat label={t('hq.stat.stars')} value={profile.stars || '—'} />
-          </View>
+          </Appear>
         ) : null}
 
         {/* W24-F: the Plus shelf, once a free player has closed a case (never in the first session) */}
         {showPlusShelf(profile, cases, teaser) ? <PlusShelfCard cases={cases} /> : null}
 
-        <View style={{ marginTop: space.xl }}>
+        <Appear delay={360} style={{ marginTop: space.xl }}>
           <Row icon="people" label={t('hq.join')} open={open === 'join'} onPress={() => toggle('join')} />
           {open === 'join' ? <JoinRoom /> : null}
           <Row icon="gavel" label={t('hq.orders')} open={open === 'orders'} onPress={() => toggle('orders')} />
@@ -158,7 +162,7 @@ export default function Headquarters() {
               <Order n="3" text={t('hq.order3')} />
             </View>
           ) : null}
-        </View>
+        </Appear>
 
         {showQuota ? <Hint style={{ marginTop: space.xl }}>{t('hq.questionsToday', { n: profile.usage.questionsToday, max: profile.usage.dailyLimit })}</Hint> : null}
       </View>
@@ -219,8 +223,8 @@ function JoinRoom() {
 function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <View style={s.stat}>
-      <T v="title">{String(value)}</T>
-      <Eyebrow style={{ marginTop: 2 }}>{label}</Eyebrow>
+      <T v="title" style={{ fontSize: 26, lineHeight: 30 }}>{String(value)}</T>
+      <Eyebrow style={{ marginTop: 4, fontSize: 10, letterSpacing: 1.2 }} numberOfLines={1}>{label}</Eyebrow>
     </View>
   );
 }
@@ -246,7 +250,9 @@ const s = StyleSheet.create({
   barFill: { height: 4, backgroundColor: color.amber },
   body: { marginTop: space.md },
   stats: { flexDirection: 'row', marginTop: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
-  stat: { flex: 1, paddingVertical: space.lg },
+  stat: { flex: 1, paddingVertical: space.lg, alignItems: 'center' },
+  statRule: { width: StyleSheet.hairlineWidth, marginVertical: space.lg, backgroundColor: color.border },
+  shadow: { textShadowColor: 'rgba(0,0,0,0.9)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, borderTopWidth: StyleSheet.hairlineWidth, borderColor: color.border, paddingHorizontal: 2 },
   joinRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
   joinInput: {

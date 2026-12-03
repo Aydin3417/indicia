@@ -11,6 +11,8 @@ import { usePrefs } from '../state/prefs';
 import { useT } from '../i18n';
 import { Textured } from '../art/components';
 import type { TextureName } from '../art';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Atmosphere } from './Atmosphere';
 
 export const tap = (kind: 'light' | 'medium' = 'light') => {
   if (Platform.OS === 'web' || !usePrefs.getState().haptics) return;
@@ -35,10 +37,12 @@ export function Screen({ children, scroll = true, padded = true, style, footer, 
         ) : (
           <View style={[{ flex: 1 }, padded && { paddingHorizontal: space.lg }, style]}>{children}</View>
         )}
-        {footer}
+        {/* W26-L: a footer bar clears the home indicator (it used to sit on it on a notched iPhone) */}
+        {footer ? <View style={{ paddingBottom: safe.bottom, backgroundColor: color.bg }}>{footer}</View> : null}
       </View>
   );
-  return texture ? <Textured name={texture} style={rootStyle}>{body}</Textured> : <View style={rootStyle}>{body}</View>;
+  // W26-L: a page on the desk gets the room's light: one warm lamp pool and corners falling to charcoal
+  return texture ? <Textured name={texture} style={rootStyle}><Atmosphere />{body}</Textured> : <View style={rootStyle}>{body}</View>;
 }
 
 export function TopBar({ title, eyebrow, onBack, right }: { title?: string; eyebrow?: string; onBack?: (() => void) | false; right?: ReactNode }) {
@@ -46,7 +50,7 @@ export function TopBar({ title, eyebrow, onBack, right }: { title?: string; eyeb
   return (
     <View style={s.topbar}>
       {onBack !== false ? (
-        <Pressable hitSlop={12} onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))} style={s.topbarBack} accessibilityLabel={t('common.back')}>
+        <Pressable hitSlop={12} onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/')))} style={({ pressed }) => [s.topbarBack, pressed && s.topbarBackOn]} accessibilityRole="button" accessibilityLabel={t('common.back')}>
           <Icon name="back" size={22} tint={color.textDim} />
         </Pressable>
       ) : <View style={{ width: 4 }} />}
@@ -59,8 +63,8 @@ export function TopBar({ title, eyebrow, onBack, right }: { title?: string; eyeb
   );
 }
 
-export function Eyebrow({ children, style, tint }: { children: ReactNode; style?: StyleProp<TextStyle>; tint?: string }) {
-  return <Text style={[type.eyebrow, tint ? { color: tint } : null, style]}>{children}</Text>;
+export function Eyebrow({ children, style, tint, numberOfLines }: { children: ReactNode; style?: StyleProp<TextStyle>; tint?: string; numberOfLines?: number }) {
+  return <Text style={[type.eyebrow, tint ? { color: tint } : null, style]} numberOfLines={numberOfLines}>{children}</Text>;
 }
 
 export function T({ v = 'body', children, style, numberOfLines, selectable }: {
@@ -89,6 +93,8 @@ export function Button({ label, onPress, kind = 'primary', icon, disabled, busy,
       style={({ pressed }) => [
         s.button, compact && s.buttonCompact,
         { backgroundColor: pressed && !off ? look.pressed : look.bg, borderColor: look.border },
+        // W26-L: the filled buttons are lit from above (a lighter top edge) and sit on the desk with a soft shadow
+        kind === 'primary' && !off ? (pressed ? s.primaryPressed : s.primaryLift) : null,
         pressed && !off ? s.buttonPressed : null,
         busy ? { opacity: 0.85 } : null,
         style,
@@ -152,9 +158,39 @@ export function Card({ children, style, onPress, accent }: { children: ReactNode
     <View style={[s.card, accent ? { borderLeftColor: accent, borderLeftWidth: 2 } : null, style]}>{children}</View>
   );
   if (!onPress) return body;
+  // W26-L: a card presses in (a hair smaller, the edge catching the light) instead of just fading
   return (
-    <Pressable onPress={() => { tap(); onPress(); }} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-      {body}
+    <Pressable onPress={() => { tap(); onPress(); }} style={({ pressed }) => (pressed ? s.cardPressed : null)}>
+      {({ pressed }) => <View style={[s.card, accent ? { borderLeftColor: accent, borderLeftWidth: 2 } : null, style, pressed && s.cardOn]}>{children}</View>}
+    </Pressable>
+  );
+}
+
+/**
+ * W26-L: an on/off switch drawn in the game's own materials (a dark slot, a paper knob, burgundy when on) instead of
+ * the platform Switch, which looked like a system settings screen. Slides in 180 ms; reduce motion: it jumps.
+ * Put it in a row that is itself the switch (accessibilityRole="switch"); the knob also takes a direct tap.
+ */
+export function Toggle({ value, onChange, disabled, testID }: { value: boolean; onChange: (v: boolean) => void; disabled?: boolean; testID?: string }) {
+  const reduce = useReducedMotion();
+  const k = useSharedValue(value ? 1 : 0);
+  useEffect(() => {
+    k.value = reduce ? (value ? 1 : 0) : withTiming(value ? 1 : 0, { duration: 180, easing: Easing.out(Easing.cubic) });
+  }, [value, reduce, k]);
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: k.value * 20 }] }));
+  const fill = useAnimatedStyle(() => ({ opacity: k.value }));
+  return (
+    <Pressable
+      onPress={() => { if (disabled) return; tap(); onChange(!value); }}
+      disabled={disabled}
+      hitSlop={8}
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value, disabled: !!disabled }}
+      testID={testID}
+      style={[s.toggle, disabled && { opacity: 0.45 }]}
+    >
+      <Animated.View style={[StyleSheet.absoluteFill, s.toggleOn, fill]} />
+      <Animated.View style={[s.knob, knob]} />
     </Pressable>
   );
 }
@@ -291,7 +327,8 @@ const s = StyleSheet.create({
   column: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl, backgroundColor: color.bg },
   topbar: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, minHeight: 56 },
-  topbarBack: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -12, marginRight: -6 },
+  topbarBack: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -12, marginRight: -6, borderRadius: 22 },
+  topbarBackOn: { backgroundColor: color.elevated },
   topbarTitle: { fontFamily: font.serif, fontSize: 19, color: color.text, marginTop: 1 },
   button: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48,
@@ -300,11 +337,27 @@ const s = StyleSheet.create({
   buttonCompact: { minHeight: 36, paddingHorizontal: space.md },
   buttonText: { fontFamily: font.sansMedium, fontSize: 15, letterSpacing: 0.2, textAlign: 'center', flexShrink: 1 },
   buttonPressed: { transform: [{ scale: 0.98 }] },
+  primaryLift: {
+    borderTopColor: '#A2565C', borderBottomColor: '#6C2F34',
+    shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3,
+  },
+  primaryPressed: { borderTopColor: '#5E282C', shadowOpacity: 0, elevation: 0 },
   iconBtn: { minWidth: touch.min, minHeight: touch.min, alignItems: 'center', justifyContent: 'center', borderRadius: touch.min / 2 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 2 },
   chipDot: { width: 6, height: 6, borderRadius: 3 },
   chipText: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 1.2, textTransform: 'uppercase' },
-  card: { backgroundColor: color.surface, borderColor: color.borderSoft, borderWidth: 1, borderRadius: radius.md, padding: space.lg },
+  card: {
+    backgroundColor: color.surface, borderColor: color.borderSoft, borderTopColor: '#30363A', borderWidth: 1, borderRadius: radius.md, padding: space.lg,
+    shadowColor: '#000', shadowOpacity: 0.32, shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 2,
+  },
+  cardPressed: { transform: [{ scale: 0.985 }] },
+  cardOn: { backgroundColor: color.elevated, borderColor: color.border, shadowOpacity: 0.15 },
+  toggle: { width: 46, height: 26, borderRadius: 13, backgroundColor: '#0D0F10', borderWidth: 1, borderColor: color.border, justifyContent: 'center', overflow: 'hidden' },
+  toggleOn: { backgroundColor: color.burgundy, borderRadius: 13 },
+  knob: {
+    width: 20, height: 20, borderRadius: 10, marginLeft: 2, backgroundColor: color.paper, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge,
+    shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 2,
+  },
   tag: { borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: 6, paddingVertical: 2, alignSelf: 'flex-start' },
   tagText: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.1, textTransform: 'uppercase' },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: color.border, marginVertical: space.lg },

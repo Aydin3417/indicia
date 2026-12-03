@@ -12,6 +12,7 @@ import { useHq, difficultyLabel, caseStars } from '../../src/state/hq';
 import { libraryOrder, newCaseId } from '../../src/state/catalog';
 import { useT } from '../../src/i18n';
 import { color, space } from '../../src/theme/tokens';
+import { Appear } from '../../src/feel/juice';
 
 export default function CaseLibrary() {
   const t = useT();
@@ -30,8 +31,10 @@ export default function CaseLibrary() {
         <T v="display" style={{ marginTop: space.sm }}>{t('cases.title')}</T>
       </View>
       <View style={{ gap: space.md }}>
-        {ordered.map((c) => (
-          <Card key={c.id} onPress={() => router.push(`/case/${c.id}`)} accent={c.session?.status === 'active' ? color.burgundyBright : undefined} style={[{ padding: space.md }, c.tier === 'plus' && s.plus]}>
+        {/* W26-L: the files come out of the cabinet one after another (fade + small lift; reduce motion: fade only) */}
+        {ordered.map((c, i) => (
+          <Appear key={c.id} delay={60 + Math.min(i, 6) * 70}>
+          <Card onPress={() => router.push(`/case/${c.id}`)} accent={c.session?.status === 'active' ? color.burgundyBright : undefined} style={[{ padding: space.md }, c.tier === 'plus' && s.plus]}>
             <View style={s.top}>
               {coverArt(c.id) ? <ArtBox art={coverArt(c.id)} width={92} height={124} style={s.thumb} />
                 : <DrawnCover caseId={c.id} caseNumber={c.caseNumber} width={92} height={124} clearTop={0.04} clearBottom={0.04} style={s.thumb} />}
@@ -60,6 +63,7 @@ export default function CaseLibrary() {
               ]}
             </View>
           </Card>
+          </Appear>
         ))}
       </View>
       <T v="small" style={{ marginTop: space.xl, color: color.textFaint }}>{t('cases.more')}</T>

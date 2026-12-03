@@ -44,8 +44,9 @@ export function ServiceTotals({ career }: { career: Career }) {
     <View style={s.ledger} testID="career-totals">
       {cells.map(([label, v]) => (
         <View key={label} style={s.cell}>
-          <T v="title">{v}</T>
-          <Eyebrow style={{ marginTop: 2 }}>{label}</Eyebrow>
+          <T v="title" style={{ fontSize: 26, lineHeight: 30 }}>{v}</T>
+          {/* W26-L: a narrower track, so a long word ("COMMENDATIONS") wraps between words, never inside one */}
+          <Eyebrow style={s.cellLabel} numberOfLines={2}>{label}</Eyebrow>
         </View>
       ))}
     </View>
@@ -376,7 +377,8 @@ const s = StyleSheet.create({
     flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: color.border, paddingVertical: space.lg,
   },
-  cell: { width: '33.33%', paddingRight: space.sm },
+  cell: { width: '33.33%', paddingRight: space.xs },
+  cellLabel: { marginTop: 4, fontSize: 10, lineHeight: 14, letterSpacing: 0.9 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space.md, marginHorizontal: -4 },
   tile: { width: '25%', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: 4, borderRadius: radius.md, minHeight: 96 },
   tileOn: { backgroundColor: color.surface },
