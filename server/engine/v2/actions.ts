@@ -1,6 +1,6 @@
 // SERVER-ONLY. v2 player actions: pure and deterministic. Each mutates the session state and returns
 // a V2Event. Time is charged only when an action succeeds; refusals (ActionError) cost nothing.
-import type { CaseResult, CrimeKind, OffenceKind, V2Event } from '../../../shared/api.ts';
+import type { CaseResult, CrimeKind, FinaleRoundKind, OffenceKind, V2Event } from '../../../shared/api.ts';
 import type { CaseDefinition, CaseV2, DeductionDef, Emotion, FinaleRoundDef, Locale, NightEventDef, NightOptionDef, Requirement, SuspectDef, TopicDef, ZoneDef } from '../types.ts';
 import { buildDebrief } from '../evaluate.ts';
 import type { SessionState } from '../state.ts';
@@ -556,6 +556,13 @@ export function interviewStart(ctx: Ctx, suspectId: string): V2Event {
   log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'start', actorId: ctx.actorId });
   // back in the room after a moment at the notebook: no new greeting, the duel goes on where it stood
   if (resumed) return { kind: 'interview_start', ok: true, cost: 0, outcome: 'resumed', patience: iv.patience };
+  // W26-F (PLAYTEST_V13): a later visit does not replay the first greeting; a short return line instead
+  const visits = s.log.filter((e) => e.suspectId === suspectId && e.from === 'suspect' && (e.ref.k === 'opening' || (e.ref.k === 'sys' && e.ref.key.startsWith('interview_again_')))).length;
+  if (visits > 0) {
+    const key = `interview_again_${(visits - 1) % 3}` as SysKey;
+    log(s, { suspectId, from: 'suspect', ref: { k: 'sys', key } });
+    return { kind: 'interview_start', ok: true, cost, patience: iv.patience, line: spoken(ctx, suspect, sys(key, ctx.locale), 'guarded') };
+  }
   log(s, { suspectId, from: 'suspect', ref: { k: 'opening' } });
   return { kind: 'interview_start', ok: true, cost, patience: iv.patience, line: spoken(ctx, suspect, tx(suspect.opening, ctx.locale), 'guarded') };
 }
@@ -1368,8 +1375,39 @@ export const crimeOf = (def: CaseDefinition): OffenceKind => def.meta.crime ?? '
  */
 export const legacyCrime = (o: OffenceKind): CrimeKind => (o === 'theft' ? 'theft' : 'murder');
 
+/** "a, b and c" / "a, b ve c". */
+function listJoin(items: string[], locale: Locale): string {
+  if (items.length <= 1) return items.join('');
+  return `${items.slice(0, -1).join(', ')} ${locale === 'tr' ? 've' : 'and'} ${items[items.length - 1]}`;
+}
+
+/** The round kinds of a closed finale, in case order, split into held and not held (W26-F). */
+export function roundSplit(ctx: Ctx): { held: FinaleRoundKind[]; lost: FinaleRoundKind[] } {
+  const { v2, s } = need(ctx);
+  const f = s.finale!;
+  const held: FinaleRoundKind[] = [];
+  const lost: FinaleRoundKind[] = [];
+  for (const r of v2.finale.rounds) {
+    if (held.includes(r.kind) || lost.includes(r.kind)) continue;
+    const all = v2.finale.rounds.every((q, i) => q.kind !== r.kind || f.rounds[i]?.result === 'won');
+    (all ? held : lost).push(r.kind);
+  }
+  return { held, lost };
+}
+
 /** The verdict's one-line explanation, worded for the crime (a thief is not a killer, an arsonist neither). */
-export function verdictDetail(def: CaseDefinition, outcome: 'confession' | 'charged' | 'weak' | 'wrongful', locale: Locale): string {
+export function verdictDetail(
+  def: CaseDefinition, outcome: 'confession' | 'charged' | 'weak' | 'wrongful', locale: Locale,
+  split?: { held: FinaleRoundKind[]; lost: FinaleRoundKind[] },
+): string {
+  // W26-F (PLAYTEST_V13): a charge with lost rounds says truthfully which held and which did not
+  if (outcome === 'charged' && split && split.lost.length && split.held.length) {
+    const name = (k: FinaleRoundKind) => sys(`round_kind_${k}` as SysKey, locale);
+    const held = listJoin(split.held.map(name), locale);
+    const lost = listJoin(split.lost.map(name), locale);
+    const line = sys(split.lost.length === 1 ? 'verdict_detail_charged_split_1' : 'verdict_detail_charged_split_n', locale, held, lost);
+    return line.charAt(0).toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : 'en-US') + line.slice(1);
+  }
   const crime = crimeOf(def);
   const key = `verdict_detail_${outcome}_${crime}` as SysKey;
   return sys(key in SYS_KEYS ? key : (`verdict_detail_${outcome}` as SysKey), locale);
@@ -1385,7 +1423,7 @@ export function resultView(ctx: Ctx, locale: Locale): NonNullable<V2Event['resul
   return {
     outcome: o,
     title: sys(`verdict_${o}` as SysKey, locale),
-    detail: verdictDetail(ctx.def, o, locale),
+    detail: verdictDetail(ctx.def, o, locale, roundSplit(ctx)),
     crime: legacyCrime(crime),
     offence: crime,
     proofNeeds: proofNeeds(v2),
@@ -1414,7 +1452,7 @@ function legacyResult(ctx: Ctx): CaseResult {
   return {
     score,
     rating: sys(`verdict_${f.outcome!}` as SysKey, 'en'),
-    ratingDetail: verdictDetail(ctx.def, f.outcome!, 'en'),
+    ratingDetail: verdictDetail(ctx.def, f.outcome!, 'en', roundSplit(ctx)),
     culpritCorrect: f.culprit,
     lines: v2.finale.rounds.map((r, i) => ({
       key: r.id, label: r.kind, max: Math.round(40 / Math.max(1, n)),

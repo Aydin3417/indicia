@@ -1,7 +1,7 @@
 // W20-A: the code-drawn stand-ins are deterministic, well formed and keep every tappable spot on its drawing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bustSvg, caseLook, coverSvg, detailSvg, itemSvg, planSvg, svgDataUri, type Motif, type PlanScene } from './procedural/index.ts';
+import { bustSvg, caseLook, coverSvg, detailSvg, itemAccent, itemSvg, planSvg, svgDataUri, type Motif, type PlanScene } from './procedural/index.ts';
 import { classify, roomLook } from './procedural/rooms.ts';
 
 const STAGES = ['composed', 'uneasy', 'strained', 'breaking'] as const;
@@ -163,4 +163,12 @@ test('drawn evidence items: every object draws on its own card, deterministic, i
   }
   // two cards on one screen never share a gradient id
   assert.notEqual(itemSvg('screen', 'ev-sv-pc').match(/id="([^"]+)-lamp"/)?.[1], itemSvg('screen', 'ev-sv-pclog').match(/id="([^"]+)-lamp"/)?.[1]);
+});
+
+test('W26-F: every drawn-art case gives its evidence its cover accent (case 8 rp included), else the lamp colour', () => {
+  const byPrefix: Record<string, string> = {
+    nb: 'nordbad-pier', sv: 'skarvoy-station', mt: 'meteorite-gallery', vm: 'skarnes-point', rp: 'reperbanen-post',
+  };
+  for (const [p, caseId] of Object.entries(byPrefix)) assert.equal(itemAccent(`ev-${p}-card`), caseLook(caseId).accent, p);
+  assert.notEqual(itemAccent('ev-rp-warrant'), itemAccent('ev-zz-warrant'));
 });

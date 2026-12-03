@@ -267,6 +267,7 @@ export const en = {
   'desk.lab.collect': 'Collect',
   'desk.lab.collectAll': 'Collect results',
   'desk.lab.send': 'Can be sent',
+  'desk.lab.new': 'New',
   'desk.lab.nothing': 'Nothing to send yet. Evidence you find shows up here.',
   'desk.lab.resultIn': 'Result in {time}',
   'desk.lab.submit': 'Send · free',

@@ -132,11 +132,23 @@ const S = {
   // finale
   finale_wrong: { en: 'Not good enough. Try again.', tr: 'Yetmez. Bir daha dene.' },
   verdict_confession: { en: 'Confession', tr: 'İtiraf' },
+  // W26-F (PLAYTEST_V13): back in the room later the same case: a short return line, not the opening again
+  interview_again_0: { en: 'You again, Detective. Go on.', tr: 'Yine siz, Komiser. Buyurun.' },
+  interview_again_1: { en: 'Back already, Detective? Ask, then.', tr: 'Bu kadar çabuk mu döndünüz, Komiser? Sorun bakalım.' },
+  interview_again_2: { en: 'Where were we, Detective?', tr: 'Nerede kalmıştık, Komiser?' },
   verdict_charged: { en: 'Charged — the case holds', tr: 'İddianame hazır — dava sağlam' },
   verdict_weak: { en: 'Right name, weak case', tr: 'Doğru isim, zayıf dava' },
   verdict_wrongful: { en: 'Wrongful accusation', tr: 'Haksız suçlama' },
   verdict_detail_confession: { en: 'Every defence fell. The accused confessed.', tr: 'Bütün savunmalar çöktü. Sanık itiraf etti.' },
   verdict_detail_charged: { en: 'Motive, means and opportunity, each anchored in evidence.', tr: 'Saik, araç ve fırsat; her biri kanıta bağlı.' },
+  // W26-F: a charge with lost rounds says which held and which did not ({0} = proven, {1} = not proven; lists)
+  verdict_detail_charged_split_1: { en: '{0} were proven; {1} was not. The charge holds all the same.', tr: '{0} kanıtlandı; {1} kanıtlanamadı. Dava yine de sağlam.' },
+  verdict_detail_charged_split_n: { en: '{0} were proven; {1} were not. The charge holds all the same.', tr: '{0} kanıtlandı; {1} kanıtlanamadı. Dava yine de sağlam.' },
+  round_kind_motive: { en: 'the motive', tr: 'saik' },
+  round_kind_means: { en: 'the means', tr: 'araç' },
+  round_kind_opportunity: { en: 'the opportunity', tr: 'fırsat' },
+  round_kind_lie: { en: 'the lie', tr: 'yalan' },
+  round_kind_staging: { en: 'the staging', tr: 'sahneleme' },
   verdict_detail_weak: { en: 'You named the killer, but the defence found room.', tr: 'Katili doğru buldun ama savunma bir açık yakaladı.' },
   verdict_detail_wrongful: { en: 'You accused the wrong person. The real killer is still free.', tr: 'Yanlış kişiyi suçladın. Asıl katil hâlâ dışarıda.' },
   // case-aware wording (meta.crime): a theft has a thief, not a killer

@@ -14,6 +14,7 @@ import { fmtCost, fmtMinutes, useT, type Translate } from '../../../../src/i18n'
 import { useAction } from '../../../../src/features/desk/useAction';
 import { availabilityLine, fits, fmtGameTime } from '../../../../src/features/desk/format';
 import { WaitCard } from '../../../../src/features/desk/WaitCard';
+import { labOrderFor } from '../../../../src/features/desk/labOrder';
 import { suspectChipMove } from '../../../../src/features/polish/logic';
 import { color, font, radius, space } from '../../../../src/theme/tokens';
 import { TeamMarks, TeamPanel } from '../../../../src/features/coop';
@@ -329,7 +330,10 @@ function LabBench({ view, t }: { view: InvestigationView; t: Translate }) {
   const ready = lab.jobs.filter((j) => j.status === 'ready');
   const options: (LabOptionView & { evidence: string })[] = view.notebook.evidence.flatMap((e) =>
     e.analyses.map((a) => ({ ...a, evidence: `${e.code} ${e.name}` })));
-  const available = options.filter((o) => o.status === 'available');
+  // W26-F: rows already on screen keep their places; a job a confirmation just opened is appended and marked new
+  const open = options.filter((o) => o.status === 'available');
+  const labOrder = labOrderFor(view.sessionId, open.map((o) => o.id));
+  const available = labOrder.order.map((id) => open.find((o) => o.id === id)!).filter(Boolean);
   const locked = options.filter((o) => o.status === 'locked');
   const done = options.filter((o) => o.status === 'done');
   const full = lab.running >= lab.slots;
@@ -366,7 +370,10 @@ function LabBench({ view, t }: { view: InvestigationView; t: Translate }) {
         {available.map((o) => (
           <View key={o.id} style={s.labRow}>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <T v="heading" numberOfLines={2}>{o.name}</T>
+              <View style={s.labTitleRow}>
+                <T v="heading" numberOfLines={2} style={{ flexShrink: 1 }}>{o.name}</T>
+                {labOrder.fresh.includes(o.id) ? <Tag label={t('desk.lab.new')} tint={color.amber} /> : null}
+              </View>
               <T v="small" numberOfLines={1}>{o.evidence}</T>
               <T v="small" style={{ color: color.amber, marginTop: 2 }}>{t('desk.lab.resultIn', { time: fmtMinutes(t, o.minutes) })}</T>
             </View>
@@ -493,6 +500,7 @@ const s = StyleSheet.create({
   slot: { flex: 1, minHeight: 92, padding: space.md, borderWidth: 1, borderStyle: 'dashed', borderColor: color.border, borderRadius: radius.md },
   slotBusy: { borderStyle: 'solid', borderColor: color.amber, backgroundColor: color.surface },
   countdown: { fontFamily: font.monoMedium, fontSize: 18, color: color.amber, marginTop: 6 },
+  labTitleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
   labRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.borderSoft },
   lockedRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   doneRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingLeft: space.md, borderLeftWidth: 2, borderLeftColor: color.green },
