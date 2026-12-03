@@ -5,4 +5,5 @@ export { caseLook, bustLook, type CaseLook, type BustLook, type Motif } from './
 export { coverSvg, coverAlt, type CoverOpts } from './cover';
 export { bustSvg, type BustOpts } from './bust';
 export { planSvg, detailSvg, PLAN_W, PLAN_H, type PlanScene, type PlanOpts, type DetailOpts } from './plan';
+export { itemSvg, itemAccent } from './items';
 export { svgDataUri, hash } from './svg';

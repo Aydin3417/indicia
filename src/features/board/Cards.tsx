@@ -6,8 +6,8 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import type { InvestigationView } from '../../../shared/api';
 import { FaceCrop, PortraitPrint, ArtBox, useArtReady } from '../../art/components';
-import { itemArt, sceneArt } from '../../art';
-import { PlanThumb } from '../../art/fallback';
+import { itemArt, itemMotif, sceneArt } from '../../art';
+import { DrawnItem, PlanThumb } from '../../art/fallback';
 import { useReduceMotion } from '../../feel/juice';
 import type { Translate } from '../../i18n';
 import { color, font } from '../../theme/tokens';
@@ -132,6 +132,8 @@ function EvidencePin({ card }: { card: BoardCard }) {
       <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
         {pic ? (
           <ArtBox art={pic.art} width={50} height={50} style={s.thumb} />
+        ) : card.art?.id && itemMotif(card.art.id) ? (
+          <DrawnItem id={card.art.id} width={50} height={50} style={s.thumb} />
         ) : (
           <View style={[s.thumb, { width: 50, height: 50, backgroundColor: '#B79E6A' }]} />
         )}

@@ -5,7 +5,8 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import type { InvestigationView } from '../../../shared/api';
-import { itemArt } from '../../art';
+import { itemArt, itemMotif } from '../../art';
+import { DrawnItem } from '../../art/fallback';
 import { ArtBox } from '../../art/components';
 import { haptic, useFeelCue } from '../../feel';
 import { useReduceMotion } from '../../feel/juice';
@@ -75,7 +76,7 @@ function Flyer({ card, bar }: { card: Card; bar: Rect }) {
   return (
     <>
       <Animated.View pointerEvents="none" style={[f.card, { width: W }, st]} testID="tab-flight">
-        {pic ? <ArtBox art={pic.art} width={34} height={34} style={f.thumb} /> : <View style={f.dot} />}
+        {pic ? <ArtBox art={pic.art} width={34} height={34} style={f.thumb} /> : card.evidenceId && itemMotif(card.evidenceId) ? <DrawnItem id={card.evidenceId} width={34} height={34} style={f.thumb} /> : <View style={f.dot} />}
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={f.label} numberOfLines={1}>{card.label}</Text>
           {card.text ? <Text style={f.text} numberOfLines={2}>{card.text}</Text> : null}

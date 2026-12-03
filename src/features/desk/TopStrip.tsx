@@ -138,7 +138,13 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           <Icon name="gavel" size={17} tint={waiting ? color.text : color.textDim} />
         </Pressable>
       </View>
-      {teachStar && !collapsed ? <StarLine view={view} teach onLearn={learnStar} /> : starOpen && !collapsed ? <StarLine view={view} /> : null}
+      {/* W24-N (W24-P's leftover): the star's line hangs under the strip over the page instead of pushing the page
+          (the deduction book jumped down when the explainer arrived after DEDUCTION HELD) */}
+      {(teachStar || starOpen) && !collapsed ? (
+        <View style={s.drop} pointerEvents="box-none">
+          {teachStar ? <StarLine view={view} teach onLearn={learnStar} /> : <StarLine view={view} />}
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -192,12 +198,13 @@ function StarLine({ view, teach, onLearn }: { view: InvestigationView; teach?: b
     );
   }
   return (
-    <Animated.Text entering={FadeIn.duration(160)} style={[s.star, star.state === 'lost' && { color: color.textFaint }]} numberOfLines={2} testID="strip-star">{text}</Animated.Text>
+    <Animated.Text entering={FadeIn.duration(160)} style={[s.star, s.starAlone, star.state === 'lost' && { color: color.textFaint }]} numberOfLines={2} testID="strip-star">{text}</Animated.Text>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border, paddingHorizontal: space.md },
+  wrap: { backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border, paddingHorizontal: space.md, zIndex: 30, elevation: 30 },
+  drop: { position: 'absolute', top: '100%', left: space.md, right: space.md, zIndex: 30, elevation: 30 },
   row: { flexDirection: 'row', alignItems: 'stretch', gap: 6, maxWidth: 760, width: '100%', alignSelf: 'center' },
   clock: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: space.sm,
@@ -219,6 +226,7 @@ const s = StyleSheet.create({
   teach: {
     flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 6, maxWidth: 760, width: '100%', alignSelf: 'center',
     borderWidth: 1, borderColor: color.amber, borderRadius: radius.md, paddingHorizontal: space.sm, paddingVertical: 6, backgroundColor: color.surface,
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
   },
   starExplain: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textDim, marginTop: 2 },
   gotIt: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.md, borderWidth: 1, borderColor: color.borderSoft },
@@ -232,4 +240,9 @@ const s = StyleSheet.create({
   gavel: { width: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, backgroundColor: color.surface },
   gavelHot: { backgroundColor: color.burgundy, borderColor: color.burgundyBright },
   star: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 17, color: color.amber, marginTop: 6, maxWidth: 760, width: '100%', alignSelf: 'center' },
+  // the tapped-open line on its own: a small card of the strip's colour, so the page under it does not show through
+  starAlone: {
+    backgroundColor: color.bg, borderWidth: StyleSheet.hairlineWidth, borderColor: color.border, borderRadius: radius.md,
+    paddingHorizontal: space.sm, paddingVertical: 6, overflow: 'hidden',
+  },
 });

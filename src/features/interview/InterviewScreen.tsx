@@ -101,10 +101,14 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
 
   // keep the newest exchange in view. W15-U: without the smooth scroll — a tap on a ScrollView still in motion only
   // stops it, so the first tap on a claim of the answer that just arrived did nothing (PLAYTEST_V7 friction 4)
+  // W24-N (W24-P's leftover): the banner floats over the foot of the transcript, where the newest answer and its claims
+  // land, so after a break the new claim sat under "Their story cracked" for ~2 s. The transcript keeps room for the
+  // banner at its foot (measured, kept once seen so nothing jumps when the banner leaves) and scrolls clear of it.
+  const [bannerRoom, setBannerRoom] = useState(0);
   useEffect(() => {
     const h = setTimeout(() => scroll.current?.scrollToEnd({ animated: false }), 60);
     return () => clearTimeout(h);
-  }, [suspect.log.length, allClaims.length]);
+  }, [suspect.log.length, allClaims.length, bannerRoom]);
 
   useEffect(() => {
     if (!banner) return;
@@ -237,7 +241,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
           />
         </View>
 
-        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[s.scroll, bannerRoom ? { paddingBottom: bannerRoom + space.sm * 2 } : null]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {/* one answer, its claims underlined inside it (PLAYTEST_V2 §7.9): no repeated claim cards */}
           <Transcript
             log={suspect.log} say={say} itemLabel={itemLabel} coop={view.mode === 'coop'} you={view.you}
@@ -250,7 +254,10 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
         </ScrollView>
 
         {banner ? (
-          <Animated.View key={banner.key} entering={FadeInDown.duration(200)} exiting={FadeOut.duration(200)} style={[s.banner, { bottom: frame.dock + space.sm }, bannerTone[banner.tone]]} pointerEvents="none">
+          <Animated.View
+            key={banner.key} entering={FadeInDown.duration(200)} exiting={FadeOut.duration(200)} style={[s.banner, { bottom: frame.dock + space.sm }, bannerTone[banner.tone]]} pointerEvents="none"
+            onLayout={(e) => { const h = Math.ceil(e.nativeEvent.layout.height); setBannerRoom((r) => (h > r ? h : r)); }}
+          >
             <Text style={s.bannerText}>{banner.text}</Text>
             {banner.sub ? <Text style={s.bannerSub}>{banner.sub}</Text> : null}
           </Animated.View>

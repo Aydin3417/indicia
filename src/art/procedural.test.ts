@@ -1,7 +1,7 @@
 // W20-A: the code-drawn stand-ins are deterministic, well formed and keep every tappable spot on its drawing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bustSvg, caseLook, coverSvg, detailSvg, planSvg, svgDataUri, type PlanScene } from './procedural/index.ts';
+import { bustSvg, caseLook, coverSvg, detailSvg, itemSvg, planSvg, svgDataUri, type Motif, type PlanScene } from './procedural/index.ts';
 import { classify, roomLook } from './procedural/rooms.ts';
 
 const STAGES = ['composed', 'uneasy', 'strained', 'breaking'] as const;
@@ -44,7 +44,7 @@ test('covers: deterministic per case, distinct between cases, any aspect, the ca
 });
 
 test('busts: one per person, every composure stage a different drawing, a face crop for circles', () => {
-  for (const id of ['simon', 'nora', 'astrid', 'konrad', 'p-vera', 'someone-new', 'jorunn', 'liv', 'arne', 'p-rakel', 'henny']) {
+  for (const id of ['simon', 'nora', 'astrid', 'konrad', 'p-vera', 'someone-new', 'jorunn', 'liv', 'arne', 'p-rakel', 'henny', 'viggo', 'marit', 'p-tor', 'p-bjork']) {
     const drawn = STAGES.map((stage) => bustSvg(id, { stage, tone: '#3d4447', initials: 'SE' }));
     drawn.forEach(wellFormed);
     assert.equal(new Set(drawn).size, 4, `${id}: four stages`);
@@ -58,6 +58,10 @@ test('busts: one per person, every composure stage a different drawing, a face c
   assert.ok(bustSvg('p-rakel').includes('#A9A598'), 'white hair');
   assert.ok(caseLook('skarvoy-station').motif === 'lighthouse' && caseLook('skarvoy-station').second === 'notebook');
   wellFormed(coverSvg('skarvoy-station', 300, 400, { caseNumber: 'HCID 52-1008' }));
+  // W24-N: First Snow's hand-set looks (Viggo's reddish beard, Marit's white-blonde ponytail) and its pier cover
+  assert.ok(bustSvg('viggo').includes('#7A5038') && bustSvg('marit').includes('#CDC3A2'));
+  assert.ok(caseLook('nordbad-pier').motif === 'pier' && caseLook('nordbad-pier').second === 'keypad');
+  wellFormed(coverSvg('nordbad-pier', 300, 400, { caseNumber: 'HCID 52-1211' }));
   // a bad tone never reaches the markup
   assert.ok(!bustSvg('x', { tone: '"><script>' }).includes('<script>'));
 });
@@ -148,4 +152,15 @@ test('drawn rooms: kinds come from the room config, then from label words in eit
   assert.equal(roomLook('somewhere', ['CAR PARK', 'PIER']).outdoor, true);
   // a room nobody configured still draws, well formed
   wellFormed(planSvg({ ...deck, locationId: 'loc-unknown' }));
+});
+
+test('drawn evidence items: every object draws on its own card, deterministic, ids distinct per item', () => {
+  const motifs: Motif[] = ['thermometer', 'printout', 'hook', 'keypad', 'ring', 'recorder', 'screen', 'plotter', 'sdcard', 'letter', 'notebook', 'key', 'meteorite', 'pier'];
+  for (const m of motifs) {
+    const svg = itemSvg(m, `ev-nb-${m}`);
+    wellFormed(svg);
+    assert.equal(svg, itemSvg(m, `ev-nb-${m}`));
+  }
+  // two cards on one screen never share a gradient id
+  assert.notEqual(itemSvg('screen', 'ev-sv-pc').match(/id="([^"]+)-lamp"/)?.[1], itemSvg('screen', 'ev-sv-pclog').match(/id="([^"]+)-lamp"/)?.[1]);
 });

@@ -2,7 +2,8 @@ import { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { color, font } from '../../theme/tokens';
-import { itemArt } from '../../art';
+import { itemArt, itemMotif } from '../../art';
+import { DrawnItem } from '../../art/fallback';
 import { useReduceMotion } from '../../feel/juice';
 import { ArtBox } from '../../art/components';
 
@@ -40,7 +41,7 @@ export function FlyChip({ f }: { f: Flight }) {
   });
   return (
     <Animated.View pointerEvents="none" style={[st.chip, { width: W }, style]}>
-      {pic ? <ArtBox art={pic.art} width={34} height={34} style={st.thumb} /> : <View style={[st.dot, { backgroundColor: f.kind === 'fact' ? color.amber : color.greenBright }]} />}
+      {pic ? <ArtBox art={pic.art} width={34} height={34} style={st.thumb} /> : f.evidenceId && itemMotif(f.evidenceId) ? <DrawnItem id={f.evidenceId} width={34} height={34} style={st.thumb} /> : <View style={[st.dot, { backgroundColor: f.kind === 'fact' ? color.amber : color.greenBright }]} />}
       <View style={{ flex: 1 }}>
         <Text style={st.label}>{f.label}</Text>
         <Text style={st.text} numberOfLines={2}>{f.text}</Text>

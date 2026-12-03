@@ -96,6 +96,12 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
       front += braid + `<path d="M${n(cx + hw + 16)} ${n(hy + 158)} l3 12 l-6 0z" fill="${hairFill}"/>`;
       break;
     }
+    case 'ponytail': {
+      // W24-N: hair scraped back flat (no fringe, the brow bare) into a short tail that shows past the right ear
+      hairTop = `M${cx - hw - 3} ${hy - 2} C${cx - hw - 6} ${crown - 14} ${cx + hw + 6} ${crown - 14} ${cx + hw + 3} ${hy - 2} C${cx + hw - 2} ${hy - 26} ${cx + 14} ${hy - 40} ${cx} ${hy - 40} C${cx - 14} ${hy - 40} ${cx - hw + 2} ${hy - 26} ${cx - hw - 3} ${hy - 2}Z`;
+      hairBack = `M${cx + hw - 6} ${hy - 30} C${cx + hw + 26} ${hy - 34} ${cx + hw + 30} ${hy + 6} ${cx + hw + 22} ${hy + 44} C${cx + hw + 18} ${hy + 20} ${cx + hw + 8} ${hy - 4} ${cx + hw - 10} ${hy - 12}Z`;
+      break;
+    }
     case 'bald':
       break;
   }
@@ -156,6 +162,27 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
       `<path d="M${cx - 33} 304 v28 M${cx + 11} 304 v28" stroke="${st.light}" stroke-width="1.4" opacity="0.4"/>`;
   }
 
+  if (look.extra === 'lens') {
+    // W24-N: a brass hand lens hanging on a thin green cord
+    front +=
+      `<path d="M${cx - 22} 252 Q${cx - 10} 300 ${cx + 2} 318 M${cx + 22} 252 Q${cx + 14} 296 ${cx + 6} 318" stroke="#4E6A52" stroke-width="1.8" fill="none" opacity="0.9"/>` +
+      `<circle cx="${cx + 4}" cy="330" r="12" fill="#151617" stroke="${INK.brass}" stroke-width="3"/>` +
+      `<path d="M${cx - 2} 324 a8 8 0 0 1 8 -3" stroke="${st.light}" stroke-width="1.4" fill="none" opacity="0.6"/>`;
+  } else if (look.extra === 'camera') {
+    // W24-N: a camera strap across the chest, the camera's top just in the frame at the foot
+    front +=
+      `<path d="M${cx - sw + 30} 286 L${cx + sw - 54} ${H}" stroke="#1E1F20" stroke-width="9" fill="none"/>` +
+      `<path d="M${cx - sw + 30} 282 L${cx + sw - 54} ${H - 4}" stroke="${st.light}" stroke-width="1" opacity="0.35" fill="none"/>`;
+  }
+
+  // W24-N: a beard over the jaw (with a moustache), in its own colour when set
+  const beardFill = look.beardTone || look.hairTone || '#1A1918';
+  const beard = look.beard === 'none' ? '' :
+    // the jaw from below the cheekbones to the chin, open round the mouth; a moustache over it
+    `<path d="M${cx - hw + 2} ${hy + 18} C${cx - hw + 2} ${hy + 36} ${cx - hw * 0.7} ${hy + hh} ${cx} ${hy + hh + (look.beard === 'full' ? 14 : 6)} C${cx + hw * 0.7} ${hy + hh} ${cx + hw - 2} ${hy + 36} ${cx + hw - 2} ${hy + 18} L${cx + hw - 9} ${hy + 24} C${cx + hw - 14} ${hy + 40} ${cx + 18} ${hy + 46} ${cx} ${hy + 47} C${cx - 18} ${hy + 46} ${cx - hw + 14} ${hy + 40} ${cx - hw + 9} ${hy + 24}Z" fill="${beardFill}" opacity="0.62"/>` +
+    `<path d="M${cx - 15} ${hy + 37} Q${cx} ${hy + 29} ${cx + 15} ${hy + 37} Q${cx} ${hy + 34} ${cx - 15} ${hy + 37}Z" fill="${beardFill}" opacity="0.7"/>` +
+    `<path d="M${cx - hw + 4} ${hy + 28} C${cx - hw + 6} ${hy + 46} ${cx - 24} ${hy + hh} ${cx - 6} ${hy + hh + 4}" stroke="${st.light}" stroke-width="1.2" fill="none" opacity="0.35"/>`;
+
   const glasses = look.glasses
     ? `<g fill="none" stroke="${st.light}" stroke-width="1.6" opacity="0.75"><ellipse cx="${cx - 18}" cy="${hy + 4}" rx="13" ry="10"/><ellipse cx="${cx + 18}" cy="${hy + 4}" rx="13" ry="10"/><path d="M${cx - 5} ${hy + 3} q5 -4 10 0"/></g>` +
       `<path d="M${cx - 26} ${hy - 1} q4 -4 9 -4" stroke="#FFF5DC" stroke-width="1.6" opacity="0.6" fill="none"/>`
@@ -163,7 +190,7 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
 
   // the head turns around the neck; everything above the collar moves with it
   const headT = `rotate(${st.tilt} ${cx} 250) translate(0 ${st.drop})`;
-  const headGroup = `<g transform="${headT}">${hoodBack}${hairBackEl}<path d="${neck}" fill="url(#${uid}-sk)"/>${ears}<path d="${head}" fill="url(#${uid}-sk)"/>${hairTopEl}${hat}${glasses}</g>`;
+  const headGroup = `<g transform="${headT}">${hoodBack}${hairBackEl}<path d="${neck}" fill="url(#${uid}-sk)"/>${ears}<path d="${head}" fill="url(#${uid}-sk)"/>${hairTopEl}${beard}${hat}${glasses}</g>`;
   const figure = `${headGroup}<path d="${shoulders}" fill="url(#${uid}-cl)"/>${collar}${front}`;
 
   // the rim: the same silhouette stroked in the stage's light, kept to the lit side by a clip
@@ -173,7 +200,8 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
     : st.lightY > 0.5
       ? `<clipPath id="${uid}-lit"><rect x="0" y="${hy + 10}" width="${W}" height="${H}"/></clipPath>`
       : `<clipPath id="${uid}-lit"><rect x="0" y="0" width="${W}" height="${hy - 8}"/></clipPath>`;
-  const rim = `<g clip-path="url(#${uid}-lit)" fill="none" stroke="${st.light}" stroke-width="2.4" opacity="0.7"><g transform="${headT}"><path d="${head}"/>${hairTop ? `<path d="${hairTop}"/>` : ''}</g><path d="${shoulders}"/></g>`;
+  // W24-N: lit from above, the head's own outline under the hair drew a second arc (read as headphones); the hair's only
+  const rim = `<g clip-path="url(#${uid}-lit)" fill="none" stroke="${st.light}" stroke-width="2.4" opacity="0.7"><g transform="${headT}">${lit === 'top' && hairTop ? '' : `<path d="${head}"/>`}${hairTop ? `<path d="${hairTop}"/>` : ''}</g><path d="${shoulders}"/></g>`;
 
   const lx = st.lightX < 0.4 ? ['0', '1'] : ['0.5', '0.5'];
   const ly = st.lightX < 0.4 ? ['0.2', '0.4'] : st.lightY > 0.5 ? ['1', '0'] : ['0', '1'];

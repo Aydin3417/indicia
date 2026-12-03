@@ -34,9 +34,12 @@ export default function DeskTabs() {
     <View style={{ flex: 1, backgroundColor: color.bg }}>
       {/* toasts land under the strip, never over it (PLAYTEST_V4 §7.4). Wave 10: the coach line no longer sits here;
           it is a tip drawn over the tabs that points at its target (CoachTip) */}
-      <ToastGuard edge="top">
-        <TopStrip view={view} />
-      </ToastGuard>
+      {/* W24-N: above the tabs, so the Clock star's line can hang over the page instead of pushing it down */}
+      <View style={{ zIndex: 20, elevation: 20 }}>
+        <ToastGuard edge="top">
+          <TopStrip view={view} />
+        </ToastGuard>
+      </View>
       <Tabs
         screenOptions={{ headerShown: false, sceneStyle: { backgroundColor: color.bg } }}
         tabBar={(p) => (
