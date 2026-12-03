@@ -16,20 +16,24 @@ script. When the UI changes, rebuild the screenshots; nothing here is hand-edite
 
 ## The six screenshots
 
-The first two sell the fantasy; the next four prove there is a real game under it. All captures are from painted
-cases (The Kessler Workshop and The Voicemail; the dossier closes those two and Ash and Glaze).
+The first two sell the fantasy; the next three prove there is a real game under it; the last one sells the shelf.
+Shots 1, 3 and 5 are from The Kessler Workshop and 2 and 4 from The Voicemail (both painted); shot 6 is the Plus case
+list on the subscription page (covers, kind, difficulty, length and the catalogue hook line of all five Plus cases).
 
 | # | Screen and state | EN headline | TR headline |
 |---|---|---|---|
-| 1 | Kessler: interview with Leo Brandt (a suspect, not the culprit), the moment his "home all evening" breaks against his bicycle's tracks (a live present: CRACKED stamp, the claim struck through) | Every lie leaves a mark. | Yalanı yüzüne vur. |
+| 1 | Kessler: interview with Leo Brandt (a suspect, not the culprit), the moment his "home all evening" breaks against his bicycle's tracks (CRACKED stamp over the portrait, caught at full ink) | Every lie leaves a mark. | Yalanı yüzüne vur. |
 | 2 | The Voicemail: the cottage in the dark, zoomed in, torch beam held on the stair top (tone lifted by `LIFT` in compose.py so it reads as a thumbnail) | Search the dark. | Karanlıkta iz sür. |
-| 3 | Kessler: the case board at the end of day one, panned onto the middle suspects | Pull every thread. | Bütün ipler sende. |
+| 3 | Kessler: the Case Board at the end of day one, panned onto Miriam and Leo, Leo's cracked statement and his said-cards | Pull every thread. | Bütün ipler sende. |
 | 4 | The Voicemail: "the fall" (how it happened, not who) filed from a full draft, the stamp landing | No hunches. Only proof. | Tahmin yok, kanıt var. |
-| 5 | Kessler: the finale's line-up before anyone is accused | Name the killer. | Katili sen söyle. |
-| 6 | The career dossier after three closed cases | Earn your badge. | Rütbeni kazan. |
+| 5 | Kessler: the finale's line-up ("Who did it?", all four suspects, nobody picked) | Name the killer. | Katili sen söyle. |
+| 6 | The Plus case shelf on `/premium` as a Plus player (so no price shows), scrolled to "The cases in Plus" | Eight cases. One truth each. | Sekiz dava, tek gerçek. |
 
-Play feature graphic (1024×500): `shots/<lang>/play/feature-1024x500.jpg`, the title key art with the wordmark and
-shot 1's line.
+`dossier` (the career dossier after three closed cases) is still captured but no longer composed; put it back in
+`SHOTS` in compose.py to use it.
+
+Play feature graphic (1024×500): `shots/<lang>/play/feature-1024x500.jpg`, the title key art with the wordmark,
+shot 1's line and "8 cases · 3 free to the end" (`FEATURE`, `FEATURE_SUB`).
 
 Headlines and the line under them are in `HEADLINES` in `scripts/store/compose.py`.
 
@@ -43,11 +47,15 @@ Store screenshots must never give a case away. Before uploading, look at every s
 - [ ] Taken together, the six shots do not keep pointing at one suspect.
 - [ ] Headlines name nobody.
 
-Two automatic checks back this up and fail the build: `capture.ts` has a **spoiler guard**. For each case a shot
-uses, it plays the case to the end once and collects the confession, the verdict and every confirmed deduction whose
-answer names the culprit (conclusion, stamp text, and the facts filed in it). After each shot is set up, the text in
-the viewport must contain none of it. `compose.py` refuses headlines with case names or "confess/motive" words
-(`CHECK_HEADLINES`). The guard reads text only; a portrait cannot be checked by it, so the checklist still applies.
+Two automatic checks back this up and fail the build: `capture.ts` has a **spoiler guard**. Before any shot it plays
+**every case in the catalogue** (all eight, the tutorial included, so case 7 `skarvoy-station` / Jorunn and case 8
+`reperbanen-post` / Gunnar too) to the end once per language and collects the confession, the verdict and every
+confirmed deduction whose answer names the culprit (conclusion, stamp text, and the facts filed in it). After each
+shot is set up, the text in the viewport must contain none of it, for any case, not only the ones the shot plays (a
+shot like the Plus shelf shows every case's title). `--selftest` proves it bites: for every case it opens the closed
+case's verdict screen and expects the guard to refuse it. `compose.py` refuses headlines (and the feature graphic's
+lines) that name any case's culprit or victim, whole words, or carry "confess/motive" words (`CHECK_HEADLINES`). The
+guard reads text only; a portrait cannot be checked by it, so the checklist still applies.
 
 ## Rebuild
 
@@ -56,24 +64,29 @@ Chromium headless shell if one is installed (`%LOCALAPPDATA%\ms-playwright`, `~/
 executable in `STORE_CHROME`. Nothing is downloaded.
 
 ```powershell
-npx tsx scripts/store/capture.ts            # starts its own API (:8885, temp data) and Metro web (:8235), ~3–6 min
+npx tsx scripts/store/capture.ts            # starts its own API (:8885, temp data) and Metro web (:8235), ~4–8 min
+npx tsx scripts/store/capture.ts --selftest # the guard refuses every case's verdict screen (no shots written)
 python scripts/store/compose.py             # writes docs/store/shots/
 ```
 
 Options for `capture.ts`:
 
 - `--lang=en` or `--lang=tr`: one language only
-- `--only=lie,scene`: only some shots (names: lie, scene, board, deduction, finale, dossier)
+- `--only=lie,scene`: only some shots (names: lie, scene, board, deduction, finale, shelf, dossier)
 - `--metro-ready`: a Metro web server is already running on :8235 with `EXPO_PUBLIC_API_URL=http://localhost:8885`
   (saves the 1–2 min first bundle when iterating)
 - `--keep`: keep the temporary API data directory
-- `STORE_API_PORT`, `STORE_WEB_PORT`: other ports
+- `STORE_API_PORT`, `STORE_WEB_PORT`, `STORE_CDP_PORT` (Chromium's debugging port, default 9335): other ports
+- `STORE_BOARD_DX`/`STORE_BOARD_DY` (board pan, CSS px), `STORE_LIE_MS` (how long after the CRACKED stamp is at full
+  ink shot 1 is taken; the break beat lasts about a second), `STORE_SHELF_LIFT`, `STORE_BEAM_X`/`STORE_BEAM_Y`
 
 How it reaches the states: the API runs in-process with dev auth, every shot gets its own fresh player with Plus, and
 the case's authored ideal path (`def.v2.idealPath`, the one `validate:cases` proves) is replayed over HTTP up to the
 step the shot needs. The browser is then seeded through `localStorage` (dev token, language, onboarded, coach marks
 seen, briefing read, sound off) and opened on the route. Shots 1 and 4 act through the real UI (the present in the
-interview; filing a deduction from a seeded draft) so the stamps are on screen. Nothing in `app/` or `src/` has a capture hook; if a screen's text or test ids
+interview; filing a deduction from a seeded draft) so the stamps are on screen; shot 1 is taken inside the shot, the
+moment the stamp is at full ink. Shot 5 taps "Choose the accused" to reach the line-up and stops there. Shot 6 hides
+the dashed "Development build" note, which only the test store shows (a shipped build never has it). Nothing in `app/` or `src/` has a capture hook; if a screen's text or test ids
 change, fix the selectors in `capture.ts`.
 
 Everything the script starts (API, Metro and its workers, Chromium) is stopped when it ends, also on failure.

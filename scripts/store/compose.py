@@ -43,7 +43,7 @@ STAMP = (140, 47, 51)
 #
 # order = store order. The first two sell the fantasy; the rest prove the depth.
 # `hl` is the headline; words wrapped in *stars* are set in brass. `sub` is one quiet mono line under it.
-SHOTS = ["lie", "scene", "board", "deduction", "finale", "dossier"]
+SHOTS = ["lie", "scene", "board", "deduction", "finale", "shelf"]
 HEADLINES = {
     "en": {
         "lie":       {"hl": "Every lie\nleaves a *mark.*",   "sub": "Catch them out mid-interrogation"},
@@ -51,6 +51,7 @@ HEADLINES = {
         "board":     {"hl": "Pull every\n*thread.*",         "sub": "Your case board builds itself as you work"},
         "deduction": {"hl": "No hunches.\nOnly *proof.*",    "sub": "File deductions. The case stamps them true"},
         "finale":    {"hl": "Name the\n*killer.*",          "sub": "Accuse one. Prove it, round by round"},
+        "shelf":     {"hl": "Eight cases.\n*One truth* each.", "sub": "Three free to the end. Five in Plus"},
         "dossier":   {"hl": "Earn your\n*badge.*",           "sub": "Ranks, stars and commendations"},
     },
     "tr": {
@@ -59,6 +60,7 @@ HEADLINES = {
         "board":     {"hl": "Bütün ipler\n*sende.*",         "sub": "Pano, sen çalıştıkça kendini kurar"},
         "deduction": {"hl": "Tahmin yok,\n*kanıt* var.",     "sub": "Çıkarımını dosyala, dava mühürlesin"},
         "finale":    {"hl": "Katili\n*sen* söyle.",          "sub": "Birini suçla, tur tur kanıtla"},
+        "shelf":     {"hl": "Sekiz dava,\n*tek* gerçek.",     "sub": "Üçü baştan sona ücretsiz, beşi Plus'ta"},
         "dossier":   {"hl": "Rütbeni\n*kazan.*",             "sub": "Rütbe, yıldız ve nişanlar"},
     },
 }
@@ -68,20 +70,35 @@ HEADLINES = {
 LIFT = {"scene": 0.72}
 
 # words a headline or sub-line must never carry: a culprit's or victim's name would give a case away
-CHECK_HEADLINES = ["clara", "kessler", "miriam", "jonas", "leo", "thomas", "confess", "confession", "itiraf", "motive", "sebep", "culprit"]
+# (every case's culprit and victim, all eight cases; whole words, so "ada" does not catch "adada")
+CHECK_HEADLINES = [
+    "clara", "kessler", "miriam", "jonas", "leo", "thomas",          # 1 The Kessler Workshop
+    "ada", "hendrik", "saar",                                         # 0 First Watch (tutorial)
+    "oskar", "agnes", "vos",                                          # 3 Ash and Glaze
+    "maren", "elin", "sundby",                                        # 4 The Voicemail
+    "simon", "ekdahl", "vera", "lindahl",                             # 5 Nothing Was Stolen
+    "viggo", "tor", "brenna",                                         # 6 First Snow
+    "jorunn", "rakel", "hovde",                                       # 7 Night Passage
+    "gunnar", "fjell", "halvor", "tangen",                            # 8 Return to Sender
+    "confess", "confession", "itiraf", "motive", "sebep", "culprit", "suçlu",
+]
 
 
 def check_headlines():
-    for lang, shots in HEADLINES.items():
-        for shot, h in shots.items():
-            text = (h["hl"] + " " + h["sub"]).lower()
-            bad = [w for w in CHECK_HEADLINES if w in text]
-            if bad:
-                raise SystemExit(f"spoiler rule: {lang}/{shot} headline mentions {bad}")
+    import re
+    texts = [(f"{lang}/{shot}", h["hl"] + " " + h["sub"]) for lang, shots in HEADLINES.items() for shot, h in shots.items()]
+    texts += [(f"{lang}/feature", line) for lang, line in FEATURE.items()] + [(f"{lang}/feature-sub", line) for lang, line in FEATURE_SUB.items()]
+    for where, raw in texts:
+        text = raw.replace("*", "").lower()
+        bad = [w for w in CHECK_HEADLINES if re.search(r"(?<![a-zçğıöşü])" + re.escape(w) + r"(?![a-zçğıöşü])", text)]
+        if bad:
+            raise SystemExit(f"spoiler rule: {where} headline mentions {bad}")
 
 
 # the Play feature graphic (1024x500): key art, wordmark, one line
 FEATURE = {"en": "Every lie leaves a *mark.*", "tr": "Yalanı *yüzüne* vur."}
+# one quiet mono line under it: what the game is, in numbers that the catalogue backs (3 free + 5 Plus)
+FEATURE_SUB = {"en": "8 cases · 3 free to the end", "tr": "8 dava · 3'ü baştan sona ücretsiz"}
 
 
 def feature_graphic(lang: str) -> Image.Image:
@@ -105,9 +122,19 @@ def feature_graphic(lang: str) -> Image.Image:
     d = ImageDraw.Draw(img)
     cx = int(W * 0.29)
     wordmark(d, cx, 120, 64)
-    y = headline(d, FEATURE[lang], cx, 232, 46, int(W * 0.50))
-    rule(d, cx, y + 22, 44)
+    y = headline(d, FEATURE[lang], cx, 222, 46, int(W * 0.50))
+    rule(d, cx, y + 18, 44)
+    f = font(F_MONO, 17)
+    sub = caps(FEATURE_SUB[lang], lang)
+    d.text((cx - d.textlength(sub, font=f) / 2, y + 46), sub, font=f, fill=DIM)
     return img
+
+
+def caps(text: str, lang: str) -> str:
+    """upper case by the language's rules: Turkish i → İ and ı → I (str.upper() would turn "ücretsiz" into ÜCRETSIZ)"""
+    if lang == "tr":
+        text = text.replace("i", "İ").replace("ı", "I")
+    return text.upper()
 
 
 def font(path: str, size: int) -> ImageFont.FreeTypeFont:
@@ -232,7 +259,7 @@ def compose(lang: str, shot: str, idx: int, W: int, H: int, layout: dict) -> Ima
     rule(d, cx, y + 8, int(W * 0.07))
     y += int(layout["hl"] * 0.38)
     f = font(F_MONO, layout["sub"])
-    sub = h["sub"].upper()
+    sub = caps(h["sub"], lang)
     d.text((cx - d.textlength(sub, font=f) / 2, y), sub, font=f, fill=DIM)
     y += int(layout["sub"] * 2.4)
 
