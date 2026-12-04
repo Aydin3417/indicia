@@ -32,7 +32,8 @@ What the code already does, so you don't redo it:
    ```
    `supabase/config.toml` is already in the repo. It holds `verify_jwt = false` for the `api` function and turns on
    anonymous sign-ins for local runs.
-3. Apply the schema (migrations 0001–0004):
+3. Apply the schema (migrations 0001–0006; 0006 takes every write privilege away from the client roles — all writes go
+   through the function with the service role):
    ```sh
    supabase db push
    ```
@@ -117,6 +118,10 @@ the cases are no longer validated per isolate.
    - offering `default` with the monthly and annual packages.
 3. Copy the public SDK keys into the EAS env as `EXPO_PUBLIC_REVENUECAT_IOS_KEY` and `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`.
 4. Copy the secret API key (v1) into `REVENUECAT_SECRET_KEY` (step 3).
+   - W29-M: optionally a free trial / intro offer on the annual product. The paywall words it from the store's own data
+     ("1 week free, then ₺449,99 a year") and only shows it to a player the store says is eligible.
+   - Products need a price in every storefront you sell in (TRY, EUR, USD …); the app shows the store's formatted price
+     as it is and never converts it.
 5. Integrations → Webhooks:
    - URL `https://<ref>.supabase.co/functions/v1/api/webhooks/revenuecat`;
    - Authorization header = exactly the `REVENUECAT_WEBHOOK_AUTH` value.
@@ -125,12 +130,17 @@ the cases are no longer validated per isolate.
 6. App identity: the app configures the SDK once, with our user id as the RevenueCat app user id (`src/state/hq.ts` →
    `store.configure`). It calls `logIn` when the player changes, and asks the server to re-check when the customer info
    changes. Nothing to set.
-7. Sandbox test (App Store sandbox / StoreKit config, Play license testers):
+7. Project settings → **Restore behavior: "Transfer to new App User ID"** (the default). Players are anonymous, so a
+   reinstall or a new phone is a new app user id; Restore must move the subscription to it (`TRANSFER` webhook).
+8. Sandbox test (App Store sandbox testers in App Store Connect → Users and Access → Sandbox; Play license testers in
+   Play Console → Setup → License testing). The full checklist with expected results is in `docs/handoff/W29-M.md`:
    - purchase → Plus within seconds (the app syncs, and the webhook confirms);
-   - renewal (sandbox renews fast);
-   - cancel → Plus stays until expiry;
+   - Ask to Buy (sandbox "Ask to Buy" / Play "slow test card") → "waiting for approval", Plus arrives by itself;
+   - renewal (sandbox renews fast); billing retry and grace period (turn on Billing Grace Period in App Store Connect);
+   - cancel → Plus stays until expiry; a Plus case opened before expiry stays playable after it;
    - refund → Plus ends;
-   - restore on a second device → `TRANSFER` moves Plus.
+   - delete the app, reinstall, Restore → Plus comes back on the new anonymous id (`TRANSFER`);
+   - Restore on a store account that never bought → "No Detective Plus subscription found".
 
 ## 6. App build (EAS)
 
@@ -160,11 +170,15 @@ the cases are no longer validated per isolate.
       `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` and the local anon key.
 - [ ] Concurrency in the real database: two devices in one co-op room tapping at once. Both actions must show up.
       Edge logs may show a `RevConflict` retry, which is fine; a 409 `busy` should be rare.
-- [ ] Account deletion: Settings → delete account. The UI button is not built yet; until then use
-      `curl -X DELETE …/api/me` with the player's token. Check that the user is gone from Authentication → Users, and
-      that their rows are gone.
+- [ ] Account deletion: Settings → "Delete my account and data" (two taps). Check that the user is gone from
+      Authentication → Users, that their rows are gone, and that the RevenueCat customer is gone (Customers search).
+- [ ] Data copy: Settings → Privacy and your data → "Get a copy of my data" (`GET /api/me/export`).
 - [ ] `select * from ai_cost_daily` and the Edge logs (cold-start CPU, p95 latency) after the first day.
-- [ ] The privacy policy names Supabase (EU) and Mixpanel (EU), and says how deletion works.
+- [ ] The privacy policy names Supabase (EU) and Mixpanel (EU), and says how deletion works: fill the placeholders in
+      `docs/legal/privacy.en.md` / `privacy.tr.md`, host them as `<site>/privacy.html` and `<site>/terms.html`, and set
+      `EXPO_PUBLIC_LEGAL_URL=<site>` (falls back to `EXPO_PUBLIC_SHARE_URL`; `src/purchases/legal.ts`). Put the same
+      links in App Store Connect / Play Console and the App Store description (Apple 3.1.2 wants them in the metadata
+      too). Unset, the paywall's privacy link opens the in-app copy and Terms opens Apple's standard EULA.
 
 ## Every later release
 
