@@ -26,6 +26,39 @@ export const color = {
   overlay: 'rgba(8,9,10,0.72)',
 } as const;
 
+/**
+ * W27-A: the desk's materials (src/components/paper.tsx). Paper and card stock, folder board, brass and the steel of
+ * the filing cabinet, and the inks that go on them. Kept apart from `color` so the dark chrome stays as it is.
+ */
+export const material = {
+  /** an index card or a typed form: a shade whiter than the document paper */
+  index: '#EEEAE0',
+  /** a carbon copy / duty slip: a shade greyer */
+  carbon: '#DAD4C6',
+  manila: '#C7B48A',
+  manilaEdge: '#A48F63',
+  manilaDark: '#8E7B55',
+  /** the burgundy pressboard of a Plus file */
+  pressboard: '#5A2E2D',
+  pressboardEdge: '#3E1F1F',
+  /** the grey-green board of a closed file */
+  slate: '#56605A',
+  slateEdge: '#3D4540',
+  brass: '#B08D57',
+  brassHi: '#E0C48D',
+  brassLo: '#6A5230',
+  steel: '#262B2E',
+  steelHi: '#373D41',
+  steelLo: '#16191B',
+  felt: '#17191A',
+  /** the dark showing through a punched hole or a perforation */
+  hole: '#0C0D0E',
+  /** typewriter ribbon: a little lighter and warmer than the pen ink */
+  typed: '#2B2722',
+  pencil: '#6A675E',
+  redPencil: '#A13A3A',
+} as const;
+
 export const font = {
   serif: 'Newsreader_500Medium',
   serifItalic: 'Newsreader_400Regular_Italic',
@@ -46,8 +79,14 @@ export const touch = { min: 44 } as const;
 /** Motion timings shared by the juice components (src/feel/juice.tsx). */
 export const motion = { fast: 140, base: 220, slow: 420, stamp: 380, star: 260 } as const;
 
+/**
+ * W27-A: three registers instead of one mono-caps voice.
+ * - printed (eyebrow): small sans capitals, the label printed on a form or a drawer
+ * - typed (`typed`): IBM Plex Mono, only for what a typewriter would have written (case numbers, forms, slips)
+ * - written (`quote`, `signature`): Newsreader italic, a person's hand or voice
+ */
 export const type = {
-  eyebrow: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1.6, color: color.textFaint, textTransform: 'uppercase' as const },
+  eyebrow: { fontFamily: font.sansMedium, fontSize: 11, letterSpacing: 1.3, color: color.textFaint, textTransform: 'uppercase' as const },
   display: { fontFamily: font.serif, fontSize: 34, lineHeight: 38, color: color.text, letterSpacing: -0.4 },
   title: { fontFamily: font.serif, fontSize: 24, lineHeight: 29, color: color.text },
   heading: { fontFamily: font.sansBold, fontSize: 15, lineHeight: 20, color: color.text, letterSpacing: 0.1 },
@@ -58,6 +97,10 @@ export const type = {
   small: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textDim },
   mono: { fontFamily: font.mono, fontSize: 13, lineHeight: 19, color: color.text },
   quote: { fontFamily: font.serifItalic, fontSize: 17, lineHeight: 25, color: color.text },
+  /** typewriter on paper */
+  typed: { fontFamily: font.mono, fontSize: 12.5, lineHeight: 19, color: material.typed },
+  /** a hand-written name or note */
+  signature: { fontFamily: font.serifItalic, fontSize: 30, lineHeight: 36, color: color.text },
 } as const;
 
 /** Timeline lanes. Suspect lanes fall back to their portrait tone. */

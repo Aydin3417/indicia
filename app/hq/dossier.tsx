@@ -12,11 +12,14 @@ import { api, ApiFailure } from '../../src/api/client';
 import { toast } from '../../src/state/toasts';
 import { PageSkeleton } from '../../src/components/Skeleton';
 import { useLocale, useT } from '../../src/i18n';
-import { CaseFiles, Commendations, InkName, Insignia, RankLadder, ServiceTotals } from '../../src/features/career/Career';
-import { color, font, space } from '../../src/theme/tokens';
+import { CaseFiles, Commendations, InkName, Insignia, PaperInkName, RankLadder, ServiceTotals } from '../../src/features/career/Career';
+import { MarginLabel, PaperSlip, Typed } from '../../src/components/paper';
+import { useShellT } from '../../src/i18n/shell';
+import { color, font, material, space } from '../../src/theme/tokens';
 
 export default function Dossier() {
   const t = useT();
+  const st = useShellT();
   const locale = useLocale();
   const { profile, cases, error, refresh } = useHq();
   const [name, setName] = useState('');
@@ -72,26 +75,48 @@ export default function Dossier() {
 
   return (
     <Screen texture="desk">
+      {/* W27-A: the personnel file: a typed sheet clipped together, the rank patch in a photo-corner slot, the name
+          in the rank's pen and the service record as a ruled form */}
       <View style={{ marginTop: space.xl }}>
-        {/* the rank, as the patch on the shoulder (assets/art/ranks, one per rank_0 … rank_5) */}
-        {/* W22-M: the gold laurel frames it at the top rank (a rank perk) */}
-        <View style={{ position: 'absolute', right: 0, top: 0 }}><Insignia rankIndex={profile.rankIndex} label={profile.rank} /></View>
         <Eyebrow>{t('dossier.eyebrow')}</Eyebrow>
-        {/* W22-M: the name in the pen the rank allows */}
-        <InkName rankIndex={profile.rankIndex} style={{ marginTop: space.sm, marginRight: 100 }} name={heading.title} />
-        <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.md }}>
-          {heading.rankLine ? <Tag label={profile.rank} tint={color.text} /> : null}
-          {profile.plan === 'plus' ? <Tag label={t('hq.planPlusName')} tint={color.amber} /> : null}
-        </View>
-        {profile.nextRank ? (
-          <T v="small" style={{ marginTop: space.md }}>{t('dossier.nextRank', { n: profile.nextRank.needed, rank: profile.nextRank.name })}</T>
-        ) : null}
+        <PaperSlip fastener="clip" style={{ marginTop: space.md }}>
+          <View style={s.sheetHead}>
+            <Typed size={10} caps dim numberOfLines={2} style={{ flex: 1 }}>{t('hq.eyebrow')}</Typed>
+            {profile.plan === 'plus' ? <Typed size={10} caps red numberOfLines={1}>{t('hq.planPlusName')}</Typed> : null}
+          </View>
+          <View style={s.sheetRule} />
+          <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }}>
+            {/* the rank, as the patch on the shoulder (assets/art/ranks); W22-M: the gold laurel frames it at the top rank */}
+            <View style={s.photoSlot}>
+              <Insignia rankIndex={profile.rankIndex} size={72} label={profile.rank} />
+              <View style={[s.corner, { top: -3, left: -3, borderTopWidth: 6, borderLeftWidth: 6 }]} />
+              <View style={[s.corner, { top: -3, right: -3, borderTopWidth: 6, borderRightWidth: 6 }]} />
+              <View style={[s.corner, { bottom: -3, left: -3, borderBottomWidth: 6, borderLeftWidth: 6 }]} />
+              <View style={[s.corner, { bottom: -3, right: -3, borderBottomWidth: 6, borderRightWidth: 6 }]} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Typed size={9.5} caps red>{t('dossier.name')}</Typed>
+              {/* W22-M: the name in the pen the rank allows */}
+              <PaperInkName rankIndex={profile.rankIndex} name={heading.title} style={{ marginTop: 2 }} />
+              <View style={s.nameRule} />
+              <MarginLabel label={st('shell.dossier.photo')} style={{ marginTop: space.sm }}>{profile.rank}</MarginLabel>
+            </View>
+          </View>
+          {profile.nextRank ? (
+            <Typed size={11.5} dim style={{ marginTop: space.md }}>{t('dossier.nextRank', { n: profile.nextRank.needed, rank: profile.nextRank.name })}</Typed>
+          ) : null}
+          {career ? (
+            <View style={{ marginTop: space.md }}>
+              <Typed size={9.5} caps red style={{ marginBottom: 4 }}>{t('career.record')}</Typed>
+              <ServiceTotals career={career} paper />
+            </View>
+          ) : null}
+        </PaperSlip>
       </View>
 
       {career ? (
         <>
           {/* W22-M: the dossier as a trophy case */}
-          <Section title={t('career.record')}><ServiceTotals career={career} /></Section>
           <Commendations career={career} />
           <CaseFiles career={career} rankIndex={profile.rankIndex} caseNumbers={caseNumbers} />
         </>
@@ -155,5 +180,10 @@ const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   ledger: { flexDirection: 'row', gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border, paddingVertical: space.lg },
   thumb: { borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge },
-  input: { flex: 1, borderBottomWidth: 1, borderColor: color.border, paddingVertical: 8, fontFamily: font.sans, fontSize: 16, color: color.text },
+  input: { flex: 1, borderBottomWidth: 1, borderColor: color.textFaint, paddingVertical: 8, fontFamily: font.mono, fontSize: 15, letterSpacing: 0.4, color: color.text },
+  sheetHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  sheetRule: { height: 1, backgroundColor: 'rgba(140,47,51,0.4)', marginTop: space.sm, marginBottom: space.md },
+  photoSlot: { padding: 4, backgroundColor: '#F4F1EA', borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, transform: [{ rotate: '1.5deg' }] },
+  corner: { position: 'absolute', width: 12, height: 12, borderColor: material.typed, opacity: 0.85 },
+  nameRule: { height: 1, backgroundColor: 'rgba(30,29,27,0.4)', marginTop: 2 },
 });

@@ -143,7 +143,8 @@ export function DeskSkeleton({ label }: { label?: string }) {
 const s = StyleSheet.create({
   screen: { flex: 1, backgroundColor: color.bg },
   column: { flex: 1, width: '100%', maxWidth: 760, alignSelf: 'center' },
-  bone: { backgroundColor: color.elevated },
+  // W27-A: warm card stock in the dark, not a grey UI block
+  bone: { backgroundColor: '#2A2823', borderWidth: StyleSheet.hairlineWidth, borderColor: '#36332C' },
   slow: {
     position: 'absolute', left: space.lg, right: space.lg, bottom: space.xxxl + space.xl, alignSelf: 'center', alignItems: 'center',
     paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: radius.lg, backgroundColor: 'rgba(17,19,21,0.92)',

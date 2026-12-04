@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Card, ErrorState, Eyebrow, Screen, T, Tag } from '../../src/components/ui';
+import { ErrorState, Eyebrow, Screen, T } from '../../src/components/ui';
+import { Folder, PaperClip, RubberStamp, Typed } from '../../src/components/paper';
 import { ListSkeleton } from '../../src/components/Skeleton';
 import { Icon } from '../../src/components/Icon';
 import { Stars } from '../../src/components/Stars';
@@ -10,12 +11,19 @@ import { coverArt } from '../../src/art';
 import { DrawnCover } from '../../src/art/fallback';
 import { useHq, difficultyLabel, caseStars } from '../../src/state/hq';
 import { libraryOrder, newCaseId } from '../../src/state/catalog';
-import { useT } from '../../src/i18n';
-import { color, space } from '../../src/theme/tokens';
+import { useShellT } from '../../src/i18n/shell';
+import type { CaseSummary } from '../../shared/api';
+import { color, font, material, space } from '../../src/theme/tokens';
 import { Appear } from '../../src/feel/juice';
 
+/**
+ * The records office. W27-A: every case is a file folder seen from above, its number typed on the tab, the cover
+ * clipped on as a photograph, the title on an index label, difficulty and length typed along the foot and the stars
+ * as brass studs. Its state is a rubber stamp on the label (NEW, IN PROGRESS, CLOSED, PLUS). Plus files are burgundy
+ * pressboard, closed ones grey board, the rest manila. A folder lifts when pressed and opens with a paper sound.
+ */
 export default function CaseLibrary() {
-  const t = useT();
+  const t = useShellT();
   const { cases, error, refresh } = useHq();
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
   if (error && !cases) return <ErrorState message={error} onRetry={refresh} />;
@@ -30,39 +38,11 @@ export default function CaseLibrary() {
         <Eyebrow>{t('cases.eyebrow')}</Eyebrow>
         <T v="display" style={{ marginTop: space.sm }}>{t('cases.title')}</T>
       </View>
-      <View style={{ gap: space.md }}>
+      <View style={{ gap: space.lg }}>
         {/* W26-L: the files come out of the cabinet one after another (fade + small lift; reduce motion: fade only) */}
         {ordered.map((c, i) => (
           <Appear key={c.id} delay={60 + Math.min(i, 6) * 70}>
-          <Card onPress={() => router.push(`/case/${c.id}`)} accent={c.session?.status === 'active' ? color.burgundyBright : undefined} style={[{ padding: space.md }, c.tier === 'plus' && s.plus]}>
-            <View style={s.top}>
-              {coverArt(c.id) ? <ArtBox art={coverArt(c.id)} width={92} height={124} style={s.thumb} />
-                : <DrawnCover caseId={c.id} caseNumber={c.caseNumber} width={92} height={124} clearTop={0.04} clearBottom={0.04} style={s.thumb} />}
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <View style={s.row}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexShrink: 1 }}>
-                    <Eyebrow style={{ flexShrink: 1 }}>{c.caseNumber}</Eyebrow>
-                    {c.id === fresh ? <Tag label={t('w15.cases.new')} tint={color.burgundyBright} /> : null}
-                  </View>
-                  {c.locked ? <Icon name="lock" size={16} tint={color.textFaint} /> : caseStars(c) !== undefined ? <Stars count={caseStars(c)!} /> : null}
-                </View>
-                <T v="title" style={{ marginTop: 4, fontSize: 21, lineHeight: 25 }}>{c.title}</T>
-                <T v="small" style={{ marginTop: 2, color: color.textFaint }} numberOfLines={1}>{c.category}</T>
-                <T v="bodyDim" style={{ marginTop: space.sm, fontSize: 13.5, lineHeight: 19 }} numberOfLines={3}>{c.tagline}</T>
-              </View>
-            </View>
-            <View style={[s.row, { marginTop: space.md, justifyContent: 'flex-start', gap: space.sm, flexWrap: 'wrap' }]}>
-              {/* wave 10 (ui.md F3): at most three tags — one status, then difficulty and length */}
-              {[
-                c.locked ? <Tag key="s" label={t('hq.planPlusName')} tint={color.amber} />
-                  : c.session?.status === 'active' ? <Tag key="s" label={t('hq.inProgress')} tint={color.burgundyBright} />
-                  : c.session?.status === 'closed' ? <Tag key="s" label={t('cases.closed')} tint={color.greenBright} />
-                  : c.tutorial ? <Tag key="s" label={t('cases.tutorial')} tint={color.amber} /> : null,
-                <Tag key="d" label={difficultyLabel(c.difficulty)} />,
-                <Tag key="m" label={t('cases.minutes', { from: c.durationMinutes[0], to: c.durationMinutes[1] })} />,
-              ]}
-            </View>
-          </Card>
+            <CaseFolder c={c} fresh={c.id === fresh} />
           </Appear>
         ))}
       </View>
@@ -71,9 +51,64 @@ export default function CaseLibrary() {
   );
 }
 
+function CaseFolder({ c, fresh }: { c: CaseSummary; fresh: boolean }) {
+  const t = useShellT();
+  const closed = c.session?.status === 'closed';
+  const active = c.session?.status === 'active';
+  const tone = c.tier === 'plus' ? 'pressboard' : closed ? 'slate' : 'manila';
+  const footInk = tone === 'manila' ? material.typed : color.paper;
+  // wave 10 (ui.md F3): one status only
+  const stamp = c.locked ? { label: t('shell.premium.plusStamp'), tone: 'amber' as const }
+    : active ? { label: t('hq.inProgress'), tone: 'red' as const }
+    : fresh ? { label: t('w15.cases.new'), tone: 'red' as const }
+    : closed ? { label: t('cases.closed'), tone: 'green' as const }
+    : c.tutorial ? { label: t('cases.tutorial'), tone: 'ink' as const } : null;
+  const stars = caseStars(c);
+  return (
+    <Folder
+      tab={c.caseNumber}
+      tone={tone}
+      onPress={() => router.push(`/case/${c.id}`)}
+      accessibilityLabel={[c.title, stamp?.label].filter(Boolean).join(', ')}
+      testID={`case-folder-${c.id}`}
+    >
+      <View style={s.top}>
+        {/* the cover, clipped on as a photograph with a white print border */}
+        <View style={s.photo}>
+          {coverArt(c.id) ? <ArtBox art={coverArt(c.id)} width={80} height={107} />
+            : <DrawnCover caseId={c.id} caseNumber={c.caseNumber} width={80} height={107} clearTop={0.04} clearBottom={0.04} />}
+          <PaperClip style={s.clip} />
+        </View>
+        <View style={s.label}>
+          <Text style={s.title}>{c.title}</Text>
+          <Typed size={10.5} caps dim numberOfLines={1} style={{ marginTop: 2 }}>{c.category}</Typed>
+          <Text style={s.tagline} numberOfLines={3}>{c.tagline}</Text>
+          {stamp ? <RubberStamp label={stamp.label} tone={stamp.tone} size="sm" rotate={7} style={s.stamp} /> : null}
+        </View>
+      </View>
+      <View style={s.foot}>
+        <Typed size={10.5} caps style={{ color: footInk, flex: 1 }} numberOfLines={1}>
+          {t('shell.cases.meta', { difficulty: difficultyLabel(c.difficulty), from: c.durationMinutes[0], to: c.durationMinutes[1] })}
+        </Typed>
+        {c.locked ? <Icon name="lock" size={15} tint={footInk} /> : stars !== undefined ? <Stars count={stars} size={14} /> : null}
+      </View>
+    </Folder>
+  );
+}
+
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
   top: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  plus: { borderColor: 'rgba(184,154,98,0.55)' },
-  thumb: { borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, backgroundColor: '#0D0E0F' },
+  photo: {
+    padding: 3, backgroundColor: '#F2EEE4', transform: [{ rotate: '-2.2deg' }], marginTop: 2,
+    shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 5, shadowOffset: { width: 1, height: 3 }, elevation: 3,
+  },
+  clip: { position: 'absolute', top: -12, left: 12, transform: [{ rotate: '4deg' }] },
+  label: {
+    flex: 1, minWidth: 0, backgroundColor: material.index, paddingHorizontal: space.md, paddingTop: space.sm, paddingBottom: space.md, borderRadius: 2,
+    shadowColor: '#000', shadowOpacity: 0.22, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1,
+  },
+  title: { fontFamily: font.serifBold, fontSize: 19, lineHeight: 23, color: color.ink, paddingRight: 4 },
+  tagline: { fontFamily: font.serifItalic, fontSize: 14, lineHeight: 19, color: color.inkDim, marginTop: space.sm },
+  stamp: { position: 'absolute', right: 6, bottom: 4 },
+  foot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md, paddingTop: space.xs },
 });

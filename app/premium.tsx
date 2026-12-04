@@ -7,7 +7,12 @@ import { Button, ErrorState, Eyebrow, Hint, IconButton, Screen, T, Tag, tap } fr
 import { PageSkeleton } from '../src/components/Skeleton';
 import { Icon } from '../src/components/Icon';
 import { Scrim } from '../src/components/Scrim';
-import { StampIn } from '../src/feel/juice';
+import { StampIn, useReduceMotion } from '../src/feel/juice';
+import { RubberStamp, Typed } from '../src/components/paper';
+import { haptic } from '../src/feel';
+import { playSound } from '../src/sound';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Svg, { Line } from 'react-native-svg';
 import { coverArt } from '../src/art';
 import { DrawnCover } from '../src/art/fallback';
 import { api, ApiFailure } from '../src/api/client';
@@ -19,7 +24,7 @@ import { useLocale } from '../src/i18n';
 import { useShellT } from '../src/i18n/shell';
 import { PAYWALL_HERO_CASE } from '../src/theme/keyArt';
 import { keepTogether, paywallHero } from '../src/state/catalog';
-import { color, font, radius, space } from '../src/theme/tokens';
+import { color, font, material, radius, space } from '../src/theme/tokens';
 
 let configuredFor: string | null = null;
 
@@ -72,6 +77,8 @@ export default function Premium() {
   const [chosen, setChosen] = useState<string | null>(null);
   const [busy, setBusy] = useState<'buy' | 'restore' | null>(null);
   const [terms, setTerms] = useState(false);
+  // W27-A: the PLUS stamp that lands on the chosen coupon when the button is pressed (a new key each press)
+  const [stamped, setStamped] = useState(0);
   const tracked = useRef(false);
 
   // opened straight from a link: load the catalogue so the hero can be the actual Plus case
@@ -117,6 +124,7 @@ export default function Premium() {
   const buy = async () => {
     const plan = plans?.find((p) => p.id === chosen);
     if (!plan) return;
+    setStamped((n) => n + 1);
     setBusy('buy');
     api.event('purchase_started', { plan: plan.id, store: store.kind });
     try {
@@ -204,24 +212,24 @@ export default function Premium() {
         {!active ? (
           <>
             {plans.length === 0 ? <T v="bodyDim" style={{ marginTop: space.md }}>{t('premium.unavailable')}</T> : null}
-            <View style={{ gap: space.sm, marginTop: space.md }} accessibilityRole="radiogroup">
+            {/* W27-A: the plans are two printed subscription coupons; the chosen one is torn a little forward */}
+            <View style={{ gap: space.md, marginTop: space.lg }} accessibilityRole="radiogroup">
               {plans.map((p) => {
                 const on = chosen === p.id;
                 const month = p.period === 'year' ? perMonth(p.price) : null;
                 return (
-                  <Pressable key={p.id} onPress={() => { tap(); setChosen(p.id); }} style={({ pressed }) => [s.plan, on && s.planOn, pressed && s.planPressed]} accessibilityRole="radio" accessibilityState={{ checked: on }}>
-                    <View style={[s.radio, on && s.radioOn]}>{on ? <Icon name="check" size={12} tint={color.bg} weight={2.4} /> : null}</View>
-                    <View style={{ flex: 1, minWidth: 0 }}>
-                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
-                        {/* the store's own title, except the test store's plain English placeholders */}
-                        <T v="heading">{/^(annual|yearly|monthly)$/i.test(p.title.trim()) ? t(`premium.plan.${p.period}`) : p.title}</T>
-                        {p.period === PAYWALL.badgePeriod && plans.length > 1 ? <Tag label={t('premium.bestValue')} tint={color.amber} /> : null}
-                      </View>
-                      {/* per-month price in the player's language, computed here (the store note is English-only) */}
-                      {month ? <Hint style={{ marginTop: 2 }}>{t('shell.premium.perMonth', { price: month })}</Hint> : null}
-                    </View>
-                    <Text style={s.price}>{p.price}<Text style={s.per}> {t('premium.per', { period: t(`premium.period.${p.period}`) })}</Text></Text>
-                  </Pressable>
+                  <Coupon
+                    key={p.id}
+                    on={on}
+                    onPress={() => { tap(); playSound('page'); setChosen(p.id); }}
+                    title={/^(annual|yearly|monthly)$/i.test(p.title.trim()) ? t(`premium.plan.${p.period}`) : p.title}
+                    price={p.price}
+                    per={t('premium.per', { period: t(`premium.period.${p.period}`) })}
+                    month={month ? t('shell.premium.perMonth', { price: month }) : undefined}
+                    badge={p.period === PAYWALL.badgePeriod && plans.length > 1 ? t('premium.bestValue') : undefined}
+                    head={t('shell.premium.coupon')}
+                    stamp={on && stamped ? { key: stamped, label: t('shell.premium.plusStamp') } : undefined}
+                  />
                 );
               })}
             </View>
@@ -299,7 +307,61 @@ export default function Premium() {
   );
 }
 
+/**
+ * W27-A: a subscription coupon: a printed card with a dashed cut line, a stub with the tick box, the price typed in.
+ * The chosen coupon is pulled forward (a slight turn and lift, 180 ms; reduce motion: no movement) and takes the PLUS
+ * stamp when the subscribe button is pressed.
+ */
+function Coupon({ on, onPress, title, price, per, month, badge, head, stamp }: {
+  on: boolean; onPress: () => void; title: string; price: string; per: string; month?: string; badge?: string; head: string;
+  stamp?: { key: number; label: string };
+}) {
+  const reduce = useReduceMotion();
+  const k = useSharedValue(on ? 1 : 0);
+  useEffect(() => { k.value = reduce ? (on ? 1 : 0) : withTiming(on ? 1 : 0, { duration: 180, easing: Easing.out(Easing.cubic) }); }, [on, reduce, k]);
+  const st = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${-1.4 * k.value}deg` }, { translateY: -3 * k.value }, { scale: 1 + 0.012 * k.value }],
+    shadowOpacity: 0.25 + 0.3 * k.value,
+  }));
+  return (
+    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}, ${price} ${per}`}>
+      <Animated.View style={[s.coupon, !on && s.couponOff, st]}>
+        <View style={s.couponFrame}>
+          <View style={s.stub}>
+            <View style={[s.box, on && s.boxOn]}>{on ? <Icon name="check" size={13} tint={color.paper} weight={2.6} /> : null}</View>
+          </View>
+          <Svg width={2} height="100%" style={s.cut} pointerEvents="none">
+            <Line x1={1} y1={0} x2={1} y2={400} stroke={material.typed} strokeWidth={1.2} strokeDasharray="3 4" opacity={0.45} />
+          </Svg>
+          <View style={{ flex: 1, minWidth: 0, paddingVertical: space.md, paddingLeft: space.md, paddingRight: space.sm }}>
+            <Typed size={9} caps dim numberOfLines={1}>{head}</Typed>
+            <Typed size={13} caps style={{ marginTop: 3 }} numberOfLines={1}>{title}</Typed>
+            <Text style={s.couponPrice}>{price}<Text style={s.couponPer}> {per}</Text></Text>
+            {month ? <Typed size={11} dim>{month}</Typed> : null}
+          </View>
+        </View>
+        {badge ? <RubberStamp label={badge} tone="red" size="sm" rotate={8} style={s.badge} /> : null}
+        {stamp ? <StampIn key={stamp.key} label={stamp.label} tint={color.stamp} rotate={-12} size="lg" onDone={() => haptic('land')} style={s.couponStamp} /> : null}
+      </Animated.View>
+    </Pressable>
+  );
+}
+
 const s = StyleSheet.create({
+  coupon: {
+    backgroundColor: material.index, borderRadius: 3, padding: 5,
+    shadowColor: '#000', shadowRadius: 12, shadowOffset: { width: 0, height: 5 }, elevation: 4,
+  },
+  couponOff: { backgroundColor: material.carbon },
+  couponFrame: { flexDirection: 'row', borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(43,39,34,0.45)', borderRadius: 2, minHeight: 78 },
+  stub: { width: 48, alignItems: 'center', justifyContent: 'center' },
+  cut: { alignSelf: 'stretch' },
+  box: { width: 20, height: 20, borderWidth: 1.5, borderColor: material.typed, borderRadius: 2, alignItems: 'center', justifyContent: 'center' },
+  boxOn: { backgroundColor: color.stamp, borderColor: color.stamp },
+  couponPrice: { fontFamily: font.serifBold, fontSize: 24, lineHeight: 29, color: color.ink, marginTop: 2 },
+  couponPer: { fontFamily: font.mono, fontSize: 12, color: color.inkDim },
+  badge: { position: 'absolute', right: 12, top: 10 },
+  couponStamp: { position: 'absolute', right: 26, top: 22 },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: space.lg, paddingRight: space.xs },
   stamp: { position: 'absolute', right: space.lg, bottom: space.lg },
   body: { paddingHorizontal: space.lg, marginTop: -space.sm },

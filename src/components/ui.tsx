@@ -5,13 +5,16 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import * as Haptics from 'expo-haptics';
-import { color, font, radius, space, touch, type } from '../theme/tokens';
+import { color, font, material, radius, space, touch, type } from '../theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { usePrefs } from '../state/prefs';
 import { useT } from '../i18n';
 import { Textured } from '../art/components';
 import type { TextureName } from '../art';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { NoteTabs } from './paper';
+import { useShellT } from '../i18n/shell';
 import { Atmosphere } from './Atmosphere';
 
 export const tap = (kind: 'light' | 'medium' = 'light') => {
@@ -149,8 +152,8 @@ export function Chip({ label, tint = color.textDim, dot, style }: { label: strin
 }
 
 /** A helper sentence: sentence case, sans, faint. Use instead of mono caps for anything longer than a short label. */
-export function Hint({ children, style }: { children: ReactNode; style?: StyleProp<TextStyle> }) {
-  return <Text style={[type.hint, style]}>{children}</Text>;
+export function Hint({ children, style, numberOfLines }: { children: ReactNode; style?: StyleProp<TextStyle>; numberOfLines?: number }) {
+  return <Text style={[type.hint, style]} numberOfLines={numberOfLines}>{children}</Text>;
 }
 
 export function Card({ children, style, onPress, accent }: { children: ReactNode; style?: StyleProp<ViewStyle>; onPress?: () => void; accent?: string }) {
@@ -233,9 +236,12 @@ export function PaperText({ children, mono, dim, style, selectable }: { children
 }
 
 export function Stamp({ label, tint = color.stamp, rotate = -6, style }: { label: string; tint?: string; rotate?: number; style?: StyleProp<ViewStyle> }) {
+  // W27-A: a rubber stamp has a double rule (src/components/paper.tsx RubberStamp is the same look with more options)
   return (
     <View style={[s.stamp, { borderColor: tint, transform: [{ rotate: `${rotate}deg` }] }, style]}>
-      <Text style={[s.stampText, { color: tint }]}>{label}</Text>
+      <View style={[s.stampInner, { borderColor: tint }]}>
+        <Text style={[s.stampText, { color: tint }]}>{label}</Text>
+      </View>
     </View>
   );
 }
@@ -263,15 +269,44 @@ export function useSlow(ms = SLOW_MS) {
   return slow;
 }
 
+/**
+ * W27-A: the loading state is a typewriter at work: a slip in the roller, a line of type growing and the carriage
+ * running back and forth (UI-thread loop; reduce motion: the slip holds still with its line typed).
+ */
 export function Loading({ label }: { label?: string }) {
   const t = useT();
   const slow = useSlow();
   return (
     <View style={s.center}>
-      <ActivityIndicator color={color.textDim} />
-      <Hint style={{ marginTop: space.md }}>{label ?? t('common.loading')}</Hint>
+      <TypewriterSlip />
+      <Hint style={{ marginTop: space.lg }}>{label ?? t('common.loading')}</Hint>
       {/* the slow line keeps its place reserved, so nothing jumps when it appears */}
       <Hint style={{ marginTop: space.sm, opacity: slow ? 1 : 0, textAlign: 'center' }}>{t('common.slow')}</Hint>
+    </View>
+  );
+}
+
+export function TypewriterSlip({ width = 132 }: { width?: number }) {
+  const reduce = useReducedMotion();
+  const k = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (reduce) { k.value = 1; return; }
+    k.value = withRepeat(withSequence(withTiming(1, { duration: 1500, easing: Easing.linear }), withTiming(0, { duration: 260, easing: Easing.out(Easing.cubic) })), -1);
+  }, [reduce, k]);
+  const line = useAnimatedStyle(() => ({ width: 12 + k.value * (width - 44) }));
+  const carriage = useAnimatedStyle(() => ({ transform: [{ translateX: -k.value * (width - 44) }] }));
+  return (
+    <View style={{ width, alignItems: 'center' }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={[s.twSlip, { width: width - 24 }]}>
+        <View style={s.twRule} />
+        <View style={[s.twRule, { marginTop: 9, width: '62%' }]} />
+        <Animated.View style={[s.twLine, line]} />
+      </View>
+      <Animated.View style={[s.twCarriage, { width: width + 24 }, carriage]}>
+        <View style={s.twKnob} />
+        <View style={s.twBar} />
+        <View style={s.twKnob} />
+      </Animated.View>
     </View>
   );
 }
@@ -290,12 +325,26 @@ export function ErrorState({ message, onRetry, title, extra }: { message: string
     setBusy(true);
     try { await onRetry(); } catch { /* the screen shows the new error */ } finally { if (alive.current) setBusy(false); }
   };
+  const st = useShellT();
+  // W27-A: an index card pulled from the drawer, with an ink blot and a typed NOT ON FILE stamp
   return (
     <View style={s.center}>
-      <T v="title" style={{ textAlign: 'center' }}>{title ?? (message === t('common.network') ? t('common.netTitle') : t('common.unavailable'))}</T>
-      <T v="bodyDim" style={{ textAlign: 'center', marginTop: space.sm, maxWidth: 320 }}>{message}</T>
+      <View style={s.errCard}>
+        <Svg width={90} height={70} viewBox="0 0 90 70" style={s.errBlot} pointerEvents="none">
+          <Path d="M30 12 C44 2 66 8 70 24 C76 40 62 56 44 58 C26 60 10 50 12 34 C13 24 20 18 30 12 Z" fill={material.typed} opacity={0.1} />
+          <Circle cx={78} cy={14} r={4} fill={material.typed} opacity={0.1} />
+          <Circle cx={8} cy={60} r={2.5} fill={material.typed} opacity={0.12} />
+        </Svg>
+        <View style={s.errHead}>
+          <Text style={s.errMeta}>{st('shell.error.card')}</Text>
+          <Stamp label={st('shell.error.stamp')} rotate={-5} />
+        </View>
+        <View style={s.errRule} />
+        <Text style={s.errTitle}>{title ?? (message === t('common.network') ? t('common.netTitle') : t('common.unavailable'))}</Text>
+        <Text style={s.errText}>{message}</Text>
+      </View>
       {extra}
-      {onRetry ? <Button label={t('common.retry')} kind="secondary" onPress={retry} busy={busy} style={{ marginTop: space.lg }} testID="error-retry" /> : null}
+      {onRetry ? <Button label={t('common.retry')} kind="secondary" onPress={retry} busy={busy} style={{ marginTop: space.xl, alignSelf: 'stretch', maxWidth: 320, width: '100%' }} testID="error-retry" /> : null}
       <Button label={t('common.backToHq')} kind="ghost" onPress={() => router.replace('/hq')} style={{ marginTop: space.sm }} />
     </View>
   );
@@ -310,16 +359,9 @@ export function KeyValue({ k, v }: { k: string; v: ReactNode }) {
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
-  return (
-    <View style={s.segment}>
-      {options.map((o) => (
-        <Pressable key={o.value} onPress={() => { tap(); onChange(o.value); }} style={[s.segmentItem, value === o.value && s.segmentActive]}>
-          <Text style={[s.segmentText, value === o.value && { color: color.text }]}>{o.label}</Text>
-        </Pressable>
-      ))}
-    </View>
-  );
+/** W27-A: the old segmented control is now a row of notebook tabs (src/components/paper.tsx NoteTabs); same props. */
+export function Segmented<T extends string>(p: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void }) {
+  return <NoteTabs {...p} />;
 }
 
 const s = StyleSheet.create({
@@ -366,8 +408,25 @@ const s = StyleSheet.create({
     backgroundColor: color.paper, borderRadius: radius.sm, padding: space.xl, borderWidth: 1, borderColor: color.paperEdge,
     shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 4,
   },
-  stamp: { borderWidth: 2, paddingHorizontal: 10, paddingVertical: 4, alignSelf: 'flex-start', borderRadius: 3, opacity: 0.85 },
+  stamp: { borderWidth: 2, padding: 2, alignSelf: 'flex-start', borderRadius: 3, opacity: 0.86 },
+  stampInner: { borderWidth: 1, borderRadius: 1, paddingHorizontal: 8, paddingVertical: 2 },
   stampText: { fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 2.2 },
+  twSlip: { height: 46, backgroundColor: color.paper, borderTopLeftRadius: 2, borderTopRightRadius: 2, paddingTop: 10, paddingHorizontal: 10 },
+  twRule: { height: 1, width: '100%', backgroundColor: 'rgba(30,29,27,0.12)' },
+  twLine: { position: 'absolute', left: 10, top: 25, height: 3, borderRadius: 1, backgroundColor: material.typed, opacity: 0.7 },
+  twCarriage: { flexDirection: 'row', alignItems: 'center', marginTop: -2 },
+  twKnob: { width: 12, height: 12, borderRadius: 6, backgroundColor: material.steelHi, borderWidth: 1, borderColor: '#4A5155' },
+  twBar: { flex: 1, height: 8, backgroundColor: material.steel, borderTopWidth: 1, borderTopColor: '#4A5155' },
+  errCard: {
+    width: '100%', maxWidth: 320, backgroundColor: material.index, borderRadius: 2, padding: space.lg, paddingTop: space.md, transform: [{ rotate: '-1.2deg' }],
+    shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 5, overflow: 'hidden',
+  },
+  errBlot: { position: 'absolute', right: 6, bottom: 4 },
+  errHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  errMeta: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1.2, color: color.inkDim, textTransform: 'uppercase', flexShrink: 1 },
+  errRule: { height: 1, backgroundColor: 'rgba(140,47,51,0.4)', marginVertical: space.md },
+  errTitle: { fontFamily: font.serifBold, fontSize: 21, lineHeight: 26, color: color.ink },
+  errText: { fontFamily: font.mono, fontSize: 12.5, lineHeight: 19, color: material.typed, marginTop: space.sm },
   mono: { borderRadius: radius.sm, padding: 4 },
   monoInner: { flex: 1, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   kv: { flexDirection: 'row', paddingVertical: 6, gap: space.md },

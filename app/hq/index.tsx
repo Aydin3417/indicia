@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from 'react';
 import { Image, Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Animated, { FadeIn } from 'react-native-reanimated';
-import { Button, Chip, ErrorState, Eyebrow, Hint, Screen, T, Tag, tap } from '../../src/components/ui';
-import { Icon, type IconName } from '../../src/components/Icon';
+import Animated, { FadeIn, FadeInUp, FadeOut } from 'react-native-reanimated';
+import { Button, Chip, ErrorState, Eyebrow, Hint, Screen, T } from '../../src/components/ui';
+import { DrawerFront, DrawerTray, PaperSlip, RubberStamp, Typed } from '../../src/components/paper';
 import { Stars } from '../../src/components/Stars';
 import { HqSkeleton } from '../../src/components/Skeleton';
 import { Wordmark } from '../../src/components/Wordmark';
@@ -22,9 +22,10 @@ import { DESK_ART, rankInsignia } from '../../src/theme/keyArt';
 import { HqDailyCard, useDaily } from '../../src/features/daily';
 import { PlusShelfCard } from '../../src/features/ftue/PlusShelf';
 import { showPlusShelf } from '../../src/features/ftue/ftue';
-import { DeskTitle } from '../../src/features/career/Career';
-import { color, font, radius, space } from '../../src/theme/tokens';
+import { Signature } from '../../src/features/career/Career';
+import { color, font, material, radius, space } from '../../src/theme/tokens';
 import { useMusic } from '../../src/sound/music';
+import { sound } from '../../src/sound';
 import { Appear } from '../../src/feel/juice';
 
 export default function Headquarters() {
@@ -39,6 +40,11 @@ export default function Headquarters() {
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
   // W23-A: the theme once per launch, when the desk has sat still a few seconds (src/sound/music.ts)
   useMusic('theme', { delayMs: 4000, once: true });
+  // W27-A: the office's quiet room tone under HQ (the ambience switch governs it); a case's own rooms take over on the desk
+  useFocusEffect(useCallback(() => {
+    const id = setTimeout(() => sound.setRoom('quiet'), 300);
+    return () => { clearTimeout(id); sound.setRoom(null); };
+  }, []));
   // W23: remember the rank HQ shows, so the verdict can stamp the first promotion too
   useEffect(() => { if (profile) noteRankShown(profile.rankIndex); }, [profile]);
 
@@ -62,7 +68,7 @@ export default function Headquarters() {
   // the free-question allowance is shown only once the player has used it (product.md F3: don't frame a new
   // player's game as rationed)
   const showQuota = profile.usage.questionsToday > 0;
-  const toggle = (k: 'join' | 'orders') => { tap(); setOpen((o) => (o === k ? null : k)); };
+  const toggle = (k: 'join' | 'orders') => setOpen((o) => (o === k ? null : k));
   // W25-D: a returning detective (a case closed, or a cold case played) whose cold case today is still to do sees it
   // first — it is what is new since yesterday. A first-session player keeps the featured case on top (FTUE).
   const dailyStatus = daily?.view.play.status;
@@ -86,31 +92,34 @@ export default function Headquarters() {
         </View>
         <Animated.View entering={FadeIn.duration(400)} style={s.deskFoot}>
           <Eyebrow tint={color.amber} style={s.shadow} numberOfLines={1}>{t('hq.eyebrow')}</Eyebrow>
-          {heading.rankLine ? (
-            <>
-              {/* W22-M: the name in the rank's ink, on a brass plate from Senior Detective up */}
-              <View style={{ marginTop: 4 }}><DeskTitle text={heading.title} rankIndex={profile.rankIndex} style={{ fontSize: 28, lineHeight: 33 }} /></View>
-              <View style={s.rankLine}>
-                <Image source={rankInsignia(profile.rankIndex)} style={s.insignia} accessibilityIgnoresInvertColors />
-                <T v="small" style={{ color: color.text }}>{profile.rank}</T>
-              </View>
-            </>
-          ) : (
-            <View style={[s.rankLine, { marginTop: 4, gap: space.sm }]}>
-              <Image source={rankInsignia(profile.rankIndex)} style={s.insigniaBig} accessibilityIgnoresInvertColors />
-              <View style={{ flexShrink: 1 }}><DeskTitle text={heading.title} rankIndex={profile.rankIndex} style={{ fontSize: 28, lineHeight: 33 }} /></View>
-            </View>
-          )}
-          {next ? (
-            <View style={s.rankRow}>
-              <View style={s.bar}><View style={[s.barFill, { width: `${Math.round(progress * 100)}%` }]} /></View>
-              <Hint style={{ flexShrink: 1 }}>{t('dossier.nextRank', { n: next.needed, rank: next.name })}</Hint>
-            </View>
-          ) : null}
+          {/* W27-A: the name is a signature on a name card (the brass plate from Senior Detective up) */}
+          <View style={{ marginTop: space.sm }}>
+            <Signature text={heading.title} label={t('shell.hq.onDuty')} rankIndex={profile.rankIndex} maxWidth={w * 0.78} />
+          </View>
+          <View style={[s.rankLine, { marginTop: space.sm }]}>
+            <Image source={rankInsignia(profile.rankIndex)} style={s.insignia} accessibilityIgnoresInvertColors />
+            {/* the rank is already the signature when the player kept the default name: don't say it twice */}
+            {heading.title !== profile.rank ? <T v="small" style={[{ color: color.text, flexShrink: 0 }, s.shadow]} numberOfLines={1}>{profile.rank}</T> : null}
+            {next ? <View style={s.bar}><View style={[s.barFill, { width: `${Math.round(progress * 100)}%` }]} /></View> : null}
+            {next ? <Hint style={[{ flex: 1, color: color.textDim }, s.shadow]} numberOfLines={2}>{t('dossier.nextRank', { n: next.needed, rank: next.name })}</Hint> : null}
+          </View>
         </Animated.View>
       </View>
 
       <View style={s.body} onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
+        {/* W27-A: the service numbers as one typed line on the duty roster, not a stats widget */}
+        {profile.stats.casesClosed > 0 || profile.stars > 0 ? (
+          <Appear delay={80} style={{ marginBottom: space.lg }}>
+            <PaperSlip tone="carbon" edge="torn" edgeAt="top" tilt={-0.6} fastener="tape" style={{ marginHorizontal: space.xs }}>
+              <View style={s.roster}>
+                <Typed size={9.5} caps red>{t('shell.hq.roster')}</Typed>
+                <Typed size={12.5} numberOfLines={2}>
+                  {t('shell.hq.rosterLine', { closed: profile.stats.casesClosed, correct: profile.stats.correctAccusations, stars: profile.stars || '—' })}
+                </Typed>
+              </View>
+            </PaperSlip>
+          </Appear>
+        ) : null}
         {dailyFirst ? <Appear delay={120}><HqDailyCard daily={daily} first /></Appear> : null}
         {featured ? (
           <Appear delay={dailyFirst ? 220 : 120}>
@@ -123,10 +132,10 @@ export default function Headquarters() {
               eyebrow={featured.caseNumber}
               title={featured.title}
               tagline={featured.tagline}
-              right={active ? <Tag label={t('hq.inProgress')} tint={color.burgundyBright} />
-                : teaser ? <Tag label={t('hq.planPlusName')} tint={color.amber} />
-                : caseStars(featured) !== undefined ? <Stars count={caseStars(featured)!} />
-                : <Tag label={difficultyLabel(featured.difficulty)} tint={color.textDim} />}
+              right={active ? <RubberStamp label={t('hq.inProgress')} tone="bright" size="sm" rotate={4} />
+                : teaser ? <RubberStamp label={t('shell.premium.plusStamp')} tone="amber" size="sm" rotate={4} />
+                : caseStars(featured) !== undefined ? <Stars count={caseStars(featured)!} size={16} />
+                : <Typed size={11} caps style={{ color: color.textDim }}>{difficultyLabel(featured.difficulty)}</Typed>}
             >
               <Button
                 label={active ? t('hq.resume') : featured.session?.status === 'closed' ? t('hq.review') : t('hq.openFile')}
@@ -138,45 +147,36 @@ export default function Headquarters() {
 
         {dailyFirst ? null : <Appear delay={220}><HqDailyCard daily={daily} /></Appear>}
 
-        {profile.stats.casesClosed > 0 || profile.stars > 0 ? (
-          <Appear delay={300} style={s.stats}>
-            <Stat label={t('hq.stat.closed')} value={profile.stats.casesClosed} />
-            <View style={s.statRule} />
-            <Stat label={t('hq.stat.correct')} value={profile.stats.correctAccusations} />
-            <View style={s.statRule} />
-            <Stat label={t('hq.stat.stars')} value={profile.stars || '—'} />
-          </Appear>
-        ) : null}
-
         {/* W24-F: the Plus shelf, once a free player has closed a case (never in the first session) */}
         {showPlusShelf(profile, cases, teaser) ? <PlusShelfCard cases={cases} /> : null}
 
-        <Appear delay={360} style={{ marginTop: space.xl }}>
-          <Row icon="people" label={t('hq.join')} open={open === 'join'} onPress={() => toggle('join')} />
-          {open === 'join' ? <JoinRoom /> : null}
-          <Row icon="gavel" label={t('hq.orders')} open={open === 'orders'} onPress={() => toggle('orders')} />
-          {open === 'orders' ? (
-            <View style={{ gap: space.md, paddingVertical: space.md }}>
-              <Order n="1" text={t('hq.order1')} />
-              <Order n="2" text={t('hq.order2')} />
-              <Order n="3" text={t('hq.order3')} />
-            </View>
-          ) : null}
+        {/* W27-A: two drawers of the filing cabinet instead of settings rows; they slide out with a paper sound */}
+        <Appear delay={360} style={{ marginTop: space.xl, gap: space.sm }}>
+          <View>
+            <DrawerFront label={t('hq.join')} open={open === 'join'} onPress={() => toggle('join')} testID="hq-drawer-join" />
+            {open === 'join' ? <Animated.View entering={FadeInUp.duration(220)} exiting={FadeOut.duration(120)}><DrawerTray><JoinRoom /></DrawerTray></Animated.View> : null}
+          </View>
+          <View>
+            <DrawerFront label={t('hq.orders')} open={open === 'orders'} onPress={() => toggle('orders')} testID="hq-drawer-orders" />
+            {open === 'orders' ? (
+              <Animated.View entering={FadeInUp.duration(220)} exiting={FadeOut.duration(120)}>
+                <DrawerTray>
+                  <PaperSlip tone="index" style={{ gap: space.md }}>
+                    <View style={{ gap: space.md }}>
+                      <Order n="1" text={t('hq.order1')} />
+                      <Order n="2" text={t('hq.order2')} />
+                      <Order n="3" text={t('hq.order3')} />
+                    </View>
+                  </PaperSlip>
+                </DrawerTray>
+              </Animated.View>
+            ) : null}
+          </View>
         </Appear>
 
         {showQuota ? <Hint style={{ marginTop: space.xl }}>{t('hq.questionsToday', { n: profile.usage.questionsToday, max: profile.usage.dailyLimit })}</Hint> : null}
       </View>
     </Screen>
-  );
-}
-
-function Row({ icon, label, open, onPress }: { icon: IconName; label: string; open: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} style={({ pressed }) => [s.row, pressed && { backgroundColor: color.surface }]} accessibilityRole="button" accessibilityState={{ expanded: open }}>
-      <Icon name={icon} size={18} tint={color.textDim} />
-      <T v="body" style={{ flex: 1 }}>{label}</T>
-      <View style={{ transform: [{ rotate: open ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={16} tint={color.textDim} /></View>
-    </Pressable>
   );
 }
 
@@ -193,14 +193,15 @@ function JoinRoom() {
       setCode('');
       router.push(`/desk/${sessionId}/room`);
     } catch (e) {
-      toast({ title: e instanceof ApiFailure ? e.message : t('hq.joinFailed'), tone: 'alert' });
+      // W27-A: the server's refusal is English; a wrong or closed code gets the player's language
+      toast({ title: e instanceof ApiFailure && e.code === 'not_found' ? t('shell.hq.noRoom') : e instanceof ApiFailure ? e.message : t('hq.joinFailed'), tone: 'alert' });
     } finally {
       setBusy(false);
     }
   };
   return (
     <View style={{ paddingVertical: space.md, gap: space.sm }}>
-      <Hint>{t('shell.hq.friendsNote')}</Hint>
+      <Hint style={{ color: color.textDim }}>{t('shell.hq.friendsNote')}</Hint>
       <View style={s.joinRow}>
         <TextInput
           value={clean}
@@ -220,20 +221,11 @@ function JoinRoom() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string | number }) {
-  return (
-    <View style={s.stat}>
-      <T v="title" style={{ fontSize: 26, lineHeight: 30 }}>{String(value)}</T>
-      <Eyebrow style={{ marginTop: 4, fontSize: 10, letterSpacing: 1.2 }} numberOfLines={1}>{label}</Eyebrow>
-    </View>
-  );
-}
-
 function Order({ n, text }: { n: string; text: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: space.md }}>
-      <T v="mono" style={{ color: color.burgundyBright }}>{n.padStart(2, '0')}</T>
-      <T v="bodyDim" style={{ flex: 1 }}>{text}</T>
+      <Typed red size={13}>{n.padStart(2, '0')}</Typed>
+      <Typed size={13} style={{ flex: 1, lineHeight: 20 }}>{text}</Typed>
     </View>
   );
 }
@@ -246,17 +238,14 @@ const s = StyleSheet.create({
   rankLine: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
   insignia: { width: 26, height: 26, borderRadius: 4 },
   insigniaBig: { width: 34, height: 34, borderRadius: 4 },
-  bar: { height: 4, width: 72, borderRadius: 2, backgroundColor: 'rgba(232,229,222,0.16)', overflow: 'hidden' },
+  bar: { height: 4, width: 44, marginLeft: 4, borderRadius: 2, backgroundColor: 'rgba(232,229,222,0.16)', overflow: 'hidden' },
   barFill: { height: 4, backgroundColor: color.amber },
   body: { marginTop: space.md },
-  stats: { flexDirection: 'row', marginTop: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
-  stat: { flex: 1, paddingVertical: space.lg, alignItems: 'center' },
-  statRule: { width: StyleSheet.hairlineWidth, marginVertical: space.lg, backgroundColor: color.border },
+  roster: { gap: 2 },
   shadow: { textShadowColor: 'rgba(0,0,0,0.9)', textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
-  row: { flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52, borderTopWidth: StyleSheet.hairlineWidth, borderColor: color.border, paddingHorizontal: 2 },
   joinRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
   joinInput: {
-    flex: 1, height: 48, borderWidth: 1, borderColor: color.border, borderRadius: radius.md, paddingHorizontal: space.md,
-    fontFamily: font.monoMedium, fontSize: 18, letterSpacing: 4, color: color.text, backgroundColor: color.surface,
+    flex: 1, height: 48, borderWidth: 1, borderRadius: radius.sm, paddingHorizontal: space.md,
+    fontFamily: font.monoMedium, fontSize: 18, letterSpacing: 4, color: material.typed, backgroundColor: material.index, borderColor: material.brassLo,
   },
 });
