@@ -49,3 +49,19 @@ export function weekStatusKey(w: DailyWeekDay): string {
   if (w.covered) return 'daily.week.covered';
   return `daily.week.${w.status}`;
 }
+
+export type DailyStake = { key: 'daily.stake.first' | 'daily.stake.fresh' } | { key: 'daily.stake.next'; n: number };
+
+/**
+ * W29-F: what tomorrow's file is worth, under its title on the result. The reason to come back, said once and
+ * honestly: the streak it would extend (day one gets its own line), or a fresh start after a lost run. Nothing for a
+ * day not closed yet, and nothing when the run stands at zero without a past (that player has no streak to talk about).
+ */
+export function dailyStake(v: Pick<DailyView, 'streak'> & { play: Pick<DailyView['play'], 'status'> }): DailyStake | null {
+  const status = v.play.status;
+  if (status !== 'solved' && status !== 'failed') return null;
+  const n = v.streak.current;
+  if (n <= 0) return v.streak.best > 0 || status === 'failed' ? { key: 'daily.stake.fresh' } : null;
+  if (n === 1 && v.streak.best <= 1 && status === 'solved') return { key: 'daily.stake.first' };
+  return { key: 'daily.stake.next', n: n + 1 };
+}

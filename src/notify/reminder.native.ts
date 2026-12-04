@@ -15,7 +15,7 @@ import { usePrefs } from '../state/prefs';
 import { useI18n } from '../i18n';
 import { shellTranslate } from '../i18n/shell';
 import { api } from '../api/client';
-import { REMINDER_ID, REMINDER_ROUTE, applyReminderPlan, planReminder, type ReminderScheduler } from './plan';
+import { REMINDER_ID, REMINDER_ROUTE, applyReminderPlan, planReminder, reminderCopy, type ReminderScheduler } from './plan';
 
 export type ReminderPermission = 'granted' | 'undetermined' | 'denied' | 'blocked';
 
@@ -74,16 +74,11 @@ const scheduler: ReminderScheduler = {
   },
 };
 
-const content = (number: number, streak: number, title?: string) => {
+// W29-F: the words come from reminderCopy (plan.ts) and the daily strings (EN + TR)
+const content = (_number: number, streak: number, title?: string) => {
   const locale = useI18n.getState().locale;
-  // W25-D: name the waiting file when the view knew it (curiosity beats a bare number)
-  const key = title
-    ? (streak > 0 ? 'shell.notify.bodyTitledStreak' : 'shell.notify.bodyTitled')
-    : (streak > 0 ? 'shell.notify.bodyStreak' : 'shell.notify.body');
-  return {
-    title: shellTranslate(locale, 'shell.notify.title'),
-    body: shellTranslate(locale, key, { n: number, streak, title: title ?? '' }),
-  };
+  const c = reminderCopy(streak, title);
+  return { title: shellTranslate(locale, c.title), body: shellTranslate(locale, c.body, c.vars) };
 };
 
 /** Serialised: two quick syncs (a solve and a refocus) never leave two reminders behind. */

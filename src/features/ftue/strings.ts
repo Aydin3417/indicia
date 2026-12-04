@@ -33,6 +33,25 @@ const en = {
 
   // deduction confirmed, nothing else open: back to the case, not to an empty book
   'w24f.deduction.toCase': 'Back to the case',
+
+  // W29-F: HQ on the first night — the Chief's note between the tutorial and the first real case
+  'w29f.night.eyebrow': 'From the Chief · Night desk',
+  'w29f.night.title': '{case} is closed. Good work, Detective.',
+  'w29f.night.lead': 'Two files are waiting. Start with either.',
+  'w29f.night.leadOne': 'One file left tonight: your first real case.',
+  'w29f.night.tutorial': 'closed',
+  'w29f.night.daily': 'Today’s cold case',
+  'w29f.night.dailySub': '3–5 min · a new one every midnight',
+  'w29f.night.dailyDone': 'done for today; the next one opens at midnight',
+  'w29f.night.nextSub': 'Your first real case · {from}–{to} min, in short sittings',
+  'w29f.night.nextSubShort': 'Your first real case, in short sittings',
+  'w29f.night.done': 'Done',
+  'w29f.night.todo': 'Still to do',
+  // the in-world pre-prompt before the OS asks for notifications
+  'w29f.note.eyebrow': 'Desk sergeant',
+  'w29f.note.text': 'New files land on this desk at midnight. Shall I leave you a note at 9? One note, that’s all.',
+  'w29f.note.yes': 'Leave me a note',
+  'w29f.note.no': 'No need',
 };
 
 const tr = {
@@ -60,6 +79,23 @@ const tr = {
   'w24f.premium.freeStay': '{list} herkese baştan sona ücretsiz kalır.',
 
   'w24f.deduction.toCase': 'Soruşturmaya dön',
+
+  'w29f.night.eyebrow': 'Amirden not · Gece masası',
+  'w29f.night.title': '{case} kapandı. Eline sağlık, Komiser.',
+  'w29f.night.lead': 'Masanda iki dosya var. Hangisinden istersen başla.',
+  'w29f.night.leadOne': 'Bu gece tek dosya kaldı: ilk gerçek dosyan.',
+  'w29f.night.tutorial': 'kapandı',
+  'w29f.night.daily': 'Bugünün soğuk dosyası',
+  'w29f.night.dailySub': '3–5 dk · her gece yarısı yenisi gelir',
+  'w29f.night.dailyDone': 'bugünlük tamam; yenisi gece yarısı açılıyor',
+  'w29f.night.nextSub': 'İlk gerçek dosyan · {from}–{to} dk, parça parça oynanır',
+  'w29f.night.nextSubShort': 'İlk gerçek dosyan, parça parça oynanır',
+  'w29f.night.done': 'Tamam',
+  'w29f.night.todo': 'Sırada',
+  'w29f.note.eyebrow': 'Nöbetçi memur',
+  'w29f.note.text': 'Yeni dosyalar bu masaya gece yarısı gelir. Sabah 9’da sana bir not bırakayım mı? Tek bir not, o kadar.',
+  'w29f.note.yes': 'Not bırak',
+  'w29f.note.no': 'Gerek yok',
 };
 
 export const strings = { en, tr };

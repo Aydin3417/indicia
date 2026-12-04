@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { DailyStreak, DailyWeekDay } from '../../../shared/api';
-import { dailyNotice, weekStatusKey, weekdayShort } from './notice';
+import { dailyNotice, dailyStake, weekStatusKey, weekdayShort } from './notice';
 
 const today = '2026-12-10';
 const streak = (o: Partial<DailyStreak> = {}): DailyStreak => ({ current: 3, best: 3, solvedTotal: 3, played: 3, daysOff: 0, daysOffMax: 2, nextDayOffIn: 5, covered: [], ...o });
@@ -41,4 +41,18 @@ test('week strip: weekday initials by locale, spoken status keys', () => {
   assert.equal(weekdayShort('2026-12-13', 'tr'), 'Pz');
   assert.equal(weekStatusKey({ day: today, number: 1, status: 'missed', covered: true }), 'daily.week.covered');
   assert.equal(weekStatusKey({ day: today, number: 1, status: 'today' }), 'daily.week.today');
+});
+
+test('W29-F: the stake of tomorrow — day one, the next number, a fresh start', () => {
+  const v = (status: string, current: number, best: number) => ({ play: { status }, streak: { current, best } }) as never;
+  assert.equal(dailyStake(v('open', 3, 3)), null);
+  assert.equal(dailyStake(v('unopened', 3, 3)), null);
+  assert.deepEqual(dailyStake(v('solved', 1, 1)), { key: 'daily.stake.first' });
+  assert.deepEqual(dailyStake(v('solved', 4, 6)), { key: 'daily.stake.next', n: 5 });
+  // a restart after a longer run is not "day one" of the game, just the next number
+  assert.deepEqual(dailyStake(v('solved', 1, 6)), { key: 'daily.stake.next', n: 2 });
+  // a failed day a day off covered keeps the run going
+  assert.deepEqual(dailyStake(v('failed', 4, 4)), { key: 'daily.stake.next', n: 5 });
+  assert.deepEqual(dailyStake(v('failed', 0, 4)), { key: 'daily.stake.fresh' });
+  assert.deepEqual(dailyStake(v('failed', 0, 0)), { key: 'daily.stake.fresh' });
 });

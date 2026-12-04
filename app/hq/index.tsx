@@ -21,7 +21,8 @@ import { useShellT } from '../../src/i18n/shell';
 import { DESK_ART, rankInsignia } from '../../src/theme/keyArt';
 import { HqDailyCard, useDaily } from '../../src/features/daily';
 import { PlusShelfCard } from '../../src/features/ftue/PlusShelf';
-import { showPlusShelf } from '../../src/features/ftue/ftue';
+import { firstNight, showPlusShelf } from '../../src/features/ftue/ftue';
+import { FirstNightNote } from '../../src/features/ftue/FirstNight';
 import { Signature } from '../../src/features/career/Career';
 import { color, font, material, radius, space } from '../../src/theme/tokens';
 import { useMusic } from '../../src/sound/music';
@@ -74,6 +75,10 @@ export default function Headquarters() {
   const dailyStatus = daily?.view.play.status;
   const dailyFirst = !!daily && (dailyStatus === 'unopened' || dailyStatus === 'open' || dailyStatus === 'proving')
     && (profile.stats.casesClosed > 0 || daily.view.streak.played > 0);
+  // W29-F: from the tutorial's verdict until a real case is opened, the Chief's note says what comes next (and carries
+  // the one offer of a morning note). It stands in for the roster and the daily slip, which it lists itself.
+  const night = firstNight(cases, daily ? { status: daily.view.play.status, played: daily.view.streak.played } : null);
+  const tutorial = night ? cases.find((c) => c.tutorial) : undefined;
 
   return (
     <Screen texture="desk" noInset>
@@ -108,7 +113,11 @@ export default function Headquarters() {
 
       <View style={s.body} onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
         {/* W27-A: the service numbers as one typed line on the duty roster, not a stats widget */}
-        {profile.stats.casesClosed > 0 || profile.stars > 0 ? (
+        {night && tutorial ? (
+          <Appear delay={80} style={{ marginBottom: space.xl }}>
+            <FirstNightNote night={night} tutorialTitle={tutorial.title} daily={daily?.view} casesClosed={profile.stats.casesClosed} />
+          </Appear>
+        ) : profile.stats.casesClosed > 0 || profile.stars > 0 ? (
           <Appear delay={80} style={{ marginBottom: space.lg }}>
             <PaperSlip tone="carbon" edge="torn" edgeAt="top" tilt={-0.6} fastener="tape" style={{ marginHorizontal: space.xs }}>
               <View style={s.roster}>
@@ -120,9 +129,9 @@ export default function Headquarters() {
             </PaperSlip>
           </Appear>
         ) : null}
-        {dailyFirst ? <Appear delay={120}><HqDailyCard daily={daily} first /></Appear> : null}
+        {dailyFirst && !night ? <Appear delay={120}><HqDailyCard daily={daily} first /></Appear> : null}
         {featured ? (
-          <Appear delay={dailyFirst ? 220 : 120}>
+          <Appear delay={dailyFirst && !night ? 220 : 120}>
             <Eyebrow style={{ marginBottom: space.sm }}>{active ? t('hq.open') : featured.session?.status === 'closed' ? t('hq.last') : t('hq.onDesk')}</Eyebrow>
             <CoverCard
               onPress={() => router.push(`/case/${featured.id}`)}
@@ -145,7 +154,7 @@ export default function Headquarters() {
           </Appear>
         ) : null}
 
-        {dailyFirst ? null : <Appear delay={220}><HqDailyCard daily={daily} /></Appear>}
+        {dailyFirst || night ? null : <Appear delay={220}><HqDailyCard daily={daily} /></Appear>}
 
         {/* W24-F: the Plus shelf, once a free player has closed a case (never in the first session) */}
         {showPlusShelf(profile, cases, teaser) ? <PlusShelfCard cases={cases} /> : null}

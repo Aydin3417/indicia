@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  REMINDER_ID, REMINDER_ROUTE, applyReminderPlan, nextReminderAt, planReminder,
+  REMINDER_ID, REMINDER_ROUTE, applyReminderPlan, nextReminderAt, planReminder, reminderCopy,
   type OffsetAt, type ReminderContent, type ReminderScheduler,
 } from './plan.ts';
 
@@ -99,13 +99,13 @@ test('plan: closed → schedule the next number with the streak as the server ha
   assert.equal(titled.kind === 'schedule' && titled.title, 'The green vest');
 });
 
-test('plan: off = cancel, in progress = cancel, unopened = keep', () => {
+test('plan: off = cancel, in progress = cancel, unopened = tomorrow without a streak (W29-F)', () => {
   const now = at('2026-12-01T17:00:00Z');
   const base = { number: 41, msToNext: msToNextIstanbul(now), streak: 2 };
   assert.deepEqual(planReminder({ ...base, status: 'solved' }, false, now), { kind: 'cancel' });
   assert.deepEqual(planReminder({ ...base, status: 'open' }, true, now), { kind: 'cancel' });
   assert.deepEqual(planReminder({ ...base, status: 'proving' }, true, now), { kind: 'cancel' });
-  assert.deepEqual(planReminder({ ...base, status: 'unopened' }, true, now), { kind: 'keep' });
+  assert.deepEqual(planReminder({ ...base, status: 'unopened' }, true, now, fixed(180)), { kind: 'schedule', at: at('2026-12-02T06:00:00Z'), number: 42, streak: 0 });
 });
 
 /** a scheduler that remembers what is pending, like the OS */
@@ -135,14 +135,26 @@ test('apply: cancel-then-schedule, idempotent, at most one pending', async () =>
   assert.deepEqual(p.content.data, { url: REMINDER_ROUTE, kind: 'cold_case', number: 42 });
 });
 
-test('apply: off cancels the pending one; keep touches nothing', async () => {
+test('apply: off cancels the pending one; unopened replaces it with one for tomorrow', async () => {
   const now = at('2026-12-01T17:00:00Z');
   const input = { number: 41, msToNext: msToNextIstanbul(now), status: 'solved' as const, streak: 1 };
   const f = fakeScheduler();
   await applyReminderPlan(f.s, planReminder(input, true, now), content);
   assert.equal(f.pending.size, 1);
   await applyReminderPlan(f.s, planReminder({ ...input, status: 'unopened' }, true, now), content);
-  assert.equal(f.pending.size, 1, 'unopened leaves it');
+  assert.equal(f.pending.size, 1, 'unopened: still exactly one');
+  assert.equal(f.pending.get(REMINDER_ID)!.content.body, '#42', 'no streak promised for a day not yet played');
+  // keep (no longer produced by the plan) still touches nothing
+  await applyReminderPlan(f.s, { kind: 'keep' }, content);
+  assert.equal(f.pending.size, 1);
   await applyReminderPlan(f.s, planReminder(input, false, now), content);
   assert.equal(f.pending.size, 0, 'off cancels');
+});
+
+test('W29-F: the note names the file and the day the streak would make', () => {
+  assert.deepEqual(reminderCopy(0, 'Cash only'), { title: 'daily.notify.title', body: 'daily.notify.titled', vars: { title: 'Cash only', streak: 0, next: 1 } });
+  assert.equal(reminderCopy(5, 'Cash only').body, 'daily.notify.titledStreak');
+  assert.equal(reminderCopy(5, 'Cash only').vars.next, 6);
+  assert.equal(reminderCopy(0).body, 'daily.notify.plain');
+  assert.equal(reminderCopy(2).body, 'daily.notify.streak');
 });

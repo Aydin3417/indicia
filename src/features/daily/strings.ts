@@ -69,6 +69,16 @@ export const en = {
   'daily.tomorrow': 'Tomorrow · #{n}',
   'daily.tomorrow.kind': '{kind} · opens in {time}',
   'daily.tomorrow.soon': '{kind} · opening now',
+  // W29-F: what tomorrow's file is worth (under its title on the result)
+  'daily.stake.first': 'Day one of your streak. Solve this one and it’s two.',
+  'daily.stake.next': 'Solve it and your streak reaches {n} days.',
+  'daily.stake.fresh': 'A new file, a new streak.',
+  // W29-F: the morning note (local notification). Short enough for a lock screen; the file's name does the work.
+  'daily.notify.title': 'Morning, Detective',
+  'daily.notify.titled': '“{title}” is on your desk. One line in it doesn’t hold.',
+  'daily.notify.titledStreak': '“{title}” is on your desk. Solve it and that’s {next} days in a row.',
+  'daily.notify.plain': 'A new cold case is on your desk. One line in it doesn’t hold.',
+  'daily.notify.streak': 'A new cold case is on your desk. Solve it and that’s {next} days in a row.',
 };
 
 export const tr: Record<keyof typeof en, string> = {
@@ -138,4 +148,12 @@ export const tr: Record<keyof typeof en, string> = {
   'daily.tomorrow': 'Yarın · #{n}',
   'daily.tomorrow.kind': '{kind} · {time} sonra açılıyor',
   'daily.tomorrow.soon': '{kind} · şimdi açılıyor',
+  'daily.stake.first': 'Serinin ilk günü. Bunu da çözersen iki olur.',
+  'daily.stake.next': 'Bunu da çözersen serin {n} güne çıkar.',
+  'daily.stake.fresh': 'Yeni dosya, yeni seri.',
+  'daily.notify.title': 'Günaydın Komiser',
+  'daily.notify.titled': '“{title}” masanda. İçinde tutmayan bir satır var.',
+  'daily.notify.titledStreak': '“{title}” masanda. Bunu da çözersen üst üste {next} gün olur.',
+  'daily.notify.plain': 'Masanda yeni bir soğuk dosya var. İçinde tutmayan bir satır var.',
+  'daily.notify.streak': 'Masanda yeni bir soğuk dosya var. Bunu da çözersen üst üste {next} gün olur.',
 };

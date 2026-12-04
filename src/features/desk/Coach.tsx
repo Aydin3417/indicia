@@ -113,6 +113,7 @@ export function CoachTip({ view, tab, bar }: { view: InvestigationView; tab: Des
   const step = useCoachStep(view, 'tabs') as Exclude<CoachStep, 'present'> | null;
   const anchors = useChrome((s) => s.anchors);
   const collapsed = useChrome((s) => s.collapsed);
+  const bump = useChrome((s) => s.bump);
   const win = useWindowDimensions();
   const [hidden, setHidden] = useState<string | null>(null);
   const key = step ? `${view.sessionId}:${step}:${tab}` : null;
@@ -131,8 +132,13 @@ export function CoachTip({ view, tab, bar }: { view: InvestigationView; tab: Des
   useEffect(() => {
     if (!live) return;
     const h = setTimeout(() => setLive((k) => (k === live ? null : k)), SHOW_MS);
-    return () => clearTimeout(h);
-  }, [live]);
+    // W29-F: the anchor is measured 60 ms after its screen mounts, which on the first desk visit can be mid-transition
+    // (the briefing sliding away): the rect was off, so the tip lost its target and sat on the very button it names.
+    // Ask the anchors to measure again once the screen has settled.
+    const b1 = setTimeout(bump, 350);
+    const b2 = setTimeout(bump, 1100);
+    return () => { clearTimeout(h); clearTimeout(b1); clearTimeout(b2); };
+  }, [live, bump]);
   if (!step || !key || live !== key || hidden === key) return null;
 
   const home = HOME[step];
@@ -149,15 +155,21 @@ export function CoachTip({ view, tab, bar }: { view: InvestigationView; tab: Des
     const n = TAB_ORDER.length;
     target = { x: left + (w / n) * i, y: bar.y, w: w / n, h: bar.h };
   }
+  // W29-F: on the step's own tab with nothing on screen to point at, the player has already followed the tip ("Go to
+  // People", "fill the blanks"). Floating it above the tab bar there covered the very thing it was about (the second
+  // interview button, the File deduction stamp). Only the first tip keeps its fallback: it must be seen once.
+  if (onHome && !target && step !== 'scene') return null;
 
   const W = Math.min(300, win.width - 24);
   const cx = target ? target.x + target.w / 2 : win.width / 2;
   const left = Math.max(12, Math.min(win.width - W - 12, cx - W / 2));
   const below = !!target && target.y + target.h / 2 < win.height / 2;
   const arrowX = Math.max(14, Math.min(W - 14, cx - left));
-  // no target on screen: just above the tab bar, where it covers the least of what the tab is for
+  // no target on screen: just above the tab bar, where it covers the least of what the tab is for. W29-F: on the step's
+  // own tab (only the first tip still gets here) the foot of the screen is where its button is, so it goes under the
+  // strip instead, over the street plan.
   const pos = !target
-    ? (bar ? { bottom: win.height - bar.y + 8 } : { top: collapsed ? 64 : 76 })
+    ? (bar && !onHome ? { bottom: win.height - bar.y + 8 } : { top: collapsed ? 64 : 76 })
     : below ? { top: target.y + target.h + 26 } : { bottom: win.height - target.y + 26 };
 
   return (
