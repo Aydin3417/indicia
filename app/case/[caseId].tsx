@@ -5,6 +5,7 @@ import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming 
 import { Button, Divider, ErrorState, Eyebrow, Hint, Paper, PaperText, Screen, T, TopBar } from '../../src/components/ui';
 import { FormStrip, MarginLabel, RubberStamp, Typed } from '../../src/components/paper';
 import { useReduceMotion } from '../../src/feel/juice';
+import { FlightTo } from '../../src/feel/flight';
 import { haptic } from '../../src/feel';
 import { playSound } from '../../src/sound';
 import { PageSkeleton } from '../../src/components/Skeleton';
@@ -41,7 +42,7 @@ export default function CaseDetail() {
     if (!found || paged.current) return;
     paged.current = true;
     settle.value = withTiming(1, { duration: reduce ? 260 : 380, easing: Easing.out(Easing.cubic) });
-    const id = setTimeout(() => playSound('page'), 420);
+    const id = setTimeout(() => playSound('slide'), 420);
     return () => clearTimeout(id);
   }, [found]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -93,6 +94,7 @@ export default function CaseDetail() {
     <Screen texture="desk">
       <TopBar eyebrow={t('cases.eyebrow')} />
       <Animated.View style={settled} onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
+        <FlightTo id={`cover:${c.id}`}>
         <CoverCard
           caseId={c.id}
           width={w}
@@ -103,6 +105,7 @@ export default function CaseDetail() {
           // the file's state is stamped on 300 ms after it lands, with the weight of a stamp
           right={<RubberStamp animate delay={300} label={closed ? t('case.stamp.closed') : active ? t('case.stamp.open') : t('case.stamp.unsolved')} rotate={closed ? -4 : 5} tone={closed ? 'sage' : 'bright'} size="md" onLanded={() => haptic('land')} />}
         />
+        </FlightTo>
       </Animated.View>
       <Suspects suspects={c.suspects} count={c.suspectCount} />
       {/* W27-A: the summary is a typed police form: a form number, the synopsis, the setting in the red margin, and

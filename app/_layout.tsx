@@ -13,6 +13,7 @@ import { Toasts } from '../src/components/Toasts';
 import { hydrateAssistLevel } from '../src/state/assist';
 import { ReminderTaps } from '../src/notify/reminder';
 import { Crash } from '../src/components/Crash';
+import { FlightHost } from '../src/feel/flight';
 
 /** W19-R: a render error shows a recover screen, never a white page (expo-router picks this export up). */
 export const ErrorBoundary = Crash;
@@ -56,6 +57,8 @@ export default function Root() {
       <SafeAreaProvider>
         <StatusBar style="light" />
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.bg }, animation: 'fade' }} />
+        {/* W28-S: objects that travel between places (case cover, suspect portrait, evidence) fly above every screen */}
+        <FlightHost />
         <Toasts />
         {/* wave 13: a tapped "next cold case" reminder opens /daily (renders nothing; a no-op on the web) */}
         <ReminderTaps />

@@ -10,7 +10,10 @@
 export type SfxId =
   | 'fact' | 'press' | 'resist' | 'patience' | 'wrong' | 'retry' | 'star_dim' | 'tool' | 'torch_on' | 'torch_off'
   | 'uv_on' | 'page' | 'lab' | 'day' | 'night' | 'lost' | 'verdict_bad' | 'breakthrough' | 'confirmed' | 'won'
-  | 'star' | 'verdict' | 'caught' | 'rank';
+  | 'star' | 'verdict' | 'caught' | 'rank'
+  // W28-S: the office (scripts/sound/render-sfx.ts): typewriter, stamps, paper, clock, brass, teleprinter
+  | 'key' | 'key2' | 'key3' | 'carriage' | 'stamp' | 'stamp2' | 'stamp3' | 'slide' | 'rustle' | 'folder' | 'tab'
+  | 'tick' | 'knob' | 'teleprinter';
 
 export type RoomId =
   | 'workshop' | 'interview' | 'gallery' | 'quiet'
@@ -57,6 +60,48 @@ export const SFX: Record<SfxId, SfxDef> = {
   // W18-J: the contradiction sting (everyday tier) and the rank-up roll (moment tier); scripts/sound/render-sfx.ts
   caught: { source: require('../../assets/audio/sfx/caught.m4a'), dur: 0.42, priority: 3, voices: 1 },
   rank: { source: require('../../assets/audio/sfx/rank.m4a'), dur: 1.6, priority: 5, voices: 1 },
+  // W28-S: the office set. Quiet tier (-26 LUFS in the file) unless noted; the heard level is set in SFX_GAIN below.
+  key: { source: require('../../assets/audio/sfx/key.m4a'), dur: 0.07, priority: 0, voices: 2 },
+  key2: { source: require('../../assets/audio/sfx/key2.m4a'), dur: 0.07, priority: 0, voices: 2 },
+  key3: { source: require('../../assets/audio/sfx/key3.m4a'), dur: 0.07, priority: 0, voices: 2 },
+  carriage: { source: require('../../assets/audio/sfx/carriage.m4a'), dur: 0.62, priority: 1, voices: 1 }, // everyday
+  stamp: { source: require('../../assets/audio/sfx/stamp.m4a'), dur: 0.3, priority: 2, voices: 1 }, // everyday
+  stamp2: { source: require('../../assets/audio/sfx/stamp2.m4a'), dur: 0.3, priority: 2, voices: 1 }, // everyday
+  stamp3: { source: require('../../assets/audio/sfx/stamp3.m4a'), dur: 0.3, priority: 2, voices: 1 }, // everyday
+  slide: { source: require('../../assets/audio/sfx/slide.m4a'), dur: 0.36, priority: 1, voices: 1 },
+  rustle: { source: require('../../assets/audio/sfx/rustle.m4a'), dur: 0.3, priority: 1, voices: 1 },
+  folder: { source: require('../../assets/audio/sfx/folder.m4a'), dur: 0.34, priority: 1, voices: 1 },
+  tab: { source: require('../../assets/audio/sfx/tab.m4a'), dur: 0.18, priority: 1, voices: 2 },
+  tick: { source: require('../../assets/audio/sfx/tick.m4a'), dur: 0.06, priority: 0, voices: 2 },
+  knob: { source: require('../../assets/audio/sfx/knob.m4a'), dur: 0.09, priority: 0, voices: 2 },
+  teleprinter: { source: require('../../assets/audio/sfx/teleprinter.m4a'), dur: 1.8, priority: 3, voices: 1 }, // notify
+};
+
+/**
+ * W28-S: the heard level of each interface sound, in one table (linear player volume on top of the level baked into
+ * the file; 1 when absent). A call's own `gain` multiplies this. Measured heard levels (file LUFS + 20·log10 gain):
+ *  - page 0.8 → -26 LUFS: the desk's paper was reported as too loud next to the finds (-24);
+ *  - tab 0.7 → -29: the desk tab change, which happens all the time (was `page` at full level);
+ *  - key 0.55 → -31: a typewriter key repeats every ~95 ms, so it sits well under any single cue;
+ *  - carriage 0.6 → -28.5; tick 0.5 → -32 (the clock is felt, not heard); knob 0.8 → -28;
+ *  - stamp 0.9 → -25: a stamp is a medium moment, a hair under a find;
+ *  - teleprinter 0.85 → -19.4: the lab result, just under the old lab bell (-18) because the chatter is denser.
+ */
+export const SFX_GAIN: Partial<Record<SfxId, number>> = {
+  page: 0.8,
+  tab: 0.7,
+  key: 0.55, key2: 0.55, key3: 0.55,
+  carriage: 0.6,
+  tick: 0.5,
+  knob: 0.8,
+  stamp: 0.9, stamp2: 0.9, stamp3: 0.9,
+  teleprinter: 0.85,
+};
+
+/** W28-S: ids that are one sound with takes: `playSound('key')` plays one of them, never the same take twice running. */
+export const SFX_TAKES: Partial<Record<SfxId, SfxId[]>> = {
+  key: ['key', 'key2', 'key3'],
+  stamp: ['stamp', 'stamp2', 'stamp3'],
 };
 
 export const ROOMS: Record<RoomId, number> = {

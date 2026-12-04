@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle,
+  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
-import * as Haptics from 'expo-haptics';
 import { color, font, material, radius, space, touch, type } from '../theme/tokens';
 import { Icon, type IconName } from './Icon';
-import { usePrefs } from '../state/prefs';
+import { haptic } from '../feel';
 import { useT } from '../i18n';
 import { Textured } from '../art/components';
 import type { TextureName } from '../art';
@@ -17,10 +16,8 @@ import { NoteTabs } from './paper';
 import { useShellT } from '../i18n/shell';
 import { Atmosphere } from './Atmosphere';
 
-export const tap = (kind: 'light' | 'medium' = 'light') => {
-  if (Platform.OS === 'web' || !usePrefs.getState().haptics) return;
-  Haptics.impactAsync(kind === 'light' ? Haptics.ImpactFeedbackStyle.Light : Haptics.ImpactFeedbackStyle.Medium).catch(() => undefined);
-};
+/** W28-S: the shell's tap goes through the one haptic vocabulary (src/feel/index.ts): paper is light. */
+export const tap = (kind: 'light' | 'medium' = 'light') => haptic(kind);
 
 export function Screen({ children, scroll = true, padded = true, style, footer, noInset, texture }: {
   children: ReactNode; scroll?: boolean; padded?: boolean; style?: StyleProp<ViewStyle>; footer?: ReactNode; noInset?: boolean;

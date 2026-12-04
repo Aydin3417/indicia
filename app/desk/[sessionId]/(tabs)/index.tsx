@@ -210,7 +210,7 @@ function Places({ view, t, onCardY }: { view: InvestigationView; t: Translate; o
   const here = view.map.places.find((p) => p.here);
   useCoachAnchor('coach-scene', searchRef, !!here?.hasScene && !ended);
   const go = async (id: string, hasScene: boolean) => {
-    playSound('press');
+    playSound('slide');
     const r = await run(`travel:${id}`, 'travel', { locationId: id });
     if (r && hasScene) router.push(`/desk/${view.sessionId}/scene/${id}`);
   };
@@ -360,7 +360,7 @@ function LabBench({ view, t }: { view: InvestigationView; t: Translate }) {
 
   const send = (o: LabOptionView) => {
     // tearing the request slip off the pad
-    playSound('press');
+    playSound('rustle');
     haptic('light');
     return run(`lab:${o.id}`, 'lab', { analysisId: o.id });
   };

@@ -153,7 +153,7 @@ export default function TitleScreen() {
   // beat timings (ms): the torch reveal runs 0–2300, the keys strike from 900, then the rest
   const KEYS = 900;
   const AFTER = KEYS + 95 * 7 + 420;
-  const key = (i: number) => { if (i === 7) { playSound('press'); haptic('light'); } else if (i % 2 === 0) playSound('press'); };
+  const key = (i: number) => { if (i === 7) { playSound('stamp', 0.55); haptic('light'); } else playSound('key'); };
   // the hook is two short sentences: one a line, so a narrow phone never leaves an orphan ("Kanıt / söylemez.")
   const hook = t('shell.title.hook').replace(/([.!?…])\s+/g, '$1\n').split('\n');
 

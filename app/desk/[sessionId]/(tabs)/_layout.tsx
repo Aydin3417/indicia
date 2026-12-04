@@ -46,7 +46,7 @@ export default function DeskTabs() {
   // a page turned: the paper sound and a selection tick (not on the first arrival)
   const turned = useRef<string | null>(null);
   useEffect(() => {
-    if (turned.current !== null && turned.current !== tab) { playSound('page'); haptic('select'); }
+    if (turned.current !== null && turned.current !== tab) { playSound('tab'); haptic('select'); }
     turned.current = tab;
   }, [tab]);
   if (!view) return null;

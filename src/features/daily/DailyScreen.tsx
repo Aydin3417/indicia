@@ -65,7 +65,7 @@ export function DailyScreen() {
         feel('warning');
         toast({ title: t('daily.wrong'), text: t('daily.wrong.text'), tone: 'alert' });
       } else if (r.event.kind === 'right' || r.event.kind === 'proved') feel('success');
-      else if (r.event.kind === 'failed' || r.event.kind === 'disproved') feel('heavy');
+      else if (r.event.kind === 'failed' || r.event.kind === 'disproved') feel('warning');
     } catch (e) {
       toast({ title: e instanceof ApiFailure ? e.message : t('common.wentWrong'), tone: 'alert' });
       if (e instanceof ApiFailure && e.status === 409) load();

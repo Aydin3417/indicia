@@ -341,7 +341,7 @@ function Coupon({ on, onPress, title, price, per, month, badge, head, stamp }: {
           </View>
         </View>
         {badge ? <RubberStamp label={badge} tone="red" size="sm" rotate={8} style={s.badge} /> : null}
-        {stamp ? <StampIn key={stamp.key} label={stamp.label} tint={color.stamp} rotate={-12} size="lg" onDone={() => haptic('land')} style={s.couponStamp} /> : null}
+        {stamp ? <StampIn key={stamp.key} label={stamp.label} tint={color.stamp} rotate={-12} size="lg" onDone={() => { haptic('land'); playSound('stamp'); }} style={s.couponStamp} /> : null}
       </Animated.View>
     </Pressable>
   );

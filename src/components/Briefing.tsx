@@ -7,7 +7,6 @@ import { coverArt } from '../art';
 import { DrawnCover } from '../art/fallback';
 import { Folder, PaperClip, PaperSlip, RubberStamp, Typed } from './paper';
 import { haptic } from '../feel';
-import { playSound } from '../sound';
 import { Button, Hint, Paper, PaperText, Screen, T, TopBar, tap } from './ui';
 import { Icon, type IconName } from './Icon';
 import { fmtMinutes } from '../i18n';
@@ -115,7 +114,7 @@ export function CaseBriefing({ view, first, onBegin }: { view: InvestigationView
           {received ? (
             <RubberStamp
               animate label={t('shell.briefing.received', { time: clock.dayStart })} tone="red" size="md" rotate={-7}
-              onLanded={() => { haptic('land'); playSound('confirmed'); }}
+              onLanded={() => haptic('land')} /* W28-S: the stamp sounds itself (RubberStamp); the reward bell was too big for a receipt */
               style={s.received}
             />
           ) : null}

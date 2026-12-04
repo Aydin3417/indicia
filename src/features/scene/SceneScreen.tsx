@@ -888,8 +888,8 @@ export function SceneScreen(props: SceneScreenProps) {
 
         {!openZone ? (
           <View style={st.zoom} pointerEvents="box-none">
-            <Pressable onPress={() => { playSound('tool'); zoomBy(1.35); }} style={({ pressed }) => [st.zoomBtn, pressed && { transform: [{ rotate: '30deg' }] }]} accessibilityRole="button" accessibilityLabel={tt('scene.zoomIn')} testID="zoom-in"><Knob /><Text style={st.zoomText}>+</Text></Pressable>
-            <Pressable onPress={() => { playSound('tool'); zoomBy(1 / 1.35); }} style={({ pressed }) => [st.zoomBtn, pressed && { transform: [{ rotate: '-30deg' }] }]} accessibilityRole="button" accessibilityLabel={tt('scene.zoomOut')} testID="zoom-out"><Knob /><Text style={st.zoomText}>−</Text></Pressable>
+            <Pressable onPress={() => { playSound('knob'); zoomBy(1.35); }} style={({ pressed }) => [st.zoomBtn, pressed && { transform: [{ rotate: '30deg' }] }]} accessibilityRole="button" accessibilityLabel={tt('scene.zoomIn')} testID="zoom-in"><Knob /><Text style={st.zoomText}>+</Text></Pressable>
+            <Pressable onPress={() => { playSound('knob'); zoomBy(1 / 1.35); }} style={({ pressed }) => [st.zoomBtn, pressed && { transform: [{ rotate: '-30deg' }] }]} accessibilityRole="button" accessibilityLabel={tt('scene.zoomOut')} testID="zoom-out"><Knob /><Text style={st.zoomText}>−</Text></Pressable>
           </View>
         ) : null}
 

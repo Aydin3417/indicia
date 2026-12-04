@@ -39,7 +39,7 @@ export function HoldStamp({ label, hint, onFiled, disabled, busy, testID }: {
       done.current = true;
       // the stamp meets the paper
       feel('medium');
-      playSound('press');
+      playSound('stamp');
       if (!reduce) press.value = withSequence(withTiming(1.6, { duration: 60 }), withSpring(0, { damping: 9, stiffness: 260 }));
       else press.value = 0;
       cb.current();
