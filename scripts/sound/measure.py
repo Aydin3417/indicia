@@ -20,6 +20,7 @@ PROFILE = {
     **{k: "ui-tap" for k in ["fact", "press", "resist", "patience", "wrong", "retry", "star_dim", "tool",
                              "torch_on", "torch_off", "uv_on", "page"]},
     "lab": "notification",
+    "teleprinter": "notification",  # W28-S (the office set; every other new id is ui-tap, the default)
     **{k: "ui-reward" for k in ["day", "night", "lost", "verdict_bad", "breakthrough", "confirmed", "won", "star", "verdict"]},
 }
 

@@ -15,7 +15,7 @@ import { AppState, Platform, type AppStateStatus } from 'react-native';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import {
   BED_TRIM, DUCK, DUCK_ATTACK_MS, DUCK_RELEASE_MS, MAX_VOICES, MUSIC, MUSIC_DUCK, MUSIC_GAIN, MUSIC_UNDER_SFX, ROOMS,
-  ROOM_GAIN, SFX, XFADE_MS, type MusicId, type RoomId, type SfxId,
+  ROOM_GAIN, SFX, SFX_GAIN, SFX_TAKES, XFADE_MS, type MusicId, type RoomId, type SfxId,
 } from './catalog';
 import { useSoundPrefs } from './prefs';
 
@@ -119,8 +119,10 @@ class SoundEngine {
    * default 1) plays the file under its baked level, e.g. the confession's carriage bell is `press` at 0.3 (≈ -10 dB,
    * about -34 LUFS heard: just over the room tone, well under every everyday cue).
    */
-  play(id: SfxId, gain = 1): void {
+  play(asked: SfxId, gain = 1): void {
     this.start();
+    // W28-S: a sound with takes (key, stamp) plays one of them, never the same take twice in a row
+    const id = this.take(asked);
     const prefs = useSoundPrefs.getState();
     if (!prefs.ready) return this.log('sfx', id, 'not-ready');
     if (!prefs.sfx) return this.log('sfx', id, 'off');
@@ -138,7 +140,8 @@ class SoundEngine {
       }
       const player = this.voice(id);
       this.voices = this.voices.filter((v) => v.player !== player);
-      player.volume = Math.max(0, Math.min(1, gain));
+      // W28-S: the per-id level (catalog SFX_GAIN) times the caller's own gain
+      player.volume = Math.max(0, Math.min(1, gain * (SFX_GAIN[id] ?? 1)));
       player.seekTo(0).catch(() => undefined);
       player.play();
       this.voices.push({ id, player, until: t + def.dur * 1000, priority: def.priority });
@@ -229,6 +232,16 @@ class SoundEngine {
   history(): readonly SoundLogEntry[] { return this.entries; }
 
   // ── internals ──────────────────────────────────────────────────────────────
+
+  private lastTake: Partial<Record<SfxId, SfxId>> = {};
+  private take(id: SfxId): SfxId {
+    const takes = SFX_TAKES[id];
+    if (!takes?.length) return id;
+    const pool = takes.length > 1 ? takes.filter((x) => x !== this.lastTake[id]) : takes;
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    this.lastTake[id] = pick;
+    return pick;
+  }
 
   private log(kind: SoundLogEntry['kind'], id: string, result: SoundLogEntry['result']) {
     this.entries.push({ t: now() - this.t0, kind, id, result });

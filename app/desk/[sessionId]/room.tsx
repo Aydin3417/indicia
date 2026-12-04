@@ -74,7 +74,7 @@ export default function DeskRoom() {
             {room.isHost ? (
               // locking turns a key in the door (the tool click)
               <Pressable
-                onPress={() => { playSound('tool'); guard('lock', () => api.lockRoom(view.sessionId, !room.locked)); }}
+                onPress={() => { playSound('knob'); guard('lock', () => api.lockRoom(view.sessionId, !room.locked)); }}
                 disabled={busy === 'lock'}
                 accessibilityRole="button"
                 accessibilityLabel={room.locked ? t('desk.room.reopen') : t('desk.room.lock')}

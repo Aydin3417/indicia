@@ -9,6 +9,7 @@ import { color, font, radius, space } from '../../theme/tokens';
 import { duration, type Say } from './useStrings';
 import { CardSlam, Flash, InkStamp, TickCount, useJolt, usePushIn, useReduceMotion } from '../../feel/juice';
 import { feel } from './feel';
+import { FlightTo } from '../../feel/flight';
 
 const STAGES: Composure[] = ['composed', 'uneasy', 'strained', 'breaking'];
 export const composureTint: Record<Composure, string> = {
@@ -61,7 +62,7 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
         </Pressable>
         <Pressable onPress={onToggle} accessibilityRole="button" accessibilityLabel={say('interview.portrait.open')} style={s.compactBody} testID="interview-portrait">
           <View>
-            <PortraitPrint id={suspect.id} stage={stage} width={52} height={66} reactKey={reactKey} initials={suspect.initials} tone={suspect.portraitTone} anchorY={0.45} style={s.mini} />
+            <FlightTo id={`face:${suspect.id}`}><PortraitPrint id={suspect.id} stage={stage} width={52} height={66} reactKey={reactKey} initials={suspect.initials} tone={suspect.portraitTone} anchorY={0.45} style={s.mini} /></FlightTo>
             <BreakFlash reactKey={reactKey} />
             <Flash trigger={caught ?? 0} tint={color.amber} peak={0.28} duration={480} />
           </View>
@@ -86,10 +87,12 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
         <Animated.View style={[s.print, jolt]}>
           <Animated.View style={[StyleSheet.absoluteFill, flinch]}>
             <Animated.View style={[StyleSheet.absoluteFill, push]}>
+              <FlightTo id={`face:${suspect.id}`} fill>
               <PortraitPrint
                 id={suspect.id} stage={stage} width={printW} height={height - space.sm} reactKey={reactKey}
                 initials={suspect.initials} tone={suspect.portraitTone} anchorY={compact ? 0.62 : 0.4}
               />
+              </FlightTo>
             </Animated.View>
           </Animated.View>
           <BreakFlash reactKey={reactKey} />

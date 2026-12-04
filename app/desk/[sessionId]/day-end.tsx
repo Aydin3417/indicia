@@ -42,8 +42,8 @@ export default function DayEnd() {
   const cardStyle = useAnimatedStyle(() => ({ transform: [{ translateY: punch.value * 22 }], opacity: 1 - punch.value * 0.15 }));
   const endDay = async () => {
     if (pending) return;
-    haptic('heavy');
-    playSound('press');
+    haptic('land');
+    playSound('stamp'); // W28-S: the time card punched (a stamp, not a key)
     punch.value = reduce ? 1 : withSequence(withTiming(1, { duration: 160, easing: Easing.in(Easing.quad) }), withTiming(0.92, { duration: 90 }));
     const r = await run('end', 'end-day');
     if (!r) { punch.value = withTiming(0, { duration: 200 }); return; }

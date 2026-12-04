@@ -1,0 +1,22 @@
+{
+  "frames": [
+    498,
+    812,
+    1024,
+    2146
+  ],
+  "sounds": [
+    {
+      "t": 0,
+      "kind": "sfx",
+      "id": "page",
+      "result": "not-ready"
+    },
+    {
+      "t": 554,
+      "kind": "sfx",
+      "id": "page",
+      "result": "locked"
+    }
+  ]
+}

@@ -15,6 +15,7 @@ import { useShellT } from '../../src/i18n/shell';
 import type { CaseSummary } from '../../shared/api';
 import { color, font, material, space } from '../../src/theme/tokens';
 import { Appear } from '../../src/feel/juice';
+import { FlightFrom, flyFrom } from '../../src/feel/flight';
 
 /**
  * The records office. W27-A: every case is a file folder seen from above, its number typed on the tab, the cover
@@ -73,15 +74,17 @@ function CaseFolder({ c, fresh }: { c: CaseSummary; fresh: boolean }) {
       tone={tone}
       // W28-X: the state stamp sits on the tab row, clear of the tagline (on the label it inked over its last line)
       tabRight={stamp ? <RubberStamp label={stamp.label} tone={ON_DESK[stamp.tone]} size="sm" rotate={-4} /> : undefined}
-      onPress={() => router.push(`/case/${c.id}`)}
+      onPress={() => { flyFrom(`cover:${c.id}`); router.push(`/case/${c.id}`); }}
       accessibilityLabel={[c.title, stamp?.label].filter(Boolean).join(', ')}
       testID={`case-folder-${c.id}`}
     >
       <View style={s.top}>
         {/* the cover, clipped on as a photograph with a white print border */}
         <View style={s.photo}>
-          {coverArt(c.id) ? <ArtBox art={coverArt(c.id)} width={80} height={107} />
-            : <DrawnCover caseId={c.id} caseNumber={c.caseNumber} width={80} height={107} clearTop={0.04} clearBottom={0.04} />}
+          <FlightFrom id={`cover:${c.id}`} rotate={-2.2}>
+            {coverArt(c.id) ? <ArtBox art={coverArt(c.id)} width={80} height={107} />
+              : <DrawnCover caseId={c.id} caseNumber={c.caseNumber} width={80} height={107} clearTop={0.04} clearBottom={0.04} />}
+          </FlightFrom>
           <PaperClip style={s.clip} />
         </View>
         <View style={s.label}>

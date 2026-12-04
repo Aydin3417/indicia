@@ -19,6 +19,7 @@ import { Clip, M, PencilLine, Slip, Tally, hand, toMinutes, typed } from '../../
 import { useReduceMotion } from '../../../../src/feel/juice';
 import { haptic } from '../../../../src/feel';
 import { playSound } from '../../../../src/sound';
+import { FlightFrom, flyFrom } from '../../../../src/feel/flight';
 
 /** composure as the pencil word on the file: graphite when calm, red pencil once it frays */
 const composureInk: Record<Composure, string> = {
@@ -46,7 +47,7 @@ export default function PeopleTab() {
   const pick = (id: string) => {
     if (id === openId) return;
     tap();
-    playSound('page');
+    playSound('folder');
     setOpenId(id);
   };
   return (
@@ -104,9 +105,9 @@ function SuspectFile({ p, view, t, open, onOpen, tilt }: { p: SuspectV2View; vie
   const canStart = playing && (p.interview.open || (a.now && !p.interview.refusedToday && affordable));
   const go = async () => {
     haptic('medium');
-    if (p.interview.open) { router.push(`/desk/${view.sessionId}/interview/${p.id}`); return; }
+    if (p.interview.open) { flyFrom(`face:${p.id}`); router.push(`/desk/${view.sessionId}/interview/${p.id}`); return; }
     const r = await run(`interview:${p.id}`, 'interview', { suspectId: p.id });
-    if (r) router.push(`/desk/${view.sessionId}/interview/${p.id}`);
+    if (r) { flyFrom(`face:${p.id}`); router.push(`/desk/${view.sessionId}/interview/${p.id}`); }
   };
   const label = back && (p.interview.open || (a.now && !p.interview.refusedToday)) ? t('desk.people.resume')
     : !a.now || p.interview.refusedToday ? t('desk.people.notNow')
@@ -131,7 +132,7 @@ function SuspectFile({ p, view, t, open, onOpen, tilt }: { p: SuspectV2View; vie
           <View style={s.fileTab}><Text style={s.fileTabText}>{t('w27b.people.file')} · {p.initials}</Text></View>
           <View style={s.head}>
             <View style={s.printWrap}>
-              <View style={s.print}><PortraitCard id={p.id} stage={p.composure} width={84} height={110} initials={p.initials} tone={p.portraitTone} /></View>
+              <View style={s.print}><FlightFrom id={`face:${p.id}`} rotate={-2}><PortraitCard id={p.id} stage={p.composure} width={84} height={110} initials={p.initials} tone={p.portraitTone} /></FlightFrom></View>
               <View style={s.clip}><Clip height={36} /></View>
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>

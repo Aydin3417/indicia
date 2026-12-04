@@ -894,7 +894,7 @@ function ExhibitCard({ label, text }: { label: string; text: string }) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withDelay(150, withTiming(1, { duration: reduce ? 160 : 260, easing: Easing.in(Easing.cubic) }));
-    const id = setTimeout(() => feel('heavy'), 150 + (reduce ? 120 : 260));
+    const id = setTimeout(() => feel('land'), 150 + (reduce ? 120 : 260));
     return () => clearTimeout(id);
   }, [p, reduce]);
   const st = useAnimatedStyle(() => ({
@@ -1084,7 +1084,7 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
               return (
                 <WaxSeal
                   key={st.key} on={st.on} glyph={name.slice(0, 1).toLocaleUpperCase(view.locale)} label={name} delay={STAR0 + i * STEP} seed={i * 7 + 3}
-                  onPress={() => { feel(st.on ? 'heavy' : 'light'); playSound(st.on ? 'star' : 'star_dim'); }} testID={`verdict-seal-${st.key}`}
+                  onPress={() => { feel(st.on ? 'medium' : 'light'); playSound(st.on ? 'star' : 'star_dim'); }} testID={`verdict-seal-${st.key}`}
                 />
               );
             })}
@@ -1212,7 +1212,7 @@ function StarRow({ label, why, on, delay, quiet }: { label: string; why: string;
   useEffect(() => {
     p.value = withDelay(delay, withTiming(1, { duration: 380, easing: Easing.out(Easing.back(2)) }));
     if (quiet) return;
-    const id = setTimeout(() => { feel(on ? 'heavy' : 'light'); playSound(on ? 'star' : 'star_dim'); }, delay + 200);
+    const id = setTimeout(() => { feel(on ? 'medium' : 'light'); playSound(on ? 'star' : 'star_dim'); }, delay + 200);
     return () => clearTimeout(id);
   }, [delay, on, p, quiet]);
   const st = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: 0.6 + p.value * 0.4 }] }));

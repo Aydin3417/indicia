@@ -51,13 +51,14 @@ export function ConfessionBeat({ text, name, eyebrow, stamp, next, recordedAt, o
     const line = lines[li];
     if (reduce) {
       // no typing: the next whole line after a breath
-      timer.current = setTimeout(() => { if (li < lines.length) playSound('press', 0.3); setPos([li + 1, 0]); }, li === 0 ? 300 : 700);
+      timer.current = setTimeout(() => { if (li < lines.length) playSound('carriage', 0.5); setPos([li + 1, 0]); }, li === 0 ? 300 : 700);
     } else if (ci < line.length) {
       // a few characters per frame: steady, not a flicker of single letters
+      if (ci % 8 === 0) playSound('key', 0.5); // W28-S: the keys, sparsely (every ~4th step), under the type
       timer.current = setTimeout(() => setPos([li, Math.min(line.length, ci + 2)]), CHAR_MS * 2);
     } else {
       // end of the line: the carriage bell, a breath, the next line
-      playSound('press', 0.3);
+      playSound('carriage', 0.5);
       timer.current = setTimeout(() => setPos([li + 1, 0]), LINE_GAP);
     }
     return () => { if (timer.current) clearTimeout(timer.current); };
@@ -95,7 +96,7 @@ export function ConfessionBeat({ text, name, eyebrow, stamp, next, recordedAt, o
           })}
           {done ? (
             <View style={s.stampRow}>
-              <InkStamp label={stamp} tint={color.burgundyBright} size={20} rotate={-7} delay={reduce ? 0 : 160} onLanded={() => feel('land')} testID="finale-statement-stamp" />
+              <InkStamp label={stamp} tint={color.burgundyBright} size={20} rotate={-7} delay={reduce ? 0 : 160} onLanded={() => { feel('land'); playSound('stamp'); }} testID="finale-statement-stamp" />
             </View>
           ) : null}
         </ScrollView>

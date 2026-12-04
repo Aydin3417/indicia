@@ -1,6 +1,22 @@
 // Feel layer: one place that maps server events (CONTRACT_V2 §7, PLAN §5) to haptics, small motion cues and,
 // later, sound. Screens call `feelEvent(event)` (the desk store does it for every action); motion components
 // subscribe with `useFeelCue(kind, fn)` or read the latest cue from `useFeel`.
+//
+// ── W28-S: the haptic vocabulary (the one table; every helper — features' `feel()`, ui.tsx `tap()` — ends in `haptic`)
+// The office is made of paper, ink and brass, and the hand should feel which one it touched:
+//   select   a detent: a tab turned, a knob clicked, a counter ticking over, a choice in a list
+//   light    paper: a slip, a folder, a page, a bag lifted, a fact written down, a pressed line, a document line taken
+//   medium   ink and doors: a rubber stamp (`land` = medium + a soft settle), the interview door, a hold that charges,
+//            an exhibit card slapped down, a verdict seal lit
+//   double   a claim cracking (two mediums 120 ms apart): the interview's breakthrough
+//   sting    caught in a lie (rigid + a light echo)
+//   warning  something went against you: patience lost, a deduction refused, a round lost, a cold case failed
+//   success  the scene's tool confirming a find
+//   heavy    ONLY the four biggest moments of a case, so it still means something:
+//              1. a deduction confirmed (HAPTIC.confirmed)       2. the final round won (HAPTIC.won)
+//              3. the verdict (HAPTIC.verdict)                    4. the first promotion (Career's rank stamp)
+// Everything else that used to be heavy (the day-end punch, each verdict star, the exhibit slam, every stamp via the
+// old heavy `land`) is medium now. Haptics never play on web, nor when the player turned them off in Settings.
 import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
@@ -28,7 +44,8 @@ export type FeelKind =
 
 export type Haptic = 'light' | 'medium' | 'double' | 'heavy' | 'warning' | 'select' | 'success' | 'sting' | 'land';
 
-/** Haptic dictionary (PLAN §5): fact light · break medium+double · stamp heavy · patience warning. */
+/** Haptic dictionary (PLAN §5; W28-S vocabulary above): fact light · break double · stamp medium · patience warning ·
+ * heavy only for the case's biggest beats (confirmed, won, verdict). */
 export const HAPTIC: Partial<Record<FeelKind, Haptic>> = {
   fact: 'light',
   lab: 'light',
@@ -37,12 +54,12 @@ export const HAPTIC: Partial<Record<FeelKind, Haptic>> = {
   resist: 'light',
   caught: 'sting',
   patience: 'warning',
-  confirmed: 'heavy',
+  confirmed: 'heavy', // big moment 1/4
   wrong: 'warning',
-  won: 'heavy',
+  won: 'heavy', // big moment 2/4
   lost: 'warning',
   retry: 'light',
-  verdict: 'heavy',
+  verdict: 'heavy', // big moment 3/4 (4/4: the first promotion, src/features/career/Career.tsx)
 };
 
 /** Which moments an event carries, strongest first. */
@@ -85,7 +102,7 @@ export function hapticsOn(): boolean {
 /**
  * The one haptic vocabulary (W18-J: every feature's own helper now ends here, so the Settings switch and the web
  * guard hold everywhere). `sting` is the contradiction beat (a sharp medium, then a light echo); `land` is a stamp
- * or card landing with weight (heavy, then a soft settle).
+ * or card landing with weight (W28-S: medium, then a soft settle; it was heavy, which wore heavy out).
  */
 export function haptic(kind: Haptic) {
   if (!hapticsOn()) return;
@@ -99,7 +116,7 @@ export function haptic(kind: Haptic) {
       setTimeout(() => impact(Haptics.ImpactFeedbackStyle.Light), 70);
       break;
     case 'land':
-      impact(Haptics.ImpactFeedbackStyle.Heavy);
+      impact(Haptics.ImpactFeedbackStyle.Medium);
       setTimeout(() => impact(Haptics.ImpactFeedbackStyle.Soft), 110);
       break;
     case 'light': impact(Haptics.ImpactFeedbackStyle.Light); break;
@@ -132,11 +149,12 @@ export const useFeel = create<FeelStore>((set, get) => ({
 }));
 
 // ── audio (wave 4) ────────────────────────────────────────────────────────────
-/** Sound for each moment (src/sound/catalog.ts; measured with `ear`, docs/handoff/L.md). The clock tick is silent:
- * it happens on almost every action and would become a metronome. */
+/** Sound for each moment (src/sound/catalog.ts; measured with `ear`, docs/handoff/L.md). The clock tick has no entry
+ * here: it would become a metronome under every action. W28-S: it sounds (a soft `tick`, -32 LUFS heard) only when
+ * time was spent and nothing else sounded (soundsFor). The lab result comes in on the teleprinter. */
 export const SOUND: Partial<Record<FeelKind, SfxId>> = {
   fact: 'fact',
-  lab: 'lab',
+  lab: 'teleprinter',
   line: 'press',
   breakthrough: 'breakthrough',
   resist: 'resist',
@@ -179,7 +197,9 @@ export function soundsFor(kinds: FeelKind[], e?: V2Event): { id: SfxId; delay: n
   let main = kinds.find((k) => k === 'verdict' || SOUND[k]);
   if (main === 'line' && kinds.includes('fact')) main = 'fact';
   if (main) out.push({ id: main === 'verdict' ? verdictSound(e) : SOUND[main]!, delay: LAND_DELAY[main] ?? 0 });
-  if (main !== 'lab' && kinds.includes('lab')) out.push({ id: 'lab', delay: main ? 450 : 0 });
+  if (main !== 'lab' && kinds.includes('lab')) out.push({ id: SOUND.lab!, delay: main ? 450 : 0 });
+  // W28-S: time spent and nothing else to hear: the wall clock ticks once, on the strip's bump
+  if (!out.length && kinds.includes('tick')) out.push({ id: 'tick', delay: 120 });
   if (main === 'day' && e?.report?.night) out.push({ id: 'night', delay: 1900 });
   return out;
 }

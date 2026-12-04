@@ -19,6 +19,7 @@ import { Btn, LangRoot, Rise, feel, fmt } from '../deduction/kit';
 import { isOk, type Act, type Translate } from '../deduction/types';
 import { playSound } from '../../sound';
 import { InkStamp, useReduceMotion } from '../../feel/juice';
+import { FlightFrom, FlightTo, flyFrom } from '../../feel/flight';
 import { DividerTab, EvidenceBag, LINE, MARGIN_X, MarginTick, NoteTabs, PencilChoice, RuledPage, TAB_OUT, sheet } from './Paper';
 
 /** an index card's paper: the evidence drawings' own ground colour (median of the 37 evidence, document and lab drawings' top band: 248 / 242 / 230), so the
@@ -92,7 +93,7 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
         <NoteTabs
           tabs={tabs}
           value={tab}
-          onChange={(tb) => { feel('light'); if (tb !== tab) playSound('page'); setTab(tb); }}
+          onChange={(tb) => { feel('light'); if (tb !== tab) playSound('tab'); setTab(tb); }}
           label={(tb) => t(`notebook.tab.${tb}`)}
           count={(tb) => counts[tb]}
           badge={(tb) => newCounts[tb]}
@@ -176,7 +177,7 @@ function Facts({ view, act, t, person, setPerson }: {
     return out;
   }, [facts, group, names, person, t]);
 
-  const toggle = (id: string) => { feel('light'); playSound('page'); setPerson(person === id ? null : id); };
+  const toggle = (id: string) => { feel('light'); playSound('rustle'); setPerson(person === id ? null : id); };
 
   return (
     <RuledPage>
@@ -388,12 +389,12 @@ function EvidenceCard({ view, e, act, t, onOpen, onPick, coach, picked, tilt }: 
   return (
     <View ref={ref} collapsable={false} testID={`evidence-${e.id}`} style={{ transform: [{ rotate: `${picked ? tilt * 2.4 : tilt}deg` }, { translateY: picked ? -5 : 0 }] }}>
       <Pressable
-        onPress={() => { feel('light'); onOpen(e.id); }}
+        onPress={() => { feel('light'); flyFrom(`ev:${e.id}`); onOpen(e.id); }}
         accessibilityRole="button"
         accessibilityLabel={`${fresh ? `${t('notebook.new')}. ` : ''}${e.code} ${e.name}`}
         style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.98 : 1 }] })}
       >
-        <EvidenceBag code={e.code} name={e.name} kind={t(`notebook.kind.${e.kind}`)} art={art} fresh={fresh} picked={picked} sealed={t('notebook.sealed')}>
+        <EvidenceBag code={e.code} name={e.name} kind={t(`notebook.kind.${e.kind}`)} art={<FlightFrom id={`ev:${e.id}`} style={n.evFlight}>{art}</FlightFrom>} fresh={fresh} picked={picked} sealed={t('notebook.sealed')}>
           <Text style={n.evMeta} numberOfLines={1}>
             {open ? fmt(t('notebook.marked'), { n: open }) : e.body?.length ? t('notebook.document') : e.foundAt}
           </Text>
@@ -432,7 +433,7 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
   const pic = itemArt(ev.id, ev.kind);
   const drawn = !pic && !!itemMotif(ev.id);
   // a document lifted off the pile: the page sound (handoff L), once per document opened
-  useEffect(() => { playSound('page'); }, [ev.id]);
+  useEffect(() => { playSound('slide'); }, [ev.id]);
 
   // W27-C: the object slides out of its bag onto the desk
   const reduce = useReduceMotion();
@@ -470,9 +471,11 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
         <Animated.View style={slide}>
           <View style={n.objCard}>
             <View style={n.objArt}>
+              <FlightTo id={`ev:${ev.id}`} fill="center">
               {pic ? <Image source={pic.art.src} style={[n.objImg, pic.generic && n.objImgGeneric]} resizeMode="contain" accessibilityLabel={altOf(pic.art, view.locale)} />
                 : drawn ? <DrawnItem id={ev.id} width={200} height={200} />
                   : <Text style={n.evCodeBig}>{ev.code}</Text>}
+              </FlightTo>
             </View>
             <View style={n.objLabel}>
               <View style={n.objLabelHead}>
@@ -673,6 +676,8 @@ const n = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.lg, marginTop: space.md },
   gridCell: { width: '48%' },
   evArtImg: { width: '100%', height: '100%' },
+  // W28-S: the bag's picture as a flight source / the reader's object as its destination (src/feel/flight.tsx)
+  evFlight: { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   evArtGeneric: { opacity: 0.9 },
   evCodeBig: { fontFamily: font.monoMedium, fontSize: 22, letterSpacing: 2, color: color.stamp },
   evMeta: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 0.3, color: color.inkDim },

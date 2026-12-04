@@ -1,0 +1,41 @@
+{
+  "frames": [
+    342,
+    633,
+    784,
+    955,
+    1169,
+    1402,
+    1628,
+    1881,
+    2064,
+    3098
+  ],
+  "slow": 4,
+  "sounds": [
+    {
+      "t": 1,
+      "kind": "sfx",
+      "id": "folder",
+      "result": "not-ready"
+    },
+    {
+      "t": 527,
+      "kind": "sfx",
+      "id": "slide",
+      "result": "locked"
+    },
+    {
+      "t": 611,
+      "kind": "sfx",
+      "id": "stamp3",
+      "result": "locked"
+    },
+    {
+      "t": 767,
+      "kind": "sfx",
+      "id": "stamp",
+      "result": "locked"
+    }
+  ]
+}

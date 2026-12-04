@@ -212,7 +212,7 @@ export function RubberStamp({ label, tone = 'red', size = 'md', rotate = -6, ani
   const tint = STAMP_TONE[tone];
   const locale = useLocale();
   label = upper(label, locale);
-  if (animate) return <StampIn label={label} tint={tint} rotate={rotate} size={size} delay={delay} onDone={onLanded} style={style} />;
+  if (animate) return <StampIn label={label} tint={tint} rotate={rotate} size={size} delay={delay} onDone={() => { playSound('stamp'); onLanded?.(); }} style={style} />;
   const fs = STAMP_SIZE[size];
   return (
     <View style={[s.stamp, { borderColor: tint, transform: [{ rotate: `${rotate}deg` }], padding: 2 }, style]} accessibilityLabel={label}>
@@ -262,7 +262,7 @@ export function Folder({ tab, tabRight, children, tone = 'manila', onPress, styl
   if (!onPress) return body;
   return (
     <Pressable
-      onPress={() => { tap(); playSound('page'); onPress(); }}
+      onPress={() => { tap(); playSound('folder'); onPress(); }}
       onPressIn={() => { if (!reduce) lift.value = withTiming(1, { duration: 110 }); }}
       onPressOut={() => { lift.value = withTiming(0, { duration: 220 }); }}
       accessibilityRole="button"
@@ -291,7 +291,7 @@ export function NoteTabs<T extends string>({ value, options, onChange, style }: 
           return (
             <Pressable
               key={o.value}
-              onPress={() => { if (on) return; tap(); playSound('page'); onChange(o.value); }}
+              onPress={() => { if (on) return; tap(); playSound('tab'); onChange(o.value); }}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}
               accessibilityLabel={o.label}
@@ -346,7 +346,7 @@ function Stud({ on, size }: { on: boolean; size: number }) {
 export function DrawerFront({ label, open, onPress, testID }: { label: string; open: boolean; onPress: () => void; testID?: string }) {
   return (
     <Pressable
-      onPress={() => { tap(); playSound(open ? 'tool' : 'page'); onPress(); }}
+      onPress={() => { tap(); playSound(open ? 'knob' : 'slide'); onPress(); }}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       accessibilityLabel={label}

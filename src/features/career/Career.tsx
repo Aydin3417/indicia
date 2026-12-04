@@ -123,7 +123,7 @@ export function Commendations({ career }: { career: Career }) {
             {list.map((c) => (
               <Pressable
                 key={c.id}
-                onPress={() => { tap(); playSound('tool'); setOpen(c.id); }}
+                onPress={() => { tap(); playSound('folder'); setOpen(c.id); }}
                 style={({ pressed }) => [s.tile, open === c.id && s.tileOn, pressed && { opacity: 0.7 }]}
                 accessibilityRole="button"
                 accessibilityLabel={`${c.name}. ${c.earned ? '' : t('career.medal.locked')}`}
