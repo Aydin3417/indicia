@@ -3,9 +3,13 @@
 // Wave 10 (ui.md B1): on the desk tabs the line is no longer a sticky card under the strip. It is a small tooltip that
 // points at its target (a button a screen registered as an anchor, or the tab it is about), shows once per tab, and
 // leaves by itself after a few seconds. The interview keeps its inline line (CoachMark) inside the transcript.
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
+import Animated, { FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
+import { Textured } from '../../art/components';
+import { useReduceMotion } from '../../feel/juice';
+import { Clip, M } from './materials';
 import type { InvestigationView } from '../../../shared/api';
 import { usePrefs } from '../../state/prefs';
 import { useT } from '../../i18n';
@@ -70,7 +74,8 @@ export function CoachMark({ view, where, style }: { view: InvestigationView; whe
   const step = useCoachStep(view, where);
   if (!step) return null;
   return (
-    <Animated.View key={step} entering={FadeInDown.duration(260)} exiting={FadeOut.duration(160)} style={[st.wrap, style]} testID={`coach-${step}`}>
+    <Animated.View key={step} entering={FadeInDown.duration(260)} exiting={FadeOut.duration(160)} style={[st.wrapOuter, style]} testID={`coach-${step}`}>
+      <Textured name="paper" opacity={0.6} tint={NOTE} style={st.wrap}>
       <View style={{ flex: 1 }}>
         <Text style={st.eyebrow}>{t('coach.eyebrow')}</Text>
         <Text style={st.line}>{t(`coach.${step}`)}</Text>
@@ -78,6 +83,7 @@ export function CoachMark({ view, where, style }: { view: InvestigationView; whe
       <Pressable onPress={() => mark(step)} style={st.xHit} accessibilityRole="button" accessibilityLabel={t('coach.dismiss')} testID="coach-dismiss">
         <Text style={st.x}>✕</Text>
       </Pressable>
+      </Textured>
     </Animated.View>
   );
 }
@@ -152,46 +158,91 @@ export function CoachTip({ view, tab, bar }: { view: InvestigationView; tab: Des
   // no target on screen: just above the tab bar, where it covers the least of what the tab is for
   const pos = !target
     ? (bar ? { bottom: win.height - bar.y + 8 } : { top: collapsed ? 64 : 76 })
-    : below ? { top: target.y + target.h + 8 } : { bottom: win.height - target.y + 8 };
+    : below ? { top: target.y + target.h + 26 } : { bottom: win.height - target.y + 26 };
 
   return (
     <Animated.View
       key={key}
-      entering={FadeIn.duration(220)}
+      entering={FadeIn.duration(200)}
       exiting={FadeOut.duration(160)}
-      style={[st.tip, { width: W, left }, pos]}
+      style={[st.tipOuter, { width: W, left }, pos]}
       testID={`coach-${step}`}
       accessibilityRole="alert"
     >
-      {target ? <View style={[st.arrow, below ? st.arrowUp : st.arrowDown, { left: arrowX - 7 }]} /> : null}
-      <Pressable onPress={() => setHidden(key)} style={{ flex: 1 }} accessibilityRole="button" accessibilityHint={t('w10.coach.hide')}>
-        <Text style={st.eyebrow}>{t('coach.eyebrow')}</Text>
-        <Text style={st.tipLine}>{t(`coach.${step}`)}</Text>
-      </Pressable>
-      <Pressable onPress={() => mark(step)} style={st.xHit} accessibilityRole="button" accessibilityLabel={t('coach.dismiss')} testID="coach-dismiss">
-        <Text style={st.x}>✕</Text>
-      </Pressable>
+      <SergeantNote below={below} hasTarget={!!target} arrowX={arrowX} width={W}>
+        <Pressable onPress={() => setHidden(key)} style={{ flex: 1 }} accessibilityRole="button" accessibilityHint={t('w10.coach.hide')}>
+          <Text style={st.eyebrow}>{t('coach.eyebrow')}</Text>
+          <Text style={st.tipLine}>{t(`coach.${step}`)}</Text>
+        </Pressable>
+        <Pressable onPress={() => mark(step)} style={st.xHit} accessibilityRole="button" accessibilityLabel={t('coach.dismiss')} testID="coach-dismiss">
+          <Text style={st.x}>✕</Text>
+        </Pressable>
+      </SergeantNote>
     </Animated.View>
   );
 }
 
+/**
+ * W27-B: the tip is the desk sergeant's handwritten note — a slip of paper clipped at a slight angle that slides in and
+ * settles, with a pencil arrow drawn toward what it is about (instead of a dark tooltip box with a caret).
+ */
+function SergeantNote({ children, below, hasTarget, arrowX, width }: { children: ReactNode; below: boolean; hasTarget: boolean; arrowX: number; width: number }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (reduce) return;
+    p.value = withSpring(1, { damping: 11, stiffness: 140 });
+  }, [p, reduce]);
+  const tilt = below ? 1.6 : -1.8;
+  const settle = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - p.value) * (below ? -12 : 12) }, { rotate: `${tilt + (1 - p.value) * (below ? 4 : -4)}deg` }],
+  }));
+  // a curved pencil stroke from the slip's edge to the target, with a quick two-line arrowhead
+  const AH = 24;
+  const ax = Math.max(18, Math.min(width - 18, arrowX));
+  const from = Math.max(30, Math.min(width - 30, ax + (ax > width / 2 ? -26 : 26)));
+  const arrow = hasTarget ? (
+    <View pointerEvents="none" style={[st.pencilBox, below ? { top: -AH + 2 } : { bottom: -AH + 2 }]}>
+      <Svg width={width} height={AH}>
+        {below ? (
+          <>
+            <Path d={`M${from} ${AH - 2} C ${from} ${AH * 0.4}, ${ax} ${AH * 0.6}, ${ax} 3`} stroke={M.graphite} strokeWidth={1.4} fill="none" strokeLinecap="round" />
+            <Path d={`M${ax - 4} 8 L${ax} 3 L${ax + 4.5} 7.5`} stroke={M.graphite} strokeWidth={1.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        ) : (
+          <>
+            <Path d={`M${from} 2 C ${from} ${AH * 0.6}, ${ax} ${AH * 0.4}, ${ax} ${AH - 3}`} stroke={M.graphite} strokeWidth={1.4} fill="none" strokeLinecap="round" />
+            <Path d={`M${ax - 4} ${AH - 8} L${ax} ${AH - 3} L${ax + 4.5} ${AH - 7.5}`} stroke={M.graphite} strokeWidth={1.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+          </>
+        )}
+      </Svg>
+    </View>
+  ) : null;
+  return (
+    <Animated.View style={settle}>
+      {arrow}
+      <Textured name="paper" opacity={0.65} tint={NOTE} style={st.tip}>{children}</Textured>
+      <View pointerEvents="none" style={st.clip}><Clip height={30} /></View>
+    </Animated.View>
+  );
+}
+
+/** the colour of the sergeant's note paper (a cream memo pad) */
+const NOTE = '#EDE5CF';
+
 const st = StyleSheet.create({
-  wrap: {
-    flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, backgroundColor: color.elevated, borderLeftWidth: 3,
-    borderLeftColor: color.amber, borderRadius: radius.md, paddingLeft: space.md, paddingVertical: space.sm,
-  },
-  eyebrow: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.3, color: color.amber, textTransform: 'uppercase' },
-  line: { fontFamily: font.sans, fontSize: 14, lineHeight: 19, color: color.text, marginTop: 2 },
+  wrapOuter: { shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, transform: [{ rotate: '-0.6deg' }] },
+  wrap: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm, borderRadius: 2, paddingLeft: space.md, paddingVertical: space.sm },
+  eyebrow: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 1.3, color: M.pencilRed, textTransform: 'uppercase' },
+  line: { fontFamily: font.serifItalic, fontSize: 16, lineHeight: 21, color: '#24324A', marginTop: 2 },
   // 44 × 44 hit box (ui.md E6)
   xHit: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -10, marginBottom: -10 },
-  x: { fontFamily: font.sans, fontSize: 15, color: color.textDim },
+  x: { fontFamily: font.sans, fontSize: 15, color: M.graphite },
+  tipOuter: { position: 'absolute', zIndex: 30, elevation: 8 },
   tip: {
-    position: 'absolute', zIndex: 30, flexDirection: 'row', alignItems: 'flex-start', backgroundColor: color.elevated,
-    borderWidth: 1, borderColor: color.amber, borderRadius: radius.lg, paddingLeft: space.md, paddingVertical: space.sm + 2,
-    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8,
+    flexDirection: 'row', alignItems: 'flex-start', borderRadius: 2, paddingLeft: space.md + 4, paddingTop: space.md, paddingBottom: space.sm + 2,
   },
-  tipLine: { fontFamily: font.sans, fontSize: 13.5, lineHeight: 18, color: color.text, marginTop: 2 },
-  arrow: { position: 'absolute', width: 14, height: 14, backgroundColor: color.elevated, borderColor: color.amber, transform: [{ rotate: '45deg' }] },
-  arrowUp: { top: -8, borderLeftWidth: 1, borderTopWidth: 1 },
-  arrowDown: { bottom: -8, borderRightWidth: 1, borderBottomWidth: 1 },
+  clip: { position: 'absolute', left: 14, top: -12, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 2, shadowOffset: { width: 1, height: 1 } },
+  pencilBox: { position: 'absolute', left: 0, right: 0, height: 24 },
+  tipLine: { fontFamily: font.serifItalic, fontSize: 16, lineHeight: 21, color: '#24324A', marginTop: 3 },
 });

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Image, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Image, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Svg, { Path, Rect } from 'react-native-svg';
 import { altOf, caseArtKey, itemArt, nightArt, preload, reportArt } from '../../../src/art';
 import { ForkCard, NightPlate } from '../../../src/features/night';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -19,6 +20,7 @@ import { haptic } from '../../../src/feel';
 import { useStage } from '../../../src/feel/stage';
 import { useHoldToasts } from '../../../src/feel/FeelOverlay';
 import { cascade } from '../../../src/features/polish/logic';
+import { M, Slip, hand, typed } from '../../../src/features/desk/materials';
 
 const MAX_FACTS = 6;
 
@@ -102,8 +104,11 @@ export default function DayReport() {
 
   const footer = deciding ? (
     // no way past the night without a decision: the default is something the player picks, not something that happens
-    <View style={{ gap: space.sm }}>
-      <Button label={t('w10.fork.decide')} icon="moon" disabled onPress={() => undefined} />
+    <View style={{ gap: space.xs }}>
+      <View style={s.pickHint} accessibilityRole="text" accessibilityLabel={t('w10.fork.decide')}>
+        <Svg width={18} height={18} viewBox="0 0 18 18"><Path d="M9 16 V3 M4 8 L9 3 L14 8" stroke={M.brassHi} strokeWidth={1.6} fill="none" strokeLinecap="round" strokeLinejoin="round" /></Svg>
+        <Text style={s.pickText}>{t('w27b.tg.pick')}</Text>
+      </View>
       {fork?.defaultOption ? (
         <Button label={t('w10.fork.letTeam')} kind="ghost" busy={pending === `fork:${fork.defaultOption}`} onPress={letTeam} />
       ) : null}
@@ -139,61 +144,66 @@ export default function DayReport() {
         <NightPlate art={dayArt} alt={altOf(dayArt, view.locale)} maxHeight={230} style={{ marginBottom: space.lg }} />
       )}
 
-      <At on={isFresh} delay={beat[0]!}>
-        <View style={[s.statRow, asStep ? { marginTop: space.sm } : null]}>
-          <Stat n={report.facts.length} label={t('desk.report.statFacts')} count={isFresh ? beat[0]! + 180 : undefined} />
-          <Stat n={report.evidence.length} label={t('desk.report.statEvidence')} count={isFresh ? beat[0]! + 300 : undefined} />
-          <Stat n={report.deductionsConfirmed.length} label={t('desk.report.statConfirmed')} count={isFresh ? beat[0]! + 420 : undefined} />
-        </View>
-        <T v="small" style={{ marginTop: space.sm }}>
-          {report.unusedMinutes > 0 ? t('desk.report.unused', { time: fmtMinutes(t, report.unusedMinutes) }) : t('desk.report.fullDay')}
-        </T>
-      </At>
+      {/* W27-B: the day's tally and lists as a typed carbon copy, a tick box per line */}
+      <Slip tone="carbon" tilt={0.3} inner={s.carbon} style={asStep ? { marginTop: space.sm } : undefined}>
+        <Text style={s.carbonHead}>{t('w27b.report.carbon', { d: report.day })} · {view.case.caseNumber}</Text>
+        <At on={isFresh} delay={beat[0]!}>
+          <View style={s.statRow}>
+            <Stat n={report.facts.length} label={t('desk.report.statFacts')} count={isFresh ? beat[0]! + 180 : undefined} />
+            <Stat n={report.evidence.length} label={t('desk.report.statEvidence')} count={isFresh ? beat[0]! + 300 : undefined} />
+            <Stat n={report.deductionsConfirmed.length} label={t('desk.report.statConfirmed')} count={isFresh ? beat[0]! + 420 : undefined} />
+          </View>
+          <Text style={s.carbonNote}>
+            {report.unusedMinutes > 0 ? t('desk.report.unused', { time: fmtMinutes(t, report.unusedMinutes) }) : t('desk.report.fullDay')}
+          </Text>
+        </At>
 
-      {report.facts.length ? (
-        <At on={isFresh} delay={beat[1]!}><Section title={t('desk.report.found')}>
-          {report.facts.slice(0, MAX_FACTS).map((f) => (
-            <View key={f.id} style={s.fact}><View style={s.bullet} /><T v="body" style={{ flex: 1 }}>{f.text}</T></View>
-          ))}
-          {extraFacts ? <T v="small" style={{ marginTop: 4 }}>{t('desk.report.more', { n: extraFacts })}</T> : null}
-        </Section></At>
-      ) : null}
+        {report.facts.length ? (
+          <At on={isFresh} delay={beat[1]!}><CarbonSection title={t('desk.report.found')}>
+            {report.facts.slice(0, MAX_FACTS).map((f) => (
+              <View key={f.id} style={s.fact}><Tick on /><Text style={s.line}>{f.text}</Text></View>
+            ))}
+            {extraFacts ? <Text style={s.carbonNote}>{t('desk.report.more', { n: extraFacts })}</Text> : null}
+          </CarbonSection></At>
+        ) : null}
 
-      {report.evidence.length ? (
-        <At on={isFresh} delay={beat[2]!}><Section title={t('desk.report.evidence')}>
-          {report.evidence.map((e) => {
-            const pic = itemArt(e.id, view.notebook.evidence.find((x) => x.id === e.id)?.kind);
-            return (
-              <View key={e.id} style={s.ev}>
-                {pic ? <Image source={pic.art.src} style={s.evThumb} /> : <View style={[s.evThumb, s.evEmpty]}><Icon name="evidence" size={16} tint={color.textFaint} /></View>}
-                <T v="body" style={{ flex: 1 }}>{e.name}</T>
-              </View>
-            );
-          })}
-        </Section></At>
-      ) : null}
+        {report.evidence.length ? (
+          <At on={isFresh} delay={beat[2]!}><CarbonSection title={t('desk.report.evidence')}>
+            {report.evidence.map((e) => {
+              const pic = itemArt(e.id, view.notebook.evidence.find((x) => x.id === e.id)?.kind);
+              return (
+                <View key={e.id} style={s.ev}>
+                  <Tick on />
+                  {pic ? <Image source={pic.art.src} style={s.evThumb} /> : <View style={[s.evThumb, s.evEmpty]}><Icon name="evidence" size={16} tint={color.inkDim} /></View>}
+                  <Text style={s.line}>{e.name}</Text>
+                </View>
+              );
+            })}
+          </CarbonSection></At>
+        ) : null}
 
-      {report.deductionsConfirmed.length || report.deductionsOpened.length ? (
-        <At on={isFresh} delay={beat[3]!}><Section title={t('desk.report.questions')}>
-          {report.deductionsConfirmed.map((d) => (
-            <View key={d.id} style={s.fact}><Icon name="check" size={16} tint={color.greenBright} /><T v="body" style={{ flex: 1 }}>{d.title}</T></View>
-          ))}
-          {report.deductionsOpened.map((d) => (
-            <View key={d.id} style={s.fact}><Icon name="deduce" size={16} tint={color.amber} /><T v="body" style={{ flex: 1 }}>{t('desk.report.opened', { title: d.title })}</T></View>
-          ))}
-        </Section></At>
-      ) : null}
+        {report.deductionsConfirmed.length || report.deductionsOpened.length ? (
+          <At on={isFresh} delay={beat[3]!}><CarbonSection title={t('desk.report.questions')}>
+            {report.deductionsConfirmed.map((d) => (
+              <View key={d.id} style={s.fact}><Tick on /><Text style={s.line}>{d.title}</Text></View>
+            ))}
+            {report.deductionsOpened.map((d) => (
+              <View key={d.id} style={s.fact}><Tick /><Text style={s.line}>{t('desk.report.opened', { title: d.title })}</Text></View>
+            ))}
+          </CarbonSection></At>
+        ) : null}
 
-      {report.labsReady.length || report.labsRunning.length ? (
-        <At on={isFresh} delay={beat[4]!}><Section title={t('desk.report.lab')}>
-          {report.labsReady.map((l) => (
-            <View key={l.analysisId} style={s.fact}><Icon name="lab" size={16} tint={color.amber} /><T v="body" style={{ flex: 1 }}>{t('desk.report.labReady', { name: l.name })}</T></View>
-          ))}
-          {report.labsRunning.map((l) => (
-            <View key={l.analysisId} style={s.fact}><Icon name="clock" size={16} tint={color.textDim} /><T v="bodyDim" style={{ flex: 1 }}>{t('desk.report.labRunning', { name: l.name, at: fmtGameTime(t, l.readyAt) })}</T></View>
-          ))}
-        </Section></At>
-      ) : null}
+        {report.labsReady.length || report.labsRunning.length ? (
+          <At on={isFresh} delay={beat[4]!}><CarbonSection title={t('desk.report.lab')}>
+            {report.labsReady.map((l) => (
+              <View key={l.analysisId} style={s.fact}><Tick on /><Text style={s.line}>{t('desk.report.labReady', { name: l.name })}</Text></View>
+            ))}
+            {report.labsRunning.map((l) => (
+              <View key={l.analysisId} style={s.fact}><Tick /><Text style={[s.line, { color: color.inkDim }]}>{t('desk.report.labRunning', { name: l.name, at: fmtGameTime(t, l.readyAt) })}</Text></View>
+            ))}
+          </CarbonSection></At>
+        ) : null}
+      </Slip>
 
       {report.night && !asStep ? (
         <Animated.View entering={FadeInDown.delay(isFresh ? beat[5]! : 250).duration(400)}>
@@ -220,6 +230,27 @@ export default function DayReport() {
   );
 }
 
+/** One heading of the carbon copy: typed caps over a rule. */
+function CarbonSection({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={{ marginTop: space.lg }}>
+      <Text style={s.carbonTitle}>{title}</Text>
+      <View style={s.carbonRule} />
+      {children}
+    </View>
+  );
+}
+
+/** A typed tick box, ticked in pencil or left open. */
+function Tick({ on }: { on?: boolean }) {
+  return (
+    <Svg width={16} height={16} viewBox="0 0 16 16" style={{ marginTop: 2 }}>
+      <Rect x={1.5} y={2.5} width={11} height={11} fill="none" stroke="rgba(30,29,27,0.7)" strokeWidth={1} />
+      {on ? <Path d="M3.5 8 L6.5 11.5 L14.5 1.5" stroke={M.inkBlue} strokeWidth={1.8} fill="none" strokeLinecap="round" strokeLinejoin="round" /> : null}
+    </Svg>
+  );
+}
+
 /** A section of a fresh report coming in on its beat; a reread report shows at once. */
 function At({ on, delay, children }: { on: boolean; delay: number; children: ReactNode }) {
   return on ? <Appear delay={delay}>{children}</Appear> : <>{children}</>;
@@ -236,20 +267,27 @@ function Stat({ n, label, count }: { n: number; label: string; count?: number })
   return (
     <View style={s.stat}>
       <TickCount value={value} style={s.statNum} onTick={() => haptic('select')} />
-      <Eyebrow style={{ marginTop: 2 }}>{label}</Eyebrow>
+      <Eyebrow tint={color.inkDim} style={{ marginTop: 2 }}>{label}</Eyebrow>
     </View>
   );
 }
 
 const s = StyleSheet.create({
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.border, backgroundColor: color.bg },
-  statRow: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border },
-  stat: { flex: 1, paddingVertical: space.md, alignItems: 'flex-start' },
-  statNum: { fontFamily: font.serif, fontSize: 24, lineHeight: 29, color: color.text },
+  statRow: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(30,29,27,0.45)', marginTop: space.sm },
+  stat: { flex: 1, paddingVertical: space.sm, alignItems: 'flex-start' },
+  statNum: { fontFamily: font.monoMedium, fontSize: 24, lineHeight: 29, color: M.inkBlue },
+  carbon: { padding: space.lg, paddingTop: space.md },
+  carbonHead: { ...typed, fontSize: 10, letterSpacing: 1.4, color: color.inkDim, textTransform: 'uppercase' },
+  carbonNote: { ...hand, fontSize: 14, lineHeight: 19, color: M.graphite, marginTop: space.sm },
+  carbonTitle: { ...typed, fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 1.6, textTransform: 'uppercase' },
+  carbonRule: { height: 1, backgroundColor: 'rgba(30,29,27,0.5)', marginTop: 3, marginBottom: space.sm },
+  line: { flex: 1, fontFamily: font.mono, fontSize: 12.5, lineHeight: 19, color: '#2A3346' },
   fact: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', marginBottom: space.sm },
-  bullet: { width: 5, height: 5, borderRadius: 3, backgroundColor: color.greenBright, marginTop: 8 },
-  ev: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginBottom: space.sm },
-  evThumb: { width: 40, height: 40, borderRadius: 2, backgroundColor: color.paper },
-  evEmpty: { backgroundColor: 'transparent', borderWidth: 1, borderColor: color.border, alignItems: 'center', justifyContent: 'center' },
+  ev: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.sm },
+  evThumb: { width: 36, height: 36, borderRadius: 1, backgroundColor: color.paper, borderWidth: 2, borderColor: '#F6F2E8' },
+  evEmpty: { backgroundColor: 'transparent', borderWidth: 1, borderColor: 'rgba(30,29,27,0.4)', alignItems: 'center', justifyContent: 'center' },
+  pickHint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 36 },
+  pickText: { fontFamily: font.serifItalic, fontSize: 15, color: '#E6DCC8' },
   nightHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 });

@@ -4,18 +4,19 @@ import type { SharedValue } from 'react-native-reanimated';
 import { altOf, preload, sceneArt, type Layered } from '../../art';
 import { GestureDetector, useHoverGesture, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
-  Easing, FadeIn, FadeInDown, useAnimatedReaction, useAnimatedStyle, useFrameCallback, useSharedValue, withRepeat,
-  withTiming,
+  Easing, FadeIn, FadeInDown, FadeOut, useAnimatedReaction, useAnimatedStyle, useFrameCallback, useSharedValue, withRepeat,
+  withSequence, withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Line, Path } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 import type { DetailView, EvidenceV2View, InvestigationView, Segment, V2Event, ZoneView } from '../../../shared/api';
 import { color, font } from '../../theme/tokens';
 import { CloseUp } from './CloseUp';
 import { makeFeel } from './feel';
 import { FlyChip, type Flight } from './FlyChip';
-import { InkStamp, TickCount } from '../../feel/juice';
+import { InkStamp, TickCount, useReduceMotion } from '../../feel/juice';
+import { Textured } from '../../art/components';
 import { isDetective } from '../desk/assist';
 
 /** sessions whose first find has had its stamp (once per case on this device run) */
@@ -134,6 +135,92 @@ function UvWindow({ plate, zones, tx, ty, ox, oy, sc }: {
   );
 }
 
+/** A brass zoom knob (knurled rim, domed face) behind the + / − glyph. */
+function Knob() {
+  return (
+    <Svg width={42} height={42} style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Defs>
+        <RadialGradient id="knob" cx="0.38" cy="0.32" r="0.7">
+          <Stop offset="0" stopColor="#F1DDAA" />
+          <Stop offset="0.5" stopColor="#B8955A" />
+          <Stop offset="1" stopColor="#5A421E" />
+        </RadialGradient>
+        <LinearGradient id="knobRim" x1="0" y1="0" x2="0" y2="1">
+          <Stop offset="0" stopColor="#6A4F25" />
+          <Stop offset="1" stopColor="#2A1E0E" />
+        </LinearGradient>
+      </Defs>
+      <Circle cx={21} cy={22} r={19} fill="rgba(0,0,0,0.45)" />
+      <Circle cx={21} cy={21} r={19} fill="url(#knobRim)" />
+      {Array.from({ length: 24 }, (_, i) => {
+        const a = (i / 24) * Math.PI * 2;
+        return <Line key={i} x1={21 + Math.cos(a) * 16.5} y1={21 + Math.sin(a) * 16.5} x2={21 + Math.cos(a) * 19} y2={21 + Math.sin(a) * 19} stroke="rgba(227,200,142,0.45)" strokeWidth={0.8} />;
+      })}
+      <Circle cx={21} cy={21} r={15} fill="url(#knob)" />
+    </Svg>
+  );
+}
+
+/** A short warm glint where a find was made (every find after the case's first). Reduce motion: a soft fade. */
+function Glint({ at }: { at: { x: number; y: number } }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(0);
+  useEffect(() => { p.value = withTiming(1, { duration: reduce ? 300 : 620, easing: Easing.out(Easing.cubic) }); }, [p, reduce]);
+  const S = 140;
+  const st2 = useAnimatedStyle(() => ({ opacity: (1 - p.value) * 0.9, transform: [{ scale: reduce ? 1 : 0.3 + p.value * 1.1 }, { rotate: `${p.value * 40}deg` }] }));
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: at.x - S / 2, top: at.y - S / 2, width: S, height: S }, st2]}>
+      <Svg width={S} height={S}>
+        <Defs>
+          <RadialGradient id="glint" cx="0.5" cy="0.5" r="0.5">
+            <Stop offset="0" stopColor="#FFE9C4" stopOpacity={0.9} />
+            <Stop offset="1" stopColor="#FFE9C4" stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={S / 2} cy={S / 2} r={S * 0.22} fill="url(#glint)" />
+        <Path d={`M${S / 2} ${S * 0.12} L${S / 2 + 3} ${S / 2 - 3} L${S * 0.88} ${S / 2} L${S / 2 + 3} ${S / 2 + 3} L${S / 2} ${S * 0.88} L${S / 2 - 3} ${S / 2 + 3} L${S * 0.12} ${S / 2} L${S / 2 - 3} ${S / 2 - 3} Z`} fill="#FFF3DA" opacity={0.85} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+/**
+ * The case's first find (W27-B, audit juice map): the room dims for a breath while the torch flares at the spot,
+ * then the stamp and the tag follow. ~500 ms. Reduce motion: only a short soft flash, no dim, no scale.
+ */
+function FirstFlare({ at }: { at: { x: number; y: number } }) {
+  const reduce = useReduceMotion();
+  const dim = useSharedValue(0);
+  const flare = useSharedValue(0);
+  useEffect(() => {
+    if (!reduce) dim.value = withSequence(withTiming(0.55, { duration: 140 }), withTiming(0.55, { duration: 260 }), withTiming(0, { duration: 420 }));
+    flare.value = withTiming(1, { duration: reduce ? 300 : 820, easing: Easing.out(Easing.cubic) });
+  }, [dim, flare, reduce]);
+  const dimSt = useAnimatedStyle(() => ({ opacity: dim.value }));
+  const S = 300;
+  const flareSt = useAnimatedStyle(() => ({
+    opacity: flare.value < 0.25 ? flare.value * 4 : (1 - flare.value) * 1.33,
+    transform: [{ scale: reduce ? 1 : 0.4 + flare.value * 0.9 }],
+  }));
+  return (
+    <>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000' }, dimSt]} />
+      <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: at.x - S / 2, top: at.y - S / 2, width: S, height: S }, flareSt]}>
+        <Svg width={S} height={S}>
+          <Defs>
+            <RadialGradient id="flare" cx="0.5" cy="0.5" r="0.5">
+              <Stop offset="0" stopColor="#FFF1CF" stopOpacity={0.95} />
+              <Stop offset="0.35" stopColor="#F0C878" stopOpacity={0.45} />
+              <Stop offset="1" stopColor="#F0C878" stopOpacity={0} />
+            </RadialGradient>
+          </Defs>
+          <Circle cx={S / 2} cy={S / 2} r={S / 2} fill="url(#flare)" />
+        </Svg>
+      </Animated.View>
+    </>
+  );
+}
+
 function ExitIcon() {
   return (
     <Svg width={20} height={20} viewBox="0 0 24 24">
@@ -176,6 +263,7 @@ export function SceneScreen(props: SceneScreenProps) {
   const [spent, setSpent] = useState<{ m: number; key: number } | null>(null);
   const [flights, setFlights] = useState<Flight[]>([]);
   const [firstFind, setFirstFind] = useState<{ key: number; at: { x: number; y: number } } | null>(null);
+  const [glint, setGlint] = useState<{ key: number; at: { x: number; y: number } } | null>(null);
   // assist level (stream G): Detective draws no rings and no "N spots left" count
   const detective = isDetective(view);
   const [idleZone, setIdleZone] = useState<string | null>(null);
@@ -211,6 +299,43 @@ export function SceneScreen(props: SceneScreenProps) {
 
   const zonesRef = useRef(zones);
   zonesRef.current = zones;
+  const reduce = useReduceMotion();
+  /** W27-B: where the camera was before it pushed into a spot, so "back to the room" pulls back out to it */
+  const camBack = useRef<{ s: number; x: number; y: number } | null>(null);
+  const ZOOM_MS = 280;
+  /** push the camera into a spot (280 ms) while its close-up print fades in over it */
+  const openAt = (zoneId: string) => {
+    const z = zonesRef.current.find((x) => x.id === zoneId);
+    const s0 = sc.value;
+    if (z && s0 && !reduce && vw.value > 0) {
+      camBack.current = { s: s0, x: ox.value, y: oy.value };
+      const c = zoneCentre(z.shape);
+      const ns = Math.min(maxSc.value, s0 * 1.9);
+      const nx = clampOffset(vw.value / 2 - c.x * CANVAS_W * ns, vw.value, CANVAS_W * ns);
+      const ny = clampOffset(vh.value / 2 - c.y * CANVAS_H * ns, vh.value, CANVAS_H * ns);
+      const ease = { duration: ZOOM_MS, easing: Easing.bezier(0.4, 0, 0.2, 1) };
+      sc.value = withTiming(ns, ease);
+      ox.value = withTiming(nx, ease);
+      oy.value = withTiming(ny, ease);
+    } else camBack.current = null;
+    playSound('page');
+    setSelectedDetail(null);
+    setOpenZoneId(zoneId);
+  };
+  /** and back out to where the player stood */
+  const closeZone = () => {
+    const b = camBack.current;
+    camBack.current = null;
+    if (b && !reduce) {
+      const ease = { duration: ZOOM_MS, easing: Easing.bezier(0.4, 0, 0.2, 1) };
+      sc.value = withTiming(b.s, ease);
+      ox.value = withTiming(b.x, ease);
+      oy.value = withTiming(b.y, ease);
+    }
+    setOpenZoneId(null);
+    setPending(null);
+    setSelectedDetail(null);
+  };
   useEffect(() => { flat.value = zones.map((z) => flatten(z.id, z.shape)); }, [zones, flat]);
   useEffect(() => { brushing.value = tool === 'dust' && !openZoneId ? 1 : 0; }, [tool, openZoneId, brushing]);
   useEffect(() => { lastProgress.current = Date.now(); setIdleZone(null); setPending(null); setOpenZoneId(null); }, [locationId]);
@@ -434,6 +559,10 @@ export function SceneScreen(props: SceneScreenProps) {
         firstStamped.add(view.sessionId);
         setFirstFind({ key: ++seq.current, at: from });
         setTimeout(() => setFirstFind(null), 1600);
+      } else {
+        // W27-B: every other find gets its own short beat: a glint flares where it was found as the tag is tied on
+        setGlint({ key: ++seq.current, at: from });
+        setTimeout(() => setGlint(null), 700);
       }
       setFlights((all) => [...all, ...fl]);
       const keys = new Set(fl.map((f) => f.key));
@@ -441,13 +570,13 @@ export function SceneScreen(props: SceneScreenProps) {
     }
     const discovered = fl.length > 0 || (ev.kind === 'inspect' && ev.outcome !== 'already') || (ev.kind === 'probe' && ev.outcome === 'hit');
     if (discovered) { lastProgress.current = Date.now(); setIdleZone(null); }
-    if (ev.kind === 'inspect' && ev.zoneId) { setSelectedDetail(null); setOpenZoneId(ev.zoneId); }
+    if (ev.kind === 'inspect' && ev.zoneId) openAt(ev.zoneId);
     if (ev.kind === 'probe') {
       if (ev.outcome === 'hit' && ev.zoneId) {
         say(tt('scene.msg.hit'), 'good');
         feel.medium();
         const z = ev.zoneId;
-        setTimeout(() => { setSelectedDetail(null); setOpenZoneId(z); }, 700);
+        setTimeout(() => openAt(z), 700);
       } else {
         say(ev.message ?? tt('scene.msg.nothing'));
       }
@@ -488,7 +617,7 @@ export function SceneScreen(props: SceneScreenProps) {
     const z = i >= 0 ? zonesRef.current[i] : undefined;
     // a second tap on what is already waiting commits it
     if (pending && pending.kind === 'inspect' && z && pending.zoneId === z.id) { commit('primary'); return; }
-    if (z?.inspected) { setPending(null); setSelectedDetail(null); setOpenZoneId(z.id); feel.select(); return; }
+    if (z?.inspected) { setPending(null); openAt(z.id); feel.select(); return; }
     if (!canAct) { say(errorText(null, here ? 'scene.err.phase' : 'scene.err.not_here'), 'warn'); return; }
     const zoneOffer = z ? { id: z.id, label: z.label, cost: costs.closeUp } : undefined;
     if (tool === 'uv') {
@@ -759,8 +888,8 @@ export function SceneScreen(props: SceneScreenProps) {
 
         {!openZone ? (
           <View style={st.zoom} pointerEvents="box-none">
-            <Pressable onPress={() => zoomBy(1.35)} style={st.zoomBtn} accessibilityLabel={tt('scene.zoomIn')} testID="zoom-in"><Text style={st.zoomText}>+</Text></Pressable>
-            <Pressable onPress={() => zoomBy(1 / 1.35)} style={st.zoomBtn} accessibilityLabel={tt('scene.zoomOut')} testID="zoom-out"><Text style={st.zoomText}>−</Text></Pressable>
+            <Pressable onPress={() => { playSound('tool'); zoomBy(1.35); }} style={({ pressed }) => [st.zoomBtn, pressed && { transform: [{ rotate: '30deg' }] }]} accessibilityRole="button" accessibilityLabel={tt('scene.zoomIn')} testID="zoom-in"><Knob /><Text style={st.zoomText}>+</Text></Pressable>
+            <Pressable onPress={() => { playSound('tool'); zoomBy(1 / 1.35); }} style={({ pressed }) => [st.zoomBtn, pressed && { transform: [{ rotate: '-30deg' }] }]} accessibilityRole="button" accessibilityLabel={tt('scene.zoomOut')} testID="zoom-out"><Knob /><Text style={st.zoomText}>−</Text></Pressable>
           </View>
         ) : null}
 
@@ -772,6 +901,7 @@ export function SceneScreen(props: SceneScreenProps) {
 
         {openZone ? (
           <CloseUp
+            enterDelay={reduce ? 0 : 120}
             zone={openZone}
             scene={scene}
             caseNumber={view.case.caseNumber}
@@ -800,35 +930,52 @@ export function SceneScreen(props: SceneScreenProps) {
             </Animated.Text>
           ) : hint ? <Text style={st.hint} numberOfLines={2}>{hint}</Text> : null}
         </View>
-        <View style={[st.bar, twoMoves && st.barStacked]} testID="scene-bar">
-          <View style={twoMoves ? undefined : { flex: 1, minWidth: 0 }}>
-            {pending ? <Text style={st.barLabel} numberOfLines={1}>{pending.label}</Text> : null}
-            <Text style={[st.barCost, short && { color: color.burgundyBright }]} numberOfLines={2} testID="scene-cost">{costLine}</Text>
-          </View>
-          {pending ? (
-            <View style={[st.barActions, twoMoves && { justifyContent: 'flex-end' }]}>
-              <Pressable onPress={() => setPending(null)} hitSlop={8} style={st.cancel} accessibilityLabel={tt('scene.do.cancel')} testID="pending-cancel">
-                <Text style={st.cancelText}>×</Text>
-              </Pressable>
-              {pending.kind === 'probe' && pending.zone ? (
-                <Pressable onPress={() => commit('secondary')} disabled={busy} style={[st.btn, st.btnGhost]} testID="pending-secondary">
-                  <Text style={st.btnGhostText}>{tt('scene.do.examine')}</Text>
+        {pending ? (
+          // the move waiting for a yes: a paper chit slid up from the desk, its cost typed on it
+          <Animated.View key={`chit-${pending.kind}-${'zoneId' in pending ? pending.zoneId : ''}`} entering={reduce ? FadeIn.duration(120) : FadeInDown.duration(220)} style={st.chitWrap}>
+            <Textured name="paper" opacity={0.6} tint="#E7E0CE" style={[st.chit, twoMoves && st.barStacked]}>
+              <View testID="scene-bar" style={twoMoves ? undefined : { flex: 1, minWidth: 0 }}>
+                <Text style={st.chitLabel} numberOfLines={1}>{pending.label}</Text>
+                <Text style={[st.chitCost, short && { color: color.stamp }]} numberOfLines={2} testID="scene-cost">{costLine}</Text>
+              </View>
+              <View style={[st.barActions, twoMoves && { justifyContent: 'flex-end' }]}>
+                <Pressable onPress={() => setPending(null)} hitSlop={8} style={st.cancel} accessibilityRole="button" accessibilityLabel={tt('scene.do.cancel')} testID="pending-cancel">
+                  <Text style={st.cancelText}>×</Text>
                 </Pressable>
-              ) : null}
-              <Pressable onPress={() => commit('primary')} disabled={busy} style={[st.btn, { borderColor: accent, opacity: busy ? 0.5 : short ? 0.6 : 1 }]} testID="pending-primary">
-                <Text style={[st.btnText, { color: accent }]}>{primaryLabel}</Text>
-              </Pressable>
+                {pending.kind === 'probe' && pending.zone ? (
+                  <Pressable onPress={() => commit('secondary')} disabled={busy} style={[st.btn, st.chitGhost]} accessibilityRole="button" testID="pending-secondary">
+                    <Text style={st.chitGhostText}>{tt('scene.do.examine')}</Text>
+                  </Pressable>
+                ) : null}
+                <Pressable onPress={() => commit('primary')} disabled={busy} style={[st.btn, st.chitGo, { opacity: busy ? 0.5 : short ? 0.6 : 1 }]} accessibilityRole="button" testID="pending-primary">
+                  <Text style={st.chitGoText}>{primaryLabel}</Text>
+                </Pressable>
+              </View>
+            </Textured>
+          </Animated.View>
+        ) : (
+          <View style={st.bar} testID="scene-bar">
+            {/* what the next move costs: a tag tied to the tool in hand */}
+            <View style={st.tagRow}>
+              <Svg width={22} height={14} viewBox="0 0 22 14"><Path d="M0 2 C 8 2, 10 12, 22 7" stroke="#CFC2A0" strokeWidth={1.1} fill="none" /></Svg>
+              <View style={st.costTag}>
+                <View style={st.eyelet} />
+                <Text style={[st.barCost, short && { color: color.stamp }]} numberOfLines={2} testID="scene-cost">{costLine}</Text>
+              </View>
             </View>
-          ) : openZone ? (
-            // the one way back to the room, in thumb reach (the close-up card no longer repeats it)
-            <Pressable onPress={() => { setOpenZoneId(null); setPending(null); setSelectedDetail(null); }} style={[st.btn, st.btnGhost]} accessibilityRole="button" testID="bar-back">
-              <Text style={st.btnGhostText}>{tt('scene.closeup.back')}</Text>
-            </Pressable>
-          ) : null}
-        </View>
+            {openZone ? (
+              // the one way back to the room, in thumb reach (the close-up card no longer repeats it)
+              <Pressable onPress={closeZone} style={[st.btn, st.btnGhost]} accessibilityRole="button" testID="bar-back">
+                <Text style={st.btnGhostText}>{tt('scene.closeup.back')}</Text>
+              </Pressable>
+            ) : null}
+          </View>
+        )}
         <ToolRail tool={tool} tools={rail} onChange={chooseTool} tt={tt} disabled={busy} />
       </View>
 
+      {firstFind ? <FirstFlare key={`flare-${firstFind.key}`} at={firstFind.at} /> : null}
+      {glint ? <Glint key={`glint-${glint.key}`} at={glint.at} /> : null}
       {flights.map((f) => <FlyChip key={f.key} f={f} />)}
       {firstFind ? (
         <View pointerEvents="none" style={{ position: 'absolute', left: firstFind.at.x - 90, top: firstFind.at.y - 70, width: 180, alignItems: 'center' }}>
@@ -860,23 +1007,38 @@ const st = StyleSheet.create({
   plate: { position: 'absolute', left: 0, top: 0, width: CANVAS_W, height: CANVAS_H },
   uvWin: { position: 'absolute', left: 0, top: 0, overflow: 'hidden' },
   probe: { position: 'absolute', width: 1, height: 1, opacity: 0 },
-  zoom: { position: 'absolute', right: 10, top: 10, gap: 8 },
-  zoomBtn: { width: 42, height: 42, borderRadius: 21, borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', backgroundColor: 'rgba(10,11,12,0.7)', alignItems: 'center', justifyContent: 'center' },
-  zoomText: { fontFamily: font.sansMedium, fontSize: 18, lineHeight: 20, color: color.textDim },
+  zoom: { position: 'absolute', right: 10, top: 10, gap: 10 },
+  zoomBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  zoomText: { fontFamily: font.monoMedium, fontSize: 19, lineHeight: 21, color: '#3A2A12', marginTop: -1 },
   banner: { position: 'absolute', left: 12, right: 56, top: 10, backgroundColor: 'rgba(58,30,33,0.92)', borderLeftWidth: 2, borderLeftColor: color.burgundyBright, paddingHorizontal: 10, paddingVertical: 8 },
   bannerText: { fontFamily: font.sans, fontSize: 13, lineHeight: 18, color: color.text },
-  bottom: { backgroundColor: '#0B0C0D', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.borderSoft, paddingTop: 6 },
+  bottom: { backgroundColor: '#0E0B09', borderTopWidth: 1, borderTopColor: '#2A2118', paddingTop: 6 },
   msgRow: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 14 },
   msg: { fontFamily: font.serifItalic, fontSize: 15, lineHeight: 19, color: color.text },
   hint: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textFaint },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: 8, marginHorizontal: 12, minHeight: 46, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6, backgroundColor: '#131517', borderWidth: 1, borderColor: color.borderSoft },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginHorizontal: 8, minHeight: 46 },
+  tagRow: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
+  costTag: {
+    flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1, backgroundColor: '#D9C79F', paddingLeft: 7, paddingRight: 10, paddingVertical: 5,
+    borderTopLeftRadius: 9, borderBottomLeftRadius: 9, borderTopRightRadius: 2, borderBottomRightRadius: 2, transform: [{ rotate: '-1.5deg' }],
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 3, shadowOffset: { width: 0, height: 2 },
+  },
+  eyelet: { width: 7, height: 7, borderRadius: 4, borderWidth: 1.3, borderColor: '#9C8A60', backgroundColor: '#0B0C0D' },
   barLabel: { fontFamily: font.sansMedium, fontSize: 13, color: color.text },
-  barCost: { fontFamily: font.mono, fontSize: 11, lineHeight: 15, color: color.textDim },
+  barCost: { fontFamily: font.mono, fontSize: 11.5, lineHeight: 15, color: color.ink, flexShrink: 1 },
+  chitWrap: { marginHorizontal: 10, shadowColor: '#000', shadowOpacity: 0.55, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, transform: [{ rotate: '-0.4deg' }] },
+  chit: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 52, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 2 },
+  chitLabel: { fontFamily: font.serifBold, fontSize: 15, lineHeight: 19, color: color.ink },
+  chitCost: { fontFamily: font.mono, fontSize: 11.5, lineHeight: 15, color: color.inkDim, marginTop: 1 },
+  chitGo: { backgroundColor: '#7E3237', borderColor: '#5A2328' },
+  chitGoText: { fontFamily: font.sansBold, fontSize: 13, color: '#F4EBDD' },
+  chitGhost: { borderColor: 'rgba(30,29,27,0.6)' },
+  chitGhostText: { fontFamily: font.sansMedium, fontSize: 13, color: color.ink },
   barActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   barStacked: { flexDirection: 'column', alignItems: 'stretch', gap: 6 },
-  cancel: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
-  cancelText: { fontFamily: font.sans, fontSize: 20, color: color.textFaint },
-  btn: { borderWidth: 1, borderRadius: 4, paddingHorizontal: 12, minHeight: 40, justifyContent: 'center' },
+  cancel: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
+  cancelText: { fontFamily: font.sans, fontSize: 22, color: color.inkDim },
+  btn: { borderWidth: 1, borderRadius: 3, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },
   btnText: { fontFamily: font.sansBold, fontSize: 13 },
   btnGhost: { borderColor: color.border },
   btnGhostText: { fontFamily: font.sansMedium, fontSize: 13, color: color.textDim },

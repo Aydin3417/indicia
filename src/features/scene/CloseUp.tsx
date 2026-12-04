@@ -4,8 +4,10 @@ import { altOf, closeUpArt, preload } from '../../art';
 import { EvidenceCard } from '../../art/fallback';
 import type { PlanScene } from '../../art/procedural';
 import { useLocale } from '../../i18n';
-import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Animated, { Easing, FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { Textured } from '../../art/components';
+import { PhotoCorners, Tag } from '../desk/materials';
+import Svg, { Circle, Defs, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import type { DetailView, EvidenceV2View, Segment, ZoneView } from '../../../shared/api';
 import { color, font } from '../../theme/tokens';
 import { CloseUpArt } from './CloseUpArt';
@@ -15,14 +17,19 @@ import type { SceneTool } from './types';
 
 const MARK: Record<'uv' | 'dust' | 'camera', string> = { uv: '#A48CFF', dust: '#E8E2D6', camera: '#9AAE9B' };
 
-function DetailMark({ d, tool, size, selected, pending }: { d: DetailView; tool: SceneTool; size: number; selected: boolean; pending: boolean }) {
+function DetailMark({ d, tool, size, selected, pending, n }: { d: DetailView; tool: SceneTool; size: number; selected: boolean; pending: boolean; n: number }) {
   const c = size / 2;
   if (d.found) {
+    // W27-B: a found detail wears a numbered evidence marker, a folded paper tent (selected: lit amber)
     return (
-      <Svg width={size} height={size}>
-        <Circle cx={c} cy={c} r={c * 0.42} stroke={selected ? color.text : color.greenBright} strokeWidth={1.5} fill="rgba(17,19,21,0.45)" />
-        <Path d={`M${c - 5} ${c} l3.5 3.5 l6.5 -7`} stroke={selected ? color.text : color.greenBright} strokeWidth={1.6} fill="none" strokeLinecap="round" />
-      </Svg>
+      <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}>
+        <Svg width={26} height={22} viewBox="0 0 26 22">
+          <Path d="M3 20 L8 3 H18 L23 20 Z" fill="rgba(0,0,0,0.4)" transform="translate(1 1.5)" />
+          <Path d="M3 20 L8 3 H18 L23 20 Z" fill={selected ? '#F2C96B' : '#EFE6CF'} stroke="#1E1D1B" strokeWidth={0.9} />
+          <Path d="M8 3 L13 20 L18 3" fill="none" stroke="rgba(30,29,27,0.25)" strokeWidth={0.7} />
+        </Svg>
+        <Text style={st.markerNum}>{n}</Text>
+      </View>
     );
   }
   if (d.tool && d.tool === tool) {
@@ -107,8 +114,10 @@ function DocInPlace({ doc, tt, busyKey, onCollect }: {
 }
 
 export function CloseUp({
-  zone, scene, caseNumber, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare, onTap, tapAt, docs, onCollect, busyKey,
+  zone, scene, caseNumber, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare, onTap, tapAt, docs, onCollect, busyKey, enterDelay = 0,
 }: {
+  /** W27-B: the print fades in this late, while the room's camera pushes into the spot under it */
+  enterDelay?: number;
   zone: ZoneView;
   /** W20-A: the room, for the drawn evidence card when the spot has no painting */
   scene?: PlanScene;
@@ -144,15 +153,30 @@ export function CloseUp({
   const details = zone.closeUp?.details ?? [];
   const found = details.filter((d) => d.found);
   const artKey = zone.closeUp?.art ?? zone.id;
+  /** the evidence marker number of each found detail, in the order the spot lists them */
+  const markerOf = (id: string) => found.findIndex((d) => d.id === id) + 1;
+  const exhibit = Math.max(1, (scene?.zones ?? []).findIndex((z) => z.id === zone.id) + 1);
 
   return (
-    <Animated.View entering={FadeIn.duration(180)} style={st.wrap}>
+    <Animated.View entering={FadeIn.delay(enterDelay).duration(220)} exiting={FadeOut.duration(200)} style={st.wrap}>
+      <Textured name="desk" tint="#120F0D" opacity={0.85} style={StyleSheet.absoluteFill} />
+      {/* a soft lamp vignette over the desk, darker at the edges */}
+      <Svg pointerEvents="none" style={StyleSheet.absoluteFill} width="100%" height="100%">
+        <Defs>
+          <RadialGradient id="cuVig" cx="50%" cy="38%" rx="75%" ry="65%">
+            <Stop offset="0" stopColor="#000" stopOpacity={0} />
+            <Stop offset="0.6" stopColor="#000" stopOpacity={0.15} />
+            <Stop offset="1" stopColor="#000" stopOpacity={0.6} />
+          </RadialGradient>
+        </Defs>
+        <Rect x={0} y={0} width="100%" height="100%" fill="url(#cuVig)" />
+      </Svg>
       <ScrollView contentContainerStyle={st.content} showsVerticalScrollIndicator={false}>
         <View style={st.head}>
-          <Text style={st.eyebrow}>{tt('scene.cost.closeUp')}</Text>
-          <Text style={st.title} numberOfLines={2}>{zone.label}</Text>
+          <Text style={st.eyebrow}>{tt('scene.cost.closeUp')}{caseNumber ? ` · ${caseNumber}` : ''}</Text>
         </View>
-        <Animated.View entering={FadeInDown.duration(260)} style={[st.plate, { width: plate + 6, height: plate + 6 }]} testID="closeup-plate">
+        <View style={st.printWrap}>
+        <Animated.View entering={FadeInDown.delay(enterDelay).duration(280)} style={[st.plate, { width: plate + 6, height: plate + 6 }]} testID="closeup-plate">
           {art ? (
             <Image source={(tool === 'uv' && art.uv ? art.uv : art.base).src} style={{ width: plate, height: plate }} resizeMode="cover" accessibilityLabel={altOf(tool === 'uv' && art.uv ? art.uv : art.base, locale)} />
           ) : scene ? (
@@ -198,14 +222,23 @@ export function CloseUp({
               >
                 {hide ? null : (
                   <Animated.View style={dim ? glow : undefined}>
-                    <DetailMark d={d} tool={tool} size={hit} selected={selectedDetail === d.id} pending={pendingDetail === d.id} />
+                    <DetailMark d={d} tool={tool} size={hit} selected={selectedDetail === d.id} pending={pendingDetail === d.id} n={markerOf(d.id)} />
                   </Animated.View>
                 )}
                 {d.found && selectedDetail === d.id ? <FoundBurst key={d.id} size={hit} /> : null}
               </Pressable>
             );
           })}
+          <PhotoCorners size={14} />
         </Animated.View>
+        {/* the caption: an evidence tag tied to the print */}
+        <View style={st.tagHang}>
+          <Tag swing tint="#DCCBA3">
+            <Text style={st.tagNo}>{fmtN(tt('w27b.close.tag' as SceneStringKey), exhibit)}</Text>
+            <Text style={st.title} numberOfLines={2}>{zone.label}</Text>
+          </Tag>
+        </View>
+        </View>
         {zone.closeUp?.text ? <Text style={st.text}>{zone.closeUp.text}</Text> : null}
         {docs?.length && onCollect ? (
           <View style={st.found}>
@@ -217,10 +250,13 @@ export function CloseUp({
         {found.length ? (
           <View style={st.found}>
             <Text style={st.eyebrow}>{tt('scene.closeup.found')}</Text>
-            {found.map((d) => (
+            {found.map((d, i) => (
               <View key={d.id} style={[st.item, selectedDetail === d.id && st.itemOn]} testID={`found-${d.id}`}>
-                <Text style={st.itemLabel}>{d.label}</Text>
-                {d.text ? <Text style={st.itemText}>{d.text}</Text> : null}
+                <View style={[st.itemNo, selectedDetail === d.id && { backgroundColor: '#F2C96B' }]}><Text style={st.itemNoText}>{i + 1}</Text></View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={st.itemLabel}>{d.label}</Text>
+                  {d.text ? <Text style={st.itemText}>{d.text}</Text> : null}
+                </View>
               </View>
             ))}
           </View>
@@ -231,20 +267,29 @@ export function CloseUp({
   );
 }
 
+/** "Exhibit {n}" → "Exhibit 3" (the scene's tt has no vars) */
+const fmtN = (s: string, n: number) => s.replace('{n}', String(n));
+
 const st = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(8,9,10,0.94)' },
+  wrap: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#0E0C0A' },
+  printWrap: { alignItems: 'center', transform: [{ rotate: '-0.8deg' }] },
+  tagHang: { alignSelf: 'flex-start', marginTop: -8, marginLeft: 18, maxWidth: '88%' },
+  tagNo: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 1.2, color: '#6A5E45', textTransform: 'uppercase' },
+  markerNum: { position: 'absolute', fontFamily: font.monoMedium, fontSize: 10, color: '#1E1D1B', top: '50%', marginTop: -3 },
   content: { alignItems: 'center', paddingTop: 12, paddingBottom: 24, paddingHorizontal: 16 },
   head: { alignSelf: 'stretch', marginBottom: 10 },
   eyebrow: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1.6, color: color.textFaint, textTransform: 'uppercase' },
-  title: { fontFamily: font.serif, fontSize: 22, lineHeight: 27, color: color.text, marginTop: 2 },
-  plate: { borderRadius: 2, overflow: 'hidden', borderWidth: 3, borderColor: color.paperEdge, backgroundColor: '#000' },
+  title: { fontFamily: font.serif, fontSize: 17, lineHeight: 21, color: color.ink, marginTop: 1 },
+  plate: { borderRadius: 1, borderWidth: 3, borderColor: '#F1ECDF', backgroundColor: '#000', shadowColor: '#000', shadowOpacity: 0.7, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } },
   detail: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   tapMark: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: 'rgba(240,200,120,0.9)' },
   text: { fontFamily: font.serifItalic, fontSize: 16, lineHeight: 23, color: color.text, alignSelf: 'stretch', marginTop: 12 },
   hint: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textFaint, alignSelf: 'stretch', marginTop: 6 },
   found: { alignSelf: 'stretch', marginTop: 14, gap: 6 },
-  item: { borderLeftWidth: 2, borderLeftColor: color.green, paddingLeft: 10, paddingVertical: 4 },
-  itemOn: { borderLeftColor: color.amber, backgroundColor: 'rgba(184,154,98,0.08)' },
+  item: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 4 },
+  itemOn: { backgroundColor: 'rgba(184,154,98,0.1)' },
+  itemNo: { width: 22, height: 20, marginTop: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: '#EFE6CF', borderRadius: 2, transform: [{ rotate: '-3deg' }] },
+  itemNoText: { fontFamily: font.monoMedium, fontSize: 11, color: '#1E1D1B' },
   itemLabel: { fontFamily: font.sansMedium, fontSize: 14, color: color.text },
   itemText: { fontFamily: font.sans, fontSize: 13, lineHeight: 18, color: color.textDim },
   doc: { backgroundColor: '#E6E1D3', borderRadius: 2, paddingHorizontal: 14, paddingVertical: 12, gap: 6 },

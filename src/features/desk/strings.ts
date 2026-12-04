@@ -1,0 +1,114 @@
+// W27-B (the desk): labels the desk's physical props add — the street plan, the lab trays, the file cards, the time
+// card, the telegrams and the sign-in sheet. Flat keys under "w27b.", merged into the shell dictionaries by
+// src/i18n/features.ts. TR is written for a Turkish player ("Komiser"), not translated word for word.
+
+const en = {
+  'w27b.plan.title': 'Street plan',
+  'w27b.plan.station': 'Station',
+  'w27b.plan.a11y': 'Street plan of the case: {n} places. You are at {here}.',
+  'w27b.plan.north': 'N',
+
+  'w27b.sgt.says': 'The desk sergeant, over his cup:',
+  'w27b.sgt.ask': 'Ask the sergeant',
+  'w27b.sgt.quiet': 'He has nothing more to add tonight.',
+
+  'w27b.lab.tray': 'Tray {n}',
+  'w27b.lab.awaiting': 'awaiting sample',
+  'w27b.lab.request': 'Lab request',
+  'w27b.lab.send': 'Send',
+  'w27b.lab.sendFree': 'free',
+  'w27b.lab.result': 'Result',
+
+  'w27b.wait.title': 'Let the clock run',
+
+  'w27b.people.file': 'File',
+  'w27b.people.roster': 'On duty',
+  'w27b.people.door': 'Into the interview room',
+  'w27b.people.tapHint': 'Tap a file to open it.',
+  'w27b.people.patience': 'patience',
+
+  'w27b.punch.card': 'Time card',
+  'w27b.punch.in': 'In',
+  'w27b.punch.now': 'Now',
+  'w27b.punch.out': 'Out',
+  'w27b.punch.hold': 'Punch out',
+  'w27b.punch.costs': 'What things cost',
+  'w27b.punch.costsHide': 'Fold the price list away',
+
+  'w27b.night.day': 'Day',
+
+  'w27b.tg.head': 'Telegram',
+  'w27b.tg.from': 'Night desk',
+  'w27b.tg.stop': 'stop',
+  'w27b.tg.authorised': 'Authorised',
+  'w27b.tg.pick': 'Choose one of the two telegrams above.',
+
+  'w27b.report.carbon': 'Carbon copy · day {d}',
+
+  'w27b.room.sheet': 'Sign-in sheet',
+  'w27b.room.line': 'Name',
+  'w27b.room.role': 'Role',
+  'w27b.room.present': 'present',
+  'w27b.room.away': 'away',
+
+  'w27b.close.tag': 'Exhibit {n}',
+  'w27b.close.marker': 'Marker {n}',
+  'w27b.find.tag': 'Tagged',
+};
+
+const tr: typeof en = {
+  'w27b.plan.title': 'Sokak planı',
+  'w27b.plan.station': 'Karakol',
+  'w27b.plan.a11y': 'Dosyanın sokak planı: {n} yer. Şu an {here} konumundasın.',
+  'w27b.plan.north': 'K',
+
+  'w27b.sgt.says': 'Nöbetçi amir, çayını karıştırırken:',
+  'w27b.sgt.ask': 'Nöbetçi amire sor',
+  'w27b.sgt.quiet': 'Bu gece ekleyecek bir şeyi yok.',
+
+  'w27b.lab.tray': '{n}. tepsi',
+  'w27b.lab.awaiting': 'numune bekleniyor',
+  'w27b.lab.request': 'Tahlil istemi',
+  'w27b.lab.send': 'Gönder',
+  'w27b.lab.sendFree': 'bedava',
+  'w27b.lab.result': 'Sonuç',
+
+  'w27b.wait.title': 'Saati ilerlet',
+
+  'w27b.people.file': 'Dosya',
+  'w27b.people.roster': 'Ulaşılabildiği saatler',
+  'w27b.people.door': 'Sorgu odasına geç',
+  'w27b.people.tapHint': 'Açmak için bir dosyaya dokun.',
+  'w27b.people.patience': 'sabır',
+
+  'w27b.punch.card': 'Mesai kartı',
+  'w27b.punch.in': 'Giriş',
+  'w27b.punch.now': 'Şimdi',
+  'w27b.punch.out': 'Çıkış',
+  'w27b.punch.hold': 'Kart bas',
+  'w27b.punch.costs': 'Neyin ne kadar sürdüğü',
+  'w27b.punch.costsHide': 'Fiyat listesini kapat',
+
+  'w27b.night.day': 'Gün',
+
+  'w27b.tg.head': 'Telgraf',
+  'w27b.tg.from': 'Gece masası',
+  'w27b.tg.stop': 'stop',
+  'w27b.tg.authorised': 'Onaylandı',
+  'w27b.tg.pick': 'Yukarıdaki iki telgraftan birini seç.',
+
+  'w27b.report.carbon': 'Kopya nüsha · {d}. gün',
+
+  'w27b.room.sheet': 'Yoklama listesi',
+  'w27b.room.line': 'Ad',
+  'w27b.room.role': 'Görev',
+  'w27b.room.present': 'burada',
+  'w27b.room.away': 'yok',
+
+  'w27b.close.tag': '{n} numaralı delil',
+  'w27b.close.marker': '{n}. işaret',
+  'w27b.find.tag': 'Etiketlendi',
+};
+
+export const strings = { en, tr };
+export default strings;

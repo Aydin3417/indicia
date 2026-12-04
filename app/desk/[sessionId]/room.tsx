@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import * as Linking from 'expo-linking';
@@ -8,6 +10,9 @@ import { toast } from '../../../src/state/toasts';
 import { api, ApiFailure } from '../../../src/api/client';
 import { useT } from '../../../src/i18n';
 import { color, font, radius, space } from '../../../src/theme/tokens';
+import { M, Pin, Ruled, Slip, hand, typed } from '../../../src/features/desk/materials';
+import { useReduceMotion } from '../../../src/feel/juice';
+import { playSound } from '../../../src/sound';
 
 /** Co-op room for a v2 session: code, invite, players, lock/remove (lead), activity. */
 export default function DeskRoom() {
@@ -50,20 +55,34 @@ export default function DeskRoom() {
   return (
     <Screen texture="desk">
       <TopBar eyebrow={`${view.case.caseNumber} · ${t('desk.room.eyebrow')}`} title={t('desk.room.title')} />
-      <Paper style={s.codeBox}>
-        <PaperText mono dim>{t('desk.room.code')}</PaperText>
-        <Text style={s.code} selectable>{room.code.split('').join(' ')}</Text>
-        <PaperText dim style={{ textAlign: 'center' }}>{t('desk.room.explain', { n: room.maxPlayers })}</PaperText>
-        {room.locked ? <PaperText style={{ marginTop: space.sm, color: color.stamp }}>{t('desk.room.locked')}</PaperText> : null}
-      </Paper>
+      {/* W27-B: the room code stencilled on a card pinned to the board */}
+      <Slip tone="manila" tilt={-0.8} inner={s.codeBox}>
+        <View style={s.codePin}><Pin size={14} /></View>
+        <Text style={s.codeLabel}>{t('desk.room.code')}</Text>
+        <View style={s.stencilRow} accessible accessibilityLabel={room.code}>
+          {room.code.split('').map((ch, i) => <Text key={i} style={s.stencil} selectable>{ch}</Text>)}
+        </View>
+        <Text style={s.codeExplain}>{t('desk.room.explain', { n: room.maxPlayers })}</Text>
+        {room.locked ? <Text style={s.lockedNote}>{t('desk.room.locked')}</Text> : null}
+      </Slip>
       {/* the actions sit on the desk, under the slip of paper with the code */}
       <View>
         {active ? (
           <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.lg }}>
             <Button label={t('desk.room.invite')} icon="link" onPress={share} style={{ flex: 1 }} disabled={room.locked} />
             {room.isHost ? (
-              <Button label={room.locked ? t('desk.room.reopen') : t('desk.room.lock')} icon="lock" kind="secondary" busy={busy === 'lock'}
-                onPress={() => guard('lock', () => api.lockRoom(view.sessionId, !room.locked))} style={{ flex: 1 }} />
+              // locking turns a key in the door (the tool click)
+              <Pressable
+                onPress={() => { playSound('tool'); guard('lock', () => api.lockRoom(view.sessionId, !room.locked)); }}
+                disabled={busy === 'lock'}
+                accessibilityRole="button"
+                accessibilityLabel={room.locked ? t('desk.room.reopen') : t('desk.room.lock')}
+                style={({ pressed }) => [s.lockBtn, pressed && { opacity: 0.85 }]}
+                testID="room-lock"
+              >
+                <Key turned={room.locked} />
+                <Text style={s.lockText} numberOfLines={1}>{busy === 'lock' ? '…' : room.locked ? t('desk.room.reopen') : t('desk.room.lock')}</Text>
+              </Pressable>
             ) : null}
           </View>
         ) : null}
@@ -85,40 +104,53 @@ export default function DeskRoom() {
       ) : null}
 
       <Section title={t('desk.room.players', { n: room.players.length, max: room.maxPlayers })}>
-        <View style={{ gap: space.sm }}>
-          {room.players.map((p) => (
-            <Card key={p.id}>
-              <View style={s.row}>
-                <View style={[s.dot, { backgroundColor: isOnline(p.id) ? color.greenBright : color.border }]} />
-                <View style={{ flex: 1 }}>
-                  <T v="heading">{p.name}{p.id === view.you ? ` ${t('desk.room.you')}` : ''}</T>
-                  <T v="small">{p.role === 'host' ? t('desk.room.leadRole') : t('desk.room.investigator')}</T>
+        {/* the sign-in sheet: each investigator's name signed onto a ruled line as they join */}
+        <Slip tilt={0.4} inner={s.sheet}>
+          <Ruled top={94} gap={44} lines={Math.max(room.maxPlayers, room.players.length)} margin={30} />
+          <Text style={s.sheetTitle}>{t('w27b.room.sheet')} · {view.case.caseNumber}</Text>
+          <View style={s.sheetCols}>
+            <Text style={[s.sheetCol, { flex: 1 }]}>{t('w27b.room.line')}</Text>
+            <Text style={s.sheetCol}>{t('w27b.room.role')}</Text>
+          </View>
+          {Array.from({ length: Math.max(room.maxPlayers, room.players.length) }, (_, i) => {
+            const p = room.players[i];
+            if (!p) return <View key={`empty-${i}`} style={s.signLine}><Text style={s.lineNo}>{i + 1}</Text></View>;
+            return (
+              <View key={p.id} style={s.signLine}>
+                <Text style={s.lineNo}>{i + 1}</Text>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Signature name={`${p.name}${p.id === view.you ? ` ${t('desk.room.you')}` : ''}`} delay={i * 220} />
+                  <Text style={[s.presence, { color: isOnline(p.id) ? '#35553A' : color.inkDim }]}>{isOnline(p.id) ? `✓ ${t('w27b.room.present')}` : t('w27b.room.away')}</Text>
                 </View>
-                {p.role === 'host' ? <Tag label={t('desk.room.lead')} tint={color.burgundyBright} /> : null}
-                {room.isHost && p.id !== view.you && active ? (
-                  <Pressable hitSlop={8} onPress={() => { tap(); guard(`lead:${p.id}`, () => useDesk.getState().act('handover', { playerId: p.id })); }}>
-                    <T v="small" style={{ color: color.amber }}>{t('coop.room.handTo')}</T>
-                  </Pressable>
-                ) : null}
-                {room.isHost && p.id !== view.you && active ? (
-                  <Pressable hitSlop={8} onPress={() => { tap(); guard(`rm:${p.id}`, () => api.removePlayer(view.sessionId, p.id)); }}>
-                    <T v="small" style={{ color: color.burgundyBright }}>{t('desk.room.remove')}</T>
-                  </Pressable>
-                ) : null}
+                <View style={{ alignItems: 'flex-end', gap: 2 }}>
+                  <Text style={[s.role, p.role === 'host' && { color: color.stamp }]}>{p.role === 'host' ? t('desk.room.lead') : t('desk.room.investigator')}</Text>
+                  {room.isHost && p.id !== view.you && active ? (
+                    <View style={{ flexDirection: 'row', gap: space.md }}>
+                      <Pressable hitSlop={12} accessibilityRole="button" onPress={() => { tap(); guard(`lead:${p.id}`, () => useDesk.getState().act('handover', { playerId: p.id })); }}>
+                        <Text style={s.sheetLink}>{t('coop.room.handTo')}</Text>
+                      </Pressable>
+                      <Pressable hitSlop={12} accessibilityRole="button" onPress={() => { tap(); guard(`rm:${p.id}`, () => api.removePlayer(view.sessionId, p.id)); }}>
+                        <Text style={[s.sheetLink, { color: color.stamp }]}>{t('desk.room.remove')}</Text>
+                      </Pressable>
+                    </View>
+                  ) : null}
+                </View>
               </View>
-            </Card>
-          ))}
-        </View>
+            );
+          })}
+        </Slip>
       </Section>
 
       <Section title={t('desk.room.log')}>
-        {room.activity.length === 0 ? <T v="bodyDim">{t('desk.room.nothing')}</T> : null}
-        {room.activity.slice(0, 30).map((a, i) => (
-          <View key={`${a.at}-${i}`} style={s.logRow}>
-            <Text style={s.logTime}>{new Date(a.at).toLocaleTimeString(view.locale === 'tr' ? 'tr-TR' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}</Text>
-            <T v="body" style={{ flex: 1 }}><Text style={{ fontFamily: font.sansBold }}>{a.actor}</Text> {a.text}</T>
-          </View>
-        ))}
+        <Slip tone="carbon" inner={s.log}>
+          {room.activity.length === 0 ? <Text style={s.logText}>{t('desk.room.nothing')}</Text> : null}
+          {room.activity.slice(0, 30).map((a, i) => (
+            <View key={`${a.at}-${i}`} style={s.logRow}>
+              <Text style={s.logTime}>{new Date(a.at).toLocaleTimeString(view.locale === 'tr' ? 'tr-TR' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}</Text>
+              <Text style={[s.logText, { flex: 1 }]}><Text style={{ fontFamily: font.monoMedium }}>{a.actor}</Text> {a.text}</Text>
+            </View>
+          ))}
+        </Slip>
       </Section>
 
       <View style={{ gap: space.sm, marginTop: space.xxl }}>
@@ -132,12 +164,62 @@ export default function DeskRoom() {
   );
 }
 
+/** A name signed onto the sheet: the ink runs left to right once (a stroke reveal). Reduce motion: just there. */
+function Signature({ name, delay }: { name: string; delay: number }) {
+  const reduce = useReduceMotion();
+  const [w, setW] = useState(0);
+  const p = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => { if (!reduce && w > 0) p.value = withDelay(delay, withTiming(1, { duration: 700, easing: Easing.out(Easing.quad) })); }, [w, delay, reduce, p]);
+  const cover = useAnimatedStyle(() => ({ transform: [{ translateX: p.value * (w + 8) }] }));
+  return (
+    <View style={{ alignSelf: 'flex-start', overflow: 'hidden', maxWidth: '100%' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      <Text style={s.signature} numberOfLines={1}>{name}</Text>
+      {reduce ? null : <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: color.paper }, cover]} />}
+    </View>
+  );
+}
+
+/** A door key; turned a quarter when the room is locked. */
+function Key({ turned }: { turned: boolean }) {
+  const p = useSharedValue(turned ? 1 : 0);
+  useEffect(() => { p.value = withTiming(turned ? 1 : 0, { duration: 260, easing: Easing.out(Easing.back(2)) }); }, [turned, p]);
+  const st = useAnimatedStyle(() => ({ transform: [{ rotate: `${p.value * 90}deg` }] }));
+  return (
+    <Animated.View style={st}>
+      <Svg width={26} height={26} viewBox="0 0 26 26">
+        <Circle cx={7} cy={13} r={5} fill="none" stroke={M.brassHi} strokeWidth={2.2} />
+        <Rect x={11} y={12} width={13} height={2.4} rx={1} fill={M.brassHi} />
+        <Path d="M19 14 v4 M22 14 v3" stroke={M.brassHi} strokeWidth={2} />
+      </Svg>
+    </Animated.View>
+  );
+}
+
 const s = StyleSheet.create({
-  codeBox: { alignItems: 'center', gap: space.sm },
-  code: { fontFamily: font.monoMedium, fontSize: 36, letterSpacing: 4, color: color.ink, marginVertical: space.sm },
+  codeBox: { alignItems: 'center', gap: space.sm, paddingVertical: space.lg, paddingHorizontal: space.lg },
+  codePin: { position: 'absolute', top: 6, alignSelf: 'center' },
+  codeLabel: { ...typed, fontSize: 10.5, letterSpacing: 1.6, color: color.inkDim, textTransform: 'uppercase', marginTop: space.sm },
+  stencilRow: { flexDirection: 'row', gap: 6, marginVertical: space.sm },
+  stencil: { fontFamily: font.monoMedium, fontSize: 38, lineHeight: 46, color: '#2A2620', paddingHorizontal: 6, borderWidth: 1.5, borderColor: 'rgba(42,38,32,0.5)', borderStyle: 'dashed', borderRadius: 2 },
+  codeExplain: { fontFamily: font.sans, fontSize: 13, lineHeight: 19, color: color.inkDim, textAlign: 'center' },
+  lockedNote: { ...hand, fontSize: 16, color: color.stamp, marginTop: space.xs },
+  lockBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48, borderRadius: 4, backgroundColor: M.bakeliteHi, borderWidth: 1, borderColor: M.brassLo },
+  lockText: { fontFamily: font.sansMedium, fontSize: 14, color: '#EFE6D3', flexShrink: 1 },
+  sheet: { paddingHorizontal: space.md, paddingTop: space.md, paddingBottom: space.lg, paddingLeft: 40 },
+  sheetTitle: { ...typed, fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 1.8, textTransform: 'uppercase' },
+  sheetCols: { flexDirection: 'row', marginTop: 6, height: 18 },
+  sheetCol: { ...typed, fontSize: 9.5, letterSpacing: 1.2, color: color.inkDim, textTransform: 'uppercase' },
+  signLine: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, height: 44, paddingBottom: 3 },
+  lineNo: { position: 'absolute', left: -28, bottom: 6, ...typed, fontSize: 10, color: color.inkDim, width: 18, textAlign: 'right' },
+  signature: { ...hand, fontSize: 21, lineHeight: 26, color: M.inkBlue },
+  presence: { ...typed, fontSize: 9.5, letterSpacing: 0.6, marginTop: -2 },
+  role: { ...typed, fontSize: 10.5, letterSpacing: 1, textTransform: 'uppercase' },
+  sheetLink: { ...hand, fontSize: 14, color: '#8A5A22' },
+  log: { padding: space.md, gap: 2 },
+  logText: { fontFamily: font.mono, fontSize: 12, lineHeight: 18, color: '#2A3346' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   dot: { width: 8, height: 8, borderRadius: 4 },
   input: { flex: 1, borderBottomWidth: 1, borderColor: color.border, paddingVertical: 8, fontFamily: font.sans, fontSize: 16, color: color.text },
-  logRow: { flexDirection: 'row', gap: space.md, paddingVertical: 6 },
-  logTime: { fontFamily: font.mono, fontSize: 11, color: color.textFaint, width: 44, paddingTop: 3 },
+  logRow: { flexDirection: 'row', gap: space.md, paddingVertical: 4 },
+  logTime: { fontFamily: font.monoMedium, fontSize: 11, color: color.inkDim, width: 44, paddingTop: 1 },
 });
