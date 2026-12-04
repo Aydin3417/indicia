@@ -34,7 +34,20 @@ export class FileStore implements Store {
     // L3: a unique tmp name per write, so two writes of one file never share a tmp file
     const tmp = `${full}.${process.pid}.${Math.random().toString(36).slice(2, 10)}.tmp`;
     await fs.writeFile(tmp, JSON.stringify(data));
-    await fs.rename(tmp, full);
+    // W30: on Windows a reader holding `full` open makes rename fail with EPERM/EBUSY for a moment; retry briefly
+    for (let attempt = 0; ; attempt++) {
+      try {
+        await fs.rename(tmp, full);
+        return;
+      } catch (e) {
+        const code = (e as NodeJS.ErrnoException).code;
+        if (attempt >= 5 || (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) {
+          await fs.rm(tmp, { force: true }).catch(() => undefined);
+          throw e;
+        }
+        await new Promise((r) => setTimeout(r, 15 * (attempt + 1)));
+      }
+    }
   }
 
   private async remove(file: string) {
