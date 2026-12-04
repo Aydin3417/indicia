@@ -110,6 +110,117 @@ export const truth: CaseDefinition['truth'] = {
     { time: 'Wed 23:15', description: 'Rain and a south-westerly gale: no thrush passes after 23:12. 23:25 Liv runs in soaked; Jorunn, in the common room since 23:00, tells her to say the wind woke her. Cribbage until 00:58.', actors: ['liv', 'jorunn'] },
     { time: 'Thu 06:10', description: 'Liv finds Rakel at the foot of the tower. 07:40 the police launch.', actors: ['liv'] },
   ],
+  // W31-D: the debrief reconstruction, beat by beat (the motive last)
+  beats: [
+    {
+      time: L('May 2014', 'Mayıs 2014'), place: 'loc-sv-hut', who: ['jorunn', 'p-rakel'],
+      text: L(
+        'Jorunn Vik comes to Skarvøy. The first bird Rakel rings that day is a cuckoo. By the rule inside Rakel’s first notebook, Jorunn is the Cuckoo from then on.',
+        'Jorunn Vik Skarvøy’e geliyor. Rakel’in o gün halkaladığı ilk kuş bir guguk kuşu. İlk defterinin kapağındaki kurala göre Jorunn artık Guguk Kuşu.',
+      ),
+      clues: [
+        { label: L('First bird of 14 May 2014: a cuckoo', '14 Mayıs 2014’ün ilk kuşu: guguk kuşu'), ids: ['f-sv-first-2014', 'ev-sv-archive'] },
+        { label: L('The rule inside the 1992 notebook', '1992 defterinin kapağındaki kural'), ids: ['f-sv-rule'] },
+        { label: L('Jorunn knew she was the Cuckoo', 'Jorunn Guguk Kuşu olduğunu biliyordu'), ids: ['f-sv-jorunn-knew'] },
+      ],
+    },
+    {
+      time: L('Summer 2025', '2025 yazı'), place: 'loc-sv-heath', who: ['jorunn', 'p-rakel'],
+      text: L(
+        'On the north cliff Rakel and Jorunn ring three peregrine chicks. In July Jorunn sells them for sixty thousand kroner and writes “eagle owl” on the nest card. Ring 4A1135 goes on her little finger.',
+        'Kuzey yarda Rakel’le Jorunn üç gökdoğan yavrusunu halkalıyor. Temmuzda Jorunn yavruları altmış bin krona satıyor, yuva kartına “puhu” yazıyor. 4A1135 numaralı halkayı serçe parmağına takıyor.',
+      ),
+      clues: [
+        { label: L('Register: three chicks, R.H. and J.V.', 'Halka defteri: üç yavru, R.H. ve J.V.'), ids: ['f-sv-chicks', 'ev-sv-register', 'f-sv-anchors', 'f-sv-climb-jv'] },
+        { label: L('“Eagle owl”, and none since 2011', '“Puhu” yazmış; 2011’den beri puhu yok'), ids: ['f-sv-nest-jv', 'f-sv-no-owl'] },
+        { label: L('4A1135 missing from the string', 'Dizide 4A1135 eksik'), ids: ['f-sv-string-gap'] },
+      ],
+    },
+    {
+      time: L('Monday', 'Pazartesi'), place: 'loc-sv-house', who: ['p-rakel', 'jorunn'],
+      text: L(
+        'A ring comes home: 4A1133, read on a falconer’s bird in Abu Dhabi. The letter lies on Rakel’s desk. The same morning Jorunn comes back from town on the boat, with Mats.',
+        'Bir halka eve dönüyor: 4A1133, Abu Dabi’de bir şahincinin kuşunda okunmuş. Mektup Rakel’in masasında duruyor. Aynı sabah Jorunn kasabadan tekneyle dönüyor, yanında Mats.',
+      ),
+      clues: [
+        { label: L('4A1133 read in Abu Dhabi', '4A1133 Abu Dabi’de okundu'), ids: ['f-sv-recovery', 'ev-sv-recovery', 'f-sv-nb-home'] },
+        { label: L('The Centre’s envelope, empty', 'Merkez’in zarfı, boş'), ids: ['f-sv-envelope', 'ev-sv-envelope'] },
+        { label: L('Boat log: J. Vik and M. Saltvik', 'Tekne defteri: J. Vik ve M. Saltvik'), ids: ['f-sv-boat-mon', 'ev-sv-boatlog', 'f-sv-nb-boat'] },
+      ],
+    },
+    {
+      time: L('Wednesday 21:40', 'Çarşamba 21:40'), place: 'loc-sv-tower', who: ['jorunn', 'p-rakel'],
+      text: L(
+        'Jorunn takes Rakel her coffee on the gallery. Rakel tells her: tomorrow she rings the Ringing Centre, then the police. At 22:00 the thrushes begin.',
+        'Jorunn, Rakel’in kahvesini balkona götürüyor. Rakel ona söylüyor: yarın önce Halkalama Merkezi’ni, sonra polisi arayacak. 22:00’de ardıç kuşları geçmeye başlıyor.',
+      ),
+      clues: [
+        { label: L('The Cuckoo’s coffee at 21:40', 'Guguk Kuşu’nun 21:40 kahvesi'), ids: ['f-sv-nb-coffee', 'ev-sv-notebook', 'f-sv-jorunn-coffee'] },
+        { label: L('“Tomorrow I ring the Centre”', '“Yarın Merkez’i arıyorum”'), ids: ['f-sv-nb-tomorrow'] },
+        { label: L('Coffee drunk an hour before death', 'Ölümden bir saat önce içilmiş kahve'), ids: ['f-sv-coffee-stomach', 'ev-sv-autopsy'] },
+      ],
+    },
+    {
+      time: L('Wednesday 22:36', 'Çarşamba 22:36'), place: 'loc-sv-hut', who: ['jorunn'],
+      text: L(
+        'Jorunn leaves the ringing hut with the light on and the door open. Her torch goes along the boardwalk to the tower. At 22:38 the iron latch clangs.',
+        'Jorunn halkalama kulübesinden çıkıyor; ışık yanık, kapı açık kalıyor. El feneri tahta yoldan kuleye gidiyor. 22:38’de demir mandal şangırdıyor.',
+      ),
+      clues: [
+        { label: L('A torch from the hut at 22:36', '22:36’da kulübeden çıkan el feneri'), ids: ['f-sv-hut-torch', 'ev-sv-liv2'] },
+        { label: L('The hut empty at 22:40', '22:40’ta kulübe boş'), ids: ['f-sv-hut-empty'] },
+        { label: L('The latch on the recording, 22:38', 'Kayıtta mandal sesi, 22:38'), ids: ['f-sv-rec-latch', 'ev-sv-recording'] },
+      ],
+    },
+    {
+      time: L('Wednesday 22:46', 'Çarşamba 22:46'), place: 'loc-sv-tower', who: ['jorunn', 'p-rakel'],
+      text: L(
+        'Jorunn takes Rakel by both arms and forces her backwards over the rail. Rakel catches her hand; ring 4A1135 drops on the boards. Four hundred metres off, Liv’s recorder takes the cry.',
+        'Jorunn, Rakel’i iki kolundan kavrayıp sırtüstü korkuluğun üstünden itiyor. Rakel onun elini yakalıyor; 4A1135 numaralı halka tahtalara düşüyor. Dört yüz metre ötede Liv’in kayıt cihazı çığlığı alıyor.',
+      ),
+      clues: [
+        { label: L('Two hands, from the front; over backwards', 'İki el, önden; geriye doğru düşmüş'), ids: ['f-sv-grip', 'f-sv-backwards', 'ev-sv-autopsy', 'f-sv-scuffs'] },
+        { label: L('A cry and a fall at 22:46', '22:46’da bir çığlık ve düşüş'), ids: ['f-sv-rec-thud', 'ev-sv-recording', 'f-sv-liv-2246'] },
+        { label: L('Ring 4A1135, worn on a finger', 'Parmakta taşınmış 4A1135 halkası'), ids: ['f-sv-ring-found', 'ev-sv-ring', 'f-sv-ring-worn', 'f-sv-ring-finger'] },
+      ],
+    },
+    {
+      time: L('Wednesday 22:47', 'Çarşamba 22:47'), place: 'loc-sv-tower', who: ['jorunn'],
+      text: L(
+        'Jorunn sits down with the clipboard and writes the count from 22:50 to 00:30, falling numbers, every seven crossed. She takes the thermos down and pulls the door shut at 22:52.',
+        'Jorunn sayım kâğıdını alıp oturuyor; 22:50’den 00:30’a kadar satırları azalan sayılarla dolduruyor, her yedinin ortasına çizgi çekiyor. Termosu alıp iniyor, 22:52’de kapıyı mandalına oturtuyor.',
+      ),
+      clues: [
+        { label: L('Barred sevens from the 22:50 line', '22:50 satırından sonra çizgili yediler'), ids: ['f-sv-sevens', 'ev-sv-tally'] },
+        { label: L('Jorunn bars her sevens', 'Jorunn yedilerine çizgi çeker'), ids: ['f-sv-hand-jv'] },
+        { label: L('Thrushes counted in the rain', 'Yağmurda sayılmış ardıçlar'), ids: ['f-sv-tally-rain', 'f-sv-rain-2315', 'ev-sv-weather', 'f-sv-rec-quiet', 'f-sv-rain-rule'] },
+      ],
+    },
+    {
+      time: L('Wednesday night', 'Çarşamba gecesi'), place: 'loc-sv-jetty', who: ['mats', 'arne', 'liv'],
+      text: L(
+        'Smaller lies. Mats copies the station’s data and phones his wife from the jetty. Arne takes the boat alone to Eva. Liv runs in soaked at 23:25; Jorunn tells her what to say.',
+        'Ötekilerin yalanları daha küçük. Mats istasyonun verilerini kopyalıyor, iskeleden karısını arıyor. Arne tekneyle tek başına Eva’ya geçiyor. Liv 23:25’te sırılsıklam içeri koşuyor; ne diyeceğini Jorunn tembihliyor.',
+      ),
+      clues: [
+        { label: L('Mats on the phone, 22:43 to 22:58', 'Mats 22:43’ten 22:58’e telefonda'), ids: ['f-sv-mast-mats', 'ev-sv-mast', 'f-sv-mats-jetty', 'f-sv-mats-seen', 'ev-sv-arne2'] },
+        { label: L('Arne at Eva’s bed, 23:52 to 04:30', 'Arne 23:52’den 04:30’a Eva’nın başında'), ids: ['f-sv-ward-2352', 'f-sv-ward-0430', 'ev-sv-wardlog', 'f-sv-track', 'ev-sv-track', 'f-sv-arne-ward'] },
+        { label: L('Liv on the heath; “say the wind woke you”', 'Liv fundalıkta; “rüzgâr uyandırdı de”'), ids: ['f-sv-rec-whisper', 'f-sv-liv-heath', 'f-sv-liv-promise'] },
+      ],
+    },
+    {
+      time: L('Since July 2025', 'Temmuz 2025’ten beri'), place: 'loc-sv-house', who: ['jorunn'], motive: true,
+      text: L(
+        'Why: sixty thousand kroner for three chicks kept the station alive. In the morning Rakel would ring the Centre and the police. Jorunn, who was to have the station this winter, would lose everything.',
+        'Neden: üç yavrudan gelen altmış bin kron istasyonu ayakta tutmuştu. Sabah Rakel önce Merkez’i, sonra polisi arayacaktı. Bu kış istasyonu devralacak olan Jorunn her şeyini kaybedecekti.',
+      ),
+      clues: [
+        { label: L('Bergen — 3 chicks — 60 000', 'Bergen — 3 yavru — 60 000'), ids: ['f-sv-buyer', 'f-sv-jorunn-sold', 'f-sv-donation'] },
+        { label: L('The Abu Dhabi letter, in her stove', 'Sobasında Abu Dabi mektubu'), ids: ['f-sv-burned'] },
+        { label: L('The station, hers this winter', 'İstasyon bu kış onun olacaktı'), ids: ['f-sv-heir'] },
+      ],
+    },
+  ],
   narrative: [
     L(
       'Rakel Hovde named everyone who came to Skarvøy after the first bird she ringed on the day they arrived. She wrote the rule inside her first notebook in 1992 and never told anyone. Jorunn Vik found it, years ago.',

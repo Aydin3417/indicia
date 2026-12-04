@@ -81,7 +81,7 @@ const en = {
   'finale.star.truthNo': 'The wrong person was charged.',
   'finale.star.proofWhy': '{first} of {rounds} answered first time · {d} of {dt} deductions confirmed',
   'finale.star.proofNeed': 'Deductions confirmed: {d} (the star needs {need} of {dt}) · first-time answers: {first} (needs {needFirst})',
-  'finale.intro.proof': '★ Proof star: {need} of {total} questions confirmed and {first} of {rounds} defences answered at the first try. You have {d} confirmed.',
+  'finale.intro.proof': '★ Proof star: {need}/{total} questions confirmed (you have {d}), {first}/{rounds} defences answered first time.',
   'finale.star.clockWhy': '{left} of the budget left (the star needs at least {need})',
   'finale.star.clockWeak': 'Only a charge that sticks earns the Clock star.',
   'finale.star.proofThrown': 'A charge was thrown out, and the Proof star went with it.',
@@ -130,6 +130,19 @@ const en = {
   'finale.w27.record': 'Court record · case {n}',
   'finale.w27.accused': 'Accused',
   'finale.w27.seals': 'Seals of the court',
+  // W31-D: the debrief's reconstruction (Reconstruction.tsx)
+  'finale.recon.eyebrow': 'What really happened',
+  'finale.recon.count': '{n} of {total}',
+  'finale.recon.clues': 'Clues you found: {n} of {total}',
+  'finale.recon.next': 'Next',
+  'finale.recon.why': 'Why',
+  'finale.recon.all': 'Show it all',
+  'finale.recon.found': 'found',
+  'finale.recon.missed': 'missed',
+  'finale.recon.motive': 'Motive',
+  'finale.recon.lies': 'Lies exposed: {n} of {total}',
+  'finale.recon.report': 'The full report',
+  'finale.recon.reportHide': 'Fold the report',
 };
 
 const tr: Record<keyof typeof en, string> = {
@@ -212,7 +225,7 @@ const tr: Record<keyof typeof en, string> = {
   'finale.star.truthNo': 'Yanlış kişi suçlandı.',
   'finale.star.proofWhy': 'İlk denemede: {first}/{rounds} tur · Doğrulanan çıkarım: {d}/{dt}',
   'finale.star.proofNeed': 'Doğrulanan çıkarım: {d} (yıldız için {dt} sorudan {need} gerekir) · İlk denemede: {first} (gereken {needFirst})',
-  'finale.intro.proof': '★ Kanıt yıldızı için {total} sorudan {need} tanesi doğrulanmalı ve {rounds} savunmanın {first} tanesi ilk denemede çürütülmeli. Şu an {d} soru doğrulandı.',
+  'finale.intro.proof': '★ Kanıt yıldızı: {need}/{total} soru doğrulanmalı (sende {d}), {first}/{rounds} savunma ilk denemede çürütülmeli.',
   'finale.star.clockWhy': 'Bütçeden {left} kaldı (yıldız için en az {need})',
   'finale.star.clockWeak': 'Saat yıldızı yalnızca tutan bir suçlamaya verilir.',
   'finale.star.proofThrown': 'Bir suçlama reddedildi; Kanıt yıldızı da onunla gitti.',
@@ -259,6 +272,18 @@ const tr: Record<keyof typeof en, string> = {
   'finale.w27.record': 'Duruşma tutanağı · dosya {n}',
   'finale.w27.accused': 'Sanık',
   'finale.w27.seals': 'Mahkeme mühürleri',
+  'finale.recon.eyebrow': 'Gerçekte ne oldu',
+  'finale.recon.count': '{n} / {total}',
+  'finale.recon.clues': 'Bulduğun ipuçları: {total} ipucundan {n}',
+  'finale.recon.next': 'Devam',
+  'finale.recon.why': 'Neden',
+  'finale.recon.all': 'Hepsini göster',
+  'finale.recon.found': 'buldun',
+  'finale.recon.missed': 'kaçırdın',
+  'finale.recon.motive': 'Sebep',
+  'finale.recon.lies': 'Ortaya çıkan yalanlar: {total} yalandan {n}',
+  'finale.recon.report': 'Raporun tamamı',
+  'finale.recon.reportHide': 'Raporu katla',
 };
 
 export const strings = { en, tr };

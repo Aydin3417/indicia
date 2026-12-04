@@ -1,7 +1,7 @@
 // The finale (PLAN §3.6): choose whom to charge (point of no return), confrontation rounds answered with
 // chips (2 tries each), wrong-culprit collapse, the verdict with three stars, and the debrief.
 // One beat per screen; the action sits at the bottom, in thumb reach.
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FaceCrop, PortraitPrint } from '../../art/components';
 import { coverArt, faceCentre, finaleStage, hasStages, portraitArt, preload, STAGES } from '../../art';
@@ -20,6 +20,7 @@ import { Notebook } from '../notebook/Notebook';
 import { PROSECUTOR_ART, rankInsignia } from '../../theme/keyArt';
 import { ConfessionBeat } from './Confession';
 import { InkHold } from './InkHold';
+import { Reconstruction, clueTally } from './Reconstruction';
 import { Grain, HeightLines, LampPool, M, Ruled, Sheet, TypedRow, WaxSeal } from './material';
 import { playSound } from '../../sound';
 import { useMusic, verdictMusic } from '../../sound/music';
@@ -369,7 +370,7 @@ function OfficeBackdrop({ alt }: { alt: string }) {
 
 // ─────────────────────────────────────────────────────────── layout pieces
 
-function Beat({ eyebrow, children, action, scroll = true }: { eyebrow?: string; children: ReactNode; action?: ReactNode; scroll?: boolean }) {
+function Beat({ eyebrow, children, action, scroll = true, scrollRef }: { eyebrow?: string; children: ReactNode; action?: ReactNode; scroll?: boolean; scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null> }) {
   // over the accused's portrait the words start below the face, on a dark caption panel
   const over = useContext(BackdropContext);
   const panelTop = useContext(PanelTop);
@@ -390,7 +391,7 @@ function Beat({ eyebrow, children, action, scroll = true }: { eyebrow?: string; 
   return (
     <View style={{ flex: 1 }}>
       {scroll ? (
-        <ScrollView contentContainerStyle={[s.page, over === 'portrait' ? { paddingTop: panelTop } : null, action ? { paddingBottom: 132 + safe.bottom } : null]} showsVerticalScrollIndicator={false}>{content}</ScrollView>
+        <ScrollView ref={scrollRef} contentContainerStyle={[s.page, over === 'portrait' ? { paddingTop: panelTop } : null, action ? { paddingBottom: 132 + safe.bottom } : null]} showsVerticalScrollIndicator={false}>{content}</ScrollView>
       ) : <View style={[s.page, { flex: 1 }]}>{content}</View>}
       {/* W26-L: the page melts into the action bar (no hard rule), and the bar clears the home indicator */}
       {action ? (
@@ -1248,10 +1249,106 @@ function StarRow({ label, why, on, delay, quiet }: { label: string; why: string;
 function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; onDone: () => void }) {
   const r = view.result!;
   const d = r.debrief;
-  const missed = d.decisiveMissed.length + d.liesMissed.length;
+  const beats = d.beats ?? [];
   // W17: one strong next action (the best next case for this player, or today's cold case), the file closes either way
   const { next } = useNextAction(view);
   const confession = r.outcome === 'confession' ? view.finale?.confession : undefined;
+  // W31-D: the night, beat by beat; a tap lays the next slip down, "Show it all" lays the rest at once
+  const [shown, setShown] = useState(beats.length ? 1 : 0);
+  const [quiet, setQuiet] = useState(false);
+  const [report, setReport] = useState(false);
+  const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
+  const reduce = useReduceMotion();
+  const done = shown >= beats.length;
+  const tally = clueTally(beats.slice(0, shown));
+  useEffect(() => {
+    if (shown <= 1) return;
+    const id = setTimeout(() => scroll.current?.scrollToEnd({ animated: !reduce }), 60);
+    return () => clearTimeout(id);
+  }, [shown, reduce]);
+  // the closing part (their words, the lies, the ledger, what next) comes in after the motive has landed, so the scroll
+  // to the newest slip ends on the motive, not below it
+  const [tail, setTail] = useState(false);
+  useEffect(() => {
+    if (!done) return;
+    const id = setTimeout(() => setTail(true), quiet || reduce ? 0 : 1600);
+    return () => clearTimeout(id);
+  }, [done, quiet, reduce]);
+  const advance = () => { setQuiet(false); setShown((n) => Math.min(beats.length, n + 1)); };
+  const skip = () => { feel('light'); setQuiet(true); setShown(beats.length); };
+  const lies = d.liesMissed.length + d.liesUncovered.length;
+  if (!beats.length) return <DebriefText view={view} t={t} onDone={onDone} next={next} confession={confession} />;
+  return (
+    <Beat
+      eyebrow={t('finale.recon.eyebrow')}
+      scrollRef={scroll}
+      action={done ? (
+        <>
+          <Btn label={next ? next.button : t('finale.debrief.done')} onPress={next ? next.go : onDone} />
+          {next ? <Btn label={t('w17.next.home')} kind="ghost" small onPress={onDone} /> : null}
+        </>
+      ) : (
+        <>
+          <Btn label={beats[shown]?.motive ? t('finale.recon.why') : t('finale.recon.next')} onPress={advance} />
+          <Btn label={t('finale.recon.all')} kind="ghost" small onPress={skip} />
+        </>
+      )}
+    >
+      <Text style={s.h1}>{fmt(t('finale.debrief.killer'), { killer: d.killerName, victim: view.briefing.victim.name })}</Text>
+      <Text style={[s.reconTally, { marginTop: space.sm }]} testID="recon-tally">{fmt(t('finale.recon.clues'), { n: tally.found, total: tally.total })}</Text>
+      <Reconstruction view={view} beats={beats} shown={shown} quiet={quiet} t={t} />
+
+      {tail ? (
+        <Rise>
+          {confession ? (
+            <View style={s.confQuote} testID="debrief-confession">
+              <Eyebrow>{t('w17.confession.quote')}</Eyebrow>
+              {/* V9: quotes inside the confession become single quotes, so the outer pair never doubles up */}
+              <Text style={s.confText}>“{confession.replace(/“/g, '‘').replace(/”/g, '’')}”</Text>
+              <Text style={s.confWho}>— {view.finale?.accusedName}</Text>
+            </View>
+          ) : null}
+
+          {lies ? (
+            <>
+              <Text style={[s.section, { marginTop: space.lg }]}>{fmt(t('finale.recon.lies'), { n: d.liesUncovered.length, total: lies })}</Text>
+              {d.liesUncovered.map((l, i) => <Line key={`lu${i}`} ok text={lieText(l)} />)}
+              {d.liesMissed.map((l, i) => <Line key={`lm${i}`} text={lieText(l)} />)}
+            </>
+          ) : null}
+
+          <View style={[s.ledger, { marginTop: space.xl }]}>
+            <Ledger k={t('finale.debrief.rounds')} v={`${r.roundsWon}/${r.roundsTotal}`} />
+            <Ledger k={t('finale.debrief.deductions')} v={`${r.deductionsConfirmed}/${r.deductionsTotal}`} />
+            <Ledger k={t('finale.debrief.left')} v={duration(t, 'finale', r.minutesLeft)} />
+          </View>
+
+          {/* the prose report stays one tap away */}
+          <Pressable onPress={() => { feel('light'); setReport((x) => !x); }} accessibilityRole="button" accessibilityState={{ expanded: report }} hitSlop={8} style={[s.whyToggle, { marginTop: space.lg }]} testID="recon-report">
+            <Text style={s.whyText}>{report ? t('finale.recon.reportHide') : t('finale.recon.report')} {report ? '−' : '+'}</Text>
+          </Pressable>
+          {report ? (
+            <View style={{ gap: space.md, marginTop: space.md }}>
+              {d.narrative.map((para, i) => <Text key={i} style={s.narr}>{para}</Text>)}
+            </View>
+          ) : null}
+
+          {/* W19-S: the card never shows the names above, only how the case went */}
+          <VerdictShareButton view={view} kind="ghost" small style={{ marginTop: space.lg }} />
+          {next ? <NextCard next={next} /> : null}
+          {/* room for the second button in the action bar */}
+          {next ? <View style={{ height: 48 }} /> : null}
+        </Rise>
+      ) : null}
+    </Beat>
+  );
+}
+
+/** The debrief as prose: the fallback for a case without structured beats (none today). */
+function DebriefText({ view, t, onDone, next, confession }: { view: InvestigationView; t: Translate; onDone: () => void; next: NextAction | null; confession?: string }) {
+  const r = view.result!;
+  const d = r.debrief;
+  const missed = d.decisiveMissed.length + d.liesMissed.length;
   return (
     <Beat
       eyebrow={t('finale.debrief.eyebrow')}
@@ -1265,7 +1362,6 @@ function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; o
       {confession ? (
         <View style={s.confQuote} testID="debrief-confession">
           <Eyebrow>{t('w17.confession.quote')}</Eyebrow>
-          {/* V9: quotes inside the confession become single quotes, so the outer pair never doubles up (“…“…”…”) */}
           <Text style={s.confText}>“{confession.replace(/“/g, '‘').replace(/”/g, '’')}”</Text>
           <Text style={s.confWho}>— {view.finale?.accusedName}</Text>
         </View>
@@ -1292,11 +1388,8 @@ function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; o
         <Ledger k={t('finale.debrief.deductions')} v={`${r.deductionsConfirmed}/${r.deductionsTotal}`} />
         <Ledger k={t('finale.debrief.left')} v={duration(t, 'finale', r.minutesLeft)} />
       </View>
-
-      {/* W19-S: the card never shows the names above, only how the case went */}
       <VerdictShareButton view={view} kind="ghost" small style={{ marginTop: space.lg }} />
       {next ? <NextCard next={next} /> : null}
-      {/* room for the second button in the action bar */}
       {next ? <View style={{ height: 48 }} /> : null}
     </Beat>
   );
@@ -1388,7 +1481,7 @@ function Line({ ok, text }: { ok?: boolean; text: string }) {
   return (
     <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.sm, alignItems: 'flex-start' }}>
       {ok
-        ? <View style={s.tickBox}><Text style={s.tick}>✓</Text></View>
+        ? <View style={s.tickBox}><Icon name="check" size={12} tint={color.greenBright} weight={2.4} /></View>
         : <View style={s.missMark}><View style={s.missStroke} /></View>}
       <Text style={[s.lineText, !ok && { color: color.text }]}>{text}</Text>
     </View>
@@ -1505,7 +1598,6 @@ const s = StyleSheet.create({
   courtSeals: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.6, color: M.inkDim, textTransform: 'uppercase', marginTop: space.lg, textAlign: 'center' },
   seals: { flexDirection: 'row', justifyContent: 'space-around', marginTop: space.sm },
   tickBox: { width: 16, height: 16, borderWidth: 1.2, borderColor: color.greenBright, borderRadius: 2, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
-  tick: { fontFamily: font.monoMedium, fontSize: 12, lineHeight: 14, color: color.greenBright },
   missMark: { width: 16, height: 18, justifyContent: 'center' },
   missStroke: { height: 2, width: 15, backgroundColor: '#C4474D', borderRadius: 1, transform: [{ rotate: '-12deg' }] },
   portraitRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.lg },
@@ -1574,5 +1666,6 @@ const s = StyleSheet.create({
   starCount: { fontFamily: font.mono, fontSize: 11.5, letterSpacing: 1.2, color: M.inkDim, textAlign: 'center', marginTop: space.md },
   section: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1.6, color: color.textFaint, textTransform: 'uppercase' },
   narr: { fontFamily: font.serif, fontSize: 17, lineHeight: 25, color: color.text },
+  reconTally: { fontFamily: font.mono, fontSize: 11.5, letterSpacing: 0.6, color: color.textDim },
   lineText: { flex: 1, fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.textDim },
 });

@@ -35,9 +35,24 @@ export function buildDebrief(def: CaseDefinition, st: SessionState, now: number,
   const liesUncovered = known.filter((s) => isUncovered(s.id)).map((s) => ({ speaker: nameOf(def, s.speakerId), text: tx(s.text, locale) }));
   const liesMissed = lies.filter((s) => !heard(s.id) || !isUncovered(s.id)).map((s) => ({ speaker: nameOf(def, s.speakerId), text: tx(s.text, locale) }));
 
+  // W31-D: the reconstruction, beat by beat; a clue is found when the session holds any of its fact / evidence ids
+  const held = (id: string) => id in st.evidence || !!st.v2?.facts[id];
+  const beats = truth.beats?.map((b) => {
+    const loc = b.place ? def.locations.find((l) => l.id === b.place) : undefined;
+    return {
+      time: tx(b.time, locale),
+      text: tx(b.text, locale),
+      ...(loc ? { place: { id: loc.id, name: tx(loc.name, locale) } } : {}),
+      who: (b.who ?? []).map((id) => ({ id, name: nameOf(def, id) })),
+      clues: (b.clues ?? []).map((c) => ({ label: tx(c.label, locale), found: c.ids.some(held) })),
+      ...(b.motive ? { motive: true } : {}),
+    };
+  });
+
   return {
     killerName: nameOf(def, truth.killerId),
     narrative: txs(truth.narrative, locale),
+    ...(beats?.length ? { beats } : {}),
     decisiveFound,
     decisiveMissed,
     liesUncovered,

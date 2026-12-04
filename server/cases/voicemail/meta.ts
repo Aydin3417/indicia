@@ -123,6 +123,116 @@ export const truth: CaseDefinition['truth'] = {
     { time: '23:52', description: 'SL-1 enters the harbour gate. 23:55 Maren on the quay, wet through; tells the port officer she has been in the office since ten.', actors: ['maren', 'p-rune'] },
     { time: 'Sat 07:36', description: 'The causeway is open. Aksel drives out to say sorry and finds Elin at 07:40.', actors: ['aksel'] },
   ],
+  // W31-D: the debrief's reconstruction, beat by beat (the same story as the narrative below)
+  beats: [
+    {
+      time: L('16 October 23:02', '16 Ekim 23:02'), place: 'loc-vm-cottage', who: ['maren', 'p-elin'],
+      text: L(
+        'After the board Maren drives Elin home. At the cottage door she holds Elin’s phone: “It’s me. I’m safe, I’m home.” On the second take the 23:00 ferry blows. It goes to Ida.',
+        'Yönetim kurulundan sonra Maren, Elin’i eve bırakıyor. Evin kapısında Elin’in telefonunu o tutuyor: “Benim. Eve vardım, iyiyim.” İkinci kayıtta 23:00 feribotu düdük çalıyor. Mesaj Ida’ya gidiyor.',
+      ),
+      clues: [
+        { label: L('Maren held the phone, two takes', 'Telefonu Maren tuttu, iki kayıt'), ids: ['f-vm-maren-recorded', 'f-vm-board-drove', 'ev-vm-minutes'] },
+        { label: L('That night the 23:00 sailed on time', 'O gece 23:00 seferi vaktinde kalktı'), ids: ['f-vm-sailed-1610'] },
+        { label: L('The Ølund’s horn on the message', 'Mesajda Ølund’un düdüğü'), ids: ['f-vm-horn-olund', 'f-vm-horn', 'ev-vm-voicemail'] },
+      ],
+    },
+    {
+      time: L('Friday 21:40', 'Cuma 21:40'), place: 'loc-vm-house', who: ['maren', 'p-elin'],
+      text: L(
+        'At Sigrid’s seventieth Elin has told Aksel: Nordvik on Monday, then Lisbon. At 21:40 Maren cancels the 23:00 sailing by phone, for the storm. Elin leaves at 21:45.',
+        'Sigrid’in yetmişinci yaş gününde Elin, Aksel’e söylemiş: pazartesi Nordvik, sonra Lizbon. 21:40’ta Maren 23:00 seferini fırtına yüzünden telefonla iptal ediyor. Elin 21:45’te çıkıyor.',
+      ),
+      clues: [
+        { label: L('The 23:00 cancelled at 21:40', '23:00 seferi 21:40’ta iptal'), ids: ['f-vm-ferry-cancelled', 'ev-vm-harbourlog', 'f-vm-gale'] },
+        { label: L('The notice, signed by Maren', 'Maren imzalı iptal duyurusu'), ids: ['f-vm-notice-maren'] },
+        { label: L('Her 60 % to Nordvik on Monday', 'Yüzde altmışı pazartesi Nordvik’e'), ids: ['f-vm-nordvik', 'ev-vm-letter', 'f-vm-tell-tonight'] },
+      ],
+    },
+    {
+      time: L('Friday 22:29', 'Cuma 22:29'), place: 'loc-vm-causeway', who: ['maren'],
+      text: L(
+        'Behind Elin, a dark estate with a white ship on its door crosses onto the point. Henrik’s is inside the harbour gate. This one is Maren’s.',
+        'Elin’in ardından, kapısında beyaz bir gemi olan koyu renk bir steyşın buruna geçiyor. Henrik’inki liman kapısının içinde. Bu, Maren’in arabası.',
+      ),
+      clues: [
+        { label: L('A second car onto the point at 22:29', '22:29’da buruna ikinci bir araba'), ids: ['f-vm-in-2229', 'ev-vm-barrierlog'] },
+        { label: L('A ship emblem on the front door', 'Ön kapıda bir gemi amblemi'), ids: ['f-vm-emblem', 'ev-vm-stills', 'f-vm-two-estates'] },
+        { label: L('SL-2 at the harbour from 17:48', 'SL-2 17:48’den beri limanda'), ids: ['f-vm-sl2-1748', 'ev-vm-nightbook'] },
+      ],
+    },
+    {
+      time: L('Friday 22:38', 'Cuma 22:38'), place: 'loc-vm-cottage', who: ['p-elin', 'maren'],
+      text: L(
+        'Two mugs of tea on the kitchen table. Elin tells her: Nordvik on Monday, Lisbon on the 14th. At the top of the stairs: “You never had a life, Maren. That isn’t my fault.”',
+        'Mutfak masasında iki kupa çay. Elin anlatıyor: pazartesi Nordvik, ayın 14’ünde Lizbon. Merdivenin başında da: “Senin hiç hayatın olmadı, Maren. Bu benim suçum değil.”',
+      ),
+      clues: [
+        { label: L('Two tea rings, one mug washed', 'İki çay halkası, yıkanmış bir kupa'), ids: ['f-vm-rings', 'f-vm-mug-washed'] },
+        { label: L('Her pulse at 118–132, not one step', 'Nabzı 118–132, tek adım yok'), ids: ['f-vm-watch-spike', 'ev-vm-watchlog'] },
+      ],
+    },
+    {
+      time: L('Friday 22:50', 'Cuma 22:50'), place: 'loc-vm-cottage', who: ['maren', 'p-elin'],
+      text: L(
+        'Maren takes her by the arm to make her look at her. Elin goes against the balusters and down the stairs. Her watch records one last pulse.',
+        'Maren yüzüne baksın diye onu kolundan tutuyor. Elin tırabzan dikmelerine çarpıp merdivenden aşağı düşüyor. Saati son bir nabız kaydediyor.',
+      ),
+      clues: [
+        { label: L('Four bruises and a thumb on her arm', 'Kolunda dört morluk ve bir başparmak izi'), ids: ['f-vm-grip', 'ev-vm-autopsy'] },
+        { label: L('Two balusters cracked outwards', 'Dışa doğru çatlamış iki dikme'), ids: ['f-vm-balusters'] },
+        { label: L('Last pulse at 22:50', 'Son nabız 22:50’de'), ids: ['f-vm-watch-2250', 'ev-vm-watchlog'] },
+      ],
+    },
+    {
+      time: L('Friday 23:13', 'Cuma 23:13'), place: 'loc-vm-cottage', who: ['maren'],
+      text: L(
+        'She folds the runner into a trip and washes her mug. She unlocks Elin’s phone with the code she chose for it, and at 23:14 forwards the old voice note to “Mum”.',
+        'Yolluğu ayak takılmış gibi katlıyor, kendi kupasını yıkıyor. Şifresini kendisinin seçtiği telefonun kilidini açıyor; 23:14’te eski sesli mesajı “Annem”e iletiyor.',
+      ),
+      clues: [
+        { label: L('The runner folded, its underlay flat', 'Yolluk katlanmış, altlığı yerinde'), ids: ['f-vm-rug'] },
+        { label: L('Unlocked 23:13, “Forwarded” 23:14', '23:13’te kilit açıldı, 23:14’te “İletildi”'), ids: ['f-vm-unlock-2313', 'f-vm-forwarded', 'f-vm-original-ida', 'ev-vm-extract'] },
+        { label: L('Maren’s thumb, last on the screen', 'Ekrandaki son başparmak izi Maren’in'), ids: ['f-vm-print-maren', 'ev-vm-printreport'] },
+      ],
+    },
+    {
+      time: L('Friday 23:18', 'Cuma 23:18'), place: 'loc-vm-harbour', who: ['maren', 'p-rune'],
+      text: L(
+        'She crosses back two minutes before the barrier comes down. At 23:55 she walks onto the quay wet through and says she has been in the office since ten.',
+        'Bariyer inmeden iki dakika önce geri geçiyor. 23:55’te sırılsıklam rıhtıma çıkıyor ve saat ondan beri ofiste olduğunu söylüyor.',
+      ),
+      clues: [
+        { label: L('A car off the point at 23:18', '23:18’de burundan çıkan bir araba'), ids: ['f-vm-out-2318', 'f-vm-closed-2320'] },
+        { label: L('The office dark and locked at 23:00', 'Ofis 23:00’te karanlık ve kilitli'), ids: ['f-vm-office-dark'] },
+        { label: L('SL-1 through the gate at 23:52', 'SL-1 23:52’de liman kapısında'), ids: ['f-vm-sl1-2352', 'f-vm-wet-2355'] },
+      ],
+    },
+    {
+      time: L('Friday night', 'Cuma gecesi'), place: 'loc-vm-causeway', who: ['aksel', 'henrik'],
+      text: L(
+        'The others hide smaller things. Aksel drove drunk and sat at the lowered barrier. Henrik slept through the storm in the Ølund’s mess. Ida owed Elin eighteen thousand euros.',
+        'Ötekiler daha küçük şeyler saklıyor. Aksel sarhoş araba kullanmış, inik bariyerin önünde oturup kalmış. Henrik fırtınayı Ølund’un mürettebat salonunda uyuyarak geçirmiş. Ida, Elin’e on sekiz bin avro borçlu.',
+      ),
+      clues: [
+        { label: L('A pickup at the barrier, 23:31 to 23:38', 'Bariyerde bir kamyonet, 23:31’den 23:38’e'), ids: ['f-vm-pickup-2331', 'f-vm-barrier-2331', 'f-vm-cans'] },
+        { label: L('A cap marked H. A. in the mess', 'Salonda içi H. A. yazılı bir kasket'), ids: ['f-vm-mess', 'f-vm-henrik-asleep', 'f-vm-noanswer'] },
+        { label: L('€18,000, due back by 1 December', '1 Aralık’a kadar ödenecek 18.000 avro'), ids: ['f-vm-loan', 'ev-vm-loan'] },
+      ],
+    },
+    {
+      time: L('Since 2011', '2011’den beri'), place: 'loc-vm-house', who: ['maren'], motive: true,
+      text: L(
+        'Why: at nineteen Maren gave up the Copenhagen Conservatory and stayed to run Sundby Line. Their father left Elin sixty per cent and her twenty. Nordvik kept the boats, not her.',
+        'Neden: Maren on dokuz yaşında Kopenhag Konservatuvarı’ndan vazgeçip Sundby Hattı’nın başında kaldı. Babaları yüzde altmışı Elin’e, yirmisini ona bıraktı. Nordvik gemileri tutuyordu, Maren’i değil.',
+      ),
+      clues: [
+        { label: L('A place at the Conservatory, given up', 'Bırakılan konservatuvar yeri'), ids: ['f-vm-conservatory', 'ev-vm-photo'] },
+        { label: L('Sixty per cent to Elin, twenty to Maren', 'Yüzde altmış Elin’e, yirmi Maren’e'), ids: ['f-vm-father-split'] },
+        { label: L('Nordvik keeps the boats, not the management', 'Nordvik gemileri tutuyor, yönetimi değil'), ids: ['f-vm-md-out', 'ev-vm-letter'] },
+      ],
+    },
+  ],
   narrative: [
     L(
       'When their father died, Maren Sundby was nineteen and had a place at the Copenhagen Conservatory. She stayed. For fifteen years she ran the office, then the company, then her mother’s pills and her little sister. Their father left Elin sixty per cent of Sundby Line and Maren twenty: Maren would have the company anyway, he said.',

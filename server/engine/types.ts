@@ -100,6 +100,26 @@ export interface Truth {
   timeOfDeath: { from: string; to: string; actual: string };
   events: TruthEvent[];
   narrative: Text[]; // the debrief "what really happened"
+  /**
+   * W31-D: the same story as a sequence of beats for the debrief's reconstruction (in order; the motive beat last).
+   * Each beat is one short typed slip (≤ ~30 words), with where and who for the art, and the clues that proved it: a
+   * clue counts as found when the session holds any of its fact / evidence ids. Never changes the solution or clue logic.
+   */
+  beats?: TruthBeat[];
+}
+
+export interface TruthBeat {
+  /** short typed stamp: "Thu 11:14", "1977", "Mar 2026" */
+  time: Text;
+  text: Text;
+  /** location id (its painted plate, if any, and its name) */
+  place?: string;
+  /** person / suspect ids shown as faces */
+  who?: string[];
+  /** what proved this beat; found when any id is held (fact or evidence) */
+  clues?: { label: Text; ids: string[] }[];
+  /** the culprit's why: lands last, under the culprit's face */
+  motive?: true;
 }
 
 export interface Person {
