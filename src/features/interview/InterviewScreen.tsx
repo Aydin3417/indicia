@@ -469,7 +469,7 @@ function Dock({
         </Pressable>
       </View>
       {!askOpen ? (
-        <Pressable onPress={onAskToggle} hitSlop={6} style={{ alignSelf: 'center' }}>
+        <Pressable onPress={onAskToggle} hitSlop={6} style={{ alignSelf: 'center' }} accessibilityRole="button">
           <Text style={s.askLink}>{say('interview.ask')} · {minutes(say, costs.freeQuestion)}</Text>
         </Pressable>
       ) : null}

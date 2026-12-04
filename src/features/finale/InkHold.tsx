@@ -10,6 +10,9 @@ import { sound } from '../../sound';
 import { font } from '../../theme/tokens';
 import { feel } from '../deduction/kit';
 import { Grain, M } from './material';
+import { t } from '../../i18n';
+
+const HOLD_HINT = () => t('a11y.hold.hint');
 
 /** the feathered front of the stain: blobs of ink at the leading edge, each its own size and lag */
 const BLOBS = [
@@ -66,8 +69,11 @@ export function InkHold({ label, onDone, busy, ms = 1300, testID }: { label: str
       disabled={busy}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityHint={HOLD_HINT()}
+      accessibilityState={{ disabled: !!busy, busy: !!busy }}
       accessibilityActions={[{ name: 'activate' }]}
-      onAccessibilityAction={() => onDone()}
+      // W29-T: a screen reader's double tap commits once (not while the charge is already on its way)
+      onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'activate' && !busy && timers.current.length === 0) onDone(); }}
       onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
       style={busy ? { opacity: 0.6 } : null}
       testID={testID}

@@ -1,51 +1,44 @@
 // W19-R: the app-level error boundary. Exported as `ErrorBoundary` from app/_layout.tsx (the whole app) and from the
 // desk layout (one investigation), so a render error shows a recover screen instead of a white page. It does not lean
 // on any provider (safe area, fonts) because the root boundary renders without the root layout's providers.
-import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+//
+// W29-T: every route group exports it (app/hq, the desk, the desk tabs, a scene, an interview, the stand-alone screens),
+// so a crash in one tab or one room keeps the rest of the app on screen. It is drawn as the in-world NOT ON FILE index
+// card (ErrorState in ui.tsx) instead of a plain dark page: "Open it again" re-mounts the broken route, "Back to
+// headquarters" leaves it. A crash that repeats right after a retry stops offering the retry (it would loop).
+import { useEffect, useRef } from 'react';
+import { Text, View } from 'react-native';
 import { router, type ErrorBoundaryProps } from 'expo-router';
 import { t } from '../i18n';
 import { color, font } from '../theme/tokens';
+import { ErrorState } from './ui';
+
+/** crashes seen in the last few seconds, across boundaries (a retry that crashes again at once is not offered again) */
+const recent: number[] = [];
+const LOOP_MS = 4000;
 
 export function Crash({ error, retry }: ErrorBoundaryProps) {
-  const [busy, setBusy] = useState(false);
+  const now = useRef(Date.now()).current;
   useEffect(() => { console.error('[indicia] screen crashed:', error); }, [error]);
-  const again = async () => {
-    if (busy) return;
-    setBusy(true);
-    try { await retry(); } finally { setBusy(false); }
-  };
+  // count this crash once per mount
+  const first = useRef(true);
+  if (first.current) { first.current = false; recent.push(now); while (recent.length && now - recent[0] > LOOP_MS) recent.shift(); }
+  const looping = recent.length >= 3;
+  const again = async () => { await retry(); };
   const home = () => {
     try { router.replace('/hq'); } catch { /* the navigator itself may be what broke */ }
     retry().catch(() => undefined);
   };
   return (
-    <View style={s.root} accessibilityRole="alert" testID="crash-screen">
-      <View style={s.card}>
-        <Text style={s.eyebrow}>{t('crash.eyebrow')}</Text>
-        <Text style={s.title}>{t('crash.title')}</Text>
-        <Text style={s.text}>{t('crash.text')}</Text>
-        {__DEV__ ? <Text style={s.dev} numberOfLines={4}>{String(error?.message ?? error)}</Text> : null}
-        <Pressable onPress={again} disabled={busy} style={({ pressed }) => [s.primary, pressed && { opacity: 0.85 }]} accessibilityRole="button" testID="crash-retry">
-          <Text style={s.primaryText}>{t('crash.retry')}</Text>
-        </Pressable>
-        <Pressable onPress={home} style={({ pressed }) => [s.ghost, pressed && { opacity: 0.7 }]} accessibilityRole="button">
-          <Text style={s.ghostText}>{t('common.backToHq')}</Text>
-        </Pressable>
-      </View>
+    <View style={{ flex: 1, backgroundColor: color.bg }} testID="crash-screen">
+      <ErrorState
+        title={t('crash.title')}
+        message={t('crash.text')}
+        retryLabel={t('crash.retry')}
+        onRetry={looping ? undefined : again}
+        onHome={home}
+        extra={__DEV__ ? <Text style={{ fontFamily: font.mono, fontSize: 11, color: color.textFaint, marginTop: 16, maxWidth: 320 }} numberOfLines={4}>{String(error?.message ?? error)}</Text> : null}
+      />
     </View>
   );
 }
-
-const s = StyleSheet.create({
-  root: { flex: 1, backgroundColor: color.bg, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  card: { width: '100%', maxWidth: 360 },
-  eyebrow: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1.6, textTransform: 'uppercase', color: color.burgundyBright },
-  title: { fontFamily: font.serif, fontSize: 26, lineHeight: 31, color: color.text, marginTop: 8 },
-  text: { fontFamily: font.sans, fontSize: 15, lineHeight: 22, color: color.textDim, marginTop: 12 },
-  dev: { fontFamily: font.mono, fontSize: 11, color: color.textFaint, marginTop: 12 },
-  primary: { marginTop: 28, minHeight: 48, borderRadius: 4, backgroundColor: color.burgundy, alignItems: 'center', justifyContent: 'center' },
-  primaryText: { fontFamily: font.sansMedium, fontSize: 15, color: color.text },
-  ghost: { marginTop: 8, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
-  ghostText: { fontFamily: font.sansMedium, fontSize: 15, color: color.textDim },
-});

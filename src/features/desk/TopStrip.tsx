@@ -282,7 +282,7 @@ const s = StyleSheet.create({
   teach: {
     flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 6, maxWidth: 760, width: '100%', alignSelf: 'center',
     borderWidth: 1, borderColor: color.amber, borderRadius: radius.md, paddingHorizontal: space.sm, paddingVertical: 6, backgroundColor: color.surface,
-    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5
   },
   starExplain: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textDim, marginTop: 2 },
   gotIt: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.md, borderWidth: 1, borderColor: color.borderSoft },

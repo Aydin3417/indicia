@@ -1,4 +1,5 @@
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
+import { useBackClose } from '../a11y/back';
 import { Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { altOf, preload, sceneArt, type Layered } from '../../art';
@@ -336,6 +337,8 @@ export function SceneScreen(props: SceneScreenProps) {
     setPending(null);
     setSelectedDetail(null);
   };
+  // W29-T: Android back closes the close-up (or drops the pending cost card) before it leaves the room
+  useBackClose(!!openZoneId || !!pending, () => { if (openZoneId) closeZone(); else setPending(null); });
   useEffect(() => { flat.value = zones.map((z) => flatten(z.id, z.shape)); }, [zones, flat]);
   useEffect(() => { brushing.value = tool === 'dust' && !openZoneId ? 1 : 0; }, [tool, openZoneId, brushing]);
   useEffect(() => { lastProgress.current = Date.now(); setIdleZone(null); setPending(null); setOpenZoneId(null); }, [locationId]);
@@ -816,7 +819,7 @@ export function SceneScreen(props: SceneScreenProps) {
     return (
       <View style={[st.root, st.center, { paddingTop: insets.top }]}>
         <Text style={st.empty}>{tt('scene.empty')}</Text>
-        <Pressable onPress={onExit} style={st.secondaryBtn}><Text style={st.secondaryText}>{tt('scene.exit')}</Text></Pressable>
+        <Pressable onPress={onExit} style={st.secondaryBtn} accessibilityRole="button"><Text style={st.secondaryText}>{tt('scene.exit')}</Text></Pressable>
       </View>
     );
   }
@@ -1021,7 +1024,7 @@ const st = StyleSheet.create({
   costTag: {
     flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 1, backgroundColor: '#D9C79F', paddingLeft: 7, paddingRight: 10, paddingVertical: 5,
     borderTopLeftRadius: 9, borderBottomLeftRadius: 9, borderTopRightRadius: 2, borderBottomRightRadius: 2, transform: [{ rotate: '-1.5deg' }],
-    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 3, shadowOffset: { width: 0, height: 2 },
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 3, shadowOffset: { width: 0, height: 2 }, elevation: 2
   },
   eyelet: { width: 7, height: 7, borderRadius: 4, borderWidth: 1.3, borderColor: '#9C8A60', backgroundColor: '#0B0C0D' },
   barLabel: { fontFamily: font.sansMedium, fontSize: 13, color: color.text },

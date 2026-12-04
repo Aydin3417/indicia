@@ -2,6 +2,7 @@
 // the zoom buttons (wheel on web), tap a card to light its strings and read it, then jump to where it came from.
 // A suspect chip lights that person's strings. Nothing on the board costs game time.
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useBackClose } from '../a11y/back';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDecay, withTiming } from 'react-native-reanimated';
@@ -169,6 +170,8 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
     if (sl) { tap(); setSelected(sl.facts[0].card); return; }
     setSelected(null);
   }, [board]);
+  // W29-T: Android back puts the open card down before it leaves the board
+  useBackClose(!!selected, () => setSelected(null));
   const tapRef = useRef(onTapBoard);
   tapRef.current = onTapBoard;
   const callTap = useCallback((x: number, y: number) => tapRef.current(x, y), []);

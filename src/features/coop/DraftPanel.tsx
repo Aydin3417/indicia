@@ -30,7 +30,7 @@ export function DraftPanel({ view }: { view: InvestigationView }) {
       {expanded ? (
         <ScrollView style={{ maxHeight: 420 }} nestedScrollEnabled contentContainerStyle={{ gap: space.sm, paddingBottom: space.sm }}>
           <T v="small" style={{ color: color.textDim }}>{t('coop.draft.explain')}</T>
-          <Pressable hitSlop={8} onPress={() => { tap(); setAll((a) => !a); }}>
+          <Pressable hitSlop={8} onPress={() => { tap(); setAll((a) => !a); }} accessibilityRole="button" accessibilityState={{ expanded: all }}>
             <T v="small" style={{ color: color.burgundyBright }}>{all ? t('coop.draft.hide') : t('coop.draft.show')}</T>
           </Pressable>
           {!shown.length ? <T v="small" style={{ color: color.textFaint }}>{t('coop.draft.nothing')}</T> : null}
@@ -89,7 +89,7 @@ function Draft({ d, view, t }: { d: DeductionView; view: InvestigationView; t: T
               <View key={`${x.by.id}-${i}`} style={s.row}>
                 <T v="small" style={{ flex: 1, color: color.greenBright }}>{t('coop.draft.suggested', { name: x.by.name, label: x.label })}</T>
                 {f?.value !== x.value ? (
-                  <Pressable hitSlop={8} onPress={() => run(`use:${b.id}:${i}`, 'draft', { deductionId: d.id, fills: { [b.id]: x.value } })}>
+                  <Pressable hitSlop={8} onPress={() => run(`use:${b.id}:${i}`, 'draft', { deductionId: d.id, fills: { [b.id]: x.value } })} accessibilityRole="button">
                     <T v="small" style={{ color: color.burgundyBright }}>{t('coop.draft.use')}</T>
                   </Pressable>
                 ) : null}
@@ -128,7 +128,7 @@ function Draft({ d, view, t }: { d: DeductionView; view: InvestigationView; t: T
         </View>
       ) : null}
       {d.draft ? (
-        <Pressable hitSlop={8} onPress={() => run('clear', 'draft/clear', { deductionId: d.id })}>
+        <Pressable hitSlop={8} onPress={() => run('clear', 'draft/clear', { deductionId: d.id })} accessibilityRole="button">
           <T v="small" style={{ color: color.textFaint }}>{t('coop.draft.clear')}</T>
         </Pressable>
       ) : null}

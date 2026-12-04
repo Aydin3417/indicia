@@ -1,10 +1,13 @@
+// W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
+export { Crash as ErrorBoundary } from '../../../../src/components/Crash';
+import { frozenWhenAway } from '../../../../src/components/Freeze';
 import { useDesk } from '../../../../src/state/desk';
 import { Feature } from '../../../../src/features/desk/mount';
 import { useFeatureAct, useFeatureT } from '../../../../src/features/desk/FeatureProps';
 import { useDeepLink } from '../../../../src/features/desk/deepLink';
 
 /** Notebook tab → src/features/notebook Notebook({ view, act, t }). */
-export default function NotebookTab() {
+function NotebookTab() {
   const view = useDesk((s) => s.view)!;
   const t = useFeatureT();
   const act = useFeatureAct({ haptics: false, toastFinds: true });
@@ -13,3 +16,6 @@ export default function NotebookTab() {
   const openDoc = useDeepLink('open');
   return <Feature feature="notebook" exportName="Notebook" props={{ view, act, t, mode: 'browse' as const, openDoc }} />;
 }
+
+// W29-T: a tab that is not in front does not re-render on every view change (src/components/Freeze.tsx)
+export default frozenWhenAway(NotebookTab);

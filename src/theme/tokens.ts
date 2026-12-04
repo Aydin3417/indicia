@@ -21,7 +21,8 @@ export const color = {
   paper: '#E6E1D5',
   paperEdge: '#CFC8B8',
   ink: '#1E1D1B',
-  inkDim: '#5A574F',
+  /** W29-T: was #5A574F (4.3:1 on the pale manila cards). Now 6.7:1 on paper, 5.2:1 on pale manila: AA for body text */
+  inkDim: '#4E4B44',
   stamp: '#8C2F33',
   overlay: 'rgba(8,9,10,0.72)',
 } as const;
@@ -58,8 +59,10 @@ export const material = {
   hole: '#0C0D0E',
   /** typewriter ribbon: a little lighter and warmer than the pen ink */
   typed: '#2B2722',
-  pencil: '#6A675E',
-  redPencil: '#A13A3A',
+  /** W29-T: was #6A675E (4.3:1 on paper, 3.8:1 on carbon). Now 5.7:1 on paper, 5.0:1 on carbon */
+  pencil: '#58554E',
+  /** W29-T: was #A13A3A (4.0:1 on pale manila, 4.5:1 on carbon). Now 5.8:1 on paper, 4.5:1 on pale manila */
+  redPencil: '#923535',
 } as const;
 
 export const font = {

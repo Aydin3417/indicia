@@ -1,3 +1,5 @@
+// W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
+export { Crash as ErrorBoundary } from '../../../src/components/Crash';
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
@@ -10,7 +12,7 @@ import { fmtCost, fmtMinutes, useT, type Translate } from '../../../src/i18n';
 import { useAction } from '../../../src/features/desk/useAction';
 import { fmtGameTime } from '../../../src/features/desk/format';
 import { WaitCard } from '../../../src/features/desk/WaitCard';
-import { color, font, space } from '../../../src/theme/tokens';
+import { color, font, material, space } from '../../../src/theme/tokens';
 import { ClockFace, FlipDigits, M, Slip, hand, toMinutes, typed } from '../../../src/features/desk/materials';
 import { Icon } from '../../../src/components/Icon';
 import { haptic } from '../../../src/feel';
@@ -79,7 +81,7 @@ export default function DayEnd() {
           ].map((row) => (
             <View key={row.k} style={s.punchCell}>
               <Text style={s.punchKey}>{row.k}</Text>
-              <Text style={[s.punchVal, !row.ink && { color: 'rgba(30,29,27,0.35)' }]}>{row.v}</Text>
+              <Text style={[s.punchVal, !row.ink && { color: material.pencil } /* W29-T: pencilled in, not inked (was 35 % ink, 1.9:1) */]}>{row.v}</Text>
             </View>
           ))}
         </View>
@@ -217,7 +219,7 @@ const s = StyleSheet.create({
   starExplain: { fontFamily: font.sans, fontSize: 12, lineHeight: 17, color: color.inkDim, marginTop: 2 },
   machine: {
     padding: space.lg, borderRadius: 8, backgroundColor: M.bakeliteHi, borderWidth: 1, borderColor: '#3A2E24',
-    shadowColor: '#000', shadowOpacity: 0.55, shadowRadius: 8, shadowOffset: { width: 0, height: 4 },
+    shadowColor: '#000', shadowOpacity: 0.55, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 4
   },
   machineTitle: { fontFamily: font.serif, fontSize: 20, lineHeight: 25, color: '#EFE6D3' },
   machineText: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: '#C9BEAA', marginTop: space.sm },

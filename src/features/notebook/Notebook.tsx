@@ -6,7 +6,8 @@
 // pencil tick for anything new, the source as a reference mark), people are divider tabs down the page's right edge,
 // evidence sits in sealed bags with a printed label, a document opens as the object on its index card over the typed
 // document itself, and the pickers become a drawer of index cards (the picked one lifts).
-import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { memo, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useBackClose } from '../a11y/back';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeOut, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { itemArt, itemMotif, altOf } from '../../art';
@@ -71,6 +72,9 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
   useCoachAnchor('coach-notebook', evTabRef, !picking && !doc && tab !== 'evidence');
 
   const evidence = doc ? view.notebook.evidence.find((e) => e.id === doc) : undefined;
+  // W29-T: Android back closes the document reader, then the person filter, before it leaves the notebook
+  useBackClose(!!evidence, () => setDoc(null));
+  useBackClose(!evidence && !!person, () => setPerson(null));
   if (evidence) opened.add(readKey(view, evidence.id));
   if (evidence) {
     return <LangRoot lang={view.locale}><DocumentReader view={view} ev={evidence} act={act} t={t} onBack={() => setDoc(null)} onPick={picking && accept.includes('evidence') ? pick : undefined} /></LangRoot>;
@@ -215,7 +219,7 @@ function Facts({ view, act, t, person, setPerson }: {
                 />
               ) : null}
             </View>
-            {g.facts.map((f, i) => <FactLine key={f.id} f={f} view={view} t={t} act={act} delay={Math.min(i, 8) * 30} />)}
+            {g.facts.map((f, i) => <FactLine key={f.id} f={f} refText={refMark(view, f, t)} t={t} act={act} delay={Math.min(i, 8) * 30} />)}
           </View>
         );
       })}
@@ -225,8 +229,14 @@ function Facts({ view, act, t, person, setPerson }: {
 }
 
 /** One finding written on the page: the time (or a dash) in the margin, a red tick if new, the line, its reference. */
-function FactLine({ f, view, t, act, delay }: { f: FactView; view: InvestigationView; t: Translate; act: Act; delay: number }) {
-  const ref = refMark(view, f, t);
+/**
+ * W29-T: memoised on what the line shows. Every action brings a new view object (and new fact objects), and a late
+ * case has ~100 facts: the whole list used to re-render, with an animated style per line, after every tap.
+ */
+const sameFact = (a: FactView, b: FactView) =>
+  a === b || (a.id === b.id && a.text === b.text && a.isNew === b.isNew && a.private === b.private && a.time === b.time
+    && a.source.type === b.source.type && a.source.label === b.source.label && a.found.day === b.found.day && a.found.label === b.found.label);
+const FactLine = memo(function FactLine({ f, refText: ref, t, act, delay }: { f: FactView; refText: string; t: Translate; act: Act; delay: number }) {
   const meta = `${t(`notebook.source.${f.source.type}`)} · ${f.source.label} · ${fmt(t('notebook.foundAt'), { day: f.found.day, time: f.found.label })}`;
   return (
     <Ink delay={delay}>
@@ -243,7 +253,7 @@ function FactLine({ f, view, t, act, delay }: { f: FactView; view: Investigation
       {f.private ? <View style={n.privLine}><PrivateMark id={f.id} act={act} t={t} /></View> : null}
     </Ink>
   );
-}
+}, (p, n) => sameFact(p.f, n.f) && p.refText === n.refText && p.t === n.t && p.act === n.act && p.delay === n.delay);
 
 /** A line being written: fades in with a tiny settle (none with reduce motion). */
 function Ink({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
