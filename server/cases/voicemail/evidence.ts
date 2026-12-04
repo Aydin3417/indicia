@@ -130,7 +130,7 @@ export const evidence: CaseDefinition['evidence'] = [
       L('{{f-vm-sl1-2352|23:52 gate IN: SL-1 (Sundby Line, M. Sundby)}}.', '{{f-vm-sl1-2352|23:52 kapı GİRİŞ: SL-1 (Sundby Hattı, M. Sundby)}}.'),
       L(
         '{{f-vm-wet-2355|23:55 M. Sundby on the quay, wet through; took charge of the Skarven}}. Says she has been in the office since ten.',
-        '{{f-vm-wet-2355|23:55 M. Sundby rıhtımda, sırılsıklam; Skarven’in başına geçti}}. Ondan beri ofisteymiş.',
+        '{{f-vm-wet-2355|23:55 M. Sundby rıhtımda, sırılsıklam; Skarven’in başına geçti}}. Saat ondan beri ofisteymiş.',
       ),
       L('02:10 Skarven made fast. {{?f-vm-henrik-mess|06:40 H. Aas up from the Ølund’s mess}}.', '02:10 Skarven bağlandı. {{?f-vm-henrik-mess|06:40 H. Aas Ølund’un mürettebat salonundan çıktı}}.'),
     ],
@@ -152,7 +152,7 @@ export const evidence: CaseDefinition['evidence'] = [
   {
     id: 'ev-vm-printreport', code: 'V-11', name: L('Print comparison: her phone', 'İz karşılaştırması: telefonu'), kind: 'forensic', role: 'decisive', reliability: 'confirmed',
     foundAt: L('Fingerprint bureau', 'Parmak izi bürosu'), relatedPeople: ['maren', 'p-elin'],
-    description: L('The last thumb on the screen, against the elimination prints taken on Sunday.', 'Ekrandaki son başparmak izi, pazar günü alınan karşılaştırma izleriyle.'),
+    description: L('The last thumb on the screen, against the elimination prints taken on Sunday.', 'Ekrandaki son başparmak izi, pazar günü alınan karşılaştırma izleriyle karşılaştırıldı.'),
   },
 
   // ── the cottage
@@ -282,11 +282,11 @@ export const evidence: CaseDefinition['evidence'] = [
       L('“There’s no wind on it. On Friday the windows rattled all night.”', '“İçinde hiç rüzgâr yok. Cuma gecesi camlar sabaha kadar zangırdadı.”'),
       L(
         '{{f-vm-maren-pin|“Maren does all our phones. She chose Elin’s code: her father’s birthday.”}}',
-        '{{f-vm-maren-pin|“Bizim bütün telefonları Maren kurar. Elin’in şifresini de o seçti: babasının doğum günü.”}}',
+        '{{f-vm-maren-pin|“Bütün telefonlarımızı Maren kurar. Elin’in şifresini de o seçti: babasının doğum günü.”}}',
       ),
       L(
         '{{?f-vm-conservatory|“Maren had a place at the Conservatory in Copenhagen. Then her father died, and she stayed.”}}',
-        '{{?f-vm-conservatory|“Maren’in Kopenhag’da Konservatuvar’da yeri vardı. Sonra babası öldü, o da kaldı.”}}',
+        '{{?f-vm-conservatory|“Maren Kopenhag’daki Konservatuvar’a kabul edilmişti. Sonra babası öldü, o da kaldı.”}}',
       ),
     ],
   },
@@ -296,7 +296,7 @@ export const analyses: CaseDefinition['analyses'] = [
   {
     id: 'a-vm-watch', evidenceId: 'ev-vm-watch', discipline: 'digital', name: L('Fitness watch (heart rate)', 'Akıllı saat (nabız)'),
     result: [L('The watch’s own minute-by-minute pulse log for Friday night.', 'Saatin cuma gecesine ait dakika dakika nabız kaydı.')],
-    conclusion: L('The watch kept a record of her last hour.', 'Saat son bir saatinin kaydını tutmuş.'),
+    conclusion: L('The watch kept a record of her last hour.', 'Saat, onun son bir saatini kaydetmiş.'),
     reveals: ['ev-vm-watchlog'],
     v2: { minutes: 180 },
   },
@@ -341,7 +341,7 @@ export const analyses: CaseDefinition['analyses'] = [
   {
     // a night-fork job only (n1-vm-sigrid, the default option)
     id: 'a-vm-audio', evidenceId: 'ev-vm-voicemail', discipline: 'digital', name: L('The message (sound lab)', 'Mesaj (ses laboratuvarı)'),
-    lockedReason: L('Only the night desk can fetch the file from Sigrid Sundby’s phone.', 'Dosyayı Sigrid Sundby’nin telefonundan ancak gece masası alabilir.'),
+    lockedReason: L('Only the night desk can fetch the file from Sigrid Sundby’s phone.', 'Dosyayı Sigrid Sundby’nin telefonundan ancak gece nöbeti alabilir.'),
     result: [L('The nine seconds, filtered and matched against the harbour’s own recordings of ship horns.', 'Dokuz saniye; süzgeçten geçirilip limanın kendi gemi düdüğü kayıtlarıyla karşılaştırıldı.')],
     conclusion: L('The horn is the Ølund leaving harbour, and there is no wind on the recording.', 'Düdük, limandan çıkan Ølund’un; kayıtta da hiç rüzgâr yok.'),
     v2: { minutes: 180, locked: true, facts: ['f-vm-horn-olund'] },
@@ -371,13 +371,13 @@ export const statements: CaseDefinition['statements'] = [
   { id: 's-vm-ida-nomsg', speakerId: 'ida', lane: 'ida', truthful: false, text: L('Ida: never got a message like that from Elin.', 'Ida: Elin’den hiç öyle bir mesaj almadı.') },
   { id: 's-vm-ida-october', speakerId: 'ida', lane: 'ida', time: '23:02', truthful: true, text: L('Ida: on 16 October Maren held Elin’s phone and had her record the message twice.', 'Ida: 16 Ekim’de Maren, Elin’in telefonunu tuttu ve mesajı ona iki kez kaydettirdi.') },
 
-  { id: 's-vm-henrik-quay', speakerId: 'henrik', lane: 'henrik', truthful: false, text: L('Henrik: on the quay all night, seeing the boats through the storm.', 'Henrik: bütün gece rıhtımda, gemileri fırtınadan çıkarıyordu.') },
+  { id: 's-vm-henrik-quay', speakerId: 'henrik', lane: 'henrik', truthful: false, text: L('Henrik: on the quay all night, seeing the boats through the storm.', 'Henrik: bütün gece rıhtımda, fırtınada gemilerin başındaydı.') },
   { id: 's-vm-henrik-asleep', speakerId: 'henrik', lane: 'henrik', time: '22:35', truthful: true, text: L('Henrik: asleep drunk in the Ølund’s mess; his car never left the harbour.', 'Henrik: Ølund’un mürettebat salonunda sarhoş uyuyordu; arabası limandan hiç çıkmadı.') },
   { id: 's-vm-henrik-october', speakerId: 'henrik', lane: 'henrik', time: '22:30', truthful: true, text: L('Henrik: after the board on 16 October, Maren drove Elin home.', 'Henrik: 16 Ekim’deki yönetim kurulundan sonra Elin’i eve Maren götürdü.') },
 ];
 
 export const contradictions: CaseDefinition['contradictions'] = [
-  { id: 'c-vm-office', statementId: 's-vm-maren-office', evidenceId: 'ev-vm-nightbook', summary: L('Maren says she was at the office from ten past ten. Her car came through the harbour gate at 23:52, and the office was dark at 23:00.', 'Maren onu on geçeden beri ofiste olduğunu söylüyor. Arabası liman kapısından 23:52’de girmiş, ofis de 23:00’te karanlıkmış.') },
+  { id: 'c-vm-office', statementId: 's-vm-maren-office', evidenceId: 'ev-vm-nightbook', summary: L('Maren says she was at the office from ten past ten. Her car came through the harbour gate at 23:52, and the office was dark at 23:00.', 'Maren saat onu on geçeden beri ofiste olduğunu söylüyor. Arabası liman kapısından 23:52’de girmiş, ofis de 23:00’te karanlıkmış.') },
   { id: 'c-vm-alive', statementId: 's-vm-maren-visit', evidenceId: 'ev-vm-watchlog', summary: L('Maren says Elin was alive when she left at a quarter past eleven. Elin’s watch recorded her last pulse at 22:50.', 'Maren on biri çeyrek geçe çıktığında Elin’in sağ olduğunu söylüyor. Elin’in saati son nabzını 22:50’de kaydetmiş.') },
   { id: 'c-vm-lastword', statementId: 's-vm-maren-lastword', evidenceId: 'ev-vm-extract', summary: L('Maren calls the 23:14 message Elin’s last words. It was a three-week-old note, forwarded from her phone.', 'Maren 23:14 mesajını Elin’in son sözleri sayıyor. Oysa telefonundan iletilmiş, üç haftalık bir nottu.') },
   { id: 'c-vm-nophone', statementId: 's-vm-maren-nophone', evidenceId: 'ev-vm-printreport', summary: L('Maren says she has not touched Elin’s phone in years. Hers is the last thumb on its screen.', 'Maren yıllardır Elin’in telefonuna dokunmadığını söylüyor. Ekrandaki son başparmak izi onun.') },
@@ -388,8 +388,8 @@ export const contradictions: CaseDefinition['contradictions'] = [
 
 export const accusation: CaseDefinition['accusation'] = {
   motives: [
-    { id: 'm-vm-left', text: L('Elin was selling the line and leaving: the end of the life Maren gave hers up for', 'Elin hattı satıp gidiyordu: Maren’in kendi hayatından vazgeçtiği hayatın sonu') },
-    { id: 'm-vm-money', text: L('Money: Elin’s shares and the cottage', 'Para: Elin’in hisseleri ve ev') },
+    { id: 'm-vm-left', text: L('Elin was selling the line and leaving: the end of the life Maren gave hers up for', 'Elin hattı satıp gidiyordu: Maren’in uğruna kendi hayatından vazgeçtiği hayatın sonu') },
+    { id: 'm-vm-money', text: L('Money: Elin’s shares and the cottage', 'Para: Elin’in hisseleri ve evi') },
     { id: 'm-vm-debt', text: L('To be rid of a debt', 'Bir borçtan kurtulmak') },
   ],
   methods: [

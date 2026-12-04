@@ -15,7 +15,7 @@ export const scenes: SceneDef[] = [
           art: 'voicemail/stairtop',
           text: L(
             'A narrow landing at the top of a stair steep as a ship’s ladder. A striped runner, the bedroom door ajar, a row of painted balusters.',
-            'Gemi iskelesi kadar dik bir merdivenin başında dar bir sahanlık. Çizgili bir yolluk, aralık duran yatak odası kapısı, bir sıra boyalı tırabzan dikmesi.',
+            'Gemi merdiveni kadar dik basamakların başında dar bir sahanlık. Çizgili bir yolluk, aralık duran yatak odası kapısı, bir sıra boyalı tırabzan dikmesi.',
           ),
         },
         details: [

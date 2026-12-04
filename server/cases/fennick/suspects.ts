@@ -599,7 +599,7 @@ export const oskar: SuspectDef = {
             id: 'c-oskar-openshed', text: L('That shed is open to every tenant.', 'O kulübe bütün kiracılara açık.'),
             press: { line: L('Help yourselves. (The keys on his belt clink as he spreads his hands.)', 'Buyurun alın. (Ellerini açarken kemerindeki anahtarlar şıngırdar.)') },
             breaks: [{ by: ['f-shed-landlord', 'f-oskar-shedkey'] }],
-            caught: L('(He follows your hand with his eyes.) Oil, batteries, coats. A yard is full of them, Detective.', '(Gözleriyle elinizi izler.) Yağ, pil, palto. Bir avlu bunlarla dolu, Komiser.'),
+            caught: L('(He follows your hand with his eyes.) Oil, batteries, coats. A yard is full of them, Detective.', '(Gözleriyle elini izler.) Yağ, pil, palto. Bir avlu bunlarla dolu, Komiser.'),
           }],
         },
         {

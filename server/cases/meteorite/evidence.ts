@@ -29,15 +29,15 @@ export const evidence: CaseDefinition['evidence'] = [
       L('Since the summer I walk both museums, one round an hour. I write every round in my book. It’s on my desk across the quay.', 'Yazdan beri iki müzeyi birden geziyorum, saatte bir tur. Her turu defterime yazarım. Defter rıhtımın karşısında, masamda.'),
       L('{{?f-mt-fans|At about ten to ten, crossing the quay, I heard the store’s fans going. I thought: early tonight}}.', '{{?f-mt-fans|Ona on kala gibi rıhtımdan geçerken deponun fanlarını duydum. Bu gece erken başladı, dedim}}.'),
       L('{{f-mt-found-0540|At twenty to six the store lamp was on. I went down. Dr Lindahl was on the floor between the cabinets}}.', '{{f-mt-found-0540|Altıya yirmi kala deponun lambası yanıyordu. Aşağı indim. Dr. Lindahl dolapların arasında yerdeydi}}.'),
-      L('Second time this year, Detective. In February it was a clock. I wrote that down too.', 'Bu yıl ikinci oluyor, Komiser. Şubatta bir saatti. Onu da yazmıştım.'),
+      L('Second time this year, Detective. In February it was a clock. I wrote that down too.', 'Bu yıl ikinci kez oluyor, Komiser. Şubatta bir saatti. Onu da yazmıştım.'),
     ],
   },
   {
     id: 'ev-mt-doctor', code: 'N-03', name: L('Duty doctor’s note', 'Nöbetçi hekimin notu'), kind: 'document', role: 'supporting', reliability: 'reliable',
-    foundAt: L('Iron dry store, 06:10', 'Demir deposu, 06:10'), relatedPeople: ['p-vera'],
+    foundAt: L('Iron dry store, 06:10', 'Kuru depo, 06:10'), relatedPeople: ['p-vera'],
     description: L('The first look at her, before any post-mortem.', 'Otopsiden önce yapılan ilk inceleme.'),
     body: [
-      L('Duty doctor · V. Lindahl · Saturday 06:10 · iron dry store, basement', 'Nöbetçi hekim · V. Lindahl · Cumartesi 06:10 · demir deposu, bodrum'),
+      L('Duty doctor · V. Lindahl · Saturday 06:10 · iron dry store, basement', 'Nöbetçi hekim · V. Lindahl · Cumartesi 06:10 · kuru depo, bodrum'),
       L('{{f-mt-asphyxia|No injuries. Signs of asphyxia, as in a room without oxygen}}.', '{{f-mt-asphyxia|Yara yok. Oksijensiz bir odadaki gibi boğulma belirtileri}}.'),
       L('{{f-mt-purge-nightly|The room is flushed with nitrogen every night to keep the irons dry}}. Oxygen alarm off, per the notice on the door.', '{{f-mt-purge-nightly|Odaya demirler kuru kalsın diye her gece azot basılıyor}}. Kapıdaki nota göre oksijen alarmı kapalı.'),
       L('{{f-mt-window|Time of death between 21:00 and midnight}}. Post-mortem only if the death is suspicious. — Dr K. Moe', '{{f-mt-window|Ölüm saati 21:00 ile gece yarısı arası}}. Otopsi ancak ölüm şüpheliyse. — Dr. K. Moe'),
@@ -82,7 +82,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Alarm panel, meteorite gallery', 'Alarm paneli, göktaşı salonu'), relatedPeople: [],
     description: L('The panel’s own printout, torn off for the police.', 'Panelin kendi çıktısı; polis için koparılmış.'),
     body: [
-      L('ALARM PANEL · meteorite gallery · Monday 23 / Tuesday 24 November', 'ALARM PANELİ · göktaşı salonu · 23 Pazartesi / 24 Salı Kasım'),
+      L('ALARM PANEL · meteorite gallery · Monday 23 / Tuesday 24 November', 'ALARM PANELİ · göktaşı salonu · 23 Kasım Pazartesi / 24 Kasım Salı'),
       L('18:40 SET (guard). Night mode: doors arm the siren; interior sensors log only.', '18:40 KURULDU (bekçi). Gece modu: kapılar sireni çalıştırır; iç sensörler yalnızca kayıt tutar.'),
       L('{{f-mt-motion-0152|01:52 MOTION, sensor M2 (gallery)}}', '{{f-mt-motion-0152|01:52 HAREKET, sensör M2 (salon)}}'),
       L('{{f-mt-alarm-0210|02:10 FIRE DOOR G-E OPEN · SIREN}}', '{{f-mt-alarm-0210|02:10 YANGIN KAPISI G-E AÇIK · SİREN}}'),
@@ -111,7 +111,7 @@ export const evidence: CaseDefinition['evidence'] = [
   },
   {
     id: 'ev-mt-oldcard', code: 'N-10', name: L('Catalogue card: No. 412, Brunnsvik', 'Katalog kartı: No. 412, Brunnsvik'), kind: 'document', role: 'supporting', reliability: 'questionable', locationId: 'loc-mt-store',
-    foundAt: L('Drawer 9, iron dry store', '9 numaralı çekmece, demir deposu'), relatedPeople: [],
+    foundAt: L('Drawer 9, iron dry store', '9 numaralı çekmece, kuru depo'), relatedPeople: [],
     description: L('The card that lay beside the slice when it was found. Brown ink, a copperplate hand.', 'Dilim bulunduğunda yanında duran kart. Kahverengi mürekkep, eğik ve süslü bir el yazısı.'),
     body: [
       L('No. 412. Brunnsvik. Fell 14 August 1879; seen from Hallstedt quay.', 'No. 412. Brunnsvik. Düşüş 14 Ağustos 1879; Hallstedt rıhtımından görüldü.'),
@@ -133,13 +133,13 @@ export const evidence: CaseDefinition['evidence'] = [
       L('IMG_4471 · Wed 10:12 · drawer 6 · M-0390 Muonionalusta, slice · {{?f-mt-edge-wed|edge: 390}}', 'IMG_4471 · Çar 10:12 · çekmece 6 · M-0390 Muonionalusta, dilim · {{?f-mt-edge-wed|kenar: 390}}'),
       L('IMG_4472 · Wed 10:13 · drawer 6 · M-0391 Gibeon, end piece · edge: 391', 'IMG_4472 · Çar 10:13 · çekmece 6 · M-0391 Gibeon, uç parça · kenar: 391'),
       L('IMG_4630 · Thu 08:05 · drawer 9 · M-0412 Brunnsvik, slice · FOUND · {{?f-mt-tray9-se|tray laid out by S.E., 07:40}}', 'IMG_4630 · Per 08:05 · çekmece 9 · M-0412 Brunnsvik, dilim · BULUNDU · {{?f-mt-tray9-se|tablayı S.E. hazırladı, 07:40}}'),
-      L('IMG_4630 · Thu 08:05 · {{?f-mt-edge-thu|edge: black lacquer; under the flash, faint white numerals: 390}}', 'IMG_4630 · Per 08:05 · {{?f-mt-edge-thu|kenar: siyah lak; flaşta altında soluk beyaz rakamlar: 390}}'),
+      L('IMG_4630 · Thu 08:05 · {{?f-mt-edge-thu|edge: black lacquer; under the flash, faint white numerals: 390}}', 'IMG_4630 · Per 08:05 · {{?f-mt-edge-thu|kenar: siyah lak; flaşta, lakın altında soluk beyaz rakamlar: 390}}'),
     ],
   },
   {
     id: 'ev-mt-catalogue', code: 'N-12', name: L('Catalogue database: recount export', 'Katalog veritabanı: sayım dökümü'), kind: 'digital', role: 'decisive', reliability: 'confirmed', locationId: 'loc-mt-office',
     foundAt: L('Vera Lindahl’s computer', 'Vera Lindahl’ın bilgisayarı'), relatedPeople: ['simon', 'nora'],
-    description: L('What the recount wrote into the register, entry by entry.', 'Sayımın envantere kayıt kayıt geçtikleri.'),
+    description: L('What the recount wrote into the register, entry by entry.', 'Sayımda envantere geçilenler, kayıt kayıt.'),
     body: [
       L('CATALOGUE · meteorites · recount export · Thursday 26 November, 17:02', 'KATALOG · göktaşları · sayım dökümü · 26 Kasım Perşembe, 17:02'),
       L('M-0390 · Muonionalusta · drawer 6 · counted Wed 10:12 · S.E./N.F.', 'M-0390 · Muonionalusta · çekmece 6 · sayıldı Çar 10:12 · S.E./N.F.'),
@@ -150,7 +150,7 @@ export const evidence: CaseDefinition['evidence'] = [
   {
     id: 'ev-mt-calls', code: 'N-13', name: L('Keeper’s desk phone: outgoing calls', 'Küratörün masa telefonu: giden aramalar'), kind: 'digital', role: 'supporting', reliability: 'confirmed', locationId: 'loc-mt-office',
     foundAt: L('Keeper’s office', 'Küratör odası'), relatedPeople: ['p-vera', 'konrad'],
-    description: L('The phone’s own list of the numbers she dialled on Friday.', 'Telefonun cuma günü aradığı numaraların kendi listesi.'),
+    description: L('The phone’s own list of the numbers she dialled on Friday.', 'Cuma günü çevirdiği numaralar, telefonun kendi listesinden.'),
     body: [
       L('Desk phone · keeper’s office · outgoing · Friday 27 November', 'Masa telefonu · küratör odası · giden aramalar · 27 Kasım Cuma'),
       L('16:12 Nordhav Insurance · 6:40', '16:12 Nordhav Sigorta · 6:40'),
@@ -253,7 +253,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-mt-vancam', code: 'N-21', name: L('Dashcam card, Wiik’s van', 'Hafıza kartı, Wiik’in minibüsündeki kamera'), kind: 'physical', role: 'supporting', reliability: 'confirmed', locationId: 'loc-mt-workshop',
+    id: 'ev-mt-vancam', code: 'N-21', name: L('Dashcam card, Wiik’s van', 'Araç kamerası kartı, Wiik’in minibüsü'), kind: 'physical', role: 'supporting', reliability: 'confirmed', locationId: 'loc-mt-workshop',
     foundAt: L('Windscreen of the van, Wiik’s yard', 'Minibüsün ön camı, Wiik’in avlusu'), relatedPeople: ['konrad'],
     description: L('A memory card that loops the last two weeks.', 'Son iki haftayı döngüyle kaydeden bir hafıza kartı.'),
   },
@@ -285,7 +285,7 @@ export const evidence: CaseDefinition['evidence'] = [
       ),
       L(
         '{{f-mt-new-etch|Faces sawn and etched with a trade ferric etchant within the last two months}}.',
-        '{{f-mt-new-etch|Yüzeyler son iki ay içinde testereyle kesilmiş ve piyasada satılan bir demir klorür asidiyle dağlanmış}}.',
+        '{{f-mt-new-etch|Yüzeyler son iki ay içinde testereyle kesilmiş ve piyasada satılan demir klorürle dağlanmış}}.',
       ),
       L('Edge: white enamel numerals under black lacquer.', 'Kenar: siyah lakın altında beyaz emaye rakamlar.'),
     ],
@@ -363,14 +363,14 @@ export const evidence: CaseDefinition['evidence'] = [
     // the night fork's long option: walking Nils's 21:35 round with him
     id: 'ev-mt-nils2', code: 'N-30', name: L('Nils Brekke, on the quay at night', 'Nils Brekke, gece rıhtımda'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
     foundAt: L('Ostkai, Saturday night, on his round', 'Ostkai, cumartesi gecesi, turunda'), relatedPeople: ['p-nils', 'konrad'],
-    description: L('What he remembered standing where he stood at 21:35.', '21:35’te durduğu yerde dururken hatırladıkları.'),
+    description: L('What he remembered standing where he stood at 21:35.', '21:35’te durduğu yerde yeniden durunca hatırladıkları.'),
     body: [
-      L('I write the round after I’ve walked it, Detective. So 21:35 is when I wrote it, not when I saw it.', 'Turu yürüdükten sonra yazarım, Komiser. Yani 21:35 yazdığım saat, gördüğüm değil.'),
+      L('I write the round after I’ve walked it, Detective. So twenty-five to ten is when I wrote it, not when I saw it.', 'Turu yürüdükten sonra yazarım, Komiser. Yani ona yirmi beş kala yazdığım saat; gördüğüm saat değil.'),
       L(
         '{{f-mt-nils-foot|He came on foot from the town end of the quay. The van’s door never opened; the driver sat there smoking}}.',
         '{{f-mt-nils-foot|Adam rıhtımın şehir tarafından yürüyerek geldi. Minibüsün kapısı hiç açılmadı; sürücü oturmuş, sigara içiyordu}}.',
       ),
-      L('{{f-mt-umbrella-striped|The umbrella was green and white, striped, like the ones in the shop}}.', '{{f-mt-umbrella-striped|Şemsiye yeşil beyaz çizgiliydi; dükkândakilerden}}.'),
+      L('{{f-mt-umbrella-striped|The umbrella was green and white, striped, like the ones in the shop}}.', '{{f-mt-umbrella-striped|Şemsiye yeşil beyaz çizgiliydi; dükkânda satılanlardan}}.'),
       L('(He turns his book round so you can read it.) I didn’t write that part down. I should have.', '(Defterini sana doğru çevirir.) O kısmı yazmadım. Yazmalıydım.'),
     ],
   },
@@ -463,7 +463,7 @@ export const statements: CaseDefinition['statements'] = [
 ];
 
 export const contradictions: CaseDefinition['contradictions'] = [
-  { id: 'c-mt-home', statementId: 's-mt-simon-home', evidenceId: 'ev-mt-wifi', summary: L('Simon says he was at home from 18:15. His phone joined the museum’s network at 21:31, in the basement.', 'Simon 18:15’ten beri evde olduğunu söylüyor. Telefonu 21:31’de müzenin ağına, bodrumda bağlanmış.') },
+  { id: 'c-mt-home', statementId: 's-mt-simon-home', evidenceId: 'ev-mt-wifi', summary: L('Simon says he was at home from 18:15. His phone joined the museum’s network at 21:31, in the basement.', 'Simon 18:15’ten beri evde olduğunu söylüyor. Telefonu 21:31’de bodrumda, müzenin ağına bağlanmış.') },
   { id: 'c-mt-found', statementId: 's-mt-simon-found', evidenceId: 'ev-mt-photolog', summary: L('Simon says the Brunnsvik lay in drawer 9 since 1974. Under its lacquer is the number of the slice counted in drawer 6 the day before.', 'Simon, Brunnsvik’in 1974’ten beri 9 numaralı çekmecede durduğunu söylüyor. Lakın altında, bir gün önce 6 numaralı çekmecede sayılan dilimin numarası var.') },
   { id: 'c-mt-fine', statementId: 's-mt-simon-fine', evidenceId: 'ev-mt-committee', summary: L('Simon says the gallery was never in danger. The committee votes on closing it on Thursday.', 'Simon salonun hiç tehlikede olmadığını söylüyor. Komisyon perşembe günü kapatılmasını oylayacak.') },
   { id: 'c-mt-nora', statementId: 's-mt-nora-home', evidenceId: 'ev-mt-cardlog', summary: L('Nora says she was at home on Friday evening. Her card was in the building from 20:28 to 21:22.', 'Nora cuma akşamı evde olduğunu söylüyor. Kartı 20:28 ile 21:22 arasında binadaymış.') },
@@ -474,7 +474,7 @@ export const contradictions: CaseDefinition['contradictions'] = [
 
 export const accusation: CaseDefinition['accusation'] = {
   motives: [
-    { id: 'm-mt-gallery', text: L('To keep his fake Brunnsvik, and with it the gallery he built, from being exposed before the vote', 'Sahte Brunnsvik’i ve onunla birlikte kurduğu salonu oylamadan önce ortaya çıkmaktan korumak') },
+    { id: 'm-mt-gallery', text: L('To keep his fake Brunnsvik, and with it the gallery he built, from being exposed before the vote', 'Sahte Brunnsvik’in, onunla birlikte de kurduğu salonun, oylamadan önce açığa çıkmasını önlemek') },
     { id: 'm-mt-money', text: L('Money: the dealer’s fake and its price', 'Para: satıcının sahtesi ve fiyatı') },
     { id: 'm-mt-family', text: L('A family quarrel and an inheritance', 'Bir aile kavgası ve bir miras') },
   ],
@@ -506,7 +506,7 @@ export const hints: CaseDefinition['hints'] = [
   },
   {
     id: 'mt-h3', requires: { deductions: ['d-mt-twice'] }, until: { deductions: ['d-mt-staged'] },
-    text: L('Nothing was stolen on Tuesday. Ask the gallery’s own alarm in what order things happened, and which way the fire door gave.', 'Salı gecesi hiçbir şey çalınmadı. Salonun kendi alarmına olayların sırasını sor; yangın kapısının da hangi yöne açıldığına bak.'),
+    text: L('Nothing was stolen on Tuesday. Ask the gallery’s own alarm in what order things happened, and which way the fire door gave.', 'Salı gecesi hiçbir şey çalınmadı. Salonun kendi alarmına olayların sırasını sor; yangın kapısının da hangi yöne doğru zorlandığına bak.'),
   },
   {
     id: 'mt-h4', requires: { facts: ['f-mt-call-wiik'] }, until: { deductions: ['d-mt-van'] },
@@ -514,7 +514,7 @@ export const hints: CaseDefinition['hints'] = [
   },
   {
     id: 'mt-h5', requires: { deductions: ['d-mt-van'] }, until: { deductions: ['d-mt-inside'] },
-    text: L('Someone went in at the bay, where there is no card reader. A phone does not need a card to be remembered.', 'Biri kart okuyucusu olmayan yükleme kapısından girdi. Bir telefonun hatırlanması için karta ihtiyacı yoktur.'),
+    text: L('Someone went in at the bay, where there is no card reader. A phone does not need a card to be remembered.', 'Biri kart okuyucusu olmayan yükleme kapısından girdi. Bir telefonun hatırlanması için kart gerekmez.'),
   },
   {
     id: 'mt-h6',

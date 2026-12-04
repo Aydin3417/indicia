@@ -165,7 +165,7 @@ export const skarvoyV2Layer: CaseV2 = {
       title: L('The ward rings', 'Servis arıyor'),
       text: L(
         'At 20:10 the long-stay ward rings the desk: Eva Rønning, the boatman’s wife, may not see the morning. Arne is asking for the station boat, which has stood sealed as evidence since this afternoon. The police launch is in Hallstedt until seven.',
-        'Saat 20:10’da uzun süreli bakım servisi masayı arıyor: teknecinin karısı Eva Rønning sabahı göremeyebilir. Arne, öğleden beri delil olarak mühürlü duran istasyon teknesini istiyor. Polis teknesi yediye kadar Hallstedt’te.',
+        'Saat 20:10’da uzun süreli bakım servisi nöbetçi amiri arıyor: teknecinin karısı Eva Rønning sabahı göremeyebilir. Arne, öğleden beri kanıt olarak mühürlü duran istasyon teknesini istiyor. Polis teknesi yediye kadar Hallstedt’te.',
       ),
       choice: {
         prompt: L('The boat, or the man?', 'Tekne mi, adam mı?'),
@@ -199,10 +199,10 @@ export const skarvoyV2Layer: CaseV2 = {
     },
     {
       id: 'n-sv-day1', afterDay: 1,
-      title: L('Night desk', 'Gece masası'),
+      title: L('Night desk', 'Nöbetçi amir'),
       text: L(
         'The night desk leaves a note: the Met office confirms Sunday’s storm. The launch leaves Skarvøy on Saturday at half past four, whatever is still open.',
-        'Gece masası bir not bırakmış: meteoroloji pazar günkü fırtınayı doğruluyor. Polis teknesi cumartesi dört buçukta Skarvøy’den kalkacak; açık ne kalırsa kalsın.',
+        'Nöbetçi amir bir not bırakmış: meteoroloji pazar günkü fırtınayı doğruluyor. Polis teknesi cumartesi dört buçukta Skarvøy’den kalkacak; açık ne kalırsa kalsın.',
       ),
     },
     {
@@ -243,7 +243,7 @@ export const skarvoyV2Layer: CaseV2 = {
       title: L('The ward, then the assistant warden', 'Önce servis, sonra müdür yardımcısı'),
       text: L(
         'At 19:00 Henny Sørli rings from the ward before her shift: Eva Rønning died at twenty to six this morning. Arne was holding her hand. “Tell the detective thank you,” he said. It was all he said. At 21:15 Jorunn Vik rings the desk to offer to help you read Rakel’s notebook tomorrow. “Nobody alive knows her birds better than I do, Detective.”',
-        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Arne elini tutuyordu. “Komisere teşekkür ettiğimi söyleyin,” dedi. Başka bir şey söylemedi. Saat 21:15’te Jorunn Vik masayı arıyor; yarın Rakel’in defterini okumana yardım etmeyi öneriyor. “Onun kuşlarını yaşayanlar içinde benden iyi bilen yok, Komiser.”',
+        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Arne elini tutuyordu. “Komisere teşekkür ettiğimi söyleyin,” dedi. Başka bir şey söylemedi. Saat 21:15’te Jorunn Vik nöbetçi amiri arıyor; yarın Rakel’in defterini okumana yardım etmeyi öneriyor. “Onun kuşlarını yaşayanlar içinde benden iyi bilen yok, Komiser.”',
       ),
     },
     {
@@ -251,23 +251,23 @@ export const skarvoyV2Layer: CaseV2 = {
       title: L('The ward, then the assistant warden', 'Önce servis, sonra müdür yardımcısı'),
       text: L(
         'At 19:00 Henny Sørli rings from the ward before her shift: Eva Rønning died at twenty to six this morning. The launch brought Arne in at a quarter to eight. He sat with her another hour and asked nobody anything. At 21:15 Jorunn Vik rings the desk to offer to help you read Rakel’s notebook tomorrow. “Nobody alive knows her birds better than I do, Detective.”',
-        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Polis teknesi Arne’yi sekize çeyrek kala getirdi. Bir saat daha yanında oturdu, kimseye bir şey sormadı. Saat 21:15’te Jorunn Vik masayı arıyor; yarın Rakel’in defterini okumana yardım etmeyi öneriyor. “Onun kuşlarını yaşayanlar içinde benden iyi bilen yok, Komiser.”',
+        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Polis teknesi Arne’yi sekize çeyrek kala getirdi. Bir saat daha yanında oturdu, kimseye bir şey sormadı. Saat 21:15’te Jorunn Vik nöbetçi amiri arıyor; yarın Rakel’in defterini okumana yardım etmeyi öneriyor. “Onun kuşlarını yaşayanlar içinde benden iyi bilen yok, Komiser.”',
       ),
     },
     {
       id: 'n-sv-day2-eva', afterDay: 2, requires: { evidence: ['ev-sv-arne2'] },
-      title: L('Night desk', 'Gece masası'),
+      title: L('Night desk', 'Nöbetçi amir'),
       text: L(
         'At 19:00 Henny Sørli rings from the ward before her shift: Eva Rønning died at twenty to six this morning. Arne was holding her hand. “Tell the detective thank you,” he said. It was all he said. The night desk leaves a note: the coroner’s officer has the accident form typed. He will sign it on Saturday afternoon unless told otherwise.',
-        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Arne elini tutuyordu. “Komisere teşekkür ettiğimi söyleyin,” dedi. Başka bir şey söylemedi. Gece masası bir not bırakmış: adli tıp memuru kaza formunu yazdırmış. Aksi söylenmezse cumartesi öğleden sonra imzalayacak.',
+        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Arne elini tutuyordu. “Komisere teşekkür ettiğimi söyleyin,” dedi. Başka bir şey söylemedi. Nöbetçi amir bir not bırakmış: adli tıp memuru kaza formunu yazdırmış. Aksi söylenmezse cumartesi öğleden sonra imzalayacak.',
       ),
     },
     {
       id: 'n-sv-day2', afterDay: 2,
-      title: L('Night desk', 'Gece masası'),
+      title: L('Night desk', 'Nöbetçi amir'),
       text: L(
         'At 19:00 Henny Sørli rings from the ward before her shift: Eva Rønning died at twenty to six this morning. The launch brought Arne in at a quarter to eight. He sat with her another hour and asked nobody anything. The night desk leaves a note: the coroner’s officer has the accident form typed. He will sign it on Saturday afternoon unless told otherwise.',
-        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Polis teknesi Arne’yi sekize çeyrek kala getirdi. Bir saat daha yanında oturdu, kimseye bir şey sormadı. Gece masası bir not bırakmış: adli tıp memuru kaza formunu yazdırmış. Aksi söylenmezse cumartesi öğleden sonra imzalayacak.',
+        'Saat 19:00’da Henny Sørli nöbetinden önce servisten arıyor: Eva Rønning bu sabah altıya yirmi kala öldü. Polis teknesi Arne’yi sekize çeyrek kala getirdi. Bir saat daha yanında oturdu, kimseye bir şey sormadı. Nöbetçi amir bir not bırakmış: adli tıp memuru kaza formunu yazdırmış. Aksi söylenmezse cumartesi öğleden sonra imzalayacak.',
       ),
     },
   ],

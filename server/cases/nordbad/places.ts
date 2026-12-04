@@ -89,7 +89,7 @@ export const locations: CaseDefinition['locations'] = [
     id: 'loc-nb-harbour', name: L('The harbourmaster’s office', 'Liman başkanlığı ofisi'),
     summary: L(
       'A warm room above the fish quay with a window on the whole harbour: camera screens, a logbook open on the desk, and the weather station’s printer chattering in the corner.',
-      'Balık rıhtımının üstünde, bütün limanı gören bir pencereli sıcak bir oda: kamera ekranları, masada açık duran bir seyir defteri ve köşede tıkırdayan meteoroloji istasyonunun yazıcısı.',
+      'Balık rıhtımının üstünde, bütün limanı gören pencereli, sıcak bir oda: kamera ekranları, masada açık duran bir seyir defteri ve köşede tıkırdayan meteoroloji istasyonunun yazıcısı.',
     ),
     plan: [
       ...box(0.04, 0.06, 0.96, 0.94),

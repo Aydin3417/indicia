@@ -28,7 +28,7 @@ export const analyses: CaseDefinition['analyses'] = [
   {
     id: 'a-ladder', evidenceId: 'ev-ladder', discipline: 'fingerprints', name: L('Fingerprints', 'Parmak izi'),
     result: [
-      L('Prints of Thomas Kessler on both rails, mid-height.', 'İki kolda, orta yükseklikte Thomas Kessler’in izleri.'),
+      L('Prints of Thomas Kessler on both rails, mid-height.', 'Merdivenin iki yan kolunda, orta yükseklikte Thomas Kessler’in izleri.'),
       L('Older prints of Leo Brandt on the lower rungs.', 'Alt basamaklarda Leo Brandt’a ait eski izler.'),
       L('No prints or shoe marks on the upper four rungs.', 'Üstteki dört basamakta ne parmak izi ne ayakkabı izi var.'),
     ],
@@ -39,10 +39,10 @@ export const analyses: CaseDefinition['analyses'] = [
     id: 'a-earring', evidenceId: 'ev-earring', discipline: 'trace', name: L('Trace comparison', 'İz karşılaştırması'),
     lockedReason: L(
       'A comparison needs someone to compare against. Place a person at the scene inside the time of death first.',
-      'Karşılaştırma için karşılaştırılacak biri gerekir. Önce birini ölüm saatinde olay yerine yerleştir.',
+      'Karşılaştırmak için önce elinde biri olmalı. Önce birini ölüm saatinde olay yerine yerleştir.',
     ),
     result: [
-      L('9-carat gold butterfly back for a stud earring, standard size.', '9 ayar altın, standart boy, vidasız küpe için kelebek arkalık.'),
+      L('9-carat gold butterfly back for a stud earring, standard size.', '9 ayar altın, standart boy, çivi küpe için kelebek arkalık.'),
       L(
         'At her police interview on 14 March, Clara Kessler wore pearl studs; the officer’s photograph shows the left one fitted with a clear plastic back.',
         '14 Mart’taki ifadesinde Clara Kessler inci küpeler takıyordu; memurun çektiği fotoğrafta sol küpede şeffaf plastik bir arkalık var.',
@@ -54,7 +54,7 @@ export const analyses: CaseDefinition['analyses'] = [
   {
     id: 'a-phone', evidenceId: 'ev-phone', discipline: 'digital', name: L('Digital extraction', 'Dijital döküm'), reveals: ['ev-calllog'],
     result: [L('Extraction complete.', 'Döküm tamamlandı.')],
-    conclusion: L('Three answered calls and a text in the hour before death.', 'Ölümden önceki bir saatte üç cevaplanmış arama ve bir mesaj.'),
+    conclusion: L('Two answered calls and a text in the hour before death.', 'Ölümden önceki son saatte iki cevaplanmış arama ve bir mesaj.'),
     v2: { minutes: 120 },
   },
   {
@@ -108,7 +108,7 @@ export const analyses: CaseDefinition['analyses'] = [
   {
     id: 'a-pawn', evidenceId: 'ev-bowcabinet', discipline: 'records', name: L('Pawn registry search', 'Rehin kaydı taraması'), reveals: ['ev-pawn'],
     result: [L('Match found.', 'Eşleşme bulundu.')],
-    conclusion: L('The bow was pawned by Leo Brandt the morning after.', 'Yayı ertesi sabah Leo Brandt rehine bırakmış.'),
+    conclusion: L('The bow was pawned by Leo Brandt the morning after.', 'Yayı ertesi sabah Leo Brandt rehin bırakmış.'),
     v2: { minutes: 180 },
   },
   {
@@ -124,7 +124,7 @@ export const analyses: CaseDefinition['analyses'] = [
     id: 'a-ledger', evidenceId: 'ev-ledger', discipline: 'document', name: L('Handwriting and case prints', 'El yazısı ve kutu izleri'),
     lockedReason: L(
       'Dusting a client’s case needs a reason. Show who was in the building when Thomas died.',
-      'Bir müşterinin kutusunu izlemek için gerekçe lazım. Thomas öldüğünde binada kimin olduğunu göster.',
+      'Bir müşterinin kutusunda iz aramak için gerekçe lazım. Thomas öldüğünde binada kimin olduğunu göster.',
     ),
     result: [
       L('The 21:40 entry is in Thomas Kessler’s hand.', '21:40 kaydı Thomas Kessler’in el yazısı.'),
@@ -142,7 +142,7 @@ export const analyses: CaseDefinition['analyses'] = [
     requires: { statements: ['s-miriam-clause'] },
     lockedReason: L(
       'A Vienna dealer will not answer the Hallstedt police about a client’s purchase on a hunch. Get Miriam to name him first.',
-      'Viyanalı bir satıcı, müşterisinin alımı hakkında Hallstedt polisine bir önseziyle cevap vermez. Önce Miriam ona adını versin.',
+      'Viyanalı bir satıcı, müşterisinin alımı hakkında Hallstedt polisine bir önseziyle cevap vermez. Önce Miriam’a satıcının adını söylet.',
     ),
     result: [L('Reply received by fax.', 'Cevap faksla geldi.')],
     conclusion: L('Brandl had doubts: another Turin Guadagnini of 1772 is for sale in Geneva.', 'Brandl’ın şüpheleri varmış: Cenevre’de 1772 Torino yapımı başka bir Guadagnini satışta.'),
@@ -193,7 +193,7 @@ export const statements: CaseDefinition['statements'] = [
   { id: 's-leo-return', speakerId: 'leo', lane: 'leo', time: '22:00', truthful: false, text: L('Leo: went back about 22:00 for a phone charger; Thomas was arguing with an older woman; Thomas fine when he left.', 'Leo: 22:00 sularında şarj aleti için geri döndü; Thomas yaşlıca bir kadınla tartışıyordu; çıkarken Thomas iyiydi.') },
   { id: 's-leo-uv', speakerId: 'leo', lane: 'leo', time: '22:15', truthful: true, text: L('Leo: about 22:15 Thomas was examining the Guadagnini under the UV lamp, saying "That’s not right."', 'Leo: 22:15 sularında Thomas, Guadagnini’yi UV lambasının altında inceliyor, “Bu o değil” diyordu.') },
   { id: 's-leo-bow-deny', speakerId: 'leo', lane: 'leo', truthful: false, text: L('Leo: knows nothing about the missing bow.', 'Leo: kayıp yaydan haberi yok.') },
-  { id: 's-leo-bow', speakerId: 'leo', lane: 'leo', truthful: true, text: L('Leo: took and pawned the Sartory bow to pay debts; that is why he went back.', 'Leo: borçlarını ödemek için Sartory yayı alıp rehine bıraktı; o gece bu yüzden geri döndü.') },
+  { id: 's-leo-bow', speakerId: 'leo', lane: 'leo', truthful: true, text: L('Leo: took and pawned the Sartory bow to pay debts; that is why he went back.', 'Leo: borçlarını ödemek için Sartory yayı alıp rehin bıraktı; o gece bu yüzden geri döndü.') },
   { id: 's-leo-copy', speakerId: 'leo', lane: 'leo', truthful: true, text: L('Leo: Jonas made a study copy of the Guadagnini last summer; it went to "a client".', 'Leo: Jonas geçen yaz Guadagnini’nin bir çalışma kopyasını yaptı; kopya “bir müşteriye” gitti.') },
 ];
 
@@ -212,8 +212,8 @@ export const contradictions: CaseDefinition['contradictions'] = [
   { id: 'c-miriam-absent-diary', statementId: 's-miriam-absent', evidenceId: 'ev-diary', summary: L('Miriam says she was home all evening. Thomas’s diary has her booked at the workshop at 21:45.', 'Miriam bütün akşam evde olduğunu söylüyor. Thomas’ın ajandasında 21:45’te atölyede randevusu var.') },
   { id: 'c-leo-left-access', statementId: 's-leo-left', evidenceId: 'ev-accesslog', summary: L('Leo says he went home at 18:25 for the night. His fob opened the back door at 21:58.', 'Leo 18:25’te eve gidip bir daha çıkmadığını söylüyor. Kartı arka kapıyı 21:58’de açmış.') },
   { id: 'c-leo-left-cctv', statementId: 's-leo-left', evidenceId: 'ev-cctv', summary: L('Leo says he stayed home. A cyclist matching him entered the lane at 21:55 and left at 22:22.', 'Leo evde kaldığını söylüyor. Ona uyan bir bisikletli 21:55’te sokağa girmiş, 22:22’de çıkmış.') },
-  { id: 'c-leo-return-pawn', statementId: 's-leo-return', evidenceId: 'ev-pawn', summary: L('Leo says he went back for a phone charger. He pawned the Sartory bow from that cabinet at 09:10 the next morning.', 'Leo şarj aleti için döndüğünü söylüyor. Ertesi sabah 09:10’da o vitrindeki Sartory yayı rehine bırakmış.') },
-  { id: 'c-leo-bow-pawn', statementId: 's-leo-bow-deny', evidenceId: 'ev-pawn', summary: L('Leo denies knowing about the bow. He pawned it at 09:10 the next morning.', 'Leo yaydan haberi olmadığını söylüyor. Ertesi sabah 09:10’da yayı rehine bırakmış.') },
+  { id: 'c-leo-return-pawn', statementId: 's-leo-return', evidenceId: 'ev-pawn', summary: L('Leo says he went back for a phone charger. He pawned the Sartory bow from that cabinet at 09:10 the next morning.', 'Leo şarj aleti için döndüğünü söylüyor. Ertesi sabah 09:10’da o vitrindeki Sartory yayı rehin bırakmış.') },
+  { id: 'c-leo-bow-pawn', statementId: 's-leo-bow-deny', evidenceId: 'ev-pawn', summary: L('Leo denies knowing about the bow. He pawned it at 09:10 the next morning.', 'Leo yaydan haberi olmadığını söylüyor. Ertesi sabah 09:10’da yayı rehin bırakmış.') },
 ];
 
 export const accusation: CaseDefinition['accusation'] = {
@@ -312,7 +312,7 @@ export const hints: CaseDefinition['hints'] = [
     id: 'h-spare', requires: { facts: ['f-spare-2327'] }, until: { deductions: ['d-alibi'] },
     text: L(
       'The log puts Jonas’s spare fob at the back door at 23:27. He named a bar and a barman for that hour. Check the bar before you charge the man.',
-      'Kayıt, Jonas’ın yedek kartını 23:27’de arka kapıda gösteriyor. Jonas o saat için bir bar ve bir barmen saymıştı. Adamı suçlamadan önce barı kontrol et.',
+      'Kayıt, Jonas’ın yedek kartını 23:27’de arka kapıda gösteriyor. Jonas o saat için bir bar ve bir barmen adı vermişti. Adamı suçlamadan önce barı kontrol et.',
     ),
   },
   {

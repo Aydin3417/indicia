@@ -78,7 +78,7 @@ export const gunnar: SuspectDef = {
             {
               id: 'c-rp-gunnar-slot', text: L('I put the post through the flap at a quarter past eleven and rode on.', 'Postayı on biri çeyrek geçe aralıktan atıp yoluma devam ettim.'),
               anchor: L('One letter from Gdańsk through the flap, and on to eighteen.', 'Gdańsk’tan tek bir mektup, aralıktan içeri; sonra on sekize.'),
-              press: { line: L('(He knocks the edge of his cap square on his knee.) Number ten had a parcel to be signed for. Eighteen has a dog that hates me. That’s the round.', '(Kasketinin kenarını dizine vurup düzeltir.) On numarada imzalı bir paket vardı. On sekizde benden nefret eden bir köpek var. Dağıtım budur.') },
+              press: { line: L('(He knocks the edge of his cap square on his knee.) Number ten had a parcel to be signed for. Eighteen has a dog that hates me. That’s the round.', '(Kasketinin kenarını dizine vurup düzeltir.) On numarada imzayla teslim edilecek bir paket vardı. On sekizde benden nefret eden bir köpek var. Dağıtım budur.') },
               breaks: [{ by: ['f-rp-gap', 'ev-rp-scanner', 'f-rp-bike-gate', 'd-rp-sender', 'd-rp-thursday'] }],
             },
             {
@@ -191,7 +191,7 @@ export const gunnar: SuspectDef = {
           claims: [{
             id: 'c-rp-gunnar-money', text: L('If money goes missing from cards, it goes missing somewhere else.', 'Kartlardan para eksiliyorsa başka bir yerde eksiliyordur.'),
             anchor: L('Not at my counter.', 'Benim gişemde değil.'),
-            press: { line: L('(He knocks a stack of forms square.) A note shows through an envelope against the light. Anybody on the line could see it.', '(Bir deste formu masaya vurup hizalar.) Işığa tutunca zarfın içinden banknot görünür. Hattaki herkes görebilir.') },
+            press: { line: L('(He knocks a stack of forms square.) A note shows through an envelope against the light. Anybody on the line could see it.', '(Bir deste formu masaya vurup hizalar.) Işığa tutunca zarfın içinden banknot görünür. Arada eli değen herkes görebilir.') },
             breaks: [{ by: ['f-rp-envelopes', 'f-rp-kettle', 'f-rp-letter-tray', 'd-rp-why'] }],
           }],
         },
@@ -546,7 +546,7 @@ export const derya: SuspectDef = {
   dismissals: [
     L('That’s not on my list, Detective.', 'Bu benim listemde yok, Komiser.'),
     L('(She turns her phone face down.) I don’t know that.', '(Telefonunu masaya ters çevirir.) Onu bilmiyorum.'),
-    L('I do pills and porridge. Not that.', 'Ben ilaç ve yulaf lapası işine bakarım. Ona değil.'),
+    L('I do pills and porridge. Not that.', 'Ben ilaçtan, yulaf lapasından anlarım. Ondan değil.'),
     L('That’s for the office, not for me.', 'Bu büronun işi, benim değil.'),
     L('Nobody on my list has one of those.', 'Listemdeki kimsede ondan yok.'),
     L('Next visit.', 'Sıradaki ziyaret.'),
@@ -583,13 +583,13 @@ export const derya: SuspectDef = {
           stance: 'truth', emotion: 'anxious', statements: ['s-rp-derya-real'], revealsEvidence: ['ev-rp-ticket'], stress: 20,
           line: L(
             '(Her hand stays on the phone.) I do breakfasts at the Strand till half ten, cash. I got to him at quarter to eleven. He was cross; he’d rung my office. At ten past he gave me a letter: “Today, Derya, not tomorrow.” I put it in the box at twelve past and ran for the eleven-eighteen.',
-            '(Eli telefonun üstünde kalır.) On buçuğa kadar Strand’da kahvaltıda çalışıyorum, kayıt dışı. Ona on bire çeyrek kala vardım. Kızgındı; büromu aramış. On biri on geçe bana bir mektup verdi: “Bugün, Derya, yarın değil.” On biri on iki geçe kutuya attım, on biri on sekiz otobüsüne koştum.',
+            '(Eli telefonun üstünde kalır.) On buçuğa kadar Strand’da kahvaltıda çalışıyorum, kayıt dışı. Yanına on bire çeyrek kala vardım. Kızgındı; büromu aramış. On biri on geçe bana bir mektup verdi: “Bugün, Derya, yarın değil.” On biri on iki geçe kutuya attım, on biri on sekiz otobüsüne koştum.',
           ),
           facts: ['Came at 10:45 after a hotel shift; at 11:10 Halvor gave her a letter, posted 11:12; caught the 11:18 bus'],
           claims: [
             {
               id: 'c-rp-derya-late', text: L('I got there at a quarter to eleven, not at nine.', 'Oraya dokuzda değil, on bire çeyrek kala vardım.'),
-              anchor: L('I got to him at quarter to eleven.', 'Ona on bire çeyrek kala vardım.'),
+              anchor: L('I got to him at quarter to eleven.', 'Yanına on bire çeyrek kala vardım.'),
               facts: ['f-rp-derya-1045'],
             },
             {
@@ -643,12 +643,12 @@ export const derya: SuspectDef = {
         stance: 'truth', emotion: 'calm',
         line: L(
           'Long and white, typed, a stamp already on. Posten Norge, something in English, Group Security, Oslo. I thought he was complaining about me. I nearly didn’t post it. I posted it.',
-          'Uzun, beyaz, daktiloyla yazılmış, pulu yapıştırılmış. Posten Norge, İngilizce bir şey, Güvenlik Birimi, Oslo. Benden şikâyet ediyor sandım. Az kalsın atmıyordum. Attım.',
+          'Uzun, beyaz, daktiloyla yazılmış, pulu yapıştırılmış. Posten Norge, İngilizce bir şey, Group Security, Oslo. Benden şikâyet ediyor sandım. Az kalsın atmıyordum. Attım.',
         ),
         facts: ['The letter was addressed to Posten Norge, Group Security, Oslo'],
         claims: [{
           id: 'c-rp-derya-oslo', text: L('The letter was to Posten Norge, Group Security, in Oslo.', 'Mektup Oslo’daki Posten Norge Güvenlik Birimi’neydi.'),
-          anchor: L('Posten Norge, something in English, Group Security, Oslo.', 'Posten Norge, İngilizce bir şey, Güvenlik Birimi, Oslo.'),
+          anchor: L('Posten Norge, something in English, Group Security, Oslo.', 'Posten Norge, İngilizce bir şey, Group Security, Oslo.'),
           facts: ['f-rp-letter-oslo'],
         }],
       }],

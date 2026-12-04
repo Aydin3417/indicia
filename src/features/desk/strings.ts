@@ -92,7 +92,7 @@ const tr: typeof en = {
   'w27b.night.day': 'Gün',
 
   'w27b.tg.head': 'Telgraf',
-  'w27b.tg.from': 'Gece masası',
+  'w27b.tg.from': 'Nöbet masası',
   'w27b.tg.stop': 'stop',
   'w27b.tg.authorised': 'Onaylandı',
   'w27b.tg.pick': 'Yukarıdaki iki telgraftan birini seç.',
@@ -105,7 +105,7 @@ const tr: typeof en = {
   'w27b.room.present': 'burada',
   'w27b.room.away': 'yok',
 
-  'w27b.close.tag': '{n} numaralı delil',
+  'w27b.close.tag': '{n} numaralı kanıt',
   'w27b.close.marker': '{n}. işaret',
   'w27b.find.tag': 'Etiketlendi',
 };

@@ -45,7 +45,7 @@ export const locations: CaseDefinition['locations'] = [
       },
       {
         id: 'h-fy-heater', label: L('Space heater', 'Isıtıcı'), x: 0.6, y: 0.44, reveals: ['ev-heater'],
-        description: L('An old oil-filled heater stands right against the racks, its cord running to the wall.', 'Eski bir yağlı radyatör rafların dibinde duruyor; kablosu duvara uzanıyor.'),
+        description: L('An old oil-filled heater stands right against the racks, its cord running to the wall.', 'Eski bir yağlı ısıtıcı rafların dibinde duruyor; kablosu duvara uzanıyor.'),
       },
       {
         id: 'h-fy-backdoor', label: L('Back door', 'Arka kapı'), x: 0.51, y: 0.87, reveals: ['ev-notice'],
@@ -60,7 +60,7 @@ export const locations: CaseDefinition['locations'] = [
     id: 'loc-yard', name: L('Fennick Yard', 'Fennick Avlusu'),
     summary: L(
       'Cobbles still wet from the hoses. The iron gate with its keypad, the bakery’s lit window, the landlord’s brick shed, a gutter running past Unit 4’s back door.',
-      'Hortumlardan hâlâ ıslak arnavutkaldırımı. Tuş takımlı demir kapı, fırının ışıklı penceresi, ev sahibinin tuğla kulübesi ve 4 numaranın arka kapısının önünden geçen bir oluk.',
+      'Hortumlardan hâlâ ıslak arnavutkaldırımı. Tuş takımlı demir kapı, fırıncının ışıklı penceresi, ev sahibinin tuğla kulübesi ve 4 numaranın arka kapısının önünden geçen bir oluk.',
     ),
     plan: [
       ...box(0.04, 0.06, 0.96, 0.94),

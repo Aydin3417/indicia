@@ -130,7 +130,7 @@ export const leo: SuspectDef = {
           stance: 'truth', emotion: 'calm', requires: { known: { statements: ['s-leo-return'] } }, statements: ['s-leo-uv'],
           line: L(
             'He had the big violin under the UV lamp. Holding the scroll up close. And he said, out loud, to nobody — "That’s not right. That’s not right at all." I thought he meant the varnish had got damaged or something. Then I left.',
-            'Büyük kemanı morötesi lambanın altına koymuştu. Kafasını iyice yaklaştırmış bakıyordu. Sonra kimseye değil, sesli sesli — “Bu o değil… Bu hiç o değil” dedi. Ne demek istediğini anlamadım; verniğe bir şey oldu sandım. Sonra çıktım.',
+            'Büyük kemanı morötesi lambanın altına koymuştu. Salyangozunu gözüne iyice yaklaştırmıştı. Sonra kimseye değil, sesli sesli — “Bu o değil… Bu hiç o değil” dedi. Ne demek istediğini anlamadım; verniğe bir şey oldu sandım. Sonra çıktım.',
           ),
           facts: ['Saw Thomas examining the Guadagnini under the UV lamp around 22:15', 'Heard him say "That’s not right"'],
         },

@@ -52,7 +52,7 @@ export const maren: SuspectDef = {
     L('Half a timetable is no timetable.', 'Yarım tarife, tarife değildir.'),
   ],
   pushback: [L('Lower your voice. My mother is outside.', 'Sesinizi alçaltın. Annem dışarıda.')],
-  shutdownLines: [L('That’s enough. I have a funeral to arrange.', 'Yeter. Ayarlamam gereken bir cenaze var.')],
+  shutdownLines: [L('That’s enough. I have a funeral to arrange.', 'Yeter. Kaldırmam gereken bir cenaze var.')],
   guarded: [],
   topics: [
     {
@@ -273,7 +273,7 @@ export const aksel: SuspectDef = {
     L('Half a frame won’t float.', 'Yarım iskelet yüzmez.'),
   ],
   pushback: [L('Don’t. I’ve had a night.', 'Yapmayın. Zaten berbat bir gece geçirdim.')],
-  shutdownLines: [L('I need air. Now.', 'Hava almam lazım. Hemen.')],
+  shutdownLines: [L('I need to get outside. Now.', 'Dışarı çıkmam lazım. Hemen.')],
   guarded: [],
   topics: [
     {
@@ -419,7 +419,7 @@ export const ida: SuspectDef = {
   doesNotKnow: ['Anything about Friday night on the point'],
   baseline: { trust: 45, stress: 45 },
   shutdownStress: 85,
-  opening: L('I got off the island ferry ten minutes ago and I haven’t cried yet. Go on. Quickly, before I do.', 'On dakika önce adadan gelen feribottan indim, daha ağlamadım. Buyurun. Çabuk olun, ağlamadan.'),
+  opening: L('I got off the island ferry ten minutes ago and I haven’t cried yet. Go on. Quickly, before I do.', 'On dakika önce adadan gelen feribottan indim, daha ağlamadım. Buyurun. Çabuk olun, ağlamaya başlamadan.'),
   deflections: [
     L('You’re off-mic. Say it again.', 'Mikrofonun dışında kaldınız. Bir daha söyleyin.'),
     L('Ask me about the radio. I’m good on the radio.', 'Bana radyoyu sorun. Radyoda iyiyimdir.'),
@@ -459,7 +459,7 @@ export const ida: SuspectDef = {
           stance: 'partial', emotion: 'anxious', statements: ['s-vm-ida-loan'], stress: 15,
           line: L(
             'We talked. Mostly about money. I owe her eighteen thousand, due on the first of December. I didn’t want that to be the first thing you knew about me.',
-            'Konuşuyorduk. Çoğu para üstüne. Ona on sekiz bin borcum var, aralığın birinde ödeyecektim. Hakkımda ilk duyduğunuz şey bu olsun istemedim.',
+            'Konuşuyorduk. Çoğunlukla para üstüne. Ona on sekiz bin borcum var, aralığın birinde ödeyecektim. Hakkımda ilk duyduğunuz şey bu olsun istemedim.',
           ),
           facts: ['Admits she owes Elin €18,000, due on 1 December'],
           claims: [{
@@ -561,7 +561,7 @@ export const henrik: SuspectDef = {
   speakingStyle: 'Nautical and formal; "Miss Elin", "the old man". Turns his cap round by the peak.',
   vulnerabilities: 'His command; the route; the bottle.',
   publicProfile: L('Senior master and operations manager, Sundby Line. Thirty-one years with the company.', 'Sundby Hattı’nın kıdemli kaptanı ve operasyon müdürü. Otuz bir yıldır şirkette.'),
-  claimedAlibi: L('On the quay all night, seeing the boats through the storm.', 'Bütün gece rıhtımda, gemileri fırtınadan çıkarırken.'),
+  claimedAlibi: L('On the quay all night, seeing the boats through the storm.', 'Bütün gece rıhtımda, fırtınada gemilerin başında.'),
   actualWhereabouts: 'Harbour from 17:48 (SL-2 never left); asleep drunk in MS Ølund’s mess from about 21:30 to 06:40.',
   motive: 'The sale closes the Ølund route and twenty-two of his crew. Strong, but he never left the harbour.',
   secrets: ['Slept through the storm drunk; the Skarven parted a line on his watch'],
@@ -597,11 +597,11 @@ export const henrik: SuspectDef = {
       tiers: [
         {
           stance: 'lie', emotion: 'calm', statements: ['s-vm-henrik-quay'],
-          line: L('On the quay all night, seeing the boats through the storm. I never left the harbour. Ask anyone.', 'Bütün gece rıhtımdaydım, gemileri fırtınadan çıkardım. Limandan hiç ayrılmadım. Kime sorsanız söyler.'),
+          line: L('On the quay all night, seeing the boats through the storm. I never left the harbour. Ask anyone.', 'Bütün gece rıhtımdaydım, fırtınada gemilerin başındaydım. Limandan hiç ayrılmadım. Kime sorsanız söyler.'),
           facts: ['Claims he was on the quay all night'],
           claims: [{
             id: 'c-vm-henrik-quay', text: L('I was on the quay all night, seeing the boats through.', 'Bütün gece rıhtımda, gemilerin başındaydım.'),
-            anchor: L('On the quay all night, seeing the boats through the storm.', 'Bütün gece rıhtımdaydım, gemileri fırtınadan çıkardım.'),
+            anchor: L('On the quay all night, seeing the boats through the storm.', 'Bütün gece rıhtımdaydım, fırtınada gemilerin başındaydım.'),
             press: { line: L('Twelve lines doubled on the Ølund, eight on the Skarven. (He turns his cap round by the peak.)', 'Ølund’da on iki halat çiftlendi, Skarven’de sekiz. (Kasketini siperinden tutup çevirir.)') },
             breaks: [{ by: ['f-vm-noanswer', 'ev-vm-nightbook', 'f-vm-mess', 'f-vm-henrik-mess'] }],
           }],

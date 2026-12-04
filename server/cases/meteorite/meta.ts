@@ -53,7 +53,7 @@ export const briefing: CaseDefinition['briefing'] = {
     personId: 'p-vera',
     summary: L(
       'Dr Vera Lindahl, 61. Keeper of the meteorite collection for twenty-nine years. Found dead on the floor of the iron dry store, a basement room flushed with nitrogen every night.',
-      'Dr. Vera Lindahl, 61 yaşında. Yirmi dokuz yıldır göktaşı koleksiyonunun küratörü. Her gece azotla doldurulan bodrumdaki demir deposunun zemininde ölü bulundu.',
+      'Dr. Vera Lindahl, 61 yaşında. Yirmi dokuz yıldır göktaşı koleksiyonunun küratörü. Her gece azotla doldurulan bodrumdaki kuru deponun zemininde ölü bulundu.',
     ),
   },
   incidentReport: [
@@ -67,13 +67,13 @@ export const briefing: CaseDefinition['briefing'] = {
     ),
     L(
       'At 05:40 on Saturday the night guard, Nils Brekke, found Dr Lindahl in the iron dry store. The store’s oxygen alarm had been switched off since Monday.',
-      'Cumartesi sabahı 05:40’ta gece bekçisi Nils Brekke, Dr. Lindahl’ı demir deposunda buldu. Deponun oksijen alarmı pazartesiden beri kapalıydı.',
+      'Cumartesi sabahı 05:40’ta gece bekçisi Nils Brekke, Dr. Lindahl’ı kuru depoda buldu. Deponun oksijen alarmı pazartesiden beri kapalıydı.',
     ),
   ],
   preliminaryFindings: [
     L(
       'The duty doctor sees no injury: she went into the store during the night purge and the nitrogen did the rest. The coroner’s officer will sign it as an accident on Monday unless you give him a reason not to.',
-      'Nöbetçi hekim bir yara görmüyor: gece azot basılırken depoya girmiş, gerisini azot yapmış. Aksi için bir sebep göstermezsen adli tıp memuru pazartesi bunu kaza diye imzalayacak.',
+      'Nöbetçi hekim bir yara görmüyor: gece azot basılırken depoya girmiş, gerisini gaz yapmış. Aksi için bir sebep göstermezsen adli tıp memuru pazartesi bunu kaza diye imzalayacak.',
     ),
     L(
       'On Monday at ten the museum announces the Brunnsvik to the press. On Thursday the city’s culture committee votes on the future of the meteorite gallery.',
@@ -133,7 +133,7 @@ export const truth: CaseDefinition['truth'] = {
     ),
     L(
       'To make it turn up he needed a count nobody would question. On Monday night he opened every case with a key Nora had lost in July and forced the fire door from the inside. The insurer ordered the count. He let M-0390 be counted in drawer 6 on Wednesday, painted over its number that night and laid it out in drawer 9 himself on Thursday: 214 of 214.',
-      'Parçanın “ortaya çıkması” için kimsenin sorgulamayacağı bir sayım gerekiyordu. Pazartesi gecesi, Nora’nın temmuzda kaybettiği bir anahtarla bütün vitrinleri açtı ve yangın kapısını içeriden zorladı. Sigorta şirketi sayım istedi. M-0390’ın çarşamba günü 6 numaralı çekmecede sayılmasına göz yumdu, o gece numarasını boyayla kapattı ve perşembe sabahı 9 numaralı çekmeceyi kendi eliyle hazırladı: 214’te 214.',
+      'Parçanın “ortaya çıkması” için kimsenin sorgulamayacağı bir sayım gerekiyordu. Pazartesi gecesi, Nora’nın temmuzda kaybettiği bir anahtarla bütün vitrinleri açtı ve yangın kapısını içeriden zorladı. Sigorta şirketi sayım istedi. M-0390’ın çarşamba günü 6 numaralı çekmecede sayılmasına göz yumdu, o gece numarasını boyayla kapattı ve perşembe sabahı 9 numaralı çekmeceye kendi eliyle yerleştirdi: 214’te 214.',
     ),
     L(
       'Vera Lindahl found the count too good. On Friday she put two of Nora’s photographs side by side and read 390 on both. She rang Konrad Wiik, who had done the etching, and then Simon. In the dry store she told him she would ring the committee in the morning. He stepped out, shut the door, leaned on it and started the purge by hand.',

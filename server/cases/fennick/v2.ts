@@ -187,7 +187,7 @@ export const fennickV2Layer: CaseV2 = {
       title: L('A solicitor rings', 'Bir avukat arıyor'),
       text: L(
         'At 21:00 Dahl’s solicitor rings the desk, pleasant and unhurried: his client will gladly help again tomorrow, but only until one o’clock — Sunday lunch is a family matter. Before he rings off he spells his client’s name for you. Twice.',
-        'Saat 21:00’de Dahl’ın avukatı masayı arıyor; kibar ve acelesiz: müvekkili yarın da memnuniyetle yardımcı olur, ama yalnızca saat bire kadar — pazar yemeği aile meselesiymiş. Kapatmadan önce müvekkilinin adını sana harf harf söylüyor. İki kez.',
+        'Saat 21:00’de Dahl’ın avukatı emniyeti arıyor; kibar ve acelesiz: müvekkili yarın da memnuniyetle yardımcı olur, ama yalnızca saat bire kadar — pazar yemeği aile meselesiymiş. Kapatmadan önce müvekkilinin adını sana harf harf söylüyor. İki kez.',
       ),
     },
     {
@@ -195,7 +195,7 @@ export const fennickV2Layer: CaseV2 = {
       title: L('Night desk', 'Gece nöbeti'),
       text: L(
         'The duty sergeant leaves a note: Agnes Vos rang twice to ask whether the pieces on the seconds shelf survived. Underneath, in another hand: “Holm says the room stays sealed until Monday.”',
-        'Nöbetçi memur bir not bırakmış: Agnes Vos iki kez arayıp ıskarta rafındaki parçaların kurtulup kurtulmadığını sormuş. Altında başka bir el yazısıyla: “Holm, oda pazartesiye kadar mühürlü kalacak diyor.”',
+        'Nöbetçi amir bir not bırakmış: Agnes Vos iki kez arayıp ıskarta rafındaki parçaların kurtulup kurtulmadığını sormuş. Altında başka bir el yazısıyla: “Holm, oda pazartesiye kadar mühürlü kalacak diyor.”',
       ),
     },
     {
@@ -230,7 +230,7 @@ export const fennickV2Layer: CaseV2 = {
       title: L('The developer rings', 'Müteahhit arıyor'),
       text: L(
         'At 22:00 Karl Nyberg of Norrhavn rings the desk to say the purchase is suspended “pending your inquiry”. He adds, unasked, that at Friday’s dinner Dahl told him Unit 4 “won’t be a problem by Monday”. He put it down to the brandy.',
-        'Saat 22:00’de Norrhavn’dan Karl Nyberg masayı arayıp satın almanın “soruşturmanız sonuçlanana kadar” askıya alındığını söylüyor. Kimse sormadan da ekliyor: cuma akşamki yemekte Dahl ona 4 numaranın “pazartesiye sorun olmaktan çıkacağını” söylemiş. O da konyağın etkisiyle söyledi sanmış.',
+        'Saat 22:00’de Norrhavn’dan Karl Nyberg emniyeti arayıp satın almanın “soruşturmanız sonuçlanana kadar” askıya alındığını söylüyor. Kimse sormadan da ekliyor: cuma akşamki yemekte Dahl ona 4 numaranın “pazartesiye sorun olmaktan çıkacağını” söylemiş. O da konyağın etkisiyle söyledi sanmış.',
       ),
       grants: { facts: ['f-nyberg-monday'] },
     },

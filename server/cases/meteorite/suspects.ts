@@ -61,7 +61,7 @@ export const simon: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('His Friday night', 'Onun cuma gecesi'),
+      id: 't-night', label: L('His Friday night', 'Cuma gecesi'),
       keywords: [['night', 'friday', 'home', 'where', 'call', 'rang', 'gece', 'cuma', 'ev', 'nerede', 'aradı', 'telefon']],
       description: 'Where Simon was on Friday night, and Vera’s call.',
       tiers: [
@@ -100,7 +100,7 @@ export const simon: SuspectDef = {
             refutedBy: ['f-mt-drips', 'f-mt-palm-out', 'f-mt-scuffs', 'f-mt-manual', 'f-mt-knuckles', 'd-mt-purge', 'd-mt-time'],
             caught: L(
               '(He lifts the lens and looks through it at nothing.) Drips on a floor. A mark on a door. Say it to the prosecutor, Detective, not to me.',
-              '(Büyüteci kaldırıp onunla hiçbir şeye bakar.) Yerde damlalar. Kapıda bir iz. Bunu bana değil, savcıya söyleyin, Komiser.',
+              '(Büyüteci kaldırır, içinden boşluğa bakar.) Yerde damlalar. Kapıda bir iz. Bunu bana değil, savcıya söyleyin, Komiser.',
             ),
           }],
         },
@@ -130,16 +130,16 @@ export const simon: SuspectDef = {
           stance: 'lie', emotion: 'guarded', statements: ['s-mt-simon-nora'], stress: 15,
           line: L(
             '(He sets the lens down on the table.) Three-nine-oh. Then someone has been careless with my trays. Nora laid them out, Nora lit them. Ask her whose hands were in drawer six.',
-            '(Büyüteci masaya bırakır.) Üç-dokuz-sıfır. O hâlde biri tablalarıma özensiz davranmış. Onları Nora dizdi, Nora ışıkladı. Ona sorun, altı numaralı çekmecede kimin eli vardı.',
+            '(Büyüteci masaya bırakır.) Üç-dokuz-sıfır. Demek biri tablalarımda dikkatsizlik etmiş. Onları Nora dizdi, ışığını Nora kurdu. Ona sorun, altı numaralı çekmecede kimin eli vardı.',
           ),
           facts: ['Now blames Nora for the trays'],
           claims: [{
             id: 'c-mt-simon-nora', text: L('Nora laid out the trays; ask her.', 'Tablaları Nora dizdi; ona sorun.'),
-            anchor: L('Nora laid them out, Nora lit them.', 'Onları Nora dizdi, Nora ışıkladı.'),
+            anchor: L('Nora laid them out, Nora lit them.', 'Onları Nora dizdi, ışığını Nora kurdu.'),
             refutedBy: ['f-mt-tray9-se', 'f-mt-job-simon', 'ev-mt-jobbook', 'f-mt-ink', 'f-mt-offcut', 'd-mt-forger'],
             caught: L(
               '(He picks the lens up again and does not look through it.) Papers, Detective. In this building anyone can write anything on a card.',
-              '(Büyüteci yeniden alır ama içinden bakmaz.) Kâğıtlar, Komiser. Bu binada herkes bir karta her şeyi yazabilir.',
+              '(Büyüteci yeniden alır ama içinden bakmaz.) Kâğıtlar, Komiser. Bu binada herkes bir karta istediğini yazabilir.',
             ),
           }],
         },
@@ -188,7 +188,7 @@ export const simon: SuspectDef = {
         stance: 'truth', emotion: 'grieving',
         line: L(
           'She put a hand lens in my hand when I was nineteen and said, “Read it, don’t admire it.” Twenty-seven years. Without her I’d be teaching geography in Vesterlund.',
-          'On dokuz yaşımdayken elime bir büyüteç verdi ve “Oku onu, hayran olma,” dedi. Yirmi yedi yıl. O olmasa Vesterlund’da coğrafya öğretmeniydim.',
+          'On dokuz yaşımdayken elime bir büyüteç verdi ve “Oku onu, hayran olma,” dedi. Yirmi yedi yıl. O olmasa Vesterlund’da coğrafya öğretiyor olurdum.',
         ),
         facts: ['Has worked under Vera for twenty-seven years'],
         claims: [{
@@ -284,7 +284,7 @@ export const nora: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('Her Friday night', 'Onun cuma gecesi'),
+      id: 't-night', label: L('Her Friday night', 'Cuma gecesi'),
       keywords: [['night', 'friday', 'home', 'studio', 'where', 'gece', 'cuma', 'ev', 'stüdyo', 'nerede']],
       description: 'Where Nora was on Friday evening.',
       tiers: [
@@ -292,13 +292,13 @@ export const nora: SuspectDef = {
           stance: 'lie', emotion: 'guarded', statements: ['s-mt-nora-home'],
           line: L(
             'Friday? Home. Pizza, a wedding to edit, bed by midnight. (She turns her lens cap over.) Why?',
-            'Cuma mı? Evdeydim. Pizza, düzenlenecek bir düğün, gece yarısı yatak. (Objektif kapağını çevirir.) Neden?',
+            'Cuma mı? Evdeydim. Pizza, rötuşlanacak düğün fotoğrafları, gece yarısı yatak. (Objektif kapağını çevirir.) Neden?',
           ),
           facts: ['Says she was at home on Friday evening'],
           claims: [{
             id: 'c-mt-nora-home', text: L('I was at home all Friday evening.', 'Cuma akşamı boyunca evdeydim.'),
-            anchor: L('Pizza, a wedding to edit, bed by midnight.', 'Pizza, düzenlenecek bir düğün, gece yarısı yatak.'),
-            press: { line: L('Forty-one frames of a cake. Thrilling.', 'Bir pastanın kırk bir karesi. Heyecan verici.') },
+            anchor: L('Pizza, a wedding to edit, bed by midnight.', 'Pizza, rötuşlanacak düğün fotoğrafları, gece yarısı yatak.'),
+            press: { line: L('Forty-one frames of a cake. Thrilling.', 'Bir pastadan kırk bir kare. Ne heyecan.') },
             breaks: [{ by: ['f-mt-nora-in', 'f-mt-nora-out', 'ev-mt-cardlog'] }],
           }],
         },
@@ -350,7 +350,7 @@ export const nora: SuspectDef = {
           stance: 'truth', emotion: 'distressed', statements: ['s-mt-nora-lost'], stress: 15,
           line: L(
             'G-3. I lost it at the harbour festival in July, with my purse. My contract was up for renewal, so I didn’t report it. Then on Tuesday it turns up in a case lock. I haven’t slept since.',
-            'G-3. Temmuzda liman şenliğinde cüzdanımla birlikte kaybettim. Sözleşmem yenilenecekti, bildirmedim. Sonra salı günü bir vitrinin kilidinde çıkıyor. O günden beri uyumadım.',
+            'G-3. Temmuzda liman şenliğinde cüzdanımla birlikte kaybettim. Sözleşmem yenilenecekti, bildirmedim. Sonra salı günü bir vitrinin kilidinde takılı çıkıyor. O günden beri uyumadım.',
           ),
           facts: ['Admits she lost key G-3 in July and never reported it'],
           claims: [{
@@ -493,7 +493,7 @@ export const astrid: SuspectDef = {
         stance: 'truth', emotion: 'resigned',
         line: L(
           'The flat comes to me. I’d hand it back for one more Friday when I kept my mouth shut.',
-          'Daire bana kalıyor. Ağzımı kapalı tuttuğum bir cuma daha için geri verirdim.',
+          'Daire bana kalıyor. Bir cuma daha ağzımı tutabilmek için seve seve geri verirdim.',
         ),
         facts: ['Inherits her mother’s flat'],
         claims: [{
@@ -533,7 +533,7 @@ export const konrad: SuspectDef = {
     'Konrad Wiik, Wiik Göktaşları, Gamla Torg. O müzenin demirlerinin yarısını ben sattım; Vera benim fiyatımı bir kez bile ödemedi. Ona ne oldu?',
   ),
   deflections: [
-    L('Speak plainly. I’m a shopkeeper.', 'Açık konuşun. Ben dükkâncıyım.'),
+    L('Speak plainly. I’m a shopkeeper.', 'Açık konuşun. Ben esnafım.'),
     L('Ask me about meteorites. Prices, falls, fakes.', 'Bana göktaşlarını sorun. Fiyatlar, düşüşler, sahteler.'),
   ],
   dismissals: [
@@ -549,11 +549,11 @@ export const konrad: SuspectDef = {
     L('Come back with the rest of the invoice.', 'Faturanın gerisiyle gelin.'),
   ],
   pushback: [L('Shout at your suspects, Detective. I’m a witness.', 'Şüphelilerinize bağırın, Komiser. Ben tanığım.')],
-  shutdownLines: [L('I’m going out for a smoke.', 'Dışarıda bir sigara içeceğim.')],
+  shutdownLines: [L('I’m going out for a smoke.', 'Bir sigara içip geliyorum.')],
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('His Friday night', 'Onun cuma gecesi'),
+      id: 't-night', label: L('His Friday night', 'Cuma gecesi'),
       keywords: [['night', 'friday', 'oslo', 'van', 'bay', 'where', 'gece', 'cuma', 'minibüs', 'kapı', 'nerede']],
       description: 'Where Konrad was on Friday night, and why Vera rang him.',
       tiers: [
@@ -583,14 +583,14 @@ export const konrad: SuspectDef = {
               id: 'c-mt-wiik-van', text: L('I never got out of the van.', 'Minibüsten hiç inmedim.'),
               anchor: L('I sat in the van.', 'Minibüste oturdum.'),
               press: {
-                line: L('A man went in at the bay at twenty-five to ten, umbrella up. I thought she’d let someone in ahead of me. I didn’t see a face.', 'Ona yirmi beş kala biri yükleme kapısından girdi, şemsiyesi açıktı. Benden önce birini aldı sandım. Yüzünü görmedim.'),
+                line: L('A man went in at the bay at twenty-five to ten, umbrella up. I thought she’d let someone in ahead of me. I didn’t see a face.', 'Ona yirmi beş kala biri yükleme kapısından girdi, şemsiyesi açıktı. Benden önce birini içeri aldı sandım. Yüzünü görmedim.'),
                 facts: ['f-mt-wiik-saw'],
               },
             },
             {
               id: 'c-mt-wiik-why', text: L('She wanted to sell me a few irons before the vote.', 'Oylamadan önce bana birkaç demir satmak istiyordu.'),
               anchor: L('She wanted to sell me a few irons before the vote.', 'Oylamadan önce bana birkaç demir satmak istiyordu.'),
-              press: { line: L('(He rolls the cigarillo.) A dealer can hope.', '(Puroyu yuvarlar.) Bir satıcı umut edebilir.') },
+              press: { line: L('(He rolls the cigarillo.) A dealer can hope.', '(Puroyu yuvarlar.) Satıcı dediğin umut eder.') },
               breaks: [{ by: ['f-mt-job-simon', 'ev-mt-jobbook', 'f-mt-offcut'] }],
             },
           ],

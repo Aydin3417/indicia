@@ -113,7 +113,7 @@ export const jorunn: SuspectDef = {
               refutedBy: ['f-sv-jetty-alone', 'f-sv-hut-torch', 'd-sv-time'],
               caught: L(
                 '(The thumb goes round the pale band, round again.) In that wind you don’t see a torch at twenty metres. He was looking at his phone.',
-                '(Başparmağı soluk izin üstünde döner, bir daha döner.) O rüzgârda yirmi metreden fener görünmez. O telefonuna bakıyordu.',
+                '(Başparmağı soluk izin üstünde döner, bir daha döner.) O rüzgârda yirmi metreden el feneri görünmez. O telefonuna bakıyordu.',
               ),
             },
             {
@@ -210,7 +210,7 @@ export const jorunn: SuspectDef = {
           stance: 'truth', emotion: 'resigned', stress: 20,
           line: L(
             '(She takes her hand off the band and lays it flat on the table.) The engine had died, the roof leaked, the board had nothing. A man in Bergen paid sixty thousand for three chicks. I thought rings never come home off a falconer’s glove.',
-            '(Elini soluk izden çekip masaya düz koyar.) Motor ölmüştü, çatı akıyordu, yönetim kurulunun hiç parası yoktu. Bergen’de bir adam üç yavruya altmış bin verdi. Bir şahincinin eldiveninden halka geri gelmez sanıyordum.',
+            '(Elini soluk izden çekip masaya düz koyar.) Motor bitmişti, çatı akıyordu, yönetim kurulunun hiç parası yoktu. Bergen’de bir adam üç yavruya altmış bin verdi. Bir şahincinin eldiveninden halka geri gelmez sanıyordum.',
           ),
           facts: ['Admits she sold the three chicks for 60 000 and paid the station\'s bills'],
           claims: [{
@@ -241,7 +241,7 @@ export const jorunn: SuspectDef = {
           {
             id: 'c-sv-jorunn-money', text: L('The station has no money.', 'İstasyonun parası yok.'),
             press: {
-              line: L('The board has nothing. Last summer an anonymous donor paid for the boat’s new engine, or we’d have shut in August. I handled the letter.', 'Yönetim kurulunun hiçbir şeyi yok. Geçen yaz adı verilmeyen bir bağışçı teknenin yeni motorunu ödedi, yoksa ağustosta kapanırdık. Mektubu ben hallettim.'),
+              line: L('The board has nothing. Last summer an anonymous donor paid for the boat’s new engine, or we’d have shut in August. I handled the letter.', 'Yönetim kurulunda beş kuruş yok. Geçen yaz adı verilmeyen bir bağışçı teknenin yeni motorunu ödedi, yoksa ağustosta kapanırdık. Mektubu ben hallettim.'),
               facts: ['f-sv-donation'],
             },
           },
@@ -265,7 +265,7 @@ export const mats: SuspectDef = {
   speakingStyle: 'Quick, precise, statistical. Polishes his glasses on his scarf.',
   vulnerabilities: 'The paper; his dean; being the outsider.',
   publicProfile: L('Visiting scientist from Nordvik University. Arrived on Monday’s boat.', 'Nordvik Üniversitesi’nden misafir bilim insanı. Pazartesi teknesiyle geldi.'),
-  claimedAlibi: L('Asleep in the dormitory from ten.', 'Ondan itibaren yatakhanede uyuyordu.'),
+  claimedAlibi: L('Asleep in the dormitory from ten.', 'Saat ondan itibaren yatakhanede uyuyormuş.'),
   actualWhereabouts: 'Office from 21:31 starting a copy of the database; left it running at 21:34; walked past the empty ringing hut (22:40) to the end of the jetty and phoned his wife 22:43–22:58; back in the office after 23:00; logged out 00:11.',
   motive: 'Rakel had withdrawn her consent to his paper, as anyone would read it. Not one he acted on.',
   secrets: ['Copied the station\'s database at night', 'Left the office for the jetty'],
@@ -306,7 +306,7 @@ export const mats: SuspectDef = {
           stance: 'lie', emotion: 'calm', statements: ['s-sv-mats-bed'],
           line: L(
             'Asleep by ten. Dormitory, top bunk by the window, earplugs in. The wind didn’t wake me; nothing wakes me. I heard about Rakel when Jorunn hammered on the door.',
-            'Onda uyuyordum. Yatakhane, pencere tarafındaki üst ranza, kulak tıkaçları takılı. Rüzgâr beni uyandırmadı; beni hiçbir şey uyandırmaz. Rakel’i, Jorunn kapıyı yumruklayınca duydum.',
+            'Onda uyuyordum. Yatakhane, pencere tarafındaki üst ranza, kulak tıkaçları takılı. Rüzgâr beni uyandırmadı; beni hiçbir şey uyandırmaz. Rakel’in haberini, Jorunn kapıyı yumruklayınca aldım.',
           ),
           facts: ['Says he was asleep in the dormitory from ten'],
           claims: [{
@@ -358,7 +358,7 @@ export const mats: SuspectDef = {
             {
               id: 'c-sv-mats-alone', text: L('Nobody came down to the jetty while I was there.', 'Ben oradayken iskeleye kimse inmedi.'),
               press: {
-                line: L('I’d have seen a torch. It’s the only light on that side of the island, apart from the boatman’s window.', 'Bir fener olsa görürdüm. Adanın o tarafında teknecinin penceresinden başka ışık yok.'),
+                line: L('I’d have seen a torch. It’s the only light on that side of the island, apart from the boatman’s window.', 'El feneri olsa görürdüm. Adanın o tarafında teknecinin penceresinden başka ışık yok.'),
                 facts: ['f-sv-jetty-alone'],
               },
             },
@@ -443,7 +443,7 @@ export const arne: SuspectDef = {
   speakingStyle: 'Short sentences, weather and rope words. Ties a knot in a short piece of cord and undoes it.',
   vulnerabilities: 'Eva; his job; the boat.',
   publicProfile: L('The station’s boatman. Lives in the cabin at the jetty.', 'İstasyonun teknecisi. İskeledeki kulübede oturuyor.'),
-  claimedAlibi: L('In his cabin by ten; the boat never left the jetty.', 'Onda kulübesindeydi; tekne iskeleden hiç ayrılmadı.'),
+  claimedAlibi: L('In his cabin by ten; the boat never left the jetty.', 'Saat onda kulübesindeymiş; tekne iskeleden hiç ayrılmamış.'),
   actualWhereabouts: 'Cabin; the ward rang at 22:41; down to the boat at 22:50 (saw Mats at the end of the jetty); off the jetty 23:05; ward 23:52–04:30; back 05:25; moored in the dark with half hitches.',
   motive: 'None anyone could name, except a job he broke the rules of.',
   secrets: ['Took the boat across alone at night'],
@@ -468,7 +468,7 @@ export const arne: SuspectDef = {
     L('I don’t read papers. I read water.', 'Ben kâğıt okumam. Su okurum.'),
   ],
   resists: [
-    L('(He stops with the knot half made.) That’s one line. A boat wants two before you leave her.', '(Düğüm yarımken durur.) Bu tek bir halat. Bir tekneyi bırakmadan önce iki halat ister.'),
+    L('(He stops with the knot half made.) That’s one line. A boat wants two before you leave her.', '(Düğüm yarımken durur.) Bu tek bir halat. Tekne, başından ayrılmadan önce iki halat ister.'),
     L('Bring me the rest of the rope.', 'Halatın gerisini getirin.'),
   ],
   pushback: [L('Shout at the sea, Detective. It listens as well as I do.', 'Denize bağırın, Komiser. O da benim kadar dinler.')],
@@ -589,7 +589,7 @@ export const liv: SuspectDef = {
   speakingStyle: 'Quick, breathless, technical about calls. Chews the toggle of her hood string.',
   vulnerabilities: 'Her reference; Rakel; that she heard it and did nothing.',
   publicProfile: L('Volunteer ringer. Found Rakel at the foot of the tower at 06:10.', 'Gönüllü halkalamacı. Rakel’i 06:10’da kulenin dibinde buldu.'),
-  claimedAlibi: L('Asleep until the wind woke her at 23:30; then cribbage with Jorunn until one.', 'Rüzgâr 23:30’da uyandırana kadar uyuyordu; sonra bire kadar Jorunn’la krib.'),
+  claimedAlibi: L('Asleep until the wind woke her at 23:30; then cribbage with Jorunn until one.', 'Rüzgâr 23:30’da uyandırana kadar uyuyormuş; sonra bire kadar Jorunn’la krib.'),
   actualWhereabouts: 'On the heath with her recorder 21:50–23:20, four hundred metres from the tower; heard the cry at 22:46; ran in at 23:25 in the rain; Jorunn told her to say the wind woke her; cribbage until 00:58.',
   motive: 'None.',
   secrets: ['Was out on the heath at night with her recorder', 'Heard the cry at 22:46 and did nothing'],
@@ -677,7 +677,7 @@ export const liv: SuspectDef = {
       ],
     },
     {
-      id: 't-found', label: L('Finding her', 'Onu bulması'),
+      id: 't-found', label: L('Finding her', 'Onu buluşu'),
       keywords: [['found', 'morning', 'rocks', 'nets', 'six', 'torch', 'buldu', 'sabah', 'kayalık', 'ağ', 'altı', 'lamba']],
       description: 'How Liv found Rakel.',
       tiers: [{

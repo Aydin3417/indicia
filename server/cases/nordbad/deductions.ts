@@ -62,7 +62,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Tor went into the sea between 23:09 and 23:20, before the snow.', 'Tor 23:09 ile 23:20 arasında, kar başlamadan denize girdi.'),
     confirmText: L(
       'He keyed open the gate at 23:09 and left his towel on the bench; eleven minutes later the snow began to cover it, and nobody ever picked it up.',
-      'Kapıyı 23:09’da şifresiyle açtı ve havlusunu banka bıraktı; on bir dakika sonra kar onu örtmeye başladı ve onu bir daha kimse almadı.',
+      'Kapıyı 23:09’da şifresiyle açtı ve havlusunu banka bıraktı; on bir dakika sonra kar havluyu örtmeye başladı; onu bir daha kimse almadı.',
     ),
   },
   {

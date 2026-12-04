@@ -16,7 +16,7 @@ export const locations: CaseDefinition['locations'] = [
     id: 'loc-vm-cottage', name: L('The keeper’s cottage, Skarnes Point', 'Fener bekçisinin evi, Skarnes Burnu'),
     summary: L(
       'Whitewashed stone, one room downstairs and a stair as steep as a ladder. A sea window on the ferry lane, a desk, a kitchen table, the hall by the door. Tape on the flagstones at the foot of the stairs.',
-      'Badanalı taş bir ev: aşağıda tek oda ve merdivenden çok iskeleye benzeyen dik bir merdiven. Feribot yoluna bakan bir deniz penceresi, bir çalışma masası, mutfak masası, kapının yanında antre. Merdivenin dibindeki taşların üstünde şerit.',
+      'Badanalı taş bir ev: aşağıda tek oda ve el merdiveni kadar dik bir merdiven. Feribot yoluna bakan bir deniz penceresi, bir çalışma masası, mutfak masası, kapının yanında antre. Merdivenin dibindeki taşların üstünde şerit.',
     ),
     plan: [
       ...box(0.04, 0.06, 0.96, 0.94),

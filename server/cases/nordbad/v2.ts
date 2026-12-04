@@ -64,7 +64,7 @@ export const nordbadV2Layer: CaseV2 = {
         },
         assist: ['d-nb-blow'],
         decoys: ['d-nb-time', 'f-nb-iced', 'f-nb-aquavit'],
-        win: L('(His hand closes on nothing, around a shaft that isn’t there.) He came up the ladder with the sea running off him. I had it in my hand already.', '(Eli, orada olmayan bir sapın çevresinde boşluğu kavrar.) Merdivenden üstünden sular süzülerek çıktı. Kanca zaten elimdeydi.'),
+        win: L('(His hand closes on nothing, around a shaft that isn’t there.) He came up the ladder with the sea running off him. I had it in my hand already.', '(Eli, orada olmayan bir sapın çevresinde boşluğu kavrar.) Üstünden sular süzülerek merdivenden çıktı. Kanca zaten elimdeydi.'),
         lose: L('A bruise on an old man on an iced ladder. Every winter, Detective. Ask the harbourmaster.', 'Buzlu bir merdivende yaşlı bir adamda bir morluk. Her kış olur, Komiser. Liman başkanına sorun.'),
       },
       {
@@ -117,7 +117,7 @@ export const nordbadV2Layer: CaseV2 = {
     confession: {
       line: L(
         'He came up the ladder with the sea running off him and said, “Sunday, Viggo. You’ll stand next to me.” The hook was in my hand. Then it snowed, and I sat by his stove all night because I couldn’t walk past him. … Seventeen years sober, a course with the boy’s name on it. I paid for all of it with the one man who covered for me.',
-        'Merdivenden üstünden sular süzülerek çıktı ve “Pazar, Viggo. Yanımda duracaksın,” dedi. Kanca elimdeydi. Sonra kar yağdı; onu orada bırakıp yürüyüp gidemedim, bütün gece sobasının başında oturdum. … On yedi yıl ayıklık, çocuğun adını taşıyan bir kurs. Hepsinin bedelini, beni koruyan tek adama ödettim.',
+        'Üstünden sular süzülerek merdivenden çıktı ve “Pazar, Viggo. Yanımda duracaksın,” dedi. Kanca elimdeydi. Sonra kar yağdı; onu orada bırakıp yürüyüp gidemedim, bütün gece sobasının başında oturdum. … On yedi yıl ayıklık, çocuğun adını taşıyan bir kurs. Hepsinin bedelini, beni koruyan tek adama ödettim.',
       ),
       statementId: 's-nb-viggo-confession',
     },
@@ -159,7 +159,7 @@ export const nordbadV2Layer: CaseV2 = {
             id: 'fk-nb-data', label: L('Sign for the sauna’s readings', 'Saunanın ölçümleri için imza at'),
             text: L(
               'You sign at the desk and go home to bed. The readings are exported overnight; one of your lab lines is busy until about 11:00.',
-              'Masada imzayı atıp eve, yatağına gidersin. Ölçümler gece çıkarılıyor; laboratuvar hatlarından biri saat 11:00’e kadar meşgul.',
+              'Karakolda imzayı atıp eve, yatağına gidersin. Ölçümler gece çıkarılıyor; laboratuvar hatlarından biri saat 11:00’e kadar meşgul.',
             ),
             lab: 'a-nb-sauna',
           },
@@ -179,7 +179,7 @@ export const nordbadV2Layer: CaseV2 = {
       title: L('The sauna master rings', 'Sauna sorumlusu arıyor'),
       text: L(
         'At 20:40 Viggo Strand rings the desk to ask whether the club may still hold Sunday’s memorial swim. He would like to light the sauna for it, “the way Tor would have wanted, Detective.”',
-        'Saat 20:40’ta Viggo Strand masayı arayıp kulübün pazar günkü anma yüzüşünü yine de yapıp yapamayacağını soruyor. Onun için saunayı yakmak istiyormuş; “Tor da öyle isterdi, Komiser.”',
+        'Saat 20:40’ta Viggo Strand emniyeti arayıp kulübün pazar günkü anma yüzüşünü yine de yapıp yapamayacağını soruyor. Onun için saunayı yakmak istiyormuş; “Tor da öyle isterdi, Komiser.”',
       ),
     },
     {
@@ -187,7 +187,7 @@ export const nordbadV2Layer: CaseV2 = {
       title: L('Night desk', 'Gece nöbeti'),
       text: L(
         'The night desk leaves a note: the coroner’s officer wants a decision by Saturday evening. Underneath, in another hand: “Harbourmaster rang. More snow from noon.”',
-        'Gece masası bir not bırakmış: adli tıp memuru cumartesi akşamına kadar karar istiyor. Altında başka bir el yazısıyla: “Liman başkanı aradı. Öğleden sonra yine kar var.”',
+        'Nöbetçi amir bir not bırakmış: adli tıp memuru cumartesi akşamına kadar karar istiyor. Altında başka bir el yazısıyla: “Liman başkanı aradı. Öğleden sonra yine kar var.”',
       ),
     },
   ],

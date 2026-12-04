@@ -304,7 +304,7 @@ export const henny: SuspectDef = {
           anchor: L('Seventeen years I’ve hated him for ten minutes.', 'On yedi yıl boyunca ondan o on dakika yüzünden nefret ettim.'),
           facts: ['f-nb-henny-blame'],
           press: {
-            line: L('On Thursday he said, “Sunday, Henny. All of it, on Sunday.” All of what? There was nothing left to tell me.', 'Perşembe günü, “Pazar, Henny. Her şeyi, pazar günü,” dedi. Neyin her şeyi? Bana anlatacak bir şey kalmamıştı ki.'),
+            line: L('On Thursday he said, “Sunday, Henny. All of it, on Sunday.” All of what? There was nothing left to tell me.', 'Perşembe günü, “Pazar, Henny. Her şeyi, pazar günü,” dedi. Neyi anlatacaktı? Bana anlatacak bir şey kalmamıştı ki.'),
             facts: ['f-nb-sunday-promise'],
           },
         }],
@@ -317,11 +317,11 @@ export const henny: SuspectDef = {
       tiers: [
         {
           stance: 'lie', emotion: 'calm', statements: ['s-nb-henny-calm'],
-          line: L('We talked about Sunday: the order of the swim, the wreath. Tor and I were always civil.', 'Pazarı konuştuk: yüzüşün sırası, çelenk. Tor’la aramız hep kibardı.'),
+          line: L('We talked about Sunday: the order of the swim, the wreath. Tor and I were always civil.', 'Pazarı konuştuk: yüzüşün sırası, çelenk. Tor’la hep kibar konuşurduk.'),
           facts: ['Says she and Tor only talked about the memorial'],
           claims: [{
             id: 'c-nb-henny-calm', text: L('We only talked about the memorial.', 'Yalnızca anma törenini konuştuk.'),
-            anchor: L('Tor and I were always civil.', 'Tor’la aramız hep kibardı.'),
+            anchor: L('Tor and I were always civil.', 'Tor’la hep kibar konuşurduk.'),
             press: { line: L('White carnations. He wanted red. We settled on white.', 'Beyaz karanfil. O kırmızı istedi. Beyazda anlaştık.') },
             breaks: [{ by: ['f-nb-raised-voices'] }],
           }],
@@ -371,12 +371,12 @@ export const marit: SuspectDef = {
     'Doğruca mezattan geldim, koku için kusura bakmayın. Saat altıda duydum. İnanamıyorum. Altmış sekiz yaşında benden iyi yüzüyordu.',
   ),
   deflections: [
-    L('Again? Slower.', 'Bir daha? Yavaş.'),
+    L('Again? Slower.', 'Bir daha mı? Daha yavaş.'),
     L('Ask me about swimming. That I can talk about.', 'Bana yüzmeyi sorun. Onu konuşabilirim.'),
   ],
   dismissals: [
-    L('That’s a warm-up, Detective. Nothing.', 'Bu ısınma turu, Komiser. Hiçbir şey.'),
-    L('(She blows into her cupped hands.) Next.', '(Avuçlarına üfler.) Sıradaki.'),
+    L('That’s a warm-up, Detective. Nothing.', 'Bu ısınma turu, Komiser. Bir şey değil.'),
+    L('(She blows into her cupped hands.) Next heat.', '(Avuçlarına üfler.) Sıradaki seri.'),
     L('Four degrees colder and I might care.', 'Dört derece daha soğuk olsa belki umursardım.'),
     L('Wrong lane.', 'Yanlış kulvar.'),
     L('That doesn’t touch my times.', 'Bu benim derecelerime dokunmaz.'),
@@ -384,7 +384,7 @@ export const marit: SuspectDef = {
   ],
   resists: [
     L('(Her hands stop at her mouth.) That’s one split. I want the whole race.', '(Elleri ağzında durur.) Bu tek bir ara derece. Ben yarışın tamamını isterim.'),
-    L('Half a length. Show me the rest.', 'Yarım boy. Gerisini gösterin.'),
+    L('Half a length. Show me the rest.', 'Yarım havuz. Gerisini gösterin.'),
   ],
   pushback: [L('Don’t shout. Coaches have shouted at me; it never made anyone faster.', 'Bağırmayın. Bana antrenörler bağırdı; kimseyi hızlandırmadı.')],
   shutdownLines: [L('I need to warm my hands. Give me five.', 'Ellerimi ısıtmam lazım. Beş dakika verin.')],
@@ -415,14 +415,14 @@ export const marit: SuspectDef = {
           facts: ['Swam alone at the slipway 23:38–00:06; hands over her watch export'],
           claims: [
             {
-              id: 'c-nb-marit-swim', text: L('I swam alone at the slipway from twenty to twelve to six past.', 'On ikiye yirmi kala, on ikiyi altı geçeye kadar kızakta tek başıma yüzdüm.'),
+              id: 'c-nb-marit-swim', text: L('I swam alone at the slipway from twenty to twelve to six past.', 'On ikiye yirmi kaladan on ikiyi altı geçeye kadar kızakta tek başıma yüzdüm.'),
               anchor: L('twenty-eight minutes at four degrees, alone', 'dört derecede yirmi sekiz dakika, tek başıma'),
               facts: ['f-nb-marit-swim'],
             },
             {
               id: 'c-nb-marit-sparks', text: L('From the water I could see the bathhouse.', 'Sudan sauna evini görebiliyordum.'),
               press: {
-                line: L('You see it end-on from the slipway. At a quarter to twelve the chimney was throwing sparks and the sauna window was lit. I thought: Tor’s warming up after his swim. I was jealous.', 'Kızaktan tam karşıdan görünür. On ikiye çeyrek kala bacadan kıvılcım çıkıyordu, sauna penceresi de aydınlıktı. Tor yüzdükten sonra ısınıyor, dedim. Kıskandım.'),
+                line: L('You see it end-on from the slipway. At a quarter to twelve the chimney was throwing sparks and the sauna window was lit. I thought: Tor’s warming up after his swim. I was jealous.', 'Kızaktan tam karşıdan görünür. On ikiye çeyrek kala bacadan kıvılcım çıkıyordu, sauna penceresi de aydınlıktı. Tor yüzdü, şimdi ısınıyor, diye düşündüm. Kıskandım.'),
                 facts: ['f-nb-sparks-2345'],
               },
             },

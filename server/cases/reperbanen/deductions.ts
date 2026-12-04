@@ -228,7 +228,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Halvor was alive at 11:10, and Derya was on the 11:18 bus.', 'Halvor 11:10’da yaşıyordu; Derya 11:18 otobüsündeydi.'),
     confirmText: L(
       'Her log was a lie about the hour, not about him. He was on his feet at ten past eleven, giving orders about a letter, and eight minutes later she was on a bus down the hill.',
-      'Kaydı saat konusunda yalandı, onun hakkında değil. On biri on geçe ayaktaydı, bir mektup için talimat veriyordu; sekiz dakika sonra Derya yokuştan aşağı inen bir otobüsteydi.',
+      'Kaydındaki yalan saatle ilgiliydi, Halvor’la değil. On biri on geçe ayaktaydı, bir mektup için talimat veriyordu; sekiz dakika sonra Derya yokuştan aşağı inen bir otobüsteydi.',
     ),
   },
   {
@@ -255,7 +255,7 @@ export const deductions: DeductionDef[] = [
     title: L('Twenty minutes at number 14', '14 numarada yirmi dakika'),
     prompt: L(
       'Halvor alive at {alive}. The round after number 10: {gap} Out of hours, the corner box: {box} The one on the round that day: {who}.',
-      'Halvor’un hayatta görüldüğü son saat: {alive}. Dağıtımın 10 numaradan sonrası: {gap} Saati dışında köşedeki kutu: {box} O gün dağıtımda olan: {who}.',
+      'Halvor’un hayatta görüldüğü son saat: {alive}. Dağıtımın 10 numaradan sonrası: {gap} Toplama saati dışında, köşedeki kutu: {box} O gün dağıtımda olan: {who}.',
     ),
     blanks: [
       { id: 'alive', type: 'time', label: L('alive', 'hayatta'), accept: ['11:10'] },
@@ -322,7 +322,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Halvor’s Thursday ended at the post bike; nobody took a card down that night.', 'Halvor’un perşembesi posta bisikletiyle bitti; o gece kimse kutuya kart götürmedi.'),
     confirmText: L(
       'He was alive and impatient at half past ten, alive and giving orders at ten past eleven. Then the post bike, then the box opened out of hours. Everything after that happened to an empty house: a call, a key, a stamp. Halvor never walked down to the box.',
-      'On buçukta hayattaydı ve sabırsızdı, on biri on geçe hayattaydı ve talimat veriyordu. Sonra posta bisikleti, sonra saati dışında açılan kutu. Bundan sonra olan her şey boş bir eve oldu: bir arama, bir anahtar, bir damga. Halvor kutuya hiç yürümedi.',
+      'On buçukta hayattaydı ve sabırsızdı, on biri on geçe hayattaydı ve talimat veriyordu. Sonra posta bisikleti, sonra saati dışında açılan kutu. Bundan sonra olan her şey boş bir evde oldu: bir arama, bir anahtar, bir damga. Halvor kutuya hiç yürümedi.',
     ),
   },
 
@@ -354,7 +354,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('At 22:00 Bodil saw a cardigan on a chair, not Halvor.', 'Bodil 22:00’de Halvor’u değil, koltuktaki hırkayı gördü.'),
     confirmText: L(
       'From number 9 you see a lamp and the high back of a chair with something brown over its shoulders. She has seen him there every night for thirty years; on Thursday she saw the habit.',
-      '9 numaradan bir lamba ve omuzlarına kahverengi bir şey asılmış yüksek bir koltuk arkalığı görünüyor. Otuz yıldır onu her gece orada gördü; perşembe gecesi gördüğü alışkanlıktı.',
+      '9 numaradan bir lamba ve omuzlarına kahverengi bir şey asılmış yüksek bir koltuk arkalığı görünüyor. Otuz yıldır her gece onu orada görüyordu; perşembe gecesi gördüğü, alışkanlığıydı.',
     ),
   },
 ];

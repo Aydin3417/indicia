@@ -17,7 +17,7 @@ export const locations: CaseDefinition['locations'] = [
     id: 'loc-rp-study', name: L('Halvor’s study', 'Halvor’un çalışma odası'),
     summary: L(
       'A small panelled room at the front of number 14: a cast-iron stove with a brass rail, a chess table under the window with a lamp, an armchair, a rolltop desk with a typewriter, books to the ceiling.',
-      '14 numaranın önünde, ahşap kaplamalı küçük bir oda: pirinç korkuluklu dökme demir bir soba, pencerenin önünde lambalı bir satranç masası, bir koltuk, üstünde daktilo duran kepenkli bir yazı masası, tavana kadar kitap.',
+      '14 numaranın önünde, ahşap kaplamalı küçük bir oda: pirinç korkuluklu dökme demir bir soba, pencerenin önünde lambalı bir satranç masası, bir koltuk, üstünde daktilo duran jaluzi kapaklı bir yazı masası, tavana kadar kitap.',
     ),
     plan: [
       ...box(0.04, 0.06, 0.96, 0.94),
@@ -113,7 +113,7 @@ export const locations: CaseDefinition['locations'] = [
     id: 'loc-rp-club', name: L('Hallstedt Chess Club', 'Hallstedt Satranç Kulübü'),
     summary: L(
       'Two rooms over a bakery on Torget: tables with clocks, a wall of framed scoresheets, a ladder of names on cards, a kettle and a sheet for Thursday’s blitz.',
-      'Torget’te bir fırının üstünde iki oda: saatli masalar, çerçeveli oyun kâğıtlarıyla dolu bir duvar, kartlara yazılmış isimlerden bir sıralama merdiveni, bir su ısıtıcısı ve perşembe yıldırım turnuvasının kâğıdı.',
+      'Torget’te bir fırının üstünde iki oda: saatli masalar, çerçeveli oyun kâğıtlarıyla dolu bir duvar, kartlara yazılmış isimlerden bir sıralama merdiveni, bir çaydanlık ve perşembe yıldırım turnuvasının kâğıdı.',
     ),
     plan: [
       ...box(0.04, 0.06, 0.96, 0.94),

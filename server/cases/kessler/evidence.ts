@@ -89,7 +89,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Floor near the victim’s shoulder', 'Zemin, maktulün omzunun yanı'), relatedPeople: [],
     description: L(
       'A small gold butterfly clasp for a stud earring. Clean, no dust, lying on top of the shavings.',
-      'Vidasız bir küpe için küçük, altın, kelebek tipi bir arkalık. Temiz, tozsuz; talaşların üstünde duruyor.',
+      'Çivi küpe için küçük, altın, kelebek tipi bir arkalık. Temiz, tozsuz; talaşların üstünde duruyor.',
     ),
   },
   {
@@ -113,7 +113,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Desk drawer, front office', 'Ön ofis, masa çekmecesi'), relatedPeople: ['miriam', 'p-thomas'],
     description: L(
       'Agreement dated 9 January last year: Miriam Achterberg consigns a violin by G.B. Guadagnini, Turin 1772, to Kessler Strings for sale. Reserve €2,400,000; commission 10%.',
-      'Geçen yılın 9 Ocak tarihli sözleşmesi: Miriam Achterberg, G.B. Guadagnini imzalı bir kemanı (Torino, 1772) satılmak üzere Kessler Strings’e emanet ediyor. Taban fiyat 2.400.000 €; komisyon %10.',
+      'Geçen yıl 9 Ocak tarihli sözleşme: Miriam Achterberg, G.B. Guadagnini imzalı bir kemanı (Torino, 1772) satılmak üzere Kessler Strings’e emanet ediyor. Taban fiyat 2.400.000 €; komisyon %10.',
     ),
     body: [
       L(
@@ -177,7 +177,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Courtyard', 'Avlu'), relatedPeople: ['leo'],
     description: L(
       'A single set of narrow tyre marks, in and out, laid down after the frost began to form. Someone came by bicycle in the evening. Only one member of staff cycles: Leo Brandt.',
-      'Tek bir çift ince lastik izi, gidiş ve dönüş; kırağı oluşmaya başladıktan sonra bırakılmış. Akşam biri bisikletle gelmiş. Çalışanlardan bisiklete binen tek kişi var: Leo Brandt.',
+      'Tek bir bisikletin ince lastik izleri, gidiş ve dönüş; kırağı oluşmaya başladıktan sonra bırakılmış. Akşam biri bisikletle gelmiş. Çalışanlardan bisiklete binen tek kişi var: Leo Brandt.',
     ),
   },
   {
@@ -411,7 +411,7 @@ export const evidence: CaseDefinition['evidence'] = [
         '14/03 09:10 — Kaiser Pfand, Hafenstraße. Eşya: keman yayı, damgası “E. SARTORY A PARIS”. {{f-pawn-leo|Rehin bırakan: Leo Brandt (kimlik kontrol edildi)}}. Verilen tutar: 2.200 €.',
       ),
     ],
-    timeline: [{ time: '09:10 (14/03)', text: L('Leo pawns the Sartory bow', 'Leo, Sartory yayı rehine bırakıyor'), lane: 'leo' }],
+    timeline: [{ time: '09:10 (14/03)', text: L('Leo pawns the Sartory bow', 'Leo, Sartory yayı rehin bırakıyor'), lane: 'leo' }],
   },
   {
     id: 'ev-workbook', code: 'E-30', name: L('Jonas Feld’s workbook', 'Jonas Feld’in iş defteri'), kind: 'document', role: 'supporting', reliability: 'reliable',

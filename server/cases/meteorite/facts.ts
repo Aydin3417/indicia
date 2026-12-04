@@ -6,14 +6,14 @@ import { L } from '../text.ts';
 
 export const facts: FactDef[] = [
   // ── the papers on the desk at the start: Tuesday's report, Nils, the doctor, the insurer, the first officer
-  { id: 'f-mt-found-0540', time: '05:40', about: ['p-nils', 'p-vera'], text: L('At 05:40 on Saturday Nils Brekke found Vera Lindahl dead in the iron dry store.', 'Cumartesi 05:40’ta Nils Brekke, Vera Lindahl’ı demir deposunda ölü buldu.') },
+  { id: 'f-mt-found-0540', time: '05:40', about: ['p-nils', 'p-vera'], text: L('At 05:40 on Saturday Nils Brekke found Vera Lindahl dead in the iron dry store.', 'Cumartesi 05:40’ta Nils Brekke, Vera Lindahl’ı kuru depoda ölü buldu.') },
   { id: 'f-mt-cases-open', text: L('On Tuesday night all fourteen gallery cases were found open, not forced, and nothing was missing.', 'Salı gecesi salondaki on dört vitrinin hepsi açık bulundu; hiçbiri zorlanmamıştı ve eksik bir şey yoktu.') },
   { id: 'f-mt-alarm-0210', time: '02:10', text: L('On Tuesday the gallery fire door alarm went off at 02:10.', 'Salı günü salonun yangın kapısı alarmı 02:10’da çaldı.') },
   { id: 'f-mt-key-g3', text: L('A case key tagged G-3 was left in the lock of the last case.', 'Son vitrinin kilidinde G-3 etiketli bir vitrin anahtarı unutulmuştu.') },
-  { id: 'f-mt-fans', text: L('At about ten to ten on Friday, crossing the quay, Nils heard the dry store’s purge fans running.', 'Cuma gecesi ona doğru, rıhtımdan geçerken Nils kuru deponun azot fanlarının çalıştığını duydu.') },
+  { id: 'f-mt-fans', text: L('At about ten to ten on Friday, crossing the quay, Nils heard the dry store’s purge fans running.', 'Cuma gecesi ona on kala gibi, rıhtımdan geçerken Nils kuru deponun azot fanlarının çalıştığını duydu.') },
   { id: 'f-mt-asphyxia', text: L('The duty doctor: no injuries; signs of asphyxia, as in a room without oxygen.', 'Nöbetçi hekim: yara yok; oksijensiz bir odadaki gibi boğulma belirtileri var.') },
   { id: 'f-mt-window', text: L('First estimate of the time of death: between 21:00 and midnight.', 'Ölüm saati için ilk tahmin: 21:00 ile gece yarısı arası.') },
-  { id: 'f-mt-purge-nightly', text: L('The iron dry store is flushed with nitrogen every night to keep the irons from rusting.', 'Demir deposuna, göktaşları paslanmasın diye her gece azot basılıyor.') },
+  { id: 'f-mt-purge-nightly', text: L('The iron dry store is flushed with nitrogen every night to keep the irons from rusting.', 'Kuru depoya, demirler paslanmasın diye her gece azot basılıyor.') },
   { id: 'f-mt-insurer-count', text: L('After the break-in the insurer made renewal on 1 December conditional on a full count of the collection.', 'Hırsızlık girişiminden sonra sigorta şirketi poliçenin 1 Aralık’ta yenilenmesini koleksiyonun eksiksiz sayılmasına bağladı.') },
   { id: 'f-mt-lost-1974', text: L('M-0412, the Brunnsvik slice, had been written off as lost in the flood of 1974.', 'M-0412, yani Brunnsvik dilimi, 1974 selinde kaybolmuş sayılıp kayıtlardan düşülmüştü.') },
   {
@@ -34,7 +34,7 @@ export const facts: FactDef[] = [
   { id: 'f-mt-panel-wiped', text: L('The purge button has been wiped: no prints on it at all, not even old ones.', 'Azot düğmesi silinmiş: üstünde hiç iz yok, eskisi bile.') },
   { id: 'f-mt-slot-empty', text: L('Drawer 6: the tray for M-0390 is empty, with a slice-shaped dent in the foam.', '6 numaralı çekmece: M-0390’ın tablası boş; süngerde dilim biçiminde bir çukur var.') },
   { id: 'f-mt-drawer9-card', text: L('Drawer 9: an old catalogue card for M-0412 Brunnsvik in brown ink, its corners clean and sharp.', '9 numaralı çekmece: M-0412 Brunnsvik için kahverengi mürekkeple yazılmış eski bir katalog kartı; köşeleri temiz ve keskin.') },
-  { id: 'f-mt-clipboard', text: L('Her clipboard on the floor: drawers 6 and 9, and “390?” ringed twice.', 'Yerde duran altlıklı kâğıdı: 6 ve 9 numaralı çekmeceler, bir de iki kez daire içine alınmış “390?”.') },
+  { id: 'f-mt-clipboard', text: L('Her clipboard on the floor: drawers 6 and 9, and “390?” ringed twice.', 'Yerdeki klipsli altlığı: 6 ve 9 numaralı çekmeceler, bir de iki kez daire içine alınmış “390?”.') },
   { id: 'f-mt-all-knew', text: L('On Monday every member of staff was emailed that the store’s oxygen alarm was off.', 'Pazartesi günü bütün personele deponun oksijen alarmının kapalı olduğu e-postayla bildirildi.') },
   { id: 'f-mt-drawer-keys', text: L('Only the keeper and her deputy hold keys to the store’s steel drawers.', 'Deponun çelik çekmecelerinin anahtarları yalnızca küratörde ve yardımcısında var.') },
   { id: 'f-mt-drips', text: L('Dried drips on the corridor floor lead from the loading bay to the store door, up the stairs to the offices and back to the bay.', 'Koridorda kurumuş damlalar yükleme kapısından deponun kapısına, oradan merdivenle ofislere, sonra yine yükleme kapısına gidiyor.') },
@@ -48,7 +48,7 @@ export const facts: FactDef[] = [
   { id: 'f-mt-call-wiik', time: '20:50', about: ['p-vera', 'konrad'], text: L('At 20:50 Vera rang Wiik Meteorites; the call lasted four minutes.', 'Vera 20:50’de Wiik Göktaşları’nı aradı; görüşme dört dakika sürdü.') },
   { id: 'f-mt-call-2124', time: '21:24', about: ['p-vera'], text: L('At 21:24 Vera rang the mobile 0417 22 39; three minutes.', 'Vera 21:24’te 0417 22 39 numaralı cep telefonunu aradı; üç dakika.') },
   { id: 'f-mt-simon-number', about: ['simon'], text: L('On the staff list, 0417 22 39 is Simon Ekdahl’s mobile.', 'Personel listesinde 0417 22 39, Simon Ekdahl’ın cep telefonu.') },
-  { id: 'f-mt-g3-nora', about: ['nora'], text: L('The key register: case key G-3 was issued to Nora Falk on 3 June and never returned.', 'Anahtar defteri: G-3 vitrin anahtarı 3 Haziran’da Nora Falk’a verilmiş, hiç geri getirilmemiş.') },
+  { id: 'f-mt-g3-nora', about: ['nora'], text: L('The key register: case key G-3 was issued to Nora Falk on 3 June and never returned.', 'Anahtar defteri: G-3 vitrin anahtarı 3 Haziran’da Nora Falk’a verilmiş, hiç iade edilmemiş.') },
   { id: 'f-mt-edge-wed', text: L('IMG_4471, Wednesday, drawer 6, M-0390: the number painted on the slice’s edge reads 390.', 'IMG_4471, çarşamba, 6 numaralı çekmece, M-0390: dilimin kenarına boyanmış numara 390 okunuyor.') },
   { id: 'f-mt-edge-thu', text: L('IMG_4630, Thursday, drawer 9, “M-0412 Brunnsvik”: under black lacquer on the edge, the raking flash shows 390.', 'IMG_4630, perşembe, 9 numaralı çekmece, “M-0412 Brunnsvik”: kenardaki siyah lakın altında, yandan gelen flaş 390’ı gösteriyor.') },
   { id: 'f-mt-tray9-se', about: ['simon'], text: L('Thursday’s drawer 9 tray was laid out by S.E. at 07:40; the photograph was taken at 08:05.', 'Perşembe günü 9 numaralı çekmecenin tablasını 07:40’ta S.E. hazırlamış; fotoğraf 08:05’te çekilmiş.') },
@@ -72,7 +72,7 @@ export const facts: FactDef[] = [
   { id: 'f-mt-nora-out', time: '21:22', about: ['nora'], text: L('Nora Falk’s card went out at the staff door at 21:22.', 'Nora Falk’ın kartı 21:22’de personel kapısından çıkış yaptı.') },
   { id: 'f-mt-no-cards-tue', text: L('On Monday night no card was used at the staff door between 18:40 and 07:31.', 'Pazartesi gecesi 18:40 ile 07:31 arasında personel kapısında hiç kart kullanılmadı.') },
   { id: 'f-mt-cigarillos', text: L('Four cigarillo ends in the gutter by the loading bay, one hardly smoked.', 'Yükleme kapısının yanındaki olukta dört puro izmariti; biri neredeyse hiç içilmemiş.') },
-  { id: 'f-mt-tyres', text: L('Wide tyre marks of a van in the wet grit by the bay.', 'Kapının önündeki ıslak kumda bir minibüsün geniş lastik izleri.') },
+  { id: 'f-mt-tyres', text: L('Wide tyre marks of a van in the wet grit by the bay.', 'Yükleme kapısının önündeki ıslak kumda bir minibüsün geniş lastik izleri.') },
   { id: 'f-mt-shop-umbrella', text: L('The museum shop sells green-and-white striped umbrellas; staff get one free.', 'Müze dükkânı yeşil beyaz çizgili şemsiyeler satıyor; personele bir tane bedava veriliyor.') },
 
   // ── the gallery

@@ -111,7 +111,7 @@ export const clara: SuspectDef = {
           stance: 'evasive', emotion: 'distressed', requires: { presentedAny: ['ev-autopsy', 'ev-neighbour', 'ev-accesslog'], known: { statements: ['s-clara-visit'] } }, stress: 15, trust: -5,
           line: L(
             'Then it happened after I left. I don’t know the exact minute — we were shouting, I wasn’t looking at a clock. Maybe it was later. Maybe I went back in for my scarf. I don’t remember. I don’t remember.',
-            'O zaman ben çıktıktan sonra olmuş. Tam dakikasını bilmiyorum — bağırışıyorduk, saate bakmıyordum. Belki daha geçti. Belki atkım için geri girdim. Hatırlamıyorum. Hatırlamıyorum.',
+            'O zaman ben çıktıktan sonra olmuş. Tam dakikasını bilmiyorum — bağırışıyorduk, saate bakmıyordum. Belki daha geç bir saatti. Belki atkım için geri girdim. Hatırlamıyorum. Hatırlamıyorum.',
           ),
           facts: ['Can no longer hold the 23:20 departure', 'Says she does not remember when she left', 'Suggests it happened after she left'],
         },
@@ -194,7 +194,7 @@ export const clara: SuspectDef = {
           stance: 'evasive', emotion: 'guarded',
           line: L(
             'The business has had better years. Most workshops have. We were managing. And before you ask — yes, I inherit. I’m his only child. That’s not a motive, that’s a family.',
-            'Şirket daha iyi yıllar gördü. Çoğu atölye öyle. İdare ediyorduk. Sormadan söyleyeyim — evet, mirasçı benim. Tek çocuğuyum. Buna saik denmez, buna aile denir.',
+            'Şirket daha iyi yıllar gördü. Çoğu atölye öyle. İdare ediyorduk. Sormadan söyleyeyim — evet, mirasçı benim. Tek çocuğuyum. Buna sebep denmez, buna aile denir.',
           ),
           facts: ['Says the business had better years but was managing', 'Acknowledges she inherits as only child'],
         },

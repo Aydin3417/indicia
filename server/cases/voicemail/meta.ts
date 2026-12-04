@@ -70,7 +70,7 @@ export const briefing: CaseDefinition['briefing'] = {
   preliminaryFindings: [
     L(
       'The duty doctor’s view: a fall on a steep stair, late at night, after she got home. The coroner’s officer will sign it as an accident unless you give her a reason not to.',
-      'Nöbetçi hekimin görüşü: eve döndükten sonra, gece geç saatte dik bir merdivende düşme. Adli tıp memuru, ona aksi için bir sebep göstermezsen olayı kaza diye imzalayacak.',
+      'Nöbetçi hekimin görüşü: eve döndükten sonra, gece geç saatte dik bir merdivende düşme. Ona aksini düşündürecek bir sebep göstermezsen adli tıp memuru olayı kaza diye imzalayacak.',
     ),
     L(
       'The message has been copied from her mother’s phone and typed up by the uniformed officer. Her phone and her fitness watch are bagged at the station.',
@@ -138,7 +138,7 @@ export const truth: CaseDefinition['truth'] = {
     ),
     L(
       'Maren knew the causeway would close at 23:20; she reads the tide tables every day. If Elin was home and alive after Maren had gone, and then alone on the point all night, it was an accident. She folded the runner at the top into a trip, washed her mug, unlocked Elin’s phone with the code she had chosen for it, and forwarded one message to their mother: the voice note she had held the phone for, at that same door, three weeks before.',
-      'Maren geçidin 23:20’de kapanacağını biliyordu; gelgit çizelgelerini her gün okur. Elin, Maren gittikten sonra evde ve sağ olursa, sonra da bütün gece burunda yalnız kalırsa, bu bir kaza olurdu. Üstteki yolluğu takılmış gibi katladı, kendi kupasını yıkadı, Elin’in telefonunu onun için kendi seçtiği şifreyle açtı ve annesine tek bir mesaj iletti: üç hafta önce aynı kapının önünde telefonu kendisinin tuttuğu sesli mesajı.',
+      'Maren geçidin 23:20’de kapanacağını biliyordu; gelgit çizelgelerini her gün okur. Elin, Maren gittikten sonra evde ve sağ olursa, sonra da bütün gece burunda yalnız kalırsa, bu bir kaza olurdu. Üstteki yolluğu ayak takılmış gibi katladı, kendi kupasını yıkadı, Elin’in telefonunu onun için kendi seçtiği şifreyle açtı ve annesine tek bir mesaj iletti: üç hafta önce aynı kapının önünde telefonu kendisinin tuttuğu sesli mesajı.',
     ),
     L(
       'She never listened to what was behind the voice. On 16 October the 23:00 ferry sailed and blew its horn as it passed the point; on 6 November it was cancelled, in her own name, and a gale was blowing. The message is calm and the ship is in it.',
@@ -146,7 +146,7 @@ export const truth: CaseDefinition['truth'] = {
     ),
     L(
       'She crossed back at 23:18, two minutes before the barrier, and came onto the quay at 23:55, soaked, saying she had been in the office since ten. Everyone else lied for smaller reasons: Aksel drove drunk and was stuck at the barrier, Henrik slept through the storm in the Ølund’s mess, Ida owed Elin eighteen thousand euros and had the message on her own phone. None of those lies was the murder.',
-      'Bariyerden iki dakika önce, 23:18’de geri geçti; 23:55’te sırılsıklam rıhtıma çıktı ve ondan beri ofiste olduğunu söyledi. Ötekiler daha küçük sebeplerle yalan söyledi: Aksel sarhoş araba kullanmış ve bariyerde kalmıştı, Henrik fırtınayı Ølund’un mürettebat salonunda uyuyarak geçirmişti, Ida Elin’e on sekiz bin avro borçluydu ve mesaj kendi telefonunda duruyordu. Bu yalanların hiçbiri cinayet değildi.',
+      'Bariyerden iki dakika önce, 23:18’de geri geçti; 23:55’te sırılsıklam rıhtıma çıktı ve saat ondan beri ofiste olduğunu söyledi. Ötekiler daha küçük sebeplerle yalan söyledi: Aksel sarhoş araba kullanmış ve bariyerde kalmıştı, Henrik fırtınayı Ølund’un mürettebat salonunda uyuyarak geçirmişti, Ida Elin’e on sekiz bin avro borçluydu ve mesaj kendi telefonunda duruyordu. Bu yalanların hiçbiri cinayet değildi.',
     ),
   ],
 };
@@ -163,7 +163,7 @@ export const people: CaseDefinition['people'] = [
     id: 'p-sigrid', name: 'Sigrid Sundby', role: L('Elin’s mother', 'Elin’in annesi'),
     description: L(
       '70 on Friday. Widowed fifteen years, unwell for longer; chairs the Sundby Line board from her armchair. Got the 23:14 message and went to bed happy.',
-      'Cuma günü yetmiş yaşına girdi. On beş yıldır dul, daha uzun zamandır hasta; Sundby Hattı’nın yönetim kurulunu koltuğundan yönetiyor. 23:14 mesajını alıp mutlu bir şekilde yattı.',
+      'Cuma günü yetmiş yaşına girdi. On beş yıldır dul, daha uzun zamandır hasta; Sundby Hattı’nın yönetim kurulunu koltuğundan yönetiyor. 23:14 mesajını alıp mutlu mutlu yattı.',
     ),
   },
   {

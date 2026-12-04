@@ -18,7 +18,7 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-rp-rug', label: L('The rug', 'Halı'), text: L('The rug lies square to the hearth. Its fringe is combed straight, every tassel; no corner turned up, no ruck in it.', 'Halı ocağa dik, dümdüz duruyor. Saçakları tek tek taranmış gibi düzgün; ne bir köşesi kalkmış ne bir yeri buruşmuş.'), x: 0.3, y: 0.78, facts: ['f-rp-rug-flat'] },
+          { id: 'dt-rp-rug', label: L('The rug', 'Halı'), text: L('The rug lies square to the hearth. Its fringe is combed straight, every tassel; no corner turned up, no ruck in it.', 'Halı ocağın önünde, tam hizasında, dümdüz duruyor. Saçakları tek tek taranmış gibi düzgün; ne bir köşesi kalkmış ne bir yeri buruşmuş.'), x: 0.3, y: 0.78, facts: ['f-rp-rug-flat'] },
           { id: 'dt-rp-knife', label: L('By the rail', 'Korkuluğun dibinde'), text: L('Half under the rail, a paper knife with a bone handle, the blade worn thin from long use.', 'Korkuluğun yarı altında, kemik saplı bir kâğıt bıçağı; ağzı uzun kullanmaktan incelmiş.'), x: 0.62, y: 0.7, facts: ['f-rp-knife-floor'] },
           { id: 'dt-rp-ash', label: L('Behind the glass', 'Camın arkası'), text: L('A single bed of white ash, burnt right through. Beside the stove, the log basket is full to the brim.', 'Tek kat beyaz kül, sonuna kadar yanmış. Sobanın yanında odun sepeti ağzına kadar dolu.'), x: 0.5, y: 0.34, facts: ['f-rp-one-fire'] },
         ],
@@ -55,7 +55,7 @@ export const scenes: SceneDef[] = [
           art: 'reperbanen/desk',
           text: L(
             'A rolltop desk, the top rolled up: a black game book, a pen tray, a bottle of green ink, a cardboard box of postcards, an old Olivetti, and a locked drawer underneath.',
-            'Kepengi açık bir yazı masası: siyah bir oyun defteri, bir kalem tablası, bir şişe yeşil mürekkep, karton bir kutu dolusu kartpostal, eski bir Olivetti ve altında kilitli bir çekmece.',
+            'Jaluzi kapağı açık bir yazı masası: siyah bir oyun defteri, bir kalem tablası, bir şişe yeşil mürekkep, karton bir kutu dolusu kartpostal, eski bir Olivetti ve altında kilitli bir çekmece.',
           ),
         },
         details: [
@@ -90,7 +90,7 @@ export const scenes: SceneDef[] = [
           art: 'reperbanen/mat',
           text: L(
             'A coir mat under the letter flap. On it Friday’s local paper, still folded, and a pale blue envelope with two Polish stamps.',
-            'Mektup aralığının altında hindistancevizi lifinden bir paspas. Üstünde cuma günkü yerel gazete, hâlâ katlı, ve iki Polonya pullu açık mavi bir zarf.',
+            'Mektup aralığının altında hindistancevizi lifinden bir paspas. Üstünde hâlâ katlı duran cuma günkü yerel gazete ve iki Polonya pulu yapıştırılmış açık mavi bir zarf.',
           ),
         },
         details: [
@@ -130,7 +130,7 @@ export const scenes: SceneDef[] = [
         id: 'z-rp-caddy', label: L('Tea caddy', 'Çay kutusu'), shape: { kind: 'rect', x: 0.8, y: 0.12, w: 0.12, h: 0.1 }, hotspotId: 'h-rp-caddy',
         closeUp: {
           art: 'reperbanen/caddy',
-          text: L('A dented tin on the shelf above the cooker, a three-masted ship on the lid, the paint worn off at the edge where a thumb lifts it.', 'Ocağın üstündeki rafta ezik bir teneke; kapağında üç direkli bir gemi, kenarındaki boya, kapağı kaldıran başparmaktan aşınmış.'),
+          text: L('A dented tin on the shelf above the cooker, a three-masted ship on the lid, the paint worn off at the edge where a thumb lifts it.', 'Ocağın üstündeki rafta ezik bir teneke; kapağında üç direkli bir gemi; kapağı kaldıran başparmağın değdiği kenarda boya aşınmış.'),
         },
         details: [
           { id: 'dt-rp-tin', label: L('Inside', 'İçinde'), text: L('One thousand-krone note, and a slip in green ink: “Kitty 3 000 — 8.11.”', 'Bir tane bin kronluk banknot ve yeşil mürekkeple bir kâğıt: “Kasa 3 000 — 8.11.”'), x: 0.5, y: 0.5, facts: ['f-rp-caddy-short'] },
@@ -179,14 +179,14 @@ export const scenes: SceneDef[] = [
           text: L('Bodil Sand lets you sit in her chair at the front window. Across the lane, number 14’s study window, the green lamp still on.', 'Bodil Sand ön penceresindeki koltuğuna oturmana izin veriyor. Sokağın karşısında 14 numaranın çalışma odası penceresi; yeşil lamba hâlâ yanıyor.'),
         },
         details: [
-          { id: 'dt-rp-view', label: L('What you can see', 'Görünen'), text: L('From here: the lamp, the edge of the board, and the high back of the armchair with something brown over it. Not the floor. Not a face.', 'Buradan: lamba, tahtanın kenarı ve üstünde kahverengi bir şey asılı yüksek koltuk arkalığı. Zemin değil. Bir yüz değil.'), x: 0.5, y: 0.5, facts: ['f-rp-view'] },
+          { id: 'dt-rp-view', label: L('What you can see', 'Görünen'), text: L('From here: the lamp, the edge of the board, and the high back of the armchair with something brown over it. Not the floor. Not a face.', 'Buradan: lamba, tahtanın kenarı ve üstünde kahverengi bir şey asılı yüksek koltuk arkalığı. Zemin görünmüyor, bir yüz de.'), x: 0.5, y: 0.5, facts: ['f-rp-view'] },
         ],
       },
       {
         id: 'z-rp-gate14', label: L('Number 14’s gate', '14 numaranın kapısı'), shape: { kind: 'rect', x: 0.26, y: 0.42, w: 0.08, h: 0.08 },
         closeUp: {
           art: 'reperbanen/gate14',
-          text: L('A low wooden gate in a picket fence, a gravel path to the front door and a narrower one down the side of the house.', 'Çıta bir çitte alçak, ahşap bir bahçe kapısı; ön kapıya giden çakıllı bir yol, evin yanından aşağı inen daha dar bir yol.'),
+          text: L('A low wooden gate in a picket fence, a gravel path to the front door and a narrower one down the side of the house.', 'Çıtalı bir çitte alçak, ahşap bir bahçe kapısı; ön kapıya giden çakıllı bir yol, evin yanından aşağı inen daha dar bir yol.'),
         },
         details: [
           { id: 'dt-rp-gatepost', label: L('The gatepost', 'Kapı direği'), text: L('The white paint is rubbed off the post in one patch at waist height, down to grey wood, the shape of a handlebar grip.', 'Direğin beyaz boyası bel hizasında tek bir yerde gri tahtaya kadar aşınmış; bir gidon tutamağı biçiminde.'), x: 0.4, y: 0.5, facts: ['f-rp-gatepost'] },
@@ -277,7 +277,7 @@ export const scenes: SceneDef[] = [
         id: 'z-rp-blitz', label: L('Thursday’s blitz', 'Perşembe yıldırımı'), shape: { kind: 'rect', x: 0.7, y: 0.6, w: 0.2, h: 0.2 },
         closeUp: {
           art: 'reperbanen/blitz',
-          text: L('By the kettle, a clipboard: Thursday’s blitz evening, players and scores in biro.', 'Su ısıtıcısının yanında bir pano: perşembe akşamki yıldırım turnuvası, oyuncular ve skorlar tükenmez kalemle.'),
+          text: L('By the kettle, a clipboard: Thursday’s blitz evening, players and scores in biro.', 'Çaydanlığın yanında bir pano: perşembe akşamki yıldırım turnuvası, oyuncular ve skorlar tükenmez kalemle.'),
         },
         details: [
           { id: 'dt-rp-sheet', label: L('The sheet', 'Kâğıt'), text: L('Fourteen names, 19:00 to 22:50. No Tangen among them.', 'On dört isim, 19:00’dan 22:50’ye. Aralarında Tangen yok.'), x: 0.5, y: 0.5, facts: ['f-rp-blitz-thu'] },
@@ -312,7 +312,7 @@ export const scenes: SceneDef[] = [
         id: 'z-rp-shelf', label: L('The shelf', 'Raf'), shape: { kind: 'rect', x: 0.56, y: 0.5, w: 0.3, h: 0.14 },
         closeUp: {
           art: 'reperbanen/shelf',
-          text: L('A shelf of tea tins, a small electric kettle, and a shoebox with a rubber band round it.', 'Çay tenekelerinden oluşan bir raf, küçük bir elektrikli su ısıtıcısı ve etrafına lastik geçirilmiş bir ayakkabı kutusu.'),
+          text: L('A shelf of tea tins, a small electric kettle, and a shoebox with a rubber band round it.', 'Çay tenekeleriyle dolu bir raf, küçük bir elektrikli su ısıtıcısı ve etrafına lastik geçirilmiş bir ayakkabı kutusu.'),
         },
         details: [
           { id: 'dt-rp-shoebox', label: L('The shoebox', 'Ayakkabı kutusu'), text: L('A school notebook. Six years of lines in small neat figures: a date, two initials, a sum. “3.3 · M.S. · 500.” At the back, a total, crossed out and written again larger.', 'Bir okul defteri. Altı yıllık satırlar, küçük, düzgün rakamlarla: bir tarih, iki baş harf, bir tutar. “3.3 · M.S. · 500.” En arkada bir toplam; üstü çizilmiş, daha büyük yeniden yazılmış.'), x: 0.7, y: 0.5, facts: ['f-rp-envelopes'] },

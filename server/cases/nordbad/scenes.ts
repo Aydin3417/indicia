@@ -54,7 +54,7 @@ export const scenes: SceneDef[] = [
           art: 'nordbad/stove',
           text: L(
             'A small cedar sauna, its benches still warm to the hand. A black iron wood stove with a glass door, a basket of birch logs beside it, a brass plate riveted to the side.',
-            'Sedir kaplı küçük bir sauna; bankları hâlâ elini ısıtıyor. Cam kapaklı siyah dökme demir bir odun sobası, yanında bir sepet huş odunu, yanına perçinlenmiş pirinç bir levha.',
+            'Sedir kaplı küçük bir sauna; bankları hâlâ elini ısıtıyor. Cam kapaklı siyah dökme demir bir odun sobası, yanında bir sepet huş odunu, yan tarafına perçinlenmiş pirinç bir levha.',
           ),
         },
         details: [
@@ -69,7 +69,7 @@ export const scenes: SceneDef[] = [
           text: L('A small white box on the sauna wall with a probe through the cedar and a green light that blinks.', 'Sauna duvarında, sediri delip geçen bir sondası ve yanıp sönen yeşil bir ışığı olan küçük beyaz bir kutu.'),
         },
         details: [
-          { id: 'dt-nb-sticker', label: L('The sticker', 'Etiket'), text: L('“Is it warm? A reading every 10 minutes, in the Nordbad app. Login: the treasurer.”', '“Sıcak mı? Her 10 dakikada bir ölçüm, Nordbad uygulamasında. Giriş: sayman.”'), x: 0.5, y: 0.72, facts: ['f-nb-thermo-logs'] },
+          { id: 'dt-nb-sticker', label: L('The sticker', 'Etiket'), text: L('“Is it warm? A reading every 10 minutes, in the Nordbad app. Login: the treasurer.”', '“Sıcak mı? Her 10 dakikada bir ölçüm, Nordbad uygulamasında. Şifre: saymanda.”'), x: 0.5, y: 0.72, facts: ['f-nb-thermo-logs'] },
         ],
       },
       {
@@ -127,7 +127,7 @@ export const scenes: SceneDef[] = [
           text: L('A cupboard of ring binders, one for every year since 1995. The spine of 2009 is the only one that has been taken out often.', 'İçinde 1995’ten beri her yıl için bir klasör olan bir dolap. Sık sık çıkarıldığı belli olan tek sırt 2009’unki.'),
         },
         details: [
-          { id: 'dt-nb-rota2009', label: L('December 2009', 'Aralık 2009'), text: L('The ladder rota. Monday 14th, night swim: “Ladder: V. Strand.” In the margin, in another ink and much later, a small cross.', 'Merdiven nöbet çizelgesi. 14 Pazartesi, gece yüzüşü: “Merdiven: V. Strand.” Kenarda, başka bir mürekkeple ve çok sonra konmuş küçük bir çarpı.'), x: 0.5, y: 0.5, facts: ['f-nb-rota-2009'] },
+          { id: 'dt-nb-rota2009', label: L('December 2009', 'Aralık 2009'), text: L('The ladder rota. Monday 14th, night swim: “Ladder: V. Strand.” In the margin, in another ink and much later, a small cross.', 'Merdiven nöbet çizelgesi. 14 Aralık Pazartesi, gece yüzüşü: “Merdiven: V. Strand.” Kenarda, başka bir mürekkeple ve çok sonra konmuş küçük bir çarpı.'), x: 0.5, y: 0.5, facts: ['f-nb-rota-2009'] },
         ],
       },
       {
@@ -160,7 +160,7 @@ export const scenes: SceneDef[] = [
         id: 'z-nb-pier', label: L('The pier', 'İskele'), shape: { kind: 'rect', x: 0.84, y: 0.24, w: 0.1, h: 0.66 },
         closeUp: {
           art: 'nordbad/pier',
-          text: L('A hundred and twenty metres of planks to the bathhouse, the snow along the middle trodden to grey slush by the morning’s boots.', 'Sauna evine uzanan yüz yirmi metre tahta; ortadaki kar sabahki botlarla gri bir çamura dönmüş.'),
+          text: L('A hundred and twenty metres of planks to the bathhouse, the snow along the middle trodden to grey slush by the morning’s boots.', 'Sauna evine uzanan yüz yirmi metre tahta; ortadaki kar sabahki botlarla gri bir kar çamuruna dönmüş.'),
         },
         details: [
           { id: 'dt-nb-slush', label: L('The planks', 'Tahtalar'), text: L('Stretcher wheels, police boots, the doctor’s bag set down twice. Nothing left that one person made.', 'Sedye tekerlekleri, polis botları, iki kez yere konmuş doktor çantası. Tek bir kişinin bıraktığı hiçbir şey kalmamış.'), x: 0.5, y: 0.5, facts: ['f-nb-trampled'] },
