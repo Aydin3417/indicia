@@ -716,6 +716,22 @@ export function drawObject(kind: ObjKind, b: B, c: Ctx): string {
     case 'nets': return F.nets(b, c);
     case 'cliff': return F.cliff(b, c);
     case 'poster': return F.poster(b, c);
+    // W28-P
+    case 'pedestal': return F.pedestal(b);
+    case 'museumbench': return F.museumBench(b);
+    case 'cylinders': return F.cylinders(b, c);
+    case 'trolley': return F.trolley(b, c);
+    case 'crates': return F.crates(b, c);
+    case 'stairs': return F.stairs(b);
+    case 'filing': return F.filing(b, c);
+    case 'radiator': return F.radiator(b, c);
+    case 'plant': return F.plant(b, c);
+    case 'lamppost': return F.lamppost(b);
+    case 'trays': return F.trays(b, c);
+    case 'drums': return F.drums(b, c);
+    case 'boiler': return F.boiler(b);
+    case 'pipes': return F.pipes(b, c);
+    case 'easel': return F.easel(b, c);
     default: return generic(b, c);
   }
 }

@@ -311,7 +311,7 @@ export function CoverCard({ caseId, caseNumber, width, height, eyebrow, title, t
           width={width}
           height={H}
           clearTop={Math.min(0.5, (width < 320 ? 104 : 124) / H)}
-          clearBottom={Math.min(0.45, ((tagline ? 84 : 0) + (children ? 62 : 0) + 8) / H)}
+          clearBottom={Math.min(0.45, ((tagline ? 92 : 0) + (children ? 62 : 0) + 8) / H)}
           style={StyleSheet.absoluteFill}
         />
       ) : null}
@@ -326,7 +326,7 @@ export function CoverCard({ caseId, caseNumber, width, height, eyebrow, title, t
       {/* the tagline sits on the dark strip at the foot: the poster's light would swallow it up top */}
       {tagline || children ? (
         <View style={s.coverFoot}>
-          {tagline ? <Text style={s.coverTag} numberOfLines={3}>{tagline}</Text> : null}
+          {tagline ? <Text style={[s.coverTag, tagFit(tagline, width)]} numberOfLines={3}>{tagline}</Text> : null}
           {children ? <View style={tagline ? { marginTop: 12 } : undefined}>{children}</View> : null}
         </View>
       ) : null}
@@ -334,13 +334,22 @@ export function CoverCard({ caseId, caseNumber, width, height, eyebrow, title, t
   );
 }
 
+/**
+ * W28-P: a long tagline (Turkish runs a third longer) is set a size smaller so it keeps clear of the cover's foot
+ * instead of clipping against it; the italic's descenders get their own room below the last line.
+ */
+function tagFit(tagline: string, width: number) {
+  const perLine = Math.max(12, (width - 28) / 7.6);
+  return Math.ceil(tagline.length / perLine) > 2 ? { fontSize: 14, lineHeight: 19 } : null;
+}
+
 const s = StyleSheet.create({
   cover: { borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge },
   coverHead: { position: 'absolute', left: 0, right: 0, top: 0, padding: 16 },
   coverEyebrow: { fontFamily: font.mono, fontSize: 11, lineHeight: 15, letterSpacing: 1.6, color: color.amber, textTransform: 'uppercase', flexShrink: 1, minWidth: 0 },
   coverTitle: { fontFamily: font.serif, color: color.text, marginTop: 8, letterSpacing: -0.3 },
-  coverTag: { fontFamily: font.serifItalic, fontSize: 15, lineHeight: 21, color: color.text },
-  coverFoot: { position: 'absolute', left: 0, right: 0, bottom: 0, padding: 14, backgroundColor: 'rgba(14,15,16,0.88)' },
+  coverTag: { fontFamily: font.serifItalic, fontSize: 15, lineHeight: 21, color: color.text, paddingBottom: 2, paddingRight: 2 },
+  coverFoot: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 14, paddingTop: 14, paddingBottom: 18, backgroundColor: 'rgba(14,15,16,0.88)' },
   abs: { position: 'absolute' },
   card: { borderRadius: 3, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge },
 });

@@ -252,3 +252,63 @@ test('W27-E materials: edges, ruling, corners, tag, holder, tab and stamp frame 
   // worn ink only where the ground is known
   assert.ok(m.stampFrameSvg(140, 40, '#8C2F33', '', '#F4EFE2').length > m.stampFrameSvg(140, 40).length);
 });
+
+// W28-P: Nothing Was Stolen's rooms, hand-set. Zone rectangles copied from server/cases/meteorite/scenes.ts (the client
+// may not import the server); the set dressing must never sit on a spot, and every spot keeps its footprint.
+const MT_ZONES: Record<string, [string, number, number, number, number][]> = {
+  'loc-mt-gallery': [['z-mt-cases', 0.3, 0.3, 0.4, 0.3], ['z-mt-case14', 0.72, 0.4, 0.1, 0.14], ['z-mt-firedoor', 0.86, 0.4, 0.08, 0.16], ['z-mt-sensor', 0.06, 0.08, 0.08, 0.08], ['z-mt-brunnsvik', 0.4, 0.7, 0.2, 0.14], ['z-mt-notice', 0.06, 0.74, 0.18, 0.14]],
+  'loc-mt-store': [['z-mt-panel', 0.44, 0.42, 0.08, 0.08], ['z-mt-storedoor', 0.3, 0.36, 0.12, 0.1], ['z-mt-drawer6', 0.1, 0.1, 0.14, 0.12], ['z-mt-drawer9', 0.3, 0.1, 0.14, 0.12], ['z-mt-cabinets', 0.1, 0.26, 0.34, 0.1], ['z-mt-floor', 0.48, 0.16, 0.14, 0.18], ['z-mt-fusebox', 0.7, 0.1, 0.1, 0.12], ['z-mt-bay', 0.82, 0.44, 0.12, 0.18]],
+  'loc-mt-office': [['z-mt-veradesk', 0.06, 0.08, 0.24, 0.16], ['z-mt-pc', 0.32, 0.08, 0.14, 0.12], ['z-mt-phone', 0.06, 0.28, 0.12, 0.1], ['z-mt-printer', 0.32, 0.3, 0.12, 0.12], ['z-mt-staffwall', 0.5, 0.48, 0.2, 0.06], ['z-mt-director', 0.56, 0.08, 0.36, 0.3], ['z-mt-window', 0.2, 0.4, 0.16, 0.05], ['z-mt-simondesk', 0.1, 0.62, 0.3, 0.22]],
+  'loc-mt-quay': [['z-mt-guarddesk', 0.06, 0.1, 0.24, 0.2], ['z-mt-shop', 0.36, 0.1, 0.2, 0.14], ['z-mt-baydoor', 0.66, 0.4, 0.26, 0.2]],
+  'loc-mt-workshop': [['z-mt-saw', 0.08, 0.1, 0.3, 0.24], ['z-mt-etch', 0.08, 0.42, 0.3, 0.12], ['z-mt-jobbook', 0.5, 0.1, 0.2, 0.16], ['z-mt-van', 0.5, 0.56, 0.42, 0.3]],
+};
+
+test('W28-P drawn rooms: Nothing Was Stolen is hand-set, its set dressing clear of every spot, footprints and budgets kept', () => {
+  for (const [loc, zs] of Object.entries(MT_ZONES)) {
+    const look = roomLook(loc, []);
+    const decor: { kind: string; x: number; y: number; w: number; h: number }[] = look.decor ?? [];
+    assert.ok(decor.length >= 3, `${loc}: dressed`);
+    for (const [zid, x, y, w, h] of zs) {
+      assert.notEqual(classify(look, { x, y, w, h }, [], zid), 'generic', `${loc}/${zid} is drawn as something`);
+      for (const d of decor) {
+        if (d.kind === 'room' || d.kind === 'yard') continue; // a floor under the spot, not a thing on it
+        const apart = d.x + d.w <= x || x + w <= d.x || d.y + d.h <= y || y + h <= d.y;
+        assert.ok(apart, `${loc}: ${d.kind} at ${d.x},${d.y} sits on ${zid}`);
+      }
+    }
+    for (const d of decor) assert.ok(d.x >= 0 && d.y >= 0 && d.x + d.w <= 1 && d.y + d.h <= 1, `${loc}: ${d.kind} inside the plate`);
+    const sc: PlanScene = {
+      locationId: loc, name: loc,
+      plan: [...box(0.04, 0.06, 0.96, 0.94), ...zs.map(([, x, y, w, h]) => ({ t: 'rect' as const, x, y, w, h, label: 'X' }))],
+      zones: zs.map(([id, x, y, w, h]) => ({ id, label: id, shape: { kind: 'rect' as const, x, y, w, h }, reveal: 'visible' })),
+    };
+    const svg = planSvg(sc);
+    wellFormed(svg);
+    const r = (v: number) => String(Math.round(v * 10) / 10);
+    for (const [zid, x, y, w, h] of zs) assert.ok(svg.includes(`x="${r(x * 1000)}" y="${r(y * 820)}" width="${r(w * 1000)}" height="${r(h * 820)}"`), `${loc}/${zid} footprint`);
+    assert.ok(svg.length < 90_000, `${loc}: ${svg.length} bytes`);
+    assert.ok(elements(svg) < 600, `${loc}: ${elements(svg)} elements`);
+    for (const [zid] of zs) wellFormed(detailSvg(sc, zid, { index: 1 }));
+  }
+});
+
+test('W28-P busts: lit faces in their own colours, four stages apart even in a face crop, spectacles of their own kind', () => {
+  // each stage changes the wall, the lamp and the posture, so a 56 px circle still tells them apart
+  const crops = STAGES.map((stage) => bustSvg('simon', { stage, crop: 'face' }));
+  assert.equal(new Set(crops).size, 4);
+  const wall = (svg: string) => svg.match(/<rect width="300" height="400" fill="(#[0-9a-f]{6})"/)?.[1];
+  assert.equal(new Set(crops.map(wall)).size, 4, 'a different wall light per stage');
+  // the person's own colours from the case's portrait notes
+  assert.ok(bustSvg('nora').includes('#6E2A30'), 'her burgundy scarf');
+  assert.ok(bustSvg('astrid').includes('#A47E52'), 'her camel coat');
+  assert.ok(bustSvg('arne').includes('#B8962E'), 'his yellow oilskin');
+  // glasses work: round rims for Simon, half-moons for Ingrid, pushed up for Gunnar, none for Nora
+  assert.ok(/<ellipse[^>]+rx="10.5" ry="10.5"/.test(bustSvg('simon')), 'round rims');
+  assert.ok(/h20q0 9 -10 9q-10 0 -10 -9z/.test(bustSvg('ingrid')), 'half-moons');
+  assert.ok(!/rx="10.5" ry="10.5"|h20q0 9/.test(bustSvg('nora')));
+  // the sweat beads come with strain, the tear with breaking
+  const bead = /q-3 5 0 7.5q3 -2.5 0 -7.5z/g;
+  assert.equal((bustSvg('simon', { stage: 'composed' }).match(bead) ?? []).length, 0);
+  assert.equal((bustSvg('simon', { stage: 'strained' }).match(bead) ?? []).length, 2);
+  assert.equal((bustSvg('simon', { stage: 'breaking' }).match(bead) ?? []).length, 3);
+});
