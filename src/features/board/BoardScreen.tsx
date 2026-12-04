@@ -18,14 +18,19 @@ import {
   buildBoard, cardCamera, clampPan, fitCamera, focusSet, G, hitCard, hitSlot, MAX_SCALE, minScale, navHref, neighbourhood, panRange,
   type Board, type BoardCard, type BoardNav,
 } from './model';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CorkLayer, StringsLayer } from './Cork';
 import { CardShadow, CardView, PinIn, Timeline, upper } from './Cards';
 
 /** Per session, the cards already pinned on this run (new ones pin in) and where the camera was. */
 const seenBy = new Map<string, Set<string>>();
+/** W27-C: per session, the strings already tied on this run (new ones twang in) */
+const seenLinksBy = new Map<string, Set<string>>();
 const cameraBy = new Map<string, { s: number; x: number; y: number }>();
 
 const clampOffset = clampPan;
+/** the engraved glyph on a brass knob */
+const KNOB_INK = '#2E200B';
 
 export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate }) {
   const board = useMemo(() => buildBoard(view), [view]);
@@ -45,6 +50,23 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
     const seen = seenBy.get(view.sessionId) ?? new Set<string>();
     board.cards.forEach((c) => seen.add(c.id));
     seenBy.set(view.sessionId, seen);
+  }, [board, view.sessionId]);
+
+  // ── which strings twang in: tied since the board was last on screen (first visit: those touching a new card), each
+  // just after the later of its two cards has pinned in
+  const twang = useMemo(() => {
+    const seen = seenLinksBy.get(view.sessionId);
+    const out = new Map<string, number>();
+    for (const l of board.links) {
+      const fresh = seen ? !seen.has(l.id) : animate.has(l.from) || animate.has(l.to);
+      if (fresh) out.set(l.id, Math.max(animate.get(l.from) ?? 0, animate.get(l.to) ?? 0) + 420 + Math.min(out.size, 10) * 40);
+    }
+    return out;
+  }, [board, animate, view.sessionId]);
+  useEffect(() => {
+    const seen = seenLinksBy.get(view.sessionId) ?? new Set<string>();
+    board.links.forEach((l) => seen.add(l.id));
+    seenLinksBy.set(view.sessionId, seen);
   }, [board, view.sessionId]);
 
   // ── camera
@@ -268,7 +290,11 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
       <View style={s.head}>
         <View style={s.headRow}>
           <Text style={s.title} numberOfLines={1}>{t('board.title')}</Text>
-          <Text style={s.count} numberOfLines={1}>{t('board.strings', { n: ownStrings })}</Text>
+          {/* W27-C: the count is a paper tag with a knot of red thread, not an orange readout */}
+          <View style={s.countTag}>
+            <View style={s.countKnot} />
+            <Text style={s.count} numberOfLines={1}>{t('board.strings', { n: ownStrings })}</Text>
+          </View>
         </View>
         <Text style={s.assist} numberOfLines={1}>{t(board.detective ? 'board.detective' : 'board.guided')}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
@@ -296,7 +322,7 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
           <GestureDetector gesture={gesture}>
             <View style={StyleSheet.absoluteFill} collapsable={false}>
               <Animated.View style={[{ width: board.width, height: board.height, transformOrigin: [0, 0, 0] }, camStyle]}>
-                <BoardSurface board={board} view={view} t={t} animate={animate} dimmed={dimmed} lit={lens?.links ?? null} victimLabel={victimLabel} empty={empty} onCard={setSelected} />
+                <BoardSurface board={board} view={view} t={t} animate={animate} twang={twang} dimmed={dimmed} lit={lens?.links ?? null} victimLabel={victimLabel} empty={empty} onCard={setSelected} />
               </Animated.View>
             </View>
           </GestureDetector>
@@ -313,15 +339,15 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
 }
 
 /** Everything drawn in board units (moves with the camera). */
-function BoardSurface({ board, view, t, animate, dimmed, lit, victimLabel, empty, onCard }: {
-  board: Board; view: InvestigationView; t: Translate; animate: Map<string, number>; dimmed: Set<string> | null; lit: Set<string> | null;
+function BoardSurface({ board, view, t, animate, twang, dimmed, lit, victimLabel, empty, onCard }: {
+  board: Board; view: InvestigationView; t: Translate; animate: Map<string, number>; twang: Map<string, number>; dimmed: Set<string> | null; lit: Set<string> | null;
   victimLabel: string; empty: boolean; onCard: (id: string) => void;
 }) {
   const label = (key: string) => t(`board.section.${key}`);
   return (
     <View style={{ width: board.width, height: board.height }}>
       <CorkLayer width={board.width} height={board.height} />
-      <StringsLayer board={board} lit={lit} dimmed={dimmed} layer="under" />
+      <StringsLayer board={board} lit={lit} dimmed={dimmed} layer="under" twang={twang} />
       <Text style={[s.caseNo]} numberOfLines={1}>{view.case.caseNumber} · {view.case.title}</Text>
       {board.sections.map((sec) => (
         <View key={sec.key} style={[s.label, { top: sec.y, left: G.margin - 6 }]} pointerEvents="none">
@@ -355,14 +381,27 @@ function ZoomButton({ icon, label, onPress, on }: { icon: 'plus' | 'minus' | 'fi
   return (
     <Pressable
       onPress={() => { tap(); onPress(); }}
-      style={[s.zoomBtn, on && s.zoomOn]}
+      style={({ pressed }) => [s.zoomBtn, pressed && { transform: [{ scale: 0.94 }, { rotate: '18deg' }] }]}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={on === undefined ? undefined : { selected: on }}
       hitSlop={4}
     >
-      {icon === 'plus' ? <Icon name="plus" size={18} tint={color.text} />
-        : icon === 'minus' ? <View style={{ width: 13, height: 1.6, backgroundColor: color.text }} />
+      {/* W27-C: a brass knob on the board's frame (radial brass, a knurled rim, the glyph engraved dark) */}
+      <Svg width={40} height={40} style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Defs>
+          <RadialGradient id="knob" cx="38%" cy="32%" rx="70%" ry="70%">
+            <Stop offset="0" stopColor="#F4DDA2" />
+            <Stop offset="0.5" stopColor="#C69A4E" />
+            <Stop offset="1" stopColor="#5E4216" />
+          </RadialGradient>
+        </Defs>
+        <Circle cx={20} cy={21.5} r={18.5} fill="rgba(0,0,0,0.45)" />
+        <Circle cx={20} cy={20} r={18.5} fill="url(#knob)" stroke={on ? '#B4492E' : '#3E2B0E'} strokeWidth={on ? 1.6 : 0.8} />
+        <Circle cx={20} cy={20} r={14.5} fill="none" stroke="rgba(62,43,14,0.45)" strokeWidth={0.8} strokeDasharray="1.2 1.6" />
+      </Svg>
+      {icon === 'plus' ? <View style={{ width: 13, height: 13, alignItems: 'center', justifyContent: 'center' }}><View style={{ position: 'absolute', width: 13, height: 2, backgroundColor: KNOB_INK }} /><View style={{ position: 'absolute', width: 2, height: 13, backgroundColor: KNOB_INK }} /></View>
+        : icon === 'minus' ? <View style={{ width: 13, height: 2, backgroundColor: KNOB_INK }} />
           : <FitGlyph in={!!on} />}
     </Pressable>
   );
@@ -370,7 +409,7 @@ function ZoomButton({ icon, label, onPress, on }: { icon: 'plus' | 'minus' | 'fi
 
 /** Four corner marks: pointing out (the whole board), or, once fitted, pointing in (back to where you were). */
 function FitGlyph({ in: inward }: { in: boolean }) {
-  const c = inward ? '#E9B48F' : color.text;
+  const c = inward ? '#7A2614' : KNOB_INK;
   const w = 1.6;
   return (
     <View style={{ width: 16, height: 16 }}>
@@ -477,7 +516,12 @@ const s = StyleSheet.create({
   head: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: 6, backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border },
   headRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm },
   title: { fontFamily: font.serif, fontSize: 21, color: color.text, flexShrink: 1 },
-  count: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1, color: '#D07A5E' },
+  countTag: {
+    flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: color.paper, paddingHorizontal: 8, paddingVertical: 3,
+    borderRadius: 2, transform: [{ rotate: '1.5deg' }], borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge,
+  },
+  countKnot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#B4492E' },
+  count: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 0.6, color: color.ink },
   assist: { fontFamily: font.sans, fontSize: 12, color: color.textFaint, marginTop: 1 },
   chips: { gap: 6, paddingTop: 8, paddingRight: space.lg },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, minHeight: 32, borderRadius: 16, borderWidth: 1, borderColor: color.border },
@@ -491,11 +535,7 @@ const s = StyleSheet.create({
   labelText: { fontFamily: font.serifItalic, fontSize: 22, color: '#EADCBD', opacity: 0.9, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } },
   emptyText: { position: 'absolute', fontFamily: font.serifItalic, fontSize: 17, lineHeight: 24, color: '#EADCBD', opacity: 0.8 },
   zoom: { position: 'absolute', right: 12, top: 12, gap: 8 },
-  zoomOn: { borderColor: '#B4492E', backgroundColor: 'rgba(58,30,22,0.92)' },
-  zoomBtn: {
-    width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center',
-    backgroundColor: 'rgba(17,19,21,0.82)', borderWidth: 1, borderColor: color.border,
-  },
+  zoomBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   sheet: {
     position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: color.paper, borderRadius: 3, padding: space.md,
     borderWidth: 1, borderColor: color.paperEdge, maxWidth: 560, alignSelf: 'center',

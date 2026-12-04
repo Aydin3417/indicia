@@ -306,9 +306,12 @@ const SHOTS: Shot[] = [
       await dismissNotes(b, locale);
       await b.click(title, { scroll: true });
       await wait(1200);
-      await b.click(locale === 'tr' ? 'Dosyala' : 'File deduction', { exact: true });
-      await wait(700);
-      await b.click(locale === 'tr' ? 'Dosyala' : 'File it', { exact: true });
+      // W27-C: filing is a press-and-hold stamp (half a second)
+      const hold = await b.locate('deduction-hold');
+      if (!hold) throw new Error('no filing stamp on screen');
+      await b.dragHold(hold.x, hold.y, hold.x + 1, hold.y, 2);
+      await wait(800);
+      await b.up(hold.x + 1, hold.y);
       await wait(1400);
     },
   },

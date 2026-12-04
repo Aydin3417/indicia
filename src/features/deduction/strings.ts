@@ -69,6 +69,11 @@ const en = {
   'deduction.timeline.down': 'Move down',
   'deduction.timeline.setAside': 'Set aside',
   'deduction.timeline.bringBack': 'Put back',
+  // W27-C: the brass counter, the hold-to-stamp, the cards on the table
+  'deduction.plate': 'deductions toward the proof star · {total} questions in the case',
+  'deduction.plateWon': 'enough for the proof star, if the confrontation holds',
+  'deduction.holdHint': 'Hold the stamp down to file',
+  'deduction.tableHint': 'Takes the card back so you can choose again',
 };
 
 const tr: Record<keyof typeof en, string> = {
@@ -139,6 +144,10 @@ const tr: Record<keyof typeof en, string> = {
   'deduction.timeline.down': 'Aşağı al',
   'deduction.timeline.setAside': 'Kenara ayır',
   'deduction.timeline.bringBack': 'Geri koy',
+  'deduction.plate': 'kanıt yıldızı için gereken çıkarım · dosyada {total} soru var',
+  'deduction.plateWon': 'kanıt yıldızına yeter, yüzleşme de tutarsa',
+  'deduction.holdHint': 'Dosyalamak için damgayı basılı tut',
+  'deduction.tableHint': 'Kartı geri alır, yeniden seçersin',
 };
 
 export const strings = { en, tr };

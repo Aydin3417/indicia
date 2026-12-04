@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { router, useFocusEffect } from 'expo-router';
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import type { DeductionBlankView, DeductionView, InvestigationView, V2Event } from '../../../shared/api';
 import { color, font, radius, space } from '../../theme/tokens';
 import { Textured } from '../../art/components';
 import { Thump } from '../../feel/juice';
-import { Btn, Chip, Eyebrow, LandingStamp, LangRoot, MoreText, NewDot, Rise, duration, feel, fmt, useShake, type AnyChip } from './kit';
+import { Eyebrow, LandingStamp, LangRoot, MoreText, Rise, duration, feel, fmt, useShake, type AnyChip } from './kit';
 import { chipIndex, chipsForBlank, flowUnits, labelFor, sentence, tokenize } from './chips';
 import { Timeline } from './Timeline';
 import { useCoachAnchor, useCollapseOnScroll } from '../desk/chrome';
@@ -18,6 +18,10 @@ import type { DeepLink } from '../desk/deepLink';
 import { draftKey, hydrateSessionMemory, useSessionMemory, type Draft } from '../../state/session';
 import { failureText, isOk, type Act, type DeductionBookProps, type Translate } from './types';
 import { nothingElseOpen } from '../ftue/ftue';
+import { BrassCounter, HandCard, HandTab, InkLink, QuestionCard } from './Paperwork';
+import { HoldStamp } from './HoldStamp';
+import { MarginTick } from '../notebook/Paper';
+import { useReduceMotion } from '../../feel/juice';
 
 type ViewRef = ComponentRef<typeof View>;
 
@@ -91,15 +95,20 @@ function Book({ view, t, announced, marked, onOpen }: {
       <Text style={s.h1}>{t('deduction.title')}</Text>
       <Text style={s.sub}>{fmt(t('deduction.counts'), { open: openQs.length, done: done.length, total: view.deductionsTotal })}</Text>
       {view.proofStar ? (
-        <Text style={s.proofLine} testID="deduction-proof-line">
-          {fmt(t(view.proofStar.deductionsConfirmed >= view.proofStar.deductionsNeeded ? 'deduction.proofStarWon' : 'deduction.proofStar'), { done: view.proofStar.deductionsConfirmed, need: view.proofStar.deductionsNeeded, total: view.proofStar.deductionsTotal })}
-        </Text>
+        <BrassCounter
+          testID="deduction-proof-line"
+          done={view.proofStar.deductionsConfirmed}
+          need={view.proofStar.deductionsNeeded}
+          won={view.proofStar.deductionsConfirmed >= view.proofStar.deductionsNeeded}
+          caption={fmt(t(view.proofStar.deductionsConfirmed >= view.proofStar.deductionsNeeded ? 'deduction.plateWon' : 'deduction.plate'), { total: view.proofStar.deductionsTotal })}
+        />
       ) : null}
 
       {fresh.length ? (
         <Rise style={s.announce}>
           {/* the titles are on the question cards right below (ui.md B4: said once, not twice) */}
-          <Eyebrow tint={color.amber}>{fresh.length === 1 ? t('deduction.newOne') : fmt(t('deduction.newMany'), { n: fresh.length })}</Eyebrow>
+          <MarginTick size={13} />
+          <Text style={s.announceText}>{fresh.length === 1 ? t('deduction.newOne') : fmt(t('deduction.newMany'), { n: fresh.length })}</Text>
         </Rise>
       ) : null}
 
@@ -116,22 +125,24 @@ function Book({ view, t, announced, marked, onOpen }: {
               onPress={() => { feel('light'); onOpen(d.id); }}
               accessibilityRole="button"
               accessibilityLabel={d.title}
-              style={({ pressed }) => [s.qCard, pressed && { opacity: 0.85 }]}
+              accessibilityHint={sentence(view, d, '…', index)}
+              style={({ pressed }) => [{ transform: [{ translateY: pressed ? 1 : 0 }, { scale: pressed ? 0.99 : 1 }] }]}
             >
-              <View style={s.qHead}>
-                <Text style={s.qTitle}>{d.title}</Text>
-                {d.isNew || announced.includes(d.id) ? <NewDot label={t('deduction.new')} /> : null}
-              </View>
-              <Text style={s.qPrompt} numberOfLines={3}>
-                {d.kind === 'timeline' ? d.prompt : sentence(view, d, '＿＿＿', index)}
-              </Text>
-              {/* wave 7 (CONTRACT_V2 §16): the notebook cannot complete this yet — a muted "not yet", filing stays open */}
-              {d.notYet ? <Text style={s.notYet} numberOfLines={3} testID={`not-yet-${d.id}`}>{d.notYet}</Text> : null}
-              <View style={s.qFoot}>
-                <Text style={s.qMeta}>{d.kind === 'timeline' ? fmt(t('deduction.cards'), { n: d.cards?.length ?? 0 }) : fmt(t((d.blanks?.length ?? 0) === 1 ? 'deduction.blank1' : 'deduction.blanks'), { n: d.blanks?.length ?? 0 })}</Text>
-                {d.attempts ? <Text style={[s.qMeta, { color: color.burgundyBright }]}>{fmt(t(d.attempts === 1 ? 'deduction.attempt' : 'deduction.attempts'), { n: d.attempts })}</Text> : null}
-              </View>
-              {d.nudge ? <Text style={s.nudge} numberOfLines={2}>{d.nudge}</Text> : null}
+              <QuestionCard
+                view={view}
+                d={d}
+                index={index}
+                tilt={i % 2 ? 0.45 : -0.35}
+                typeLabel={(b) => b.label || t(`deduction.type.${b.type}`)}
+                title={d.title}
+                fresh={d.isNew || announced.includes(d.id)}
+                freshMark={<View accessibilityLabel={t('deduction.new')}><MarginTick size={14} /></View>}
+                meta={d.kind === 'timeline' ? fmt(t('deduction.cards'), { n: d.cards?.length ?? 0 }) : fmt(t((d.blanks?.length ?? 0) === 1 ? 'deduction.blank1' : 'deduction.blanks'), { n: d.blanks?.length ?? 0 })}
+                attempts={d.attempts ? fmt(t(d.attempts === 1 ? 'deduction.attempt' : 'deduction.attempts'), { n: d.attempts }) : undefined}
+                // wave 7 (CONTRACT_V2 §16): the notebook cannot complete this yet — a muted "not yet", filing stays open
+                notYet={d.notYet ? <Text style={s.notYetPaper} numberOfLines={3} testID={`not-yet-${d.id}`}>{d.notYet}</Text> : null}
+                nudge={d.nudge}
+              />
             </Pressable>
             </Mark>
             </View>
@@ -211,7 +222,6 @@ function Question({ view, d, act, t, onBack, onOpen }: {
   // the server sends the cards in a stable shuffle (never the solution order), so they start as given
   const [order, setOrder] = useState<string[]>(() => (d.cards ?? []).map((c) => c.id));
   const [outlier, setOutlier] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [outcome, setOutcome] = useState<Outcome | null>(null);
   // wave 8: the arrangement the server just refused — filing it again unchanged would only cost another 30 min
@@ -287,7 +297,6 @@ function Question({ view, d, act, t, onBack, onOpen }: {
 
   const place = (blankId: string, value: string) => {
     setOutcome(null);
-    setConfirming(false);
     const next = { ...fills, [blankId]: value };
     setFills(next);
     remember({ fills: next });
@@ -298,7 +307,6 @@ function Question({ view, d, act, t, onBack, onOpen }: {
   };
   const clear = (blankId: string) => {
     setOutcome(null);
-    setConfirming(false);
     const { [blankId]: _drop, ...rest } = fills;
     setFills(rest);
     remember({ fills: rest });
@@ -306,9 +314,12 @@ function Question({ view, d, act, t, onBack, onOpen }: {
     setReopened(false);
   };
 
+  // W27-C: the moment the stamp comes down, the filled blanks light up one by one (the reasoning read back once)
+  // while the desk answers; on a phone that is the wait for the server, so the verdict lands right after
+  const [readBack, setReadBack] = useState(0);
   const file = async () => {
     setBusy(true);
-    setConfirming(false);
+    if (d.kind !== 'timeline') setReadBack(Date.now());
     const body = d.kind === 'timeline'
       ? { deductionId: d.id, order, ...(d.hasOutlier ? { outlier } : {}) }
       : { deductionId: d.id, fills };
@@ -363,7 +374,7 @@ function Question({ view, d, act, t, onBack, onOpen }: {
 
   return (
     <View style={{ flex: 1 }}>
-      <ScrollView ref={scrollRef} contentContainerStyle={[s.page, { paddingBottom: 140 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+      <ScrollView ref={scrollRef} contentContainerStyle={[s.page, { paddingBottom: 200 }]} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
         <Pressable onPress={onBack} hitSlop={10} accessibilityRole="button" style={s.back}>
           <Text style={s.backText}>‹ {t('deduction.backToBook')}</Text>
         </Pressable>
@@ -390,7 +401,7 @@ function Question({ view, d, act, t, onBack, onOpen }: {
                   hasOutlier={!!d.hasOutlier}
                   locked={confirmed || busy}
                   t={t}
-                  onChange={(o, out) => { setOutcome(null); setConfirming(false); setOrder(o); setOutlier(out); remember({ order: o, outlier: out }); }}
+                  onChange={(o, out) => { setOutcome(null); setOrder(o); setOutlier(out); remember({ order: o, outlier: out }); }}
                 />
               </Animated.View>
             )}
@@ -414,6 +425,7 @@ function Question({ view, d, act, t, onBack, onOpen }: {
                       active={!confirmed && !settled && active === b.id}
                       hover={hoverSlot === b.id}
                       locked={confirmed}
+                      glow={readBack ? { at: blanks.indexOf(b) * GLOW_STEP, key: readBack } : undefined}
                       onPress={() => { if (confirmed) return; setActive(b.id); setReopened(true); feel('light'); }}
                       onClear={() => clear(b.id)}
                       clearLabel={t('deduction.clear')}
@@ -441,26 +453,54 @@ function Question({ view, d, act, t, onBack, onOpen }: {
             {outcome ? <OutcomePanel view={view} id={d.id} outcome={outcome} t={t} onOpen={onOpen} onBack={onBack} /> : null}
 
             {!confirmed && settled && !outcome ? (
-              <Text style={[s.trayHint, { marginTop: space.md, textAlign: 'center' }]} testID="question-ready">{t('deduction.readyToFile')}</Text>
+              // W27-C: every blank is filled: the cards that went in lie on the table under the sheet; tap one to
+              // take it back and choose again
+              <View style={{ marginTop: space.lg }}>
+                <Text style={[s.trayHint, { textAlign: 'center' }]} testID="question-ready">{t('deduction.readyToFile')}</Text>
+                <View style={s.table}>
+                  {blanks.map((b, i) => {
+                    const v = fills[b.id];
+                    if (!v) return null;
+                    const chip: AnyChip = index.get(v) ?? { type: b.type, id: v, label: labelFor(view, b, v, index) };
+                    const what = b.label || t(`deduction.type.${b.type}`);
+                    const wide = b.type === 'fact' || b.type === 'evidence';
+                    return (
+                      <Pressable
+                        key={b.id}
+                        onPress={() => { setActive(b.id); setReopened(true); feel('light'); }}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${what}: ${chip.label}`}
+                        accessibilityHint={t('deduction.tableHint')}
+                        style={wide ? s.tableWide : s.tableSmall}
+                      >
+                        <Text style={s.tableKey}>{what}</Text>
+                        <HandCard chip={chip} n={i} compact={!wide} />
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
             ) : null}
             {!confirmed && activeBlank && !settled ? (
+              // W27-C: the candidates as a hand of index cards on the table under the sheet
               <View style={{ marginTop: space.xl }}>
-                <Eyebrow>{fmt(t('deduction.trayFor'), { what: activeBlank.label || t(`deduction.type.${activeBlank.type}`) })}</Eyebrow>
+                <Text style={s.handHead}>{fmt(t('deduction.trayFor'), { what: activeBlank.label || t(`deduction.type.${activeBlank.type}`) })}</Text>
                 <Text style={s.trayHint}>{Platform.OS === 'web' ? t('deduction.trayHintWeb') : t('deduction.trayHint')}</Text>
                 {activeBlank.type === 'fact' ? (
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.filterRow}>
-                    <FilterPill label={t('deduction.filterAll')} on={!personFilter} onPress={() => setPersonFilter(null)} />
+                    <HandTab label={t('deduction.filterAll')} on={!personFilter} onPress={() => setPersonFilter(null)} />
                     {people.filter((p) => view.notebook.facts.some((f) => f.about.includes(p.id))).map((p) => (
-                      <FilterPill key={p.id} label={p.label.split(' ')[0]} on={personFilter === p.id} onPress={() => setPersonFilter(personFilter === p.id ? null : p.id)} />
+                      <HandTab key={p.id} label={p.label.split(' ')[0]} on={personFilter === p.id} onPress={() => setPersonFilter(personFilter === p.id ? null : p.id)} />
                     ))}
                   </ScrollView>
                 ) : null}
                 <View style={[s.tray, activeBlank.type === 'time' || activeBlank.type === 'person' || activeBlank.type === 'choice' ? s.trayWrap : null]}>
                   {tray.length === 0 ? <Text style={s.empty}>{t('deduction.trayEmpty')}</Text> : null}
-                  {tray.map((c) => (
+                  {tray.map((c, i) => (
                     <DragChip
                       key={c.id}
                       chip={c}
+                      n={i}
                       used={used.has(c.id)}
                       compact={activeBlank.type === 'time' || activeBlank.type === 'person' || activeBlank.type === 'choice'}
                       onTap={() => place(activeBlank.id, c.id)}
@@ -484,64 +524,62 @@ function Question({ view, d, act, t, onBack, onOpen }: {
 
       {!confirmed && canFile ? (
         <View style={s.footer}>
-          {confirming ? (
-            <Rise distance={6}>
-              <Text style={s.confirmText}>
-                {late || short ? triesLine : fmt(t('deduction.confirmCost'), { cost: duration(t, 'deduction', wrongCost), left: duration(t, 'deduction', view.clock.remainingToday) })}
-              </Text>
-              <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.sm }}>
-                <Btn label={t('deduction.notYet')} kind="secondary" onPress={() => setConfirming(false)} style={{ flex: 1 }} />
-                <Btn label={t('deduction.fileNow')} onPress={file} busy={busy} style={{ flex: 1.4 }} />
-              </View>
-            </Rise>
-          ) : (
-            <>
-              <Text style={s.costLine}>
-                {sameAsRefused ? t('deduction.sameAsRefused') : complete ? (late || short ? triesLine : fmt(t('deduction.costLine'), { cost: duration(t, 'deduction', wrongCost) })) : t(d.kind === 'timeline' ? 'deduction.setAsideFirst' : 'deduction.fillAll')}
-              </Text>
-              <Btn
-                label={t('deduction.file')}
-                onPress={() => { setConfirming(true); feel('medium'); }}
-                disabled={!complete || busy || sameAsRefused}
-                busy={busy}
-                style={complete && !sameAsRefused ? s.fileReady : null}
-              />
-            </>
-          )}
+          <Text style={s.costLine}>
+            {sameAsRefused ? t('deduction.sameAsRefused') : complete ? (late || short ? triesLine : fmt(t('deduction.confirmCost'), { cost: duration(t, 'deduction', wrongCost), left: duration(t, 'deduction', view.clock.remainingToday) })) : t(d.kind === 'timeline' ? 'deduction.setAsideFirst' : 'deduction.fillAll')}
+          </Text>
+          {/* W27-C: filing is stamping the form: press and hold for half a second; let go early and nothing is filed */}
+          <HoldStamp
+            label={t('deduction.file')}
+            hint={t('deduction.holdHint')}
+            onFiled={file}
+            disabled={!complete || busy || sameAsRefused}
+            busy={busy}
+            testID="deduction-hold"
+          />
         </View>
       ) : null}
     </View>
   );
 }
 
-function FilterPill({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={() => { feel('light'); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }} style={[s.pill, on && s.pillOn]}>
-      <Text style={[s.pillText, on && { color: color.text }]}>{label}</Text>
-    </Pressable>
-  );
-}
+/** how far apart the filled blanks light up before the CONFIRMED stamp lands (ms); four blanks fit in the stamp's fall */
+const GLOW_STEP = 55;
 
-function Slot({ refFn, blank, label, typeLabel, active, hover, locked, onPress, onClear, clearLabel }: {
+/**
+ * A blank in the sentence, written in on a line (W27-C): empty, it is a dashed line with what goes there pencilled
+ * on it; filled, the answer is written in ink on a solid line, with a small × to rub it out. `glow` lights the
+ * filled answer for a moment (`at` ms after filing; `key` replays it), so the reasoning reads itself back before the
+ * verdict lands.
+ */
+function Slot({ refFn, blank: _blank, label, typeLabel, active, hover, locked, glow: glowAt, onPress, onClear, clearLabel }: {
   refFn: (n: ViewRef | null) => void; blank: DeductionBlankView; label?: string; typeLabel: string; active: boolean; hover: boolean; locked: boolean;
-  onPress: () => void; onClear: () => void; clearLabel: string;
+  glow?: { at: number; key: number }; onPress: () => void; onClear: () => void; clearLabel: string;
 }) {
+  const reduce = useReduceMotion();
+  const g = useSharedValue(0);
+  useEffect(() => {
+    if (!glowAt) return;
+    g.value = withDelay(glowAt.at, withSequence(withTiming(1, { duration: reduce ? 60 : 110 }), withTiming(0, { duration: reduce ? 200 : 620 })));
+  }, [glowAt?.key, glowAt?.at, g, reduce]);
+  const glow = useAnimatedStyle(() => ({ opacity: g.value }));
   return (
     <View
       ref={refFn}
       collapsable={false}
       style={[{ maxWidth: '100%' }, s.slot, label ? s.slotFilled : null, active && s.slotActive, hover && s.slotHover, locked && s.slotLocked]}
     >
+      <Animated.View pointerEvents="none" style={[s.slotGlow, glow]} />
       <Pressable
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={label ? `${typeLabel}: ${label}` : typeLabel}
-        style={{ flexShrink: 1, minHeight: 22, justifyContent: 'center' }}
+        style={{ flexShrink: 1, minHeight: 30, justifyContent: 'center' }}
+        hitSlop={{ top: 7, bottom: 7 }}
       >
-        {label ? <Text style={s.slotValue}>{label}</Text> : <Text style={s.slotType}>{typeLabel}</Text>}
+        {label ? <Text style={s.slotValue}>{label}</Text> : <Text style={[s.slotType, active && { color: color.stamp }]}>{typeLabel}</Text>}
       </Pressable>
       {label && !locked ? (
-        <Pressable onPress={onClear} hitSlop={12} accessibilityRole="button" accessibilityLabel={clearLabel} style={s.slotClear}>
+        <Pressable onPress={onClear} hitSlop={14} accessibilityRole="button" accessibilityLabel={clearLabel} style={s.slotClear}>
           <Text style={s.slotClearText}>×</Text>
         </Pressable>
       ) : null}
@@ -550,8 +588,8 @@ function Slot({ refFn, blank, label, typeLabel, active, hover, locked, onPress, 
 }
 
 /** A chip in the tray: tap to place it in the active blank, or drag it onto any blank of its type. */
-function DragChip({ chip, used, compact, onTap, onStart, onMove, onDrop }: {
-  chip: AnyChip; used: boolean; compact?: boolean; onTap: () => void; onStart: () => void; onMove: (x: number, y: number) => void; onDrop: (x: number, y: number) => void;
+function DragChip({ chip, n, used, compact, onTap, onStart, onMove, onDrop }: {
+  chip: AnyChip; n: number; used: boolean; compact?: boolean; onTap: () => void; onStart: () => void; onMove: (x: number, y: number) => void; onDrop: (x: number, y: number) => void;
 }) {
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
@@ -578,7 +616,14 @@ function DragChip({ chip, used, compact, onTap, onStart, onMove, onDrop }: {
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[st, dragging && s.dragging, compact ? null : { alignSelf: 'stretch' }]}>
-        <Chip chip={chip} onPress={() => { if (Date.now() - droppedAt.current > 300) onTap(); }} dim={used} lines={compact ? 1 : 3} />
+        <Pressable
+          onPress={() => { if (Date.now() - droppedAt.current > 300) { feel('light'); onTap(); } }}
+          accessibilityRole="button"
+          accessibilityLabel={chip.label}
+          style={({ pressed }) => ({ transform: [{ translateY: pressed ? -2 : 0 }] })}
+        >
+          <HandCard chip={chip} n={n} used={used} compact={compact} lifted={dragging} />
+        </Pressable>
       </Animated.View>
     </GestureDetector>
   );
@@ -631,10 +676,10 @@ function OutcomePanel({ view, id, outcome, t, onOpen, onBack }: {
         {/* W24-F (PLAYTEST_V12 #5): with no other question open the book is empty; the next move is in the case */}
         {!newQs.length && nothingElseOpen(view.deductions, id) && view.phase === 'investigating' ? (
           <>
-            <Btn label={t('w24f.deduction.toCase')} kind="paper" onPress={() => router.navigate(`/desk/${view.sessionId}` as never)} />
-            <Btn label={t('deduction.backToBook')} kind="ghost" small onPress={onBack} />
+            <InkLink strong label={t('w24f.deduction.toCase')} onPress={() => router.navigate(`/desk/${view.sessionId}` as never)} />
+            <InkLink label={t('deduction.backToBook')} onPress={onBack} />
           </>
-        ) : <Btn label={t('deduction.backToBook')} kind="paper" onPress={onBack} />}
+        ) : <InkLink strong label={t('deduction.backToBook')} onPress={onBack} />}
       </Rise>
     </Thump>
   );
@@ -650,19 +695,15 @@ const s = StyleSheet.create({
   page: { padding: space.lg, paddingBottom: space.xxxl },
   h1: { fontFamily: font.serif, fontSize: 26, lineHeight: 31, color: color.text, marginTop: 4 },
   sub: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.textDim, marginTop: 4 },
-  proofLine: { fontFamily: font.mono, fontSize: 11.5, letterSpacing: 0.4, lineHeight: 17, color: color.amber, marginTop: 6 },
   empty: { fontFamily: font.sans, fontSize: 14, color: color.textFaint, paddingVertical: space.sm },
-  announce: { marginTop: space.lg, borderLeftWidth: 2, borderLeftColor: color.amber, paddingLeft: space.md, paddingVertical: 4, gap: 4 },
-  announceItem: { fontFamily: font.serif, fontSize: 18, color: color.text },
-  qCard: { backgroundColor: 'rgba(27,31,34,0.92)', borderColor: color.borderSoft, borderWidth: 1, borderRadius: radius.md, padding: space.lg, gap: 6 },
-  qHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
-  qTitle: { fontFamily: font.serif, fontSize: 19, color: color.text, flex: 1 },
-  qPrompt: { fontFamily: font.sans, fontSize: 14, lineHeight: 21, color: color.textDim },
-  qFoot: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 2 },
-  qMeta: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.8, color: color.textFaint },
-  locked: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderStyle: 'dashed', borderColor: color.border, borderRadius: radius.md, padding: space.lg },
+  // a new question: a red pencil tick and a pencilled line, not a boxed banner
+  announce: { marginTop: space.lg, flexDirection: 'row', alignItems: 'center', gap: 8 },
+  announceText: { fontFamily: font.serifItalic, fontSize: 16, color: '#D9B98A' },
+  notYetPaper: { fontFamily: font.serifItalic, fontSize: 13.5, lineHeight: 19, color: '#77736A', marginTop: 6 },
+  // the next card is not written yet: an empty card outline at the back of the stack
+  locked: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(207,200,184,0.28)', borderRadius: 2, padding: space.lg, marginTop: space.sm },
   lockGlyph: { fontFamily: font.mono, fontSize: 18, color: color.textFaint },
-  lockText: { flex: 1, fontFamily: font.sans, fontSize: 13, lineHeight: 19, color: color.textFaint },
+  lockText: { flex: 1, fontFamily: font.serifItalic, fontSize: 14.5, lineHeight: 20, color: color.textFaint },
   reasoning: { marginTop: space.md, backgroundColor: color.paper, borderRadius: radius.sm, borderWidth: 1, borderColor: color.paperEdge, paddingHorizontal: space.lg },
   reasonRow: { flexDirection: 'row', gap: space.md, paddingVertical: space.lg },
   reasonRule: { borderTopWidth: 1, borderTopColor: color.paperEdge },
@@ -675,37 +716,38 @@ const s = StyleSheet.create({
   flow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 5, rowGap: 8 },
   word: { fontFamily: font.serif, fontSize: 18, lineHeight: 26, color: color.ink },
   glued: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%', flexShrink: 1 },
+  // W27-C: a blank is a line to write on, not a box
   slot: {
-    minWidth: 92, minHeight: 34, borderWidth: 1.5, borderStyle: 'dashed', borderColor: color.inkDim, borderRadius: radius.md,
-    paddingHorizontal: 10, paddingVertical: 5, justifyContent: 'center', flexDirection: 'row', alignItems: 'center', gap: 6,
+    minWidth: 96, minHeight: 34, borderBottomWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(30,29,27,0.55)',
+    paddingHorizontal: 6, paddingTop: 2, justifyContent: 'center', flexDirection: 'row', alignItems: 'flex-end', gap: 6,
   },
-  slotFilled: { borderStyle: 'solid', borderColor: color.ink, backgroundColor: 'rgba(30,29,27,0.06)' },
-  slotActive: { borderColor: color.stamp, borderWidth: 2, backgroundColor: 'rgba(140,47,51,0.08)' },
-  slotHover: { borderColor: color.stamp, borderWidth: 2, backgroundColor: 'rgba(140,47,51,0.16)' },
-  slotLocked: { borderStyle: 'solid', borderColor: 'transparent', backgroundColor: 'transparent', paddingHorizontal: 0 },
-  slotType: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1, color: color.inkDim, textTransform: 'uppercase' },
-  slotValue: { fontFamily: font.serifBold, fontSize: 16, lineHeight: 22, color: color.stamp, flexShrink: 1 },
-  slotClear: { width: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(30,29,27,0.1)' },
+  slotFilled: { borderStyle: 'solid', borderColor: color.ink },
+  slotActive: { borderColor: color.stamp, borderBottomWidth: 2.5, backgroundColor: 'rgba(140,47,51,0.07)' },
+  slotHover: { borderColor: color.stamp, borderBottomWidth: 2.5, backgroundColor: 'rgba(140,47,51,0.16)' },
+  slotLocked: { borderStyle: 'solid', borderColor: 'rgba(140,47,51,0.35)', borderBottomWidth: 1, backgroundColor: 'transparent', paddingHorizontal: 0 },
+  slotGlow: { position: 'absolute', left: -3, right: -3, top: -2, bottom: -2, borderRadius: 3, backgroundColor: 'rgba(214,170,86,0.55)' },
+  slotType: { fontFamily: font.serifItalic, fontSize: 14, color: '#77736A', paddingBottom: 3 },
+  slotValue: { fontFamily: font.serifBold, fontSize: 17, lineHeight: 23, color: color.stamp, flexShrink: 1 },
+  slotClear: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginBottom: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(30,29,27,0.35)' },
   slotClearText: { fontFamily: font.sansBold, fontSize: 13, lineHeight: 16, color: color.inkDim },
   trayHint: { fontFamily: font.sans, fontSize: 12, color: color.textFaint, marginTop: 4 },
-  filterRow: { gap: 6, paddingVertical: space.md },
-  pill: { borderWidth: 1, borderColor: color.border, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
-  pillOn: { borderColor: color.burgundyBright, backgroundColor: color.burgundyDeep },
-  pillText: { fontFamily: font.sansMedium, fontSize: 12, color: color.textDim },
-  tray: { gap: 6, marginTop: space.sm },
-  trayWrap: { flexDirection: 'row', flexWrap: 'wrap' },
+  filterRow: { gap: 4, paddingTop: space.md, paddingRight: space.lg },
+  handHead: { fontFamily: font.serifItalic, fontSize: 17, color: color.text },
+  tray: { gap: 8, marginTop: space.md },
+  trayWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  table: { marginTop: space.lg, flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
+  tableWide: { width: '100%', gap: 4 },
+  tableSmall: { gap: 4 },
+  tableKey: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1.2, color: color.textFaint, textTransform: 'uppercase' },
   dragging: { zIndex: 50, elevation: 8, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } },
   back: { paddingVertical: space.sm, marginBottom: space.sm, alignSelf: 'flex-start' },
   backText: { fontFamily: font.sansMedium, fontSize: 14, color: color.textDim },
   instruction: { fontFamily: font.sans, fontSize: 15, lineHeight: 22, color: color.textDim, marginTop: space.sm },
   footer: {
-    position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, paddingTop: space.md,
-    backgroundColor: color.bg, borderTopWidth: 1, borderTopColor: color.borderSoft, gap: space.sm,
+    position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, paddingTop: space.sm,
+    backgroundColor: 'rgba(17,19,21,0.96)', borderTopWidth: 1, borderTopColor: color.borderSoft, gap: 4,
   },
-  // the focal moment of filing: the button grows and takes the stamp's colour edge
-  fileReady: { minHeight: 56, borderWidth: 1.5, borderColor: color.amber },
   costLine: { fontFamily: font.mono, fontSize: 11.5, letterSpacing: 0.4, color: color.textDim, textAlign: 'center' },
-  confirmText: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.text, textAlign: 'center' },
   outcome: { marginTop: space.xl, borderWidth: 1, borderRadius: radius.md, padding: space.lg, backgroundColor: color.surface },
   nudge: { fontFamily: font.sans, fontSize: 13, lineHeight: 18, color: color.amber, marginTop: 6 },
   notYet: { fontFamily: font.serifItalic, fontSize: 13.5, lineHeight: 19, color: color.textFaint, marginTop: 6 },
