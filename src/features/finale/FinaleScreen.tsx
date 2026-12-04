@@ -789,7 +789,9 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       feel('warning');
       shake();
       setHalf(null);
-      setRetry(r.event.message ?? t('finale.round.retry'));
+      // W31 (RC1-07): the server's message is "Not good enough. Try again. <what to prove>", and after a miss what to
+      // prove stands in the prompt box right above it (round.prompt): say only the first half here
+      setRetry(t('finale.round.retry'));
       return;
     }
     if (o === 'half') {

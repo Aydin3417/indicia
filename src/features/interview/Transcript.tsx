@@ -115,7 +115,7 @@ function Line({ m, say, itemLabel, animate, coop, hooks, result }: {
     <Animated.View entering={answerEntering} style={[s.suspect, { borderLeftColor: tone }]}>
       {m.emotion ? <Text style={s.emotion}>{say(`interview.emotion.${m.emotion}` as never)}</Text> : null}
       {hasClaims ? <Answer m={m} hooks={hooks} say={say} /> : (
-        <Clamp text={m.text} style={s.suspectText} fontSize={17} more={say('interview.more')} less={say('interview.less')} selectable />
+        <Clamp text={m.text} style={s.suspectText} fontSize={17} more={say('interview.more')} less={say('interview.less')} selectable initiallyOpen={animate} />
       )}
     </Animated.View>
   );

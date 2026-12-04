@@ -12,6 +12,18 @@ export function fmtMinutes(tr_: Translate, minutes: number): string {
 }
 
 /**
+ * W31 (RC1-05): the desk strip's "time left" has room for about seven characters: "2 h 35 min" was cut to
+ * "2 h 35 …". Hours and minutes there read "2 h 35" / "2 sa 35" (the day rule under it says the rest).
+ */
+export function fmtMinutesCompact(tr_: Translate, minutes: number): string {
+  const m = Math.max(0, Math.round(minutes));
+  const h = Math.floor(m / 60);
+  const r = m % 60;
+  if (h === 0 || r === 0) return fmtMinutes(tr_, m);
+  return `${tr_('time.h', { h })} ${String(r).padStart(2, '0')}`;
+}
+
+/**
  * A countdown in milliseconds as words, rounded up to the minute: "14 h 50 min" / "14 sa 50 dk" (W15-U: "14:50"
  * read like a clock time in English). Never "0 min" while time is still left.
  */

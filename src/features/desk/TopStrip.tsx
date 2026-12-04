@@ -10,7 +10,7 @@ import { useReduceMotion } from '../../feel/juice';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { InvestigationView } from '../../../shared/api';
 import { tap } from '../../components/ui';
-import { fmtMinutes, useT } from '../../i18n';
+import { fmtMinutes, fmtMinutesCompact, useT } from '../../i18n';
 import { useFeelCue } from '../../feel';
 import { useStageFree } from '../../feel/stage';
 import { useDesk } from '../../state/desk';
@@ -84,7 +84,7 @@ export function TopStrip({ view }: { view: InvestigationView }) {
     return () => clearTimeout(h);
   }, [starOpen]);
   // the bare time left (the bar under it says "left"; "4 sa 40 dk kaldı" did not fit beside the star chip at 375 pt)
-  const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : fmtMinutes(t, clock.remainingToday);
+  const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : fmtMinutesCompact(t, clock.remainingToday);
 
   const nowMin = toMinutes(clock.timeLabel);
   const dayMinutes = clock.minutesPerDay || 480;

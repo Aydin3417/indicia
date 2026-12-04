@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
-import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { Keyframe } from 'react-native-reanimated';
+import { Platform, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { FadeIn, Keyframe } from 'react-native-reanimated';
 import { color, font } from '../theme/tokens';
 import { useReduceMotion } from '../feel/juice';
 
@@ -30,14 +30,18 @@ export function Wordmark({ size = 44, tint = color.text, dot = color.burgundyBri
     const ids = Array.from({ length: 8 }, (_, i) => setTimeout(() => onKey.current?.(i), i < 7 ? delay + i * step : dotAt));
     return () => ids.forEach(clearTimeout);
   }, [!!typed, reduce, delay, step, dotAt]); // eslint-disable-line react-hooks/exhaustive-deps
-  const strike = (i: number) => (!typed ? undefined : reduce
+  // W31 (RC1-01): on web, reanimated's cleanup for a custom Keyframe pins the element `position: absolute` at a stale
+  // snapshot once (delay + duration) × 5 has passed, so the letters piled up over the eyebrow. Web strikes with the
+  // built-in FadeIn (same timing, no drop), which reanimated cleans up properly.
+  const web = Platform.OS === 'web';
+  const strike = (i: number) => (!typed ? undefined : web ? FadeIn.delay(reduce ? delay : delay + i * step).duration(reduce ? 500 : 150) : reduce
     ? new Keyframe({ 0: { opacity: 0 }, 100: { opacity: 1 } }).delay(delay).duration(500)
     : new Keyframe({
       0: { opacity: 0, transform: [{ translateY: size * 0.06 }, { scale: 1.08 }] },
       35: { opacity: 1, transform: [{ translateY: size * 0.03 }, { scale: 1.0 }] },
       100: { opacity: 1, transform: [{ translateY: 0 }, { scale: 1 }] },
     }).delay(delay + i * step).duration(150));
-  const stampDot = !typed ? undefined : reduce
+  const stampDot = !typed ? undefined : web ? FadeIn.delay(reduce ? delay : dotAt).duration(reduce ? 500 : 260) : reduce
     ? new Keyframe({ 0: { opacity: 0 }, 100: { opacity: 1 } }).delay(delay).duration(500)
     : new Keyframe({
       0: { opacity: 0, transform: [{ scale: 2.6 }] },
