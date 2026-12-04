@@ -22,10 +22,7 @@ const en: Table = {
   'shell.briefing.less': 'Hide the full report',
 
   // headquarters
-  'shell.hq.show': 'Show',
-  'shell.hq.hide': 'Hide',
   'shell.hq.friendsNote': 'Have a room code from a friend? Join their desk.',
-  'shell.hq.rank': 'Rank',
 
   // case detail
   'shell.case.suspects': 'Suspects',
@@ -35,7 +32,6 @@ const en: Table = {
   'shell.premium.sub': 'Every Plus case file as it is released.',
   'shell.premium.perMonth': '≈ {price} a month',
   'shell.premium.included': 'What you get',
-  'shell.premium.terms': 'Subscription terms',
   'shell.premium.close': 'Close',
   'shell.premium.plusStamp': 'PLUS',
 
@@ -52,11 +48,6 @@ const en: Table = {
   'shell.settings.delete.failed': 'Could not delete right now. Check your connection and try again.',
 
   // wave 13: the "next cold case is ready" local reminder (src/notify)
-  'shell.notify.title': 'Morning, Detective',
-  'shell.notify.body': 'Cold case #{n} is on your desk. One line in it doesn’t hold.',
-  'shell.notify.bodyStreak': 'Cold case #{n} is on your desk. Your {streak}-day streak is waiting.',
-  'shell.notify.bodyTitled': 'Cold case #{n} is on your desk: “{title}”. One line in it doesn’t hold.',
-  'shell.notify.bodyTitledStreak': 'Cold case #{n} is on your desk: “{title}”. Your {streak}-day streak is waiting.',
   'shell.notify.channel': 'Daily cold case',
   'shell.notify.ask.title': 'Want a note on your desk?',
   'shell.notify.ask.text': 'A new cold case opens every day. We can leave you one reminder the next morning at 9. Nothing else, and you can turn it off in Settings.',
@@ -78,22 +69,14 @@ const en: Table = {
   'shell.hq.onDuty': "On duty tonight",
   'shell.hq.roster': "Duty roster",
   'shell.hq.rosterLine': "Closed {closed} · Correct {correct} · Stars {stars}",
-  'shell.hq.docket': "Docket",
   'shell.hq.noRoom': "No open room with that code.",
-  'shell.cases.drawer': "Drawer {n} · {count} files",
   'shell.cases.meta': "{difficulty} · {from}–{to} min",
   'shell.case.form': "Case summary · form CID-4",
-  'shell.case.best': "Best result",
   'shell.daily.tries': "Tries",
   'shell.daily.calendar': "This week on the desk",
-  'shell.daily.record': "Record",
   'shell.dossier.photo': "Rank",
-  'shell.dossier.notYet': "Not yet awarded",
-  'shell.dossier.case': "Commendations",
   'shell.settings.form': "Desk requisition · form R-7",
   'shell.premium.coupon': "Subscription coupon",
-  'shell.premium.chosen': "Chosen",
-  'shell.credits.card': "Acknowledgements",
   'shell.title.stamp': "Night",
   'shell.briefing.received': "Received · {time}",
 };
@@ -110,10 +93,7 @@ const tr: Table = {
   'shell.briefing.more': 'Raporun tamamını oku',
   'shell.briefing.less': 'Raporu kapat',
 
-  'shell.hq.show': 'Göster',
-  'shell.hq.hide': 'Gizle',
   'shell.hq.friendsNote': 'Bir arkadaşından oda kodu mu aldın? Onun masasına geç.',
-  'shell.hq.rank': 'Rütbe',
 
   'shell.case.suspects': 'Şüpheliler',
 
@@ -121,7 +101,6 @@ const tr: Table = {
   'shell.premium.sub': 'Yayımlanan her Plus dosyası senin.',
   'shell.premium.perMonth': 'aylık ≈ {price}',
   'shell.premium.included': 'Neler var',
-  'shell.premium.terms': 'Abonelik koşulları',
   'shell.premium.close': 'Kapat',
   'shell.premium.plusStamp': 'PLUS',
 
@@ -136,11 +115,6 @@ const tr: Table = {
   'shell.settings.delete.confirmNote': 'Bu işlem geri alınamaz. Aboneliğin mağaza hesabından yönetilir, burada iptal edilmez.',
   'shell.settings.delete.failed': 'Şu an silinemedi. Bağlantını kontrol edip tekrar dene.',
 
-  'shell.notify.title': 'Günaydın, Komiser',
-  'shell.notify.body': 'Soğuk dosya #{n} masanda. İçinde tutmayan bir satır var.',
-  'shell.notify.bodyStreak': 'Soğuk dosya #{n} masanda. {streak} günlük serin seni bekliyor.',
-  'shell.notify.bodyTitled': 'Soğuk dosya #{n} masanda: “{title}”. İçinde tutmayan bir satır var.',
-  'shell.notify.bodyTitledStreak': 'Soğuk dosya #{n} masanda: “{title}”. {streak} günlük serin seni bekliyor.',
   'shell.notify.channel': 'Günlük soğuk dosya',
   'shell.notify.ask.title': 'Masana not bırakalım mı?',
   'shell.notify.ask.text': 'Her gün yeni bir soğuk dosya açılıyor. İstersen ertesi sabah 9’da tek bir hatırlatma bırakırız. Başka bir şey göndermeyiz, Ayarlar’dan da kapatabilirsin.',
@@ -157,27 +131,19 @@ const tr: Table = {
   // ── W27-A (paper kit, shell screens)
   'shell.error.card': "Arşiv · fiş kartı",
   'shell.error.stamp': "KAYITTA YOK",
-  'shell.title.slip': "Nöbet fişi · gece masası",
-  'shell.title.slipSub': "Cinayet Masası’na rapor ver",
+  'shell.title.slip': "Nöbet fişi · nöbet masası",
+  'shell.title.slipSub': "Ağır Suçlar Bürosu’na rapor ver",
   'shell.hq.onDuty': "Bu gece nöbette",
   'shell.hq.roster': "Nöbet çizelgesi",
   'shell.hq.rosterLine': "Kapanan {closed} · İsabet {correct} · Yıldız {stars}",
-  'shell.hq.docket': "Dosya fişi",
   'shell.hq.noRoom': "Bu kodla açık bir oda yok.",
-  'shell.cases.drawer': "{n}. çekmece · {count} dosya",
   'shell.cases.meta': "{difficulty} · {from}–{to} dk",
   'shell.case.form': "Dosya özeti · CID-4 formu",
-  'shell.case.best': "En iyi sonuç",
   'shell.daily.tries': "Hak",
   'shell.daily.calendar': "Bu hafta masada",
-  'shell.daily.record': "Kayıt",
   'shell.dossier.photo': "Rütbe",
-  'shell.dossier.notYet': "Henüz verilmedi",
-  'shell.dossier.case': "Nişanlar",
   'shell.settings.form': "Masa talep formu · R-7",
   'shell.premium.coupon': "Abonelik kuponu",
-  'shell.premium.chosen': "Seçildi",
-  'shell.credits.card': "Teşekkür",
   'shell.title.stamp': "Gece",
   'shell.briefing.received': "Teslim alındı · {time}",
 };

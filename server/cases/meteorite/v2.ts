@@ -157,10 +157,10 @@ export const meteoriteV2Layer: CaseV2 = {
     {
       // the fork: the network log overnight, or Nils's round at the same hour as last night
       id: 'n1-mt-nils', afterDay: 1, requires: { deductions: ['d-mt-purge'] },
-      title: L('Two calls at ten', 'Saat onda iki telefon'),
+      title: L('Two calls at nine', 'Saat dokuzda iki telefon'),
       text: L(
-        'At 22:00 the museum’s IT contractor rings: he can pull the staff Wi-Fi log overnight if someone signs for it. Ten minutes later Nils Brekke rings from his desk on Ostkai. “I wrote down someone at the bay. I keep seeing it. Walk the round with me, Detective, at the same time as last night.”',
-        'Saat 22:00’de müzenin bilgi işlem firması arıyor: biri imza atarsa personel ağının kaydını gece çıkarabilirmiş. On dakika sonra Nils Brekke Ostkai’deki masasından arıyor. “Yükleme kapısında birini yazmıştım. Gözümün önünden gitmiyor. Dün geceki saatte turu benimle yürüyün, Komiser.”',
+        'At 21:00 the museum’s IT contractor rings: he can pull the staff Wi-Fi log overnight if someone signs for it. Ten minutes later Nils Brekke rings from his desk on Ostkai. “I wrote down someone at the bay. I keep seeing it. Walk the round with me, Detective, at the same time as last night.”',
+        'Saat 21:00’de müzenin bilgi işlem firması arıyor: biri imza atarsa personel ağının kaydını gece çıkarabilirmiş. On dakika sonra Nils Brekke Ostkai’deki masasından arıyor. “Yükleme kapısında birini yazmıştım. Gözümün önünden gitmiyor. Dün geceki saatte turu benimle yürüyün, Komiser.”',
       ),
       choice: {
         prompt: L('What do you do with tonight?', 'Bu geceyi neye ayırıyorsun?'),
@@ -190,7 +190,7 @@ export const meteoriteV2Layer: CaseV2 = {
       title: L('The judge signs', 'Hâkim imzaladı'),
       text: L(
         'At 21:10 the duty judge signs the warrant for Wiik’s workshop and van. Earlier, at 20:30, Simon Ekdahl rang the desk to ask whether Monday’s press conference may go ahead. “It’s what she would have wanted, Detective.”',
-        'Saat 21:10’da nöbetçi hâkim Wiik’in atölyesi ve minibüsü için arama kararını imzalıyor. Daha önce, 20:30’da, Simon Ekdahl masayı arayıp pazartesi basın toplantısının yapılıp yapılamayacağını sormuş. “O da bunu isterdi, Komiser.”',
+        'Saat 21:10’da nöbetçi hâkim Wiik’in atölyesi ve minibüsü için arama kararını imzalıyor. Daha önce, 20:30’da, Simon Ekdahl emniyeti arayıp pazartesi basın toplantısının yapılıp yapılamayacağını sormuş. “O da bunu isterdi, Komiser.”',
       ),
       grants: { evidence: ['ev-mt-warrant'] },
     },
@@ -199,7 +199,7 @@ export const meteoriteV2Layer: CaseV2 = {
       title: L('The deputy rings', 'Küratör yardımcısı arıyor'),
       text: L(
         'At 20:30 Simon Ekdahl rings the desk to ask whether Monday’s press conference may go ahead. “It’s what she would have wanted, Detective.” He asks, too, when the gallery can be opened again.',
-        'Saat 20:30’da Simon Ekdahl masayı arayıp pazartesi basın toplantısının yapılıp yapılamayacağını soruyor. “O da bunu isterdi, Komiser.” Salonun ne zaman yeniden açılabileceğini de soruyor.',
+        'Saat 20:30’da Simon Ekdahl emniyeti arayıp pazartesi basın toplantısının yapılıp yapılamayacağını soruyor. “O da bunu isterdi, Komiser.” Salonun ne zaman yeniden açılabileceğini de soruyor.',
       ),
     },
     {

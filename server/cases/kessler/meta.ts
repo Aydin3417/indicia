@@ -29,7 +29,7 @@ export const meta: CaseDefinition['meta'] = {
 export const briefing: CaseDefinition['briefing'] = {
   issuedBy: L(
     'Hallstedt Criminal Investigation Department — Serious Crime Desk',
-    'Hallstedt Emniyet Müdürlüğü — Cinayet Büro Amirliği',
+    'Hallstedt Emniyet Müdürlüğü — Ağır Suçlar Büro Amirliği',
   ),
   date: L('Friday 14 March', '14 Mart Cuma'),
   location: L(

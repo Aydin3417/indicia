@@ -3,7 +3,6 @@
 
 const en = {
   'a11y.hold.hint': 'Press and hold to confirm. With a screen reader, double-tap.',
-  'a11y.loading': 'Loading',
   'legal.title': 'Legal and support',
   'legal.privacy': 'Privacy Policy',
   'legal.terms': 'Terms of Use',
@@ -13,7 +12,6 @@ const en = {
 
 const tr: typeof en = {
   'a11y.hold.hint': 'Onaylamak için basılı tut. Ekran okuyucuyla iki kez dokun.',
-  'a11y.loading': 'Yükleniyor',
   'legal.title': 'Yasal bilgiler ve destek',
   'legal.privacy': 'Gizlilik Politikası',
   'legal.terms': 'Kullanım Koşulları',

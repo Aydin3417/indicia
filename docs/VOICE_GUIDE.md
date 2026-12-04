@@ -44,6 +44,7 @@ heard under it, rewrite it. Banned shapes (each one was found in the game and re
 | a co-op player without a name | Komiser | |
 | hint giver, desk sergeant (hints, deduction nudges, night notes) | **nöbetçi amir** | never "nöbetçi komiser" (Komiser is the player), never "Komiser yardımcısı" (W29) |
 | the night desk (a place / a sender) | nöbet masası | a phone call goes to "emniyet": "emniyeti arıyor", never "masayı arıyor" |
+| the player's unit (W30) | **Ağır Suçlar Bürosu** · letterhead: Hallstedt Emniyet Müdürlüğü — Ağır Suçlar Büro Amirliği · short: Hallstedt Emniyeti | EN: Serious Crime Desk · letterhead: Hallstedt Criminal Investigation Department — Serious Crime Desk · short: Hallstedt CID. One desk for every case (murder, arson, theft); never "Cinayet Masası" or "Cinayet Büro" (not every case is a murder) |
 | deduction · confirmed | **çıkarım** · **doğrulandı / doğrulanan** | never "tespit", "kesinleşen", "onaylanan" (W29) |
 | interview (UI) | **sorgu** | never "görüşme" (W29) |
 | assist mode "Detective" | Komiser modu | never "Dedektif" outside the Dedektif Plus brand |
@@ -63,6 +64,10 @@ heard under it, rewrite it. Banned shapes (each one was found in the game and re
   Stage directions never say "size", "sorunuz", "defteriniz": they say "sana", "sorunu", "defterin" — or avoid the pronoun.
 * Equals speak to each other with sen (Thomas → Clara, Agnes → Selma). A letter that must cover the writer legally uses siz.
 * Times in speech are spoken: "on biri çeyrek geçe", "gece yarısını yirmi geçe", never "23.15'te" in a mouth.
+  Mind the case: *minutes to* takes the dative ("**bire** yirmi kala", "**ona** on kala"), *minutes past* the
+  accusative ("**biri** yirmi geçe"). 21:40 is "ona yirmi kala", never "dokuza yirmi kala" (that is 20:40/08:40).
+  Bare "onda" / "ondan sonra" read as "at his place" / "after that": write "saat onda", "saat ondan sonra".
+  Documents write clock times as 21:40, not 21.40.
 * Numbers in speech are spoken: "bir milyon yüz bin", "iki buçuk milyon". Documents may use figures.
 * Suffixes on foreign names follow pronunciation: Norrhavn'ın, Dahl'ın, Kranz'a, Strandvej'e, Agnes'in.
 
@@ -117,7 +122,12 @@ bored have usually read the file" · "I know how it looks."
 `svap`, `Bayan `, `izin belgesi`, `Müfettiş`, `müfettiş`, `Dedektif istedi`, `Detective Plus` (in TR), `korkarım`,
 `Korkarım`, `kastet`, `dair en ufak`, `hakkını aldı`, `yokluğunu hissed`, `Olta`, `kaçırdım`, `Norrhavn'un`, `aracı`
 (finale means), `bir virgül`, `glass that isn`, `stops writing`, `Close. Not close enough`, `rehine bırak`, `Gece masası`,
-`masayı arıyor`, `Lawyers who sound bored`.
+`masayı arıyor`, `masayı arayıp`, `Cinayet Masası`, `Cinayet Büro`, `Lawyers who sound bored`.
+
+`npm run check:timeline` (`scripts/check-timeline.ts`, W30) reads every clock time in figures and in words in both
+languages and fails when EN and TR give different times, when a timed fact's text or a `{{fact|…}}` span disagrees
+with the fact's time (spoken times may round to five minutes), or when weekday/date pairs do not fit one year. Deliberate
+exceptions live in its `ALLOW` table with a reason. `npm run check:keys` fails on UI string keys no code reads.
 
 Most of this list is enforced by `npm run lint:text` (`scripts/lint-text.ts`, part of `npm run check`), together with
 EN/TR key parity, placeholder parity, doubled full stops and stray spaces. `npx tsx scripts/lint-text.ts --dump DIR` writes

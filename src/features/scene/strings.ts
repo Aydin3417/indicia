@@ -8,13 +8,11 @@ const en = {
   'scene.spotsLeft': '{n} spots left',
   'scene.spotsLeft1': '1 spot left',
   'scene.spotsDone': 'All spots examined',
-  'scene.left': '{t} left today',
   'scene.leftShort': '{t} left',
   'scene.hm': '{h} h {m} min',
   'scene.h': '{h} h',
   'scene.min': '{m} min',
   'scene.spent': '−{m} min',
-  'scene.free': 'free',
   'scene.notebook': 'Notebook',
   'scene.zoomIn': 'Zoom in',
   'scene.zoomOut': 'Zoom out',
@@ -40,7 +38,6 @@ const en = {
   'scene.cost.look': 'Looking closer · free',
 
   'scene.do.examine': 'Examine',
-  'scene.do.open': 'Open',
   'scene.do.uv': 'Search under UV',
   'scene.do.dust': 'Check for prints',
   'scene.do.photo': 'Take the photo',
@@ -84,17 +81,6 @@ const en = {
 
   'scene.empty': 'There is nothing to search here.',
 
-  'scene.dev.title': 'Scene workbench',
-  'scene.dev.loading': 'Opening the case…',
-  'scene.dev.failed': 'Could not reach the API at {url}.',
-  'scene.dev.retry': 'Try again',
-  'scene.dev.restart': 'Fresh session',
-  'scene.dev.travel': 'Go there',
-  'scene.dev.endDay': 'End the day',
-  'scene.dev.language': 'Language',
-  'scene.dev.notebook': 'Notebook',
-  'scene.dev.places': 'Places',
-  'scene.dev.enter': 'Search this place',
 } as const;
 
 export type SceneStringKey = keyof typeof en;
@@ -106,13 +92,11 @@ const tr: Record<SceneStringKey, string> = {
   'scene.spotsLeft': '{n} yer kaldı',
   'scene.spotsLeft1': '1 yer kaldı',
   'scene.spotsDone': 'Her yere bakıldı',
-  'scene.left': 'Bugün {t} kaldı',
   'scene.leftShort': '{t} kaldı',
   'scene.hm': '{h} sa {m} dk',
   'scene.h': '{h} sa',
   'scene.min': '{m} dk',
   'scene.spent': '−{m} dk',
-  'scene.free': 'bedava',
   'scene.notebook': 'Defter',
   'scene.zoomIn': 'Yakınlaştır',
   'scene.zoomOut': 'Uzaklaştır',
@@ -138,7 +122,6 @@ const tr: Record<SceneStringKey, string> = {
   'scene.cost.look': 'Yakından bakmak · bedava',
 
   'scene.do.examine': 'İncele',
-  'scene.do.open': 'Aç',
   'scene.do.uv': 'UV ile ara',
   'scene.do.dust': 'İz var mı bak',
   'scene.do.photo': 'Fotoğrafını çek',
@@ -181,17 +164,6 @@ const tr: Record<SceneStringKey, string> = {
 
   'scene.empty': 'Burada aranacak bir şey yok.',
 
-  'scene.dev.title': 'Olay yeri tezgâhı',
-  'scene.dev.loading': 'Dosya açılıyor…',
-  'scene.dev.failed': '{url} adresindeki API’ye ulaşılamadı.',
-  'scene.dev.retry': 'Tekrar dene',
-  'scene.dev.restart': 'Yeni oturum',
-  'scene.dev.travel': 'Oraya git',
-  'scene.dev.endDay': 'Günü kapat',
-  'scene.dev.language': 'Dil',
-  'scene.dev.notebook': 'Defter',
-  'scene.dev.places': 'Yerler',
-  'scene.dev.enter': 'Burayı ara',
 };
 
 export const sceneStrings: { en: Record<SceneStringKey, string>; tr: Record<SceneStringKey, string> } = { en, tr };

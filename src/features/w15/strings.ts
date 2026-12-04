@@ -11,7 +11,6 @@ const en = {
   'w15.star.explainWork': 'Make your accusation (the gavel, top right) within that much work. Later still closes the case, only without this star.',
   'w15.star.gotIt': 'Got it',
   'w15.star.gotItA11y': 'Hides the Clock star explanation',
-  'w15.star.title': 'Clock star',
   // paywall: the Plus shelf, newest first
   'w15.premium.cases': '{n} Plus cases: {list}',
   // case library
@@ -26,7 +25,6 @@ const tr = {
   'w15.star.explainWork': 'Suçlamanı bu kadar mesai içinde yap (sağ üstteki tokmak). Sonra da çözersin ama bu yıldız gider.',
   'w15.star.gotIt': 'Anladım',
   'w15.star.gotItA11y': 'Saat yıldızı açıklamasını gizler',
-  'w15.star.title': 'Saat yıldızı',
   'w15.premium.cases': '{n} Plus dosyası: {list}',
   'w15.cases.new': 'Yeni',
 };

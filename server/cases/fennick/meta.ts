@@ -33,7 +33,7 @@ export const meta: CaseDefinition['meta'] = {
 };
 
 export const briefing: CaseDefinition['briefing'] = {
-  issuedBy: L('Hallstedt Criminal Investigation Department — Property Crime Desk', 'Hallstedt Emniyet Müdürlüğü — Mala Karşı Suçlar Büro Amirliği'),
+  issuedBy: L('Hallstedt Criminal Investigation Department — Serious Crime Desk', 'Hallstedt Emniyet Müdürlüğü — Ağır Suçlar Büro Amirliği'),
   date: L('Saturday 4 October', '4 Ekim Cumartesi'),
   location: L('Vos Ceramics, Unit 4, Fennick Yard, Hallstedt (old harbour)', 'Vos Seramik, 4 numara, Fennick Avlusu, Hallstedt (eski liman)'),
   victim: {

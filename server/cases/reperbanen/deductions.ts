@@ -271,8 +271,8 @@ export const deductions: DeductionDef[] = [
     effects: [{ type: 'grant', evidence: ['ev-rp-warrant'] }, { type: 'unlock', target: 'location:loc-rp-back' }],
     conclusion: L('Gunnar spent twenty minutes at number 14, then opened the box.', 'Gunnar 14 numarada yirmi dakika geçirdi, sonra kutuyu açtı.'),
     confirmText: L(
-      'At ten past eleven Halvor was giving a letter to his carer. At nine minutes past, the round was two doors down; it scanned nothing more until twenty-five to twelve, and at eleven forty-one it opened the corner box where the letter had gone. The duty judge signs a warrant for the postmaster’s back room.',
-      'On biri on geçe Halvor bakıcısına bir mektup veriyordu. Dokuz geçe dağıtım iki kapı aşağıdaydı; on ikiye yirmi beş kalaya kadar başka hiçbir şey okutmadı ve on biri kırk bir geçe mektubun atıldığı köşedeki kutuyu açtı. Nöbetçi hâkim, müdürün arka odası için arama kararını imzalıyor.',
+      'At ten past eleven Halvor was giving a letter to his carer. At nine minutes past, the round was two doors down; it scanned nothing more until eleven thirty-four, and at eleven forty-one it opened the corner box where the letter had gone. The duty judge signs a warrant for the postmaster’s back room.',
+      'On biri on geçe Halvor bakıcısına bir mektup veriyordu. Dokuz geçe dağıtım iki kapı aşağıdaydı; on biri otuz dört geçeye kadar başka hiçbir şey okutmadı ve on biri kırk bir geçe mektubun atıldığı köşedeki kutuyu açtı. Nöbetçi hâkim, müdürün arka odası için arama kararını imzalıyor.',
     ),
   },
   {

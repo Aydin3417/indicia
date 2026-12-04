@@ -66,13 +66,13 @@ export const viggo: SuspectDef = {
           stance: 'lie', emotion: 'calm', statements: ['s-nb-viggo-home'],
           line: L(
             'Banked the stove at ten, signed the book at five past, drove home. Tor was having his swim and locking up, same as every Thursday for fifteen years.',
-            'Onda sobayı külledim, beşi geçe deftere yazdım, eve gittim. Tor yüzüp kapıyı kilitleyecekti; on beş yıldır her perşembe olduğu gibi.',
+            'Saat onda sobayı külledim, onu beş geçe deftere yazdım, eve gittim. Tor yüzüp kapıyı kilitleyecekti; on beş yıldır her perşembe olduğu gibi.',
           ),
           facts: ['Says he signed out at 22:05 and drove home'],
           claims: [
             {
               id: 'c-nb-viggo-home', text: L('I signed out at five past ten and drove home.', 'Onu beş geçe çıkışımı yazıp eve gittim.'),
-              anchor: L('Banked the stove at ten, signed the book at five past, drove home.', 'Onda sobayı külledim, beşi geçe deftere yazdım, eve gittim.'),
+              anchor: L('Banked the stove at ten, signed the book at five past, drove home.', 'Saat onda sobayı külledim, onu beş geçe deftere yazdım, eve gittim.'),
               press: { line: L('(He rubs at the soot in his fingers.) Kirkegata. Ten minutes in the van.', '(Parmaklarındaki isi ovar.) Kirkegata. Minibüsle on dakika.') },
               breaks: [{ by: ['f-nb-van-snow', 'ev-nb-photos', 'd-nb-morning', 'd-nb-van'] }],
             },
