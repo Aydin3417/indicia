@@ -5,7 +5,7 @@
 import { Component, useEffect, useState, type ComponentType, type ReactNode } from 'react';
 import { ActivityIndicator } from 'react-native';
 import { StyleSheet, View } from 'react-native';
-import { Button, Eyebrow, T } from '../../components/ui';
+import { Button, ErrorState, Eyebrow, T } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { t as translate } from '../../i18n';
 import { color, space } from '../../theme/tokens';
@@ -69,17 +69,18 @@ export async function loadFeature<P>(feature: FeatureName, exportName: string): 
 
 type LoadState<P> = { status: 'loading' } | { status: 'missing' } | { status: 'error'; message: string } | { status: 'ready'; Comp: ComponentType<P> };
 
-export function useFeature<P>(feature: FeatureName, exportName: string): LoadState<P> {
+export function useFeature<P>(feature: FeatureName, exportName: string, attempt = 0): LoadState<P> {
   const cached = cache.get(`${feature}:${exportName}`) as ComponentType<P> | undefined;
   const [state, setState] = useState<LoadState<P>>(cached ? { status: 'ready', Comp: cached } : { status: 'loading' });
   useEffect(() => {
+    if (!cached && attempt > 0) setState({ status: 'loading' });
     if (cached) return;
     let alive = true;
     loadFeature<P>(feature, exportName)
       .then((Comp) => { if (alive) setState(Comp ? { status: 'ready', Comp } : { status: 'missing' }); })
       .catch((e: unknown) => { if (alive) setState({ status: 'error', message: e instanceof Error ? e.message.split('\n')[0] : String(e) }); });
     return () => { alive = false; };
-  }, [feature, exportName, cached]);
+  }, [feature, exportName, cached, attempt]);
   return state;
 }
 
@@ -107,14 +108,17 @@ export class FeatureBoundary extends Component<BoundaryProps, { error: Error | n
   }
   render() {
     if (!this.state.error) return this.props.children;
+    // W29-T: the in-world NOT ON FILE card (the raw error message only in development builds)
     return (
-      <View style={s.center}>
-        <Eyebrow>{translate(`desk.feature.${this.props.feature}`)}</Eyebrow>
-        <T v="title" style={{ marginTop: space.sm, textAlign: 'center' }}>{translate('desk.crashed.title')}</T>
-        <T v="small" style={{ marginTop: space.sm, textAlign: 'center', maxWidth: 300 }}>{this.state.error.message}</T>
-        <Button label={translate('common.retry')} kind="secondary" onPress={() => this.setState({ error: null })} style={{ marginTop: space.lg }} />
-        {this.props.onBack ? <Button label={translate('desk.building.back')} kind="ghost" onPress={this.props.onBack} style={{ marginTop: space.sm }} /> : null}
-      </View>
+      <ErrorState
+        testID={`feature-crashed-${this.props.feature}`}
+        title={translate('desk.crashed.title')}
+        message={translate('crash.text')}
+        retryLabel={translate('crash.retry')}
+        onRetry={() => this.setState({ error: null })}
+        onHome={this.props.onBack}
+        extra={__DEV__ ? <T v="small" style={{ marginTop: space.md, textAlign: 'center', maxWidth: 300 }}>{this.state.error.message}</T> : null}
+      />
     );
   }
 }
@@ -123,12 +127,14 @@ export class FeatureBoundary extends Component<BoundaryProps, { error: Error | n
 export function Feature<P extends object>({ feature, exportName, props, onBack, fallback }: {
   feature: FeatureName; exportName: string; props: P; onBack?: () => void; fallback?: ReactNode;
 }) {
-  const state = useFeature<P>(feature, exportName);
-  if (state.status === 'loading') return <View style={s.center}><ActivityIndicator color={color.textDim} /></View>;
+  const [attempt, setAttempt] = useState(0);
+  const state = useFeature<P>(feature, exportName, attempt);
+  if (state.status === 'loading') return <View style={s.center}><ActivityIndicator color={color.textDim} accessibilityLabel={translate('common.loading')} /></View>;
   if (state.status === 'missing') return <BeingBuilt feature={feature} onBack={onBack}>{fallback}</BeingBuilt>;
   if (state.status === 'error') {
+    // W29-T: on the web a feature is its own chunk; a dropped connection while it downloads is retryable, not "being built"
     console.warn(`[desk] feature "${feature}" failed to load:`, state.message);
-    return <BeingBuilt feature={feature} onBack={onBack}>{fallback}</BeingBuilt>;
+    return <ErrorState message={translate('common.network')} onRetry={() => setAttempt((n) => n + 1)} onHome={onBack} />;
   }
   const { Comp } = state;
   return (

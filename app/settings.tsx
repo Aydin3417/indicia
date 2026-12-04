@@ -1,3 +1,5 @@
+// W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
+export { Crash as ErrorBoundary } from '../src/components/Crash';
 import { useEffect, useState } from 'react';
 import { AppState, Linking, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
@@ -10,6 +12,7 @@ import { useShellT } from '../src/i18n/shell';
 import { hydrateAssistLevel, setAssistLevel, useAssistLevel, type AssistLevel } from '../src/state/assist';
 import { useCreditsT } from '../src/i18n/credits';
 import { Icon } from '../src/components/Icon';
+import { legalLink, type LegalPage } from '../src/features/a11y/legal';
 import { PaperSlip, Typed } from '../src/components/paper';
 import type { ReactNode } from 'react';
 import type { Profile } from '../shared/api';
@@ -156,7 +159,7 @@ export default function Settings() {
       </Section>
       <Section title={t('settings.privacy')}>
         <Plate>
-        <Pressable style={s.row} onPress={() => profile && toggleAnalytics(profile.analyticsOptOut)} disabled={!profile}>
+        <Pressable style={s.row} onPress={() => profile && toggleAnalytics(profile.analyticsOptOut)} disabled={!profile} accessibilityRole="switch" accessibilityLabel={t('settings.analytics')} accessibilityState={{ checked: profile ? !profile.analyticsOptOut : true, disabled: !profile }}>
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.analytics')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.analyticsNote')}</T>
@@ -174,6 +177,25 @@ export default function Settings() {
           </View>
           <Icon name="chevron" size={16} tint={color.textDim} />
         </Pressable>
+      </Section>
+      {/* W29-T: privacy policy, terms and support, one tap each (Apple 3.1.2 / 5.1.1) */}
+      <Section title={t('legal.title')}>
+        <Plate>
+          {(['privacy', 'terms', 'support'] as LegalPage[]).map((page, i) => (
+            <Pressable
+              key={page}
+              style={[s.row, i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#0E1011' }]}
+              onPress={() => { Linking.openURL(legalLink(page)).catch(() => undefined); }}
+              accessibilityRole="link"
+              accessibilityLabel={t(`legal.${page}`)}
+              accessibilityHint={t('legal.opensBrowser')}
+              testID={`settings-legal-${page}`}
+            >
+              <T style={{ flex: 1, paddingRight: space.md }}>{t(`legal.${page}`)}</T>
+              <Icon name="chevron" size={16} tint={color.textDim} />
+            </Pressable>
+          ))}
+        </Plate>
       </Section>
       <Section title={t('settings.data')}>
         <T v="bodyDim">{t('settings.dataText')}</T>

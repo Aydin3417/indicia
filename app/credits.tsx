@@ -1,3 +1,5 @@
+// W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
+export { Crash as ErrorBoundary } from '../src/components/Crash';
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Divider, PaperText, Screen, Section, T, TopBar } from '../src/components/ui';
 import { PaperSlip, Typed } from '../src/components/paper';

@@ -11,6 +11,7 @@ import { Crash } from '../../../src/components/Crash';
 /** W19-R: a render error shows a recover screen, never a white page (expo-router picks this export up). */
 export const ErrorBoundary = Crash;
 import { FeelOverlay } from '../../../src/feel/FeelOverlay';
+import { useBackToHq } from '../../../src/features/a11y/back';
 import { useT } from '../../../src/i18n';
 import { color } from '../../../src/theme/tokens';
 
@@ -32,6 +33,8 @@ export default function DeskLayout() {
   const shared = view?.mode === 'coop' && view.status === 'active';
 
   useEffect(() => { if (sessionId) load(sessionId); }, [sessionId, load]);
+  // W29-T: an investigation at the bottom of the stack (opened from a reminder or a link) goes back to HQ, not out of the app
+  useBackToHq();
 
   useEffect(() => {
     if (!shared) return;

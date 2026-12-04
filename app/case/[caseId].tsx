@@ -1,3 +1,5 @@
+// W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
+export { Crash as ErrorBoundary } from '../../src/components/Crash';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
@@ -25,7 +27,10 @@ export default function CaseDetail() {
   const st = useShellT();
   const { caseId } = useLocalSearchParams<{ caseId: string }>();
   const { cases, profile, error, refresh } = useHq();
-  const [busy, setBusy] = useState<'open' | 'restart' | 'coop' | null>(null);
+  const [busy, setBusyState] = useState<'open' | 'restart' | 'coop' | null>(null);
+  // W29-T: the guard is a ref too, so two taps in the same frame (before the re-render) still open one file
+  const busyRef = useRef<typeof busy>(null);
+  const setBusy = (b: typeof busy) => { busyRef.current = b; setBusyState(b); };
   const [w, setW] = useState(343);
   const reduce = useReduceMotion();
   // W27-A: the case page arrives: the cover settles onto the desk from a touch larger (reduce motion: it fades in)
@@ -52,7 +57,7 @@ export default function CaseDetail() {
   if (!c) return <ErrorState message={t('case.missing')} />;
 
   const open = async (restart: boolean) => {
-    if (busy) return; // W19-R: one file opening at a time (a double tap used to start two sessions)
+    if (busyRef.current) return; // W19-R: one file opening at a time (a double tap used to start two sessions)
     setBusy(restart ? 'restart' : 'open');
     try {
       if (c.session?.status === 'closed' && !restart) {
@@ -74,7 +79,7 @@ export default function CaseDetail() {
   };
 
   const openRoom = async () => {
-    if (busy) return;
+    if (busyRef.current) return;
     setBusy('coop');
     try {
       const { sessionId } = await api.start(c.id, false, 'coop');

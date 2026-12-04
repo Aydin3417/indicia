@@ -280,7 +280,7 @@ const st = StyleSheet.create({
   head: { alignSelf: 'stretch', marginBottom: 10 },
   eyebrow: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1.6, color: color.textFaint, textTransform: 'uppercase' },
   title: { fontFamily: font.serif, fontSize: 17, lineHeight: 21, color: color.ink, marginTop: 1 },
-  plate: { borderRadius: 1, borderWidth: 3, borderColor: '#F1ECDF', backgroundColor: '#000', shadowColor: '#000', shadowOpacity: 0.7, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } },
+  plate: { borderRadius: 1, borderWidth: 3, borderColor: '#F1ECDF', backgroundColor: '#000', shadowColor: '#000', shadowOpacity: 0.7, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   detail: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   tapMark: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: 'rgba(240,200,120,0.9)' },
   text: { fontFamily: font.serifItalic, fontSize: 16, lineHeight: 23, color: color.text, alignSelf: 'stretch', marginTop: 12 },

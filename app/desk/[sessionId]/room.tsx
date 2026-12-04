@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+// W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
+export { Crash as ErrorBoundary } from '../../../src/components/Crash';
+import { useEffect, useRef, useState } from 'react';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -21,13 +23,19 @@ export default function DeskRoom() {
   const view = useDesk((s) => s.view)!;
   const online = useDesk((s) => s.online);
   const refresh = useDesk((s) => s.refresh);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [busy, setBusyState] = useState<string | null>(null);
+  // W29-T: a ref guard (two taps in one frame start one request) and no state update after leaving the room
+  const busyRef = useRef<string | null>(null);
+  const alive = useRef(true);
+  useEffect(() => () => { alive.current = false; }, []);
+  const setBusy = (b: string | null) => { busyRef.current = b; if (alive.current) setBusyState(b); };
   const [name, setName] = useState('');
   const room = view.room;
   // a solo investigation has no room (reached by a stale link or a dev reload): back to the desk, not a dead end
   if (!room) return <Redirect href={`/desk/${view.sessionId}`} />;
 
   const guard = async (key: string, fn: () => Promise<unknown>) => {
+    if (busyRef.current) return;
     setBusy(key);
     try { await fn(); await refresh(); } catch (e) {
       toast({ title: e instanceof ApiFailure ? e.message : t('common.wentWrong'), tone: 'alert' });
@@ -98,7 +106,9 @@ export default function DeskRoom() {
           <Typed size={11.5} dim style={{ marginTop: 2 }}>{t('desk.room.nameText')}</Typed>
           <View style={[s.row, { marginTop: space.sm, alignItems: 'flex-end' }]}>
             <TextInput value={name} onChangeText={setName} maxLength={40} style={s.input} placeholder={t('desk.room.namePlaceholder')}
-              placeholderTextColor={color.inkDim} accessibilityLabel={t('desk.room.nameTitle')} testID="room-name" />
+              placeholderTextColor={color.inkDim} accessibilityLabel={t('desk.room.nameTitle')} testID="room-name"
+              autoCorrect={false} autoComplete="off" returnKeyType="done" maxFontSizeMultiplier={1.3}
+              onSubmitEditing={() => { if (name.trim()) guard('name', () => api.rename(name.trim())); }} />
             <PaperButton label={t('common.save')} busy={busy === 'name'} disabled={!name.trim()}
               onPress={() => guard('name', () => api.rename(name.trim()))} />
           </View>

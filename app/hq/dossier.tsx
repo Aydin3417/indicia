@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useState } from 'react';
+// W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
+export { Crash as ErrorBoundary } from '../../src/components/Crash';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Button, Divider, ErrorState, Eyebrow, Screen, Section, T } from '../../src/components/ui';
@@ -22,7 +24,12 @@ export default function Dossier() {
   const locale = useLocale();
   const { profile, cases, error, refresh } = useHq();
   const [name, setName] = useState('');
-  const [saving, setSaving] = useState(false);
+  const [saving, setSavingState] = useState(false);
+  // W29-T: one save at a time (a ref sees the second tap of a double tap) and no state update after leaving the tab
+  const savingRef = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => () => { alive.current = false; }, []);
+  const setSaving = (b: boolean) => { savingRef.current = b; if (alive.current) setSavingState(b); };
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
   // the server's default name is English ("Investigator"): start the field empty with a localised placeholder
   useEffect(() => { if (profile) setName(profile.displayName === 'Investigator' ? '' : profile.displayName); }, [profile]);
@@ -31,6 +38,7 @@ export default function Dossier() {
   if (!profile) return <PageSkeleton cover={false} />;
 
   const save = async () => {
+    if (savingRef.current || !name.trim() || name === profile.displayName) return;
     setSaving(true);
     try {
       await api.rename(name);
@@ -182,7 +190,8 @@ export default function Dossier() {
       <Section title={t('dossier.name')}>
         <PaperSlip tone="index">
           <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-end' }}>
-            <TextInput value={name} onChangeText={setName} maxLength={40} style={s.input} placeholder={t('desk.room.investigator')} placeholderTextColor={color.inkDim} accessibilityLabel={t('dossier.name')} />
+            <TextInput value={name} onChangeText={setName} maxLength={40} style={s.input} placeholder={t('desk.room.investigator')} placeholderTextColor={color.inkDim} accessibilityLabel={t('dossier.name')}
+              autoCorrect={false} autoComplete="off" returnKeyType="done" maxFontSizeMultiplier={1.3} onSubmitEditing={save} />
             <PaperButton label={t('common.save')} busy={saving} disabled={!name.trim() || name === profile.displayName} onPress={save} />
           </View>
         </PaperSlip>

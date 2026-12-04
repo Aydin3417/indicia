@@ -63,6 +63,11 @@ let lastActivityAt = 0;
 /** sessions that were already told the lab is idle */
 const labNudged = new Set<string>();
 let queue: Promise<unknown> = Promise.resolve();
+/**
+ * W29-T: the same action (path + body) while an identical one is still queued or in flight is the same request: a
+ * double tap on Present, End day, a hint or the charge never sends (and pays) twice. A different action still queues.
+ */
+const inFlight = new Map<string, Promise<ActOutcome | null>>();
 const SYNC_MS = 2500;
 
 const asDeskError = (e: unknown, path: string): DeskError =>
@@ -147,7 +152,10 @@ export const useDesk = create<DeskStore>((set, get) => {
     if (!id || !v) return;
     try {
       const p = await api.pulse(id);
-      set({ online: p.online, offline: false });
+      // W29-T: the pulse runs every 2.5 s; a fresh but equal `online` array used to re-render every subscriber each time
+      const cur = get();
+      const same = cur.online.length === p.online.length && cur.online.every((x, i) => x === p.online[i]);
+      if (!same || cur.offline) set({ ...(same ? {} : { online: p.online }), offline: false });
       if (p.version > v.version && !get().busy) {
         const fresh = await v2.view(id);
         if (get().sessionId === id) adopt(fresh);
@@ -163,6 +171,9 @@ export const useDesk = create<DeskStore>((set, get) => {
   };
 
   const run: DeskStore['run'] = (path, body, policy = {}) => {
+    const key = `${get().sessionId}|${path.replace(/^\/+/, '')}|${body === undefined ? '' : JSON.stringify(body)}`;
+    const same = inFlight.get(key);
+    if (same) return same;
     // actions are serialised: two quick taps never race each other's view
     const job = queue.then(async (): Promise<ActOutcome | null> => {
       const id = get().sessionId;
@@ -198,6 +209,9 @@ export const useDesk = create<DeskStore>((set, get) => {
       }
     });
     queue = job.catch(() => undefined);
+    inFlight.set(key, job);
+    const done = () => { if (inFlight.get(key) === job) inFlight.delete(key); };
+    job.then(done, done);
     return job;
   };
 

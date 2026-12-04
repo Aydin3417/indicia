@@ -1,3 +1,5 @@
+// W29-T: first, so every Text and TextInput gets the font-scale ceiling (src/features/a11y/fontScale.ts)
+import '../src/features/a11y/fontScale';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { Stack } from 'expo-router';

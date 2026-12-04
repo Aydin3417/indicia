@@ -1,3 +1,6 @@
+// W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
+export { Crash as ErrorBoundary } from '../../../../src/components/Crash';
+import { frozenWhenAway } from '../../../../src/components/Freeze';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
@@ -32,7 +35,7 @@ const composureInk: Record<Composure, string> = {
  * card is the tap target; it opens the file, and only the open file carries the one way into the interview room, so
  * four identical red buttons no longer compete on one screen.
  */
-export default function PeopleTab() {
+function PeopleTab() {
   const t = useT();
   const view = useDesk((s) => s.view)!;
   const onScroll = useCollapseOnScroll();
@@ -261,7 +264,7 @@ const s = StyleSheet.create({
   door: {
     flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md, minHeight: 52, paddingHorizontal: space.md,
     backgroundColor: '#6E2A30', borderRadius: 3, borderWidth: 1, borderColor: '#4A1E22',
-    shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 4, shadowOffset: { width: 0, height: 2 },
+    shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2
   },
   doorShut: { backgroundColor: '#3A3530', borderColor: '#2A2622' },
   doorLabel: { fontFamily: font.sansBold, fontSize: 15, color: '#F4EBDD' },
@@ -273,3 +276,6 @@ const s = StyleSheet.create({
   otherRole: { ...typed, fontSize: 10.5, letterSpacing: 1, color: color.inkDim, textTransform: 'uppercase', marginTop: 2 },
   otherText: { fontFamily: font.sans, fontSize: 13, lineHeight: 19, color: color.inkDim, marginTop: space.sm },
 });
+
+// W29-T: a tab that is not in front does not re-render on every view change (src/components/Freeze.tsx)
+export default frozenWhenAway(PeopleTab);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
-  ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle,
+  ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View, type StyleProp, type TextStyle, type ViewStyle,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
@@ -28,10 +28,13 @@ export function Screen({ children, scroll = true, padded = true, style, footer, 
   const inset = noInset ? { top: 0 } : safe;
   const inner = [padded && { paddingHorizontal: space.lg }, { paddingBottom: space.xxxl }, style];
   const rootStyle = [s.screen, { paddingTop: inset.top }];
+  // W29-T: a scrolling page makes room for the keyboard. Android draws edge-to-edge (app.json), so the window no longer
+  // shrinks for it (adjustResize is a no-op) and a field near the foot (HQ's join code, the room's name, the dossier's
+  // name) sat under the keys; the padding lifts the scroll view's bottom and the focused field scrolls into view.
   const body = (
-      <View style={s.column}>
+      <KeyboardAvoidingView style={s.column} behavior={scroll && Platform.OS !== 'web' ? 'padding' : undefined} enabled={scroll && Platform.OS !== 'web'}>
         {scroll ? (
-          <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <ScrollView contentContainerStyle={inner} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}>
             {children}
           </ScrollView>
         ) : (
@@ -39,7 +42,7 @@ export function Screen({ children, scroll = true, padded = true, style, footer, 
         )}
         {/* W26-L: a footer bar clears the home indicator (it used to sit on it on a notched iPhone) */}
         {footer ? <View style={{ paddingBottom: safe.bottom, backgroundColor: color.bg }}>{footer}</View> : null}
-      </View>
+      </KeyboardAvoidingView>
   );
   // W26-L: a page on the desk gets the room's light: one warm lamp pool and corners falling to charcoal
   return texture ? <Textured name={texture} style={rootStyle}><Atmosphere />{body}</Textured> : <View style={rootStyle}>{body}</View>;
@@ -160,7 +163,7 @@ export function Card({ children, style, onPress, accent }: { children: ReactNode
   if (!onPress) return body;
   // W26-L: a card presses in (a hair smaller, the edge catching the light) instead of just fading
   return (
-    <Pressable onPress={() => { tap(); onPress(); }} style={({ pressed }) => (pressed ? s.cardPressed : null)}>
+    <Pressable onPress={() => { tap(); onPress(); }} style={({ pressed }) => (pressed ? s.cardPressed : null)} accessibilityRole="button">
       {({ pressed }) => <View style={[s.card, accent ? { borderLeftColor: accent, borderLeftWidth: 2 } : null, style, pressed && s.cardOn]}>{children}</View>}
     </Pressable>
   );
@@ -312,7 +315,14 @@ export function TypewriterSlip({ width = 132 }: { width?: number }) {
  * A screen that could not load. `onRetry` may return a promise: the button shows it is working until it settles, so a
  * retry on a dead line never looks like a dead button (W19-R). A network failure gets its own title.
  */
-export function ErrorState({ message, onRetry, title, extra }: { message: string; onRetry?: () => unknown; title?: string; extra?: ReactNode }) {
+export function ErrorState({ message, onRetry, title, extra, retryLabel, onHome, testID }: {
+  message: string; onRetry?: () => unknown; title?: string; extra?: ReactNode;
+  /** W29-T: the crash screen says "Open it again" instead of "Try again" */
+  retryLabel?: string;
+  /** W29-T: what "Back to headquarters" does (the crash boundary also resets itself); default router.replace('/hq') */
+  onHome?: () => void;
+  testID?: string;
+}) {
   const t = useT();
   const [busy, setBusy] = useState(false);
   const alive = useRef(true);
@@ -325,8 +335,8 @@ export function ErrorState({ message, onRetry, title, extra }: { message: string
   const st = useShellT();
   // W27-A: an index card pulled from the drawer, with an ink blot and a typed NOT ON FILE stamp
   return (
-    <View style={s.center}>
-      <View style={s.errCard}>
+    <View style={s.center} testID={testID}>
+      <View style={s.errCard} accessible accessibilityRole="alert" accessibilityLabel={`${title ?? (message === t('common.network') ? t('common.netTitle') : t('common.unavailable'))}. ${message}`}>
         <Svg width={90} height={70} viewBox="0 0 90 70" style={s.errBlot} pointerEvents="none">
           <Path d="M30 12 C44 2 66 8 70 24 C76 40 62 56 44 58 C26 60 10 50 12 34 C13 24 20 18 30 12 Z" fill={material.typed} opacity={0.1} />
           <Circle cx={78} cy={14} r={4} fill={material.typed} opacity={0.1} />
@@ -341,8 +351,8 @@ export function ErrorState({ message, onRetry, title, extra }: { message: string
         <Text style={s.errText}>{message}</Text>
       </View>
       {extra}
-      {onRetry ? <Button label={t('common.retry')} kind="secondary" onPress={retry} busy={busy} style={{ marginTop: space.xl, alignSelf: 'stretch', maxWidth: 320, width: '100%' }} testID="error-retry" /> : null}
-      <Button label={t('common.backToHq')} kind="ghost" onPress={() => router.replace('/hq')} style={{ marginTop: space.sm }} />
+      {onRetry ? <Button label={retryLabel ?? t('common.retry')} kind="secondary" onPress={retry} busy={busy} style={{ marginTop: space.xl, alignSelf: 'stretch', maxWidth: 320, width: '100%' }} testID="error-retry" /> : null}
+      <Button label={t('common.backToHq')} kind="ghost" onPress={onHome ?? (() => router.replace('/hq'))} style={{ marginTop: space.sm }} />
     </View>
   );
 }

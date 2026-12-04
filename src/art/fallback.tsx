@@ -4,7 +4,7 @@
 // download and look the same on web, iOS and Android.
 import { memo, useMemo } from 'react';
 import { View, type StyleProp, type ViewStyle } from 'react-native';
-import { SvgXml } from 'react-native-svg';
+import { CachedSvgXml } from './svgCache';
 import type { Composure } from '../../shared/api';
 import { useLocale } from '../i18n';
 import { bustSvg, coverSvg, detailSvg, itemSvg, planSvg, type Motif, type PlanScene } from './procedural';
@@ -21,7 +21,7 @@ export const DrawnArt = memo(function DrawnArt({ xml, width, height, style, labe
 }) {
   return (
     <View style={[{ width, height, overflow: 'hidden' }, style]} {...(label ? { accessibilityRole: 'image' as const, accessibilityLabel: label } : hidden)}>
-      <SvgXml xml={xml} width="100%" height="100%" />
+      <CachedSvgXml xml={xml} />
     </View>
   );
 });

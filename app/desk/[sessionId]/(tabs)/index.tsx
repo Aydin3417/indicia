@@ -1,3 +1,6 @@
+// W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
+export { Crash as ErrorBoundary } from '../../../../src/components/Crash';
+import { frozenWhenAway } from '../../../../src/components/Freeze';
 import { useEffect, useRef, type ComponentRef } from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import Animated, { FadeInDown } from 'react-native-reanimated';
@@ -26,7 +29,7 @@ import { playSound } from '../../../../src/sound';
 import { TeamMarks, TeamPanel } from '../../../../src/features/coop';
 
 /** Map tab: where you are, where you can go and what it costs, who can be seen now, and the lab bench. */
-export default function MapTab() {
+function MapTab() {
   const t = useT();
   const view = useDesk((s) => s.view)!;
   const { focus, at } = useLocalSearchParams<{ focus?: string; at?: string }>();
@@ -309,7 +312,7 @@ function Around({ view, t }: { view: InvestigationView; t: Translate }) {
   const { run, pending } = useAction();
   const people = (id?: string) => router.navigate(`/desk/${view.sessionId}/people${id ? `?focus=${id}` : ''}` as never);
   return (
-    <Section title={t('desk.map.around')} right={<Pressable onPress={() => people()} hitSlop={8}><T v="small" style={{ color: color.textDim }}>{t('desk.map.allPeople')}</T></Pressable>}>
+    <Section title={t('desk.map.around')} right={<Pressable onPress={() => people()} hitSlop={8} accessibilityRole="button"><T v="small" style={{ color: color.textDim }}>{t('desk.map.allPeople')}</T></Pressable>}>
       <View style={s.aroundGrid}>
         {view.suspects.map((p) => {
           const a = availabilityLine(t, p, view.clock);
@@ -592,7 +595,7 @@ const s = StyleSheet.create({
   aroundGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   aroundItem: {
     width: '48.5%', padding: space.sm, gap: 4, borderRadius: 2, backgroundColor: '#D9C79F',
-    borderTopWidth: 3, borderTopColor: '#C4AE80', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 4, shadowOffset: { width: 0, height: 2 },
+    borderTopWidth: 3, borderTopColor: '#C4AE80', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2
   },
   aroundLive: { borderTopColor: '#6E8A6F' },
   aroundHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
@@ -602,7 +605,7 @@ const s = StyleSheet.create({
   slots: { flexDirection: 'row', gap: space.sm },
   tray: {
     flex: 1, minHeight: 150, padding: 10, borderRadius: 8, backgroundColor: '#2B302F', borderWidth: 1, borderColor: '#151817',
-    shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 6, shadowOffset: { width: 0, height: 3 },
+    shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3
   },
   trayLip: { position: 'absolute', left: 4, right: 4, top: 4, bottom: 4, borderRadius: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
   trayLabel: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.4, color: '#9AA3A0', textTransform: 'uppercase' },
@@ -635,3 +638,6 @@ const s = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.borderSoft,
   },
 });
+
+// W29-T: a tab that is not in front does not re-render on every view change (src/components/Freeze.tsx)
+export default frozenWhenAway(MapTab);

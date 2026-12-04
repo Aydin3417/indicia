@@ -15,8 +15,8 @@ function Sheet({ visible, onClose, title, children, footer }: { visible: boolean
   const inset = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={s.backdrop} onPress={onClose}>
-        <Pressable style={[s.sheet, { paddingBottom: Math.max(inset.bottom, space.lg) }]} onPress={() => undefined}>
+      <Pressable style={s.backdrop} onPress={onClose} accessible={false} importantForAccessibility="no">
+        <Pressable style={[s.sheet, { paddingBottom: Math.max(inset.bottom, space.lg) }]} onPress={() => undefined} accessible={false} accessibilityViewIsModal>
           <View style={s.grip} />
           <View style={s.head}>
             <Eyebrow style={{ flex: 1 }}>{title}</Eyebrow>

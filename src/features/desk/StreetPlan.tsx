@@ -180,7 +180,7 @@ const s = StyleSheet.create({
   pin: { zIndex: 2, marginBottom: -5 },
   tag: {
     flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%', backgroundColor: '#F3EEDF', paddingHorizontal: 6, paddingVertical: 3,
-    borderWidth: StyleSheet.hairlineWidth, borderColor: '#A89F88', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 2, shadowOffset: { width: 0, height: 1 },
+    borderWidth: StyleSheet.hairlineWidth, borderColor: '#A89F88', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, elevation: 1
   },
   tagHere: { backgroundColor: '#FFF6DE', borderColor: color.stamp, borderWidth: 1 },
   tagText: { flexShrink: 1, fontFamily: font.mono, fontSize: 10, lineHeight: 12.5, color: color.ink, textAlign: 'center' },

@@ -62,7 +62,7 @@ const s = StyleSheet.create({
   face: {
     width: '48.5%', minHeight: 56, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, paddingVertical: 8,
     borderRadius: 6, backgroundColor: M.bakeliteHi, borderWidth: 1, borderColor: '#3A2E24',
-    shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 4, shadowOffset: { width: 0, height: 2 },
+    shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2
   },
   label: { fontFamily: font.sansMedium, fontSize: 12.5, lineHeight: 16, color: '#E6DCC8' },
   time: { fontFamily: font.monoMedium, fontSize: 11.5, color: M.brassHi, marginTop: 1 },

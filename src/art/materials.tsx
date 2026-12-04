@@ -14,7 +14,7 @@
 //   <StampFrame width={140} height={40} ground={color.paper}>RECEIVED</StampFrame>  an ink stamp's double frame
 import { memo, useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type TextStyle, type ViewStyle } from 'react-native';
-import { SvgXml } from 'react-native-svg';
+import { CachedSvgXml } from './svgCache';
 import { color, font } from '../theme/tokens';
 import { cornerSvg, edgeSvg, folderTabSvg, holderSvg, ruledSvg, stampFrameSvg, tagSvg, type EdgeKind, type EdgeSide } from './procedural/material';
 
@@ -42,14 +42,14 @@ export const PaperEdge = memo(function PaperEdge({ side, kind, length, color: fi
   const xml = useMemo(() => (L > 0 ? edgeSvg(side, kind, L, depth, fill, seed) : ''), [side, kind, L, depth, fill, seed]);
   if (!xml) return null;
   const horiz = side === 'top' || side === 'bottom';
-  return <View style={[{ width: horiz ? L : depth, height: horiz ? depth : L }, style]} {...hidden}><SvgXml xml={xml} width="100%" height="100%" /></View>;
+  return <View style={[{ width: horiz ? L : depth, height: horiz ? depth : L }, style]} {...hidden}><CachedSvgXml xml={xml} /></View>;
 });
 
 /** The four photo-mount corners of a print, inside the parent's box (the parent must not clip them if `inset` < 0). */
 export function PhotoCorners({ size = 14, tint = '#1C1A17', inset = 0 }: { size?: number; tint?: string; inset?: number }) {
   const xml = useMemo(() => cornerSvg(size, tint), [size, tint]);
   const one = (pos: ViewStyle, rot: string) => (
-    <View style={[{ position: 'absolute', width: size, height: size, transform: [{ rotate: rot }] }, pos]}><SvgXml xml={xml} width="100%" height="100%" /></View>
+    <View style={[{ position: 'absolute', width: size, height: size, transform: [{ rotate: rot }] }, pos]}><CachedSvgXml xml={xml} /></View>
   );
   return (
     <View style={StyleSheet.absoluteFill} {...hidden}>
@@ -70,7 +70,7 @@ export function RuledLines({ gap = 22, top = 30, margin = 34 }: { gap?: number; 
     if (!box || box.w !== w || box.h !== h) setBox({ w, h });
   };
   const xml = useMemo(() => (box && box.w > 0 && box.h > 0 ? ruledSvg(box.w, box.h, gap, top, margin) : ''), [box, gap, top, margin]);
-  return <View style={StyleSheet.absoluteFill} onLayout={onLayout} {...hidden}>{xml ? <SvgXml xml={xml} width="100%" height="100%" /> : null}</View>;
+  return <View style={StyleSheet.absoluteFill} onLayout={onLayout} {...hidden}>{xml ? <CachedSvgXml xml={xml} /> : null}</View>;
 }
 
 /** A manila evidence tag on its string; `children` is typed on it (mono caps). Rotate it with `style`. */
@@ -82,7 +82,7 @@ export function EvidenceTagArt({ width = 96, height = 34, tint, string = true, s
   const pad = string ? Math.min(26, width * 0.3) : 0;
   return (
     <View style={[{ width, height }, style]}>
-      <View style={StyleSheet.absoluteFill} {...hidden}><SvgXml xml={xml} width="100%" height="100%" /></View>
+      <View style={StyleSheet.absoluteFill} {...hidden}><CachedSvgXml xml={xml} /></View>
       {children !== undefined ? (
         <View style={[s.centre, { left: pad + height * 0.5 + 4 }]} pointerEvents="none">
           <Text style={[s.typed, { fontSize: Math.min(11, height * 0.34) }, textStyle]} numberOfLines={1}>{children}</Text>
@@ -100,7 +100,7 @@ export function BrassHolder({ width, height = 28, children, textStyle, style }: 
   const lip = Math.max(3, Math.min(6, height * 0.16));
   return (
     <View style={[{ width, height }, style]}>
-      <View style={StyleSheet.absoluteFill} {...hidden}><SvgXml xml={xml} width="100%" height="100%" /></View>
+      <View style={StyleSheet.absoluteFill} {...hidden}><CachedSvgXml xml={xml} /></View>
       {children !== undefined ? (
         <View style={[s.card, { left: lip + 7, right: lip + 7, top: lip + 1, bottom: lip + 1 }]} pointerEvents="none">
           <Text style={[s.typed, { color: color.ink, fontSize: Math.min(11, height * 0.36) }, textStyle]} numberOfLines={1}>{children}</Text>
@@ -117,7 +117,7 @@ export function FolderTab({ width, height = 22, tint = MATERIAL_TINT.manila, chi
   const xml = useMemo(() => folderTabSvg(width, height, tint), [width, height, tint]);
   return (
     <View style={[{ width, height }, style]}>
-      <View style={StyleSheet.absoluteFill} {...hidden}><SvgXml xml={xml} width="100%" height="100%" /></View>
+      <View style={StyleSheet.absoluteFill} {...hidden}><CachedSvgXml xml={xml} /></View>
       {children !== undefined ? (
         <View style={[s.centre, { left: height * 0.8, right: height * 0.8 }]} pointerEvents="none">
           <Text style={[s.typed, { color: color.ink, fontSize: Math.min(10.5, height * 0.48) }, textStyle]} numberOfLines={1}>{children}</Text>
@@ -134,7 +134,7 @@ export function StampFrame({ width, height, tint = color.stamp, ground, seed, ch
   const xml = useMemo(() => stampFrameSvg(width, height, tint, seed, ground), [width, height, tint, seed, ground]);
   return (
     <View style={[{ width, height }, style]}>
-      <View style={StyleSheet.absoluteFill} {...hidden}><SvgXml xml={xml} width="100%" height="100%" /></View>
+      <View style={StyleSheet.absoluteFill} {...hidden}><CachedSvgXml xml={xml} /></View>
       {children !== undefined ? (
         <View style={[s.centre, { left: 8, right: 8, alignItems: 'center' }]} pointerEvents="none">
           <Text style={[s.typed, { color: tint, letterSpacing: 2, fontSize: Math.min(14, height * 0.4) }, textStyle]} numberOfLines={1}>{children}</Text>
