@@ -66,18 +66,28 @@ const ROWS = 3;
 export function StreetPlan({ view, t, onPick }: { view: InvestigationView; t: Translate; onPick: (placeId: string) => void }) {
   const win = useWindowDimensions();
   const W = Math.min(728, win.width - 32) - 2;
-  const H = Math.round(Math.min(250, Math.max(200, W * 0.6)));
-  const key = view.case.id;
-  const d = useMemo(() => district(key, W, H, COLS, ROWS), [key, W, H]);
   const places = view.map.places;
+  // W30-G: a case with one to three places (the one-room tutorial) gets a single row of blocks, a strip of the
+  // district rather than half the first screen; the room's card and the people below come into view at once
+  const few = places.length <= 3;
+  const rows = few ? 1 : ROWS;
+  const H = few ? 112 : Math.round(Math.min(250, Math.max(200, W * 0.6)));
+  const key = view.case.id;
+  const d = useMemo(() => district(key, W, H, COLS, rows), [key, W, H, rows]);
   // each place gets its own block; the order is seeded too, so a place keeps its corner of town
   const slots = useMemo(() => {
     const r = seeded(`${key}:places`);
     const order = d.cells.map((_, i) => i).sort(() => r() - 0.5);
-    return places.map((p, i) => ({ p, c: d.cells[order[i % order.length]!]! }));
+    return places.map((p, i) => ({ p, c: d.cells[order[i % order.length]!]!, cell: order[i % order.length]! }));
   }, [d, places, key]);
   const here = places.find((p) => p.here);
   const cellW = W / COLS;
+  // W30-G: the compass sits in a corner block no tag stands in (Kessler's workshop tag ran under it, top right)
+  const taken = new Set(slots.map((x) => x.cell));
+  const last = d.cells.length - 1;
+  const corner = [COLS - 1, last, 0].find((i) => !taken.has(i)) ?? COLS - 1;
+  const cx = corner % COLS === 0 ? 22 : W - 22;
+  const cy = corner === 0 || corner === COLS - 1 ? 20 : H - 30;
 
   return (
     <View style={s.pinned} accessible accessibilityLabel={t('w27b.plan.a11y', { n: places.length, here: here?.name ?? t('w27b.plan.station') })} testID="map-plan">
@@ -105,13 +115,13 @@ export function StreetPlan({ view, t, onPick }: { view: InvestigationView; t: Tr
             ))}
             {d.streets.map((p, i) => <Path key={i} d={p} stroke="rgba(30,29,27,0.18)" strokeWidth={6} fill="none" />)}
             {/* compass */}
-            <G x={W - 22} y={20}>
+            <G x={cx} y={cy}>
               <Circle r={11} fill="none" stroke="rgba(30,29,27,0.5)" strokeWidth={0.8} />
               <Path d="M0 -10 L3 0 L0 -2 L-3 0 Z" fill="rgba(30,29,27,0.8)" />
               <Path d="M0 10 L3 0 L0 2 L-3 0 Z" fill="none" stroke="rgba(30,29,27,0.6)" strokeWidth={0.7} />
             </G>
           </Svg>
-          <Text style={[s.north, { left: W - 26 }]}>{t('w27b.plan.north')}</Text>
+          <Text style={[s.north, { left: cx - 4, top: cy + 16 }]}>{t('w27b.plan.north')}</Text>
           {slots.map(({ p, c }) => {
             const left = Math.max(4, Math.min(W - (cellW - 8) - 4, c.x - (cellW - 8) / 2));
             return (

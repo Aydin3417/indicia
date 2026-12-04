@@ -26,7 +26,7 @@ import { useMusic, verdictMusic } from '../../sound/music';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Scrim } from '../../components/Scrim';
-import { PaperSlip, RubberStamp } from '../../components/paper';
+import { PaperSlip, RubberStamp, upper } from '../../components/paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RANK_SEEN } from '../../state/rankSeen';
 import { useT } from '../../i18n';
@@ -430,6 +430,9 @@ function Quote({ text, t, delay = 0, tint }: { text: string; t: Translate; delay
 
 // ─────────────────────────────────────────────────────────── before the charge
 
+/** W30-G: sessions whose prosecutor paragraph was shown folded in the office: the confrontation reads it in full. */
+const foldedIntro = new Set<string>();
+
 function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Translate; onNext: () => void; onLater?: () => void }) {
   const confirmed = view.deductions.filter((d) => d.status === 'confirmed').length;
   const left = view.clock.totalBudget - view.clock.elapsed;
@@ -439,6 +442,12 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
   // wave 10: before any deduction is confirmed the prosecutor will not hear a name (free; the button says why)
   const closed = view.prosecutor && !view.prosecutor.open && view.phase !== 'finale' && view.phase !== 'closed';
   const thrown = view.prosecutor?.thrownOut ?? [];
+  // W30-G: the tutorial's climax was ~70 words before the first tap. Its paragraph is about the confrontation, so here
+  // it folds to two lines ("More" opens it) and is read out in full at the confrontation's opening instead (Prelude),
+  // and the "keep digging" line goes once every question is confirmed (there is nothing left to dig for).
+  const fold = !!view.case.tutorial && !read;
+  if (fold) foldedIntro.add(view.sessionId);
+  const allConfirmed = view.deductions.length > 0 && view.deductions.every((d) => d.status === 'confirmed');
   useEffect(() => {
     void hydrateSessionMemory();
     return () => useSessionMemory.getState().markIntroRead(view.sessionId);
@@ -457,7 +466,7 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
           (OfficeBackdrop), and what she says is spoken under her face */}
       <Text style={s.h1}>{t('finale.intro.title')}</Text>
       <Rise delay={120}>
-        {read
+        {read || fold
           ? <MoreText style={[s.lead, s.leadRead]} lines={2} moreLabel={t('finale.more')} lessLabel={t('finale.less')} tint={color.amber}>{view.finaleIntro}</MoreText>
           : <Text style={s.lead}>{view.finaleIntro}</Text>}
       </Rise>
@@ -490,7 +499,7 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
           </Text>
         </Rise>
       ) : null}
-      {view.phase === 'investigating' && !closed ? <Rise delay={380}><Text style={[s.dim, { marginTop: space.lg }]}>{t('finale.intro.early')}</Text></Rise> : null}
+      {view.phase === 'investigating' && !closed && !(view.case.tutorial && allConfirmed) ? <Rise delay={380}><Text style={[s.dim, { marginTop: space.lg }]}>{t('finale.intro.early')}</Text></Rise> : null}
       {view.phase === 'awaiting_finale' && lateWork(view) ? <Rise delay={380}><Text style={[s.dim, { marginTop: space.lg }]}>{fmt(t('finale.intro.late'), { n: view.deductions.filter((d) => d.status === 'open' && (d.triesLeft ?? 0) > 0).length })}</Text></Rise> : null}
     </Beat>
   );
@@ -675,7 +684,15 @@ function Confirm({ view, t, id, suspect, busy, error, onCharge, onBack }: {
       <Rise delay={220} style={s.warn}>
         <PaperSlip tone="paper" fastener="clip" tilt={-0.7} testID="finale-caution">
           <RubberStamp label={t((view.prosecutor?.wrongChargesLeft ?? 1) > 1 ? 'finale.confirm.noReturnFirst' : 'finale.confirm.noReturn')} tone="red" size="sm" rotate={-3} style={{ alignSelf: 'flex-end' }} />
-          <Text style={s.warnBody}>{t((view.prosecutor?.wrongChargesLeft ?? 1) > 1 ? 'finale.confirm.bodyFirst' : 'finale.confirm.body')}</Text>
+          {/* W30-G: the first-charge caution was a 60-word typed paragraph right before the hold; it is the same three
+              outcomes as three typed lines, each led by its case, so the eye finds the one that matters */}
+          {(view.prosecutor?.wrongChargesLeft ?? 1) > 1 ? (
+            <View style={{ gap: 7, marginTop: space.sm }} testID="finale-caution-rows">
+              {(['right', 'wrong', 'second'] as const).map((k) => (
+                <Text key={k} style={s.warnRow}><Text style={[s.warnKey, k !== 'right' && { color: M.red }]}>{upper(t(`w30.charge.${k}K`), view.locale)}: </Text>{t(`w30.charge.${k}`)}</Text>
+              ))}
+            </View>
+          ) : <Text style={s.warnBody}>{t('finale.confirm.body')}</Text>}
         </PaperSlip>
       </Rise>
       {error ? <Text style={s.error}>{error}</Text> : null}
@@ -689,7 +706,7 @@ function Prelude({ view, t, suspect, onNext }: { view: InvestigationView; t: Tra
   const f = view.finale;
   // the confrontation's opening is the same paragraph the prosecutor just read out: say it once, not twice
   const read = useSessionMemory((m) => m.introRead.includes(view.sessionId));
-  const repeat = read && (f?.intro ?? '').trim() === (view.finaleIntro ?? '').trim();
+  const repeat = read && !foldedIntro.has(view.sessionId) && (f?.intro ?? '').trim() === (view.finaleIntro ?? '').trim();
   return (
     <Beat eyebrow={t('finale.prelude.eyebrow')} action={<Btn label={t('finale.prelude.begin')} onPress={onNext} />}>
       <Portrait s={suspect} name={f?.accusedName} />
@@ -1502,6 +1519,8 @@ const s = StyleSheet.create({
   quote: { fontFamily: font.serifItalic, fontSize: 21, lineHeight: 30, color: color.text },
   warn: { marginTop: space.xl },
   warnBody: { fontFamily: font.mono, fontSize: 12.5, lineHeight: 19, color: M.ink, marginTop: space.sm },
+  warnRow: { fontFamily: font.mono, fontSize: 12.5, lineHeight: 18, color: M.ink },
+  warnKey: { fontFamily: font.monoMedium, color: M.ink, letterSpacing: 0.4 },
   error: { fontFamily: font.sans, fontSize: 13, color: color.burgundyBright, marginTop: space.md, textAlign: 'center' },
   hold: { minHeight: 54, borderRadius: radius.md, borderWidth: 1, borderColor: color.burgundyBright, backgroundColor: color.burgundyDeep, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
   holdFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: color.burgundy },

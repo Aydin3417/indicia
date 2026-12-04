@@ -22,6 +22,7 @@ import { playSound } from '../../sound';
 import { InkStamp, useReduceMotion } from '../../feel/juice';
 import { FlightFrom, FlightTo, flyFrom } from '../../feel/flight';
 import { DividerTab, EvidenceBag, LINE, MARGIN_X, MarginTick, NoteTabs, PencilChoice, RuledPage, TAB_OUT, sheet } from './Paper';
+import { upper } from '../../components/paper';
 
 /** an index card's paper: the evidence drawings' own ground colour (median of the 37 evidence, document and lab drawings' top band: 248 / 242 / 230), so the
  * drawing and the card read as one sheet with no lighter or darker square around the drawing (ui.md D3) */
@@ -51,9 +52,14 @@ export interface NotebookProps {
   embedded?: boolean;
   /** W23: open this item's document reader (the board's "Open it in the notebook"); `n` changes on every request */
   openDoc?: { id: string; n: number };
+  /**
+   * W30-G, pick mode: items already presented in this case. The server's NEW flag only moves on the next fetch, so a
+   * fact shown a minute ago still came up "New" in the interview picker; these lose the tick and say "Shown".
+   */
+  shown?: ReadonlySet<string>;
 }
 
-export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fact', 'evidence', 'person'], initialTab = 'facts', embedded, openDoc }: NotebookProps) {
+export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fact', 'evidence', 'person'], initialTab = 'facts', embedded, openDoc, shown }: NotebookProps) {
   const picking = mode === 'pick' && !!onPick;
   const all: NotebookTab[] = ['facts', 'evidence', 'people'];
   const tabs = !picking ? all : all.filter((tb) => accept.includes(tb === 'facts' ? 'fact' : tb === 'evidence' ? 'evidence' : 'person'));
@@ -106,10 +112,10 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
       </View>
       <Scroller embedded={embedded} tab={tab}>
         {tab === 'facts' ? (
-          picking ? <FactDrawer view={view} t={t} picked={picked} onPick={accept.includes('fact') ? pick : undefined} />
+          picking ? <FactDrawer view={view} t={t} picked={picked} onPick={accept.includes('fact') ? pick : undefined} shown={shown} />
             : <Facts view={view} act={act} t={t} person={person} setPerson={setPerson} />
         ) : tab === 'evidence' ? (
-          <EvidenceList view={view} act={act} t={t} onOpen={setDoc} picked={picked} onPick={picking && accept.includes('evidence') ? pick : undefined} />
+          <EvidenceList view={view} act={act} t={t} onOpen={setDoc} picked={picked} onPick={picking && accept.includes('evidence') ? pick : undefined} shown={picking ? shown : undefined} />
         ) : (
           <People view={view} t={t} picked={picked} onPick={picking && accept.includes('person') ? pick : undefined} onFilter={(id) => { setPerson(id); setTab('facts'); }} />
         )}
@@ -271,7 +277,7 @@ function Ink({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
  * the front. A tap pulls the card up out of the drawer (it lifts and tilts); the sheet around it shows what will be
  * presented and asks to confirm.
  */
-function FactDrawer({ view, t, picked, onPick }: { view: InvestigationView; t: Translate; picked: string | null; onPick?: (c: ChipView) => void }) {
+function FactDrawer({ view, t, picked, onPick, shown }: { view: InvestigationView; t: Translate; picked: string | null; onPick?: (c: ChipView) => void; shown?: ReadonlySet<string> }) {
   const [person, setPerson] = useState<string | null>(null);
   const names = useMemo(() => new Map(view.chips.people.map((p) => [p.id, p.label] as const)), [view.chips.people]);
   const withFacts = view.chips.people.filter((p) => view.notebook.facts.some((f) => f.about.includes(p.id) && !f.private));
@@ -308,6 +314,8 @@ function FactDrawer({ view, t, picked, onPick }: { view: InvestigationView; t: T
                 picked={picked === `fact:${f.id}`}
                 onPress={onPick ? () => onPick({ type: 'fact', id: f.id, label: f.text }) : undefined}
                 a11yNew={t('notebook.new')}
+                shown={shown?.has(f.id) ? upper(t('w30.iv.shown'), view.locale) : undefined}
+                a11yShown={t('w30.iv.shownA11y')}
               />
             ))}
           </View>
@@ -326,9 +334,10 @@ function DrawerTab({ label, on, onPress }: { label: string; on: boolean; onPress
 }
 
 /** One finding on an index card in the drawer: a red head rule, the time, the line, its reference. */
-function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew }: {
-  f: FactView; n: number; refMark: string; picked: boolean; onPress?: () => void; a11yNew: string;
+function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew, shown, a11yShown }: {
+  f: FactView; n: number; refMark: string; picked: boolean; onPress?: () => void; a11yNew: string; shown?: string; a11yShown?: string;
 }) {
+  const fresh = f.isNew && !shown;
   const reduce = useReduceMotion();
   const lift = useSharedValue(picked ? 1 : 0);
   useEffect(() => { lift.value = reduce ? (picked ? 1 : 0) : withSpring(picked ? 1 : 0, { damping: 14, stiffness: 220 }); }, [picked, lift, reduce]);
@@ -342,7 +351,8 @@ function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew }: {
       <View style={n.cardHeadRule} />
       <View style={n.cardTop}>
         <Text style={n.cardTime}>{f.time ?? ''}</Text>
-        {f.isNew ? <MarginTick size={11} /> : null}
+        {fresh ? <MarginTick size={11} /> : null}
+        {shown ? <Text style={n.cardShown}>{shown}</Text> : null}
         <Text style={n.cardRef}>{ref}</Text>
       </View>
       <Text style={n.cardText}>{f.text}</Text>
@@ -354,7 +364,7 @@ function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew }: {
       onPress={() => { feel('light'); onPress(); }}
       accessibilityRole="button"
       accessibilityState={{ selected: picked }}
-      accessibilityLabel={`${f.isNew ? `${a11yNew}. ` : ''}${f.text}`}
+      accessibilityLabel={`${fresh ? `${a11yNew}. ` : shown ? `${a11yShown ?? shown}. ` : ''}${f.text}`}
     >
       {body}
     </Pressable>
@@ -363,8 +373,8 @@ function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew }: {
 
 // ─────────────────────────────────────────────────────────── evidence: sealed bags
 
-function EvidenceList({ view, act, t, onOpen, onPick, picked }: {
-  view: InvestigationView; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; picked: string | null;
+function EvidenceList({ view, act, t, onOpen, onPick, picked, shown }: {
+  view: InvestigationView; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; picked: string | null; shown?: ReadonlySet<string>;
 }) {
   const list = [...view.notebook.evidence].sort((a, b) => Number(unread(view, b)) - Number(unread(view, a)));
   // tutorial coach: the first document with a phrase still to note is what the notebook tip points at
@@ -376,7 +386,7 @@ function EvidenceList({ view, act, t, onOpen, onPick, picked }: {
       <View style={n.grid}>
         {list.map((e, i) => (
           <Rise key={e.id} delay={Math.min(i, 8) * 30} style={n.gridCell}>
-            <EvidenceCard view={view} e={e} act={act} t={t} onOpen={onOpen} onPick={onPick} coach={e.id === coachId} picked={picked === `evidence:${e.id}`} tilt={i % 2 ? 0.7 : -0.6} />
+            <EvidenceCard view={view} e={e} act={act} t={t} onOpen={onOpen} onPick={onPick} coach={e.id === coachId} picked={picked === `evidence:${e.id}`} shown={shown?.has(e.id)} tilt={i % 2 ? 0.7 : -0.6} />
           </Rise>
         ))}
       </View>
@@ -384,15 +394,15 @@ function EvidenceList({ view, act, t, onOpen, onPick, picked }: {
   );
 }
 
-function EvidenceCard({ view, e, act, t, onOpen, onPick, coach, picked, tilt }: {
-  view: InvestigationView; e: EvidenceV2View; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; coach?: boolean; picked?: boolean; tilt: number;
+function EvidenceCard({ view, e, act, t, onOpen, onPick, coach, picked, tilt, shown }: {
+  view: InvestigationView; e: EvidenceV2View; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; coach?: boolean; picked?: boolean; tilt: number; shown?: boolean;
 }) {
   const ref = useRef<ComponentRef<typeof View>>(null);
   useCoachAnchor('coach-notebook', ref, !!coach);
   // "N marked" only when the server marks phrases at all (assist level, stream G: Detective sends none)
   const open = (e.body ?? []).flat().filter((x) => x.key && !x.collected && x.mark === 'underline').length;
   const pic = itemArt(e.id, e.kind);
-  const fresh = unread(view, e);
+  const fresh = unread(view, e) && !shown;
   const ready = useArtReady();
   const art = pic ? (ready ? <Image source={pic.art.src} style={[n.evArtImg, pic.generic && n.evArtGeneric]} resizeMode="cover" {...noA11y} /> : null)
     : itemMotif(e.id) ? <DrawnItem id={e.id} width="100%" height="100%" /> : <Text style={n.evCodeBig}>{e.code}</Text>;
@@ -406,7 +416,7 @@ function EvidenceCard({ view, e, act, t, onOpen, onPick, coach, picked, tilt }: 
       >
         <EvidenceBag code={e.code} name={e.name} kind={t(`notebook.kind.${e.kind}`)} art={<FlightFrom id={`ev:${e.id}`} style={n.evFlight}>{art}</FlightFrom>} fresh={fresh} picked={picked} sealed={t('notebook.sealed')}>
           <Text style={n.evMeta} numberOfLines={1}>
-            {open ? fmt(t('notebook.marked'), { n: open }) : e.body?.length ? t('notebook.document') : e.foundAt}
+            {shown ? t('w30.iv.shown') : open ? fmt(t('notebook.marked'), { n: open }) : e.body?.length ? t('notebook.document') : e.foundAt}
           </Text>
           {e.private ? <View style={n.privBag}><PrivateMark id={e.id} act={act} t={t} compact /></View> : null}
         </EvidenceBag>
@@ -681,6 +691,8 @@ const n = StyleSheet.create({
   cardTop: { height: 18, flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 5 },
   cardTime: { fontFamily: font.monoMedium, fontSize: 11.5, color: sheet.pencil, minWidth: 0 },
   cardRef: { marginLeft: 'auto', fontFamily: font.monoMedium, fontSize: 10, color: color.stamp, letterSpacing: 0.4 },
+  // W30-G: a fact already presented in this case: pencil, not the red NEW tick
+  cardShown: { fontFamily: font.mono, fontSize: 10, color: sheet.pencil, letterSpacing: 0.4 },
   cardText: { fontFamily: font.serif, fontSize: 16, lineHeight: 22, color: INK },
   // evidence
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.lg, marginTop: space.md },

@@ -21,11 +21,12 @@ export type Op =
   | { k: 'circle'; cx: number; cy: number; r: number; fill: string }
   | { k: 'line'; x1: number; y1: number; x2: number; y2: number; stroke: string; sw: number; opacity?: number };
 
-// palette (src/theme/tokens.ts, copied so the layout stays free of React Native imports)
-const C = {
+// palette (src/theme/tokens.ts, copied so the layout stays free of React Native imports; text.test.ts checks the copy).
+// W30-G: inkDim follows W29-T's darker ink, and the number on the daily card's paper tab is typed (material.typed).
+export const C = {
   bg: '#111315', surface: '#1B1F22', border: '#34393C', text: '#E8E5DE', textDim: '#A5A7A5', textFaint: '#8E9390',
   burgundy: '#873D42', burgundyBright: '#C66E73', green: '#748575', greenBright: '#9AAE9B', amber: '#B89A62',
-  paper: '#E6E1D5', paperEdge: '#CFC8B8', ink: '#1E1D1B', inkDim: '#5A574F', stamp: '#8C2F33',
+  paper: '#E6E1D5', paperEdge: '#CFC8B8', ink: '#1E1D1B', inkDim: '#4E4B44', stamp: '#8C2F33', typed: '#2B2722',
 } as const;
 export const CARD_BG = C.bg;
 
@@ -174,7 +175,7 @@ export function layoutDaily(card: DailyCard, format: CardFormat): Op[] {
   const tabH = story ? 300 : 170;
   ops.push({ k: 'rect', x: (W - tabW) / 2, y: tabY, w: tabW, h: tabH, rx: 6, fill: C.paper, rot: -1.2 });
   ops.push({ k: 'text', x: W / 2, y: tabY + (story ? 78 : 56), text: card.eyebrow, font: 'monoMedium', size: story ? 32 : 26, fill: C.stamp, ls: 8, align: 'center', rot: -1.2 });
-  ops.push({ k: 'text', x: W / 2, y: tabY + (story ? 250 : 146), text: card.number, font: 'serifBold', size: story ? 172 : 92, fill: C.ink, align: 'center', rot: -1.2 });
+  ops.push({ k: 'text', x: W / 2, y: tabY + (story ? 250 : 146), text: card.number, font: 'serifBold', size: story ? 172 : 92, fill: C.typed, align: 'center', rot: -1.2 });
 
   // the stamp: SOLVED (green) or UNSOLVED (burgundy), set at an angle like the in-app ink stamps
   const stampY = story ? 760 : 440;

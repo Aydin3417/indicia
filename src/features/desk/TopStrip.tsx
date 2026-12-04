@@ -2,10 +2,11 @@
 // to the prosecutor. Tapping the clock opens the day's ledger (costs + end the day).
 // Wave 10 (ui.md B1): one row instead of two. The day sits beside the time, the Clock star is a chip that opens its
 // sentence on tap, and while a tab scrolls down the row slims to its essentials (useChrome().collapsed).
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming, FadeOutUp, FadeIn } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming, FadeOutUp, FadeIn } from 'react-native-reanimated';
+import { useReduceMotion } from '../../feel/juice';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { InvestigationView } from '../../../shared/api';
 import { tap } from '../../components/ui';
@@ -144,14 +145,43 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           <Door hot={waiting} small={collapsed} />
         </Pressable>
       </View>
-      {/* W24-N (W24-P's leftover): the star's line hangs under the strip over the page instead of pushing the page
-          (the deduction book jumped down when the explainer arrived after DEDUCTION HELD) */}
-      {(teachStar || starOpen) && !collapsed ? (
+      {/* W30-G: the first-time explainer is part of the strip: it opens the strip's height smoothly and pushes the page
+          down, so it no longer lies over the CONFIRMED deduction (W24's leftover) or the map's "go to the prosecutor".
+          It waits for the stamp to settle (stageFree) and comes once. The tapped-open line still hangs over the page
+          for its five seconds (W24-N: a tap should not shove the book around). */}
+      {teachStar && !collapsed ? (
+        <Unfold>
+          <StarLine view={view} teach onLearn={learnStar} />
+        </Unfold>
+      ) : null}
+      {starOpen && !teachStar && !collapsed ? (
         <View style={s.drop} pointerEvents="box-none">
-          {teachStar ? <StarLine view={view} teach onLearn={learnStar} /> : <StarLine view={view} />}
+          <StarLine view={view} />
         </View>
       ) : null}
     </View>
+  );
+}
+
+/** Opens to its content's height (measured off-flow first), so whatever is under the strip slides down instead of jumping. */
+function Unfold({ children }: { children: ReactNode }) {
+  const reduce = useReduceMotion();
+  const h = useSharedValue(0);
+  const [measured, setMeasured] = useState(false);
+  const st = useAnimatedStyle(() => ({ height: h.value }));
+  return (
+    <Animated.View style={[{ overflow: 'hidden' }, measured ? st : { height: 0 }]}>
+      <View
+        style={{ position: 'absolute', left: 0, right: 0, top: 0 }}
+        onLayout={(e) => {
+          const target = e.nativeEvent.layout.height;
+          h.value = reduce ? target : withTiming(target, { duration: measured ? 160 : 260, easing: Easing.out(Easing.cubic) });
+          setMeasured(true);
+        }}
+      >
+        {children}
+      </View>
+    </Animated.View>
   );
 }
 

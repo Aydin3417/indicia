@@ -21,8 +21,6 @@ const en = {
   'interview.patienceA11y': 'Patience {n} of {max}',
 
   'interview.empty.title': 'Three moves',
-  'interview.empty.line1': 'Raise a topic and they give you their version, one claim at a time.',
-  'interview.empty.line2': 'Their claims are underlined in what they say. Tap one: press it for more, or present proof that breaks it.',
   'interview.claim.broken': 'Broken',
   'interview.claim.pressed': 'Pressed',
   'interview.claim.caught': 'Caught in a lie',
@@ -154,8 +152,6 @@ const tr: Record<InterviewStringKey, string> = {
   'interview.patienceA11y': 'Sabır {n}/{max}',
 
   'interview.empty.title': 'Üç hamle',
-  'interview.empty.line1': 'Bir konu aç; olanı kendi ağzından, iddia iddia anlatsın.',
-  'interview.empty.line2': 'İddiaları, söylediklerinin içinde altı çizili durur. Birine dokun: ayrıntı için üstele ya da onu çürüten kanıtı göster.',
   'interview.claim.broken': 'Kırıldı',
   'interview.claim.pressed': 'Üstelendi',
   'interview.claim.caught': 'Yalanı yakalandı',

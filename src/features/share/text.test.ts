@@ -48,3 +48,13 @@ test('layouts stay inside the canvas and wrap long titles to two lines', () => {
     assert.ok(printed(ops).includes('INDICIA'));
   }
 });
+
+// W30-G: the exported card keeps its own copy of the palette (no React Native in the layout); it must not drift again
+test('share card palette matches the theme tokens', async () => {
+  const { C } = await import('./layout.ts');
+  const { color, material } = await import('../../theme/tokens.ts');
+  for (const [k, v] of Object.entries(C)) {
+    const want = k === 'typed' ? material.typed : (color as Record<string, string>)[k];
+    assert.equal(v, want, `C.${k}`);
+  }
+});

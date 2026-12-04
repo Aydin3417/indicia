@@ -442,23 +442,49 @@ export function NamePlate({ rankIndex, children }: { rankIndex: number; children
 export function VerdictMedals({ sessionId, profile, delay = 0 }: { sessionId: string; profile: Profile | null; delay?: number }) {
   const t = useT();
   const list = earnedBy(profile?.career?.commendations, sessionId);
+  // W30-G: a first case can earn five to seven at once, each pressed in over half a second, all before "What really
+  // happened". The first two are pinned with the full ceremony; the rest wait behind an "and N more" chip that opens
+  // them in place as a compact list (names and lines, a quick stagger), so nothing is hidden and nothing drags.
+  const [all, setAll] = useState(false);
   if (!list.length) return null;
   const STEP = 520;
-  const SHOWN = 6;
+  const SHOWN = list.length > 3 ? 2 : list.length;
+  const rest = list.length - SHOWN;
   return (
     <Appear delay={delay} style={s.verdictBox}>
       <View testID="verdict-medals">
         <Eyebrow tint={color.amber}>{t('career.verdict.eyebrow')}</Eyebrow>
         <T v="small" style={{ marginTop: 2, marginBottom: space.sm }}>{list.length === 1 ? t('career.verdict.one') : t('career.verdict.many', { n: list.length })}</T>
         {list.slice(0, SHOWN).map((c, i) => <MedalPin key={c.id} c={c} delay={delay + 200 + i * STEP} first={i === 0} />)}
-        {/* W23: "the Chief signed 8" with six on screen read as two missing; say where the rest are */}
-        {list.length > SHOWN ? (
-          <Pressable onPress={() => router.push('/hq/dossier')} accessibilityRole="link" hitSlop={6} style={{ marginTop: space.sm }}>
-            <Appear delay={delay + 200 + SHOWN * STEP}>
-              <T v="small" style={{ color: color.amber }}>{t('career.verdict.more', { n: list.length - SHOWN })}</T>
-            </Appear>
-          </Pressable>
+        {rest > 0 && !all ? (
+          <Appear delay={delay + 200 + SHOWN * STEP}>
+            <Pressable
+              onPress={() => { tap(); setAll(true); }}
+              accessibilityRole="button" accessibilityState={{ expanded: false }}
+              accessibilityLabel={`${rest === 1 ? t('w30.verdict.more1') : t('w30.verdict.more', { n: rest })}: ${list.slice(SHOWN).map((c) => c.name).join(', ')}`}
+              style={({ pressed }) => [s.moreChip, pressed && { opacity: 0.8 }]} testID="verdict-medals-more"
+            >
+              <View style={s.moreMedals}>
+                {list.slice(SHOWN, SHOWN + 4).map((c, i) => (
+                  <View key={c.id} style={{ marginLeft: i ? -14 : 0 }}><CommendationMedal id={c.id} group={c.group} caseId={(c as any).caseId} size={30} /></View>
+                ))}
+              </View>
+              <Text style={s.moreText}>{rest === 1 ? t('w30.verdict.more1') : t('w30.verdict.more', { n: rest })}</Text>
+              <Icon name="chevron" size={14} tint={color.amber} />
+            </Pressable>
+          </Appear>
         ) : null}
+        {all ? list.slice(SHOWN).map((c, i) => (
+          <Appear key={c.id} delay={i * 90}>
+            <View style={s.pinSmall} accessible accessibilityLabel={`${c.name}. ${c.desc}`}>
+              <CommendationMedal id={c.id} group={c.group} caseId={(c as any).caseId} size={36} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={s.pinNameSmall}>{c.name}</Text>
+                <Text style={s.pinDesc}>{c.desc}</Text>
+              </View>
+            </View>
+          </Appear>
+        )) : null}
       </View>
     </Appear>
   );
@@ -587,5 +613,13 @@ const s = StyleSheet.create({
   pin: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 6 },
   pinName: { fontFamily: font.sansBold, fontSize: 15, color: color.text },
   pinDesc: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textDim, marginTop: 1 },
+  pinSmall: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 4, paddingLeft: 9 },
+  pinNameSmall: { fontFamily: font.sansMedium, fontSize: 14, color: color.text },
+  moreChip: {
+    flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'flex-start', minHeight: 44, marginTop: space.xs,
+    paddingLeft: 6, paddingRight: space.md, borderRadius: 22, borderWidth: 1, borderColor: 'rgba(184,154,98,0.45)', backgroundColor: 'rgba(184,154,98,0.08)',
+  },
+  moreMedals: { flexDirection: 'row', alignItems: 'center' },
+  moreText: { fontFamily: font.sansMedium, fontSize: 13.5, color: color.amber },
   perkLine: { fontFamily: font.sans, fontSize: 13, color: color.amber, marginTop: 6 },
 });

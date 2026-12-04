@@ -3,7 +3,7 @@
 // A suspect chip lights that person's strings. Nothing on the board costs game time.
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
 import { useBackClose } from '../a11y/back';
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { AccessibilityInfo, Platform, Pressable, ScrollView, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { cancelAnimation, Easing, useAnimatedStyle, useSharedValue, withDecay, withTiming } from 'react-native-reanimated';
 import { GestureDetector, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
@@ -39,6 +39,16 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  // W30-G: the board read as a list (every card by section, what it is strung to, and the way to its source). The
+  // pan/pinch canvas has no screen-reader route through it; with a screen reader on, the list is what opens first.
+  const [asList, setAsList] = useState(false);
+  useEffect(() => {
+    // react-native-web answers "on" whatever the browser does; the toggle is there on the web
+    if (Platform.OS === 'web') return;
+    let live = true;
+    AccessibilityInfo.isScreenReaderEnabled().then((on) => { if (live && on) setAsList(true); }).catch(() => undefined);
+    return () => { live = false; };
+  }, []);
 
   // ── which cards pin in now: on the first visit this run, the ones the server marks new; after that, any card the
   // board has not shown before
@@ -294,9 +304,19 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
         <View style={s.headRow}>
           <Text style={s.title} numberOfLines={1}>{t('board.title')}</Text>
           {/* W27-C: the count is a paper tag with a knot of red thread, not an orange readout */}
-          <View style={s.countTag}>
-            <View style={s.countKnot} />
-            <Text style={s.count} numberOfLines={1}>{t('board.strings', { n: ownStrings })}</Text>
+          <View style={s.headRight}>
+            <View style={s.countTag}>
+              <View style={s.countKnot} />
+              <Text style={s.count} numberOfLines={1}>{t('board.strings', { n: ownStrings })}</Text>
+            </View>
+            <Pressable
+              onPress={() => { tap(); setSelected(null); setAsList((v) => !v); }}
+              style={({ pressed }) => [s.listBtn, asList && s.chipOn, pressed && { opacity: 0.7 }]}
+              accessibilityRole="button" accessibilityLabel={t(asList ? 'w30.board.close' : 'w30.board.list')} accessibilityState={{ selected: asList }}
+              accessibilityHint={asList ? undefined : t('w30.board.listHint')} hitSlop={6} testID="board-list-toggle"
+            >
+              <Text style={[s.chipText, asList && s.chipTextOn]}>{t(asList ? 'w30.board.asBoard' : 'w30.board.asList')}</Text>
+            </Pressable>
           </View>
         </View>
         <Text style={s.assist} numberOfLines={1}>{t(board.detective ? 'board.detective' : 'board.guided')}</Text>
@@ -321,6 +341,7 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
       </View>
 
       <View style={s.canvas} onLayout={onLayout} ref={canvasRef} collapsable={false}>
+        <View style={StyleSheet.absoluteFill} importantForAccessibility={asList ? 'no-hide-descendants' : 'auto'} accessibilityElementsHidden={asList}>
         {size ? (
           <GestureDetector gesture={gesture}>
             <View style={StyleSheet.absoluteFill} collapsable={false}>
@@ -336,8 +357,79 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
           <ZoomButton icon="fit" label={t(fitted ? 'board.fitBack' : 'board.fit')} on={fitted} onPress={fit} />
         </View>
         {card ? <DetailSheet card={card} board={board} view={view} t={t} onClose={() => setSelected(null)} victimLabel={victimLabel} onFollow={flyTo} /> : null}
+        </View>
+        {asList ? <BoardList board={board} view={view} t={t} focus={focus} victimLabel={victimLabel} /> : null}
       </View>
     </View>
+  );
+}
+
+/**
+ * W30-G: the board as a list, for a screen reader (and anyone who would rather read than pan). The same cards under
+ * the board's own section labels in board order, each with its kind, its words, what it is strung to, and a tap to
+ * where it came from; then the clock's times. The person filter above applies here too.
+ */
+function BoardList({ board, view, t, focus, victimLabel }: { board: Board; view: InvestigationView; t: Translate; focus: string | null; victimLabel: string }) {
+  const lens = focus ? focusSet(board, focus) : null;
+  const byId = new Map(board.cards.map((c) => [c.id, c] as const));
+  const secs = [...board.sections].sort((a, b) => a.y - b.y);
+  const groups = secs.map((sec, i) => {
+    const next = secs[i + 1]?.y ?? Infinity;
+    const cards = board.cards
+      .filter((c) => c.y >= sec.y - 1 && c.y < next - 1 && (!lens || lens.cards.has(c.id)))
+      .sort((a, b) => a.y - b.y || a.x - b.x);
+    return { sec, cards };
+  });
+  const placed = new Set(groups.flatMap((g) => g.cards.map((c) => c.id)));
+  const loose = board.cards.filter((c) => !placed.has(c.id) && (!lens || lens.cards.has(c.id)));
+  const strung = (c: BoardCard) => board.links
+    .filter((l) => l.from === c.id || l.to === c.id)
+    .map((l) => byId.get(l.from === c.id ? l.to : l.from)?.title)
+    .filter((x): x is string => !!x);
+  const row = (c: BoardCard) => {
+    const kind = kindLabel(t, c, victimLabel);
+    const links = strung(c);
+    const linkLine = links.length ? t('w30.board.links', { names: links.join(', ') }) : t('w30.board.noLinks');
+    const body = c.kind === 'deduction' && c.status !== 'confirmed' ? undefined : c.kind === 'fact' || c.kind === 'contradiction' ? undefined : c.body;
+    return (
+      <Pressable
+        key={c.id}
+        onPress={() => { tap(); go(view, c.nav); }}
+        style={({ pressed }) => [s.listRow, pressed && { opacity: 0.75 }]}
+        accessibilityRole="button"
+        accessibilityLabel={[kind, c.title, body, linkLine].filter(Boolean).join('. ')}
+        accessibilityHint={navLabel(t, c.nav, view)}
+        testID={`board-list-${c.id}`}
+      >
+        <Text style={s.sheetKind} numberOfLines={1}>{upper(kind, t)}</Text>
+        <Text style={[s.listTitle, c.kind === 'contradiction' && s.sheetLie]}>{c.title}</Text>
+        {body ? <Text style={s.sheetBody} numberOfLines={3}>{body}</Text> : null}
+        <Text style={s.listLinks} numberOfLines={2}>{linkLine}</Text>
+      </Pressable>
+    );
+  };
+  const slots = board.timeline.slots.filter((sl) => !lens || sl.facts.some((f) => lens.cards.has(f.card)));
+  return (
+    <ScrollView style={s.list} contentContainerStyle={{ padding: space.lg, paddingBottom: space.xxl, gap: space.sm }} testID="board-list">
+      {board.cards.length === 0 ? <Text style={s.listEmpty}>{t('w30.board.empty')}</Text> : null}
+      {groups.filter((g) => g.cards.length && g.sec.key !== 'timeline').map((g) => (
+        <View key={g.sec.key} style={{ gap: space.sm }}>
+          <Text style={s.listSection} accessibilityRole="header">{t(`board.section.${g.sec.key}`)}</Text>
+          {g.cards.map(row)}
+        </View>
+      ))}
+      {loose.length ? <View style={{ gap: space.sm }}>{loose.map(row)}</View> : null}
+      {slots.length ? (
+        <View style={{ gap: 4 }}>
+          <Text style={s.listSection} accessibilityRole="header">{t('board.section.timeline')}</Text>
+          {slots.map((sl) => (
+            <Text key={sl.time} style={s.listSlot} accessible accessibilityLabel={`${sl.time}. ${sl.facts.map((f) => f.text).join('. ')}`}>
+              <Text style={s.listTime}>{sl.time}  </Text>{sl.facts.map((f) => f.text).join(' · ')}
+            </Text>
+          ))}
+        </View>
+      ) : null}
+    </ScrollView>
   );
 }
 
@@ -519,6 +611,16 @@ const s = StyleSheet.create({
   head: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: 6, backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border },
   headRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm },
   title: { fontFamily: font.serif, fontSize: 21, color: color.text, flexShrink: 1 },
+  headRight: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  listBtn: { minHeight: 32, minWidth: 44, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: color.border, alignItems: 'center', justifyContent: 'center' },
+  list: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#15110D' },
+  listSection: { fontFamily: font.serifItalic, fontSize: 19, color: '#EADCBD', marginTop: space.md },
+  listRow: { backgroundColor: color.paper, borderRadius: 3, paddingHorizontal: space.md, paddingVertical: 10, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, minHeight: 44 },
+  listTitle: { fontFamily: font.serif, fontSize: 16, lineHeight: 21, color: color.ink, marginTop: 4 },
+  listLinks: { fontFamily: font.mono, fontSize: 11, lineHeight: 15, color: color.inkDim, marginTop: 6 },
+  listSlot: { fontFamily: font.sans, fontSize: 13.5, lineHeight: 19, color: '#D9CDB4' },
+  listTime: { fontFamily: font.monoMedium, color: '#EADCBD' },
+  listEmpty: { fontFamily: font.serifItalic, fontSize: 16, color: '#EADCBD', opacity: 0.8 },
   countTag: {
     flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: color.paper, paddingHorizontal: 8, paddingVertical: 3,
     borderRadius: 2, transform: [{ rotate: '1.5deg' }], borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge,

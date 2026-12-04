@@ -256,7 +256,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
             hooks={{ claims: claimMap, selected: selectedClaim?.id ?? null, onSelect: pick, fresh }}
           />
 
-          {openTopics === 0 && investigating ? <Teach say={say} /> : null}
+          {openTopics === 0 && investigating ? <Teach say={say} t={t} /> : null}
           {coach ? <View style={{ marginTop: space.sm }}>{coach}</View> : null}
           {busy ? <Text style={s.thinking}>{say('interview.thinking', { name: suspect.name.split(' ')[0] })}</Text> : null}
         </ScrollView>
@@ -305,12 +305,21 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
   );
 }
 
-function Teach({ say }: { say: Say }) {
+/**
+ * The empty room's card. W30-G: it said "Three moves" over two sentences; it now lists the three, each under the
+ * label of the button that makes it (Raise a topic / Press / Present), numbered like a typed checklist.
+ */
+function Teach({ say, t }: { say: Say; t: (key: string) => string }) {
+  const moves: [InterviewStringKey, string][] = [['interview.raise', 'w30.iv.raise'], ['interview.press', 'w30.iv.press'], ['interview.present', 'w30.iv.present']];
   return (
-    <Animated.View entering={FadeIn.duration(300)} style={s.teach}>
+    <Animated.View entering={FadeIn.duration(300)} style={s.teach} testID="interview-teach">
       <Eyebrow>{say('interview.empty.title')}</Eyebrow>
-      <Text style={s.teachLine}>{say('interview.empty.line1')}</Text>
-      <Text style={s.teachLine}>{say('interview.empty.line2')}</Text>
+      {moves.map(([label, line], i) => (
+        <View key={label} style={s.teachRow} accessible accessibilityLabel={`${i + 1}. ${say(label)}. ${t(line)}`}>
+          <Text style={s.teachNo}>{i + 1}</Text>
+          <Text style={s.teachLine}><Text style={s.teachMove}>{say(label)}. </Text>{t(line)}</Text>
+        </View>
+      ))}
     </Animated.View>
   );
 }
@@ -565,7 +574,10 @@ const s = StyleSheet.create({
   scroll: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.xxl, gap: space.lg },
   thinking: { fontFamily: font.serifItalic, fontSize: 14, color: color.textFaint },
   teach: { borderWidth: 1, borderColor: color.border, borderStyle: 'dashed', borderRadius: radius.md, padding: space.md, gap: 6 },
-  teachLine: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.textDim },
+  teachLine: { flex: 1, fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.textDim },
+  teachRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  teachNo: { width: 18, fontFamily: font.monoMedium, fontSize: 12, lineHeight: 20, color: color.amber, textAlign: 'right' },
+  teachMove: { fontFamily: font.sansMedium, color: color.text },
   banner: {
     position: 'absolute', left: space.lg + 6, right: space.lg + 6, borderLeftWidth: 3, borderRadius: 2, backgroundColor: color.paper,
     paddingHorizontal: space.md, paddingVertical: 9, transform: [{ rotate: '-0.6deg' }],

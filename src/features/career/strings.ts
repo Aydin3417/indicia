@@ -22,7 +22,6 @@ const en = {
   'career.verdict.one': 'For this case, the Chief signed one commendation.',
   'career.verdict.many': 'For this case, the Chief signed {n} commendations.',
   'career.verdict.stamp': 'Awarded',
-  'career.verdict.more': '+{n} more in your dossier ›',
   'career.verdict.perk': 'New on your desk: {perk}',
   // case files
   'career.files': 'Case files',
@@ -98,7 +97,6 @@ const tr = {
   'career.verdict.one': 'Bu dosya için Müdür bir nişan imzaladı.',
   'career.verdict.many': 'Bu dosya için Müdür {n} nişan imzaladı.',
   'career.verdict.stamp': 'Verildi',
-  'career.verdict.more': '+{n} nişan daha sicilinde ›',
   'career.verdict.perk': 'Masanda yeni: {perk}',
   'career.files': 'Dosyalar',
   'career.files.empty': 'Henüz kapanan dosya yok. İlki bu çekmeceye girecek.',
