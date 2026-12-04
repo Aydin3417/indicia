@@ -24,7 +24,7 @@ test('today says today', () => {
 });
 
 test('co-op work time and the settled states', () => {
-  assert.deepEqual(starChipParts(tOf(en), star({ work: 150 }), 1), { caption: 'Work time', main: '★ 2 h 30 min' });
+  assert.deepEqual(starChipParts(tOf(en), star({ work: 150 }), 1), { caption: 'Work time', main: '★ 2 h 30' });
   assert.deepEqual(starChipParts(tOf(en), star({ state: 'won' }), 1), { main: '★ ✓' });
   assert.deepEqual(starChipParts(tOf(en), star({ state: 'lost' }), 1), { main: '☆ —' });
 });

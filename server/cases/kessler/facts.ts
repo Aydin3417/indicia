@@ -104,7 +104,7 @@ export const facts: FactDef[] = [
   { id: 'f-miriam-saw-leo', text: L('Miriam saw a young man in a bicycle helmet come in the back during the argument.', 'Miriam tartışma sırasında arkadan bisiklet kasklı genç bir adamın girdiğini gördü.'), about: ['miriam', 'leo'] },
   { id: 'f-leo-woman', text: L('Leo heard Thomas arguing with an older, well-spoken woman.', 'Leo, Thomas’ın yaşlıca, kibar konuşan bir kadınla tartıştığını duydu.'), about: ['leo', 'miriam'] },
   { id: 'f-leo-bow', text: L('Leo admits he took the Sartory bow to pay his debts.', 'Leo borçlarını ödemek için Sartory yayı aldığını kabul ediyor.'), about: ['leo'] },
-  { id: 'f-leo-uv', text: L('Around 22:15 Leo saw Thomas examine the violin under UV and heard him say “That’s not right.”', '22:15 sularında Leo, Thomas’ı kemanı UV’de incelerken gördü; “Bu o değil” dediğini duydu.'), time: '22:15', about: ['leo', 'p-thomas'] },
+  { id: 'f-leo-uv', text: L('Around 22:20 Leo saw Thomas examine the violin under UV and heard him say “That’s not right.”', '22:20 sularında Leo, Thomas’ı kemanı UV’de incelerken gördü; “Bu o değil” dediğini duydu.'), time: '22:20', about: ['leo', 'p-thomas'] },
   { id: 'f-leo-copy', text: L('Jonas made a study copy of the Guadagnini last summer.', 'Jonas geçen yaz Guadagnini’nin bir çalışma kopyasını yaptı.'), about: ['jonas'] },
   { id: 'f-clara-earring', text: L('Clara admits the gold earring back is hers, lost beside her father that night.', 'Clara altın küpe arkalığının kendisine ait olduğunu, o gece babasının yanında düşürdüğünü kabul ediyor.'), about: ['clara'] },
 

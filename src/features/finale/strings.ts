@@ -20,6 +20,8 @@ const en = {
   'finale.intro.choose': 'Choose the accused',
   'finale.intro.later': 'Not yet, keep investigating',
   'finale.intro.fileFirst': 'First, file what you can',
+  'finale.intro.readFirst': 'First, read the results',
+  'finale.intro.lateLab': 'Your days are over, but the overnight results are in. Read them before you name anyone; the prosecutor will wait that long.',
   'finale.intro.late': 'Your days are over, but the file is still open on your desk (questions you can still file: {n}), and the overnight results are in. The prosecutor will wait that long.',
 
   'finale.choose.eyebrow': 'The charge',
@@ -164,6 +166,8 @@ const tr: Record<keyof typeof en, string> = {
   'finale.intro.choose': 'Sanığı seç',
   'finale.intro.later': 'Henüz değil, soruşturmaya dön',
   'finale.intro.fileFirst': 'Önce dosyalayabildiğini dosyala',
+  'finale.intro.readFirst': 'Önce sonuçları oku',
+  'finale.intro.lateLab': 'Günlerin bitti ama gece gelen sonuçlar hazır. Birinin adını vermeden önce onları oku; savcı o kadarını bekler.',
   'finale.intro.late': 'Günlerin bitti ama dosya hâlâ masanda açık: {n} soruyu daha dosyalayabilirsin, gece gelen sonuçlar da hazır. Savcı o kadarını bekler.',
 
   'finale.choose.eyebrow': 'Suçlama',

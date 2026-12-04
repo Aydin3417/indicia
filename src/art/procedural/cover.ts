@@ -71,7 +71,7 @@ export function coverSvg(caseId: string, w: number, h: number, opts: CoverOpts =
     // the wash over the folder's board, then its edge drawn again by hand
     washes(seed ^ 0x3c7, W, H, ['#8A6A3A', '#5C6B58', '#3A2C1E'], 4, 1.4, { x: fx + fw * 0.1, y: fy + fh * 0.2, w: fw * 0.8, h: fh * 0.6 }) +
     roughLine(seed ^ 0x41, [[fx, fy + 22], [fx + fw * 0.08, fy + 22], [fx + fw * 0.08 + 10, fy], [fx + fw * 0.34 + 10, fy], [fx + fw * 0.34 + 20, fy + 22], [fx + fw, fy + 22], [fx + fw, fy + fh], [fx, fy + fh], [fx, fy + 22]], '#0A0806', 2.6, 0.75) +
-    `<text x="${n(fx + fw * 0.11)}" y="${n(fy + 15)}" font-family="${FONT.mono}" font-size="11" letter-spacing="2.4" fill="${INK.brass}" opacity="0.85">HALLSTEDT CID</text>` +
+    `<text x="${n(fx + fw * 0.11)}" y="${n(fy + 15)}" font-family="${FONT.mono}" font-size="11" letter-spacing="2.4" fill="${INK.brass}" opacity="0.85">HCID</text>` +
     `<path d="M${n(fx + 14)} ${n(fy + 40)} H${n(fx + fw - 14)}" stroke="${INK.brass}" stroke-width="0.8" opacity="0.25"/>` +
     `<path d="${hatch(fx, fy + fh * 0.55, fw, fh * 0.45, 7, 60)}" stroke="#000" stroke-width="1" opacity="0.18"/>` +
     // a paperclip

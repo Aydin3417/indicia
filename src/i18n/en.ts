@@ -383,6 +383,12 @@ export const en = {
   // ── join, premium ──
   'join.failed': 'Could not join that room.',
   'join.joining': 'Joining room {code}…',
+  'join.plus': 'This case is part of Detective Plus. Get Plus to join your friend’s room.',
+  'join.notFound': 'No open room with that code. Ask your friend for a fresh invitation.',
+  'join.roomLocked': 'The lead investigator has locked this room.',
+  'join.full': 'This room is full ({n} investigators).',
+  'join.closed': 'That investigation is already closed.',
+  'join.edition': 'This room is on an older edition of the case file. Ask your friend to open a new room.',
   'premium.loading': 'Opening the records office…',
   'premium.eyebrow': 'Hallstedt CID',
   'premium.titleActive': 'You are on Detective Plus.',

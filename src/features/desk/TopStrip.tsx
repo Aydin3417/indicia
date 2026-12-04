@@ -84,6 +84,18 @@ export function TopStrip({ view }: { view: InvestigationView }) {
     return () => clearTimeout(h);
   }, [starOpen]);
   // the bare time left (the bar under it says "left"; "4 sa 40 dk kaldı" did not fit beside the star chip at 375 pt)
+  // W31 (RC1-05): beside a wide chip (co-op "MESAI ★ 2 sa 25", lab "1 ready") the time left had 7–28 pt for "3 sa 45"
+  // (38) and showed "4" or "5 …". When the text does not fit, the small clock face gives way (the flip digits still say
+  // the time); it comes back once there is room for both. Measured, so it holds for every language and chip.
+  const [room, setRoom] = useState(0);
+  const [need, setNeed] = useState(0);
+  const [faceOff, setFaceOff] = useState(false);
+  const FACE = 30 + 7;
+  useEffect(() => {
+    if (!room || !need) return;
+    if (!faceOff && room < need) setFaceOff(true);
+    else if (faceOff && room - FACE >= need) setFaceOff(false);
+  }, [room, need, faceOff, FACE]);
   const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : fmtMinutesCompact(t, clock.remainingToday);
 
   const nowMin = toMinutes(clock.timeLabel);
@@ -100,15 +112,19 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           accessibilityLabel={t('desk.strip.a11yClock', { d: clock.day, n: clock.days, time: clock.timeLabel, left: fmtMinutes(t, clock.remainingToday) })}
           testID="strip-clock"
         >
-          {collapsed ? null : <ClockFace minutes={nowMin} size={30} arc={{ from: toMinutes(clock.dayStart), to: toMinutes(clock.dayStart) + dayMinutes }} />}
+          {collapsed || faceOff ? null : <ClockFace minutes={nowMin} size={30} arc={{ from: toMinutes(clock.dayStart), to: toMinutes(clock.dayStart) + dayMinutes }} />}
           <View>
             {collapsed ? null : <Text style={s.day} numberOfLines={1}>{t('desk.strip.day', { d: clock.day, n: clock.days })}</Text>}
             <Animated.View style={timeStyle}>
               <FlipDigits text={clock.timeLabel} size={collapsed ? 12 : 14} />
             </Animated.View>
           </View>
-          <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={{ flex: 1, minWidth: 0 }} onLayout={(e) => setRoom(Math.round(e.nativeEvent.layout.width))}>
             <Text style={[s.left, dayOver && { color: color.text }]} numberOfLines={1}>{leftText}</Text>
+            {/* the text's own width, off-flow and unseen: what the row would need to show it whole */}
+            <View style={s.measure} pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Text style={[s.left, { alignSelf: 'flex-start' }]} numberOfLines={1} onLayout={(e) => setNeed(Math.ceil(e.nativeEvent.layout.width))}>{leftText}</Text>
+            </View>
             {collapsed ? null : <DayRule frac={frac} hours={Math.round(dayMinutes / 60)} />}
           </View>
           {spent && spent.cost > 0 ? (
@@ -302,6 +318,7 @@ const s = StyleSheet.create({
   ruleTick: { position: 'absolute', top: 0, width: StyleSheet.hairlineWidth, height: 3, backgroundColor: '#5A5448' },
   pencil: { position: 'absolute', top: -1, width: 2, height: 8, marginLeft: -1, backgroundColor: '#2B2925', transform: [{ rotate: '8deg' }] },
   left: { fontFamily: font.sans, fontSize: 11.5, color: '#CFC3AE' },
+  measure: { position: 'absolute', left: 0, top: 0, width: 400, opacity: 0 },
   spent: { position: 'absolute', right: 8, top: 2, fontFamily: font.monoMedium, fontSize: 11, color: M.brassHi },
   starChip: {
     flexDirection: 'row', alignItems: 'center', paddingHorizontal: 7, borderWidth: 1, borderColor: M.brassLo,

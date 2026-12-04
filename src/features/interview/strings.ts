@@ -144,7 +144,7 @@ const tr: Record<InterviewStringKey, string> = {
   'interview.minutes': '{n} dk',
   'interview.free': 'bedava',
   'interview.composure': 'Soğukkanlılık',
-  'interview.composure.composed': 'Sakin',
+  'interview.composure.composed': 'Rahat',
   'interview.composure.uneasy': 'Tedirgin',
   'interview.composure.strained': 'Gergin',
   'interview.composure.breaking': 'Çözülüyor',

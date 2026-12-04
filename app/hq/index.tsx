@@ -20,6 +20,7 @@ import { noteRankShown } from '../../src/state/rankSeen';
 import { api, ApiFailure } from '../../src/api/client';
 import { useLocale } from '../../src/i18n';
 import { useShellT } from '../../src/i18n/shell';
+import { joinRefusal } from '../../src/api/joinRefusal';
 import { DESK_ART, rankInsignia } from '../../src/theme/keyArt';
 import { HqDailyCard, useDaily } from '../../src/features/daily';
 import { PlusShelfCard } from '../../src/features/ftue/PlusShelf';
@@ -205,7 +206,10 @@ function JoinRoom() {
       router.push(`/desk/${sessionId}/room`);
     } catch (e) {
       // W27-A: the server's refusal is English; a wrong or closed code gets the player's language
-      toast({ title: e instanceof ApiFailure && e.code === 'not_found' ? t('shell.hq.noRoom') : e instanceof ApiFailure ? e.message : t('hq.joinFailed'), tone: 'alert' });
+      // W31 (RC1-15): every known refusal (Plus-only, locked, full, closed) now has a line in both languages
+      const why = joinRefusal(e);
+      if (why?.paywall) router.push('/premium?source=join');
+      toast({ title: e instanceof ApiFailure && e.code === 'not_found' ? t('shell.hq.noRoom') : why ? t(why.key, why.vars) : e instanceof ApiFailure && e.code === 'network' ? e.message : t('hq.joinFailed'), tone: 'alert' });
     } finally {
       setBusy(false);
     }

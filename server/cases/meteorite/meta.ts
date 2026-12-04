@@ -28,10 +28,10 @@ export const meta: CaseDefinition['meta'] = {
     'Biri müzeye girip bütün vitrinleri açtı… ve hiçbir şey almadı. Üç gün sonra küratör ölü bulundu.',
   ),
   synopsis: L(
-    'On Tuesday night someone opened every case in the meteorite gallery of the Hallstedt Natural History Museum and took nothing. ' +
+    'On Monday night someone opened every case in the meteorite gallery of the Hallstedt Natural History Museum and took nothing. ' +
       'The insurer ordered a recount, and the recount turned up a treasure lost since 1974. ' +
       'On Friday night the keeper of the collection died in a store full of nitrogen. It looks like an accident. She was the most careful person in the building.',
-    'Salı gecesi biri Hallstedt Doğa Tarihi Müzesi’nin göktaşı salonundaki bütün vitrinleri açtı ve hiçbir şey almadı. ' +
+    'Pazartesi gecesi biri Hallstedt Doğa Tarihi Müzesi’nin göktaşı salonundaki bütün vitrinleri açtı ve hiçbir şey almadı. ' +
       'Sigorta şirketi koleksiyonun yeniden sayılmasını istedi; sayımda 1974’ten beri kayıp bir hazine çıktı. ' +
       'Cuma gecesi koleksiyonun küratörü azotla dolu bir depoda öldü. Kaza gibi görünüyor. Oysa binadaki en dikkatli insan oydu.',
   ),

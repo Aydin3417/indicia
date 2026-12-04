@@ -456,7 +456,7 @@ export const analyses: CaseDefinition['analyses'] = [
 ];
 
 export const statements: CaseDefinition['statements'] = [
-  { id: 's-ruth', speakerId: 'p-ruth', lane: 'ruth', time: '01:36', truthful: true, text: L('Ruth Ekdal: the gate keypad beeped at 01:36; a man in a long coat crossed the yard at about 01:45.', 'Ruth Ekdal: kapının tuş takımı 01:36’da öttü; uzun paltolu bir adam 01:45 sularında avluyu geçti.') },
+  { id: 's-ruth', speakerId: 'p-ruth', lane: 'ruth', time: '01:36', truthful: true, text: L('Ruth Ekdal: the gate keypad beeped at 01:36; a man in a long coat crossed the yard at about a quarter to two.', 'Ruth Ekdal: kapının tuş takımı 01:36’da öttü; uzun paltolu bir adam ikiye çeyrek kala sularında avluyu geçti.') },
   { id: 's-agnes', speakerId: 'p-agnes', lane: 'agnes', time: '18:30', truthful: true, text: L('Agnes Vos: locked up at 18:30; the kiln was cold and empty, the heater unplugged in its corner.', 'Agnes Vos: 18:30’da kapattı; fırın soğuk ve boştu, ısıtıcı köşesinde, fişi çekiliydi.') },
 
   { id: 's-selma-home', speakerId: 'selma', lane: 'selma', time: '18:30', truthful: false, text: L('Selma: left with Agnes at 18:30 and was home all night.', 'Selma: 18:30’da Agnes’le çıktı, bütün gece evdeydi.') },

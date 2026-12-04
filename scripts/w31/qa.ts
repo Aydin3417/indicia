@@ -1,7 +1,7 @@
 // W31 QA: a step-at-a-time driver for the RC1 playtest. A headless, muted Chromium stays up between calls, so a run
 // of commands plays like a person: tap, read, screenshot, reload. Works against a running API + Metro web build.
 //
-//   npx tsx scripts/w31/qa.ts launch [--port=9702]          start Chromium (375×812 @2), print nothing else
+//   npx tsx scripts/w31/qa.ts launch [--port=9702] [--lang=tr] [--reduce=1]   start Chromium (375×812 @2; --reduce: OS reduced motion)
 //   npx tsx scripts/w31/qa.ts <cmd> [args…] [--tab=N]        one command on page N (default 0)
 //
 // Commands: goto URL [settleMs] | reload [settleMs] | click TEXT [--exact] [--nth=N] | tap TESTID | at X Y |
@@ -71,10 +71,10 @@ class Page {
 
 async function main() {
   if (cmd === 'launch') {
-    const profile = path.join(tmpdir(), `indicia-w31-chrome-${PORT}`);
+    const profile = path.join(tmpdir(), `indicia-w31-chrome-${PORT}-${Date.now()}`);
     mkdirSync(profile, { recursive: true });
     const p = spawn(findChrome(), ['--headless', '--mute-audio', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--hide-scrollbars',
-      '--force-color-profile=srgb', '--window-size=375,812', '--force-device-scale-factor=2', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore', detached: true });
+      '--force-color-profile=srgb', '--window-size=375,812', '--force-device-scale-factor=2', `--remote-debugging-port=${PORT}`, `--user-data-dir=${profile}`, ...(flags.get('lang') ? [`--lang=${flags.get('lang')}`, `--accept-lang=${flags.get('lang')}`] : []), ...(flags.get('reduce') ? ['--force-prefers-reduced-motion'] : []), 'about:blank'], { stdio: 'ignore', detached: true });
     p.unref();
     for (let i = 0; i < 60; i++) { await wait(250); try { if ((await pages()).length) break; } catch { /* */ } }
     console.log('up', p.pid);
