@@ -13,7 +13,8 @@ import { Stars } from '../../components/Stars';
 import { ArtBox } from '../../art/components';
 import { coverArt } from '../../art';
 import { DrawnCover } from '../../art/fallback';
-import { MEDAL_ART, rankInsignia } from '../../theme/keyArt';
+import { rankInsignia } from '../../theme/keyArt';
+import { CommendationMedal } from '../../art/medals';
 import { Appear, InkStamp, Thump, useReduceMotion } from '../../feel/juice';
 import { haptic } from '../../feel';
 import { playSound } from '../../sound';
@@ -70,7 +71,7 @@ export function ServiceTotals({ career, paper }: { career: Career; paper?: boole
 
 /** One medal: brass when awarded, an empty ring while open, a wax seal while secret. */
 export function Medal({ c, size = 52 }: { c: CommendationView; size?: number }) {
-  if (c.earned) return <Image source={MEDAL_ART} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />;
+  if (c.earned) return <CommendationMedal id={c.id} group={c.group} caseId={(c as any).caseId} size={size} />;
   if (c.sealed) {
     return (
       <View style={[s.seal, { width: size * 0.78, height: size * 0.78, borderRadius: size }]}>
@@ -420,7 +421,7 @@ function MedalPin({ c, delay, first }: { c: CommendationView; delay: number; fir
     : { opacity: Math.min(1, k.value * 1.5), transform: [{ scale: 1 + (1 - Math.min(1, k.value)) * 0.6 }, { rotate: `${(1 - Math.min(1, k.value)) * -18}deg` }] }));
   return (
     <Thump delay={delay + 220} style={s.pin}>
-      <Animated.View style={st}><Image source={MEDAL_ART} style={{ width: 54, height: 54 }} accessibilityIgnoresInvertColors /></Animated.View>
+      <Animated.View style={st}><CommendationMedal id={c.id} group={c.group} caseId={(c as any).caseId} size={54} /></Animated.View>
       <View style={{ flex: 1, minWidth: 0 }}>
         <Text style={s.pinName}>{c.name}</Text>
         <Text style={s.pinDesc}>{c.desc}</Text>
