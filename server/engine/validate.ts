@@ -64,6 +64,16 @@ export function validateCase(def: CaseDefinition): ValidationReport {
   if (!def.accusation.windows.some((w) => w.id === def.accusation.correctWindowId)) errors.push('accusation.correctWindowId unknown');
   const tod = def.truth.timeOfDeath;
   if (!(tod.from <= tod.actual && tod.actual <= tod.to)) errors.push('truth.timeOfDeath.actual outside its window');
+  // W31-D: the debrief's beats point at real places, people and clues; the motive beat is the last one
+  const factIds = new Set((def.v2?.facts ?? []).map((f) => f.id));
+  const beats = def.truth.beats ?? [];
+  beats.forEach((bt, i) => {
+    const w = `truth.beats[${i}]`;
+    if (bt.place && !def.locations.some((l) => l.id === bt.place)) errors.push(`${w}: unknown place ${bt.place}`);
+    bt.who?.forEach((p) => ref('person', p, w));
+    bt.clues?.forEach((c) => c.ids.forEach((id) => { if (!evIds.has(id) && !factIds.has(id)) errors.push(`${w}: clue ${id} is neither a fact nor evidence`); }));
+    if (bt.motive && i !== beats.length - 1) errors.push(`${w}: the motive beat must be the last`);
+  });
 
   // locations
   for (const l of def.locations) {
@@ -171,7 +181,10 @@ export function validateCase(def: CaseDefinition): ValidationReport {
     else if (!def.v2) warnings.push(`evidence ${e.id} (${e.role}) is unreachable`);
   }
   for (const a of def.analyses) if (!(a.id in reach.analyses) && !def.v2) warnings.push(`analysis ${a.id} is unreachable`);
-  for (const s of def.statements) if (!(s.id in reach.statements)) warnings.push(`statement ${s.id} is unreachable`);
+  // W31-D: a v2 case's confession statement is heard when the finale ends in a confession (engine `finish`), a road this
+  // v1 explorer never walks; the v2 validator checks that its ideal path records it
+  const confessionSt = def.v2?.finale.confession.statementId;
+  for (const s of def.statements) if (!(s.id in reach.statements) && s.id !== confessionSt) warnings.push(`statement ${s.id} is unreachable`);
   for (const c of def.contradictions) {
     if (!(c.statementId in reach.statements) || !(c.evidenceId in reach.evidence)) errors.push(`contradiction ${c.id} can never be proven`);
   }

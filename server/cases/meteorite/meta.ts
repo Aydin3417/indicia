@@ -122,6 +122,117 @@ export const truth: CaseDefinition['truth'] = {
     { time: 'Fri 22:40', description: 'Nils finds the loading bay unlocked and locks it.', actors: ['p-nils'] },
     { time: 'Sat 05:40', description: 'Nils sees the store lamp on through the bay window and finds her.', actors: ['p-nils'] },
   ],
+  // W31-D: the debrief reconstruction, beat by beat; the clues tick when the player holds any of their ids
+  beats: [
+    {
+      time: L('14 October', '14 Ekim'), place: 'loc-mt-workshop', who: ['simon', 'konrad'],
+      text: L(
+        'Simon takes M-0390, a common Muonionalusta slice, to Konrad Wiik’s workshop. It is trimmed to 212 g, the Brunnsvik’s weight in the 1881 register, and etched “old style”. Cash. Konrad does not ask.',
+        'Simon, müzenin sıradan Muonionalusta dilimi M-0390’ı Konrad Wiik’in atölyesine götürüyor. Dilim, 1881 defterindeki Brunnsvik ağırlığına, 212 grama kesiliyor ve “eski usul” dağlanıyor. Ödeme nakit. Konrad soru sormuyor.',
+      ),
+      clues: [
+        { label: L('Wiik’s job book: S. Ekdahl, cash', 'Wiik’in iş defteri: S. Ekdahl, nakit'), ids: ['f-mt-job-simon', 'ev-mt-jobbook'] },
+        { label: L('Fresh offcuts on the saw bench', 'Testere tezgâhında taze kırpıntılar'), ids: ['f-mt-offcut'] },
+        { label: L('Muonionalusta, etched within two months', 'Muonionalusta, iki ay içinde dağlanmış'), ids: ['f-mt-muonio', 'f-mt-new-etch', 'ev-mt-slicereport', 'ev-mt-slice'] },
+      ],
+    },
+    {
+      time: L('Tuesday 01:52', 'Salı 01:52'), place: 'loc-mt-gallery', who: ['simon'],
+      text: L(
+        'Simon lets himself in at the loading bay. With key G-3, which Nora lost in July, he opens all fourteen cases and lifts nothing. At 02:10 he forces the fire door from the inside.',
+        'Simon yükleme kapısından anahtarla giriyor. Nora’nın temmuzda kaybettiği G-3 anahtarıyla on dört vitrinin hepsini açıyor, hiçbir şeyi yerinden kaldırmıyor. 02:10’da yangın kapısını içeriden zorluyor.',
+      ),
+      clues: [
+        { label: L('Motion at 01:52, the fire door at 02:10', '01:52’de hareket, 02:10’da yangın kapısı'), ids: ['f-mt-motion-0152', 'f-mt-alarm-0210', 'ev-mt-alarmlog'] },
+        { label: L('The bar bent outwards', 'Kol dışarı doğru eğilmiş'), ids: ['f-mt-pried-inside'] },
+        { label: L('Key G-3, lost by Nora in July', 'Nora’nın temmuzda kaybettiği G-3 anahtarı'), ids: ['f-mt-g3-lost', 'f-mt-g3-nora', 'ev-mt-keyreg', 'f-mt-key-g3', 'ev-mt-key'] },
+      ],
+    },
+    {
+      time: L('Wednesday 10:12', 'Çarşamba 10:12'), place: 'loc-mt-store', who: ['nora', 'simon'],
+      text: L(
+        'Nora photographs M-0390 in drawer 6; its edge reads 390. That night Simon paints the number over. On Thursday at 07:40 he lays the slice out in drawer 9 himself, beside an 1880s card.',
+        'Nora, 6 numaralı çekmecedeki M-0390’ı fotoğraflıyor; kenarında 390 yazıyor. Simon o gece numaranın üstünü boyuyor. Perşembe 07:40’ta dilimi, 1880’lerden kalma bir kartla birlikte 9 numaralı çekmeceye kendi eliyle yerleştiriyor.',
+      ),
+      clues: [
+        { label: L('390 on Wednesday, 390 under Thursday’s lacquer', 'Çarşamba 390, perşembe lakın altında yine 390'), ids: ['f-mt-edge-wed', 'f-mt-edge-thu', 'ev-mt-photolog'] },
+        { label: L('Drawer 9 laid out by S.E. at 07:40', '9 numaralı çekmeceyi 07:40’ta S.E. hazırladı'), ids: ['f-mt-tray9-se'] },
+        { label: L('214 of 214, for the first time since 1974', '1974’ten beri ilk kez 214’te 214'), ids: ['f-mt-count-214', 'ev-mt-catalogue'] },
+      ],
+    },
+    {
+      time: L('Friday 20:41', 'Cuma 20:41'), place: 'loc-mt-office', who: ['p-vera', 'konrad'],
+      text: L(
+        'Vera prints Wednesday’s and Thursday’s photographs and reads 390 on both. At 20:50 she rings Konrad Wiik: did he etch a slice for Simon in October? Come to the bay at half past nine.',
+        'Vera çarşambanın ve perşembenin fotoğraflarını basıyor; ikisinde de 390 okuyor. 20:50’de Konrad Wiik’i arıyor: ekimde Simon için bir dilim dağladı mı? Dokuz buçukta yükleme kapısına gelsin.',
+      ),
+      clues: [
+        { label: L('Two prints at 20:41', '20:41’de basılan iki fotoğraf'), ids: ['f-mt-printed-2041', 'ev-mt-printlog'] },
+        { label: L('“214 of 214. Too good. 390 — twice?”', '“214’te 214. Fazla iyi. 390 — iki kez mi?”'), ids: ['f-mt-too-good', 'f-mt-clipboard'] },
+        { label: L('Four minutes to Wiik at 20:50', '20:50’de Wiik’le dört dakika'), ids: ['f-mt-call-wiik', 'ev-mt-calls'] },
+      ],
+    },
+    {
+      time: L('Friday 21:24', 'Cuma 21:24'), place: 'loc-mt-quay', who: ['simon', 'konrad'],
+      text: L(
+        'Vera rings Simon’s mobile: come in now. His phone joins the staff Wi-Fi at 21:31. At 21:33 he walks in at the bay under a striped museum umbrella. Konrad watches from his van.',
+        'Vera, Simon’ın cep telefonunu arıyor: hemen gel. Simon’ın telefonu 21:31’de personel ağına bağlanıyor. 21:33’te çizgili bir müze şemsiyesinin altında yürüyerek yükleme kapısından giriyor. Konrad minibüsünden onu izliyor.',
+      ),
+      clues: [
+        { label: L('Simon’s mobile rung at 21:24', '21:24’te Simon’ın cep telefonu arandı'), ids: ['f-mt-call-2124', 'f-mt-simon-number'] },
+        { label: L('His phone on the Wi-Fi, 21:31 to 22:04', 'Telefonu ağda, 21:31’den 22:04’e'), ids: ['f-mt-wifi-2131', 'ev-mt-wifi'] },
+        { label: L('A man on foot, a striped umbrella', 'Yürüyerek gelen, çizgili şemsiyeli bir adam'), ids: ['f-mt-man-2133', 'ev-mt-dashcam', 'f-mt-someone-bay', 'ev-mt-roundlog', 'f-mt-nils-foot', 'f-mt-umbrella-striped', 'ev-mt-nils2'] },
+      ],
+    },
+    {
+      time: L('Friday 21:46', 'Cuma 21:46'), place: 'loc-mt-store', who: ['simon', 'p-vera'],
+      text: L(
+        'At drawers 6 and 9 Vera tells him she will ring the committee in the morning. Simon steps out, shuts the door and leans on it. At 21:47 he starts the purge by hand. She beats on the door.',
+        '6 ve 9 numaralı çekmecelerin başında Vera ona sabah komisyonu arayacağını söylüyor. Simon dışarı çıkıyor, kapıyı kapatıp sırtını dayıyor. 21:47’de azotu elle başlatıyor. Vera kapıyı yumrukluyor.',
+      ),
+      clues: [
+        { label: L('Manual start, outside panel, 21:47', '21:47, dış panelden elle başlatma'), ids: ['f-mt-manual', 'f-mt-door-2146', 'f-mt-o2-2150', 'ev-mt-purgelog'] },
+        { label: L('A palm outside, her fists inside', 'Dışarıda bir avuç izi, içeride yumruk izleri'), ids: ['f-mt-palm-out', 'f-mt-scuffs', 'f-mt-knuckles', 'ev-mt-autopsy'] },
+        { label: L('The alarm off since Monday, initialled S.E.', 'Pazartesiden beri kapalı alarm, S.E. paraflı'), ids: ['f-mt-alarm-off'] },
+      ],
+    },
+    {
+      time: L('Friday 22:04', 'Cuma 22:04'), place: 'loc-mt-store', who: ['simon'],
+      text: L(
+        'Simon wipes the purge button, takes the two prints from Vera’s desk and leaves by the bay. He does not lock it. At 22:40 Nils finds it open and locks it.',
+        'Simon azot düğmesini siliyor, Vera’nın masasındaki iki fotoğrafı alıyor ve yükleme kapısından çıkıyor. Kapıyı kilitlemiyor. Nils 22:40’ta kapıyı açık bulup kilitliyor.',
+      ),
+      clues: [
+        { label: L('A wiped button, not even old prints', 'Silinmiş düğme, eski iz bile yok'), ids: ['f-mt-panel-wiped'] },
+        { label: L('No photographs on her desk', 'Masasında tek fotoğraf yok'), ids: ['f-mt-no-prints'] },
+        { label: L('Drips: bay, store, offices, bay', 'Damlalar: kapı, depo, ofisler, kapı'), ids: ['f-mt-drips'] },
+      ],
+    },
+    {
+      time: L('Friday night', 'Cuma gecesi'), place: 'loc-mt-quay', who: ['nora', 'astrid', 'konrad'],
+      text: L(
+        'The others hide smaller things. Nora has a private job in the studio and a lost key. Astrid signed out at 19:40 after a quarrel with her mother. Konrad etched a fake and never left his van.',
+        'Ötekilerin sakladığı şeyler daha küçük. Nora’nın stüdyoda özel bir işi ve kayıp bir anahtarı var. Astrid annesiyle tartıştıktan sonra 19:40’ta çıkış yaptı. Konrad bir sahteyi dağladı ama minibüsünden hiç inmedi.',
+      ),
+      clues: [
+        { label: L('Nora on Storgata at 21:40', 'Nora 21:40’ta Storgata’daydı'), ids: ['f-mt-jeweller-2140', 'ev-mt-jeweller'] },
+        { label: L('Astrid in Vesterlund at 20:06', 'Astrid 20:06’da Vesterlund’daydı'), ids: ['f-mt-taxi-2006', 'ev-mt-taxi'] },
+        { label: L('The van’s door shut, 21:19 to 21:58', 'Minibüsün kapısı 21:19’dan 21:58’e kapalı'), ids: ['f-mt-driver-stayed'] },
+      ],
+    },
+    {
+      time: L('Since September', 'Eylülden beri'), place: 'loc-mt-gallery', who: ['simon'], motive: true,
+      text: L(
+        'Why: Simon built the meteorite gallery in 2009. The committee wrote that it held “no object of national significance” and would vote on Thursday 3 December to close it. Vera was going to ring them in the morning.',
+        'Neden: Göktaşı salonunu 2009’da Simon kurdu. Komisyon, koleksiyonda “ulusal önemi olan tek bir parça bile” olmadığını yazdı; 3 Aralık Perşembe günü salonun kapanmasını oylayacaktı. Vera sabah onları arayacaktı.',
+      ),
+      clues: [
+        { label: L('“No object of national significance”', '“Ulusal önemi olan tek bir parça bile yok”'), ids: ['f-mt-nosignificance', 'ev-mt-committee'] },
+        { label: L('The vote on Thursday 3 December', '3 Aralık Perşembe günkü oylama'), ids: ['f-mt-vote'] },
+        { label: L('Simon built the gallery in 2009', 'Salonu 2009’da Simon kurdu'), ids: ['f-mt-simon-built'] },
+      ],
+    },
+  ],
   narrative: [
     L(
       'In September the city’s culture committee wrote that the meteorite collection held “no object of national significance”. On Thursday 3 December it would vote to close the gallery Simon Ekdahl had built and sell the irons to pay for a roof.',

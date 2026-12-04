@@ -106,6 +106,114 @@ export const truth: CaseDefinition['truth'] = {
     { time: '01:58', description: 'Ruth calls the fire service. 02:31 Dahl resumes the recorder from his phone.', actors: ['p-ruth', 'oskar'] },
     { time: 'Sat 07:55', description: 'Dahl books the insurer’s salvage crew to clear Unit 4 on Monday at 16:00. On Saturday night he burns his shoes in the garden incinerator.', actors: ['oskar'] },
   ],
+  // W31-D: the debrief's reconstruction, beat by beat (the same story as the narrative below)
+  beats: [
+    {
+      time: L('September', 'Eylül'), place: 'loc-office', who: ['oskar', 'p-agnes'],
+      text: L(
+        'Dahl signs Fennick Yard away to Norrhavn: €4.2 million, if every unit is empty by 31 December. Agnes has nine years left on her lease. She laughed at his €40,000.',
+        'Dahl, Fennick Avlusu için Norrhavn’la anlaşıyor: bütün birimler 31 Aralık’a kadar boşalırsa 4,2 milyon avro. Agnes’in sözleşmesinin bitmesine dokuz yıl var. Dahl’ın 40.000 avroluk teklifine gülüp geçmişti.',
+      ),
+      clues: [
+        { label: L('€4.2 million, only if every unit is empty', '4,2 milyon, ancak bütün birimler boşsa'), ids: ['f-norrhavn', 'ev-contract'] },
+        { label: L('The €40,000 Agnes laughed at', 'Agnes’in gülüp geçtiği 40.000 avro'), ids: ['f-oskar-offer'] },
+      ],
+    },
+    {
+      time: L('Friday 15:00', 'Cuma 15:00'), place: 'loc-studio', who: ['oskar', 'selma'],
+      text: L(
+        'His “annual safety inspection”: fifteen minutes on a ladder at the smoke alarm, and the battery goes into his shed. Does anyone work here at weekends? Nobody, Selma tells him.',
+        '“Yıllık güvenlik denetimi”: duman alarmının önünde merdivende on beş dakika; pil de Dahl’ın kulübesine gidiyor. Hafta sonu burada çalışan var mı? Kimse yok, diyor Selma.',
+      ),
+      clues: [
+        { label: L('Inspection notice: Friday, 15:00–16:00', 'Denetim duyurusu: cuma, 15:00–16:00'), ids: ['f-inspection', 'ev-notice'] },
+        { label: L('Agnes’s battery in Dahl’s shed', 'Agnes’in pili Dahl’ın kulübesinde'), ids: ['f-battery-found', 'ev-battery'] },
+        { label: L('His prints on the alarm cover', 'Alarm kapağında onun izleri'), ids: ['f-prints-oskar', 'f-selma-ladder'] },
+      ],
+    },
+    {
+      time: L('Friday 21:15', 'Cuma 21:15'), place: 'loc-studio', who: ['selma'],
+      text: L(
+        'Selma lets herself back in with the Unit 4 code. She fires six pots for a prize in Agnes’s kiln and dries them with the banned heater. At 00:40 it goes back in its corner.',
+        'Selma 4 numaranın şifresiyle yeniden içeri giriyor. Bir yarışma için altı parçasını Agnes’in fırınında pişiriyor, yasaklı ısıtıcıyla kurutuyor. 00:40’ta ısıtıcı köşesine geri dönüyor.',
+      ),
+      clues: [
+        { label: L('The Unit 4 code at 21:15', '21:15’te 4 numaranın şifresi'), ids: ['f-gate-2115', 'ev-gatelog'] },
+        { label: L('Six pots stamped S.A. in the kiln', 'Fırında S.A. damgalı altı parça'), ids: ['f-sa-pots', 'ev-kilnpots', 'f-selma-kiln'] },
+        { label: L('The heater’s four clean feet by the sink', 'Lavabonun yanında ısıtıcının dört temiz ayak izi'), ids: ['f-heater-home', 'f-heater-corner'] },
+      ],
+    },
+    {
+      time: L('Friday 23:18', 'Cuma 23:18'), place: 'loc-yard', who: ['bram', 'selma'],
+      text: L(
+        'Bram drives in for a crate of his mother’s seconds, to sell for cash. He sees Selma at the kiln; they agree to say nothing. At 23:51 he is gone, to Kranz’s back door.',
+        'Bram, annesinin ıskarta işlerinden bir kasayı nakde çevirmek için minibüsle giriyor. Selma’yı fırının başında görüyor; ikisi de susmaya karar veriyor. 23:51’de çıkıp Kranz’ın arka kapısına gidiyor.',
+      ),
+      clues: [
+        { label: L('The Vos van in at 23:16, out at 23:53', 'Vos minibüsü 23:16’da giriyor, 23:53’te çıkıyor'), ids: ['f-van-in', 'f-van-out', 'f-gate-2318', 'f-gate-2351'] },
+        { label: L('Kranz: Bram at his door 00:20 to 02:05', 'Kranz: Bram 00:20’den 02:05’e kapısında'), ids: ['f-kranz', 'ev-kranz', 'f-crate-23'] },
+      ],
+    },
+    {
+      time: L('Saturday 01:00', 'Cumartesi 01:00'), place: 'loc-club', who: ['oskar', 'p-teo'],
+      text: L(
+        'At the Harbour Club Dahl pauses the yard’s recorder from his phone. He closes his tab at 01:02, takes his coat at 01:08, waves away a car and walks towards the harbour.',
+        'Dahl, Harbour Club’da telefonundan avlunun kayıt cihazını durduruyor. 01:02’de hesabını kapatıyor, 01:08’de paltosunu alıyor, arabayı geri çevirip limana doğru yürüyor.',
+      ),
+      clues: [
+        { label: L('Recording paused by ‘odahl’ at 01:00', 'Kayıt 01:00’de ‘odahl’ tarafından durduruldu'), ids: ['f-dvr-paused', 'ev-dvrlog'] },
+        { label: L('Coat out at 01:08, no car called', '01:08’de palto çıkışı, çağrılan araç yok'), ids: ['f-coat-0108', 'ev-cloakbook', 'f-no-taxi', 'ev-taxibook', 'f-teo-foot', 'ev-teo'] },
+      ],
+    },
+    {
+      time: L('Saturday 01:36', 'Cumartesi 01:36'), place: 'loc-yard', who: ['oskar'],
+      text: L(
+        'The gate opens on the Unit 4 code he set himself. He takes a bottle of lamp oil from his own shed and lets himself in with his master key. The kiln is still ticking.',
+        'Kapı, Dahl’ın kendi belirlediği 4 numara şifresiyle açılıyor. Kendi kulübesinden bir şişe gaz yağı alıp ana anahtarıyla içeri giriyor. Fırın hâlâ tıkırdıyor.',
+      ),
+      clues: [
+        { label: L('The Unit 4 code again at 01:36', '01:36’da yine 4 numaranın şifresi'), ids: ['f-gate-0136', 'f-buzz-0136', 'ev-gatelog'] },
+        { label: L('Every gate code, in Dahl’s desk', 'Bütün kapı şifreleri Dahl’ın masasında'), ids: ['f-codes-list', 'ev-codelist', 'f-oskar-codes'] },
+        { label: L('One bottle gone from his shed', 'Kulübesinden bir şişe eksik'), ids: ['f-shed-gap', 'f-shed-landlord'] },
+      ],
+    },
+    {
+      time: L('Saturday 01:40', 'Cumartesi 01:40'), place: 'loc-studio', who: ['oskar'],
+      text: L(
+        'He drags the heater to the racks and turns it to high; the wall switch is off. He empties the bottle into the straw and strikes a Harbour Club match. The cap is cracked.',
+        'Isıtıcıyı raflara kadar sürükleyip en yükseğe getiriyor; duvardaki anahtar kapalı. Şişeyi samanın üstüne boşaltıp Harbour Club’ın kibritlerinden birini çakıyor. Şişenin kapağı çatlak.',
+      ),
+      clues: [
+        { label: L('The socket off: the heater never ran', 'Priz kapalı: ısıtıcı hiç çalışmadı'), ids: ['f-socket-off', 'f-heater-cold', 'ev-heater'] },
+        { label: L('A cracked lamp-oil cap in the gutter', 'Olukta çatlak bir gaz yağı kapağı'), ids: ['f-cap', 'ev-cap'] },
+        { label: L('Drips of oil from his shed to the racks', 'Kulübesinden raflara damla damla yağ'), ids: ['f-shed-drips', 'f-uv-trail', 'f-lampoil'] },
+      ],
+    },
+    {
+      time: L('Saturday 01:44', 'Cumartesi 01:44'), place: 'loc-yard', who: ['oskar', 'p-ruth'],
+      text: L(
+        'Ruth sees a man in a long coat cross the yard. At 07:55 Dahl books the salvage crew to clear Unit 4. On Saturday night he burns his shoes in the garden.',
+        'Ruth uzun paltolu bir adamın avluyu geçtiğini görüyor. Dahl 07:55’te 4 numarayı boşaltması için enkaz ekibini çağırıyor. Cumartesi gecesi de ayakkabılarını bahçede yakıyor.',
+      ),
+      clues: [
+        { label: L('A long dark coat, oil on its cuff', 'Uzun koyu bir palto, kolunda yağ'), ids: ['f-coat-oil', 'ev-coat', 'f-walker-0131', 'f-walker-0149'] },
+        { label: L('Salvage booked by Dahl at 07:55', 'Enkaz ekibini 07:55’te Dahl çağırdı'), ids: ['f-salvage-oskar', 'ev-salvage'] },
+        { label: L('A nailed heel in the incinerator', 'Yakma sobasında çivili bir ökçe'), ids: ['f-ash-sole', 'ev-ashes', 'f-shoe-gap'] },
+      ],
+    },
+    {
+      time: L('Since September', 'Eylülden beri'), place: 'loc-office', who: ['oskar'], motive: true,
+      text: L(
+        'Why: Dahl owes €1.9 million on the yard, due 31 December. Norrhavn pays only if Unit 4 is empty, and Agnes’s lease had one way out: clause 14.2, fire.',
+        'Neden: Dahl’ın avlu yüzünden 1,9 milyon avro borcu var, son ödeme 31 Aralık. Norrhavn ancak 4 numara boşalırsa ödüyor; Agnes’in sözleşmesinin de tek çıkış kapısı var: 14.2. madde, yangın.',
+      ),
+      clues: [
+        { label: L('A €1.9 million loan, due 31 December', '31 Aralık’ta ödenecek 1,9 milyonluk kredi'), ids: ['f-bridging', 'ev-loan'] },
+        { label: L('“14.2”, underlined twice in pencil', 'Kurşun kalemle iki kez çizilmiş “14.2”'), ids: ['f-margin', 'f-clause14', 'ev-lease'] },
+        { label: L('“Won’t be a problem by Monday”', '“Pazartesiye sorun olmaktan çıkacak”'), ids: ['f-nyberg-monday', 'ev-nyberg'] },
+      ],
+    },
+  ],
   narrative: [
     L(
       'Oskar Dahl had owned Fennick Yard for twenty-two years and had been borrowing against it for ten. In September he signed a conditional sale to Norrhavn Living: €4.2 million, if every unit stood empty by 31 December. Five tenants would go quietly. Agnes Vos had nine years left on her lease and had laughed at his offer to buy her out.',

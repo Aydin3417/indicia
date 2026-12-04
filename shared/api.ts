@@ -110,6 +110,11 @@ export interface CaseResult {
   debrief: {
     killerName: string;
     narrative: string[];
+    /**
+     * W31-D: the reconstruction, beat by beat (motive last). `clues[].found`: this session held one of the clue's ids.
+     * Absent for a case without structured beats (the client falls back to `narrative`).
+     */
+    beats?: DebriefBeat[];
     decisiveFound: { id: string; name: string }[];
     decisiveMissed: { id: string; name: string }[];
     liesUncovered: { speaker: string; text: string }[];
@@ -118,6 +123,15 @@ export interface CaseResult {
     contradictionsTotal: number;
     durationMinutes: number;
   };
+}
+
+export interface DebriefBeat {
+  time: string;
+  text: string;
+  place?: { id: string; name: string };
+  who: { id: string; name: string }[];
+  clues: { label: string; found: boolean }[];
+  motive?: boolean;
 }
 
 export type SessionMode = 'solo' | 'coop';

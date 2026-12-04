@@ -14,7 +14,7 @@ import { useT } from '../../../src/i18n';
 import { color, font, radius, space } from '../../../src/theme/tokens';
 import { M, Pin, Ruled, Slip, hand, typed } from '../../../src/features/desk/materials';
 import { useReduceMotion } from '../../../src/feel/juice';
-import { PaperButton, PaperSlip, Typed } from '../../../src/components/paper';
+import { PaperButton, PaperSlip, Typed, upper } from '../../../src/components/paper';
 import { playSound } from '../../../src/sound';
 
 /** Co-op room for a v2 session: code, invite, players, lock/remove (lead), activity. */
@@ -67,7 +67,7 @@ export default function DeskRoom() {
       {/* W27-B: the room code stencilled on a card pinned to the board */}
       <Slip tone="manila" tilt={-0.8} inner={s.codeBox}>
         <View style={s.codePin}><Pin size={14} /></View>
-        <Text style={s.codeLabel}>{t('desk.room.code')}</Text>
+        <Text style={s.codeLabel}>{upper(t('desk.room.code'), view.locale)}</Text>
         <View style={s.stencilRow} accessible accessibilityLabel={room.code}>
           {room.code.split('').map((ch, i) => <Text key={i} style={s.stencil} selectable>{ch}</Text>)}
         </View>
@@ -119,10 +119,10 @@ export default function DeskRoom() {
         {/* the sign-in sheet: each investigator's name signed onto a ruled line as they join */}
         <Slip tilt={0.4} inner={s.sheet}>
           <Ruled top={94} gap={44} lines={Math.max(room.maxPlayers, room.players.length)} margin={30} />
-          <Text style={s.sheetTitle}>{t('w27b.room.sheet')} · {view.case.caseNumber}</Text>
+          <Text style={s.sheetTitle}>{upper(t('w27b.room.sheet'), view.locale)} · {view.case.caseNumber}</Text>
           <View style={s.sheetCols}>
-            <Text style={[s.sheetCol, { flex: 1 }]}>{t('w27b.room.line')}</Text>
-            <Text style={s.sheetCol}>{t('w27b.room.role')}</Text>
+            <Text style={[s.sheetCol, { flex: 1 }]}>{upper(t('w27b.room.line'), view.locale)}</Text>
+            <Text style={s.sheetCol}>{upper(t('w27b.room.role'), view.locale)}</Text>
           </View>
           {Array.from({ length: Math.max(room.maxPlayers, room.players.length) }, (_, i) => {
             const p = room.players[i];
@@ -134,8 +134,9 @@ export default function DeskRoom() {
                   <Signature name={`${p.name}${p.id === view.you ? ` ${t('desk.room.you')}` : ''}`} delay={i * 220} />
                   <Text style={[s.presence, { color: isOnline(p.id) ? '#35553A' : color.inkDim }]}>{isOnline(p.id) ? `✓ ${t('w27b.room.present')}` : t('w27b.room.away')}</Text>
                 </View>
-                <View style={{ alignItems: 'flex-end', gap: 2 }}>
-                  <Text style={[s.role, p.role === 'host' && { color: color.stamp }]}>{p.role === 'host' ? t('desk.room.lead') : t('desk.room.investigator')}</Text>
+                {/* W31-D: the role never wraps or squeezes ("BAŞKOMİSER" in TR at 375 pt); Turkish is upper-cased by hand */}
+                <View style={{ alignItems: 'flex-end', gap: 2, flexShrink: 0, marginLeft: space.sm }}>
+                  <Text style={[s.role, p.role === 'host' && { color: color.stamp }]} numberOfLines={1} testID={p.role === 'host' ? 'room-lead-badge' : undefined}>{upper(p.role === 'host' ? t('desk.room.lead') : t('desk.room.investigator'), view.locale)}</Text>
                   {room.isHost && p.id !== view.you && active ? (
                     <View style={{ flexDirection: 'row', gap: space.md }}>
                       <Pressable hitSlop={12} accessibilityRole="button" onPress={() => { tap(); guard(`lead:${p.id}`, () => useDesk.getState().act('handover', { playerId: p.id })); }}>
@@ -210,7 +211,7 @@ function Key({ turned }: { turned: boolean }) {
 const s = StyleSheet.create({
   codeBox: { alignItems: 'center', gap: space.sm, paddingVertical: space.lg, paddingHorizontal: space.lg },
   codePin: { position: 'absolute', top: 6, alignSelf: 'center' },
-  codeLabel: { ...typed, fontSize: 10.5, letterSpacing: 1.6, color: color.inkDim, textTransform: 'uppercase', marginTop: space.sm },
+  codeLabel: { ...typed, fontSize: 10.5, letterSpacing: 1.6, color: color.inkDim, marginTop: space.sm },
   stencilRow: { flexDirection: 'row', gap: 6, marginVertical: space.sm },
   stencil: { fontFamily: font.monoMedium, fontSize: 38, lineHeight: 46, color: '#2A2620', paddingHorizontal: 6, borderWidth: 1.5, borderColor: 'rgba(42,38,32,0.5)', borderStyle: 'dashed', borderRadius: 2 },
   codeExplain: { fontFamily: font.sans, fontSize: 13, lineHeight: 19, color: color.inkDim, textAlign: 'center' },
@@ -218,14 +219,14 @@ const s = StyleSheet.create({
   lockBtn: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48, borderRadius: 4, backgroundColor: M.bakeliteHi, borderWidth: 1, borderColor: M.brassLo },
   lockText: { fontFamily: font.sansMedium, fontSize: 14, color: '#EFE6D3', flexShrink: 1 },
   sheet: { paddingHorizontal: space.md, paddingTop: space.md, paddingBottom: space.lg, paddingLeft: 40 },
-  sheetTitle: { ...typed, fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 1.8, textTransform: 'uppercase' },
+  sheetTitle: { ...typed, fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 1.8 },
   sheetCols: { flexDirection: 'row', marginTop: 6, height: 18 },
-  sheetCol: { ...typed, fontSize: 9.5, letterSpacing: 1.2, color: color.inkDim, textTransform: 'uppercase' },
+  sheetCol: { ...typed, fontSize: 9.5, letterSpacing: 1.2, color: color.inkDim },
   signLine: { flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, height: 44, paddingBottom: 3 },
   lineNo: { position: 'absolute', left: -28, bottom: 6, ...typed, fontSize: 10, color: color.inkDim, width: 18, textAlign: 'right' },
   signature: { ...hand, fontSize: 21, lineHeight: 26, color: M.inkBlue },
   presence: { ...typed, fontSize: 9.5, letterSpacing: 0.6, marginTop: -2 },
-  role: { ...typed, fontSize: 10.5, letterSpacing: 1, textTransform: 'uppercase' },
+  role: { ...typed, fontSize: 10.5, letterSpacing: 1 },
   sheetLink: { ...hand, fontSize: 14, color: '#8A5A22' },
   log: { padding: space.md, gap: 2 },
   logText: { fontFamily: font.mono, fontSize: 12, lineHeight: 18, color: '#2A3346' },

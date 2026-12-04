@@ -111,6 +111,101 @@ export const truth: CaseDefinition['truth'] = {
     { time: '20:02', day: 'Thu 12 Nov', description: 'Ingrid rings from the train; it rings out. 21:40 Sindre lets himself in at the back, takes 2 000 kroner from the tea caddy, calls through the shut study door, leaves at 21:50 past the post box to the bus. 22:00 Bodil Sand sees the lamp and the cardigan on the chair, and thinks it is Halvor.', actors: ['ingrid', 'sindre'] },
     { time: '07:52', day: 'Fri 13 Nov', description: 'Alone in the office, Gunnar stamps the card with the counter date-stamp. 08:10 Ingrid finds her father. 09:05 Gunnar rings the police: he has “held back” the card.', actors: ['gunnar', 'ingrid'] },
   ],
+  // W31-D: the debrief's reconstruction, beat by beat (the same story as `narrative`; motive last). Clues are the
+  // facts / evidence that proved each beat; nothing here changes the solution or the clue logic.
+  beats: [
+    {
+      time: L('Thursday 10:45', 'Perşembe 10:45'), place: 'loc-rp-street', who: ['derya', 'p-halvor'],
+      text: L(
+        'Derya comes late, off a hotel shift she keeps off the books. At 11:10 Halvor hands her a typed letter: “Today, Derya.” She posts it in the corner box at 11:12.',
+        'Derya, kimseye söylemediği otel vardiyasından geç geliyor. 11:10’da Halvor ona daktiloyla yazılmış bir mektup uzatıyor: “Bugün, Derya.” Derya mektubu 11:12’de köşedeki kutuya atıyor.',
+      ),
+      clues: [
+        { label: L('Derya came at 10:45, not at nine', 'Derya dokuzda değil, 10:45’te geldi'), ids: ['f-rp-derya-1045'] },
+        { label: L('A letter to Oslo, typed with a carbon', 'Oslo’ya karbonlu yazılmış bir mektup'), ids: ['f-rp-derya-letter', 'f-rp-letter-oslo', 'f-rp-carbon', 'ev-rp-carbon'] },
+      ],
+    },
+    {
+      time: L('Thursday 11:14', 'Perşembe 11:14'), place: 'loc-rp-street', who: ['gunnar'],
+      text: L(
+        'The round signs for a parcel at number 10 at 11:09. Then the handheld goes quiet, and the post bike leans on number 14’s gate.',
+        'Dağıtım 11:09’da 10 numarada bir paket teslim ediyor. Sonra el terminali susuyor; posta bisikleti 14 numaranın bahçe kapısına yaslanıyor.',
+      ),
+      clues: [
+        { label: L('Nothing scanned from 11:09 to 11:34', '11:09’dan 11:34’e hiçbir okuma yok'), ids: ['f-rp-gap', 'ev-rp-scanner'] },
+        { label: L('The bike at the gate as the bus left', 'Otobüs kalkarken kapıdaki bisiklet'), ids: ['f-rp-bike-gate'] },
+      ],
+    },
+    {
+      time: L('Thursday 11:20', 'Perşembe 11:20'), place: 'loc-rp-study', who: ['gunnar', 'p-halvor'],
+      text: L(
+        'Halvor meets him with the paper knife still in his hand: the letter is gone to Oslo, in Gunnar’s own box. Gunnar grips him by both arms. Halvor goes over backwards onto the stove rail.',
+        'Halvor onu elinde kâğıt bıçağıyla karşılıyor: mektup Oslo’ya gitti, hem de Gunnar’ın kendi kutusundan. Gunnar onu iki kolundan kavrıyor. Halvor sırtüstü sobanın korkuluğuna düşüyor.',
+      ),
+      clues: [
+        { label: L('A grip: two hands, from in front', 'Bir kavrama: iki el, karşıdan'), ids: ['f-rp-grip-hands', 'f-rp-grip'] },
+        { label: L('One mark on the rail, no slide', 'Korkulukta tek iz, kayma yok'), ids: ['f-rp-fender-trace', 'f-rp-backwards', 'ev-rp-fender'] },
+      ],
+    },
+    {
+      time: L('Thursday 11:25', 'Perşembe 11:25'), place: 'loc-rp-study', who: ['gunnar'],
+      text: L(
+        'Then he gives Halvor a Thursday evening. On one of the ready-addressed cards, in Halvor’s green pen, he copies the move from the top of the notepad.',
+        'Sonra Halvor’a bir perşembe akşamı kuruyor. Adresi önceden yazılmış kartlardan birine, Halvor’un yeşil kalemiyle, not defterinin en üstündeki hamleyi yazıyor.',
+      ),
+      clues: [
+        { label: L('The green pen and the top card, gone', 'Yeşil kalem ve en üstteki kart yok'), ids: ['f-rp-pen-missing', 'f-rp-cards-ready'] },
+        { label: L('The card: rook to e1', 'Kart: kale e1'), ids: ['f-rp-card-re1', 'ev-rp-card'] },
+      ],
+    },
+    {
+      time: L('Thursday 11:41', 'Perşembe 11:41'), place: 'loc-rp-post', who: ['gunnar'],
+      text: L(
+        'He scans number 18 at 11:34 as if nothing had happened. At 11:41, outside its hours, he opens box R-14 with the office key and takes the letter to Oslo back.',
+        '11:34’te hiçbir şey olmamış gibi 18 numarayı okutuyor. 11:41’de, toplama saati değilken, R-14 kutusunu postanenin anahtarıyla açıp Oslo’ya giden mektubu geri alıyor.',
+      ),
+      clues: [
+        { label: L('Box R-14 opened at 11:41', 'R-14 kutusu 11:41’de açıldı'), ids: ['f-rp-box-1141'] },
+        { label: L('Halvor’s letter, in the back room', 'Halvor’un mektubu, arka odada'), ids: ['ev-rp-complaint'] },
+      ],
+    },
+    {
+      time: L('Thursday night', 'Perşembe gecesi'), place: 'loc-rp-hall', who: ['sindre', 'p-bodil'],
+      text: L(
+        'The house fools everyone. Sindre takes two thousand kroner from the caddy and calls through the shut study door. At ten Bodil sees the lamp and the cardigan on the chair, and thinks it is Halvor.',
+        'Ev herkesi kandırıyor. Sindre çay kutusundan iki bin kron alıp kapalı çalışma odası kapısının ardından sesleniyor. Saat onda Bodil yanan lambayı ve koltuktaki hırkayı görüp Halvor sanıyor.',
+      ),
+      clues: [
+        { label: L('Sindre at the pawnshop at eleven', 'Sindre on birde rehincideydi'), ids: ['f-rp-pawn', 'ev-rp-pawn'] },
+        { label: L('Ingrid’s 20:02 call rang out', 'Ingrid’in 20:02 araması cevapsız kaldı'), ids: ['f-rp-call-0sec', 'ev-rp-phonelog'] },
+        { label: L('The cardigan on the armchair', 'Koltuktaki hırka'), ids: ['f-rp-cardigan'] },
+      ],
+    },
+    {
+      time: L('Friday 07:52', 'Cuma 07:52'), place: 'loc-rp-post', who: ['gunnar'],
+      text: L(
+        'Alone at the counter before opening, Gunnar stamps the card. At 09:05 he rings the police: he has “held back” a card. On Halvor’s mat Jerzy’s knight move still lies sealed.',
+        'Postane açılmadan, gişede yalnızken Gunnar kartı damgalıyor. 09:05’te polisi arıyor: bir kartı “alıkoymuş”. Halvor’un paspasında Jerzy’nin at hamlesi hâlâ kapalı zarfında duruyor.',
+      ),
+      clues: [
+        { label: L('Every other card was machine-stamped', 'Öteki kartların hepsi makine damgalı'), ids: ['f-rp-jerzy-machine', 'ev-rp-jerzy'] },
+        { label: L('Against the knight, never rook to e1', 'Ata karşı asla kale e1'), ids: ['f-rp-pad-plan', 'ev-rp-pad', 'f-rp-sindre-blunder'] },
+        { label: L('Jerzy’s letter, unopened', 'Jerzy’nin açılmamış mektubu'), ids: ['f-rp-unopened', 'ev-rp-jletter'] },
+      ],
+    },
+    {
+      time: L('Since 2020', '2020’den beri'), place: 'loc-rp-back', who: ['gunnar'], motive: true,
+      text: L(
+        'Why: Solveig’s room at Solbakken costs twenty-two thousand kroner a month. Gunnar, Halvor’s old pupil, had been steaming open cards with money in them. Halvor’s letter would have ended it.',
+        'Neden: Solveig’in Solbakken’deki odası ayda yirmi iki bin kron. Halvor’un eski öğrencisi Gunnar, içinde para olan kartları buharla açıyordu. Halvor’un mektubu bunu bitirecekti.',
+      ),
+      clues: [
+        { label: L('Solveig at Solbakken since 2020', 'Solveig 2020’den beri Solbakken’de'), ids: ['f-rp-solveig'] },
+        { label: L('Mia’s card, empty again', 'Mia’nın kartı, yine boş'), ids: ['f-rp-mia-card'] },
+        { label: L('Gunnar admits the cards', 'Gunnar kartları kabul ediyor'), ids: ['f-rp-gunnar-took'] },
+      ],
+    },
+  ],
   narrative: [
     L(
       'Halvor Tangen answered every move from Gdańsk the day it came, standing in the hall with a paper knife. In forty-one years he never kept Jerzy waiting.',
