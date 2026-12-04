@@ -1,15 +1,22 @@
 // Image components for the ink-and-watercolour art (docs/ART_BIBLE.md §7). Each one falls back to the
 // code-drawn version when a case has no image for that slot yet.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Image, Platform, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+import { Image, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 import { useIsFocused } from 'expo-router';
 import type { Composure } from '../../shared/api';
 import { useLocale } from '../i18n';
 import { color, font } from '../theme/tokens';
-import { altOf, artPerson, coverArt, faceCentre, portraitArt, textureArt, type ArtImage, type TextureName } from './index';
+import { altOf, artPerson, coverArt, coverOffset, faceCentre, portraitArt, STAGES, textureArt, type ArtImage, type TextureName } from './index';
+import { useReduceMotion } from '../feel/juice';
 import { faces } from './registry';
 import { DrawnCover, InkBust } from './fallback';
+import { MATERIAL_TINT, RuledLines, SurfaceTrim, type Edges, type MaterialSurface } from './materials';
+
+// W27-E: the material kit and the commendation set, importable from here like the rest of the art components
+export { BrassHolder, EDGE_DEPTH, EvidenceTagArt, FolderTab, MATERIAL_TINT, PaperEdge, PhotoCorners, RuledLines, StampFrame } from './materials';
+export type { EdgeKind, EdgeSide, Edges, MaterialSurface } from './materials';
+export { CommendationMedal } from './medals';
 
 const hidden = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
 
@@ -51,64 +58,100 @@ export function coverBox(w: number, h: number, iw: number, ih: number, fx = 0.5,
  * A portrait print. Switching `stage` cross-fades to the new expression (180 ms) with a 1.5 % "flinch"; bumping
  * `reactKey` flinches without a stage change (a break when they are already breaking).
  */
-export function PortraitPrint({ id, stage = 'composed', width, height, reactKey, initials, tone, anchorY = 0.4, style, children }: {
+export function PortraitPrint({ id, stage = 'composed', width, height, reactKey, initials, tone, anchorY = 0.4, pushIn, style, children }: {
   id: string; stage?: Composure; width: number; height: number; reactKey?: number; initials?: string; tone?: string;
   /** where the face should sit vertically in the frame (0 top … 1 bottom) */
-  anchorY?: number; style?: StyleProp<ViewStyle>; children?: ReactNode;
+  anchorY?: number;
+  /**
+   * W27-E: push in on the face. A number is the held scale (e.g. 1.06 while a big beat owns the screen; 1 or
+   * undefined lets go), `true` = 1.06. Without it a break (the stage stepping toward breaking) pushes in on its own
+   * (1 → 1.06 in 500 ms, held, then back), so the tell gesture fills the frame. Reduce motion: no push.
+   */
+  pushIn?: boolean | number;
+  style?: StyleProp<ViewStyle>; children?: ReactNode;
 }) {
   const locale = useLocale();
+  const reduce = useReduceMotion();
   const art = portraitArt(id, stage);
   const [prev, setPrev] = useState<{ stage: Composure; key: number } | null>(null);
   const shown = useRef(stage);
   const fade = useSharedValue(1);
   const scale = useSharedValue(1);
+  const push = useSharedValue(1);
   const first = useRef(true);
+  const held = typeof pushIn === 'number' ? pushIn : pushIn ? 1.06 : undefined;
 
   useEffect(() => {
     if (shown.current === stage) return;
+    const worse = STAGES.indexOf(stage) > STAGES.indexOf(shown.current);
     setPrev({ stage: shown.current, key: Date.now() });
     shown.current = stage;
     fade.value = 0;
-    fade.value = withTiming(1, { duration: 180, easing: Easing.out(Easing.quad) });
-    scale.value = withSequence(withTiming(1.015, { duration: 90 }), withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
-  }, [stage, fade, scale]);
+    fade.value = withTiming(1, { duration: worse ? 260 : 180, easing: Easing.out(Easing.quad) });
+    if (reduce) return;
+    if (worse && held === undefined) {
+      // W27-E (audit P0): a break pushes in on the face instead of the 1.5 % flinch
+      push.value = withSequence(
+        withTiming(1.06, { duration: 500, easing: Easing.out(Easing.cubic) }),
+        withDelay(900, withTiming(1, { duration: 900, easing: Easing.inOut(Easing.quad) })),
+      );
+    } else {
+      scale.value = withSequence(withTiming(1.015, { duration: 90 }), withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
+    }
+  }, [stage, fade, scale, push, reduce, held]);
+  useEffect(() => {
+    if (held === undefined) return;
+    push.value = withTiming(reduce ? 1 : held, { duration: 500, easing: Easing.out(Easing.cubic) });
+  }, [held, reduce, push]);
   useEffect(() => {
     if (first.current) { first.current = false; return; }
-    if (reactKey === undefined) return;
+    if (reactKey === undefined || reduce) return;
     scale.value = withSequence(withTiming(1.015, { duration: 90 }), withTiming(1, { duration: 520, easing: Easing.out(Easing.cubic) }));
-  }, [reactKey, scale]);
+  }, [reactKey, scale, reduce]);
   useEffect(() => {
     if (!prev) return;
-    const h = setTimeout(() => setPrev(null), 260);
+    const h = setTimeout(() => setPrev(null), 320);
     return () => clearTimeout(h);
   }, [prev]);
 
+  // W27-E: one frame for every stage. The box (and the face point it keeps in place) is worked out once per size from
+  // the composed print and shared by the outgoing and incoming stage, so a cross-fade can never re-crop the face.
+  const base = portraitArt(id, 'composed') ?? art;
+  const [fx, fy] = faceCentre(id);
+  const box = base ? coverBox(width, height, base.w, base.h, fx, fy, 0.5, anchorY) : { width, height, left: 0, top: 0 };
+  const px = box.left + fx * box.width - width / 2;
+  const py = box.top + fy * box.height - height / 2;
   const topStyle = useAnimatedStyle(() => ({ opacity: fade.value }));
-  const zoom = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+  // scale about the face, not the frame's centre: translate by (face − centre)·(1 − s), then scale
+  const zoom = useAnimatedStyle(() => {
+    const k = scale.value * push.value;
+    return { transform: [{ translateX: px * (1 - k) }, { translateY: py * (1 - k) }, { scale: k }] };
+  });
   const ready = useArtReady();
+  // the outgoing stage stays underneath, as the same element that was on screen, until the new one has faded in
+  const layers: Composure[] = prev && prev.stage !== stage ? [prev.stage, stage] : [stage];
   if (!width || !height) return <View style={[{ width, height }, style]} />;
   if (!art) {
     // W20-A: no painted portrait yet: an ink silhouette bust (seeded per person) that still changes with the stage
     return (
       <View style={[{ width, height, overflow: 'hidden', backgroundColor: color.surface }, style]} accessibilityRole="image" accessibilityLabel={initials}>
         <Animated.View style={[StyleSheet.absoluteFill, zoom]}>
-          {prev ? <View style={StyleSheet.absoluteFill}><InkBust id={id} stage={prev.stage} tone={tone} initials={initials} width={width} height={height} anchorY={anchorY} /></View> : null}
-          <Animated.View style={[StyleSheet.absoluteFill, topStyle]}>
-            <InkBust id={id} stage={stage} tone={tone} initials={initials} width={width} height={height} anchorY={anchorY} />
-          </Animated.View>
+          {layers.map((st) => (
+            <Animated.View key={`b-${st}`} style={st === stage ? [StyleSheet.absoluteFill, topStyle] : StyleSheet.absoluteFill}>
+              <InkBust id={id} stage={st} tone={tone} initials={initials} width={width} height={height} anchorY={anchorY} />
+            </Animated.View>
+          ))}
         </Animated.View>
         {children}
       </View>
     );
   }
-  const [fx, fy] = faceCentre(id);
-  const box = coverBox(width, height, art.w, art.h, fx, fy, 0.5, anchorY);
-  const prevArt = prev ? portraitArt(id, prev.stage) : undefined;
   // wave 10 (ui.md D7): while the full print loads, the 192 px face thumbnail (already on hand, ~8 KB) stands in,
   // blurred, at the face's own place and scale — the frame is never an empty box. The print covers it once decoded.
   const thumbSet = faces[artPerson(id)];
   const thumb = thumbSet ? thumbSet[stage] ?? thumbSet.composed ?? thumbSet.portrait : undefined;
   const side = box.width * 0.46;
+  const frame = { position: 'absolute' as const, left: box.left, top: box.top, width: box.width, height: box.height };
   return (
     <View style={[{ width, height, overflow: 'hidden', backgroundColor: color.surface }, style]} accessibilityRole="image" accessibilityLabel={altOf(art, locale)}>
       {thumb && ready ? (
@@ -121,10 +164,15 @@ export function PortraitPrint({ id, stage = 'composed', width, height, reactKey,
         />
       ) : null}
       <Animated.View style={[StyleSheet.absoluteFill, zoom]}>
-        {ready && prevArt ? <Image source={prevArt.src} style={[s.abs, box]} resizeMode="cover" {...hidden} /> : null}
-        <Animated.View style={[StyleSheet.absoluteFill, topStyle]}>
-          {ready ? <Image source={art.src} style={[s.abs, box]} resizeMode="cover" {...hidden} /> : null}
-        </Animated.View>
+        {/* keyed by stage: the outgoing print is the very element that was on screen (no source swap mid-fade) */}
+        {ready ? layers.map((st) => {
+          const a = st === stage ? art : portraitArt(id, st);
+          return a ? (
+            <Animated.View key={`p-${st}`} style={st === stage ? [StyleSheet.absoluteFill, topStyle] : StyleSheet.absoluteFill}>
+              <Image source={a.src} style={frame} resizeMode="stretch" {...hidden} />
+            </Animated.View>
+          ) : null;
+        }) : null}
       </Animated.View>
       {children}
     </View>
@@ -190,28 +238,56 @@ export function ArtBox({ art, width, height, style, label }: { art?: ArtImage; w
  * The texture is decorative and very low contrast; `tint` is the flat colour under it (the token), so the
  * surface reads the same where the image has not loaded yet.
  */
-export function Textured({ name, children, style, opacity = 1, tint }: {
-  name: TextureName; children?: ReactNode; style?: StyleProp<ViewStyle>; opacity?: number; tint?: string;
+export function Textured({ name, children, style, opacity = 1, tint, edges, ruled, corners, seed }: {
+  /** W27-E: also the material surfaces ('manila', 'kraft', 'felt', 'carbon'): a tint with the paper grain over it */
+  name: TextureName | MaterialSurface; children?: ReactNode; style?: StyleProp<ViewStyle>; opacity?: number; tint?: string;
+  /** W27-E: torn / perforated / deckle edges on any side; they hang EDGE_DEPTH / 2 px past the box, leave room */
+  edges?: Edges;
+  /** W27-E: ruled notebook lines (true, or the rule gap / first rule / red margin in px; margin 0 = none) */
+  ruled?: boolean | { gap?: number; top?: number; margin?: number };
+  /** W27-E: the four photo-mount corners (true, or their colour) */
+  corners?: boolean | string;
+  /** W27-E: a stable key so the same slip always tears the same way (else the size decides) */
+  seed?: string;
 }) {
-  const art = textureArt(name);
-  const bg = tint ?? (name === 'paper' ? color.paper : name === 'charcoal' ? '#141618' : color.bg);
+  const material = name in MATERIAL_TINT ? (name as MaterialSurface) : null;
+  const art = material ? textureArt(material === 'felt' ? 'charcoal' : 'paper') : textureArt(name as TextureName);
+  const bg = tint ?? (material ? MATERIAL_TINT[material] : name === 'paper' ? color.paper : name === 'charcoal' ? '#141618' : color.bg);
+  const imgOpacity = material ? opacity * (material === 'felt' ? 0.6 : material === 'carbon' ? 0.7 : 0.28) : opacity;
+  const trimmed = !!(edges && Object.keys(edges).length) || !!corners;
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  const onLayout = trimmed ? (e: LayoutChangeEvent) => {
+    const w = Math.round(e.nativeEvent.layout.width), h = Math.round(e.nativeEvent.layout.height);
+    if (w !== box.w || h !== box.h) setBox({ w, h });
+  } : undefined;
+  const ruledLines = ruled ? <RuledLines {...(typeof ruled === 'object' ? ruled : {})} /> : null;
+  if (!trimmed) {
+    return (
+      <View style={[{ backgroundColor: bg, overflow: 'hidden' }, style]}>
+        {art ? <Image source={art.src} resizeMode="repeat" style={[StyleSheet.absoluteFill, { opacity: imgOpacity, width: '100%', height: '100%' }]} {...hidden} /> : null}
+        {ruledLines}
+        {children}
+      </View>
+    );
+  }
+  // with edges the box cannot clip (the strips hang past it): the texture gets its own clipped layer instead
   return (
-    <View style={[{ backgroundColor: bg, overflow: 'hidden' }, style]}>
-      {art ? <Image source={art.src} resizeMode="repeat" style={[StyleSheet.absoluteFill, { opacity, width: '100%', height: '100%' }]} {...hidden} /> : null}
+    <View style={[{ backgroundColor: bg }, style, { overflow: 'visible' }]} onLayout={onLayout}>
+      {art ? (
+        <View style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]} {...hidden}>
+          <Image source={art.src} resizeMode="repeat" style={[StyleSheet.absoluteFill, { opacity: imgOpacity, width: '100%', height: '100%' }]} />
+        </View>
+      ) : null}
+      {ruledLines}
+      <SurfaceTrim width={box.w} height={box.h} edges={edges} fill={bg} corners={corners} seed={seed} />
       {children}
     </View>
   );
 }
 
 /**
- * Where a cropped cover sits: 0 keeps the poster's top (the default), 1 its foot. The Voicemail's clue — the phone on
- * the step — is at the very bottom of its poster, and its empty sky is deep enough for the title after the shift.
- */
-const COVER_FOCUS: Record<string, number> = { 'skarnes-point': 0.8 };
-
-/**
  * A case cover: the crime-poster key art with the title set in Newsreader over its dark, empty top (ART_BIBLE §4).
- * `height` crops the poster (it keeps the top, where the title sits); `children` sit on a dark strip at the foot.
+ * `height` crops the poster around its subject (W27-E: coverFocus in index.ts), below the title; `children` sit on a dark strip at the foot.
  */
 export function CoverCard({ caseId, caseNumber, width, height, eyebrow, title, tagline, right, children, style, onPress }: {
   caseId: string; width: number; height?: number; eyebrow?: string; title: string; tagline?: string;
@@ -226,7 +302,7 @@ export function CoverCard({ caseId, caseNumber, width, height, eyebrow, title, t
   const imgH = width * (art ? art.h / art.w : 4 / 3);
   return (
     <View style={[{ width, height: H, overflow: 'hidden', borderRadius: 3, backgroundColor: '#0D0E0F' }, s.cover, style]} accessibilityLabel={altOf(art, locale)}>
-      {art && ready ? <Image source={art.src} style={{ position: 'absolute', left: 0, top: -Math.max(0, imgH - H) * (COVER_FOCUS[caseId] ?? 0), width, height: Math.max(imgH, H) }} resizeMode="cover" {...hidden} /> : null}
+      {art && ready ? <Image source={art.src} style={{ position: 'absolute', left: 0, top: coverOffset(caseId, imgH, H), width, height: Math.max(imgH, H) }} resizeMode="cover" {...hidden} /> : null}
       {!art && width > 0 ? (
         // W20-A: no poster yet: the designed case-file cover, its object kept between the title and the foot strip
         <DrawnCover

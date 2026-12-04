@@ -8,6 +8,7 @@ import type { PlanShape, ZoneShapeView } from '../../../shared/api';
 import { FONT, INK, esc, grain, hash, n, rng, svgRoot } from './svg';
 import { AREA_KINDS, classify, roomLook, type Ground, type ObjKind, type RoomLook } from './rooms';
 import { C, drawObject, type Side } from './objects';
+import { clubTables, rug } from './furniture';
 
 export const PLAN_W = 1000;
 export const PLAN_H = 820;
@@ -40,17 +41,10 @@ function rects(sc: PlanScene): Rct[] {
 
 const holds = (a: Rct, b: Rct) => a !== b && b.x >= a.x - 0.005 && b.y >= a.y - 0.005 && b.x + b.w <= a.x + a.w + 0.005 && b.y + b.h <= a.y + a.h + 0.005 && a.w * a.h > b.w * b.h * 1.4;
 
-function fitLabel(text: string, w: number, max: number): { size: number; inside: boolean } {
-  const per = 0.66; // mono advance per em, plus tracking
-  let size = max;
-  while (size > 9 && text.length * size * per > w - 12) size -= 1;
-  return { size, inside: text.length * size * per <= w - 12 };
-}
-
 // ─────────────────────────────────────────────────────────────── grounds
 
 const GROUND_FILL: Record<Ground, string> = {
-  boards: '#3E3329', stone: '#3B3935', concrete: '#3C3B37', tiles: '#3C3A35', lino: '#363731', cobbles: '#35332F', snow: '#7A848B',
+  boards: '#3E3329', stone: '#3B3935', concrete: '#3C3B37', tiles: '#3C3A35', lino: '#363731', cobbles: '#35332F', snow: '#7A848B', heath: '#2D3226',
 };
 
 function ground(kind: Ground, x: number, y: number, w: number, h: number, r: () => number, idp: string): { defs: string; body: string } {
@@ -93,6 +87,12 @@ function groundRaw(kind: Ground, x: number, y: number, w: number, h: number, r: 
     for (let i = 0; i < 4; i++) { let px = x + r() * w, py = y + r() * h; c += `M${n(px)} ${n(py)}`; for (let k = 0; k < 5; k++) { px += (r() - 0.5) * 50; py += 10 + r() * 20; c += `L${n(px)} ${n(py)}`; } }
     return { defs: '', body: base + b + `<path d="${a}" stroke="#191816" stroke-width="2" opacity="0.7"/><path d="${c}" fill="none" stroke="#191816" stroke-width="1" opacity="0.5"/>` };
   }
+  if (kind === 'heath') {
+    // W27-E: heather and grass in tufts, a few stones, the wind's grain across it
+    for (let i = 0; i < Math.round((w * h) / 2200); i++) { const px = x + r() * w, py = y + r() * h; a += `M${n(px)} ${n(py)}l-3 -6M${n(px)} ${n(py)}l0 -7M${n(px)} ${n(py)}l3 -6`; }
+    for (let i = 0; i < 14; i++) b += `<ellipse cx="${n(x + r() * w)}" cy="${n(y + r() * h)}" rx="${n(40 + r() * 90)}" ry="${n(20 + r() * 40)}" fill="${r() < 0.5 ? '#4A3A44' : '#3E4A34'}" opacity="0.3"/>`;
+    return { defs: '', body: base + b + `<path d="${a}" stroke="#6E7A58" stroke-width="1.2" opacity="0.5"/>` };
+  }
   if (kind === 'cobbles') {
     let row = 0;
     for (let yy = y; yy < y2; yy += 17, row++) {
@@ -126,7 +126,7 @@ function sea(x: number, y: number, w: number, h: number, r: () => number): strin
 
 // ─────────────────────────────────────────────────────────────── areas (parts of the floor)
 
-const SUBFLOOR: Record<Ground, Ground> = { boards: 'lino', stone: 'boards', concrete: 'tiles', tiles: 'boards', lino: 'boards', cobbles: 'concrete', snow: 'boards' };
+const SUBFLOOR: Record<Ground, Ground> = { boards: 'lino', stone: 'boards', concrete: 'tiles', tiles: 'boards', lino: 'boards', cobbles: 'concrete', snow: 'boards', heath: 'boards' };
 
 function area(kind: ObjKind, b: Rct, look: RoomLook, box: { x: number; y: number; w: number; h: number }, r: () => number, idp: string): { defs: string; body: string } {
   const x = X(b.x), y = Y(b.y), w = X(b.w), h = Y(b.h);
@@ -183,6 +183,27 @@ function area(kind: ObjKind, b: Rct, look: RoomLook, box: { x: number; y: number
         `<path d="${tracks}" stroke="#2E2C29" stroke-width="3" opacity="0.5"/><path d="${edge}" stroke="#3E2F21" stroke-width="7"/>`,
     };
   }
+  // W27-E: a rug on the boards, a hall runner, a lane, rocks, the club's tables
+  if (kind === 'rug') return { defs: '', body: rug(x + 6, y + 6, w - 12, h - 12) };
+  if (kind === 'hallway') {
+    const along = h >= w;
+    const body = along ? rug(x + w * 0.3, y + 20, w * 0.4, h - 40) : rug(x + 20, y + h * 0.3, w - 40, h * 0.4);
+    return { defs: '', body };
+  }
+  if (kind === 'lane') {
+    let gut = '', sheen = '';
+    gut += `M${n(x + 6)} ${n(y)}V${n(y + h)}M${n(x + w - 6)} ${n(y)}V${n(y + h)}`;
+    for (let i = 0; i < 8; i++) sheen += `<ellipse cx="${n(x + w * (0.2 + r() * 0.6))}" cy="${n(y + r() * h)}" rx="${n(8 + r() * 18)}" ry="${n(20 + r() * 40)}" fill="#8FA3AE" opacity="0.07"/>`;
+    return { defs: '', body: `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#262626"/>` + sheen + `<path d="${gut}" stroke="#4A4843" stroke-width="10"/><path d="${gut}" stroke="#151412" stroke-width="2"/>` };
+  }
+  if (kind === 'rocks') {
+    let out = `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="${C.water}" opacity="0.6"/>`;
+    for (let i = 0; i < 9; i++) out += `<ellipse cx="${n(x + r() * w)}" cy="${n(y + r() * h)}" rx="${n(14 + r() * 26)}" ry="${n(10 + r() * 18)}" fill="#3E3A35" stroke="${C.ink}" stroke-width="1.6"/>`;
+    let foam = '';
+    for (let i = 0; i < 10; i++) foam += `M${n(x + r() * w)} ${n(y + r() * h)}q5 -2 10 0`;
+    return { defs: '', body: out + `<path d="${foam}" stroke="#9FC2CF" stroke-width="1.2" fill="none" opacity="0.4"/>` };
+  }
+  if (kind === 'clubtables') return { defs: '', body: clubTables(x, y, w, h, r) };
   // a yard: wet concrete with puddles
   let p = '';
   for (let i = 0; i < 5; i++) p += `<ellipse cx="${n(x + r() * w)}" cy="${n(y + r() * h)}" rx="${n(20 + r() * 40)}" ry="${n(10 + r() * 18)}" fill="#1C2328" opacity="0.5"/>`;
@@ -223,19 +244,8 @@ function nearestSide(r: Rct, box: { x: number; y: number; w: number; h: number }
   return d.sort((a, b) => a[1] - b[1])[0][0];
 }
 
-function tag(text: string, x: number, y: number, w: number, h: number): string {
-  const lab = fitLabel(text, w, 12);
-  const size = lab.size;
-  const tw = text.length * size * 0.66 + 12, th = size + 8;
-  const cx = x + w / 2;
-  const inside = lab.inside && h >= 44;
-  const ty = inside ? y + h - th - 5 : y + h + th + 6 > PLAN_H - 30 ? y - th - 4 : y + h + 5;
-  return `<rect x="${n(cx - tw / 2)}" y="${n(ty)}" width="${n(tw)}" height="${n(th)}" rx="3" fill="#0D0B09" opacity="0.72"/>` +
-    `<text x="${n(cx)}" y="${n(ty + th / 2 + size * 0.36)}" text-anchor="middle" font-family="${FONT.mono}" font-size="${size}" letter-spacing="1.4" fill="${INK.bone}" opacity="0.88">${esc(text)}</text>`;
-}
-
 /** The whole plan's drawing (no root), in plan units. `id` keeps gradient ids unique when nested. */
-function planBody(sc: PlanScene, id: string, seed: number, withLabels = true): { defs: string; body: string } {
+function planBody(sc: PlanScene, id: string, seed: number): { defs: string; body: string } {
   const walls = sc.plan.filter((p): p is Extract<PlanShape, { t: 'wall' }> => p.t === 'wall');
   const wallD = walls.map((w) => `M${n(X(w.x1))} ${n(Y(w.y1))}L${n(X(w.x2))} ${n(Y(w.y2))}`).join('');
   const list = rects(sc);
@@ -280,7 +290,6 @@ function planBody(sc: PlanScene, id: string, seed: number, withLabels = true): {
 
   // areas and objects, big first
   const floorColor = GROUND_FILL[look.ground];
-  let labels = '';
   let ticks = '';
   list.forEach((r, i) => {
     const kind = classify(look, r, [r.label, r.zoneLabel], r.zoneId, list.some((o) => holds(r, o)));
@@ -290,11 +299,9 @@ function planBody(sc: PlanScene, id: string, seed: number, withLabels = true): {
       const a = area(kind, r, look, box, rr, `${id}-a${i}`);
       defs += a.defs;
       out += `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#0B0907" opacity="0.1"/>` + a.body;
-      if (r.label) labels += `<text x="${n(x + 18)}" y="${n(y + 32)}" font-family="${FONT.mono}" font-size="${n(Math.min(18, fitLabel(r.label, w, 18).size))}" letter-spacing="4" fill="${kind === 'carpark' || kind === 'deck' ? '#1A1D20' : INK.bone}" opacity="0.42">${esc(r.label)}</text>`;
     } else {
       out += `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#0B0907" opacity="0.14"/>` +
         drawObject(kind, { x, y, w, h }, { r: rr, side: nearestSide(r, box), plainDoor: kind === 'door' && sc.plan.some((q) => q.t === 'door' && q.x >= r.x - 0.01 && q.x <= r.x + r.w + 0.01 && q.y >= r.y - 0.01 && q.y <= r.y + r.h + 0.01), snow: !!look.snow && !insideRoom(r, list, look), outdoor: !!look.outdoor, id: `${id}-o${i}` });
-      if (r.label) labels += tag(r.label, x, y, w, h);
     }
     if (r.zoneId && !AREA_KINDS.has(kind)) {
       const t = Math.min(12, w / 4, h / 4);
@@ -337,8 +344,8 @@ function planBody(sc: PlanScene, id: string, seed: number, withLabels = true): {
     lights += `<circle cx="${n(X(l.x))}" cy="${n(Y(l.y))}" r="${n(X(l.r))}" fill="url(#${gid})"/>`;
   });
   if (look.outdoor) out += `<rect width="${PLAN_W}" height="${PLAN_H}" fill="#0A1622" opacity="0.3"/>`;
-  // a close-up names its spot in its own title, and its detail rings sit where a tag would: no tags there
-  out += extras + lights + `<path d="${ticks}" fill="none" stroke="${INK.brassHi}" stroke-width="1.6" opacity="0.6"/>` + (withLabels ? labels : '');
+  // W27-E: no lettering inside the room: the furniture is drawn as what it is, and the scene names its spots itself
+  out += extras + lights + `<path d="${ticks}" fill="none" stroke="${INK.brassHi}" stroke-width="1.6" opacity="0.6"/>`;
   return { defs, body: out };
 }
 
@@ -438,7 +445,7 @@ function drawDetail(sc: PlanScene, zoneId: string, opts: DetailOpts): string {
   const M = 16; // the photo's paper border
   const P = S - 2 * M; // photo side
   const PH = P - 30; // photo height (the scale strip sits under it)
-  const p = planBody(sc, id, hash(opts.seedKey ?? sc.locationId), false);
+  const p = planBody(sc, id, hash(opts.seedKey ?? sc.locationId));
   // the crop: the spot enlarged to fill about half the photo, kept inside the plan
   const b = zone ? zoneBox(zone.shape) : { x: 0.35, y: 0.35, w: 0.3, h: 0.3 };
   const bx = X(b.x), by = Y(b.y), bw = X(b.w), bh = Y(b.h);

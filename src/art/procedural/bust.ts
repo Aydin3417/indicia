@@ -4,7 +4,8 @@
 // cross-fade still reads: composed upright and warm, breaking bowed under a red, low light.
 import type { Composure } from '../../../shared/api';
 import { bustLook } from './config';
-import { FONT, INK, esc, grain, hash, n } from './svg';
+import { FONT, INK, esc, grain, hash, hatch, n } from './svg';
+import { faceSvg, tellFor, tellSvg, washes } from './face';
 
 export interface BustOpts {
   tone?: string;
@@ -23,6 +24,13 @@ const STAGE: Record<Composure, { tilt: number; drop: number; light: string; ligh
   strained: { tilt: 4, drop: 6, light: '#C9D2D6', lightX: 0.5, lightY: 0.05, glow: 0.3, cold: 0.18 },
   breaking: { tilt: -8, drop: 16, light: '#C66E73', lightX: 0.5, lightY: 0.95, glow: 0.38, cold: 0.3 },
 };
+
+/** Relative lightness 0..1 of a #rrggbb colour ('' = 0). */
+function lum(c: string): number {
+  if (!/^#[0-9a-f]{6}$/i.test(c)) return 0;
+  const v = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255);
+  return 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2];
+}
 
 /** Mix two #rrggbb colours (t = share of b). */
 function mix(a: string, b: string, t: number): string {
@@ -190,8 +198,17 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
 
   // the head turns around the neck; everything above the collar moves with it
   const headT = `rotate(${st.tilt} ${cx} 250) translate(0 ${st.drop})`;
-  const headGroup = `<g transform="${headT}">${hoodBack}${hairBackEl}<path d="${neck}" fill="url(#${uid}-sk)"/>${ears}<path d="${head}" fill="url(#${uid}-sk)"/>${hairTopEl}${beard}${hat}${glasses}</g>`;
-  const figure = `${headGroup}<path d="${shoulders}" fill="url(#${uid}-cl)"/>${collar}${front}`;
+  // W27-E: a minimal drawn face (brows, lids, nose, mouth in the lamp's light) that changes with the stage, and on
+  // breaking the person's tell gesture: one hand raised into the frame
+  const stage = opts.stage ?? 'composed';
+  const old = look.hair === 'bald' || lum(look.hairTone) > 0.55;
+  const geom = { cx, hy, hw, hh };
+  const face = faceSvg(id, stage, geom, st.light, old, look.glasses);
+  const tell = stage === 'breaking' && opts.crop !== 'face' ? tellSvg(look.tell || tellFor(id), geom, st.light, mix('#2A221B', st.light, 0.12)) : '';
+  const headGroup = `<g transform="${headT}">${hoodBack}${hairBackEl}<path d="${neck}" fill="url(#${uid}-sk)"/>${ears}<path d="${head}" fill="url(#${uid}-sk)"/>${hairTopEl}${beard}${face}${hat}${glasses}</g>`;
+  // the shadow side of the coat hatched in ink, like the painted portraits' dry-brush shadows
+  const hatchSide = `<g clip-path="url(#${uid}-sh)"><path d="${hatch(cx, 250, W - cx, H - 250, 7, 120)}" stroke="#000" stroke-width="1.1" opacity="0.45"/></g>`;
+  const figure = `${headGroup}<path d="${shoulders}" fill="url(#${uid}-cl)"/>${hatchSide}${collar}${front}<g transform="${headT}">${tell}</g>`;
 
   // the rim: the same silhouette stroked in the stage's light, kept to the lit side by a clip
   const lit = st.lightX < 0.4 ? 'left' : 'top';
@@ -201,17 +218,20 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
       ? `<clipPath id="${uid}-lit"><rect x="0" y="${hy + 10}" width="${W}" height="${H}"/></clipPath>`
       : `<clipPath id="${uid}-lit"><rect x="0" y="0" width="${W}" height="${hy - 8}"/></clipPath>`;
   // W24-N: lit from above, the head's own outline under the hair drew a second arc (read as headphones); the hair's only
-  const rim = `<g clip-path="url(#${uid}-lit)" fill="none" stroke="${st.light}" stroke-width="2.4" opacity="0.7"><g transform="${headT}">${lit === 'top' && hairTop ? '' : `<path d="${head}"/>`}${hairTop ? `<path d="${hairTop}"/>` : ''}</g><path d="${shoulders}"/></g>`;
+  const rimPaths = `<g transform="${headT}">${lit === 'top' && hairTop ? '' : `<path d="${head}"/>`}${hairTop ? `<path d="${hairTop}"/>` : ''}</g><path d="${shoulders}"/>`;
+  const rim = `<g clip-path="url(#${uid}-lit)" fill="none" stroke="${st.light}" stroke-linejoin="round"><g stroke-width="2.4" opacity="0.62">${rimPaths}</g>` +
+    `<g stroke-width="1" opacity="0.4" transform="translate(-1.6 0.9)">${rimPaths}</g></g>`;
 
   const lx = st.lightX < 0.4 ? ['0', '1'] : ['0.5', '0.5'];
   const ly = st.lightX < 0.4 ? ['0.2', '0.4'] : st.lightY > 0.5 ? ['1', '0'] : ['0', '1'];
   const defs =
-    `<linearGradient id="${uid}-sk" x1="${lx[0]}" y1="${ly[0]}" x2="${lx[1]}" y2="${ly[1]}"><stop offset="0" stop-color="${mix('#1C1A18', st.light, 0.2)}"/><stop offset="0.4" stop-color="${mix('#151412', st.light, 0.05)}"/><stop offset="0.75" stop-color="${ink}"/></linearGradient>` +
+    `<linearGradient id="${uid}-sk" x1="${lx[0]}" y1="${ly[0]}" x2="${lx[1]}" y2="${ly[1]}"><stop offset="0" stop-color="${mix('#3A3027', st.light, 0.26)}"/><stop offset="0.45" stop-color="${mix('#221D18', st.light, 0.07)}"/><stop offset="0.85" stop-color="${ink}"/></linearGradient>` +
     `<linearGradient id="${uid}-cl" x1="${lx[0]}" y1="${ly[0]}" x2="${lx[1]}" y2="${ly[1]}"><stop offset="0" stop-color="#22201D"/><stop offset="0.45" stop-color="#121211"/><stop offset="1" stop-color="${ink}"/></linearGradient>` +
     `<radialGradient id="${uid}-l" cx="${st.lightX}" cy="${st.lightY}" r="0.85"><stop offset="0" stop-color="${st.light}" stop-opacity="${st.glow}"/><stop offset="0.55" stop-color="${st.light}" stop-opacity="${(st.glow * 0.25).toFixed(2)}"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>` +
     `<linearGradient id="${uid}-d" x1="0" y1="0" x2="0" y2="1"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></linearGradient>` +
     `<radialGradient id="${uid}-v" cx="0.5" cy="0.45" r="0.75"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.7"/></radialGradient>` +
-    clip;
+    clip +
+    `<clipPath id="${uid}-sh"><path d="${shoulders}"/></clipPath>`;
 
   // the visible window of the 300 × 400 drawing for the caller's box (the face kept at anchorY)
   let vx = 0, vy = 0, vw = W, vh = H;
@@ -232,7 +252,8 @@ export function bustSvg(id: string, opts: BustOpts = {}): string {
 
   const body =
     `<rect width="${W}" height="${H}" fill="${tone}"/>` +
-    `<rect width="${W}" height="${H}" fill="#000" opacity="${(0.25 + st.cold).toFixed(2)}"/>` +
+    washes(seed ^ 0x2f1, W, H, ['#6E8270', '#1E2124', mix(tone, '#C9B48A', 0.25), '#4E5F50'], 6, 1) +
+    `<rect width="${W}" height="${H}" fill="#000" opacity="${(0.22 + st.cold).toFixed(2)}"/>` +
     `<rect width="${W}" height="${H}" fill="url(#${uid}-l)"/>` +
     figure +
     rim +

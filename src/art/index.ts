@@ -210,6 +210,30 @@ const FACE: Record<string, [number, number]> = {
 };
 export const faceCentre = (id: string | undefined): [number, number] => (id && FACE[artPerson(id)]) || [0.55, 0.32];
 
+/**
+ * W27-E: where the subject of each painted cover sits (fractions of width / height), so a wide crop (the briefing band,
+ * the HQ card, the case page) frames it instead of the poster's empty top. Measured on the 900 × 1200 posters.
+ * Drawn covers keep their object in the band they are given, so they need no entry; anything unlisted uses (0.5, 0.6).
+ */
+const COVER: Record<string, [number, number]> = {
+  'fennick-yard': [0.55, 0.64], // the rack of glazed pots in the smoke
+  'first-watch': [0.6, 0.62], // the empty vitrine in the torch pool, the guard at the door
+  'kessler-workshop': [0.62, 0.66], // the bench under the UV lamp, the fallen ladder
+  'skarnes-point': [0.66, 0.82], // the phone on the step
+};
+export const coverFocus = (caseId: string | undefined): [number, number] => (caseId && COVER[caseId]) || [0.5, 0.6];
+
+/**
+ * W27-E: the vertical offset (px, ≤ 0) of a cover image `imgH` tall shown in a frame `h` tall: the subject sits at
+ * `anchor` of the frame (default 0.62, below the title), clamped so the picture always covers the frame. When the
+ * frame is the whole poster or taller, 0.
+ */
+export function coverOffset(caseId: string | undefined, imgH: number, h: number, anchor = 0.62): number {
+  if (imgH <= h) return 0;
+  const [, fy] = coverFocus(caseId);
+  return Math.min(0, Math.max(h - imgH, h * anchor - fy * imgH));
+}
+
 /** The composure the accused shows in the confrontation, by rounds won (ART_BIBLE §7, finale). */
 export function finaleStage(won: number, total: number, broken: boolean): Composure {
   if (broken || (total > 0 && won >= total)) return 'breaking';
