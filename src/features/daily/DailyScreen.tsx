@@ -2,7 +2,7 @@
 // The server judges every pick (POST /v2/daily/answer) and only sends the answer and the explanation once the case is
 // closed. Same desk language as the rest: the document on paper, the statement as a quote, ink stamps, burgundy/amber.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { router, useFocusEffect } from 'expo-router';
 import type { DailyEvent, DailyView } from '../../../shared/api';
@@ -23,7 +23,7 @@ import { usePrefs } from '../../state/prefs';
 import { useShellT } from '../../i18n/shell';
 import { askReminderPermission, reminderSupported, syncDailyReminder } from '../../notify/reminder';
 import { DaysOff, WeekStrip } from './WeekStrip';
-import { dailyNotice } from './notice';
+import { dailyNotice, dailyStake } from './notice';
 
 type Item = { id: string; text: string; label?: string };
 
@@ -35,6 +35,16 @@ export function DailyScreen() {
   const [selected, setSelected] = useState<string | null>(null);
   const [event, setEvent] = useState<DailyEvent['kind'] | null>(null);
   const [receivedAt, setReceivedAt] = useState(Date.now());
+  // W29-F: the proof question and the result open below the records, off screen on a phone: after the deciding tap
+  // nothing visible changed. The page now scrolls to what just appeared (instantly with reduce motion).
+  const scroller = useRef<ScrollViewInstance>(null);
+  const [blockY, setBlockY] = useState<number | null>(null);
+  const reduce = useReduceMotion();
+  useEffect(() => {
+    if (blockY === null || (event !== 'right' && event !== 'proved' && event !== 'disproved' && event !== 'failed')) return;
+    const id = setTimeout(() => scroller.current?.scrollTo({ y: Math.max(0, blockY - space.lg), animated: !reduce }), reduce ? 0 : 220);
+    return () => clearTimeout(id);
+  }, [event, blockY, reduce]);
 
   const take = (v: DailyView) => { setView(v); setReceivedAt(Date.now()); setError(null); };
 
@@ -94,7 +104,8 @@ export function DailyScreen() {
   ) : undefined;
 
   return (
-    <Screen texture="desk" footer={confirmBar}>
+    <Screen texture="desk" footer={confirmBar} scroll={false} padded={false}>
+      <ScrollView ref={scroller} contentContainerStyle={s.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <TopBar eyebrow={t('daily.eyebrow', { n: view.number })} title={view.case.title} onBack={back} />
 
       {status === 'unopened' ? (
@@ -136,10 +147,13 @@ export function DailyScreen() {
             </View>
           </Rise>
 
-          {status === 'proving' ? <Proving t={t} view={view} busy={busy} onAnswer={(id) => run(() => api.dailyAnswer({ day: view.day, proofId: id }))} /> : null}
-          {closed ? <Closed t={t} view={view} fresh={event !== null} receivedAt={receivedAt} onReload={load} onBack={back} /> : null}
+          <View onLayout={(e) => setBlockY(e.nativeEvent.layout.y)}>
+            {status === 'proving' ? <Proving t={t} view={view} busy={busy} onAnswer={(id) => run(() => api.dailyAnswer({ day: view.day, proofId: id }))} /> : null}
+            {closed ? <Closed t={t} view={view} fresh={event !== null} receivedAt={receivedAt} onReload={load} onBack={back} /> : null}
+          </View>
         </>
       )}
+      </ScrollView>
     </Screen>
   );
 }
@@ -414,23 +428,27 @@ function Notice({ t, view }: { t: Translate; view: DailyView }) {
 /** W25-D: tomorrow's file — number, title and the kind of paper, with the countdown. Nothing a player could solve. */
 function Tomorrow({ t, view, left }: { t: Translate; view: DailyView; left: number }) {
   const next = view.tomorrow;
+  const stake = dailyStake(view);
   if (!next) {
     return <Hint style={{ marginTop: space.lg, textAlign: 'center' }}>{left > 0 ? t('daily.next', { time: fmtCountdown(t, left) }) : t('daily.nextSoon')}</Hint>;
   }
   return (
-    <View style={s.tomorrow} accessible accessibilityLabel={`${t('daily.tomorrow', { n: next.number })}. ${next.title}. ${left > 0 ? t('daily.next', { time: fmtCountdown(t, left) }) : t('daily.nextSoon')}`} testID="daily-tomorrow">
+    <View style={s.tomorrow} accessible accessibilityLabel={`${t('daily.tomorrow', { n: next.number })}. ${next.title}. ${left > 0 ? t('daily.next', { time: fmtCountdown(t, left) }) : t('daily.nextSoon')}${stake ? `. ${t(stake.key, 'n' in stake ? { n: stake.n } : undefined)}` : ''}`} testID="daily-tomorrow">
       <View style={s.tomorrowTab}>
         <Text style={s.paperKind}>{t('daily.tomorrow', { n: next.number })}</Text>
         <Text style={[s.paperTitle, { marginBottom: 0, marginTop: 4 }]}>{next.title}</Text>
         <Text style={[s.paperKind, { color: color.inkDim, marginTop: space.sm, letterSpacing: 0.6, textTransform: 'none' }]}>
           {left > 0 ? t('daily.tomorrow.kind', { kind: next.kindLabel, time: fmtCountdown(t, left) }) : t('daily.tomorrow.soon', { kind: next.kindLabel })}
         </Text>
+        {stake ? <Text style={s.stake} testID="daily-stake">{t(stake.key, 'n' in stake ? { n: stake.n } : undefined)}</Text> : null}
       </View>
     </View>
   );
 }
 
 const s = StyleSheet.create({
+  scroll: { paddingHorizontal: space.lg, paddingBottom: space.xxxl },
+  stake: { fontFamily: font.serifItalic, fontSize: 15, lineHeight: 20, color: color.ink, marginTop: space.sm },
   eyebrow: { marginBottom: space.sm },
   trail: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: space.lg, marginTop: space.xs },
   introSheet: { transform: [{ rotate: '0.6deg' }], marginTop: space.xs },

@@ -8,8 +8,12 @@
 //   the next Europe/Istanbul day (now + msToNext from GET /v2/daily). A device far west of Istanbul gets it the same
 //   local morning; one far east, where Istanbul midnight is mid-morning, gets it the morning after. Either way it lands
 //   inside the next case's day, so the number in it is today's number + 1.
-// - Off (setting off, or no permission) = cancel. A case in progress = cancel (the reminder is about it). Unopened =
-//   leave whatever is pending alone. Closed (solved or failed) = schedule the next one.
+// - Off (setting off, or no permission) = cancel. A case in progress = cancel (the reminder is about it). Closed
+//   (solved or failed) = schedule the next one. W29-F: unopened = schedule the next one too, without a streak in it.
+//   The ask now also comes on HQ after the first closed case (before any cold case was played); with "keep" that
+//   player said yes and got nothing until they happened to finish a cold case. A player in the app this morning has
+//   no use for today's 9:00 note either, so replacing it with tomorrow's is never worse. Still one note per visit:
+//   nothing is scheduled again until the app is opened again.
 
 export const REMINDER_ID = 'indicia.daily-cold-case';
 export const REMINDER_HOUR = 9;
@@ -77,13 +81,13 @@ export type ReminderPlan =
  */
 export function planReminder(input: ReminderInput, enabled: boolean, now: number, offsetAt: OffsetAt = deviceOffset): ReminderPlan {
   if (!enabled) return { kind: 'cancel' };
-  if (input.status === 'unopened') return { kind: 'keep' };
   if (input.status === 'open' || input.status === 'proving') return { kind: 'cancel' };
   return {
     kind: 'schedule',
     at: nextReminderAt(now, input.msToNext, offsetAt),
     number: input.number + 1,
-    streak: Math.max(0, input.streak),
+    // W29-F: today still unplayed, so tomorrow's streak is not promised (it may be gone, or saved by a day off)
+    streak: input.status === 'unopened' ? 0 : Math.max(0, input.streak),
     ...(input.nextTitle ? { title: input.nextTitle } : {}),
   };
 }
@@ -111,4 +115,17 @@ export async function applyReminderPlan(
   if (plan.kind === 'cancel') return;
   const c = content(plan.number, plan.streak, plan.title);
   await scheduler.schedule(REMINDER_ID, plan.at, { ...c, data: { url: REMINDER_ROUTE, kind: 'cold_case', number: plan.number } });
+}
+
+/**
+ * W29-F: which words the morning note uses (string keys in src/features/daily/strings.ts, EN + TR). The file's own
+ * title when the view knew it (curiosity beats a number); the streak as the next day it would make, not as a threat.
+ * The public number stays out of the text: it means nothing on a lock screen.
+ */
+export function reminderCopy(streak: number, title?: string): { title: string; body: string; vars: Record<string, string | number> } {
+  const vars = { title: title ?? '', streak, next: streak + 1 };
+  const body = title
+    ? (streak > 0 ? 'daily.notify.titledStreak' : 'daily.notify.titled')
+    : (streak > 0 ? 'daily.notify.streak' : 'daily.notify.plain');
+  return { title: 'daily.notify.title', body, vars };
 }
