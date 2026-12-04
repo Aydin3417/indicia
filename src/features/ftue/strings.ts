@@ -80,7 +80,7 @@ const tr = {
 
   'w24f.deduction.toCase': 'Soruşturmaya dön',
 
-  'w29f.night.eyebrow': 'Amirden not · Gece masası',
+  'w29f.night.eyebrow': 'Amirden not · Nöbet masası',
   'w29f.night.title': '{case} kapandı. Eline sağlık, Komiser.',
   'w29f.night.lead': 'Masanda iki dosya var. Hangisinden istersen başla.',
   'w29f.night.leadOne': 'Bu gece tek dosya kaldı: ilk gerçek dosyan.',
