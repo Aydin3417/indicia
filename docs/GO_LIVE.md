@@ -182,7 +182,7 @@ the cases are no longer validated per isolate.
 - [ ] Data copy: Settings → Privacy and your data → "Get a copy of my data" (`GET /api/me/export`).
 - [ ] `select * from ai_cost_daily` and the Edge logs (cold-start CPU, p95 latency) after the first day.
 - [ ] The privacy policy names Supabase (EU) and Mixpanel (EU), and says how deletion works: fill the placeholders in the draft
-      `public/privacy.html` (same facts as `docs/legal/privacy.en.md` / `privacy.tr.md`, host them as `<site>/privacy.html` and `<site>/terms.html`, and set
+      `public/privacy.html` (same facts as `docs/legal/privacy.en.md` / `privacy.tr.md`), host them as `<site>/privacy.html` and `<site>/terms.html`, and set
       `EXPO_PUBLIC_LEGAL_URL=<site>` (falls back to `EXPO_PUBLIC_SHARE_URL`; `src/purchases/legal.ts`). Put the same
       links in App Store Connect / Play Console and the App Store description (Apple 3.1.2 wants them in the metadata
       too). Unset, the paywall's privacy link opens the in-app copy and Terms opens Apple's standard EULA.
