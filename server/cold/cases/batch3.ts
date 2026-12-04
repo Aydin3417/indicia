@@ -6,8 +6,8 @@ export const choir: ColdCase = {
   trick: 'sequence',
   title: B('Who locked the hall', 'Salonu kim kilitledi'),
   premise: B(
-    'After Thursday’s rehearsal the choir’s cash box went missing from the cupboard in St. Olav’s church hall. Organist Henrik Moe says he left before the end and that the choir leader, Mira Solberg, locked up after him, as she always does.',
-    'Perşembe provasından sonra koronun para kutusu St. Olav kilise salonundaki dolaptan kaybolmuş. Orgcu Henrik Moe provanın bitiminden önce çıktığını, salonu her zamanki gibi koro şefi Mira Solberg’in kendisinden sonra kilitlediğini söylüyor.',
+    'After Thursday’s rehearsal the choir’s cash box went missing from the cupboard in St. Olav’s church hall. Organist Henrik Moe says he left at about ten to ten and that the choir leader, Mira Solberg, locked up after him, as she always does.',
+    'Perşembe provasından sonra koronun para kutusu St. Olav kilise salonundaki dolaptan kaybolmuş. Orgcu Henrik Moe ona on kala gibi çıktığını, salonu her zamanki gibi koro şefi Mira Solberg’in kendisinden sonra kilitlediğini söylüyor.',
   ),
   document: {
     kind: 'log',
@@ -16,7 +16,7 @@ export const choir: ColdCase = {
       { id: 'd1', text: B('ST. OLAV CHURCH HALL · Door log · Thursday 5 March', 'ST. OLAV KİLİSE SALONU · Kapı kaydı · 5 Mart Perşembe') },
       { id: 'd2', text: B('18:42 · door unlocked · card 07 (M. Solberg)', '18:42 · kapı açıldı · kart 07 (M. Solberg)') },
       { id: 'd3', text: B('18:55 · entry · card 12 (H. Moe)', '18:55 · giriş · kart 12 (H. Moe)') },
-      { id: 'd4', text: B('19:03 · entry · card 03 (caretaker)', '19:03 · giriş · kart 03 (kayyum)') },
+      { id: 'd4', text: B('19:03 · entry · card 03 (caretaker)', '19:03 · giriş · kart 03 (bina görevlisi)') },
       { id: 'd5', text: B('19:10 · visitor bell · door opened from inside', '19:10 · ziyaretçi zili · kapı içeriden açıldı') },
       { id: 'd6', text: B('21:30 · exit button pressed (no card needed to leave)', '21:30 · çıkış düğmesine basıldı (çıkmak için kart gerekmez)') },
       { id: 'd7', text: B('21:38 · exit button pressed (no card needed to leave)', '21:38 · çıkış düğmesine basıldı (çıkmak için kart gerekmez)') },
@@ -29,12 +29,12 @@ export const choir: ColdCase = {
     role: B('organist, St. Olav’s', 'orgcu, St. Olav'),
     claim: B(
       'I packed up my music and left at about ten to ten, Detective. Mira was still there, counting the money — she always locks up last. I never touched that box.',
-      'Notalarımı topladım, dokuza on kala gibi çıktım, Komiser. Mira hâlâ içerideydi, parayı sayıyordu; salonu hep en son o kilitler. O kutuya elimi bile sürmedim.',
+      'Notalarımı topladım, ona on kala gibi çıktım, Komiser. Mira hâlâ içerideydi, parayı sayıyordu; salonu hep en son o kilitler. O kutuya elimi bile sürmedim.',
     ),
   },
   records: [
     { id: 'r1', label: B('Mira Solberg, choir leader', 'Mira Solberg, koro şefi'), text: B('I counted the money at the break and put the box back in the cupboard myself.', 'Parayı arada saydım, kutuyu dolaba kendim geri koydum.') },
-    { id: 'r2', label: B('Caretaker', 'Kayyum'), text: B('I went out through the main door at about twenty to ten. There were still people in the hall.', 'Dokuza yirmi kala gibi ana kapıdan çıktım. Salonda hâlâ insanlar vardı.') },
+    { id: 'r2', label: B('Caretaker', 'Bina görevlisi'), text: B('I went out through the main door at about twenty to ten. There were still people in the hall.', 'Ona yirmi kala gibi ana kapıdan çıktım. Salonda hâlâ insanlar vardı.') },
     { id: 'r3', label: B('Soprano, statement', 'Soprano, ifade'), text: B('A few of us left together just after half past nine. The organ was still playing.', 'Birkaçımız dokuz buçuğu biraz geçe birlikte çıktık. Org hâlâ çalıyordu.') },
     { id: 'r4', label: B('Card register', 'Kart kayıt listesi'), text: B('Card 12 issued to H. Moe, organist. Never reported lost.', 'Kart 12, orgcu H. Moe adına verilmiş. Kayıp bildirimi yok.') },
   ],
@@ -50,7 +50,7 @@ export const choir: ColdCase = {
   },
   explanation: B(
     'The last person out sets the alarm with their own card. At 21:52 the alarm was set with card 12 — Moe’s, never reported lost. Moe says he left at ten to ten with Mira still inside to lock up. The log says he was the one who locked up, alone with the cupboard at the end of the night.',
-    'En son çıkan, alarmı kendi kartıyla kurar. 21:52’de alarm kart 12 ile kurulmuş: Moe’nun kartı, kayıp bildirimi de yok. Moe dokuza on kala çıktığını, Mira’nın içeride kalıp kilitleyeceğini söylüyor. Kayıt ise salonu onun kilitlediğini, gecenin sonunda dolapla baş başa kalanın o olduğunu söylüyor.',
+    'En son çıkan, alarmı kendi kartıyla kurar. 21:52’de alarm kart 12 ile kurulmuş: Moe’nun kartı, kayıp bildirimi de yok. Moe ona on kala çıktığını, Mira’nın içeride kalıp kilitleyeceğini söylüyor. Kayıt ise salonu onun kilitlediğini, gecenin sonunda dolapla baş başa kalanın o olduğunu söylüyor.',
   ),
 };
 
@@ -81,7 +81,7 @@ export const saga: ColdCase = {
     role: B('fishmonger, Saturday market', 'balıkçı, cumartesi pazarı'),
     claim: B(
       'Every fish on my stall came off the Saga, Detective. My brother went out on Thursday night and landed on Friday morning, area four, all legal. I have the slip right here. I don’t buy from anyone else.',
-      'Tezgâhımdaki her balık Saga’dan çıktı, Komiser. Ağabeyim perşembe gecesi açıldı, cuma sabahı karaya çıktı; 4. bölge, her şey usulünce. Fişi işte burada. Ben başkasından mal almam.',
+      'Tezgâhımdaki her balık Saga’dan çıktı, Komiser. Ağabeyim perşembe gecesi açıldı, cuma sabahı karaya çıktı; dördüncü bölge, her şey usulünce. Fiş de işte burada. Ben başkasından mal almam.',
     ),
   },
   records: [
@@ -112,7 +112,7 @@ export const square: ColdCase = {
   title: B('Under the lamp', 'Lambanın altında'),
   premise: B(
     'The pharmacy on Market Square was broken into on Wednesday night. Lisa Fjell, who runs the café across the square, says she watched it happen and picked dock worker Erik Lunde out of the photographs. Lunde says he was at home.',
-    'Market Meydanı’ndaki eczaneye çarşamba gecesi girilmiş. Meydanın karşısında kafe işleten Lisa Fjell olanları gördüğünü söylüyor ve fotoğraflar arasından liman işçisi Erik Lunde’yi göstermiş. Lunde evde olduğunu söylüyor.',
+    'Market Meydanı’ndaki eczaneye çarşamba gecesi girilmiş. Meydanın karşısında kafe işleten Lisa Fjell olanları gördüğünü söylüyor; fotoğraflara bakınca liman işçisi Erik Lunde’yi göstermiş. Lunde evde olduğunu söylüyor.',
   ),
   document: {
     kind: 'notice',
@@ -153,7 +153,7 @@ export const square: ColdCase = {
   },
   explanation: B(
     'On Wednesday 4 December the cable work was on, and every street lamp on the square was off from 16:00. Fjell describes a man standing in the light of a lamp that was dark. Her identification of Lunde rests on something she could not have seen. Why she named him is the next question; his green coat alone proves nothing.',
-    '4 Aralık Çarşamba kablo çalışması sürüyordu; meydandaki bütün sokak lambaları 16:00’dan beri kapalıydı. Fjell sönük bir lambanın ışığında duran bir adam anlatıyor. Lunde’yi teşhisi göremeyeceği bir şeye dayanıyor. Neden onun adını verdiği bir sonraki soru; yeşil mont tek başına hiçbir şey kanıtlamaz.',
+    '4 Aralık Çarşamba kablo çalışması sürüyordu; meydandaki bütün sokak lambaları 16:00’dan beri kapalıydı. Fjell sönük bir lambanın ışığında duran bir adam anlatıyor. Lunde’yi tanıması, göremeyeceği bir şeye dayanıyor. Neden onun adını verdiği bir sonraki soru; yeşil mont tek başına hiçbir şey kanıtlamaz.',
   ),
 };
 
@@ -214,8 +214,8 @@ export const ice: ColdCase = {
   trick: 'temperature',
   title: B('Three hours on the coast road', 'Sahil yolunda üç saat'),
   premise: B(
-    'A crate of twelve auction lots left Lindby at seven on Tuesday evening and was due in Hallstedt by eight. It arrived at half past eleven with eleven lots. Driver Pål Rydén says the road was a sheet of ice.',
-    'On iki parça müzayede eşyasıyla dolu bir sandık salı akşamı yedide Lindby’den çıkmış, sekizde Hallstedt’te olması gerekiyormuş. On bir buçukta on bir parçayla gelmiş. Şoför Pål Rydén yolun buz pisti olduğunu söylüyor.',
+    'A crate of twelve auction lots left Lindby at seven on Tuesday evening and was due in Hallstedt by eight. It arrived at ten with eleven lots. Driver Pål Rydén says the road was a sheet of ice.',
+    'On iki parça müzayede eşyasıyla dolu bir sandık salı akşamı yedide Lindby’den çıkmış, sekizde Hallstedt’te olması gerekiyormuş. Saat onda, on bir parçayla gelmiş. Şoför Pål Rydén yolun buz pisti olduğunu söylüyor.',
   ),
   document: {
     kind: 'ticket',
@@ -224,7 +224,7 @@ export const ice: ColdCase = {
       { id: 'd1', text: B('RYDÉN TRANSPORT · Delivery sheet · Tuesday 18 February', 'RYDÉN NAKLİYAT · Teslim fişi · 18 Şubat Salı') },
       { id: 'd2', text: B('Collected: Lindby auction rooms, one sealed crate, 12 lots, at 19:00.', 'Teslim alındı: Lindby müzayede salonu, mühürlü bir sandık, 12 parça, saat 19:00.') },
       { id: 'd3', text: B('Due: Hallstedt auction house, Ostkai, by 20:00.', 'Teslim yeri: Hallstedt müzayede evi, Ostkai, en geç 20:00.') },
-      { id: 'd4', text: B('Delivered: 23:30. Seal intact? Box ticked: yes.', 'Teslim edildi: 23:30. Mühür sağlam mı? Kutucuk işaretli: evet.') },
+      { id: 'd4', text: B('Delivered: 22:00. Seal intact? Box ticked: yes.', 'Teslim edildi: 22:00. Mühür sağlam mı? Kutucuk işaretli: evet.') },
       { id: 'd5', text: B('Lots on arrival: 11.', 'Varışta parça sayısı: 11.') },
       { id: 'd6', text: B('Driver’s remark: black ice the whole way, drove at 30, no stops.', 'Şoförün notu: yol boyunca gizli buz, saatte 30 ile gidildi, mola verilmedi.') },
       { id: 'd7', text: B('Received by: A. Holt, night porter. Signature below.', 'Teslim alan: A. Holt, gece kapıcısı. İmza aşağıda.') },
@@ -242,7 +242,7 @@ export const ice: ColdCase = {
     ),
   },
   records: [
-    { id: 'r1', label: B('Road maintenance, sensor log', 'Yol bakım, sensör kaydı'), text: B('Coast road, Lindby–Kroken–Hallstedt, 18 February 19:00–24:00: surface dry, +4 to +6 °C. No ice warning issued, no gritting needed.', 'Sahil yolu, Lindby–Kroken–Hallstedt, 18 Şubat 19:00–24:00: yol yüzeyi kuru, +4 ile +6 °C arası. Buzlanma uyarısı verilmedi, tuzlamaya gerek görülmedi.') },
+    { id: 'r1', label: B('Road maintenance, sensor log', 'Yol bakım birimi, sensör kaydı'), text: B('Coast road, Lindby–Kroken–Hallstedt, 18 February 19:00–24:00: surface dry, +4 to +6 °C. No ice warning issued, no gritting needed.', 'Sahil yolu, Lindby–Kroken–Hallstedt, 18 Şubat 19:00–24:00: yol yüzeyi kuru, +4 ile +6 °C arası. Buzlanma uyarısı verilmedi, tuzlamaya gerek görülmedi.') },
     { id: 'r2', label: B('Lindby auction rooms', 'Lindby müzayede salonu'), text: B('Crate packed, twelve lots counted and sealed at 18:55, in front of the driver.', 'Sandık paketlendi; on iki parça 18:55’te şoförün gözü önünde sayılıp mühürlendi.') },
     { id: 'r3', label: B('A. Holt, night porter', 'A. Holt, gece kapıcısı'), text: B('The seal looked fine to me. I only counted the lots in the morning.', 'Mühür bana sağlam göründü. Parçaları ancak sabah saydım.') },
     { id: 'r4', label: B('Weather, Hallstedt', 'Hava durumu, Hallstedt'), text: B('Tuesday evening: overcast, a little drizzle, light wind.', 'Salı akşamı: kapalı, hafif çisenti, hafif rüzgâr.') },

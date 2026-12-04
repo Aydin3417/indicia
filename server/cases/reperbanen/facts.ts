@@ -18,7 +18,7 @@ export const facts: FactDef[] = [
   { id: 'f-rp-grip', about: ['p-halvor'], text: L('Fresh bruises on both upper arms: four small ones on the outside of each, one on the inside.', 'İki kolunun üst kısmında taze morluklar: her birinin dış yanında dört küçük, iç yanında bir tane.') },
   { id: 'f-rp-window', text: L('First estimate of the time of death: between 10:00 and 22:00 on Thursday.', 'Ölüm saati için ilk tahmin: perşembe 10:00 ile 22:00 arası.') },
   { id: 'f-rp-bodil-2140', time: '21:40', about: ['p-bodil', 'sindre'], text: L('At 21:40 on Thursday Bodil Sand saw a young man she took for Halvor’s grandson let himself in at the back of number 14.', 'Perşembe akşamı 21:40’ta Bodil Sand, Halvor’un torunu sandığı genç bir adamın 14 numaraya arka kapıdan anahtarıyla girdiğini gördü.') },
-  { id: 'f-rp-bodil-2155', time: '21:55', about: ['p-bodil'], text: L('At 21:55 the young man walked down the lane past the post box on the corner.', '21:55’te genç adam sokaktan aşağı, köşedeki posta kutusunun önünden yürüdü.') },
+  { id: 'f-rp-bodil-2155', time: '21:50', about: ['p-bodil'], text: L('At 21:50 the young man walked down the lane past the post box on the corner.', '21:50’de genç adam sokaktan aşağı, köşedeki posta kutusunun önünden yürüdü.') },
   { id: 'f-rp-bodil-2200', time: '22:00', about: ['p-bodil', 'p-halvor'], text: L('At 22:00 Bodil Sand saw the study lamp on and, she says, Halvor at his board.', '22:00’de Bodil Sand çalışma odasının lambasını yanık gördü; söylediğine göre Halvor da tahtasının başındaydı.') },
 
   // ── the study

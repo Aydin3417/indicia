@@ -10,7 +10,6 @@ const en = {
 
   'w27b.sgt.says': 'The desk sergeant, over his cup:',
   'w27b.sgt.ask': 'Ask the sergeant',
-  'w27b.sgt.quiet': 'He has nothing more to add tonight.',
 
   'w27b.lab.tray': 'Tray {n}',
   'w27b.lab.awaiting': 'awaiting sample',
@@ -23,7 +22,6 @@ const en = {
 
   'w27b.people.file': 'File',
   'w27b.people.roster': 'On duty',
-  'w27b.people.door': 'Into the interview room',
   'w27b.people.tapHint': 'Tap a file to open it.',
   'w27b.people.patience': 'patience',
 
@@ -52,8 +50,6 @@ const en = {
   'w27b.room.away': 'away',
 
   'w27b.close.tag': 'Exhibit {n}',
-  'w27b.close.marker': 'Marker {n}',
-  'w27b.find.tag': 'Tagged',
 };
 
 const tr: typeof en = {
@@ -64,7 +60,6 @@ const tr: typeof en = {
 
   'w27b.sgt.says': 'Nöbetçi amir, çayını karıştırırken:',
   'w27b.sgt.ask': 'Nöbetçi amire sor',
-  'w27b.sgt.quiet': 'Bu gece ekleyecek bir şeyi yok.',
 
   'w27b.lab.tray': '{n}. tepsi',
   'w27b.lab.awaiting': 'numune bekleniyor',
@@ -77,7 +72,6 @@ const tr: typeof en = {
 
   'w27b.people.file': 'Dosya',
   'w27b.people.roster': 'Ulaşılabildiği saatler',
-  'w27b.people.door': 'Sorgu odasına geç',
   'w27b.people.tapHint': 'Açmak için bir dosyaya dokun.',
   'w27b.people.patience': 'sabır',
 
@@ -106,8 +100,6 @@ const tr: typeof en = {
   'w27b.room.away': 'yok',
 
   'w27b.close.tag': '{n} numaralı kanıt',
-  'w27b.close.marker': '{n}. işaret',
-  'w27b.find.tag': 'Etiketlendi',
 };
 
 export const strings = { en, tr };

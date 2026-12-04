@@ -272,8 +272,8 @@ export const deductions: DeductionDef[] = [
     id: 'd-sv-wryneck', kind: 'fill',
     title: L('The Wryneck', 'Boyunçeviren'),
     prompt: L(
-      'What the scientist says Rakel called him, the summer he first came: {called} The Wryneck in her notebook: {entry} So the Wryneck is {who}, and the Cuckoo {cuckoo}.',
-      'Bilim insanının, ilk geldiği yaz Rakel’in ona taktığını söylediği ad: {called} Defterindeki Boyunçeviren: {entry} Yani Boyunçeviren: {who}. Guguk Kuşu ise: {cuckoo}.',
+      'What the scientist says Rakel called him, the autumn he first came: {called} The Wryneck in her notebook: {entry} So the Wryneck is {who}, and the Cuckoo {cuckoo}.',
+      'Bilim insanının, ilk geldiği sonbahar Rakel’in ona taktığını söylediği ad: {called} Defterindeki Boyunçeviren: {entry} Yani Boyunçeviren: {who}. Guguk Kuşu ise: {cuckoo}.',
     ),
     blanks: [
       { id: 'called', type: 'fact', label: L('his bird', 'kuşu'), accept: ['f-sv-mats-wryneck', 'f-sv-first-2019'] },
@@ -297,8 +297,8 @@ export const deductions: DeductionDef[] = [
     ),
     conclusion: L('Rakel’s Wryneck is Mats, so her Cuckoo is somebody else.', 'Rakel’in Boyunçevireni Mats; demek ki Guguk Kuşu başka biri.'),
     confirmText: L(
-      'A wryneck, the summer of 2019: he remembers it because it stung. The bird at her door with its questions, the one she had decided to let have the series, was Mats. One person, one bird. Whoever Rakel’s Cuckoo was, it was not him, and somebody told you it was. Which morning began with a cuckoo in the net, only the Ringing Centre’s archive can say.',
-      '2019 yazı, bir boyunçeviren: Mats bunu hatırlıyor, çünkü canını yakmış. Sorularıyla kapısına gelen, Rakel’in seriyi vermeye karar verdiği kuş oydu. Bir insan, bir kuş. Rakel’in Guguk Kuşu her kimse Mats değildi; biri sana öyle olduğunu söyledi. Hangi sabah ağa ilk guguk kuşunun düştüğünü yalnızca Halkalama Merkezi’nin arşivi söyleyebilir.',
+      'A wryneck, the autumn of 2019: he remembers it because it stung. The bird at her door with its questions, the one she had decided to let have the series, was Mats. One person, one bird. Whoever Rakel’s Cuckoo was, it was not him, and somebody told you it was. Which morning began with a cuckoo in the net, only the Ringing Centre’s archive can say.',
+      '2019 sonbaharı, bir boyunçeviren: Mats bunu hatırlıyor, çünkü canını yakmış. Sorularıyla kapısına gelen, Rakel’in seriyi vermeye karar verdiği kuş oydu. Bir insan, bir kuş. Rakel’in Guguk Kuşu her kimse Mats değildi; biri sana öyle olduğunu söyledi. Hangi sabah ağa ilk guguk kuşunun düştüğünü yalnızca Halkalama Merkezi’nin arşivi söyleyebilir.',
     ),
   },
   {
@@ -323,7 +323,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Rakel’s Cuckoo is Jorunn, who brought her the coffee at 21:40.', 'Rakel’in Guguk Kuşu, kahvesini 21:40’ta getiren Jorunn.'),
     confirmText: L(
       'A cuckoo in the first net at ten past five on 14 May 2014, the morning Jorunn Vik stepped off the boat. Every line about the Cuckoo you read on Thursday was about her: the coffee at twenty to ten, “tomorrow I ring the Centre”, the July chicks and the eagle owl. And she was the one who told you it was Mats. The duty judge signs a search of her room.',
-      '14 Mayıs 2014’te, Jorunn Vik’in tekneden indiği sabah, beşi on geçe ağa ilk düşen kuş bir guguk kuşu. Perşembe günü okuduğun Guguk Kuşu satırlarının hepsi onunla ilgiliydi: dokuza yirmi kala gelen kahve, “yarın Merkez’i arıyorum”, temmuz yavruları ve puhu. Sana onun Mats olduğunu söyleyen de oydu. Nöbetçi hâkim, odasının aranması için kararı imzalıyor.',
+      '14 Mayıs 2014’te, Jorunn Vik’in tekneden indiği sabah, beşi on geçe ağa ilk düşen kuş bir guguk kuşu. Perşembe günü okuduğun Guguk Kuşu satırlarının hepsi onunla ilgiliydi: ona yirmi kala gelen kahve, “yarın Merkez’i arıyorum”, temmuz yavruları ve puhu. Sana onun Mats olduğunu söyleyen de oydu. Nöbetçi hâkim, odasının aranması için kararı imzalıyor.',
     ),
   },
   {

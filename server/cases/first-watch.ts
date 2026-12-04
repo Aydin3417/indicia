@@ -286,7 +286,7 @@ export const firstWatch: CaseDefinition = {
                 id: 'c-nils-visitor', text: L('Only Ms Lund came in, for her glasses.', 'Sadece Lund Hanım geldi, gözlüğü için.'),
                 press: {
                   line: L(
-                    'She came in with that big canvas bag folded flat under her arm. When she left at twenty-five past, it was on her shoulder — and heavy. I remember thinking: that’s a lot of glasses.',
+                    'She came in with that big canvas bag folded flat under her arm. When she left at twenty-five past one, it was on her shoulder — and heavy. I remember thinking: that’s a lot of glasses.',
                     'Geldiğinde o büyük bez çantası katlanmış, koltuğunun altındaydı. Biri yirmi beş geçe çıkarken omzundaydı — hem de ağır. “Gözlük değil, taş taşıyor sanki” dedim içimden.',
                   ),
                   facts: ['f-bag-heavy'],

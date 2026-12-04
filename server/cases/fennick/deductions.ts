@@ -83,7 +83,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('The heater was moved after 00:40 and never ran.', 'Isıtıcı 00:40’tan sonra yerinden alındı ve hiç çalışmadı.'),
     confirmText: L(
       'Staged. Whoever came after twenty to one wanted a heater fire, and never noticed the switch on the wall was off.',
-      'Sahnelenmiş. Saat biri yirmi kaladan sonra gelen kişi, yangın ısıtıcıdan çıkmış gibi görünsün istemiş; duvardaki anahtarın kapalı olduğunu ise hiç fark etmemiş.',
+      'Sahnelenmiş. Saat bire yirmi kaladan sonra gelen kişi, yangın ısıtıcıdan çıkmış gibi görünsün istemiş; duvardaki anahtarın kapalı olduğunu ise hiç fark etmemiş.',
     ),
   },
   {

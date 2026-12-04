@@ -17,7 +17,7 @@ export const florist: ColdCase = {
     lines: [
       { id: 'd1', text: B('VIK’S FLOWERS · Strandvej 22 · a family shop since 1964', 'VİK ÇİÇEKÇİLİK · Strandvej 22 · 1964’ten beri aile dükkânı') },
       { id: 'd2', text: B('Fresh cut flowers every morning, wreaths, wedding and funeral orders.', 'Her sabah taze kesme çiçek; çelenk, düğün ve cenaze siparişleri.') },
-      { id: 'd3', text: B('Opening hours: Tuesday to Friday 09:00–18:00.', 'Çalışma saatleri: Salı–Cuma 09:00–18:00.') },
+      { id: 'd3', text: B('Opening hours: weekdays 09:00–18:00.', 'Çalışma saatleri: hafta içi 09:00–18:00.') },
       { id: 'd4', text: B('Saturday 09:00–16:00. Sunday 10:00–13:00, at the harbour market stall only.', 'Cumartesi 09:00–16:00. Pazar 10:00–13:00, yalnızca liman pazarındaki tezgâhta.') },
       { id: 'd5', text: B('This week: red roses €3 a stem, white €3.50, a dozen red for €30.', 'Bu hafta: kırmızı gül tanesi 3 €, beyaz 3,50 €, bir düzine kırmızı 30 €.') },
       { id: 'd6', text: B('Monday: closed all day. Flowers wanted for a Monday must be collected on the Saturday before.', 'Pazartesi: bütün gün kapalı. Pazartesiye çiçek isteyen, bir önceki cumartesi gelip alsın.') },
@@ -132,12 +132,12 @@ export const wrist: ColdCase = {
     role: B('clerk, harbour office', 'memur, liman idaresi'),
     claim: B(
       'Look at my arm, Detective. I fell on the ice on the Saturday and broke my right wrist. I haven’t held a pen in that hand since. I’ve been typing with one finger all week, ask anyone.',
-      'Kolumun hâline bakın, Komiser. Cumartesi buzda düştüm, sağ bileğim kırıldı. O günden beri o elle kalem tutamıyorum. Bütün hafta tek parmakla yazı yazdım, kime isterseniz sorun.',
+      'Kolumun hâline bakın, Komiser. Cumartesi buzda düştüm, sağ bileğim kırıldı. O günden beri o elle kalem tutamıyorum. Bütün hafta klavyeye tek parmakla yazdım, kime isterseniz sorun.',
     ),
   },
   records: [
     { id: 'r1', label: B('Handwriting report', 'Yazı inceleme raporu'), text: B('The signature “H. Brandt” was written right-handed, with firm pressure and a slant to the right.', '“H. Brandt” imzası sağ elle atılmış; bastırarak, sağa yatık.') },
-    { id: 'r2', label: B('Colleague at the harbour office', 'Liman idaresinden iş arkadaşı'), text: B('Poor Elin’s been in plaster all week, typing with one finger. Took her ages.', 'Elin zavallı bütün hafta alçıyla dolaştı, tek parmakla yazdı. Her iş saatler sürdü.') },
+    { id: 'r2', label: B('Colleague at the harbour office', 'Liman idaresinden iş arkadaşı'), text: B('Poor Elin’s been in plaster all week, typing with one finger. Took her ages.', 'Zavallı Elin bütün hafta alçıyla dolaştı, klavyede tek parmakla yazdı. Her iş saatler sürdü.') },
     { id: 'r3', label: B('Fuel docket', 'Yakıt fişi'), text: B('Diesel, 180 litres, berth 9. Signed “H. Brandt”, Wednesday 11 February, 16:40.', 'Mazot, 180 litre, 9 numaralı rıhtım. İmza “H. Brandt”, 11 Şubat Çarşamba, 16:40.') },
     { id: 'r4', label: B('Harbour office rota', 'Liman idaresi nöbet çizelgesi'), text: B('E. Strand on duty Wednesday 11 February, 08:00–17:00. H. Brandt at a conference in Lindby.', 'E. Strand 11 Şubat Çarşamba 08:00–17:00 görevde. H. Brandt Lindby’de bir toplantıda.') },
   ],
@@ -160,7 +160,7 @@ export const wrist: ColdCase = {
 export const train: ColdCase = {
   id: 'cc-sunday-train',
   trick: 'timetable',
-  title: B('The 15:20 to Lindby', 'Lindby’ye 15.20 treni'),
+  title: B('The 15:20 to Lindby', 'Lindby’ye 15:20 treni'),
   premise: B(
     'On Sunday afternoon a small oil painting disappeared from the Ek family’s summer house in Kroken, which stands empty in winter. The owner’s nephew, Mats Ek, has a key. He says he spent the afternoon at his mother’s in Lindby.',
     'Pazar öğleden sonra Ek ailesinin Kroken’deki yazlığından küçük bir yağlıboya tablo kaybolmuş. Ev kışın boş duruyor. Ev sahibinin yeğeni Mats Ek’in anahtarı var. Öğleden sonrayı Lindby’de annesinin yanında geçirdiğini söylüyor.',
@@ -188,7 +188,7 @@ export const train: ColdCase = {
     ),
   },
   records: [
-    { id: 'r1', label: B('Mats’s mother, Lindby', 'Mats’in annesi, Lindby'), text: B('Mats came at about four, as he always does on a Sunday, and left before seven.', 'Mats her pazar olduğu gibi saat dörde doğru geldi, yediden önce gitti.') },
+    { id: 'r1', label: B('Mats’s mother, Lindby', 'Mats’ın annesi, Lindby'), text: B('Mats came at about four, as he always does on a Sunday, and left before seven.', 'Mats her pazar olduğu gibi saat dörde doğru geldi, yediden önce gitti.') },
     { id: 'r2', label: B('Ticket found in his coat', 'Paltosundan çıkan bilet'), text: B('Hallstedt → Lindby, single, €6.40. Platform machine, Sunday 12 January, 15:08.', 'Hallstedt → Lindby, tek yön, 6,40 €. Peron makinesi, 12 Ocak Pazar, 15:08.') },
     { id: 'r3', label: B('Neighbour in Kroken', 'Kroken’deki komşu'), text: B('A grey car stood by the Eks’ gate from about three to half past. I thought it was the family.', 'Ek’lerin kapısının önünde üçten üç buçuğa kadar gri bir araba durdu. Aileden biri sandım.') },
   ],

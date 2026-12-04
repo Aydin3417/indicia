@@ -8,6 +8,7 @@ import { mkdirSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ALL_CASES } from '../server/cases/index.ts';
+import { COLD_CASES } from '../server/cold/cases/index.ts';
 import { en as shellEn } from '../src/i18n/en.ts';
 import { tr as shellTr } from '../src/i18n/tr.ts';
 
@@ -42,7 +43,7 @@ function checkText(where: string, lang: 'en' | 'tr', s: string) {
   }
   if (lang === 'tr') {
     for (const w of ['svap', 'Bayan ', 'izin belgesi', 'Müfettiş', 'müfettiş', 'Detective Plus', 'orkarım', 'kastet',
-      'dair en ufak', 'hakkını aldı', 'yokluğunu hissed', 'Olta ', 'Norrhavn\'un', 'bir virgül', 'raunt', 'nöbetçi komiser', 'Dedektif istedi', 'rehine bırak', 'Gece masası', 'masayı arıyor', 'Komiser yardımcısı']) {
+      'dair en ufak', 'hakkını aldı', 'yokluğunu hissed', 'Olta ', 'Norrhavn\'un', 'bir virgül', 'raunt', 'nöbetçi komiser', 'Dedektif istedi', 'rehine bırak', 'Gece masası', 'masayı arıyor', 'Komiser yardımcısı', 'Cinayet Masası', 'Cinayet Büro', 'masayı arayıp']) {
       if (s.includes(w)) errors.push(`${at}: voice-guide lint word "${w}": ${s.slice(0, 90)}`);
     }
     if (/\bDetective\b/.test(s)) errors.push(`${at}: English "Detective" in Turkish: ${s.slice(0, 90)}`);
@@ -70,6 +71,22 @@ for (const def of ALL_CASES) {
   }
   if (dumpDir) writeFileSync(join(dumpDir, `${def.id}.txt`), pairs.map((p) => `## ${p.path}\nEN ${p.en}\nTR ${p.tr}\n`).join('\n'));
 }
+
+// ── daily cold cases (W30-C): same checks, one dump file for all of them ──
+const coldDump: string[] = [];
+COLD_CASES.forEach((c, i) => {
+  const pairs: Pair[] = [];
+  walk(c, '', pairs);
+  const tag = `cold#${i + 1} ${c.id}`;
+  for (const p of pairs) {
+    checkText(`${tag}:${p.path}`, 'en', p.en);
+    checkText(`${tag}:${p.path}`, 'tr', p.tr);
+    if (p.en.length > 25 && p.en === p.tr) errors.push(`${tag}:${p.path}: Turkish identical to English (untranslated?)`);
+    if (placeholders(p.en) !== placeholders(p.tr)) errors.push(`${tag}:${p.path}: placeholder mismatch`);
+  }
+  coldDump.push(`# #${i + 1} ${c.id} (answer ${c.answer}${c.proof ? `, proof ${c.proof.answer}` : ''})\n` + pairs.map((p) => `## ${p.path}\nEN ${p.en}\nTR ${p.tr}\n`).join('\n'));
+});
+if (dumpDir) writeFileSync(join(dumpDir, 'cold.txt'), coldDump.join('\n\n'));
 
 // ── UI tables: shell en/tr + every feature strings.ts + shell.ts + credits.ts ──
 type Table = Record<string, string>;
@@ -128,7 +145,7 @@ for (const t of tables) {
 if (dumpDir) writeFileSync(join(dumpDir, `ui.txt`), uiDump.join('\n'));
 
 for (const e of errors) console.log(`✗ ${e}`);
-console.log(`lint-text: ${ALL_CASES.length} cases, ${tables.length} UI tables, ${errors.length} problem(s)`);
+console.log(`lint-text: ${ALL_CASES.length} cases, ${COLD_CASES.length} cold cases, ${tables.length} UI tables, ${errors.length} problem(s)`);
 process.exit(errors.length ? 1 : 0);
 }
 void main();

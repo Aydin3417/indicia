@@ -4,10 +4,10 @@ import { B, type ColdCase } from '../types.ts';
 export const falckWill: ColdCase = {
   id: 'cc-falck-will',
   trick: 'language',
-  title: B('The typed will', 'Daktilo vasiyet'),
+  title: B('The typed will', 'Daktiloyla yazılmış vasiyet'),
   premise: B(
     'Ingrid Falk, a retired schoolteacher, died in October. Her old will left her house on Kroken Road to the sailing school. Her nephew Viktor Sand has produced a newer one, typed, that leaves the house to him.',
-    'Emekli öğretmen Ingrid Falk ekimde öldü. Eski vasiyeti, Kroken Yolu’ndaki evini yelken okuluna bırakıyordu. Yeğeni Viktor Sand daha yeni, daktiloyla yazılmış bir vasiyet çıkardı ortaya; ev ona kalıyor.',
+    'Emekli öğretmen Ingrid Falk ekimde öldü. Eski vasiyeti, Kroken Yolu’ndaki evini yelken okuluna bırakıyordu. Yeğeni Viktor Sand daha yeni, daktiloyla yazılmış bir vasiyet çıkardı ortaya; buna göre ev ona kalıyor.',
   ),
   document: {
     kind: 'letter',
@@ -59,7 +59,7 @@ export const dryBasin: ColdCase = {
   title: B('Rowing out at two', 'Saat ikide kürek'),
   premise: B(
     'On Saturday afternoon someone cut the lock on Kjell Brask’s skiff in the inner basin and took the outboard motor. Per Ulvik, whose boat lies two berths along, says he rowed out at two and the motor was still there.',
-    'Cumartesi öğleden sonra biri iç havuzda Kjell Brask’ın sandalının kilidini kesip dıştan takma motoru götürmüş. Teknesi iki yer ötede duran Per Ulvik, saat ikide kürekle yanaştığını, motorun o sırada yerinde olduğunu söylüyor.',
+    'Cumartesi öğleden sonra biri iç havuzda Kjell Brask’ın sandalının kilidini kesip dıştan takma motoru götürmüş. Teknesi iki yer ötede duran Per Ulvik, saat ikide kürek çekip teknesine gittiğini, motorun o sırada yerinde olduğunu söylüyor.',
   ),
   document: {
     kind: 'report',
@@ -85,7 +85,7 @@ export const dryBasin: ColdCase = {
   records: [
     { id: 'r1', label: B('Harbour office, tide table', 'Liman idaresi, gelgit tablosu'), text: B('Saturday 12 April: high water 07:55, low water 14:05. The inner basin dries out from 12:00 to 16:00; boats sit on the mud.', '12 Nisan Cumartesi: yüksek su 07:55, alçak su 14:05. İç havuz 12:00’den 16:00’ya kadar kurur; tekneler çamura oturur.') },
     { id: 'r2', label: B('Fisherman on the quay', 'Rıhtımdaki balıkçı'), text: B('I saw Per on the pontoon about two, with a canvas bag over his shoulder.', 'İkiye doğru Per’i iskelede gördüm, omzunda bir bez çanta vardı.') },
-    { id: 'r3', label: B('Per Ulvik’s wife', 'Per Ulvik’ın karısı'), text: B('He came in a bit after three and went straight in the shower.', 'Üçü biraz geçe geldi, doğru duşa girdi.') },
+    { id: 'r3', label: B('Per Ulvik’s wife', 'Per Ulvik’in karısı'), text: B('He came in a bit after three and went straight into the shower.', 'Üçü biraz geçe geldi, doğru duşa girdi.') },
   ],
   answer: 'r1',
   proof: {
@@ -109,7 +109,7 @@ export const silentBell: ColdCase = {
   title: B('Eleven strokes', 'On bir vuruş'),
   premise: B(
     'Late on Wednesday night someone painted over the names on the fishermen’s memorial on Market Square. Rolf Engen, who quarrelled with the memorial committee in February, says he was home before eleven and in bed soon after.',
-    'Çarşamba gecesi geç saatte biri Market Meydanı’ndaki balıkçılar anıtının üstündeki isimleri boyayla kapatmış. Şubatta anıt komitesiyle kavga eden Rolf Engen, on birden önce evde olduğunu, kısa süre sonra da yattığını söylüyor.',
+    'Çarşamba gecesi geç saatte biri Market Meydanı’ndaki balıkçılar anıtının üstündeki isimleri boyayla kapatmış. Şubatta anıt komitesiyle arası bozulan Rolf Engen, on birden önce evde olduğunu, kısa süre sonra da yattığını söylüyor.',
   ),
   document: {
     kind: 'notice',
@@ -121,7 +121,7 @@ export const silentBell: ColdCase = {
       { id: 'd4', text: B('The tower clock keeps time as usual; its face was cleaned last month.', 'Kule saati her zamanki gibi çalışıyor; kadranı geçen ay temizlendi.') },
       { id: 'd5', text: B('The bell is silent from 9 to 15 March while its frame is repaired. It will neither ring nor strike the hours.', 'Çan, iskelesi onarılırken 9–15 Mart arası susuyor. Ne çalacak ne de saatleri vuracak.') },
       { id: 'd6', text: B('Gifts for the bell frame: €2,300 raised of the €6,000 needed. Thank you.', 'Çan iskelesi için bağış: gereken 6.000 €’nun 2.300 €’su toplandı. Teşekkürler.') },
-      { id: 'd7', text: B('Keys to the tower are with the verger only. Please keep out of the scaffolding.', 'Kulenin anahtarları yalnızca zangoçta. Lütfen iskeleye girmeyin.') },
+      { id: 'd7', text: B('Keys to the tower are with the verger only. Please keep out of the scaffolding.', 'Kulenin anahtarları yalnızca zangoçta. Lütfen yapı iskelesine girmeyin.') },
     ],
   },
   suspect: {
@@ -217,7 +217,7 @@ export const dartsHand: ColdCase = {
     lines: [
       { id: 'd1', text: B('THE ANCHOR DARTS LEAGUE · Autumn season · Team: The Anchor B', 'ANCHOR DART LİGİ · Sonbahar sezonu · Takım: Anchor B') },
       { id: 'd2', text: B('Captain: Tove Nesse, landlady. Home matches on Tuesdays at 20:00.', 'Kaptan: Tove Nesse, işletmeci. İç saha maçları salı 20:00’de.') },
-      { id: 'd3', text: B('Players and throwing hand, for the marker at the oche:', 'Oyuncular ve attıkları el, atış çizgisindeki hakem için:') },
+      { id: 'd3', text: B('Players and throwing hand, for the marker at the oche:', 'Oyuncular ve hangi elle attıkları, atış çizgisindeki hakem için:') },
       { id: 'd4', text: B('1. B. Ostby — throws left. Season average 52.4.', '1. B. Ostby — sol elle atar. Sezon ortalaması 52,4.') },
       { id: 'd5', text: B('2. M. Fjord — throws right. Season average 47.9.', '2. M. Fjord — sağ elle atar. Sezon ortalaması 47,9.') },
       { id: 'd6', text: B('3. H. Sjö — throws right. Season average 44.1.', '3. H. Sjö — sağ elle atar. Sezon ortalaması 44,1.') },
@@ -235,7 +235,7 @@ export const dartsHand: ColdCase = {
   },
   records: [
     { id: 'r1', label: B('Fish hall camera', 'Balık hali kamerası'), text: B('02:14–02:17: a figure in a dark hood walks the length of the car, key in the left hand.', '02:14–02:17: koyu kapüşonlu biri arabanın boyunca yürüyor, anahtar sol elinde.') },
-    { id: 'r2', label: B('Harbour master', 'Liman başkanı'), text: B('Ostby told me in May I’d regret taking his berth. In front of witnesses.', 'Ostby mayısta yerini aldığım için pişman olacağımı söyledi. Tanıkların önünde.') },
+    { id: 'r2', label: B('Harbour master', 'Liman başkanı'), text: B('Ostby told me in May I’d regret taking his berth. In front of witnesses.', 'Ostby mayısta, yerini aldığım için pişman olacağımı söyledi. Tanıkların önünde.') },
     { id: 'r3', label: B('Tove Nesse, the Anchor', 'Tove Nesse, Anchor'), text: B('Bent was at the bar till we closed at one. Drank more than usual and left alone.', 'Bent birde kapatana kadar bardaydı. Her zamankinden fazla içti, yalnız çıktı.') },
   ],
   answer: 'd4',
@@ -250,14 +250,14 @@ export const dartsHand: ColdCase = {
   },
   explanation: B(
     'Ostby says he does everything right-handed, throwing included. His own team sheet says he throws left — written down so the marker knows where to stand. A left-handed vandal on camera no longer rules him out. It does not yet prove he held the key.',
-    'Ostby her şeyi, atmak dahil, sağ eliyle yaptığını söylüyor. Kendi takım listesi sol elle attığını yazıyor; hakem nerede duracağını bilsin diye. Kameradaki solak kişi artık onu dışarıda bırakmıyor. Anahtarı onun tuttuğunu ise henüz kanıtlamıyor.',
+    'Ostby atış dahil her şeyi sağ eliyle yaptığını söylüyor. Kendi takım listesi sol elle attığını yazıyor; hakem nerede duracağını bilsin diye. Kameradaki solak kişi artık onu dışarıda bırakmıyor. Anahtarı onun tuttuğunu ise henüz kanıtlamıyor.',
   ),
 };
 
 export const thursdayMarket: ColdCase = {
   id: 'cc-thursday-market',
   trick: 'calendar',
-  title: B('Market day', 'Pazar günü'),
+  title: B('Market day', 'Perşembe pazarı'),
   premise: B(
     'On the 5th someone forced the back window of the bait shop on Ostkai between nine and noon and took the till float. Erik Bakke owes the owner €400. He says he spent that whole morning on his fish stall at the harbour market.',
     'Ayın 5’inde biri dokuzla öğlen arasında Ostkai’deki yem dükkânının arka penceresini zorlayıp kasadaki bozuk parayı almış. Erik Bakke’nin dükkân sahibine 400 € borcu var. O sabahın tamamını liman pazarındaki balık tezgâhında geçirdiğini söylüyor.',
@@ -268,25 +268,25 @@ export const thursdayMarket: ColdCase = {
     lines: [
       { id: 'd1', text: B('HARBOUR MARKET · Warden’s book · June', 'LİMAN PAZARI · Zabıta defteri · Haziran') },
       { id: 'd2', text: B('Market every Thursday, 08:00–13:00, Harbour Square. Stall fee €12, paid before 09:00.', 'Pazar her perşembe 08:00–13:00, Liman Meydanı. Tezgâh ücreti 12 €, 09:00’dan önce ödenir.') },
-      { id: 'd3', text: B('Thursday 4 June — 31 stalls, fees €372. Rain until ten, then dry.', '4 Haziran Perşembe — 31 tezgâh, ücret 372 €. Saat ona kadar yağmur, sonra kuru.') },
+      { id: 'd3', text: B('Thursday 4 June — 31 stalls, fees €372. Rain until ten, then dry.', '4 Haziran Perşembe — 31 tezgâh, ücret 372 €. Saat ona kadar yağmur, sonra kuru hava.') },
       { id: 'd4', text: B('Stall 9, E. Bakke, smoked fish. Fee paid 07:50.', '9 numaralı tezgâh, E. Bakke, füme balık. Ücret 07:50’de ödendi.') },
       { id: 'd5', text: B('Complaint about a dog off its lead near the bread stall. Owner spoken to.', 'Ekmek tezgâhının yanında tasmasız köpek şikâyeti. Sahibiyle konuşuldu.') },
       { id: 'd6', text: B('Lost property: one child’s glove, blue. Kept at the harbour office.', 'Kayıp eşya: bir çocuk eldiveni, mavi. Liman idaresinde duruyor.') },
-      { id: 'd7', text: B('Note: the warden is away the week of the 15th; the deputy keeps the book.', 'Not: zabıta 15’i haftası izinde; defteri yardımcısı tutacak.') },
+      { id: 'd7', text: B('Note: the warden is away the week of the 15th; the deputy keeps the book.', 'Not: zabıta, ayın 15’inin olduğu hafta izinde; defteri yardımcısı tutacak.') },
     ],
   },
   suspect: {
     name: 'Erik Bakke',
     role: B('fishmonger, stall 9', 'balıkçı, 9 numaralı tezgâh'),
     claim: B(
-      'The 5th? That was the Thursday, Detective — market day. I was on stall 9 from eight till one selling smoked fish. Thirty people saw me. I didn’t go near Ostkai.',
-      'Ayın 5’i mi? O gün perşembeydi, Komiser, pazar günü. Sekizden bire kadar 9 numaralı tezgâhta füme balık sattım. Otuz kişi gördü beni. Ostkai’nin yanına bile gitmedim.',
+      'The fifth? That was the Thursday, Detective — market day. I was on stall 9 from eight till one selling smoked fish. Thirty people saw me. I didn’t go near Ostkai.',
+      'Ayın beşi mi? O gün perşembeydi, Komiser, pazarın kurulduğu gün. Sekizden bire kadar 9 numaralı tezgâhta füme balık sattım. Otuz kişi gördü beni. Ostkai’nin yanına bile gitmedim.',
     ),
   },
   records: [
     { id: 'r1', label: B('Police note', 'Polis notu'), text: B('Bait shop, Ostkai: break-in on the 5th between 09:00 and 12:00. Back window forced, float of about €150 gone.', 'Yem dükkânı, Ostkai: ayın 5’inde 09:00–12:00 arası hırsızlık. Arka pencere zorlanmış, yaklaşık 150 € bozuk para gitmiş.') },
     { id: 'r2', label: B('Bait shop owner', 'Yem dükkânının sahibi'), text: B('Erik’s owed me €400 since Easter. He knows where I keep the float.', 'Erik’in paskalyadan beri bana 400 € borcu var. Bozuk parayı nerede tuttuğumu bilir.') },
-    { id: 'r3', label: B('Baker, next stall', 'Fırıncı, yan tezgâh'), text: B('Erik’s always on stall 9 on market day. Wet morning, that Thursday.', 'Erik pazar günleri hep 9 numarada olur. O perşembe sabah ıslaktı.') },
+    { id: 'r3', label: B('Baker, next stall', 'Fırıncı, yan tezgâh'), text: B('Erik’s always on stall 9 on market day. Wet morning, that Thursday.', 'Erik pazarda hep 9 numarada olur. O perşembe sabah ıslaktı.') },
   ],
   answer: 'd3',
   proof: {
@@ -349,8 +349,8 @@ export const mondayPaper: ColdCase = {
     answer: 'a',
   },
   explanation: B(
-    'On the counter behind the glass lies Monday’s paper, dated 24 November. A photo with Monday’s paper in it was not taken on Saturday. It was taken after the break-in, with the “stolen” rings, necklace and watches back in the window — the day after she asked her insurer for €18,000.',
-    'Camın arkasındaki tezgâhta 24 Kasım tarihli pazartesi gazetesi duruyor. İçinde pazartesi gazetesi olan bir fotoğraf cumartesi çekilmiş olamaz. Hırsızlıktan sonra çekilmiş: “çalınan” yüzükler, kolye ve saatler yine vitrinde. Hem de sigortadan 18.000 € istedikten bir gün sonra.',
+    'On the counter behind the glass lies Monday’s paper, dated 24 November. A photo with Monday’s paper in it was not taken on Saturday. It was taken after the break-in, with the “stolen” rings, necklace and watches back in the window — after she had already asked her insurer for €18,000.',
+    'Camın arkasındaki tezgâhta 24 Kasım tarihli pazartesi gazetesi duruyor. İçinde pazartesi gazetesi olan bir fotoğraf cumartesi çekilmiş olamaz. Hırsızlıktan sonra çekilmiş: “çalınan” yüzükler, kolye ve saatler yine vitrinde. Hem de sigortadan 18.000 € istedikten sonra.',
   ),
 };
 
@@ -400,7 +400,7 @@ export const toolStore: ColdCase = {
   },
   explanation: B(
     'Tangen says the drills never came back. His own ledger says they did: three drills returned on Wednesday at noon, received and signed “J. T.”. So they were in his store on Thursday, when he shut early and three drills were sold in Lindby — and on Friday his count was three short.',
-    'Tangen matkapların hiç geri gelmediğini söylüyor. Kendi defteri geldiğini söylüyor: çarşamba öğlen üç matkap iade edilmiş, teslim alan “J. T.” diye imzalamış. Yani perşembe günü ambardaydılar; o gün o erken kapattı, Lindby’de de üç matkap satıldı. Cuma sayımında da üç eksik çıktı.',
+    'Tangen matkapların hiç geri gelmediğini söylüyor. Kendi defteri geldiğini söylüyor: çarşamba öğlen üç matkap iade edilmiş, teslim alan “J. T.” diye imzalamış. Yani perşembe günü ambardaydılar; o gün ambarı erken kapattı, Lindby’de de üç matkap satıldı. Cuma sayımında da üç eksik çıktı.',
   ),
 };
 
@@ -410,7 +410,7 @@ export const flatCalm: ColdCase = {
   title: B('A good westerly', 'Güzel bir batı rüzgârı'),
   premise: B(
     'During Saturday’s regatta afternoon someone emptied the cash box under the yacht club bar. Mons Lykke, a member with money troubles, says he was out sailing alone for two hours and only came in after the theft.',
-    'Cumartesi yarış öğleden sonrası biri yat kulübünün barının altındaki para kutusunu boşaltmış. Parası sıkışık bir üye olan Mons Lykke, iki saat tek başına yelkenle denizde olduğunu, ancak hırsızlıktan sonra döndüğünü söylüyor.',
+    'Cumartesi, yelken yarışının yapılacağı öğleden sonra biri yat kulübünün barının altındaki para kutusunu boşaltmış. Parası sıkışık bir üye olan Mons Lykke, iki saat tek başına yelkenle denizde olduğunu, ancak hırsızlıktan sonra döndüğünü söylüyor.',
   ),
   document: {
     kind: 'log',
@@ -430,7 +430,7 @@ export const flatCalm: ColdCase = {
     role: B('member, Hallstedt Yacht Club', 'üye, Hallstedt Yat Kulübü'),
     claim: B(
       'I was out sailing from two till ten past four, Detective. A good westerly — I went out past the light and back on one tack. Ask anyone on the jetty, they saw me come in.',
-      'İkiden dördü on geçeye kadar denizdeydim, Komiser. Güzel bir batı rüzgârı vardı; fenerin açığına kadar gidip tek kontra döndüm. İskelede kime sorsanız gelişimi görmüştür.',
+      'İkiden dördü on geçeye kadar denizdeydim, Komiser. Güzel bir batı rüzgârı vardı; fenerin açığına kadar gidip hiç tramola atmadan döndüm. İskelede kime sorsanız gelişimi görmüştür.',
     ),
   },
   records: [
@@ -470,8 +470,8 @@ export const masterCard: ColdCase = {
       { id: 'd2', text: B('09:40 · room 10 · master card 2 · open (cleaning)', '09:40 · oda 10 · ana kart 2 · açıldı (temizlik)') },
       { id: 'd3', text: B('10:05 · room 11 · master card 2 · open (cleaning)', '10:05 · oda 11 · ana kart 2 · açıldı (temizlik)') },
       { id: 'd4', text: B('10:40 · room 14 · master card 2 · open (cleaning)', '10:40 · oda 14 · ana kart 2 · açıldı (temizlik)') },
-      { id: 'd5', text: B('11:30 · room 12 · do-not-disturb set from inside', '11:30 · oda 12 · içeriden “rahatsız etmeyin” açıldı') },
-      { id: 'd6', text: B('13:15 · room 12 · door opened from inside · do-not-disturb still on', '13:15 · oda 12 · kapı içeriden açıldı · “rahatsız etmeyin” hâlâ açık') },
+      { id: 'd5', text: B('11:30 · room 12 · do-not-disturb set from inside', '11:30 · oda 12 · “rahatsız etmeyin” içeriden etkinleştirildi') },
+      { id: 'd6', text: B('13:15 · room 12 · door opened from inside · do-not-disturb still on', '13:15 · oda 12 · kapı içeriden açıldı · “rahatsız etmeyin” hâlâ etkin') },
       { id: 'd7', text: B('14:32 · room 12 · master card 2 · open', '14:32 · oda 12 · ana kart 2 · açıldı') },
       { id: 'd8', text: B('16:50 · room 12 · guest card · open', '16:50 · oda 12 · misafir kartı · açıldı') },
       { id: 'd9', text: B('Master card 1: front desk. Master card 2: housekeeping, 1st floor. Master card 3: night manager.', 'Ana kart 1: resepsiyon. Ana kart 2: kat hizmetleri, 1. kat. Ana kart 3: gece müdürü.') },
@@ -532,7 +532,7 @@ export const nightExpress: ColdCase = {
     role: B('Liv’s boyfriend, 18', 'Liv’in erkek arkadaşı, 18 yaşında'),
     claim: B(
       'I walked her to the church stop in Kroken and put her on the night express at about ten to twelve, Detective. I watched it pull away. Then I went home to bed. I don’t know how she ended up in Lindby.',
-      'Onu Kroken’deki kilise durağına kadar yürüttüm, on ikiye on kala gibi gece ekspresine bindirdim, Komiser. Kalkışını izledim. Sonra eve gidip yattım. Lindby’ye nasıl düştüğünü bilmiyorum.',
+      'Onu Kroken’deki kilise durağına kadar götürdüm, on ikiye on kala gibi gece ekspresine bindirdim, Komiser. Kalkışını izledim. Sonra eve gidip yattım. Lindby’ye nasıl düştüğünü bilmiyorum.',
     ),
   },
   records: [
@@ -552,7 +552,7 @@ export const nightExpress: ColdCase = {
   },
   explanation: B(
     'The night express runs Lindby to Hallstedt on the inland road and never passes through Kroken; that Saturday every coach kept to its route. Nobody watched it pull away from the church stop. Rønne’s midnight call to her mother covered for something else — and Liv went the other way, to Lindby.',
-    'Gece ekspresi Lindby’den Hallstedt’e iç yoldan gidiyor, Kroken’den hiç geçmiyor; o cumartesi de bütün seferler kendi güzergâhında kalmış. Kilise durağından kalkışını kimse izlemiş olamaz. Rønne’nin gece yarısı anneyi araması başka bir şeyi örtüyor. Liv de ters yöne, Lindby’ye gitmiş.',
+    'Gece ekspresi Lindby’den Hallstedt’e iç yoldan gidiyor, Kroken’den hiç geçmiyor; o cumartesi de bütün seferler kendi güzergâhında kalmış. Kilise durağından kalkışını kimse izlemiş olamaz. Rønne’nin gece yarısı Liv’in annesini araması başka bir şeyi örtüyor. Liv de ters yöne, Lindby’ye gitmiş.',
   ),
 };
 
@@ -613,7 +613,7 @@ export const coldRoom: ColdCase = {
   title: B('Warm as a kitchen', 'Mutfak gibi sıcak'),
   premise: B(
     'Fishmonger Greger Alm has claimed €3,590 from his insurer for fish that spoiled, he says, when his cold room broke down in the night. The insurer asked for the cold room’s own records.',
-    'Balıkçı Greger Alm, soğuk odası gece bozulduğu için çürüdüğünü söylediği balıklar için sigortasından 3.590 € istiyor. Sigorta şirketi soğuk odanın kendi kayıtlarını istedi.',
+    'Balıkçı Greger Alm, soğuk odası gece arızalanınca balıklarının bozulduğunu söylüyor ve sigortasından 3.590 € istiyor. Sigorta şirketi soğuk odanın kendi kayıtlarını istedi.',
   ),
   document: {
     kind: 'report',
@@ -634,7 +634,7 @@ export const coldRoom: ColdCase = {
     role: B('fishmonger, owner of Alm & Son', 'balıkçı, Alm & Oğlu’nun sahibi'),
     claim: B(
       'The compressor died at about ten that night, Detective. When I opened up at twenty to seven the cold room was as warm as my kitchen. Three and a half thousand euros of fish, straight in the bin.',
-      'Kompresör o gece ona doğru öldü, Komiser. Yediye yirmi kala açtığımda soğuk oda mutfağım kadar sıcaktı. Üç buçuk bin avroluk balık, doğru çöpe.',
+      'Kompresör o gece ona doğru yandı, Komiser. Yediye yirmi kala açtığımda soğuk oda mutfağım kadar sıcaktı. Üç buçuk bin avroluk balık, doğru çöpe.',
     ),
   },
   records: [
@@ -664,16 +664,16 @@ export const plainAsDay: ColdCase = {
   title: B('Plain as day', 'Gün gibi ortada'),
   premise: B(
     'At ten past five on a December afternoon a stone went through a classroom window at Kroken school. Ivar Moss, who lives across the road, says he saw the Rist boy throw it, face and all.',
-    'Aralıkta bir öğleden sonra, beşi on geçe Kroken okulunun bir sınıf penceresine taş atıldı. Yolun karşısında oturan Ivar Moss taşı Rist’lerin oğlanın attığını, yüzüyle gözüyle gördüğünü söylüyor.',
+    'Aralıkta bir öğleden sonra, beşi on geçe Kroken okulunun bir sınıf penceresine taş atıldı. Yolun karşısında oturan Ivar Moss taşı Rist’lerin oğlanının attığını, yüzüyle gözüyle gördüğünü söylüyor.',
   ),
   document: {
     kind: 'notice',
     title: B('Harbour office — almanac for the week', 'Liman idaresi — haftalık almanak'),
     lines: [
       { id: 'd1', text: B('HALLSTEDT HARBOUR OFFICE · Almanac for week 50 · 8–14 December', 'HALLSTEDT LİMAN İDARESİ · 50. hafta almanağı · 8–14 Aralık') },
-      { id: 'd2', text: B('Sunset 15:29 to 15:33. Fully dark, twilight over, by 16:20 every day this week.', 'Gün batımı 15:29 ile 15:33 arası. Alacakaranlık biter, bu hafta her gün 16:20’de hava tamamen kararır.') },
+      { id: 'd2', text: B('Sunset 15:29 to 15:33. Fully dark, twilight over, by 16:20 every day this week.', 'Gün batımı 15:29 ile 15:33 arası. Bu hafta her gün alacakaranlık 16:20’de biter, hava tamamen kararır.') },
       { id: 'd3', text: B('High water: mornings 06:10–09:40, evenings 18:30–22:05.', 'Yüksek su: sabah 06:10–09:40, akşam 18:30–22:05.') },
-      { id: 'd4', text: B('Moon: new on 10 December. Small boats are reminded to carry lights from sunset to sunrise.', 'Ay: 10 Aralık’ta yeni ay. Küçük teknelere hatırlatma: gün batımından gün doğumuna kadar fener taşımak zorunlu.') },
+      { id: 'd4', text: B('Moon: new on 10 December. Small boats are reminded to carry lights from sunset to sunrise.', 'Ay: 10 Aralık’ta yeni ay. Küçük teknelere hatırlatma: gün batımından gün doğumuna kadar seyir feneri taşımak zorunlu.') },
       { id: 'd5', text: B('Outlook: overcast all week, light drizzle in the afternoons, wind south-west 3 to 4, easing in the evenings.', 'Beklenti: bütün hafta kapalı, öğleden sonraları hafif çisenti, rüzgâr güneybatıdan 3–4, akşamları hafifliyor.') },
       { id: 'd6', text: B('Christmas market on Harbour Square from Saturday 13 December, 10:00–18:00.', 'Liman Meydanı’nda yılbaşı pazarı 13 Aralık Cumartesi’den itibaren, 10:00–18:00.') },
       { id: 'd7', text: B('Harbour office open 08:00–16:00. Out of hours, ring the duty pilot.', 'Liman idaresi 08:00–16:00 açık. Mesai dışında nöbetçi kılavuz kaptanı arayın.') },
@@ -684,7 +684,7 @@ export const plainAsDay: ColdCase = {
     role: B('neighbour across from the school', 'okulun karşısındaki komşu'),
     claim: B(
       'It was still light, Detective — ten past five, I’d just looked at the kitchen clock. I saw the Rist boy plain as day, face and all, throwing that stone. I’d know him anywhere.',
-      'Hava daha aydınlıktı, Komiser; beşi on geçiyordu, mutfak saatine daha yeni bakmıştım. Rist’lerin oğlanı gün gibi gördüm, yüzü gözüyle, o taşı atarken. Nerede görsem tanırım.',
+      'Hava daha aydınlıktı, Komiser; beşi on geçiyordu, mutfak saatine daha yeni bakmıştım. Rist’lerin oğlanını gün gibi gördüm, yüzü gözüyle, o taşı atarken. Nerede görsem tanırım.',
     ),
   },
   records: [
@@ -704,7 +704,7 @@ export const plainAsDay: ColdCase = {
   },
   explanation: B(
     'That week it was fully dark by 16:20, and the window broke at 17:10 — fifty minutes into the night, under an overcast sky. Nobody saw a face “plain as day”. Moss’s identification of the boy is false, and a neighbour with a grudge against the school is the one telling it.',
-    'O hafta hava 16:20’de tamamen kararıyordu; cam 17:10’da kırıldı, yani karanlığa elli dakika girilmişken, bulutlu bir gökyüzü altında. Kimse bir yüzü “gün gibi” göremezdi. Moss’un oğlanı teşhisi yanlış; bunu anlatan da okulla arası bozuk bir komşu.',
+    'O hafta hava 16:20’de tamamen kararıyordu; cam 17:10’da kırıldı: hava kararalı elli dakika olmuştu, gökyüzü de bulutluydu. Kimse bir yüzü “gün gibi” göremezdi. Moss’un teşhisi yanlış; bunu anlatan da okulla arası bozuk bir komşu.',
   ),
 };
 
@@ -714,13 +714,13 @@ export const blueTrail: ColdCase = {
   title: B('The short loop', 'Kısa tur'),
   premise: B(
     'On Saturday afternoon the donation box for the Måsnes lighthouse was prised off its post on the viewing platform and found empty in the heather. Hedda Lie, who was walking in the reserve, says she never went near the lighthouse.',
-    'Cumartesi öğleden sonra Måsnes fenerinin bağış kutusu seyir terasındaki direğinden sökülmüş, fundalıkta boş bulunmuş. O sırada koruda yürüyüş yapan Hedda Lie fenerin yakınına bile gitmediğini söylüyor.',
+    'Cumartesi öğleden sonra Måsnes fenerinin bağış kutusu seyir terasındaki direğinden sökülmüş, fundalıkta boş bulunmuş. O sırada koruma alanında yürüyüş yapan Hedda Lie fenerin yakınına bile gitmediğini söylüyor.',
   ),
   document: {
     kind: 'notice',
-    title: B('Måsnes nature reserve — trail board at the car park', 'Måsnes tabiat koruması — otoparktaki parkur panosu'),
+    title: B('Måsnes nature reserve — trail board at the car park', 'Måsnes tabiat koruma alanı — otoparktaki parkur panosu'),
     lines: [
-      { id: 'd1', text: B('MÅSNES NATURE RESERVE · Trails from this car park', 'MÅSNES TABİAT KORUMASI · Bu otoparktan başlayan parkurlar') },
+      { id: 'd1', text: B('MÅSNES NATURE RESERVE · Trails from this car park', 'MÅSNES TABİAT KORUMA ALANI · Bu otoparktan başlayan parkurlar') },
       { id: 'd2', text: B('Blue trail: 3.2 km loop through the pine wood. Flat. About 50 minutes.', 'Mavi parkur: çam ormanında 3,2 km’lik tur. Düz. Yaklaşık 50 dakika.') },
       { id: 'd3', text: B('Red trail: 9.5 km loop along the cliffs, past the lighthouse and its viewing platform. About 2 h 30.', 'Kırmızı parkur: falezler boyunca 9,5 km’lik tur, fenerin ve seyir terasının önünden geçer. Yaklaşık 2 sa 30 dk.') },
       { id: 'd4', text: B('There are no other paths. The two trails share only the first 400 m from the car park.', 'Başka yol yok. İki parkur yalnızca otoparktan sonraki ilk 400 m’yi paylaşır.') },
@@ -739,14 +739,14 @@ export const blueTrail: ColdCase = {
   },
   records: [
     { id: 'r1', label: B('Hedda Lie’s fitness watch', 'Hedda Lie’nin akıllı saati'), text: B('Saturday 20 September: walk, 12:41–14:43. Distance 9.6 km, 12,880 steps.', '20 Eylül Cumartesi: yürüyüş, 12:41–14:43. Mesafe 9,6 km, 12.880 adım.') },
-    { id: 'r2', label: B('Reserve warden', 'Koru bekçisi'), text: B('The box was full at noon. At three it was in the heather below the platform, empty.', 'Kutu öğlen doluydu. Üçte terasın altındaki fundalıkta boş yatıyordu.') },
+    { id: 'r2', label: B('Reserve warden', 'Koruma alanı bekçisi'), text: B('The box was full at noon. At three it was in the heather below the platform, empty.', 'Kutu öğlen doluydu. Üçte terasın altındaki fundalıkta boş yatıyordu.') },
     { id: 'r3', label: B('Another walker', 'Başka bir yürüyüşçü'), text: B('The car park was nearly empty. Two cars, a bike, and a lot of wind.', 'Otopark neredeyse boştu. İki araba, bir bisiklet, bir de bol rüzgâr.') },
   ],
   answer: 'r1',
   proof: {
     question: B('What does the watch prove?', 'Saat neyi kanıtlıyor?'),
     options: [
-      { id: 'a', text: B('She walked the red trail, past the lighthouse.', 'Kırmızı parkuru, fenerin önünden yürümüş.') },
+      { id: 'a', text: B('She walked the red trail, past the lighthouse.', 'Kırmızı parkuru yürümüş, fenerin önünden geçmiş.') },
       { id: 'b', text: B('She walked the blue trail three times.', 'Mavi parkuru üç kez yürümüş.') },
       { id: 'c', text: B('She took the donation box.', 'Bağış kutusunu o aldı.') },
     ],

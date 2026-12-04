@@ -121,7 +121,7 @@ export const fennickV2Layer: CaseV2 = {
         ),
       },
       selma: {
-        defence: L('I fired my pots and walked home at twenty to one. The kiln did nothing wrong, and neither did I.', 'Parçalarımı pişirdim, biri yirmi kala yürüyerek eve gittim. Fırın bir yanlış yapmadı, ben de yapmadım.'),
+        defence: L('I fired my pots and walked home at twenty to one. The kiln did nothing wrong, and neither did I.', 'Parçalarımı pişirdim, bire yirmi kala yürüyerek eve gittim. Fırın bir yanlış yapmadı, ben de yapmadım.'),
         collapse: L(
           'Selma pushed her bicycle past the Ostkai junction at 00:44; the kiln’s programme ended cleanly at 00:55, and the fire began under the racks an hour later. The prosecutor withdraws the charge before her lawyer has finished reading it.',
           'Selma bisikletini iterek 00:44’te Ostkai kavşağından geçti; fırının programı 00:55’te sorunsuz bitti, yangın ise bir saat sonra rafların altında başladı. Savcı, avukatı okumayı bitirmeden suçlamayı geri çekiyor.',

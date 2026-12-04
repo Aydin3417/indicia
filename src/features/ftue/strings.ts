@@ -24,7 +24,6 @@ const en = {
   'w24f.shelf.eyebrow': 'Detective Plus',
   'w24f.shelf.title': '{n} more cases on the shelf',
   'w24f.shelf.title_one': 'One more case on the shelf',
-  'w24f.shelf.cta': 'See the cases',
 
   // paywall: the cases themselves, and what stays free
   'w24f.premium.shelf': 'The cases in Plus',
@@ -72,7 +71,6 @@ const tr = {
   'w24f.shelf.eyebrow': 'Dedektif Plus',
   'w24f.shelf.title': 'Rafta {n} dosya daha var',
   'w24f.shelf.title_one': 'Rafta bir dosya daha var',
-  'w24f.shelf.cta': 'Dosyalara bak',
 
   'w24f.premium.shelf': 'Plus’taki dosyalar',
   'w24f.premium.minutes': '{from}–{to} dk',

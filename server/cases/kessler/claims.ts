@@ -33,7 +33,7 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
                 },
                 {
                   by: ['f-tod', 'f-thump-2320'], requires: { deductions: ['d-timeline'] },
-                  resist: L('Your own pathologist says he could have died as late as a quarter to twelve. I was outside by twenty past.', 'Kendi adli tabibiniz ölüm için on ikiye çeyrek kalaya kadar diyor. Ben yirmi geçe dışarıdaydım.'),
+                  resist: L('Your own pathologist says he could have died as late as a quarter to twelve. I was outside by twenty past eleven.', 'Kendi adli tabibiniz ölüm için on ikiye çeyrek kalaya kadar diyor. Ben on biri yirmi geçe dışarıdaydım.'),
                 },
               ],
             },

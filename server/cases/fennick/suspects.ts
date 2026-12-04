@@ -68,7 +68,7 @@ export const selma: SuspectDef = {
           stance: 'partial', emotion: 'anxious', statements: ['s-selma-back'], stress: 20,
           line: L(
             '(She closes her eyes.) Fine. I came back at a quarter past nine. Six pots for the Nordic Young Ceramics prize — deadline Monday, and Agnes wouldn’t give me one shelf in her kiln. I fired them and left at twenty to one. The kiln was perfect. I didn’t touch anything else.',
-            '(Gözlerini kapatır.) Peki. Dokuzu çeyrek geçe geri geldim. Kuzey Genç Seramik Ödülü için altı parça — son gün pazartesi, Agnes de fırınında bana tek bir raf vermedi. Pişirdim, biri yirmi kala çıktım. Fırın kusursuzdu. Başka hiçbir şeye dokunmadım.',
+            '(Gözlerini kapatır.) Peki. Dokuzu çeyrek geçe geri geldim. Kuzey Genç Seramik Ödülü için altı parça — son gün pazartesi, Agnes de fırınında bana tek bir raf vermedi. Pişirdim, bire yirmi kala çıktım. Fırın kusursuzdu. Başka hiçbir şeye dokunmadım.',
           ),
           facts: ['Admits she came back at 21:15 to fire her own pots', 'Says she left at 00:40 and touched nothing else'],
           claims: [
@@ -78,9 +78,9 @@ export const selma: SuspectDef = {
               facts: ['f-selma-kiln'],
             },
             {
-              id: 'c-selma-perfect', text: L('The kiln was perfect when I left at twenty to one.', 'Biri yirmi kala çıktığımda fırın kusursuzdu.'),
-              anchor: L('left at twenty to one. The kiln was perfect.','biri yirmi kala çıktım. Fırın kusursuzdu.'),
-              press: { line: L('Programme ending at five to one, door shut, vents closed. I know that kiln better than she does.', 'Program biri beş kala bitecekti, kapak kapalı, hava delikleri kapalı. O fırını ondan iyi bilirim.'), facts: ['f-selma-programme'] },
+              id: 'c-selma-perfect', text: L('The kiln was perfect when I left at twenty to one.', 'Bire yirmi kala çıktığımda fırın kusursuzdu.'),
+              anchor: L('left at twenty to one. The kiln was perfect.','bire yirmi kala çıktım. Fırın kusursuzdu.'),
+              press: { line: L('Programme ending at five to one, door shut, vents closed. I know that kiln better than she does.', 'Program bire beş kala bitecekti, kapak kapalı, hava delikleri kapalı. O fırını ondan iyi bilirim.'), facts: ['f-selma-programme'] },
             },
             {
               id: 'c-selma-touched', text: L('I didn’t touch anything else in the studio.', 'Atölyede başka hiçbir şeye dokunmadım.'),
@@ -94,12 +94,12 @@ export const selma: SuspectDef = {
           stance: 'truth', emotion: 'distressed', statements: ['s-selma-heater'], stress: 15,
           line: L(
             '(Quietly.) The heater. I dragged it out to dry my pots faster — by the glaze bench, nowhere near the racks, I’m not stupid. At twenty to one I unplugged it and pushed it back into its corner by the sink. Vallahi — I swear on my mother. If it started that fire then I —',
-            '(Sessizce.) Isıtıcı. Parçalarım çabuk kurusun diye çıkardım — sır tezgâhının yanına, rafların yakınına bile değil, aptal değilim. Biri yirmi kala fişini çektim, lavabonun yanındaki köşesine geri ittim. Valla, anamın başı üstüne yemin ederim. O yangını o çıkardıysa ben —',
+            '(Sessizce.) Isıtıcı. Parçalarım çabuk kurusun diye çıkardım — sır tezgâhının yanına, rafların yakınına bile değil, aptal değilim. Bire yirmi kala fişini çektim, lavabonun yanındaki köşesine geri ittim. Valla, anamın başı üstüne yemin ederim. O yangını o çıkardıysa ben —',
           ),
           facts: ['Used the heater by the glaze bench; unplugged it and returned it to its corner at 00:40'],
           claims: [{
-            id: 'c-selma-corner', text: L('At twenty to one I unplugged the heater and put it back in its corner.', 'Biri yirmi kala ısıtıcının fişini çekip köşesine koydum.'),
-            anchor: L('At twenty to one I unplugged it and pushed it back into its corner by the sink.', 'Biri yirmi kala fişini çektim, lavabonun yanındaki köşesine geri ittim.'),
+            id: 'c-selma-corner', text: L('At twenty to one I unplugged the heater and put it back in its corner.', 'Bire yirmi kala ısıtıcının fişini çekip köşesine koydum.'),
+            anchor: L('At twenty to one I unplugged it and pushed it back into its corner by the sink.', 'Bire yirmi kala fişini çektim, lavabonun yanındaki köşesine geri ittim.'),
             facts: ['f-heater-corner'],
           }],
         },
@@ -373,7 +373,7 @@ export const bram: SuspectDef = {
             press: {
               line: L(
                 '(He jiggles his keys, then holds out his phone.) She texted me when she left. Twenty to one: “Out. Fired since quarter past nine. Heater’s unplugged and back in its corner. Not a word to your mum.”',
-                '(Anahtarlığını şıngırdatır, sonra telefonunu uzatır.) Çıkarken mesaj attı. Biri yirmi kala: “Çıktım. Dokuzu çeyrek geçeden beri pişiriyordum. Isıtıcının fişini çektim, köşesine koydum. Annene tek kelime yok.”',
+                '(Anahtarlığını şıngırdatır, sonra telefonunu uzatır.) Çıkarken mesaj attı. Bire yirmi kala: “Çıktım. Dokuzu çeyrek geçeden beri pişiriyordum. Isıtıcının fişini çektim, köşesine koydum. Annene tek kelime yok.”',
               ),
               facts: ['f-selma-text', 'f-heater-corner'],
             },

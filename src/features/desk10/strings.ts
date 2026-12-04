@@ -14,7 +14,6 @@ const en = {
   'w10.cracked': 'Cracked',
   'w10.presented': 'Presented',
   // night fork as its own step
-  'w10.fork.step': 'Before the morning',
   'w10.fork.decide': 'Decide tonight’s move',
   'w10.fork.letTeam': 'Let the morning team handle it',
   'w10.fork.report': 'The day’s report',
@@ -28,7 +27,6 @@ const en = {
   'w10.map.unexamined': '{n} unexamined',
   'w10.map.done': 'Examined',
   // notebook
-  'w10.nb.open': 'Open',
 };
 
 const tr = {
@@ -39,7 +37,6 @@ const tr = {
   'w10.find.first': '+1 bulgu',
   'w10.cracked': 'Çatladı',
   'w10.presented': 'Gösterilen',
-  'w10.fork.step': 'Sabah olmadan',
   'w10.fork.decide': 'Bu gece ne yapacağına karar ver',
   'w10.fork.letTeam': 'Sabah ekibi halletsin',
   'w10.fork.report': 'Günün raporu',
@@ -50,7 +47,6 @@ const tr = {
   'w10.verdict.hide': 'Gizle',
   'w10.map.unexamined': '{n} yere bakılmadı',
   'w10.map.done': 'Hepsine bakıldı',
-  'w10.nb.open': 'Aç',
 };
 
 export const strings = { en, tr };

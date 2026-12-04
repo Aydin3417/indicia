@@ -129,7 +129,7 @@ export const truth: CaseDefinition['truth'] = {
     ),
     L(
       'Every line about the Cuckoo that you read on Thursday — the coffee at twenty to ten, “tomorrow I ring the Centre”, the July chicks and the eagle owl — was about her.',
-      'Perşembe günü okuduğun Guguk Kuşu satırlarının hepsi — dokuza yirmi kala gelen kahve, “yarın Merkez’i arıyorum”, temmuzdaki yavrular ve puhu — onunla ilgiliydi.',
+      'Perşembe günü okuduğun Guguk Kuşu satırlarının hepsi — ona yirmi kala gelen kahve, “yarın Merkez’i arıyorum”, temmuzdaki yavrular ve puhu — onunla ilgiliydi.',
     ),
     L(
       'The others lied for smaller reasons: Mats Saltvik copied the station’s data at night and went out to phone his wife; Arne Rønning took the boat across alone to his dying wife; Liv Sandberg was out on the heath with her recorder. None of their lies was the murder.',
