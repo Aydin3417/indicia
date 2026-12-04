@@ -7,7 +7,7 @@ import { L } from '../text.ts';
 export const facts: FactDef[] = [
   // ── the papers on the desk at the start: Tuesday's report, Nils, the doctor, the insurer, the first officer
   { id: 'f-mt-found-0540', time: '05:40', about: ['p-nils', 'p-vera'], text: L('At 05:40 on Saturday Nils Brekke found Vera Lindahl dead in the iron dry store.', 'Cumartesi 05:40’ta Nils Brekke, Vera Lindahl’ı kuru depoda ölü buldu.') },
-  { id: 'f-mt-cases-open', text: L('On Tuesday night all fourteen gallery cases were found open, not forced, and nothing was missing.', 'Salı gecesi salondaki on dört vitrinin hepsi açık bulundu; hiçbiri zorlanmamıştı ve eksik bir şey yoktu.') },
+  { id: 'f-mt-cases-open', text: L('In the early hours of Tuesday all fourteen gallery cases were found open, not forced, and nothing was missing.', 'Salı sabaha karşı salondaki on dört vitrinin hepsi açık bulundu; hiçbiri zorlanmamıştı ve eksik bir şey yoktu.') },
   { id: 'f-mt-alarm-0210', time: '02:10', text: L('On Tuesday the gallery fire door alarm went off at 02:10.', 'Salı günü salonun yangın kapısı alarmı 02:10’da çaldı.') },
   { id: 'f-mt-key-g3', text: L('A case key tagged G-3 was left in the lock of the last case.', 'Son vitrinin kilidinde G-3 etiketli bir vitrin anahtarı unutulmuştu.') },
   { id: 'f-mt-fans', text: L('At about ten to ten on Friday, crossing the quay, Nils heard the dry store’s purge fans running.', 'Cuma gecesi ona on kala gibi, rıhtımdan geçerken Nils kuru deponun azot fanlarının çalıştığını duydu.') },

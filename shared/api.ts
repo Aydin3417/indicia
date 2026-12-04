@@ -276,7 +276,9 @@ export type ErrorReason =
   /** daily free-question allowance used (HTTP 402): open the paywall */
   | 'quota'
   /** wave 10: the session kept changing under the request (409 after server retries); refetch and try again */
-  | 'busy';
+  | 'busy'
+  /** W31 (RC1-15): why a room refused a join, so the app can say it in the player's language */
+  | 'plus' | 'full' | 'edition';
 
 /** Game minutes per action. Lab work is free but delayed. */
 export interface CostTableView {

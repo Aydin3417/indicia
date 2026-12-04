@@ -8,7 +8,7 @@ export const facts: FactDef[] = [
   // ── briefing and statements
   { id: 'f-call-0158', text: L('Ruth Ekdal called the fire in at 01:58.', 'Ruth Ekdal yangını 01:58’de ihbar etti.'), time: '01:58', about: ['p-ruth'] },
   { id: 'f-buzz-0136', text: L('Ruth heard the gate keypad beep at 01:36.', 'Ruth kapının tuş takımının 01:36’da öttüğünü duydu.'), time: '01:36', about: ['p-ruth'] },
-  { id: 'f-coat-figure', text: L('About 01:45 a man in a long dark coat and good shoes crossed the yard to the gate, unhurried.', '01:45 sularında uzun koyu paltolu, iyi ayakkabılı bir adam acele etmeden avluyu geçip kapıya yürüdü.') },
+  { id: 'f-coat-figure', text: L('At about a quarter to two a man in a long dark coat and good shoes crossed the yard to the gate, unhurried.', 'İkiye çeyrek kala sularında uzun koyu paltolu, iyi ayakkabılı bir adam acele etmeden avluyu geçip kapıya yürüdü.') },
   { id: 'f-codes-reset', text: L('The landlord resets every tenant’s gate code each September and hands out the slips.', 'Ev sahibi her eylül bütün kiracıların kapı şifresini değiştirip kâğıtlarını kendisi dağıtıyor.'), about: ['oskar'] },
   { id: 'f-shed-landlord', text: L('The lamp oil is kept in Dahl’s shed, and only Dahl has the key.', 'Gaz yağı Dahl’ın kulübesinde duruyor ve anahtarı yalnızca Dahl’da.'), about: ['oskar'] },
   { id: 'f-agnes-1830', text: L('Agnes and Selma locked up at 18:30; the kiln was cold and empty.', 'Agnes ile Selma 18:30’da kapattı; fırın soğuk ve boştu.'), time: '18:30', about: ['p-agnes', 'selma'] },

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fmtCountdown, fmtMinutes } from './duration.ts';
+import { fmtCountdown, fmtMinutes, fmtMinutesCompact } from './duration.ts';
 
 const tables: Record<'en' | 'tr', Record<string, string>> = {
   en: { 'time.min': '{m} min', 'time.h': '{h} h', 'time.hm': '{h} h {m} min' },
@@ -25,4 +25,12 @@ test('fmtCountdown: never "0 min" while time is left', () => {
   assert.equal(fmtCountdown(tFor('en'), 5_000), '1 min');
   assert.equal(fmtCountdown(tFor('en'), 0), '0 min');
   assert.equal(fmtCountdown(tFor('en'), 3 * 3_600_000), '3 h');
+});
+
+test('fmtMinutesCompact: the desk strip keeps hours and minutes short enough not to be cut (RC1-05)', () => {
+  assert.equal(fmtMinutesCompact(tFor('en'), 155), '2 h 35');
+  assert.equal(fmtMinutesCompact(tFor('tr'), 125), '2 sa 05');
+  assert.equal(fmtMinutesCompact(tFor('en'), 300), '5 h');
+  assert.equal(fmtMinutesCompact(tFor('tr'), 40), '40 dk');
+  for (const l of ['en', 'tr'] as const) for (let m = 0; m < 10 * 60; m += 5) assert.ok(fmtMinutesCompact(tFor(l), m).length <= 7, `${l} ${m}`);
 });

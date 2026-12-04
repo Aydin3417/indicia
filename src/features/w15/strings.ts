@@ -7,8 +7,8 @@ const en = {
   'w15.star.day': 'Day {d}',
   'w15.star.work': 'Work time',
   // what the Clock star needs, said once where the player first meets the chip, and on the day sheet
-  'w15.star.explain': 'Make your accusation (the gavel, top right) before then. Later still closes the case, only without this star.',
-  'w15.star.explainWork': 'Make your accusation (the gavel, top right) within that much work. Later still closes the case, only without this star.',
+  'w15.star.explain': 'Make your accusation (the door, top right) before then. Later still closes the case, only without this star.',
+  'w15.star.explainWork': 'Make your accusation (the door, top right) within that much work. Later still closes the case, only without this star.',
   'w15.star.gotIt': 'Got it',
   'w15.star.gotItA11y': 'Hides the Clock star explanation',
   // paywall: the Plus shelf, newest first
@@ -21,8 +21,8 @@ const tr = {
   'w15.star.today': 'Bugün',
   'w15.star.day': '{d}. gün',
   'w15.star.work': 'Mesai',
-  'w15.star.explain': 'Suçlamanı o saatten önce yap (sağ üstteki tokmak). Sonra da çözersin ama bu yıldız gider.',
-  'w15.star.explainWork': 'Suçlamanı bu kadar mesai içinde yap (sağ üstteki tokmak). Sonra da çözersin ama bu yıldız gider.',
+  'w15.star.explain': 'Suçlamanı o saatten önce yap (sağ üstteki kapı). Sonra da çözersin ama bu yıldız gider.',
+  'w15.star.explainWork': 'Suçlamanı bu kadar mesai içinde yap (sağ üstteki kapı). Sonra da çözersin ama bu yıldız gider.',
   'w15.star.gotIt': 'Anladım',
   'w15.star.gotItA11y': 'Saat yıldızı açıklamasını gizler',
   'w15.premium.cases': '{n} Plus dosyası: {list}',

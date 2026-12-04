@@ -334,8 +334,8 @@ export const evidence: CaseDefinition['evidence'] = [
     body: [
       L('Listen to 22:36, Detective. Before the latch.', '22:36’yı dinleyin, Komiser. Mandaldan önce.'),
       L(
-        '{{f-sv-hut-torch|At twenty-five to eleven a torch came out of the ringing hut and went along the boardwalk to the tower. I thought: more coffee}}.',
-        '{{f-sv-hut-torch|On bire yirmi beş kala halkalama kulübesinden bir el feneri çıktı, tahta yoldan kuleye gitti. Yine kahve, diye düşündüm}}.',
+        '{{f-sv-hut-torch|At about twenty-five to eleven a torch came out of the ringing hut and went along the boardwalk to the tower. I thought: more coffee}}.',
+        '{{f-sv-hut-torch|On bire yirmi beş kala sularında halkalama kulübesinden bir el feneri çıktı, tahta yoldan kuleye gitti. Yine kahve, diye düşündüm}}.',
       ),
       L(
         '{{f-sv-liv-promise|When I ran in soaked, Jorunn was by the stove. She said: say the wind woke you, I won’t tell Rakel}}.',

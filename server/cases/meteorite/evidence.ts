@@ -10,7 +10,7 @@ import { L } from '../text.ts';
 export const evidence: CaseDefinition['evidence'] = [
   // ── held from the start
   {
-    id: 'ev-mt-incident', code: 'N-01', name: L('Incident report: Tuesday’s break-in', 'Olay tutanağı: salı gecesi'), kind: 'document', role: 'supporting', reliability: 'confirmed',
+    id: 'ev-mt-incident', code: 'N-01', name: L('Incident report: Tuesday’s break-in', 'Olay tutanağı: salı sabaha karşı'), kind: 'document', role: 'supporting', reliability: 'confirmed',
     foundAt: L('Station file', 'Emniyet dosyası'), relatedPeople: ['p-nils'],
     description: L('The uniform’s report of the night nothing was taken.', 'Hiçbir şeyin alınmadığı gecenin ekip memuru tutanağı.'),
     body: [
@@ -78,7 +78,7 @@ export const evidence: CaseDefinition['evidence'] = [
 
   // ── the gallery
   {
-    id: 'ev-mt-alarmlog', code: 'N-07', name: L('Gallery alarm log, Tuesday night', 'Salon alarm kaydı, salı gecesi'), kind: 'document', role: 'decisive', reliability: 'confirmed', locationId: 'loc-mt-gallery',
+    id: 'ev-mt-alarmlog', code: 'N-07', name: L('Gallery alarm log, Monday night', 'Salon alarm kaydı, pazartesi gecesi'), kind: 'document', role: 'decisive', reliability: 'confirmed', locationId: 'loc-mt-gallery',
     foundAt: L('Alarm panel, meteorite gallery', 'Alarm paneli, göktaşı salonu'), relatedPeople: [],
     description: L('The panel’s own printout, torn off for the police.', 'Panelin kendi çıktısı; polis için koparılmış.'),
     body: [
@@ -506,7 +506,7 @@ export const hints: CaseDefinition['hints'] = [
   },
   {
     id: 'mt-h3', requires: { deductions: ['d-mt-twice'] }, until: { deductions: ['d-mt-staged'] },
-    text: L('Nothing was stolen on Tuesday. Ask the gallery’s own alarm in what order things happened, and which way the fire door gave.', 'Salı gecesi hiçbir şey çalınmadı. Salonun kendi alarmına olayların sırasını sor; yangın kapısının da hangi yöne doğru zorlandığına bak.'),
+    text: L('Nothing was stolen on Tuesday. Ask the gallery’s own alarm in what order things happened, and which way the fire door gave.', 'Pazartesi gecesi hiçbir şey çalınmadı. Salonun kendi alarmına olayların sırasını sor; yangın kapısının da hangi yöne doğru zorlandığına bak.'),
   },
   {
     id: 'mt-h4', requires: { facts: ['f-mt-call-wiik'] }, until: { deductions: ['d-mt-van'] },

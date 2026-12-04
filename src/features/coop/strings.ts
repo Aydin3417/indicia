@@ -104,7 +104,7 @@ const tr = {
   'coop.team.claimLead': 'Başkomiser ortada yok — görevi devral',
   'coop.team.outHint': 'Vaktin doldu. Ekip bilsin diye “bugünlük bu kadar”a bas; herkes bitirince gün kapanır.',
   'coop.intent.title': 'Sıradaki hamleni ekibe söyle',
-  'coop.intent.mark': 'Sıradaki hamlemi işaretle',
+  'coop.intent.mark': 'Hamlemi bildir',
   'coop.intent.clear': 'Kaldır',
   'coop.intent.go': 'Gideceğim yer',
   'coop.intent.interview': 'Konuşacağım kişi',

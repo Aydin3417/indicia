@@ -233,7 +233,8 @@ function Places({ view, t, onCardY }: { view: InvestigationView; t: Translate; o
           const badge = zonesBadge(t, p);
           const open = () => { tap(); if (p.here && p.hasScene && !ended) router.push(`/desk/${view.sessionId}/scene/${p.id}`); };
           const action = p.here ? (
-            p.hasScene ? (
+            // W31 (RC1-14): once the days are over the search is a dead "Search" button; say why, like the other places
+            p.hasScene && ended ? <PaperButton label={t('desk.noTime')} disabled onPress={() => undefined} /> : p.hasScene ? (
               <View ref={searchRef} collapsable={false}>
                 <Button label={t('desk.map.search')} compact icon="search" disabled={ended} onPress={() => router.push(`/desk/${view.sessionId}/scene/${p.id}`)} />
               </View>

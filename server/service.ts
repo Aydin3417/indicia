@@ -415,16 +415,16 @@ export class GameService {
       const st = normaliseState(rec.state, rec.userId);
       rec.members ??= [rec.userId];
       if (rec.members.includes(userId)) return { sessionId };
-      if (st.status !== 'active') throw new ServiceError('That investigation is already closed.', 'conflict');
-      if (st.roomLocked) throw new ServiceError('The lead investigator has locked this room.', 'locked');
-      if (rec.members.length >= MAX_PLAYERS) throw new ServiceError(`This room is full (${MAX_PLAYERS} investigators).`, 'conflict');
+      if (st.status !== 'active') throw new ServiceError('That investigation is already closed.', 'conflict', 'not_open');
+      if (st.roomLocked) throw new ServiceError('The lead investigator has locked this room.', 'locked', 'locked');
+      if (rec.members.length >= MAX_PLAYERS) throw new ServiceError(`This room is full (${MAX_PLAYERS} investigators).`, 'conflict', 'full');
       let def: Def;
       try {
         def = await this.defFor(rec.caseId, st.caseHash, false);
       } catch {
-        throw new ServiceError('That room is on an earlier edition of the case file.', 'conflict');
+        throw new ServiceError('That room is on an earlier edition of the case file.', 'conflict', 'edition');
       }
-      if (def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus') throw new ServiceError('This case requires Detective Plus.', 'locked');
+      if (def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus') throw new ServiceError('This case requires Detective Plus.', 'locked', 'plus');
       const now = Date.now();
       rec.members.push(userId);
       st.players[userId] = { name: profile.displayName, role: 'investigator', joinedAt: now };

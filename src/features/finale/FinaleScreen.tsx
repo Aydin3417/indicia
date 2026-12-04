@@ -459,7 +459,7 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
       action={
         <View style={{ gap: space.sm }}>
           <Btn label={t(closed ? 'finale.intro.notYet' : 'finale.intro.choose')} onPress={onNext} disabled={!!closed} />
-          {onLater ? <Btn label={t(view.phase === 'awaiting_finale' ? 'finale.intro.fileFirst' : 'finale.intro.later')} kind={view.phase === 'awaiting_finale' ? 'secondary' : 'ghost'} onPress={onLater} /> : null}
+          {onLater ? <Btn label={t(view.phase === 'awaiting_finale' ? (lateFileable(view) ? 'finale.intro.fileFirst' : 'finale.intro.readFirst') : 'finale.intro.later')} kind={view.phase === 'awaiting_finale' ? 'secondary' : 'ghost'} onPress={onLater} /> : null}
         </View>
       }
     >
@@ -501,7 +501,7 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
         </Rise>
       ) : null}
       {view.phase === 'investigating' && !closed && !(view.case.tutorial && allConfirmed) ? <Rise delay={380}><Text style={[s.dim, { marginTop: space.lg }]}>{t('finale.intro.early')}</Text></Rise> : null}
-      {view.phase === 'awaiting_finale' && lateWork(view) ? <Rise delay={380}><Text style={[s.dim, { marginTop: space.lg }]}>{fmt(t('finale.intro.late'), { n: view.deductions.filter((d) => d.status === 'open' && (d.triesLeft ?? 0) > 0).length })}</Text></Rise> : null}
+      {view.phase === 'awaiting_finale' && lateWork(view) ? <Rise delay={380}><Text style={[s.dim, { marginTop: space.lg }]}>{lateFileable(view) ? fmt(t('finale.intro.late'), { n: lateFileable(view) }) : t('finale.intro.lateLab')}</Text></Rise> : null}
     </Beat>
   );
 }
@@ -518,8 +518,13 @@ const TRUTH_PART: Record<OffenceKind, string> = {
 };
 
 /** After the last day: open questions with tries left, or results waiting to be collected. */
+/** questions that can still be filed after the last day */
+function lateFileable(view: InvestigationView): number {
+  return view.deductions.filter((d) => d.status === 'open' && (d.triesLeft ?? 0) > 0).length;
+}
+/** W31 (RC1-13): with nothing left to file but lab results waiting, say so — not "questions you can still file: 0" */
 function lateWork(view: InvestigationView): boolean {
-  return view.deductions.some((d) => d.status === 'open' && (d.triesLeft ?? 0) > 0) || view.lab.ready > 0;
+  return lateFileable(view) > 0 || view.lab.ready > 0;
 }
 
 /**
@@ -790,7 +795,9 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       feel('warning');
       shake();
       setHalf(null);
-      setRetry(r.event.message ?? t('finale.round.retry'));
+      // W31 (RC1-07): the server's message is "Not good enough. Try again. <what to prove>", and after a miss what to
+      // prove stands in the prompt box right above it (round.prompt): say only the first half here
+      setRetry(t('finale.round.retry'));
       return;
     }
     if (o === 'half') {

@@ -142,7 +142,7 @@ export function useT(): Translate {
 export const useLocale = () => useI18n((s) => s.locale);
 
 // fmtMinutes and the countdown live in a React-free module so node:test can cover them (W15-U)
-export { fmtMinutes, fmtCountdown } from './duration';
+export { fmtMinutes, fmtMinutesCompact, fmtCountdown } from './duration';
 import { fmtMinutes } from './duration';
 
 /** The cost label shown on every button that spends time: "30 min" or "free". */

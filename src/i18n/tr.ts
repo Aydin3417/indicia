@@ -386,6 +386,12 @@ export const tr: Record<ShellKey, string> = {
   // ── join, premium ──
   'join.failed': 'Bu odaya katılamadın.',
   'join.joining': '{code} odasına giriliyor…',
+  'join.plus': 'Bu dosya Dedektif Plus’a dahil. Arkadaşının odasına katılmak için Plus’a geç.',
+  'join.notFound': 'Bu kodla açık bir oda yok. Arkadaşından yeni bir davet iste.',
+  'join.roomLocked': 'Başkomiser bu odayı kilitlemiş.',
+  'join.full': 'Bu oda dolu ({n} komiser).',
+  'join.closed': 'Bu soruşturma çoktan kapandı.',
+  'join.edition': 'Bu oda dosyanın eski bir baskısında. Arkadaşından yeni bir oda açmasını iste.',
   'premium.loading': 'Kayıt bürosu açılıyor…',
   'premium.eyebrow': 'Hallstedt Emniyeti',
   'premium.titleActive': 'Dedektif Plus üyesisin.',

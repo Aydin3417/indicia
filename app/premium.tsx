@@ -292,11 +292,13 @@ export default function Premium() {
 
         {/* W29-M (App Store 3.1.2, Play): restore, the auto-renew terms, and working links to the terms and the privacy
             policy are always on the page, never behind a toggle */}
+        {/* W31 (RC1-11): restore on its own line; three links in one wrapping row left a dot hanging at a line end in TR */}
         <View style={s.links}>
           <Pressable onPress={restore} disabled={busy !== null} style={s.link} accessibilityRole="button" testID="paywall-restore">
             <Text style={s.linkText}>{busy === 'restore' ? '…' : t('premium.restore')}</Text>
           </Pressable>
-          <View style={s.linkDot} />
+        </View>
+        <View style={[s.links, { marginTop: 0 }]}>
           <Pressable onPress={openTerms} style={s.link} accessibilityRole="link" testID="paywall-terms">
             <Text style={s.linkText}>{t('purchases.link.terms')}</Text>
           </Pressable>

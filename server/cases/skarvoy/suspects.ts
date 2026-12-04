@@ -30,7 +30,7 @@ export const jorunn: SuspectDef = {
   vulnerabilities: 'Rakel; the station; the chicks.',
   publicProfile: L('Assistant warden. Took the night’s count over from Rakel on other nights; was in the station all Wednesday evening.', 'Müdür yardımcısı. Başka gecelerde sayımı Rakel’den devralırdı; çarşamba akşamı boyunca istasyondaydı.'),
   claimedAlibi: L('In the ringing hut 21:30–23:00; then cribbage with Liv until one.', '21:30–23:00 halkalama kulübesinde; sonra bire kadar Liv’le krib.'),
-  actualWhereabouts: 'Hut 21:30; coffee to the gallery 21:38–22:02 (Rakel tells her about Thursday); hut; 22:36 back up the tower; 22:46 forces Rakel over the rail; writes the count 22:50–00:30 in advance; 22:52 down, thermos, letter from the desk; common room from 23:00; Liv in at 23:25; cribbage until 00:58.',
+  actualWhereabouts: 'Hut 21:30; coffee to the gallery 21:40–22:02 (Rakel tells her about Thursday); hut; 22:36 back up the tower; 22:46 forces Rakel over the rail; writes the count 22:50–00:30 in advance; 22:52 down, thermos, letter from the desk; common room from 23:00; Liv in at 23:25; cribbage until 00:58.',
   motive: 'On Thursday morning Rakel would have rung the Ringing Centre and the police about the sold peregrine chicks.',
   secrets: ['Sold the peregrine chicks', 'Knew the rule of the notebooks and lied about the Cuckoo', 'Went back up the tower at 22:36', 'Wrote the count after 22:46', 'Told Liv what to say'],
   knows: ['Everything'],

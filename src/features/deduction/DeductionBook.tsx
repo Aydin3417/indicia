@@ -100,7 +100,7 @@ function Book({ view, t, announced, marked, onOpen }: {
           done={view.proofStar.deductionsConfirmed}
           need={view.proofStar.deductionsNeeded}
           won={view.proofStar.deductionsConfirmed >= view.proofStar.deductionsNeeded}
-          caption={fmt(t(view.proofStar.deductionsConfirmed >= view.proofStar.deductionsNeeded ? 'deduction.plateWon' : 'deduction.plate'), { total: view.proofStar.deductionsTotal })}
+          caption={fmt(t(view.proofStar.deductionsConfirmed >= view.proofStar.deductionsNeeded ? 'deduction.plateWon' : view.proofStar.deductionsTotal === 1 ? 'deduction.plateOne' : 'deduction.plate'), { total: view.proofStar.deductionsTotal })}
         />
       ) : null}
 
