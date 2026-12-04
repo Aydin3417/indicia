@@ -7,9 +7,9 @@ import { FaceCrop, PortraitPrint } from '../../art/components';
 import { coverArt, faceCentre, finaleStage, hasStages, portraitArt, preload, STAGES } from '../../art';
 import { DrawnCover } from '../../art/fallback';
 import Svg, { Defs, LinearGradient as SvgGradient, Rect as SvgRect, Stop } from 'react-native-svg';
-import { FillBar, InkStamp, StarPop, useBump, usePushIn, useReduceMotion } from '../../feel/juice';
+import { FillBar, InkStamp, useBump, usePushIn, useReduceMotion } from '../../feel/juice';
 import { api } from '../../api/client';
-import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withTiming, withSequence, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, SlideInDown, useAnimatedStyle, useSharedValue, withDelay, withTiming, withSequence, withSpring } from 'react-native-reanimated';
 import type { ChipView, Composure, FinaleRoundView, InvestigationView, OffenceKind, SuspectV2View, V2Event } from '../../../shared/api';
 import { color, font, radius, space } from '../../theme/tokens';
 import { Btn, Chip, Eyebrow, LandingStamp, LangRoot, MoreText, Rise, duration, feel, fmt, useShake, type AnyChip } from '../deduction/kit';
@@ -17,7 +17,10 @@ import { chipIndex } from '../deduction/chips';
 import { failureText, isOk, type Act, type Translate } from '../deduction/types';
 import { hydrateSessionMemory, useSessionMemory } from '../../state/session';
 import { Notebook } from '../notebook/Notebook';
-import { MEDAL_ART, PROSECUTOR_ART, rankInsignia } from '../../theme/keyArt';
+import { PROSECUTOR_ART, rankInsignia } from '../../theme/keyArt';
+import { ConfessionBeat } from './Confession';
+import { InkHold } from './InkHold';
+import { Grain, HeightLines, LampPool, M, Ruled, Sheet, TypedRow, WaxSeal } from './material';
 import { playSound } from '../../sound';
 import { useMusic, verdictMusic } from '../../sound/music';
 import { router } from 'expo-router';
@@ -72,6 +75,8 @@ function initialBeat(view: InvestigationView): Beat {
 
 export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: FinaleScreenProps) {
   const [beat, setBeat] = useState<Beat>(() => initialBeat(view));
+  // W27-D: the item just put on the table, so the round's stamp lands on that card (not on the face)
+  const [played, setPlayed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -142,17 +147,17 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
         <Round
           key={`${view.finale.roundIndex}${view.finale.counter?.status === 'current' ? '-counter' : ''}`}
           view={view} t={t} act={run} busy={busy} error={error} suspect={suspect(view.finale.accusedId)}
-          onDecided={(roundId) => setBeat(roundId === COUNTER ? { k: 'counterReaction' } : { k: 'reaction', roundId })}
+          onDecided={(roundId, label) => { setPlayed(label ?? null); setBeat(roundId === COUNTER ? { k: 'counterReaction' } : { k: 'reaction', roundId }); }}
         />
       ) : null;
       break;
     case 'reaction': {
       const r = view.finale?.rounds.find((x) => x.id === beat.roundId);
-      body = r ? <Reaction view={view} t={t} round={r} suspect={suspect(view.finale?.accusedId)} last={!!view.result} onNext={afterRound} /> : null;
+      body = r ? <Reaction view={view} t={t} round={r} suspect={suspect(view.finale?.accusedId)} last={!!view.result} onNext={afterRound} played={played} /> : null;
       break;
     }
     case 'counterReaction':
-      body = view.finale?.counter ? <CounterReaction view={view} t={t} suspect={suspect(view.finale.accusedId)} last={!!view.result} onNext={afterRound} /> : null;
+      body = view.finale?.counter ? <CounterReaction view={view} t={t} suspect={suspect(view.finale.accusedId)} last={!!view.result} onNext={afterRound} played={played} /> : null;
       break;
     case 'thrown':
       body = <ThrownOut view={view} t={t} beat={beat} onReopen={onReopen ?? onDone} />;
@@ -179,14 +184,15 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
       );
       break;
     case 'confession':
+      // W27-D: the strongest writing in the game gets the whole screen, typed line by line over the dimmed print
       body = (
-        <Beat eyebrow={t('finale.confession.eyebrow')} action={<Btn label={t('finale.toVerdict')} onPress={() => { markSeen(); setBeat({ k: 'verdict' }); }} />}>
-          <Portrait s={suspect(view.finale?.accusedId)} name={view.finale?.accusedName} />
-          <Quote text={view.finale?.confession ?? ''} t={t} delay={300} />
-          <View style={{ marginTop: space.xl }}>
-            <LandingStamp label={t('finale.stamp.statement')} tint={color.amber} delay={900} size="md" onLanded={() => feel('land')} />
-          </View>
-        </Beat>
+        <ConfessionBeat
+          text={(view.finale?.confession ?? '').replace(/“/g, '‘').replace(/”/g, '’')}
+          name={suspect(view.finale?.accusedId)?.name ?? view.finale?.accusedName}
+          eyebrow={t('finale.w27.statement')} stamp={t('finale.stamp.statement')} next={t('finale.toVerdict')}
+          recordedAt={view.clock.timeLabel}
+          onNext={() => { markSeen(); setBeat({ k: 'verdict' }); }}
+        />
       );
       break;
     case 'verdict':
@@ -202,7 +208,9 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
   const backdropBeat = ['confirm', 'prelude', 'round', 'reaction', 'counterReaction', 'confession', 'collapseDefence', 'verdict', 'thrown'].includes(beat.k);
   // before a name is given (and in the debrief) the case's own poster sits behind the prosecutor's words
   // (W20-A: a case without its poster gets its drawn cover here too)
-  const coverBeat = ['intro', 'choose', 'collapse'].includes(beat.k);
+  // W27-D: the intro is the prosecutor's office (her print, lamp-lit) and the line-up is its own wall
+  const coverBeat = beat.k === 'collapse';
+  const officeBeat = beat.k === 'intro';
   const won = view.finale?.rounds.filter((r) => r.status === 'won').length ?? 0;
   const wrongful = !!view.finale?.collapse || view.result?.outcome === 'wrongful';
   const stage = beat.k === 'confirm' || beat.k === 'thrown' || wrongful ? 'composed'
@@ -219,40 +227,26 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
   const [, faceY] = faceCentre(accusedId);
   // the breaking gesture is the point of the last reaction and the confession; the verdict needs the room for its stars
   const gesture = stage === 'breaking' && (beat.k === 'reaction' || beat.k === 'confession');
-  const panelTop = Math.round(Math.min(printH * (gesture ? 0.8 : faceY + 0.24), winH * 0.62));
+  const panelTop = officeBeat ? Math.round(Math.min(printH * 0.66, winH * 0.5))
+    : beat.k === 'verdict' ? Math.round(Math.min(printH * 0.34, winH * 0.3))
+    : Math.round(Math.min(printH * (gesture ? 0.8 : faceY + 0.24), winH * 0.62));
   // the face changes after the stamp has landed, not under it (a beat, then the new expression)
   const shownStage = useLaggedStage(stage, beat.k === 'reaction' ? 520 : 0);
   const reacted = beat.k === 'reaction' ? view.finale?.rounds.find((x) => x.id === beat.roundId) : undefined;
-  // the stamp across the face: a decided round, a settled counter-move, or the prosecutor's refusal
-  const faceStamp: { key: string; label: string; won: boolean } | undefined = reacted
-    ? { key: reacted.id, label: t(reacted.status === 'won' ? 'finale.stamp.won' : 'finale.stamp.lost'), won: reacted.status === 'won' }
-    : beat.k === 'counterReaction' && view.finale?.counter
-      ? { key: 'counter', label: t(view.finale.counter.status === 'won' ? 'finale.stamp.rebutted' : 'finale.stamp.overturned'), won: view.finale.counter.status === 'won' }
-      : beat.k === 'thrown' ? { key: `thrown-${beat.id}`, label: t('finale.stamp.thrownOut'), won: false } : undefined;
+  // W27-D: a won round pushes in on the face (the reaction shows there); its stamp lands on the answer card
+  const pushKey = reacted?.status === 'won' ? reacted.id : beat.k === 'counterReaction' && view.finale?.counter?.status === 'won' ? 'counter' : undefined;
   const portrait = backdropBeat && !!accusedId && !!portraitArt(accusedId);
+  // the confession and the verdict sit over the print at 40 %
+  const dim = beat.k === 'confession' || beat.k === 'verdict' ? 0.6 : 0;
 
   return (
     <LangRoot lang={view.locale} style={s.root}>
-      {portrait ? <Backdrop id={accusedId!} stage={shownStage} pushKey={faceStamp?.won ? faceStamp.key : undefined} /> : null}
+      {portrait ? <Backdrop id={accusedId!} stage={shownStage} pushKey={pushKey} dim={dim} /> : null}
       {coverBeat ? <CoverBackdrop caseId={view.case.id} caseNumber={view.case.caseNumber} /> : null}
-      <BackdropContext.Provider value={portrait ? 'portrait' : coverBeat ? 'cover' : null}>
+      {officeBeat ? <OfficeBackdrop alt={view.locale === 'tr' ? PROSECUTOR_ART.alt.tr : PROSECUTOR_ART.alt.en} /> : null}
+      <BackdropContext.Provider value={portrait || officeBeat ? 'portrait' : coverBeat ? 'cover' : null}>
         <PanelTop.Provider value={panelTop}>{body}</PanelTop.Provider>
       </BackdropContext.Provider>
-      {portrait && faceStamp ? (
-        // the round's verdict stamped across the face (it used to be a small stamp inside the caption panel)
-        <View pointerEvents="none" style={[s.faceStamp, { top: Math.round(printH * faceY) - 26, left: (winW - printW) / 2, width: printW }]}>
-          <InkStamp
-            key={faceStamp.key}
-            label={faceStamp.label}
-            tint={faceStamp.won ? color.greenBright : color.burgundyBright}
-            size={faceStamp.label.length > 10 ? 24 : 30}
-            rotate={faceStamp.won ? -10 : 8}
-            delay={120}
-            onLanded={() => feel(faceStamp.won ? 'land' : 'warning')}
-            testID="finale-face-stamp"
-          />
-        </View>
-      ) : null}
     </LangRoot>
   );
 }
@@ -295,12 +289,17 @@ function CoverBackdrop({ caseId, caseNumber }: { caseId: string; caseNumber?: st
  * of ending in a hard edge, it is darkened less (the caption panel carries its own dark ground), and on a breaking
  * face it is framed lower so the tell gesture stays in the picture. `pushKey` pushes the print in (a won round).
  */
-function Backdrop({ id, stage, pushKey }: { id: string; stage: Composure; pushKey?: string }) {
+function Backdrop({ id, stage, pushKey, dim = 0 }: { id: string; stage: Composure; pushKey?: string; dim?: number }) {
   const { width, height } = useWindowDimensions();
   // the whole head and the lamp, as drawn: the print at the screen's width (capped on wide screens), the words below
   const w = Math.min(width, 560);
   const h = Math.min(height, Math.round(w * 4 / 3));
-  const push = usePushIn(pushKey, 1.045);
+  const [, fy] = faceCentre(id);
+  // W27-D: a won round pushes in on the face and holds there a beat (the reaction is the face, not a stamp on it)
+  const push = usePushIn(pushKey, 1.06, { inMs: 450, holdMs: 700, outMs: 800, originY: fy, height: h });
+  const veil = useSharedValue(dim);
+  useEffect(() => { veil.value = withTiming(dim, { duration: 600, easing: Easing.inOut(Easing.quad) }); }, [dim, veil]);
+  const veilSt = useAnimatedStyle(() => ({ opacity: veil.value }));
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" testID="finale-backdrop">
       <Animated.View style={[{ position: 'absolute', top: 0, left: (width - w) / 2, width: w, height: h }, push]}>
@@ -318,6 +317,51 @@ function Backdrop({ id, stage, pushKey }: { id: string; stage: Composure; pushKe
         </Svg>
       </Animated.View>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(12,13,14,0.22)' }]} />
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#0A0B0C' }, veilSt]} />
+    </View>
+  );
+}
+
+/**
+ * W27-D: the prosecutor's office. Her print across the top as the accused's is in the confrontation, warmed by her
+ * desk lamp (a slow breathing pool of light from the lamp in the picture), fading into the dark desk where her file
+ * lies. Reduce motion: the light holds still.
+ */
+function OfficeBackdrop({ alt }: { alt: string }) {
+  const { width, height } = useWindowDimensions();
+  const reduce = useReduceMotion();
+  const w = Math.min(width, 560);
+  const h = Math.min(height, Math.round(w * 4 / 3));
+  const glow = useSharedValue(0.85);
+  useEffect(() => {
+    if (reduce) return;
+    let alive = true;
+    const step = () => {
+      if (!alive) return;
+      glow.value = withTiming(0.7 + Math.random() * 0.3, { duration: 1400 + Math.random() * 1400, easing: Easing.inOut(Easing.sin) });
+      setTimeout(step, 1800 + Math.random() * 1200);
+    };
+    step();
+    return () => { alive = false; };
+  }, [reduce, glow]);
+  const glowSt = useAnimatedStyle(() => ({ opacity: glow.value }));
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none" testID="finale-office">
+      <View style={{ position: 'absolute', top: 0, left: (width - w) / 2, width: w, height: h }}>
+        <Image source={PROSECUTOR_ART.src} style={{ width: w, height: h }} resizeMode="cover" accessibilityLabel={alt} />
+        <Animated.View style={[StyleSheet.absoluteFill, glowSt]}><LampPool cx="15%" cy="17%" r="62%" strength={0.3} id="officeLamp" /></Animated.View>
+        <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
+          <Defs>
+            <SvgGradient id="officeFade" x1="0" y1="0" x2="0" y2="1">
+              <Stop offset="0" stopColor={color.bg} stopOpacity="0" />
+              <Stop offset="0.5" stopColor={color.bg} stopOpacity="0" />
+              <Stop offset="0.78" stopColor={color.bg} stopOpacity="0.8" />
+              <Stop offset="1" stopColor={color.bg} stopOpacity="1" />
+            </SvgGradient>
+          </Defs>
+          <SvgRect x="0" y="0" width={w} height={h} fill="url(#officeFade)" />
+        </Svg>
+      </View>
     </View>
   );
 }
@@ -334,7 +378,13 @@ function Beat({ eyebrow, children, action, scroll = true }: { eyebrow?: string; 
       {children}
     </>
   );
-  const content = over === 'portrait' ? <View style={s.panel}>{inner}</View> : inner;
+  // W27-D: over a print the words sit on a soft fall-off into the page (the table edge), not in a dark box
+  const content = over === 'portrait' ? (
+    <View style={s.panel}>
+      <View style={s.panelFade} pointerEvents="none"><Scrim stops={[[0, 0], [0.22, 0.78], [0.42, 0.94], [1, 0.96]]} /></View>
+      {inner}
+    </View>
+  ) : inner;
   const safe = useSafeAreaInsets();
   return (
     <View style={{ flex: 1 }}>
@@ -402,20 +452,23 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
         </View>
       }
     >
-      {/* wave 10: the prosecutor has a face (assets/art/key/prosecutor.webp) */}
-      <Rise delay={60} style={s.prosecutor}>
-        <Image source={PROSECUTOR_ART.src} style={s.prosecutorImg} resizeMode="cover" accessibilityLabel={view.locale === 'tr' ? PROSECUTOR_ART.alt.tr : PROSECUTOR_ART.alt.en} />
-      </Rise>
+      {/* wave 10: the prosecutor has a face (assets/art/key/prosecutor.webp); W27-D: her print is the room itself
+          (OfficeBackdrop), and what she says is spoken under her face */}
       <Text style={s.h1}>{t('finale.intro.title')}</Text>
       <Rise delay={120}>
         {read
           ? <MoreText style={[s.lead, s.leadRead]} lines={2} moreLabel={t('finale.more')} lessLabel={t('finale.less')} tint={color.amber}>{view.finaleIntro}</MoreText>
           : <Text style={s.lead}>{view.finaleIntro}</Text>}
       </Rise>
-      <Rise delay={260} style={s.ledger}>
-        <Ledger k={t('finale.intro.deductions')} v={String(confirmed)} />
-        <Ledger k={t('finale.intro.facts')} v={String(view.notebook.facts.length)} />
-        <Ledger k={t('finale.intro.time')} v={duration(t, 'finale', left)} />
+      <Rise delay={260}>
+        <CaseFile
+          number={view.case.caseNumber} title={view.case.title} t={t}
+          rows={[
+            [t('finale.intro.deductions'), String(confirmed)],
+            [t('finale.intro.facts'), String(view.notebook.facts.length)],
+            [t('finale.intro.time'), duration(t, 'finale', left)],
+          ]}
+        />
       </Rise>
       {view.proofStar && thrown.length ? (
         <Rise delay={320}><Text style={[s.dim, { marginTop: space.lg, color: color.textDim }]} testID="finale-proof-line">{t('finale.intro.proofGone')}</Text></Rise>
@@ -458,6 +511,29 @@ function lateWork(view: InvestigationView): boolean {
   return view.deductions.some((d) => d.status === 'open' && (d.triesLeft ?? 0) > 0) || view.lab.ready > 0;
 }
 
+/**
+ * W27-D: the case file closed on the prosecutor's desk: a manila folder with its tab, and a typed cover sheet clipped
+ * to it with what the file holds (confirmed, findings, time left) on dotted leaders.
+ */
+function CaseFile({ number, title, rows, t }: { number: string; title: string; rows: [string, string][]; t: Translate }) {
+  return (
+    <View style={s.file} testID="finale-case-file">
+      <View style={s.fileTab}><Text style={s.fileTabText} numberOfLines={1}>{fmt(t('finale.w27.file'), { n: number })}</Text></View>
+      <View style={s.folder}>
+        <Grain seed={5} tint="rgba(60,44,20,0.08)" />
+        <Sheet style={s.cover} tilt={-0.8}>
+          <Ruled gap={24} top={30} margin={22} />
+          <Text style={s.coverFor}>{t('finale.w27.fileFor')}</Text>
+          <Text style={s.coverTitle} numberOfLines={2}>{title}</Text>
+          <View style={{ gap: 2, marginTop: 6 }}>
+            {rows.map(([k, v]) => <TypedRow key={k} k={k} v={v} />)}
+          </View>
+        </Sheet>
+      </View>
+    </View>
+  );
+}
+
 function Ledger({ k, v }: { k: string; v: string }) {
   return (
     <View style={{ flex: 1 }}>
@@ -474,43 +550,75 @@ function Ledger({ k, v }: { k: string; v: string }) {
 function Choose({ view, t, onPick, onBack }: { view: InvestigationView; t: Translate; onPick: (id: string) => void; onBack: () => void }) {
   const { width } = useWindowDimensions();
   const inner = Math.min(width, 640) - space.lg * 2;
-  const gap = space.md;
   const n = view.accusable.length;
-  // one suspect: a single wide card; otherwise two across; very wide screens fit three or four in a row
+  // one suspect: a single wide print; otherwise two across; very wide screens fit three or four in a row
   const cols = n <= 1 ? 1 : inner > 560 && n !== 4 ? Math.min(n, 3) : 2;
-  const cardW = Math.floor((inner - gap * (cols - 1)) / cols);
-  const cardH = Math.round(Math.min(cardW * 4 / 3, n <= 1 ? 420 : 300));
+  const gap = space.sm;
+  const cellW = Math.floor((inner - gap * (cols - 1)) / cols);
+  const printW = Math.round(cellW * 0.8);
+  const printH = Math.round(Math.min(printW * 4 / 3, n <= 1 ? 380 : 230));
+  // W27-D: pressing a print turns the lamp on it and dims the others before the charge screen
+  const [lit, setLit] = useState<string | null>(null);
+  const rows: { id: string; name: string; thrownOut?: boolean }[][] = [];
+  view.accusable.forEach((a, i) => { if (i % cols === 0) rows.push([]); rows[rows.length - 1].push(a); });
   return (
     <Beat eyebrow={t('finale.choose.eyebrow')} action={<Btn label={t('finale.back')} kind="ghost" onPress={onBack} />}>
       <Text style={s.h1}>{fmt(t('finale.choose.title'), { victim: view.briefing.victim.name })}</Text>
       <Text style={[s.dim, { marginTop: space.sm }]}>{t('w10.lineup.hint')}</Text>
-      <View style={[s.lineup, { gap }]} testID="finale-lineup">
-        {view.accusable.map((a, i) => (
-          <Rise key={a.id} delay={i * 80}>
-            <LineupCard view={view} id={a.id} name={a.name} width={cardW} height={cardH} onPick={() => onPick(a.id)} out={a.thrownOut ? t('finale.thrown.tag') : undefined} />
-          </Rise>
+      <View style={s.wall} testID="finale-lineup">
+        {rows.map((row, ri) => (
+          <View key={ri} style={[s.wallRow, { height: printH + 64 }]}>
+            {/* the height chart runs behind the whole row, visible over the heads and between the prints */}
+            <HeightLines width={inner + space.lg * 2} height={printH + 30} step={13} top={8} />
+            <View style={[s.wallPrints, { gap }]}>
+              {row.map((a, i) => (
+                <Rise key={a.id} delay={(ri * cols + i) * 90} style={{ width: cellW, alignItems: 'center' }}>
+                  <LineupCard
+                    view={view} id={a.id} name={a.name} no={ri * cols + i + 1} t={t} width={printW} height={printH}
+                    lit={lit} onLight={setLit} onPick={() => onPick(a.id)} out={a.thrownOut ? t('finale.thrown.tag') : undefined}
+                  />
+                </Rise>
+              ))}
+            </View>
+          </View>
         ))}
       </View>
     </Beat>
   );
 }
 
-function LineupCard({ view, id, name, width, height, onPick, out }: { view: InvestigationView; id: string; name: string; width: number; height: number; onPick: () => void; out?: string }) {
+function LineupCard({ view, id, name, no, t, width, height, lit, onLight, onPick, out }: {
+  view: InvestigationView; id: string; name: string; no: number; t: Translate; width: number; height: number;
+  lit: string | null; onLight: (id: string | null) => void; onPick: () => void; out?: string;
+}) {
   const reduce = useReduceMotion();
   const sus = view.suspects.find((x) => x.id === id);
   const sc = useSharedValue(1);
+  const lamp = useSharedValue(0);
+  const shade = useSharedValue(0);
   const st = useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
+  const lampSt = useAnimatedStyle(() => ({ opacity: lamp.value }));
+  const shadeSt = useAnimatedStyle(() => ({ opacity: shade.value }));
   const [going, setGoing] = useState(false);
+  // the others go dark when one is lit
+  useEffect(() => {
+    shade.value = withTiming(lit && lit !== id ? 0.62 : 0, { duration: 220 });
+    lamp.value = withTiming(lit === id ? 1 : 0, { duration: 160 });
+  }, [lit, id, shade, lamp]);
   const pick = () => {
     if (going) return;
     feel('medium');
-    if (reduce) { onPick(); return; }
+    onLight(id);
+    if (reduce) { setTimeout(onPick, 120); return; }
     setGoing(true);
-    // pushed in, then on to the charge
-    sc.value = withTiming(1.06, { duration: 160, easing: Easing.out(Easing.cubic) });
-    setTimeout(onPick, 200);
+    // the lamp swings onto them, a push in, then on to the charge
+    sc.value = withTiming(1.05, { duration: 220, easing: Easing.out(Easing.cubic) });
+    setTimeout(onPick, 360);
   };
   const initials = sus?.initials ?? name.split(' ').map((w) => w[0]).join('').slice(0, 2);
+  const full = sus?.name ?? name;
+  const sp = full.indexOf(' ');
+  const [first, last] = sp > 0 ? [full.slice(0, sp), full.slice(sp + 1)] : [full, ''];
   return (
     <Pressable
       onPress={pick}
@@ -519,21 +627,27 @@ function LineupCard({ view, id, name, width, height, onPick, out }: { view: Inve
       onPressIn={() => { if (!reduce) sc.value = withTiming(0.97, { duration: 90 }); }}
       onPressOut={() => { if (!reduce && !going) sc.value = withTiming(1, { duration: 140 }); }}
       accessibilityRole="button"
-      accessibilityLabel={name}
+      accessibilityLabel={full}
       testID={`lineup-${id}`}
     >
-      <Animated.View style={[s.lineCard, { width, height }, st]}>
-        <PortraitPrint id={id} width={width} height={height} anchorY={0.36} initials={initials} tone={sus?.portraitTone} />
-        <View style={s.namePlate}>
-          <Text style={s.plateName} numberOfLines={1}>{sus?.name ?? name}</Text>
-          {sus?.relationship ? <Text style={s.plateSub} numberOfLines={2}>{sus.relationship}</Text> : null}
+      <Animated.View style={[{ alignItems: 'center' }, st]}>
+        <View style={[s.lineCard, { width, height }]}>
+          <PortraitPrint id={id} width={width} height={height} anchorY={0.38} initials={initials} tone={sus?.portraitTone} />
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, lampSt]}><LampPool cx="50%" cy="8%" r="80%" strength={0.42} id={`lineupLamp${no}`} /></Animated.View>
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#07080A' }, shadeSt]} />
+          {/* wave 10: a charge the prosecutor threw out cannot be brought again */}
+          {out ? (
+            <View style={s.outVeil} testID={`lineup-out-${id}`}>
+              <InkStamp label={out} tint={color.burgundyBright} size={14} rotate={-8} />
+            </View>
+          ) : null}
         </View>
-        {/* wave 10: a charge the prosecutor threw out cannot be brought again */}
-        {out ? (
-          <View style={s.outVeil} testID={`lineup-out-${id}`}>
-            <InkStamp label={out} tint={color.burgundyBright} size={14} rotate={-8} />
-          </View>
-        ) : null}
+        {/* the name board held at the chest: a letter board, the number on top, the name in two typed lines */}
+        <View style={[s.board, { width: Math.min(width + 8, 168) }]}>
+          <Text style={s.boardNo}>{fmt(t('finale.w27.lineupNo'), { n: no })}</Text>
+          <Text style={s.boardName}>{first.toLocaleUpperCase(view.locale)}</Text>
+          {last ? <Text style={s.boardName}>{last.toLocaleUpperCase(view.locale)}</Text> : null}
+        </View>
       </Animated.View>
     </Pressable>
   );
@@ -548,7 +662,7 @@ function Confirm({ view, t, id, suspect, busy, error, onCharge, onBack }: {
       eyebrow={t('finale.confirm.eyebrow')}
       action={
         <View style={{ gap: space.sm }}>
-          <HoldButton label={fmt(t('finale.confirm.hold'), { name: name.split(' ')[0] })} busy={busy} onDone={onCharge} />
+          <InkHold label={fmt(t('finale.confirm.hold'), { name: name.split(' ')[0] })} busy={busy} onDone={onCharge} testID="finale-hold" />
           <Btn label={t('finale.confirm.back')} kind="ghost" onPress={onBack} disabled={busy} />
         </View>
       }
@@ -561,68 +675,6 @@ function Confirm({ view, t, id, suspect, busy, error, onCharge, onBack }: {
       </Rise>
       {error ? <Text style={s.error}>{error}</Text> : null}
     </Beat>
-  );
-}
-
-/**
- * Press and hold to commit: the bar fills; letting go early cancels. W18-J: the hold builds tension: the button
- * draws in under the finger (to 0.965), the fill's leading edge glows brass, and the taps tighten (light at a third,
- * medium at two thirds); at the end it lets go with a weighted thud and springs back. Reduce motion: the fill and
- * taps only. A screen reader's activate commits at once.
- */
-function HoldButton({ label, onDone, busy, ms = 1200 }: { label: string; onDone: () => void; busy?: boolean; ms?: number }) {
-  const reduce = useReduceMotion();
-  const p = useSharedValue(0);
-  const sc = useSharedValue(1);
-  const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const [width, setWidth] = useState(0);
-  const st = useAnimatedStyle(() => ({ width: p.value * width }));
-  const edge = useAnimatedStyle(() => ({ opacity: p.value > 0 && p.value < 1 ? 0.35 + p.value * 0.5 : 0, left: Math.max(0, p.value * width - 3) }));
-  const press = useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
-  const clear = () => { for (const h of timers.current) clearTimeout(h); timers.current = []; };
-  const start = () => {
-    if (busy) return;
-    clear();
-    feel('light');
-    p.value = 0;
-    p.value = withTiming(1, { duration: ms, easing: Easing.linear });
-    if (!reduce) sc.value = withTiming(0.965, { duration: ms, easing: Easing.in(Easing.quad) });
-    timers.current.push(setTimeout(() => feel('light'), ms / 3));
-    timers.current.push(setTimeout(() => feel('medium'), (ms * 2) / 3));
-    timers.current.push(setTimeout(() => {
-      timers.current = [];
-      feel('land');
-      if (!reduce) sc.value = withSequence(withTiming(1.02, { duration: 90 }), withSpring(1, { damping: 9, stiffness: 260 }));
-      onDone();
-    }, ms));
-  };
-  const stop = () => {
-    const done = timers.current.length === 0;
-    clear();
-    if (done) return;
-    cancelAnimation(p);
-    p.value = withTiming(0, { duration: 180 });
-    if (!reduce) sc.value = withSpring(1, { damping: 12 });
-  };
-  useEffect(() => () => clear(), []);
-  return (
-    <Pressable
-      onPressIn={start}
-      onPressOut={stop}
-      disabled={busy}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityActions={[{ name: 'activate' }]}
-      onAccessibilityAction={() => onDone()}
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      style={[busy && { opacity: 0.6 }]}
-    >
-      <Animated.View style={[s.hold, press]}>
-        <Animated.View style={[s.holdFill, st]} />
-        <Animated.View style={[s.holdEdge, edge]} />
-        <Text style={s.holdText}>{busy ? '…' : label}</Text>
-      </Animated.View>
-    </Pressable>
   );
 }
 
@@ -668,8 +720,10 @@ function Pip({ r, pulse }: { r: FinaleRoundView; pulse: boolean }) {
 const COUNTER = '__counter__';
 
 function Round({ view, t, act, busy, error, suspect, onDecided }: {
-  view: InvestigationView; t: Translate; act: Act; busy: boolean; error: string | null; suspect?: SuspectV2View; onDecided: (roundId: string) => void;
+  view: InvestigationView; t: Translate; act: Act; busy: boolean; error: string | null; suspect?: SuspectV2View; onDecided: (roundId: string, label?: string) => void;
 }) {
+  const win = useWindowDimensions();
+  const safe = useSafeAreaInsets();
   const f = view.finale!;
   // wave 10: while the accused's counter-move is on the table no round is current — the counter is the step
   const counter = f.counter?.status === 'current' ? f.counter : undefined;
@@ -703,6 +757,7 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       setChosen(null);
       return;
     }
+    const playedLabel = chosen.label;
     const r = await act('/finale/answer', { itemId: chosen.id });
     if (!isOk(r)) return;
     const o = r.event.outcome;
@@ -725,29 +780,35 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
     }
     // W18-J: a light tap as the answer goes in; the weight comes with the stamp landing on the face (FinaleScreen root)
     feel('light');
-    onDecided(o === 'counter_won' || o === 'counter_lost' ? COUNTER : round.id);
+    onDecided(o === 'counter_won' || o === 'counter_lost' ? COUNTER : round.id, playedLabel);
   };
 
   if (picking) {
     // wave 12: the counter-move has a shelf too (empty at the Detective assist level)
     const suggested = (counter ? counter.suggested ?? [] : round.suggested).filter((id) => !placed.includes(id)).map((id) => index.get(id)).filter((c): c is AnyChip => !!c);
     const deductions = view.chips.deductions.filter((d) => !suggested.some((c) => c.id === d.id) && !placed.includes(d.id)).map((d) => ({ ...d, type: 'deduction' as const }));
+    const back = () => { setPicking(false); setChosen(null); };
+    // W27-D: a drawer pulled up over the dimmed accused (they stay in view while you choose), the strongest pieces
+    // fanned across its top as index cards
     return (
-      <View style={{ flex: 1, backgroundColor: color.bg }}>
+      <View style={StyleSheet.absoluteFill}>
+        <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(8,9,10,0.55)' }]} onPress={back} accessibilityRole="button" accessibilityLabel={t('finale.round.backToDefence')} />
+        <Animated.View entering={SlideInDown.duration(300).easing(Easing.out(Easing.cubic))} style={[s.pickDrawer, { height: Math.round(Math.min(win.height * 0.8, win.height - safe.top - 120)) }]} testID="finale-pick">
+        <View style={s.grip} />
         <View style={s.pickHead}>
-          <Pressable onPress={() => { setPicking(false); setChosen(null); }} hitSlop={10} accessibilityRole="button">
+          <Pressable onPress={back} hitSlop={10} accessibilityRole="button" style={{ minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' }}>
             <Text style={s.backText}>‹ {t('finale.round.backToDefence')}</Text>
           </Pressable>
           <Text style={s.pickPrompt} numberOfLines={3}>{counter ? counter.exhibit : round.prompt || defence}</Text>
           {placed.length ? <Text style={s.placedLine} numberOfLines={2}>{t('finale.round.placed')}: {placed.map(label).join(' · ')}</Text> : null}
         </View>
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: chosen ? 150 : 40 }}>
+        <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: chosen ? 170 : 40 }}>
           {suggested.length ? (
-            <View style={s.pickBlock}>
-              <Eyebrow tint={color.amber}>{t('finale.round.suggested')}</Eyebrow>
-              <View style={{ gap: 6, marginTop: space.sm }}>
-                {suggested.map((c) => <Chip key={c.id} chip={c} selected={chosen?.id === c.id} onPress={() => setChosen(c)} lines={3} />)}
-              </View>
+            <View style={[s.pickBlock, { paddingHorizontal: 0 }]}>
+              <Eyebrow tint={color.amber} style={{ paddingHorizontal: space.lg }}>{t('finale.round.suggested')}</Eyebrow>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.fan}>
+                {suggested.map((c, i) => <FanCard key={c.id} chip={c} i={i} t={t} selected={chosen?.id === c.id} onPress={() => { feel('light'); setChosen(c); }} />)}
+              </ScrollView>
             </View>
           ) : null}
           {deductions.length ? (
@@ -761,11 +822,15 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
           <Notebook view={view} act={act} t={t} mode="pick" embedded accept={['fact', 'evidence']} onPick={(c: ChipView) => setChosen(c)} />
         </ScrollView>
         {chosen ? (
-          <Rise distance={8} style={s.action}>
-            <Text style={s.chosenLabel} numberOfLines={2}>{chosen.label}</Text>
+          <Rise distance={8} style={[s.action, { paddingBottom: space.lg + safe.bottom }]}>
+            <View style={s.chosenCard}>
+              <Text style={s.chosenSub}>{t('finale.w27.answer')}</Text>
+              <Text style={s.chosenLabel} numberOfLines={2}>{chosen.label}</Text>
+            </View>
             <Btn label={t(lead ? 'finale.round.present' : 'finale.round.suggest')} onPress={present} busy={busy} />
           </Rise>
         ) : null}
+        </Animated.View>
       </View>
     );
   }
@@ -839,7 +904,53 @@ function ExhibitCard({ label, text }: { label: string; text: string }) {
   );
 }
 
-function CounterReaction({ view, t, suspect, last, onNext }: { view: InvestigationView; t: Translate; suspect?: SuspectV2View; last: boolean; onNext: () => void }) {
+/** W27-D: one of the strongest pieces of the file, as an index card in a fan; the chosen one lifts and straightens. */
+function FanCard({ chip, i, t, selected, onPress }: { chip: AnyChip; i: number; t: Translate; selected: boolean; onPress: () => void }) {
+  const tilt = [-2.6, 1.8, -1.2, 2.4, -1.8][i % 5];
+  const lift = useSharedValue(0);
+  useEffect(() => { lift.value = withSpring(selected ? 1 : 0, { damping: 12, stiffness: 220 }); }, [selected, lift]);
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: -10 * lift.value }, { rotate: `${tilt * (1 - lift.value)}deg` }, { scale: 1 + 0.03 * lift.value }] }));
+  const kind = chip.type === 'deduction' ? t('finale.round.deductions') : '';
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={chip.label} testID={`fan-${chip.id}`}>
+      <Animated.View style={[s.fanCard, selected && s.fanCardOn, st]}>
+        <View style={s.fanRule} />
+        {kind ? <Text style={s.fanKind} numberOfLines={1}>{kind}</Text> : null}
+        <Text style={s.fanText} numberOfLines={5}>{chip.label}</Text>
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+/**
+ * W27-D: the answer just put on the table, slammed down as an index card, and the round's verdict stamped onto that
+ * card (red for a defence that falls, a dull grey-brown for one that slips away). The face above is where the
+ * reaction shows. Reduce motion: the card and stamp fade in.
+ */
+function AnswerCard({ label, sub, stamp, won, testID }: { label: string; sub: string; stamp: string; won: boolean; testID?: string }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(0);
+  useEffect(() => { p.value = withTiming(1, { duration: reduce ? 140 : 220, easing: Easing.in(Easing.cubic) }); }, [p, reduce]);
+  const st = useAnimatedStyle(() => ({
+    opacity: Math.min(1, p.value * 1.6),
+    transform: reduce ? [{ rotate: '-1.5deg' }] : [{ translateY: (1 - p.value) * -36 }, { scale: 1.2 - p.value * 0.2 }, { rotate: `${-1.5 + (1 - p.value) * 5}deg` }],
+  }));
+  return (
+    <Animated.View style={[s.answerCard, st]} testID={testID}>
+      <View style={s.fanRule} />
+      <Text style={s.fanKind}>{sub}</Text>
+      <Text style={s.answerText} numberOfLines={3}>{label}</Text>
+      <View style={s.answerStamp} pointerEvents="none">
+        <InkStamp
+          label={stamp} tint={won ? color.stamp : M.inkDim} size={stamp.length > 10 ? 15 : 18} rotate={won ? -8 : 6} delay={110}
+          onLanded={() => feel(won ? 'land' : 'warning')} testID="finale-round-stamp"
+        />
+      </View>
+    </Animated.View>
+  );
+}
+
+function CounterReaction({ view, t, suspect, last, onNext, played }: { view: InvestigationView; t: Translate; suspect?: SuspectV2View; last: boolean; onNext: () => void; played?: string | null }) {
   const c = view.finale!.counter!;
   const won = c.status === 'won';
   const over = view.finale!.rounds.find((r) => r.id === c.afterRound);
@@ -853,7 +964,7 @@ function CounterReaction({ view, t, suspect, last, onNext }: { view: Investigati
         <Pips rounds={view.finale!.rounds} pulse={won ? undefined : over?.id} />
       </View>
       {!won && over ? <Rise delay={200}><Text style={[s.dim, { marginTop: space.sm, color: color.burgundyBright }]}>{t(`finale.kind.${over.kind}`)} · {t('finale.round.overturned')}</Text></Rise> : null}
-      <View style={{ height: space.md }} />
+      <AnswerCard label={played ?? c.exhibit} sub={t('finale.w27.answer')} stamp={t(won ? 'finale.stamp.rebutted' : 'finale.stamp.overturned')} won={won} />
       <Portrait s={suspect} name={view.finale?.accusedName} small />
       {c.reaction ? <Quote text={c.reaction} t={t} delay={300} tint={won ? undefined : color.textDim} /> : null}
     </Beat>
@@ -866,6 +977,10 @@ function ThrownOut({ view, t, beat, onReopen }: { view: InvestigationView; t: Tr
     <Beat eyebrow={t('finale.thrown.eyebrow')} action={<Btn label={t('finale.thrown.reopen')} onPress={onReopen} />}>
       <Portrait s={view.suspects.find((x) => x.id === beat.id)} name={beat.name} small />
       {beat.defence ? <Quote text={beat.defence} t={t} delay={200} /> : null}
+      {/* W27-D: the refusal stamped on the page, not across the face */}
+      <View style={{ alignItems: 'flex-start', marginTop: space.lg }}>
+        <InkStamp label={t('finale.stamp.thrownOut')} tint={color.burgundyBright} size={20} rotate={-6} delay={450} onLanded={() => feel('warning')} testID="finale-thrown-stamp" />
+      </View>
       <Rise delay={700}><Text style={s.h1} testID="thrown-title">{fmt(t('finale.thrown.title'), { name: beat.name })}</Text></Rise>
       {/* the engine's sentence repeats the title; the box below has the real cost */}
       <Rise delay={850}><Text style={s.lead}>{t('finale.thrown.last')}</Text></Rise>
@@ -878,8 +993,8 @@ function ThrownOut({ view, t, beat, onReopen }: { view: InvestigationView; t: Tr
   );
 }
 
-function Reaction({ view, t, round, suspect, last, onNext }: {
-  view: InvestigationView; t: Translate; round: FinaleRoundView; suspect?: SuspectV2View; last: boolean; onNext: () => void;
+function Reaction({ view, t, round, suspect, last, onNext, played }: {
+  view: InvestigationView; t: Translate; round: FinaleRoundView; suspect?: SuspectV2View; last: boolean; onNext: () => void; played?: string | null;
 }) {
   const won = round.status === 'won';
   return (
@@ -892,8 +1007,11 @@ function Reaction({ view, t, round, suspect, last, onNext }: {
         <Eyebrow>{fmt(t('finale.round.of'), { n: (view.finale?.rounds.indexOf(round) ?? 0) + 1, total: view.finale?.rounds.length ?? 0 })}</Eyebrow>
         {view.finale ? <Pips rounds={view.finale.rounds} pulse={round.id} /> : null}
       </View>
-      {won && round.firstTry ? <Rise delay={200}><Text style={[s.dim, { marginTop: space.sm }]}>{t('finale.round.firstTry')}</Text></Rise> : null}
-      <View style={{ height: space.md }} />
+      <AnswerCard
+        label={played ?? t(`finale.kind.${round.kind}`)} sub={t('finale.w27.answer')}
+        stamp={t(won ? 'finale.stamp.won' : 'finale.stamp.lost')} won={won} testID="finale-answer-card"
+      />
+      {won && round.firstTry ? <Rise delay={420}><Text style={s.firstTryNote}>{t('finale.round.firstTry')}</Text></Rise> : null}
       <Portrait s={suspect} name={view.finale?.accusedName} small />
       {round.reaction ? <Quote text={round.reaction} t={t} delay={300} tint={won ? undefined : color.textDim} /> : null}
     </Beat>
@@ -904,8 +1022,10 @@ function Reaction({ view, t, round, suspect, last, onNext }: {
 
 function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; onNext: () => void }) {
   const r = view.result!;
+  const reduce = useReduceMotion();
   const stamp = t(`finale.stamp.${r.outcome}`);
-  const tint = r.outcome === 'confession' ? color.greenBright : r.outcome === 'charged' ? color.amber : color.burgundyBright;
+  // W27-D: court ink, not a scoreboard colour: red for a confession, a charge or a wrongful one, a dull brown for weak
+  const tint = r.outcome === 'weak' ? '#6E5A3C' : color.stamp;
   const stars: { key: 'truth' | 'proof' | 'clock'; on: boolean; why: string }[] = [
     { key: 'truth', on: r.stars.truth, why: r.stars.truth ? t('finale.star.truthYes') : r.culpritCorrect ? t(TRUTH_PART[crimeOf(view)] ?? 'finale.star.truthPart') : t('finale.star.truthNo') },
     { key: 'proof', on: r.stars.proof, why: !r.culpritCorrect ? t('finale.star.void') : !r.stars.proof && view.prosecutor?.thrownOut?.length ? t('finale.star.proofThrown') : r.proofNeeds
@@ -914,47 +1034,61 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
     // the Clock star needs a charge that sticks (engine `finish`): say so instead of "enough time left" next to an empty star
     { key: 'clock', on: r.stars.clock, why: !r.culpritCorrect ? t('finale.star.void') : !r.stars.clock && r.outcome === 'weak' ? t('finale.star.clockWeak') : fmt(t('finale.star.clockWhy'), { left: duration(t, 'finale', r.minutesLeft), need: duration(t, 'finale', view.clock.clockStar?.minutesLeftNeeded ?? 0) }) },
   ];
-  // wave 10 (ui.md C4/B4): the stamp only when it says something the title does not ("Confession" + "CONFESSION" twice)
+  // wave 10 (ui.md C4/B4): the title only when it says something the stamp does not ("Confession" + "CONFESSION")
   const sameWords = stamp.toLocaleUpperCase(view.locale).trim() === r.title.toLocaleUpperCase(view.locale).trim();
   const [why, setWhy] = useState(false);
-  const STAR0 = sameWords ? 500 : 900;
-  // W18-J: 560 ms apart, each star's own beat (pop, ring, tap, glass) fits inside it
+  // the sheet slides up (0-560), the outcome is stamped (700), then the seals are pressed one by one
+  const SHEET_MS = reduce ? 0 : 560;
+  const STAMP_AT = SHEET_MS + 160;
+  const STAR0 = STAMP_AT + 620;
+  // W18-J: 560 ms apart, each seal's own beat (press, bleed, tap, glass) fits inside it
   const STEP = 560;
   const after = STAR0 + 3 * STEP;
-  // W23-A: the motif closes the case once the stars have sounded — resolved for a confession or a charge, unresolved
+  // W23-A: the motif closes the case once the seals have sounded — resolved for a confession or a charge, unresolved
   // for a weak case (src/sound/music.ts)
   useMusic(verdictMusic(r.outcome), { delayMs: after + 700 });
   // W22-M: the commendations this case earned are counted by the server; read them from a fresh profile
   const profile = useHq((x) => x.profile);
   useEffect(() => { useHq.getState().refresh(); }, []);
+  const rise = useSharedValue(reduce ? 0 : 1);
+  useEffect(() => { rise.value = withTiming(0, { duration: SHEET_MS, easing: Easing.out(Easing.cubic) }); }, [rise, SHEET_MS]);
+  const sheetSt = useAnimatedStyle(() => ({ opacity: 1 - rise.value * 0.6, transform: [{ translateY: rise.value * 420 }, { rotate: `${-0.6 + rise.value * 2}deg` }] }));
+  const accused = view.suspects.find((x) => x.id === r.accusedId)?.name ?? view.finale?.accusedName ?? '';
   return (
-    <Beat eyebrow={t('finale.verdict.eyebrow')} action={<Btn label={t('finale.verdict.next')} onPress={onNext} />}>
-      {/* wave 10: the right name earns the commendation (assets/art/ranks/medal.webp) */}
-      {r.culpritCorrect ? <Rise delay={200}><Image source={MEDAL_ART} style={s.medal} accessibilityIgnoresInvertColors /></Rise> : null}
-      <Rise><Text style={s.verdictTitle}>{r.title}</Text></Rise>
-      <Rise delay={150}><Text style={s.lead}>{r.detail}</Text></Rise>
-      {sameWords ? null : (
-        <View style={{ marginTop: space.lg }}>
-          <LandingStamp label={stamp} tint={tint} delay={350} onLanded={() => feel(r.outcome === 'weak' || r.outcome === 'wrongful' ? 'warning' : 'land')} />
-        </View>
-      )}
-      {/* the three stars as one big row, popping in one by one, each with its sound (ui.md C4) */}
-      <View style={s.starBig} testID="verdict-stars">
-        {stars.map((st, i) => (
-          <StarPop
-            key={st.key}
-            on={st.on}
-            delay={STAR0 + i * STEP}
-            label={t(`finale.star.${st.key}`)}
-            onPop={() => { feel(st.on ? 'heavy' : 'light'); playSound(st.on ? 'star' : 'star_dim'); }}
-          />
-        ))}
-      </View>
-      <Rise delay={after} style={{ marginTop: space.md }}>
-        <Text style={s.starCount}>{fmt(t('finale.verdict.count'), { n: r.starCount })}</Text>
-      </Rise>
+    <Beat action={<Btn label={t('finale.verdict.next')} onPress={onNext} />}>
+      {/* the commendations (VerdictMedals, below) are the medal's place now; nothing is pinned on the accused */}
+      <Animated.View style={sheetSt} testID="verdict-sheet">
+        <Sheet style={s.court}>
+          <Ruled gap={26} top={118} />
+          <Text style={s.courtName}>{t('finale.w27.court')}</Text>
+          <Text style={s.courtRecord}>{fmt(t('finale.w27.record'), { n: view.case.caseNumber })}</Text>
+          <View style={s.courtRule} />
+          <View style={s.courtRule2} />
+          <TypedRow k={t('finale.w27.accused')} v={accused} style={{ marginTop: space.md }} />
+          {sameWords ? null : <Text style={s.courtTitle}>{r.title}</Text>}
+          <Text style={[s.courtDetail, sameWords && { marginTop: space.md }]}>{r.detail}</Text>
+          <View style={s.courtStamp} pointerEvents="none">
+            <InkStamp label={stamp} tint={tint} size={stamp.length > 12 ? 20 : 26} rotate={-7} delay={STAMP_AT} onLanded={() => feel(r.outcome === 'weak' || r.outcome === 'wrongful' ? 'warning' : 'land')} testID="verdict-stamp" />
+          </View>
+          <Text style={s.courtSeals}>{t('finale.w27.seals')}</Text>
+          {/* the three stars as wax seals pressed in one by one, each with its sound (ui.md C4); a missed one is a
+              blind emboss */}
+          <View style={s.seals} testID="verdict-stars">
+            {stars.map((st, i) => {
+              const name = t(`finale.star.${st.key}`);
+              return (
+                <WaxSeal
+                  key={st.key} on={st.on} glyph={name.slice(0, 1).toLocaleUpperCase(view.locale)} label={name} delay={STAR0 + i * STEP} seed={i * 7 + 3}
+                  onPress={() => { feel(st.on ? 'heavy' : 'light'); playSound(st.on ? 'star' : 'star_dim'); }} testID={`verdict-seal-${st.key}`}
+                />
+              );
+            })}
+          </View>
+          <Rise delay={after}><Text style={s.starCount}>{fmt(t('finale.verdict.count'), { n: r.starCount })}</Text></Rise>
+        </Sheet>
+      </Animated.View>
       {/* W19-S: the spoiler-free verdict card (story / square), one tap to the share sheet */}
-      <Rise delay={after + 120} style={{ marginTop: space.md }}><VerdictShareButton view={view} small /></Rise>
+      <Rise delay={after + 120} style={{ marginTop: space.lg }}><VerdictShareButton view={view} small /></Rise>
       {/* W24-F: the tutorial's payoff — what the player just did, said back to them, before the rank and medals */}
       {view.case.tutorial ? <FirstCaseCard view={view} t={t} delay={after + 160} /> : null}
       <RankBar t={t} delay={after + 200} />
@@ -1118,7 +1252,7 @@ function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; o
       <View style={{ gap: space.md, marginTop: space.lg }}>
         {d.narrative.map((p, i) => (
           <Rise key={i} delay={Math.min(i, 4) * 80}>
-            <MoreText style={s.narr} moreLabel={t('finale.more')} lessLabel={t('finale.less')}>{p}</MoreText>
+            <Text style={s.narr}>{p}</Text>
           </Rise>
         ))}
       </View>
@@ -1228,10 +1362,13 @@ const lieText = (l: { speaker: string; text: string }) =>
   l.speaker.split(' ').some((n) => n && l.text.startsWith(`${n}:`)) ? l.text : `${l.speaker}: ${l.text}`;
 
 function Line({ ok, text }: { ok?: boolean; text: string }) {
+  // W27-D: what you found is a ticked box; what you missed is struck in red pencil in the margin
   return (
-    <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.sm }}>
-      <Text style={{ fontFamily: font.monoMedium, color: ok ? color.greenBright : color.burgundyBright, width: 14 }}>{ok ? '✓' : '—'}</Text>
-      <Text style={[s.lineText, !ok && { color: color.text }]} numberOfLines={3}>{text}</Text>
+    <View style={{ flexDirection: 'row', gap: space.md, marginTop: space.sm, alignItems: 'flex-start' }}>
+      {ok
+        ? <View style={s.tickBox}><Text style={s.tick}>✓</Text></View>
+        : <View style={s.missMark}><View style={s.missStroke} /></View>}
+      <Text style={[s.lineText, !ok && { color: color.text }]}>{text}</Text>
     </View>
   );
 }
@@ -1258,10 +1395,8 @@ const s = StyleSheet.create({
   nextTitle: { fontFamily: font.serif, fontSize: 20, lineHeight: 25, color: color.text, marginTop: 2 },
   page: { padding: space.lg, paddingTop: space.xl, width: '100%', maxWidth: 640, alignSelf: 'center' },
   column: { width: '100%', maxWidth: 608, alignSelf: 'center', gap: space.sm },
-  panel: {
-    backgroundColor: 'rgba(14,15,16,0.86)', borderRadius: radius.md, padding: space.lg, borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: color.paperEdge,
-  },
+  panel: { paddingHorizontal: space.xs, paddingTop: space.sm, paddingBottom: space.lg },
+  panelFade: { position: 'absolute', left: -space.lg, right: -space.lg, top: -64, bottom: -400 },
   action: {
     position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, paddingTop: space.md,
     backgroundColor: color.bg, gap: space.sm,
@@ -1283,14 +1418,82 @@ const s = StyleSheet.create({
   namePlate: { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingVertical: 8, backgroundColor: 'rgba(14,15,16,0.86)', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.paperEdge },
   plateName: { fontFamily: font.serif, fontSize: 18, lineHeight: 22, color: color.text },
   plateSub: { fontFamily: font.sans, fontSize: 11.5, lineHeight: 15, color: color.textDim, marginTop: 1 },
-  faceStamp: { position: 'absolute', alignItems: 'center' },
+  // W27-D: the prosecutor's file
+  file: { marginTop: space.xl },
+  fileTab: {
+    alignSelf: 'flex-start', marginLeft: space.md, backgroundColor: M.manila, paddingHorizontal: space.md, paddingTop: 5, paddingBottom: 3,
+    borderTopLeftRadius: 4, borderTopRightRadius: 4, maxWidth: '70%',
+  },
+  fileTabText: { fontFamily: font.monoMedium, fontSize: 10.5, letterSpacing: 1.4, color: '#3E3220', textTransform: 'uppercase' },
+  folder: {
+    backgroundColor: M.manila, borderRadius: 3, padding: space.md, paddingBottom: space.lg, overflow: 'hidden',
+    borderBottomWidth: 3, borderBottomColor: M.manilaEdge,
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: 8 }, elevation: 8,
+  },
+  cover: { padding: space.lg, paddingLeft: 32, paddingTop: space.md },
+  coverFor: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.6, color: M.red, textTransform: 'uppercase' },
+  coverTitle: { fontFamily: font.serif, fontSize: 19, lineHeight: 24, color: M.ink, marginTop: 4 },
+  // W27-D: the line-up wall
+  wall: { marginTop: space.lg, marginHorizontal: -space.lg, backgroundColor: M.wall, paddingVertical: space.sm, borderTopWidth: 1, borderBottomWidth: 1, borderColor: 'rgba(232,229,222,0.08)' },
+  wallRow: { justifyContent: 'flex-end' },
+  wallPrints: { flexDirection: 'row', justifyContent: 'center', paddingHorizontal: space.lg },
+  board: {
+    marginTop: -26, backgroundColor: '#141516', borderRadius: 2, paddingHorizontal: 8, paddingVertical: 5, alignItems: 'center',
+    borderWidth: 1, borderColor: '#2E3134', shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 5,
+  },
+  boardNo: { fontFamily: font.monoMedium, fontSize: 9.5, letterSpacing: 1.6, color: color.amber },
+  boardName: { fontFamily: font.monoMedium, fontSize: 12, lineHeight: 15, letterSpacing: 1.2, color: '#ECE8DF', textAlign: 'center' },
+  // W27-D: the picker drawer and its fan of index cards
+  pickDrawer: {
+    position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: color.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg,
+    borderTopWidth: 1, borderColor: color.paperEdge, overflow: 'hidden', width: '100%', maxWidth: 760, alignSelf: 'center',
+    shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 24, shadowOffset: { width: 0, height: -6 }, elevation: 16,
+  },
+  grip: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: color.border, marginTop: space.sm },
+  fan: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.md, gap: space.sm },
+  fanCard: {
+    width: 196, minHeight: 112, backgroundColor: M.paper, borderRadius: 2, paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge,
+    shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 8, shadowOffset: { width: 0, height: 5 }, elevation: 6,
+  },
+  fanCardOn: { borderColor: color.stamp, borderWidth: 1.5, shadowOpacity: 0.7, shadowRadius: 14 },
+  fanRule: { position: 'absolute', left: 0, right: 0, top: 26, height: 1, backgroundColor: 'rgba(158,47,53,0.4)' },
+  fanKind: { fontFamily: font.mono, fontSize: 9, letterSpacing: 1.3, color: M.inkDim, textTransform: 'uppercase', height: 14 },
+  fanText: { fontFamily: font.serif, fontSize: 15, lineHeight: 20, color: M.ink, marginTop: 6 },
+  chosenCard: { backgroundColor: M.paper, borderRadius: 2, paddingHorizontal: 12, paddingVertical: 8, transform: [{ rotate: '-1deg' }] },
+  chosenSub: { fontFamily: font.mono, fontSize: 9, letterSpacing: 1.3, color: M.inkDim, textTransform: 'uppercase' },
+  // W27-D: the answer card the round's stamp lands on
+  answerCard: {
+    marginTop: space.lg, marginBottom: space.sm, alignSelf: 'stretch', backgroundColor: M.paper, borderRadius: 2, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 16,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge,
+    shadowColor: '#000', shadowOpacity: 0.55, shadowRadius: 12, shadowOffset: { width: 0, height: 7 }, elevation: 8,
+  },
+  answerText: { fontFamily: font.serif, fontSize: 17, lineHeight: 23, color: M.ink, marginTop: 8, paddingRight: 40 },
+  answerStamp: { position: 'absolute', right: 10, bottom: -10 },
+  firstTryNote: { fontFamily: font.serifItalic, fontSize: 14, color: color.amber, marginTop: 2 },
+  // W27-D: the court sheet
+  court: { padding: space.lg, paddingTop: space.lg },
+  courtName: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 2, color: M.ink, textAlign: 'center', textTransform: 'uppercase' },
+  courtRecord: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1, color: M.inkDim, textAlign: 'center', marginTop: 3 },
+  courtRule: { height: 1.5, backgroundColor: M.ink, marginTop: space.md, opacity: 0.75 },
+  courtRule2: { height: 1, backgroundColor: M.ink, marginTop: 2, opacity: 0.4 },
+  courtTitle: { fontFamily: font.serifBold, fontSize: 28, lineHeight: 33, color: M.ink, marginTop: space.md, paddingRight: 60 },
+  courtDetail: { fontFamily: font.serif, fontSize: 16.5, lineHeight: 24, color: M.ink, marginTop: space.sm },
+  courtStamp: { alignSelf: 'flex-end', marginTop: space.md, marginRight: 6, marginBottom: -space.sm },
+  courtSeals: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.6, color: M.inkDim, textTransform: 'uppercase', marginTop: space.lg, textAlign: 'center' },
+  seals: { flexDirection: 'row', justifyContent: 'space-around', marginTop: space.sm },
+  tickBox: { width: 16, height: 16, borderWidth: 1.2, borderColor: color.greenBright, borderRadius: 2, alignItems: 'center', justifyContent: 'center', marginTop: 2 },
+  tick: { fontFamily: font.monoMedium, fontSize: 12, lineHeight: 14, color: color.greenBright },
+  missMark: { width: 16, height: 18, justifyContent: 'center' },
+  missStroke: { height: 2, width: 15, backgroundColor: '#C4474D', borderRadius: 1, transform: [{ rotate: '-12deg' }] },
   portraitRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.lg },
   portrait: { borderRadius: radius.sm, padding: 4 },
   portraitInner: { flex: 1, borderWidth: 1, borderColor: 'rgba(232,229,222,0.16)', alignItems: 'center', justifyContent: 'center' },
   name: { fontFamily: font.serif, fontSize: 22, color: color.text },
   nameSmall: { fontFamily: font.sansMedium, fontSize: 16, color: color.text },
-  quoteBox: { marginTop: space.xl, paddingLeft: space.lg, borderLeftWidth: 2, borderLeftColor: color.burgundy },
-  quoteMark: { position: 'absolute', left: -6, top: -22, fontFamily: font.serif, fontSize: 48, color: color.burgundy, opacity: 0.6 },
+  // W27-D: the accused speaks as a caption under the face: no box, no rule, a hanging quote mark
+  quoteBox: { marginTop: space.xl, paddingLeft: space.lg },
+  quoteMark: { position: 'absolute', left: -4, top: -14, fontFamily: font.serif, fontSize: 44, color: color.amber, opacity: 0.55 },
   quote: { fontFamily: font.serifItalic, fontSize: 21, lineHeight: 30, color: color.text },
   warn: { marginTop: space.xl, borderWidth: 1, borderColor: color.burgundy, backgroundColor: color.burgundyDeep, borderRadius: radius.md, padding: space.lg, gap: 6 },
   warnHead: { fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 1.6, color: color.burgundyBright, textTransform: 'uppercase' },
@@ -1345,7 +1548,7 @@ const s = StyleSheet.create({
   rankNext: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.6, color: color.amber, flexShrink: 1, textAlign: 'right' },
   whyToggle: { alignSelf: 'center', paddingVertical: 6, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },
   whyText: { fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 1.2, color: color.textDim, textTransform: 'uppercase' },
-  starCount: { fontFamily: font.mono, fontSize: 12, letterSpacing: 1.2, color: color.textDim, textAlign: 'center' },
+  starCount: { fontFamily: font.mono, fontSize: 11.5, letterSpacing: 1.2, color: M.inkDim, textAlign: 'center', marginTop: space.md },
   section: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1.6, color: color.textFaint, textTransform: 'uppercase' },
   narr: { fontFamily: font.serif, fontSize: 17, lineHeight: 25, color: color.text },
   lineText: { flex: 1, fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.textDim },

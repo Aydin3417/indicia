@@ -9,9 +9,12 @@ export type { SoundLogEntry } from './engine';
 export { useSoundPrefs } from './prefs';
 export type { MusicId, RoomId, SfxId } from './catalog';
 
-/** Plays one interface sound; never throws, silent when the player turned sound effects off. */
-export function playSound(id: SfxId): void {
-  try { sound.play(id); } catch { /* never break a screen over a sound */ }
+/**
+ * Plays one interface sound; never throws, silent when the player turned sound effects off. W27-D: `gain` (0..1) plays
+ * it under its baked level (the confession's typed lines ring `press` at 0.3).
+ */
+export function playSound(id: SfxId, gain?: number): void {
+  try { sound.play(id, gain); } catch { /* never break a screen over a sound */ }
 }
 
 /** Room tone for a route inside a case (`/desk/<session>/…`); null = no room tone. */

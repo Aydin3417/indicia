@@ -135,6 +135,15 @@ const en = {
   'interview.emotion.hostile': 'hostile',
   'interview.emotion.resigned': 'resigned',
   'interview.emotion.grieving': 'grieving',
+  // W27-D: the break as a transcript event; the present drawer; the dock's labelled tabs
+  'interview.w27.storyChanged': 'Story changed · {time}',
+  'interview.w27.lieNoted': 'Lie on record · {time}',
+  'interview.w27.drawerTitle': 'What goes on the table?',
+  'interview.w27.onTable': 'On the table',
+  'interview.w27.tabNotebook': 'Notebook',
+  'interview.w27.tabAsk': 'Ask',
+  'interview.w27.tabClose': 'Close',
+  'interview.w27.nextClaim': 'Next claim',
 } as const;
 
 export type InterviewStringKey = keyof typeof en;
@@ -273,6 +282,14 @@ const tr: Record<InterviewStringKey, string> = {
   'interview.emotion.hostile': 'düşmanca',
   'interview.emotion.resigned': 'pes etmiş',
   'interview.emotion.grieving': 'yaslı',
+  'interview.w27.storyChanged': 'İfade değişti · {time}',
+  'interview.w27.lieNoted': 'Yalan tutanağa geçti · {time}',
+  'interview.w27.drawerTitle': 'Masaya ne koyacaksın?',
+  'interview.w27.onTable': 'Masada',
+  'interview.w27.tabNotebook': 'Defter',
+  'interview.w27.tabAsk': 'Sor',
+  'interview.w27.tabClose': 'Kapat',
+  'interview.w27.nextClaim': 'Sıradaki söz',
 };
 
 export const interviewStrings: { en: Record<InterviewStringKey, string>; tr: Record<InterviewStringKey, string> } = { en, tr };

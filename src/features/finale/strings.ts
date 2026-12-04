@@ -122,6 +122,17 @@ const en = {
   'finale.counter.answer': 'Rebut it',
   'finale.stamp.rebutted': 'REBUTTED',
   'finale.stamp.overturned': 'OVERTURNED',
+
+  // W27-D: the prosecutor's file, the line-up wall, the answer card, the typed confession, the court sheet
+  'finale.w27.file': 'Case file {n}',
+  'finale.w27.fileFor': 'For the prosecutor',
+  'finale.w27.lineupNo': 'No. {n}',
+  'finale.w27.answer': 'Your answer',
+  'finale.w27.statement': 'Statement of the accused',
+  'finale.w27.court': 'Hallstedt District Court',
+  'finale.w27.record': 'Court record · case {n}',
+  'finale.w27.accused': 'Accused',
+  'finale.w27.seals': 'Seals of the court',
 };
 
 const tr: Record<keyof typeof en, string> = {
@@ -244,6 +255,16 @@ const tr: Record<keyof typeof en, string> = {
   'finale.counter.answer': 'Çürüt',
   'finale.stamp.rebutted': 'ÇÜRÜTÜLDÜ',
   'finale.stamp.overturned': 'BOZULDU',
+
+  'finale.w27.file': 'Dosya no. {n}',
+  'finale.w27.fileFor': 'Savcılığa',
+  'finale.w27.lineupNo': 'No. {n}',
+  'finale.w27.answer': 'Cevabın',
+  'finale.w27.statement': 'Sanığın ifadesi',
+  'finale.w27.court': 'Hallstedt Asliye Ceza Mahkemesi',
+  'finale.w27.record': 'Duruşma tutanağı · dosya {n}',
+  'finale.w27.accused': 'Sanık',
+  'finale.w27.seals': 'Mahkeme mühürleri',
 };
 
 export const strings = { en, tr };

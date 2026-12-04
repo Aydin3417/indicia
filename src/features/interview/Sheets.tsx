@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import Animated, { Easing, FadeInUp, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { ChipView, ClaimView, InvestigationView, TopicV2View } from '../../../shared/api';
 import { Button, Eyebrow, tap } from '../../components/ui';
@@ -34,63 +35,78 @@ function Sheet({ visible, onClose, title, children, footer }: { visible: boolean
  * can read every fact and document and note a marked line (free, as everywhere) without leaving the room. With a claim
  * selected it is the picker for "present": a fact, an evidence row, or a document's "use this evidence" — then one
  * confirm with the cost. Scene work, travel and the lab still need the desk; they cost time and the room is a room.
+ *
+ * W27-D: a drawer pulled up over the dimmed portrait, not a page that replaces the room: the suspect stays in view
+ * while you choose what to show them. The chosen item lifts out as an index card, tilted, ready to slam onto the print.
  */
 export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, cost, say, onPresent, suspectName }: {
   visible: boolean; onClose: () => void; claim: ClaimView | undefined; view: InvestigationView; act: Act; t: (key: string) => string;
   tried: Set<string>; cost: number; say: Say; onPresent: (itemId: string) => void; suspectName: string;
 }) {
   const inset = useSafeAreaInsets();
+  const win = useWindowDimensions();
   const [picked, setPicked] = useState<ChipView | null>(null);
   const close = () => { setPicked(null); onClose(); };
   const picking = !!claim;
+  // the drawer leaves the face in view: about the top third when picking, a strip when only reading
+  const height = Math.round(Math.min(win.height - inset.top - (picking ? 190 : 110), win.height * (picking ? 0.74 : 0.86)));
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={close}>
-      <View style={[s.full, { paddingTop: inset.top }]} testID="interview-notebook">
-        <View style={s.fullHead}>
-          <Pressable hitSlop={12} onPress={close} accessibilityRole="button" style={s.backRow} testID="interview-notebook-close">
-            <Icon name="back" size={18} tint={color.text} />
-            <Text style={s.backLabel} numberOfLines={1}>{say('interview.notebook.back', { name: suspectName })}</Text>
-          </Pressable>
-          {claim ? (
-            <>
-              <Eyebrow style={{ marginTop: space.sm }}>{say('interview.present.title')}</Eyebrow>
-              <Text style={s.claim} numberOfLines={3}>“{claim.text}”</Text>
-            </>
-          ) : <Text style={s.fullHint}>{say('interview.notebook.hint')}</Text>}
-        </View>
-        {/* wave 10: a confirmed deduction can be presented too (it is the strongest thing on the desk) */}
-        {picking && view.chips.deductions.length ? (
-          <View style={s.dedBlock} testID="present-deductions">
-            <Eyebrow>{say('interview.present.deductions')}</Eyebrow>
-            <ScrollView style={{ maxHeight: 132 }} contentContainerStyle={{ gap: 6, paddingTop: space.sm }}>
-              {view.chips.deductions.map((d) => (
-                <Chip key={d.id} chip={{ ...d, type: 'deduction' }} selected={picked?.id === d.id} onPress={() => { tap(); setPicked(d); }} lines={2} />
-              ))}
-            </ScrollView>
-          </View>
-        ) : null}
-        <View style={{ flex: 1 }}>
-          <Notebook
-            view={view} act={act} t={t}
-            mode={picking ? 'pick' : 'browse'} accept={['fact', 'evidence']}
-            onPick={picking ? (c: ChipView) => { tap(); setPicked(c); } : undefined}
-          />
-        </View>
-        {picking ? (
-          <View style={[s.fullFoot, { paddingBottom: Math.max(inset.bottom, space.md) }]}>
-            {picked ? (
-              <>
-                <Text style={s.pickedLabel} numberOfLines={2}>{picked.label}</Text>
-                {tried.has(picked.id) ? <Text style={[s.warn, { color: color.burgundyBright }]}>{say('interview.present.triedNote')}</Text> : null}
-              </>
-            ) : <Text style={s.warn}>{say('interview.present.warn')}</Text>}
-            <Button
-              label={picked ? `${say('interview.present')} · ${minutes(say, cost)}` : say('interview.present.pick')}
-              disabled={!picked}
-              onPress={() => { if (picked) { const id = picked.id; setPicked(null); onPresent(id); } }}
-              icon="evidence"
-            />
-          </View>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
+      <View style={s.drawerRoot}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityRole="button" accessibilityLabel={say('interview.notebook.back', { name: suspectName })} testID="interview-notebook-backdrop" />
+        {visible ? (
+          <Animated.View entering={SlideInDown.duration(300).easing(Easing.out(Easing.cubic))} style={[s.drawer, { height }]} testID="interview-notebook">
+            <View style={s.grip} />
+            <View style={s.fullHead}>
+              <Pressable hitSlop={12} onPress={close} accessibilityRole="button" style={s.backRow} testID="interview-notebook-close">
+                <Icon name="close" size={16} tint={color.textDim} />
+                <Text style={s.backLabel} numberOfLines={1}>{say('interview.notebook.back', { name: suspectName })}</Text>
+              </Pressable>
+              {claim ? (
+                <>
+                  <Text style={s.drawerTitle}>{say('interview.w27.drawerTitle')}</Text>
+                  <Text style={s.claim} numberOfLines={2}>{say('interview.present.title')} “{claim.text}”</Text>
+                </>
+              ) : <Text style={s.fullHint}>{say('interview.notebook.hint')}</Text>}
+            </View>
+            {/* wave 10: a confirmed deduction can be presented too (it is the strongest thing on the desk) */}
+            {picking && view.chips.deductions.length ? (
+              <View style={s.dedBlock} testID="present-deductions">
+                <Eyebrow>{say('interview.present.deductions')}</Eyebrow>
+                <ScrollView style={{ maxHeight: 120 }} contentContainerStyle={{ gap: 6, paddingTop: space.sm }}>
+                  {view.chips.deductions.map((d) => (
+                    <Chip key={d.id} chip={{ ...d, type: 'deduction' }} selected={picked?.id === d.id} onPress={() => { tap(); setPicked(d); }} lines={2} />
+                  ))}
+                </ScrollView>
+              </View>
+            ) : null}
+            <View style={{ flex: 1 }}>
+              <Notebook
+                view={view} act={act} t={t}
+                mode={picking ? 'pick' : 'browse'} accept={['fact', 'evidence']}
+                onPick={picking ? (c: ChipView) => { tap(); setPicked(c); } : undefined}
+              />
+            </View>
+            {picking ? (
+              <View style={[s.fullFoot, { paddingBottom: Math.max(inset.bottom, space.md) }]}>
+                {picked ? (
+                  // the chosen item, lifted out of the notebook as an index card and tilted toward the table
+                  <Animated.View key={picked.id} entering={FadeInUp.duration(220).springify().damping(14)} style={s.card} testID="present-card">
+                    <View style={s.cardRule} />
+                    <Text style={s.cardSub}>{say('interview.w27.onTable')}</Text>
+                    <Text style={s.cardText} numberOfLines={2}>{picked.label}</Text>
+                    {tried.has(picked.id) ? <Text style={s.cardTried}>{say('interview.present.triedNote')}</Text> : null}
+                  </Animated.View>
+                ) : <Text style={s.warn}>{say('interview.present.warn')}</Text>}
+                <Button
+                  label={picked ? `${say('interview.present')} · ${minutes(say, cost)}` : say('interview.present.pick')}
+                  disabled={!picked}
+                  onPress={() => { if (picked) { const id = picked.id; setPicked(null); onPresent(id); } }}
+                  icon="evidence"
+                />
+              </View>
+            ) : null}
+          </Animated.View>
         ) : null}
       </View>
     </Modal>
@@ -142,10 +158,25 @@ const s = StyleSheet.create({
   },
   grip: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: color.border, marginBottom: space.md },
   head: { flexDirection: 'row', alignItems: 'center', marginBottom: space.md },
-  claim: { fontFamily: font.serif, fontSize: 16, lineHeight: 22, color: color.text, marginBottom: space.md },
-  full: { flex: 1, backgroundColor: color.bg, width: '100%', maxWidth: 760, alignSelf: 'center' },
-  fullHead: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border },
-  backRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 },
+  claim: { fontFamily: font.serifItalic, fontSize: 14.5, lineHeight: 20, color: color.amber },
+  drawerRoot: { flex: 1, backgroundColor: 'rgba(8,9,10,0.5)', justifyContent: 'flex-end' },
+  drawer: {
+    backgroundColor: color.bg, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, borderTopWidth: 1, borderColor: color.paperEdge,
+    width: '100%', maxWidth: 760, alignSelf: 'center', overflow: 'hidden',
+    shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 24, shadowOffset: { width: 0, height: -6 }, elevation: 16,
+  },
+  drawerTitle: { fontFamily: font.serif, fontSize: 20, lineHeight: 25, color: color.text, marginTop: 2 },
+  fullHead: { paddingHorizontal: space.lg, paddingTop: 2, paddingBottom: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border, gap: 4 },
+  backRow: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, alignSelf: 'flex-start' },
+  card: {
+    backgroundColor: color.paper, borderRadius: 2, paddingHorizontal: 14, paddingTop: 10, paddingBottom: 10, marginBottom: 2,
+    transform: [{ rotate: '-1.4deg' }, { translateY: -4 }], borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge,
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 12, shadowOffset: { width: 0, height: 8 }, elevation: 8,
+  },
+  cardRule: { position: 'absolute', left: 0, right: 0, top: 24, height: 1, backgroundColor: 'rgba(158,47,53,0.45)' },
+  cardSub: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 1.3, color: color.inkDim, textTransform: 'uppercase' },
+  cardText: { fontFamily: font.serif, fontSize: 16, lineHeight: 21, color: color.ink, marginTop: 6 },
+  cardTried: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.stamp, marginTop: 4 },
   backLabel: { fontFamily: font.sansMedium, fontSize: 14, color: color.text, flexShrink: 1 },
   fullHint: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 18, color: color.textDim, marginTop: space.xs },
   fullFoot: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.border, paddingHorizontal: space.lg, paddingTop: space.md, backgroundColor: color.bg, gap: space.sm },
