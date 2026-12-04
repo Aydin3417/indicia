@@ -1,9 +1,11 @@
 import { useEffect, useRef, type ComponentRef } from 'react';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useCoachAnchor, useCollapseOnScroll } from '../../../../src/features/desk/chrome';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import type { InvestigationView, LabOptionView, SceneView } from '../../../../shared/api';
-import { Button, Card, Eyebrow, Section, T, Tag, tap } from '../../../../src/components/ui';
+import { Button, Card, Eyebrow, Section, T, tap } from '../../../../src/components/ui';
 import { FaceCrop, Textured, useArtReady } from '../../../../src/art/components';
 import { labArt, sceneArt, type Layered } from '../../../../src/art';
 import { PlanThumb } from '../../../../src/art/fallback';
@@ -17,6 +19,10 @@ import { WaitCard } from '../../../../src/features/desk/WaitCard';
 import { labOrderFor } from '../../../../src/features/desk/labOrder';
 import { suspectChipMove } from '../../../../src/features/polish/logic';
 import { color, font, radius, space } from '../../../../src/theme/tokens';
+import { StreetPlan } from '../../../../src/features/desk/StreetPlan';
+import { M, PaperButton, PhotoCorners, Slip, Stopwatch, hand, typed } from '../../../../src/features/desk/materials';
+import { haptic } from '../../../../src/feel';
+import { playSound } from '../../../../src/sound';
 import { TeamMarks, TeamPanel } from '../../../../src/features/coop';
 
 /** Map tab: where you are, where you can go and what it costs, who can be seen now, and the lab bench. */
@@ -40,6 +46,14 @@ export default function MapTab() {
 
   const ended = view.phase !== 'investigating';
   const onScroll = useCollapseOnScroll();
+  // W27-B: a tag on the street plan scrolls the index below to its card
+  const placeY = useRef<Record<string, number>>({});
+  const placesY = useRef(0);
+  const toPlace = (id: string) => {
+    haptic('select');
+    const y = placeY.current[id];
+    if (y !== undefined) scroll.current?.scrollTo({ y: Math.max(0, placesY.current + y - 70), animated: true });
+  };
 
   return (
     <Textured name="desk" style={{ flex: 1 }}>
@@ -54,9 +68,12 @@ export default function MapTab() {
           }}
         />
       ) : null}
+      <StreetPlan view={view} t={t} onPick={toPlace} />
       <Where view={view} t={t} />
       {view.team ? <TeamPanel view={view} /> : null}
-      <Places view={view} t={t} />
+      <View onLayout={(e) => { placesY.current = e.nativeEvent.layout.y; }}>
+        <Places view={view} t={t} onCardY={(id, y) => { placeY.current[id] = y; }} />
+      </View>
       {ended ? null : <Around view={view} t={t} />}
       <View onLayout={(e) => { labY.current = e.nativeEvent.layout.y; if (labWanted.current && labY.current > 0) setTimeout(toLab, 30); }}>
         {/* a case with no lab work at all (the tutorial) does not show an empty bench */}
@@ -153,7 +170,6 @@ function ProsecutorBanner({ view, t }: { view: InvestigationView; t: Translate }
 function Where({ view, t }: { view: InvestigationView; t: Translate }) {
   return (
     <View style={{ marginTop: space.lg }} testID="map-where">
-      <Eyebrow>{view.case.caseNumber} · {view.case.title}</Eyebrow>
       <View style={s.whereRow}>
         <Icon name="pin" size={20} tint={color.burgundyBright} />
         <T v="title" style={{ flex: 1 }} numberOfLines={1}>{view.map.currentName}</T>
@@ -187,13 +203,14 @@ function zonesBadge(t: Translate, p: InvestigationView['map']['places'][number])
   return p.zonesLeft ? t('w10.map.unexamined', { n: p.zonesLeft }) : t('w10.map.done');
 }
 
-function Places({ view, t }: { view: InvestigationView; t: Translate }) {
+function Places({ view, t, onCardY }: { view: InvestigationView; t: Translate; onCardY?: (id: string, y: number) => void }) {
   const { run, pending } = useAction();
   const ended = view.phase !== 'investigating';
   const searchRef = useRef<ComponentRef<typeof View>>(null);
   const here = view.map.places.find((p) => p.here);
   useCoachAnchor('coach-scene', searchRef, !!here?.hasScene && !ended);
   const go = async (id: string, hasScene: boolean) => {
+    playSound('press');
     const r = await run(`travel:${id}`, 'travel', { locationId: id });
     if (r && hasScene) router.push(`/desk/${view.sessionId}/scene/${id}`);
   };
@@ -204,8 +221,8 @@ function Places({ view, t }: { view: InvestigationView; t: Translate }) {
   };
   return (
     <Section title={t('desk.map.places')}>
-      <View style={{ gap: space.sm }}>
-        {view.map.places.map((p) => {
+      <View style={{ gap: space.md }}>
+        {view.map.places.map((p, i) => {
           const cost = p.travelCost;
           const affordable = fits(view.clock, cost);
           const plate = plateOf(p.id);
@@ -218,63 +235,65 @@ function Places({ view, t }: { view: InvestigationView; t: Translate }) {
               </View>
             ) : null
           ) : (
-            <Button
-              compact
-              kind="secondary"
+            <PaperButton
               label={affordable ? t('desk.map.go', { cost: fmtCost(t, cost) }) : t('desk.noTime')}
               disabled={!affordable || ended}
               busy={pending === `travel:${p.id}`}
               onPress={() => go(p.id, p.hasScene)}
             />
           );
+          const tilt = ((i * 53) % 5 - 2) * 0.25;
           if (p.here && plate) {
-            // where you are: the plate large, as a print, with the search right under it
+            // where you are: the room's print large, pinned on a manila card under the lamp, the search right under it
             return (
-              <View key={p.id} style={s.hereCard} testID={`place-${p.id}`}>
-                <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`${p.name}. ${t('desk.map.search')}`} style={s.hereImg}>
-                  <PlateCrop plate={plate} width="100%" height="100%" />
-                  <View style={s.badgeRow} pointerEvents="none">
-                    {badge ? <Text style={[s.badge, p.zonesLeft ? s.badgeHot : null]}>{badge}</Text> : <View />}
-                    <Text style={[s.badge, s.badgeHere]}>{t('desk.map.here')}</Text>
+              <View key={p.id} onLayout={(e) => onCardY?.(p.id, e.nativeEvent.layout.y)} testID={`place-${p.id}`}>
+                <Slip tone="manila" tilt={-0.4} inner={s.hereCard}>
+                  <Pressable onPress={open} accessibilityRole="button" accessibilityLabel={`${p.name}. ${t('desk.map.search')}`} style={s.hereImg}>
+                    <PlateCrop plate={plate} width="100%" height="100%" />
+                    <PhotoCorners size={13} />
+                    <View style={s.badgeRow} pointerEvents="none">
+                      {badge ? <Text style={[s.badge, p.zonesLeft ? s.badgeHot : null]}>{badge}</Text> : <View />}
+                      <Text style={[s.badge, s.badgeHere]}>{t('desk.map.here')}</Text>
+                    </View>
+                  </Pressable>
+                  <View style={s.hereBody}>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={s.cardTitle} numberOfLines={1}>{p.name}</Text>
+                      <Text style={s.cardSummary} numberOfLines={2}>{p.summary}</Text>
+                      {view.team ? <TeamMarks marks={p.team} privatePlace={p.private} kind="place" /> : null}
+                    </View>
+                    {action}
                   </View>
-                </Pressable>
-                <View style={s.hereBody}>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <T v="heading" numberOfLines={1}>{p.name}</T>
-                    <T v="small" style={{ marginTop: 2 }} numberOfLines={2}>{p.summary}</T>
-                    {view.team ? <TeamMarks marks={p.team} privatePlace={p.private} kind="place" /> : null}
-                  </View>
-                  {action}
-                </View>
+                </Slip>
               </View>
             );
           }
           const closed = !p.here && (!affordable || ended);
           return (
-            <Card key={p.id} accent={p.here ? color.burgundyBright : undefined} style={s.placeCard}>
-              <View style={s.placeRow} testID={`place-${p.id}`}>
-                {plate ? (
-                  <View>
-                    <PlateCrop plate={plate} width={THUMB_W} height={THUMB_H} dim={closed} />
-                    {badge && p.zonesLeft ? <Text style={[s.badge, s.badgeHot, s.thumbBadge]} numberOfLines={1}>{p.zonesLeft}</Text> : null}
+            <View key={p.id} onLayout={(e) => onCardY?.(p.id, e.nativeEvent.layout.y)}>
+              <Slip tilt={tilt} inner={s.indexCard}>
+                <View style={s.indexRule} pointerEvents="none" />
+                <View style={s.placeRow} testID={`place-${p.id}`}>
+                  {plate ? (
+                    <View style={s.thumbPrint}>
+                      <PlateCrop plate={plate} width={THUMB_W} height={THUMB_H} dim={closed} />
+                      <PhotoCorners size={9} />
+                    </View>
+                  ) : null}
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={s.cardTitle} numberOfLines={2}>{p.name}</Text>
+                    <Text style={s.cardSummary} numberOfLines={plate ? 2 : 3}>{p.summary}</Text>
+                    {view.team ? <TeamMarks marks={p.team} privatePlace={p.private} kind="place" /> : null}
                   </View>
-                ) : null}
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <View style={s.rowBetween}>
-                    <T v="heading" style={{ flex: 1 }} numberOfLines={2}>{p.name}</T>
-                    {p.here ? <Tag label={t('desk.map.here')} tint={color.burgundyBright} /> : null}
-                  </View>
-                  <T v="small" style={{ marginTop: 2 }} numberOfLines={plate ? 1 : 2}>{p.summary}</T>
-                  {view.team ? <TeamMarks marks={p.team} privatePlace={p.private} kind="place" /> : null}
                 </View>
-              </View>
-              <View style={[s.rowBetween, { marginTop: space.sm }]}>
-                <T v="small" style={{ color: p.zonesLeft ? color.amber : color.textFaint, flexShrink: 1 }} numberOfLines={1}>
-                  {p.hasScene ? (badge ?? '') : t('desk.map.noScene')}
-                </T>
-                {action}
-              </View>
-            </Card>
+                <View style={[s.rowBetween, { marginTop: space.sm }]}>
+                  <Text style={[s.pencilNote, !p.zonesLeft && { color: M.graphite, opacity: 0.7 }]} numberOfLines={1}>
+                    {p.hasScene ? (badge ?? '') : t('desk.map.noScene')}
+                  </Text>
+                  {action}
+                </View>
+              </Slip>
+            </View>
           );
         })}
       </View>
@@ -308,13 +327,13 @@ function Around({ view, t }: { view: InvestigationView; t: Translate }) {
           };
           const cta = move === 'start' ? (cost ? t('desk.people.interview', { cost: fmtCost(t, cost) }) : t('desk.people.resume')) : null;
           return (
-            <Pressable key={p.id} style={({ pressed }) => [s.aroundItem, move !== 'people' && s.aroundLive, pressed && { opacity: 0.75 }]} onPress={go} disabled={pending === `chip:${p.id}`} accessibilityRole="button" accessibilityLabel={`${p.name}: ${a.text}${cta ? ` · ${cta}` : ''}`} testID={`around-${p.id}`}>
-              <FaceCrop id={p.id} size={36} stage={p.composure} initials={p.initials} tone={p.portraitTone} ring={a.now ? color.greenBright : undefined} />
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={s.aroundName} numberOfLines={1}>{p.name.split(' ')[0]}</Text>
-                <Text style={[s.aroundWhen, a.now && { color: color.greenBright }]} numberOfLines={cta ? 1 : 2}>{a.text}</Text>
-                {cta ? <Text style={s.aroundCta} numberOfLines={1}>{cta}</Text> : null}
+            <Pressable key={p.id} style={({ pressed }) => [s.aroundItem, move !== 'people' && s.aroundLive, pressed && { opacity: 0.8 }]} onPress={go} disabled={pending === `chip:${p.id}`} accessibilityRole="button" accessibilityLabel={`${p.name}: ${a.text}${cta ? ` · ${cta}` : ''}`} testID={`around-${p.id}`}>
+              <View style={s.aroundHead}>
+                <FaceCrop id={p.id} size={34} stage={p.composure} initials={p.initials} tone={p.portraitTone} ring={a.now ? color.greenBright : undefined} />
+                <Text style={s.aroundName} numberOfLines={2}>{p.name.split(' ')[0]}</Text>
               </View>
+              <Text style={[s.aroundWhen, a.now && { color: '#3E5A40' }]} numberOfLines={2}>{a.text}</Text>
+              {cta ? <Text style={s.aroundCta} numberOfLines={2}>{cta}</Text> : null}
             </Pressable>
           );
         })}
@@ -339,53 +358,84 @@ function LabBench({ view, t }: { view: InvestigationView; t: Translate }) {
   const full = lab.running >= lab.slots;
   const closed = view.phase === 'closed' || view.phase === 'finale';
 
+  const send = (o: LabOptionView) => {
+    // tearing the request slip off the pad
+    playSound('press');
+    haptic('light');
+    return run(`lab:${o.id}`, 'lab', { analysisId: o.id });
+  };
+
   return (
     <Section title={t('desk.lab.title')} right={<T v="small">{t('desk.lab.free')}</T>}>
       <View style={s.slots}>
-        {slots.map((job, i) => (
-          <View key={i} style={[s.slot, job && s.slotBusy]} testID={`lab-slot-${i}`}>
-            <Eyebrow>{t('desk.lab.slot', { n: i + 1 })}</Eyebrow>
-            {job ? (
-              <>
-                <T v="small" style={{ color: color.text, marginTop: 4 }} numberOfLines={2}>{job.name}</T>
-                <Text style={s.countdown}>{fmtMinutes(t, job.minutesLeft)}</Text>
-                <T v="small">{t('desk.lab.readyAt', { at: fmtGameTime(t, job.readyAt, clock.day) })}</T>
-              </>
-            ) : <T v="small" style={{ marginTop: 4, color: color.textFaint }}>{t('desk.lab.empty')}</T>}
-          </View>
-        ))}
+        {slots.map((job, i) => {
+          const total = job ? (job.readyAt.day === job.submitted.day ? job.readyAt.minute - job.submitted.minute : job.minutesLeft + 60) : 0;
+          const frac = job && total > 0 ? 1 - job.minutesLeft / total : 0;
+          return (
+            <View key={i} style={s.tray} testID={`lab-slot-${i}`}>
+              <View style={s.trayLip} pointerEvents="none" />
+              <TubeRack filled={!!job} />
+              <Text style={s.trayLabel}>{t('w27b.lab.tray', { n: i + 1 })}</Text>
+              {job ? (
+                <Animated.View entering={FadeInDown.duration(260)} style={{ marginTop: 6 }}>
+                  <Slip tilt={i % 2 ? 1.2 : -1.4} edge="torn" inner={s.request}>
+                    <Text style={s.requestHead}>{t('w27b.lab.request')}</Text>
+                    <Text style={s.requestName} numberOfLines={2}>{job.name}</Text>
+                    <View style={s.requestRow}>
+                      <Stopwatch size={26} frac={frac} />
+                      <View style={{ flex: 1, minWidth: 0 }}>
+                        <Text style={s.countdown}>{fmtMinutes(t, job.minutesLeft)}</Text>
+                        <Text style={s.requestAt} numberOfLines={1}>{t('desk.lab.readyAt', { at: fmtGameTime(t, job.readyAt, clock.day) })}</Text>
+                      </View>
+                    </View>
+                  </Slip>
+                </Animated.View>
+              ) : <Text style={s.awaiting}>{t('w27b.lab.awaiting')}</Text>}
+            </View>
+          );
+        })}
       </View>
 
       {ready.length ? (
-        <Card accent={color.amber} style={{ marginTop: space.md }}>
-          <Eyebrow tint={color.amber}>{t('desk.lab.readyTitle', { n: ready.length })}</Eyebrow>
-          {ready.map((j) => <T key={j.analysisId} v="body" style={{ marginTop: 4 }}>{j.name}</T>)}
-          <Button label={t('desk.lab.collectAll')} icon="check" onPress={() => run('collect', 'lab/collect', {})} busy={pending === 'collect'} style={{ marginTop: space.md }} disabled={closed} />
-        </Card>
+        <Animated.View entering={FadeInDown.duration(300)} style={{ marginTop: space.lg }}>
+          <Slip tone="telegram" edge="perf" inner={{ padding: space.md }}>
+            <Text style={s.requestHead}>{t('w27b.lab.result')} · {t('desk.lab.readyTitle', { n: ready.length })}</Text>
+            {ready.map((j) => <Text key={j.analysisId} style={[s.requestName, { fontSize: 15, marginTop: 4 }]}>{j.name}</Text>)}
+            <Button label={t('desk.lab.collectAll')} icon="check" onPress={() => run('collect', 'lab/collect', {})} busy={pending === 'collect'} style={{ marginTop: space.md }} disabled={closed} />
+          </Slip>
+        </Animated.View>
       ) : null}
 
-      <Eyebrow style={{ marginTop: space.lg, marginBottom: space.sm }}>{t('desk.lab.send')}</Eyebrow>
+      <Eyebrow style={{ marginTop: space.xl, marginBottom: space.sm }}>{t('desk.lab.send')}</Eyebrow>
       {available.length === 0 ? <T v="bodyDim">{t('desk.lab.nothing')}</T> : null}
-      <View style={{ gap: space.sm }}>
-        {available.map((o) => (
-          <View key={o.id} style={s.labRow}>
-            <View style={{ flex: 1, minWidth: 0 }}>
+      <View style={{ gap: space.md }}>
+        {available.map((o, k) => (
+          <Slip key={o.id} tilt={k % 2 ? 0.35 : -0.3} inner={s.labSlip}>
+            <View style={s.labSlipBody}>
               <View style={s.labTitleRow}>
-                <T v="heading" numberOfLines={2} style={{ flexShrink: 1 }}>{o.name}</T>
-                {labOrder.fresh.includes(o.id) ? <Tag label={t('desk.lab.new')} tint={color.amber} /> : null}
+                <Text style={[s.cardTitle, { flexShrink: 1 }]} numberOfLines={2}>{o.name}</Text>
+                {labOrder.fresh.includes(o.id) ? <Text style={s.freshMark}>{t('desk.lab.new')}</Text> : null}
               </View>
-              <T v="small" numberOfLines={1}>{o.evidence}</T>
-              <T v="small" style={{ color: color.amber, marginTop: 2 }}>{t('desk.lab.resultIn', { time: fmtMinutes(t, o.minutes) })}</T>
+              <Text style={s.labEvidence} numberOfLines={1}>{o.evidence}</Text>
+              <Text style={s.pencilNote}>{t('desk.lab.resultIn', { time: fmtMinutes(t, o.minutes) })}</Text>
             </View>
-            <Button
-              compact
-              kind="secondary"
-              label={full ? t('desk.lab.full') : t('desk.lab.submit')}
-              disabled={full || view.phase !== 'investigating'}
-              busy={pending === `lab:${o.id}`}
-              onPress={() => run(`lab:${o.id}`, 'lab', { analysisId: o.id })}
-            />
-          </View>
+            {/* the stub you tear off and send: dotted tear line, then the stub */}
+            <View style={s.tearLine} pointerEvents="none" />
+            <Pressable
+              onPress={() => send(o)}
+              disabled={full || view.phase !== 'investigating' || pending === `lab:${o.id}`}
+              accessibilityRole="button"
+              accessibilityLabel={full ? t('desk.lab.full') : t('desk.lab.submit')}
+              style={({ pressed }) => [s.stub, pressed && { transform: [{ translateX: 2 }, { rotate: '2deg' }] }, (full || view.phase !== 'investigating') && { opacity: 0.4 }]}
+            >
+              {full ? <Text style={s.stubSmall}>{t('desk.lab.full')}</Text> : (
+                <>
+                  <Text style={s.stubText}>{pending === `lab:${o.id}` ? '…' : t('w27b.lab.send')}</Text>
+                  <Text style={s.stubSmall}>{t('w27b.lab.sendFree')}</Text>
+                </>
+              )}
+            </Pressable>
+          </Slip>
         ))}
       </View>
       {full && available.length ? <T v="small" style={{ marginTop: space.sm, color: color.amber }}>{t('desk.lab.fullNote')}</T> : null}
@@ -408,17 +458,29 @@ function LabBench({ view, t }: { view: InvestigationView; t: Translate }) {
         <View style={{ marginTop: space.lg, gap: space.sm }}>
           <Eyebrow>{t('desk.lab.results')}</Eyebrow>
           {done.map((o) => (
-            <View key={o.id} style={s.doneRow}>
+            <Slip key={o.id} tone="carbon" inner={s.doneRow}>
               {labArt(o.id, o.discipline) ? <Image source={labArt(o.id, o.discipline)!.src} style={s.doneThumb} resizeMode="cover" /> : null}
               <View style={{ flex: 1, minWidth: 0 }}>
-                <T v="heading">{o.name}</T>
-                {o.conclusion ? <T v="small" style={{ marginTop: 2 }} numberOfLines={3}>{o.conclusion}</T> : null}
+                <Text style={s.cardTitle}>{o.name}</Text>
+                {o.conclusion ? <Text style={[s.cardSummary, { marginTop: 2 }]} numberOfLines={3}>{o.conclusion}</Text> : null}
               </View>
-            </View>
+            </Slip>
           ))}
         </View>
       ) : null}
     </Section>
+  );
+}
+
+/** A rack of three test tubes on the tray; amber liquid in them while a job runs. */
+function TubeRack({ filled }: { filled: boolean }) {
+  return (
+    <Svg width={56} height={30} viewBox="0 0 56 30" style={{ position: 'absolute', right: 8, top: 8 }}>
+      {[10, 24, 38].map((x, i) => (
+        <Path key={x} d={`M${x} 2 v20 a4 4 0 0 0 8 0 v-20`} fill={filled && i < 2 ? 'rgba(200,160,90,0.35)' : 'rgba(220,230,235,0.06)'} stroke="rgba(220,230,235,0.5)" strokeWidth={0.9} />
+      ))}
+      <Rect x={4} y={14} width={48} height={4} rx={1} fill={M.brassLo} />
+    </Svg>
   );
 }
 
@@ -429,23 +491,56 @@ function Sergeant({ view, t }: { view: InvestigationView; t: Translate }) {
   const affordable = fits(clock, hints.cost);
   return (
     <Section title={t('desk.hint.title')}>
-      {hints.used.map((h, i) => (
-        <View key={i} style={s.hint}><Icon name="bulb" size={16} tint={color.amber} /><T v="bodyDim" style={{ flex: 1 }}>{h}</T></View>
-      ))}
-      {view.phase === 'investigating' ? (
-        hints.available ? (
-          <Button
-            kind="secondary"
-            icon="bulb"
-            label={affordable ? t('desk.hint.ask', { cost: fmtCost(t, hints.cost) }) : t('desk.noTime')}
-            disabled={!affordable}
-            busy={pending === 'hint'}
-            onPress={() => run('hint', 'hint')}
-            style={{ marginTop: hints.used.length ? space.sm : 0 }}
-          />
-        ) : <T v="small">{t('desk.hint.none')}</T>
-      ) : null}
+      <View style={s.sgtRow}>
+        <SergeantBust />
+        <View style={{ flex: 1, minWidth: 0, gap: space.sm }}>
+          {hints.used.length ? <Text style={s.sgtSays}>{t('w27b.sgt.says')}</Text> : null}
+          {hints.used.map((h, i) => (
+            <Slip key={i} tilt={i % 2 ? 0.6 : -0.8} inner={s.sgtSlip}>
+              <Text style={s.sgtLine}>{h}</Text>
+            </Slip>
+          ))}
+          {view.phase === 'investigating' ? (
+            hints.available ? (
+              <PaperButton
+                filled
+                label={affordable ? t('w27b.sgt.ask') : t('desk.noTime')}
+                sub={affordable ? fmtCost(t, hints.cost) : undefined}
+                accessibilityLabel={affordable ? t('desk.hint.ask', { cost: fmtCost(t, hints.cost) }) : t('desk.noTime')}
+                disabled={!affordable}
+                busy={pending === 'hint'}
+                onPress={() => run('hint', 'hint')}
+                style={{ alignSelf: 'flex-start' }}
+              />
+            ) : <Text style={s.sgtQuiet}>{t('desk.hint.none')}</Text>
+          ) : null}
+        </View>
+      </View>
     </Section>
+  );
+}
+
+/** The desk sergeant in ink: a peaked cap, a moustache, a mug at his elbow (no painted portrait exists for him). */
+function SergeantBust() {
+  return (
+    <Svg width={64} height={78} viewBox="0 0 64 78">
+      <Circle cx={32} cy={40} r={30} fill="rgba(255,190,96,0.10)" />
+      {/* shoulders */}
+      <Path d="M6 78 C8 60, 20 54, 32 54 C44 54, 56 60, 58 78 Z" fill="#26303A" stroke="#0E1216" strokeWidth={1} />
+      <Path d="M24 56 L32 66 L40 56" stroke="#C9B27A" strokeWidth={1.2} fill="none" />
+      {/* head */}
+      <Path d="M20 36 C20 24, 44 24, 44 36 C44 47, 39 54, 32 54 C25 54, 20 47, 20 36 Z" fill="#C7A585" stroke="#3A2A1E" strokeWidth={1} />
+      {/* cap */}
+      <Path d="M16 27 C18 15, 46 15, 48 27 Z" fill="#1B2430" stroke="#0E1216" strokeWidth={1} />
+      <Path d="M17 27 L47 27 L50 31 C40 33, 24 33, 14 31 Z" fill="#11161C" />
+      <Circle cx={32} cy={21} r={2.2} fill="#C9B27A" />
+      {/* eyes in the cap's shadow, the moustache */}
+      <Path d="M25 37 h4 M35 37 h4" stroke="#2A1D15" strokeWidth={1.4} strokeLinecap="round" />
+      <Path d="M26 45 C29 43, 31 44, 32 45 C33 44, 35 43, 38 45" stroke="#4A3626" strokeWidth={2} fill="none" strokeLinecap="round" />
+      {/* the mug */}
+      <Rect x={50} y={62} width={10} height={12} rx={1.5} fill="#E9E2D0" stroke="#3A342C" strokeWidth={0.8} />
+      <Path d="M60 65 c3 0 3 6 0 6" stroke="#3A342C" strokeWidth={0.8} fill="none" />
+    </Svg>
   );
 }
 
@@ -472,40 +567,65 @@ function Diary({ view, t }: { view: InvestigationView; t: Translate }) {
 const s = StyleSheet.create({
   page: { paddingHorizontal: space.lg, paddingBottom: space.xxxl, maxWidth: 760, width: '100%', alignSelf: 'center' },
   whereRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
-  hereCard: { borderRadius: radius.sm, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, backgroundColor: color.surface, borderLeftWidth: 2, borderLeftColor: color.burgundyBright },
-  hereImg: { width: '100%', aspectRatio: 16 / 9, overflow: 'hidden' },
-  hereBody: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md },
+  hereCard: { padding: 8, paddingBottom: 0 },
+  hereImg: { width: '100%', aspectRatio: 16 / 9, overflow: 'hidden', borderWidth: 3, borderColor: '#F1ECDF' },
+  hereBody: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, paddingHorizontal: 4 },
+  cardTitle: { fontFamily: font.serifBold, fontSize: 17, lineHeight: 21, color: color.ink },
+  cardSummary: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 17, color: color.inkDim, marginTop: 2 },
+  pencilNote: { ...hand, fontSize: 14, lineHeight: 18, color: M.pencilRed, flexShrink: 1 },
   plateBox: { overflow: 'hidden', backgroundColor: color.elevated, borderRadius: radius.sm },
   plateImg: { position: 'absolute', left: 0, right: 0, top: '-12%', width: '100%', height: '124%' },
   plateDim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(12,13,14,0.55)' },
   badgeRow: { position: 'absolute', left: space.sm, right: space.sm, bottom: space.sm, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
   badge: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 0.8, color: color.text, backgroundColor: 'rgba(14,15,16,0.82)', paddingHorizontal: 7, paddingVertical: 3, borderRadius: radius.sm, overflow: 'hidden', textTransform: 'uppercase' },
   badgeHot: { color: color.amber },
-  badgeHere: { color: color.burgundyBright, borderWidth: 1, borderColor: color.burgundyBright },
-  thumbBadge: { position: 'absolute', right: 4, bottom: 4, paddingHorizontal: 5, paddingVertical: 1 },
-  placeCard: { paddingVertical: space.sm + 2, paddingHorizontal: space.sm + 2 },
-  placeRow: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
-  placeHead: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
+  badgeHere: { color: '#F3E3D3', backgroundColor: 'rgba(120,40,44,0.9)', borderWidth: 1, borderColor: '#E7A3A0', transform: [{ rotate: '-3deg' }] },
+  indexCard: { paddingVertical: space.md, paddingHorizontal: space.md },
+  indexRule: { position: 'absolute', left: 0, right: 0, top: 6, height: 1, backgroundColor: 'rgba(160,60,60,0.35)' },
+  thumbPrint: { borderWidth: 3, borderColor: '#F6F2E8', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, transform: [{ rotate: '-1.5deg' }] },
+  placeRow: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start', marginTop: 4 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
   aroundGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   aroundItem: {
-    flexDirection: 'row', alignItems: 'center', gap: space.sm, width: '48.5%', padding: space.sm,
-    borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, backgroundColor: color.surface,
+    width: '48.5%', padding: space.sm, gap: 4, borderRadius: 2, backgroundColor: '#D9C79F',
+    borderTopWidth: 3, borderTopColor: '#C4AE80', shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 4, shadowOffset: { width: 0, height: 2 },
   },
-  aroundLive: { borderColor: 'rgba(154,174,155,0.45)' },
-  aroundName: { fontFamily: font.sansMedium, fontSize: 13, color: color.text },
-  aroundCta: { fontFamily: font.monoMedium, fontSize: 10.5, letterSpacing: 0.3, color: color.amber, marginTop: 2 },
-  aroundWhen: { fontFamily: font.sans, fontSize: 11, lineHeight: 14, color: color.textDim, marginTop: 1 },
+  aroundLive: { borderTopColor: '#6E8A6F' },
+  aroundHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  aroundName: { flex: 1, fontFamily: font.serifBold, fontSize: 15, lineHeight: 18, color: color.ink },
+  aroundCta: { fontFamily: font.monoMedium, fontSize: 11, lineHeight: 14, letterSpacing: 0.2, color: color.stamp },
+  aroundWhen: { fontFamily: font.sans, fontSize: 11.5, lineHeight: 15, color: color.inkDim },
   slots: { flexDirection: 'row', gap: space.sm },
-  slot: { flex: 1, minHeight: 92, padding: space.md, borderWidth: 1, borderStyle: 'dashed', borderColor: color.border, borderRadius: radius.md },
-  slotBusy: { borderStyle: 'solid', borderColor: color.amber, backgroundColor: color.surface },
-  countdown: { fontFamily: font.monoMedium, fontSize: 18, color: color.amber, marginTop: 6 },
+  tray: {
+    flex: 1, minHeight: 150, padding: 10, borderRadius: 8, backgroundColor: '#2B302F', borderWidth: 1, borderColor: '#151817',
+    shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 6, shadowOffset: { width: 0, height: 3 },
+  },
+  trayLip: { position: 'absolute', left: 4, right: 4, top: 4, bottom: 4, borderRadius: 6, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  trayLabel: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.4, color: '#9AA3A0', textTransform: 'uppercase' },
+  awaiting: { ...hand, fontSize: 15, color: 'rgba(214,206,190,0.55)', marginTop: 40 },
+  request: { paddingHorizontal: 8, paddingTop: 8, paddingBottom: 8 },
+  requestHead: { ...typed, fontSize: 9.5, letterSpacing: 1.2, color: M.pencilRed, textTransform: 'uppercase' },
+  requestName: { fontFamily: font.serifBold, fontSize: 13, lineHeight: 16, color: color.ink, marginTop: 2 },
+  requestRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
+  requestAt: { ...typed, fontSize: 10, color: color.inkDim },
+  countdown: { fontFamily: font.monoMedium, fontSize: 14, color: color.stamp },
   labTitleRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
-  labRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.borderSoft },
+  labSlip: { flexDirection: 'row', alignItems: 'stretch', paddingLeft: space.md },
+  labSlipBody: { flex: 1, minWidth: 0, paddingVertical: space.md, paddingRight: space.sm },
+  labEvidence: { ...typed, fontSize: 11, color: color.inkDim, marginTop: 2 },
+  freshMark: { ...hand, fontSize: 13, color: M.pencilRed, borderWidth: 1, borderColor: M.pencilRed, borderRadius: 10, paddingHorizontal: 6, transform: [{ rotate: '-4deg' }] },
+  tearLine: { width: 0, borderLeftWidth: 1.5, borderStyle: 'dashed', borderColor: 'rgba(30,29,27,0.4)', marginVertical: 6 },
+  stub: { width: 74, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 6 },
+  stubText: { fontFamily: font.monoMedium, fontSize: 13, letterSpacing: 1, color: color.stamp, textTransform: 'uppercase' },
+  stubSmall: { fontFamily: font.mono, fontSize: 10, color: color.inkDim, textAlign: 'center' },
   lockedRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
-  doneRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, paddingLeft: space.md, borderLeftWidth: 2, borderLeftColor: color.green },
-  doneThumb: { width: 48, height: 48, borderRadius: 2, backgroundColor: color.paper },
-  hint: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', marginBottom: space.sm },
+  doneRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.md, padding: space.md },
+  doneThumb: { width: 48, height: 48, borderRadius: 2, backgroundColor: color.paper, borderWidth: 2, borderColor: '#F6F2E8' },
+  sgtRow: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
+  sgtSays: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 0.4, color: color.textFaint },
+  sgtSlip: { paddingHorizontal: space.md, paddingVertical: space.sm },
+  sgtLine: { ...hand, fontSize: 15.5, lineHeight: 21, color: M.inkBlue },
+  sgtQuiet: { ...hand, fontSize: 15, color: color.textDim },
   linkRow: {
     flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, marginTop: space.sm,
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.borderSoft,

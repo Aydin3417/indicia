@@ -8,7 +8,6 @@ import { router } from 'expo-router';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming, FadeOutUp, FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { InvestigationView } from '../../../shared/api';
-import { Icon } from '../../components/Icon';
 import { tap } from '../../components/ui';
 import { fmtMinutes, useT } from '../../i18n';
 import { useFeelCue } from '../../feel';
@@ -18,6 +17,8 @@ import { useChrome } from './chrome';
 import { starChipParts } from './starChip';
 import { usePrefs } from '../../state/prefs';
 import { color, font, radius, space } from '../../theme/tokens';
+import Svg, { Circle, Rect } from 'react-native-svg';
+import { ClockFace, FlipDigits, M, toMinutes } from './materials';
 
 /** Lab countdown in the strip: "3:30" (hours:minutes). */
 const countdown = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -84,25 +85,30 @@ export function TopStrip({ view }: { view: InvestigationView }) {
   // the bare time left (the bar under it says "left"; "4 sa 40 dk kaldı" did not fit beside the star chip at 375 pt)
   const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : fmtMinutes(t, clock.remainingToday);
 
+  const nowMin = toMinutes(clock.timeLabel);
+  const dayMinutes = clock.minutesPerDay || 480;
   return (
-    <View style={[s.wrap, { paddingTop: inset.top + (collapsed ? 4 : 6), paddingBottom: collapsed ? 4 : space.sm }]} testID="desk-strip">
+    <View style={[s.wrap, { paddingTop: inset.top + (collapsed ? 4 : 6), paddingBottom: collapsed ? 5 : space.sm + 1 }]} testID="desk-strip">
+      {/* W27-B: one brass-and-bakelite desk rail instead of four grey boxes; the brass edge runs under it */}
+      <View style={s.rail} pointerEvents="none" />
       <View style={[s.row, { height: collapsed ? 34 : 44 }]}>
         <Pressable
           onPress={onClock}
-          style={({ pressed }) => [s.clock, dayOver && s.clockOver, { opacity: pressed ? 0.75 : 1 }]}
+          style={({ pressed }) => [s.clock, dayOver && s.clockOver, { opacity: pressed ? 0.8 : 1 }]}
           accessibilityRole="button"
           accessibilityLabel={t('desk.strip.a11yClock', { d: clock.day, n: clock.days, time: clock.timeLabel, left: fmtMinutes(t, clock.remainingToday) })}
           testID="strip-clock"
         >
+          {collapsed ? null : <ClockFace minutes={nowMin} size={30} arc={{ from: toMinutes(clock.dayStart), to: toMinutes(clock.dayStart) + dayMinutes }} />}
           <View>
             {collapsed ? null : <Text style={s.day} numberOfLines={1}>{t('desk.strip.day', { d: clock.day, n: clock.days })}</Text>}
-            <Animated.Text style={[s.time, collapsed && { fontSize: 15 }, timeStyle]}>{clock.timeLabel}</Animated.Text>
+            <Animated.View style={timeStyle}>
+              <FlipDigits text={clock.timeLabel} size={collapsed ? 12 : 14} />
+            </Animated.View>
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={[s.left, dayOver && { color: color.text }]} numberOfLines={1}>{leftText}</Text>
-            {collapsed ? null : (
-              <View style={s.bar}><View style={[s.barFill, { width: `${Math.max(0, Math.min(1, frac)) * 100}%` }, frac < 0.2 && { backgroundColor: color.burgundyBright }]} /></View>
-            )}
+            {collapsed ? null : <DayRule frac={frac} hours={Math.round(dayMinutes / 60)} />}
           </View>
           {spent && spent.cost > 0 ? (
             <Animated.Text key={spent.seq} entering={FadeIn.duration(120)} exiting={FadeOutUp.duration(400)} style={s.spent}>
@@ -115,13 +121,13 @@ export function TopStrip({ view }: { view: InvestigationView }) {
 
         <Pressable
           onPress={() => { tap(); router.navigate(`${base}?focus=lab&at=${Date.now()}`); }}
-          style={({ pressed }) => [s.lab, lab.ready > 0 && s.labReady, { opacity: pressed ? 0.75 : 1 }]}
+          style={({ pressed }) => [s.lab, lab.ready > 0 && s.labReady, { opacity: pressed ? 0.8 : 1 }]}
           accessibilityRole="button"
           accessibilityLabel={t('desk.strip.a11yLab', { running: lab.running, slots: lab.slots, ready: lab.ready })}
           testID="strip-lab"
         >
-          <Icon name="lab" size={15} tint={lab.ready > 0 ? color.amber : lab.running ? color.text : color.textFaint} />
-          <Text style={[s.labText, lab.ready > 0 && { color: color.amber }]} numberOfLines={1}>
+          <Canister fill={lab.ready > 0 ? 1 : lab.slots ? lab.running / lab.slots : 0} ready={lab.ready > 0} small={collapsed} />
+          <Text style={[s.labText, lab.ready > 0 && { color: M.brassHi }]} numberOfLines={1}>
             {lab.ready > 0 ? (collapsed ? String(lab.ready) : t('desk.strip.labReady', { n: lab.ready }))
               : nextLab ? countdown(nextLab.minutesLeft)
               : `${lab.running}/${lab.slots}`}
@@ -130,12 +136,12 @@ export function TopStrip({ view }: { view: InvestigationView }) {
 
         <Pressable
           onPress={() => { tap(); router.push(`${base}/finale`); }}
-          style={({ pressed }) => [s.gavel, waiting && s.gavelHot, { opacity: pressed ? 0.75 : 1 }]}
+          style={({ pressed }) => [s.gavel, waiting && s.gavelHot, { opacity: pressed ? 0.8 : 1 }]}
           accessibilityRole="button"
           accessibilityLabel={t('desk.strip.a11yFinale')}
           testID="strip-finale"
         >
-          <Icon name="gavel" size={17} tint={waiting ? color.text : color.textDim} />
+          <Door hot={waiting} small={collapsed} />
         </Pressable>
       </View>
       {/* W24-N (W24-P's leftover): the star's line hangs under the strip over the page instead of pushing the page
@@ -149,6 +155,53 @@ export function TopStrip({ view }: { view: InvestigationView }) {
   );
 }
 
+/** The working day as a ruled strip: an hour tick per hour, the spent part shaded in graphite, a pencil tick at now. */
+function DayRule({ frac, hours }: { frac: number; hours: number }) {
+  const used = 1 - Math.max(0, Math.min(1, frac));
+  const low = frac < 0.2;
+  return (
+    <View style={s.rule}>
+      <View style={[s.ruleUsed, { width: `${used * 100}%` }]} />
+      {Array.from({ length: Math.max(1, hours) - 1 }, (_, i) => (
+        <View key={i} style={[s.ruleTick, { left: `${((i + 1) / Math.max(1, hours)) * 100}%` }]} />
+      ))}
+      <View style={[s.pencil, { left: `${used * 100}%` }, low && { backgroundColor: M.pencilRed }]} />
+    </View>
+  );
+}
+
+/** The lab as a pneumatic-tube canister: glass between brass caps, filling with each job on the bench. */
+function Canister({ fill, ready, small }: { fill: number; ready: boolean; small?: boolean }) {
+  const H = small ? 16 : 22;
+  const W = H * 0.55;
+  const inner = H - 8;
+  const level = Math.max(0, Math.min(1, fill)) * inner;
+  return (
+    <Svg width={W} height={H} viewBox={`0 0 ${W} ${H}`}>
+      <Rect x={1.5} y={3} width={W - 3} height={H - 6} rx={1.5} fill="rgba(200,220,230,0.08)" stroke="rgba(220,230,235,0.45)" strokeWidth={0.8} />
+      {level > 0 ? <Rect x={2.5} y={4 + inner - level} width={W - 5} height={level} rx={1} fill={ready ? M.brassHi : 'rgba(184,154,98,0.65)'} /> : null}
+      <Rect x={0.5} y={0.5} width={W - 1} height={3.2} rx={1} fill={M.brass} />
+      <Rect x={0.5} y={H - 3.7} width={W - 1} height={3.2} rx={1} fill={M.brassLo} />
+    </Svg>
+  );
+}
+
+/** The prosecutor's door: a panelled door with a brass plate; it glows burgundy once the case waits on her. */
+function Door({ hot, small }: { hot: boolean; small?: boolean }) {
+  const H = small ? 20 : 26;
+  const W = H * 0.68;
+  const line = hot ? 'rgba(255,200,200,0.35)' : 'rgba(227,200,142,0.25)';
+  return (
+    <Svg width={W} height={H} viewBox="0 0 17 25">
+      <Rect x={1} y={1} width={15} height={23.5} rx={0.8} fill={hot ? '#5A2328' : '#2A211B'} stroke={hot ? '#C66E73' : M.brassLo} strokeWidth={1} />
+      <Rect x={3.3} y={9} width={10.4} height={6.5} rx={0.4} fill="none" stroke={line} strokeWidth={0.7} />
+      <Rect x={3.3} y={17} width={10.4} height={5.5} rx={0.4} fill="none" stroke={line} strokeWidth={0.7} />
+      <Rect x={4.2} y={3.2} width={8.6} height={3.6} rx={0.5} fill={M.brass} />
+      <Circle cx={13.2} cy={14.5} r={0.95} fill={M.brassHi} />
+    </Svg>
+  );
+}
+
 /** The Clock star folded into the strip (wave 10): "★ 06:15", the latest moment to see the prosecutor and keep it. */
 function StarChip({ view, open, onToggle }: { view: InvestigationView; open: boolean; onToggle: () => void }) {
   const t = useT();
@@ -159,7 +212,7 @@ function StarChip({ view, open, onToggle }: { view: InvestigationView; open: boo
   return (
     <Pressable
       onPress={onToggle}
-      style={({ pressed }) => [s.starChip, open && { borderColor: color.amber }, { opacity: pressed ? 0.75 : star.state === 'lost' ? 0.6 : 1 }]}
+      style={({ pressed }) => [s.starChip, open && { borderColor: M.brassHi }, { opacity: pressed ? 0.8 : star.state === 'lost' ? 0.6 : 1 }]}
       accessibilityRole="button"
       accessibilityState={{ expanded: open }}
       accessibilityLabel={[t('w10.star.a11y'), caption, main.replace(/^[★☆]\s*/, '')].filter(Boolean).join(': ')}
@@ -203,26 +256,29 @@ function StarLine({ view, teach, onLearn }: { view: InvestigationView; teach?: b
 }
 
 const s = StyleSheet.create({
-  wrap: { backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border, paddingHorizontal: space.md, zIndex: 30, elevation: 30 },
+  wrap: { backgroundColor: M.bakelite, paddingHorizontal: space.md, zIndex: 30, elevation: 30, shadowColor: '#000', shadowOpacity: 0.6, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
+  // the brass edge of the rail: a lit top line over a dark bevel
+  rail: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, borderTopWidth: 1, borderTopColor: M.brassHi, backgroundColor: M.brassLo, opacity: 0.9 },
   drop: { position: 'absolute', top: '100%', left: space.md, right: space.md, zIndex: 30, elevation: 30 },
   row: { flexDirection: 'row', alignItems: 'stretch', gap: 6, maxWidth: 760, width: '100%', alignSelf: 'center' },
   clock: {
-    flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: space.sm,
-    borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, backgroundColor: color.surface, minWidth: 0,
+    flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 7,
+    borderWidth: 1, borderColor: '#3A2E24', borderRadius: radius.md, backgroundColor: M.bakeliteHi, minWidth: 0,
   },
   clockOver: { borderColor: color.burgundyBright, backgroundColor: color.burgundyDeep },
-  day: { fontFamily: font.mono, fontSize: 9, letterSpacing: 1, color: color.textFaint, textTransform: 'uppercase', marginBottom: -2 },
-  time: { fontFamily: font.monoMedium, fontSize: 16, lineHeight: 20, color: color.text, letterSpacing: 0.2 },
-  bar: { height: 3, backgroundColor: color.border, borderRadius: 2, overflow: 'hidden', marginTop: 4 },
-  barFill: { height: 3, backgroundColor: color.greenBright },
-  left: { fontFamily: font.sans, fontSize: 11.5, color: color.textDim },
-  spent: { position: 'absolute', right: 8, top: 2, fontFamily: font.monoMedium, fontSize: 11, color: color.amber },
+  day: { fontFamily: font.mono, fontSize: 8.5, letterSpacing: 1, color: M.brass, textTransform: 'uppercase', marginBottom: 1 },
+  rule: { height: 6, marginTop: 5, backgroundColor: '#D9D0BA', borderRadius: 1, overflow: 'hidden' },
+  ruleUsed: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(75,73,67,0.45)' },
+  ruleTick: { position: 'absolute', top: 0, width: StyleSheet.hairlineWidth, height: 3, backgroundColor: '#5A5448' },
+  pencil: { position: 'absolute', top: -1, width: 2, height: 8, marginLeft: -1, backgroundColor: '#2B2925', transform: [{ rotate: '8deg' }] },
+  left: { fontFamily: font.sans, fontSize: 11.5, color: '#CFC3AE' },
+  spent: { position: 'absolute', right: 8, top: 2, fontFamily: font.monoMedium, fontSize: 11, color: M.brassHi },
   starChip: {
-    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6, borderWidth: 1, borderColor: color.borderSoft,
-    borderRadius: radius.md, backgroundColor: color.surface, minWidth: 44, justifyContent: 'center',
+    flexDirection: 'row', alignItems: 'center', paddingHorizontal: 7, borderWidth: 1, borderColor: M.brassLo,
+    borderRadius: radius.md, backgroundColor: M.bakeliteHi, minWidth: 44, justifyContent: 'center',
   },
-  starChipText: { fontFamily: font.monoMedium, fontSize: 11.5, color: color.amber },
-  starChipCaption: { fontFamily: font.mono, fontSize: 8.5, letterSpacing: 0.8, color: color.textFaint, textTransform: 'uppercase', marginBottom: -1 },
+  starChipText: { fontFamily: font.monoMedium, fontSize: 11.5, color: M.brassHi },
+  starChipCaption: { fontFamily: font.mono, fontSize: 8.5, letterSpacing: 0.8, color: '#A99A80', textTransform: 'uppercase', marginBottom: -1 },
   teach: {
     flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: 6, maxWidth: 760, width: '100%', alignSelf: 'center',
     borderWidth: 1, borderColor: color.amber, borderRadius: radius.md, paddingHorizontal: space.sm, paddingVertical: 6, backgroundColor: color.surface,
@@ -232,13 +288,13 @@ const s = StyleSheet.create({
   gotIt: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.md, borderWidth: 1, borderColor: color.borderSoft },
   gotItText: { fontFamily: font.sansMedium, fontSize: 12, color: color.text },
   lab: {
-    flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 6, borderWidth: 1, borderColor: color.borderSoft,
-    borderRadius: radius.md, backgroundColor: color.surface, minWidth: 48, justifyContent: 'center',
+    flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 7, borderWidth: 1, borderColor: '#3A2E24',
+    borderRadius: radius.md, backgroundColor: M.bakeliteHi, minWidth: 48, justifyContent: 'center',
   },
-  labReady: { borderColor: color.amber },
-  labText: { fontFamily: font.monoMedium, fontSize: 12, color: color.textDim },
-  gavel: { width: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, backgroundColor: color.surface },
-  gavelHot: { backgroundColor: color.burgundy, borderColor: color.burgundyBright },
+  labReady: { borderColor: M.brassHi, backgroundColor: '#3A2C17' },
+  labText: { fontFamily: font.monoMedium, fontSize: 12, color: '#CFC3AE' },
+  gavel: { width: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#3A2E24', borderRadius: radius.md, backgroundColor: M.bakeliteHi },
+  gavelHot: { backgroundColor: color.burgundyDeep, borderColor: color.burgundyBright },
   star: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 17, color: color.amber, marginTop: 6, maxWidth: 760, width: '100%', alignSelf: 'center' },
   // the tapped-open line on its own: a small card of the strip's colour, so the page under it does not show through
   starAlone: {
