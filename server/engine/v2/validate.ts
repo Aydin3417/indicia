@@ -41,6 +41,10 @@ export function contentTexts(def: CaseDefinition): { path: string; value: Text }
   add('briefing.issuedBy', b.issuedBy); add('briefing.date', b.date); add('briefing.location', b.location); add('briefing.victim.summary', b.victim.summary);
   addAll('briefing.incidentReport', b.incidentReport); addAll('briefing.preliminaryFindings', b.preliminaryFindings); addAll('briefing.objectives', b.objectives);
   addAll('truth.narrative', def.truth.narrative);
+  def.truth.beats?.forEach((bt, i) => {
+    add(`truth.beats[${i}].time`, bt.time); add(`truth.beats[${i}].text`, bt.text);
+    bt.clues?.forEach((c, j) => add(`truth.beats[${i}].clues[${j}]`, c.label));
+  });
   for (const p of def.people) { add(`person ${p.id}.role`, p.role); add(`person ${p.id}.description`, p.description); }
   for (const s of def.suspects) {
     const w = `suspect ${s.id}`;
@@ -747,6 +751,8 @@ export function validateV2(def: CaseDefinition): V2Report {
   if (!fin || fin.status !== 'done') errors.push('idealPath does not finish the finale');
   else if (!fin.culprit) errors.push('idealPath accuses the wrong person');
   else if (fin.outcome !== 'confession') errors.push(`idealPath ends in "${fin.outcome}", not a confession: the finale chain is not reachable in time`);
+  // W31-D: the confession puts its statement on the record (the debrief and the board read it from there)
+  else if (f.confession.statementId && !(f.confession.statementId in ideal.st.statements)) errors.push(`finale.confession: ${f.confession.statementId} is not on the record after the ideal path's confession`);
   if (ideal.spent > budget * IDEAL_MAX_SHARE) errors.push(`idealPath uses ${ideal.spent} of ${budget} minutes (${Math.round((ideal.spent / budget) * 100)}% > ${IDEAL_MAX_SHARE * 100}%)`);
   if (def.meta.tutorial) {
     // the tutorial may stay easy

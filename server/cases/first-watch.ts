@@ -80,6 +80,72 @@ export const firstWatch: CaseDefinition = {
       { time: '01:25', description: 'Ada leaves with the bag heavy on her shoulder, patting her coat pocket for Nils: “Found them.”', actors: ['ada'] },
       { time: '01:40', description: 'Nils finds the case empty.', actors: ['nils'] },
     ],
+    // W31-D: the debrief's reconstruction, beat by beat (same story as `events` and `narrative`)
+    beats: [
+      {
+        time: L('10 February', '10 Şubat'), place: 'loc-gallery', who: ['ada'],
+        text: L(
+          'Ada signs out key 2, the key to the chronometer’s case, “for cleaning”. She does not bring it back.',
+          'Ada, kronometre vitrininin 2 numaralı anahtarını “temizlik için” teslim alıyor. Anahtarı geri getirmiyor.',
+        ),
+        clues: [
+          { label: L('Key 2 signed out to Ada Lund', '2 numaralı anahtar Ada Lund’da'), ids: ['f-key-register', 'ev-keyregister'] },
+        ],
+      },
+      {
+        time: L('Tuesday 00:30', 'Salı 00:30'), place: 'loc-gallery', who: ['nils'],
+        text: L(
+          'Nils walks his round through Gallery 2. The chronometer is in its case.',
+          'Nils 2 numaralı salonda turunu atıyor. Kronometre vitrininde duruyor.',
+        ),
+        clues: [
+          { label: L('At 00:30 the clock was still there', '00:30’da saat hâlâ yerindeydi'), ids: ['f-rounds'] },
+        ],
+      },
+      {
+        time: L('Tuesday 01:10', 'Salı 01:10'), place: 'loc-gallery', who: ['ada', 'nils'],
+        text: L(
+          'Ada rings the bell: she has forgotten her glasses. Nils signs her in. Her canvas bag is folded flat under her arm.',
+          'Ada zili çalıyor: gözlüğünü unutmuş. Nils onu deftere yazıyor. Bez çantası katlanmış, koltuğunun altında.',
+        ),
+        clues: [
+          { label: L('In at 01:10, out at 01:25', '01:10’da giriş, 01:25’te çıkış'), ids: ['f-lund-0110', 'ev-logbook'] },
+        ],
+      },
+      {
+        time: L('Tuesday 01:15', 'Salı 01:15'), place: 'loc-gallery', who: ['ada'],
+        text: L(
+          'She opens case 7 with key 2, puts the chronometer in her bag and locks the case again. She never goes behind the screen to her bench.',
+          '7 numaralı vitrini 2 numaralı anahtarla açıyor, kronometreyi çantasına koyup vitrini yeniden kilitliyor. Paravanın ardındaki tezgâhına hiç gitmiyor.',
+        ),
+        clues: [
+          { label: L('No scratch: a key, then locked again', 'Çizik yok: anahtarla açılıp kilitlenmiş'), ids: ['f-case-key', 'ev-case'] },
+          { label: L('Brass polish by the keyhole', 'Anahtar deliğinin yanında pirinç cilası'), ids: ['f-polish'] },
+          { label: L('Her glasses, under the evening’s dust', 'Gözlüğü, akşamdan kalma tozun altında'), ids: ['f-glasses-left', 'ev-glasses'] },
+        ],
+      },
+      {
+        time: L('Tuesday 01:25', 'Salı 01:25'), place: 'loc-gallery', who: ['ada', 'nils'],
+        text: L(
+          'She leaves with the bag heavy on her shoulder and pats her coat pocket for Nils: “Found them.” At 01:40 Nils finds the case empty.',
+          'Omzunda ağırlaşmış çantayla çıkıyor; paltosunun cebine vurup Nils’e “Buldum” diyor. Nils 01:40’ta vitrini boş buluyor.',
+        ),
+        clues: [
+          { label: L('A flat bag in, a heavy bag out', 'Çanta katlı girdi, ağır çıktı'), ids: ['f-bag-heavy'] },
+          { label: L('A pat on the pocket: “Found them.”', 'Cebe bir vuruş: “Buldum.”'), ids: ['f-pocket-pat'] },
+        ],
+      },
+      {
+        time: L('9 February', '9 Şubat'), place: 'loc-gallery', who: ['ada'], motive: true,
+        text: L(
+          'Why: since the museum cut her hours, Ada has been behind on her rent. On 9 February a collector writes to her: forty thousand euros, cash, no questions asked.',
+          'Neden: Müze çalışma saatlerini kıstığından beri Ada kirasını yetiştiremiyor. 9 Şubat’ta bir koleksiyoncu ona yazıyor: kırk bin avro, nakit, soru sorulmadan.',
+        ),
+        clues: [
+          { label: L('The collector’s email: €40,000', 'Koleksiyoncunun e-postası: 40.000 €'), ids: ['f-offer', 'ev-email'] },
+        ],
+      },
+    ],
     narrative: [
       L(
         'Ada Lund had looked after the chronometer for six years. On 9 February a collector wrote to her: forty thousand euros, no questions asked. The next day she signed out the key to its case “for cleaning”.',

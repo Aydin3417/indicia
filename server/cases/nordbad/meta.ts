@@ -113,6 +113,116 @@ export const truth: CaseDefinition['truth'] = {
     { time: 'Fri 06:38', description: 'Ilse Varga keys in at the pier gate; the pier snow is unbroken. 06:40 she finds Tor at the ladder. Viggo comes out of the sauna: he says he arrived at 06:15.', actors: ['p-varga', 'viggo'] },
     { time: 'Fri 06:58', description: 'PC Haug photographs the pier (one line of prints) and the staff space (the van under 4 cm of snow). 07:05 the ambulance crew tramples the pier.', actors: [] },
   ],
+  // W31-D: the debrief reconstruction, beat by beat; the clues tick when the player holds any of their ids
+  beats: [
+    {
+      time: L('14 December 2009', '14 Aralık 2009'), place: 'loc-nb-deck', who: ['viggo', 'p-tor'],
+      text: L(
+        'On the club’s night swim Elias Sørli, fifteen, drowns off the Nordbad ladder. Viggo, twenty-seven, is on ladder duty, four beers into the evening. At the inquest Tor says it was him.',
+        'Kulübün gece yüzüşünde on beş yaşındaki Elias Sørli, Nordbad’ın merdiveninde boğuluyor. Merdiven nöbetinde yirmi yedi yaşındaki Viggo var; dördüncü birasında. Soruşturmada Tor, nöbette kendisinin olduğunu söylüyor.',
+      ),
+      clues: [
+        { label: L('Tor told the inquest it was him', 'Tor soruşturmada nöbette kendisi olduğunu söyledi'), ids: ['f-nb-elias-2009'] },
+        { label: L('The 2009 ladder rota: V. Strand', '2009 merdiven çizelgesi: V. Strand'), ids: ['f-nb-rota-2009'] },
+      ],
+    },
+    {
+      time: L('Thursday 22:05', 'Perşembe 22:05'), place: 'loc-nb-deck', who: ['viggo', 'p-tor'],
+      text: L(
+        'Viggo signs out, “stove banked”, but stays. On the deck Tor tells him: on Sunday, at the memorial, he will tell Henny all of it, and Viggo will stand beside him.',
+        'Viggo deftere “soba küllendi” yazıp çıkıyor ama gitmiyor. Güvertede Tor ona söylüyor: pazar günü anmada Henny’ye her şeyi anlatacak; Viggo da yanında duracak.',
+      ),
+      clues: [
+        { label: L('Signed out at 22:05: “stove banked”', '22:05’te çıkış: “soba küllendi”'), ids: ['f-nb-viggo-signout', 'ev-nb-book'] },
+        { label: L('“Tell H. all of it. Speak to him first.”', '“H.’ye her şeyi anlat. Önce onunla konuş.”'), ids: ['f-nb-tell-h'] },
+        { label: L('Viggo admits he stayed and talked', 'Viggo kalıp konuştuğunu kabul ediyor'), ids: ['f-nb-viggo-talked'] },
+      ],
+    },
+    {
+      time: L('Thursday 23:00', 'Perşembe 23:00'), place: 'loc-nb-club', who: ['viggo'],
+      text: L(
+        'While Tor stands on the deck in his towel, Viggo takes the letter out of the envelope marked “Henny” on Tor’s desk. From the car park Henny sees the office light on.',
+        'Tor havlusuyla güvertede dururken Viggo, Tor’un masasındaki “Henny” yazılı zarftan mektubu çıkarıyor. Henny otoparktan ofisin ışığının yandığını görüyor.',
+      ),
+      clues: [
+        { label: L('The office light on at 23:00', '23:00’te yanan ofis ışığı'), ids: ['f-nb-office-2300'] },
+        { label: L('An envelope for Henny, empty', 'Henny’ye yazılmış boş bir zarf'), ids: ['f-nb-envelope-empty'] },
+        { label: L('The letter in Viggo’s glovebox', 'Mektup, Viggo’nun torpidosunda'), ids: ['f-nb-letter-found'] },
+      ],
+    },
+    {
+      time: L('Thursday 23:09', 'Perşembe 23:09'), place: 'loc-nb-deck', who: ['p-tor', 'viggo'],
+      text: L(
+        'Tor opens the ladder gate with his own code and goes down for his last swim. As he climbs back up to the gate, Viggo strikes him behind the ear with the boat hook from the deck. Tor falls back into the sea.',
+        'Tor merdiven kapısını kendi şifresiyle açıp son yüzüşü için aşağı iniyor. Kapıya geri tırmanırken Viggo güverteden kancayı kulağının arkasına indiriyor. Tor geriye, denize düşüyor.',
+      ),
+      clues: [
+        { label: L('The gate opened at 23:09, then never again', 'Kapı 23:09’da açıldı, sonra bir daha hiç'), ids: ['f-nb-gate-2309', 'f-nb-gate-never', 'ev-nb-gatelog'] },
+        { label: L('A curved bruise, rust in the wound', 'Kavisli bir morluk, yarada pas'), ids: ['f-nb-rust', 'f-nb-bruise', 'ev-nb-autopsy'] },
+        { label: L('Alive when he went under', 'Suya battığında yaşıyordu'), ids: ['f-nb-drowned-alive'] },
+      ],
+    },
+    {
+      time: L('Thursday 23:15', 'Perşembe 23:15'), place: 'loc-nb-deck', who: ['viggo'],
+      text: L(
+        'Viggo wipes the hook’s iron head with a towel and hangs it back, on the lifebuoy’s peg. A short grey hair stays caught in the hinge.',
+        'Viggo kancanın demir başını bir havluyla silip geri asıyor, ama can simidinin çivisine. Menteşede kısa, kır bir saç kalıyor.',
+      ),
+      clues: [
+        { label: L('The head wiped, the shaft crusted with salt', 'Baş silinmiş, sap tuzdan kabuk bağlamış'), ids: ['f-nb-hook-wiped'] },
+        { label: L('On the lifebuoy’s peg', 'Can simidinin çivisinde'), ids: ['f-nb-hook-peg'] },
+        { label: L('A grey hair in the hinge', 'Menteşede kır bir saç'), ids: ['f-nb-hook-hair', 'ev-nb-hook'] },
+      ],
+    },
+    {
+      time: L('Thursday 23:20', 'Perşembe 23:20'), place: 'loc-nb-deck', who: ['viggo'],
+      text: L(
+        'The first snow of the winter begins. Any print on the pier would be the only one leaving a dead man’s door. Viggo stays. At 23:40 he feeds the stove; again at 01:50 and 04:20.',
+        'Kışın ilk karı başlıyor. İskeledeki her iz, ölü bir adamın kapısından ayrılan tek iz olurdu. Viggo kalıyor. 23:40’ta sobayı besliyor; 01:50’de ve 04:20’de yine.',
+      ),
+      clues: [
+        { label: L('Snow from 23:20 to 00:50', '23:20’den 00:50’ye kar'), ids: ['f-nb-snow-start', 'f-nb-snow-stop', 'ev-nb-weather'] },
+        { label: L('The stove fed at 23:40, 01:50, 04:20', 'Soba 23:40’ta, 01:50’de, 04:20’de beslendi'), ids: ['f-nb-stove-fed', 'f-nb-fed-again', 'ev-nb-saunalog'] },
+        { label: L('Sparks from the chimney at 23:45', '23:45’te bacadan kıvılcım'), ids: ['f-nb-sparks-2345'] },
+      ],
+    },
+    {
+      time: L('Friday 06:38', 'Cuma 06:38'), place: 'loc-nb-shore', who: ['p-varga', 'viggo'],
+      text: L(
+        'Ilse Varga keys in at the pier gate. The snow on the pier is unbroken. At 06:40 she finds Tor at the ladder, and Viggo comes out of the sauna: he came at a quarter past six, he says.',
+        'Ilse Varga iskele kapısına şifresini giriyor. İskeledeki kar bozulmamış. 06:40’ta Tor’u merdivenin dibinde buluyor; Viggo saunadan çıkıyor: altıyı çeyrek geçe geldiğini söylüyor.',
+      ),
+      clues: [
+        { label: L('No code at the gate from 20:15 to 06:38', 'Kapıya 20:15’ten 06:38’e kadar şifre girilmedi'), ids: ['f-nb-pier-none', 'ev-nb-pierlog'] },
+        { label: L('One line of prints, the witness’s', 'Tek sıra iz, tanığınki'), ids: ['f-nb-one-line', 'ev-nb-photos', 'f-nb-clean-pier', 'ev-nb-ilse2'] },
+        { label: L('His van under four centimetres of snow', 'Minibüsü dört santim karın altında'), ids: ['f-nb-van-snow'] },
+      ],
+    },
+    {
+      time: L('Thursday night', 'Perşembe gecesi'), place: 'loc-nb-shore', who: ['henny', 'marit'],
+      text: L(
+        'Henny sits in the car park until 23:08, watching the bathhouse, and cannot say so. Marit, banned from night swimming, swims alone off the slipway from 23:38 to 00:06.',
+        'Henny saat 23:08’e kadar otoparkta oturup sauna evini izliyor ve bunu kimseye söyleyemiyor. Gece yüzüşü yasaklanan Marit, 23:38’den 00:06’ya kadar kızakta tek başına yüzüyor.',
+      ),
+      clues: [
+        { label: L('Henny’s car out at 23:08', 'Henny’nin arabası 23:08’de çıktı'), ids: ['f-nb-car-2308', 'ev-nb-barrier', 'f-nb-henny-car'] },
+        { label: L('A red head torch at the slipway', 'Kızakta kırmızı bir kafa lambası'), ids: ['f-nb-slipway-swimmer', 'ev-nb-camera', 'f-nb-marit-swim', 'f-nb-red-strap'] },
+        { label: L('Marit’s watch: home from 22:09', 'Marit’in saati: 22:09’dan beri evde'), ids: ['f-nb-watch-home', 'ev-nb-watch'] },
+      ],
+    },
+    {
+      time: L('Since 2009', '2009’dan beri'), place: 'loc-nb-deck', who: ['viggo'], motive: true,
+      text: L(
+        'Why: for seventeen years Tor carried Viggo’s night on the ladder, and Viggo built a life on it: sober, the sauna, a course in the boy’s name. On Sunday Tor would give the truth to Henny.',
+        'Neden: On yedi yıl boyunca Tor, Viggo’nun merdivendeki o gecesini üstüne aldı; Viggo da hayatını bunun üstüne kurdu: içkisiz, saunada, çocuğun adını taşıyan bir kursla. Pazar günü Tor gerçeği Henny’ye anlatacaktı.',
+      ),
+      clues: [
+        { label: L('Tor’s letter: Viggo was on the ladder', 'Tor’un mektubu: merdivende Viggo vardı'), ids: ['f-nb-letter-truth', 'ev-nb-letter'] },
+        { label: L('A sobriety coin: seventeen years', 'Bir ayıklık jetonu: on yedi yıl'), ids: ['f-nb-sober'] },
+        { label: L('The course named after Elias', 'Adını Elias’tan alan kurs'), ids: ['f-nb-viggo-school'] },
+      ],
+    },
+  ],
   narrative: [
     L(
       'In December 2009 a boy of fifteen, Elias Sørli, drowned off the Nordbad ladder. The man on the ladder that night was Viggo Strand, twenty-seven, four beers into the evening. Tor Brenna told the inquest it had been him.',

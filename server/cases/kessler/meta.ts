@@ -116,6 +116,117 @@ export const truth: CaseDefinition['truth'] = {
     { time: '23:38', description: 'Clara leaves by the back door.', actors: ['clara'] },
     { time: '07:52', description: 'Jonas arrives and finds the body.', actors: ['jonas'] },
   ],
+  // W31-D: the debrief's reconstruction, beat by beat (same story as `events` and `narrative`)
+  beats: [
+    {
+      time: L('3 September', '3 Eylül'), place: 'loc-vault', who: ['clara', 'jonas'],
+      text: L(
+        'Clara sells the real Guadagnini to Halberd in Geneva: €1.1 million, paid to her own company. Into the vault goes the copy Jonas made her in July for €8,000 cash.',
+        'Clara gerçek Guadagnini’yi Cenevre’deki Halberd’e satıyor: 1,1 milyon avro, kendi şirketine. Kasaya da Jonas’ın temmuzda ona 8.000 avro nakit karşılığı yaptığı kopya giriyor.',
+      ),
+      clues: [
+        { label: L('€1.1M from Halberd to CK Atelier', 'Halberd’den CK Atelier’ye 1,1 milyon €'), ids: ['f-halberd-paid', 'f-halberd-bought', 'f-halberd-listed', 'ev-geneva'] },
+        { label: L('The copy, ordered by “C.K.”', 'Kopyayı “C.K.” ısmarlamış'), ids: ['f-workbook-ck', 'f-jonas-ck', 'ev-workbook'] },
+        { label: L('No insurance exhibition, ever', 'Öyle bir sergi hiç olmadı'), ids: ['f-no-exhibition', 'ev-accounts'] },
+      ],
+    },
+    {
+      time: L('Thursday 21:40', 'Perşembe 21:40'), place: 'loc-office', who: ['p-thomas', 'miriam'],
+      text: L(
+        'Thomas signs the Guadagnini out of the vault. Miriam comes at 21:46: a buyer waits in Vienna, she wants her violin back. He says not before April. She leaves at 22:12.',
+        'Thomas Guadagnini’yi kasadan çıkarıp deftere yazıyor. Miriam 21:46’da geliyor: Viyana’da bir alıcı bekliyor, kemanını geri istiyor. Thomas Nisan’dan önce olmaz diyor. Miriam 22:12’de çıkıyor.',
+      ),
+      clues: [
+        { label: L('Signed out at 21:40, never back in', '21:40’ta çıktı, dönüşü yazılmadı'), ids: ['f-ledger-noin', 'ev-ledger'] },
+        { label: L('The Jaguar: in 21:44, out 22:15', 'Jaguar: 21:44’te girdi, 22:15’te çıktı'), ids: ['f-jaguar-in', 'f-jaguar-out', 'ev-cctv'] },
+        { label: L('A woman shouting around 22:00', '22:00 sularında bağıran bir kadın'), ids: ['f-shout-2200', 'ev-neighbour'] },
+      ],
+    },
+    {
+      time: L('Thursday 22:20', 'Perşembe 22:20'), place: 'loc-workshop', who: ['p-thomas'],
+      text: L(
+        'Alone at his bench, Thomas puts the violin under the UV lamp. The varnish glows wrong. With a mirror he reads a brand inside the lower block: “JF”. He writes it down.',
+        'Tezgâhında yalnız kalan Thomas kemanı UV lambasının altına koyuyor. Vernik yanlış parlıyor. Aynayla alt takozun içine bakıyor: “JF” damgası. Bunu not ediyor.',
+      ),
+      clues: [
+        { label: L('His note: wrong varnish, “JF”', 'Notu: yanlış vernik, “JF”'), ids: ['f-note-varnish', 'f-note-jf', 'f-note-hand', 'ev-note'] },
+        { label: L('The vault violin is a copy', 'Kasadaki keman bir kopya'), ids: ['f-is-copy', 'f-copy-jf', 'f-copy-modern', 'f-varnish-even', 'ev-copyreport'] },
+        { label: L('Leo saw him at the lamp', 'Leo onu lambanın başında gördü'), ids: ['f-leo-uv'] },
+      ],
+    },
+    {
+      time: L('Thursday 22:43', 'Perşembe 22:43'), place: 'loc-workshop', who: ['jonas', 'clara'],
+      text: L(
+        'He calls Jonas, who tells him: Clara ordered the copy. At 22:51 Clara denies it. At 22:55 he texts her: “Come now or I call the police tonight.”',
+        'Jonas’ı arıyor; Jonas söylüyor: kopyayı Clara ısmarladı. 22:51’de Clara inkâr ediyor. 22:55’te Thomas ona yazıyor: “Hemen gel, yoksa bu gece polisi ararım.”',
+      ),
+      clues: [
+        { label: L('Three minutes with Jonas at 22:43', '22:43’te Jonas’la üç dakika'), ids: ['f-call-jonas', 'f-jonas-told', 'f-ruben-call', 'ev-calllog'] },
+        { label: L('“Ask J. first, then C.”', '“Önce J.’ye, sonra C.’ye”'), ids: ['f-note-then-c', 'ev-note'] },
+        { label: L('The 22:55 text: come now', '22:55 mesajı: hemen gel'), ids: ['f-sms', 'f-call-clara', 'f-clara-threat', 'ev-calllog'] },
+      ],
+    },
+    {
+      time: L('Thursday 23:19', 'Perşembe 23:19'), place: 'loc-workshop', who: ['clara', 'p-thomas'],
+      text: L(
+        'Clara came in at 23:04. Now her father turns to the phone to call Miriam and the police. She takes the heaviest mallet off the wall and strikes once, at his left temple.',
+        'Clara 23:04’te geldi. Şimdi babası Miriam’ı ve polisi aramak için telefona dönüyor. Clara alet duvarındaki en ağır tokmağı alıp sol şakağına tek bir darbe indiriyor.',
+      ),
+      clues: [
+        { label: L('Her fob at 23:04, her Volvo at 23:02', 'Kartı 23:04’te, Volvo’su 23:02’de'), ids: ['f-clara-2304', 'f-volvo-in', 'f-light-2303'] },
+        { label: L('One blow, from behind; no fall', 'Arkadan tek darbe; düşme yok'), ids: ['f-single-blow', 'f-no-fall', 'f-from-behind', 'ev-autopsy'] },
+        { label: L('His blood in the mallet’s seam', 'Tokmağın birleşim yerinde onun kanı'), ids: ['f-mallet-blood', 'f-mallet-42', 'ev-serology'] },
+      ],
+    },
+    {
+      time: L('Thursday 23:20', 'Perşembe 23:20'), place: 'loc-workshop', who: ['clara'],
+      text: L(
+        'She wipes the mallet with naphtha and hangs it back, tips the ladder over beside him, and puts the copy in the vault, forgetting the ledger. An earring back falls in the shavings.',
+        'Tokmağı neftle silip yerine asıyor, merdiveni babasının yanına deviriyor, kopyayı kasaya koyuyor — deftere yazmayı unutuyor. Talaşların üstüne bir küpe arkalığı düşüyor.',
+      ),
+      clues: [
+        { label: L('A naphtha rag with his blood', 'Neftli bezde onun kanı'), ids: ['f-rag-damp', 'f-rag-blood', 'f-mallet-wiped', 'f-peg-wiped', 'f-mallet-crooked', 'ev-rag'] },
+        { label: L('No prints on the upper rungs', 'Üst basamaklarda hiç iz yok'), ids: ['f-rungs-clean', 'f-dust-unbroken'] },
+        { label: L('Her gold earring back', 'Altın küpe arkalığı'), ids: ['f-earring-fresh', 'f-pearl-back', 'f-clara-earring', 'ev-earring'] },
+      ],
+    },
+    {
+      time: L('Thursday 23:23', 'Perşembe 23:23'), place: 'loc-back', who: ['clara', 'jonas'],
+      text: L(
+        'She takes Jonas’s spare fob from the office. From the back doorway she makes the log show a woman leaving at 23:23 and Jonas arriving at 23:27. She really leaves at 23:38.',
+        'Ofisten Jonas’ın yedek kartını alıyor. Arka kapının eşiğinden kayda istediğini yazdırıyor: 23:23’te çıkan bir kadın, 23:27’de gelen Jonas. Gerçekten 23:38’de çıkıyor.',
+      ),
+      clues: [
+        { label: L('Jonas’s spare at 23:27, wiped', 'Jonas’ın yedek kartı 23:27’de, silinmiş'), ids: ['f-spare-2327', 'f-spare-wiped', 'f-exit-2323', 'f-spare-kept', 'ev-accesslog'] },
+        { label: L('The courtyard lamp dark until 23:39', 'Avlu lambası 23:39’a kadar sönük'), ids: ['f-light-dark', 'f-light-2339', 'f-light-sensor', 'ev-lightbook'] },
+        { label: L('The Volvo out at 23:41', 'Volvo 23:41’de çıktı'), ids: ['f-volvo-out', 'f-exit-2338', 'ev-cctv'] },
+      ],
+    },
+    {
+      time: L('Thursday night', 'Perşembe gecesi'), place: 'loc-back', who: ['leo', 'miriam', 'jonas'],
+      text: L(
+        'Everyone else lies, each for a reason. Leo hides his 21:58 return: he took a Sartory bow. Miriam hides a visit that broke her contract. Jonas hides the 22:43 call.',
+        'Diğerleri de kendi sebepleriyle yalan söylüyor. Leo 21:58’de geri döndüğünü saklıyor: vitrinden bir Sartory yay almıştı. Miriam, sözleşmesini çiğneyen ziyaretini saklıyor. Jonas da 22:43’teki aramayı.',
+      ),
+      clues: [
+        { label: L('Leo’s fob at 21:58, the bow pawned', 'Leo’nun kartı 21:58’de, yay rehinde'), ids: ['f-leo-2158', 'f-pawn-leo', 'f-leo-bow', 'ev-pawn'] },
+        { label: L('Miriam there from 21:45 to 22:15', 'Miriam 21:45 ile 22:15 arası atölyede'), ids: ['f-miriam-visit', 'f-miriam-sms'] },
+        { label: L('Jonas at The Anchor at 23:12', 'Jonas 23:12’de The Anchor’da'), ids: ['f-anchor-2312', 'f-anchor-distance', 'ev-anchor'] },
+      ],
+    },
+    {
+      time: L('For eighteen months', 'On sekiz aydır'), place: 'loc-office', who: ['clara'], motive: true,
+      text: L(
+        'Why: Kessler Strings had lost money for eighteen months. Clara hid it and had her father sign a €900,000 loan unread. The Guadagnini paid it off. His call to the police would have ended it.',
+        'Neden: Kessler Strings on sekiz aydır zarar ediyordu. Clara bunu babasından sakladı, 900.000 avroluk krediyi ona okutmadan imzalattı. Krediyi Guadagnini kapattı. Thomas’ın polisi araması her şeyi bitirecekti.',
+      ),
+      clues: [
+        { label: L('The loan settled on 4 September', 'Kredi 4 Eylül’de kapandı'), ids: ['f-loan', 'f-loan-repaid', 'ev-geneva'] },
+        { label: L('Clara drew up the loan papers', 'Kredi evrakını Clara hazırladı'), ids: ['f-clara-loan', 'f-bank-papers', 'f-bank-calls', 'f-diary-bank', 'ev-diary'] },
+        { label: L('Clara admits the sale', 'Clara satışı kabul ediyor'), ids: ['f-clara-sold'] },
+      ],
+    },
+  ],
   narrative: [
     L(
       'Kessler Strings had been losing money for eighteen months. Clara Kessler, who ran the business side, hid the losses from her father and took a €900,000 loan against the company in his name.',
