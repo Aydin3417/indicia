@@ -127,13 +127,14 @@ function ReadyBanner({ view, t }: { view: InvestigationView; t: Translate }) {
   const a = finaleAdvice(view);
   if (!a.confirmed || (!a.ready && !a.lastDay)) return null;
   return (
-    <Card accent={a.ready ? color.amber : color.border} style={{ marginTop: space.lg }}>
-      <Eyebrow tint={a.ready ? color.amber : undefined}>{t(a.ready ? 'desk.map.readyEyebrow' : 'desk.map.lastDayEyebrow')}</Eyebrow>
-      <T v="small" style={{ marginTop: space.sm }}>
+    // W28-X: a memo slip from the prosecutor's office, not a dark card
+    <Slip tone="carbon" edge="torn" style={{ marginTop: space.lg + 6 }} inner={s.memo}>
+      <Text style={[s.memoHead, { ...typed }]}>{t(a.ready ? 'desk.map.readyEyebrow' : 'desk.map.lastDayEyebrow')}</Text>
+      <Text style={s.memoBody}>
         {a.ready ? t('desk.map.readyText', { n: a.confirmed, total: view.deductions.length }) : t('desk.map.lastDayText', { n: a.confirmed, need: a.need })}
-      </T>
-      <Button label={t('desk.map.toProsecutor')} kind="secondary" compact onPress={() => router.push(`/desk/${view.sessionId}/finale`)} style={{ marginTop: space.md, alignSelf: 'flex-start' }} />
-    </Card>
+      </Text>
+      <PaperButton label={t('desk.map.toProsecutor')} filled={a.ready} onPress={() => router.push(`/desk/${view.sessionId}/finale`)} style={{ marginTop: space.md, alignSelf: 'flex-start' }} />
+    </Slip>
   );
 }
 
@@ -155,11 +156,11 @@ function EarlyProsecutor({ view, t }: { view: InvestigationView; t: Translate })
 
 function ProsecutorBanner({ view, t }: { view: InvestigationView; t: Translate }) {
   return (
-    <Card accent={color.burgundyBright} style={{ marginTop: space.lg }}>
-      <Eyebrow tint={color.burgundyBright}>{t('desk.map.waitingEyebrow')}</Eyebrow>
-      <T v="body" style={{ marginTop: space.sm }}>{t(view.phase === 'closed' ? 'desk.map.closedText' : 'desk.map.waitingText')}</T>
-      <Button label={t(view.phase === 'closed' ? 'desk.map.toVerdict' : 'desk.map.toProsecutor')} onPress={() => router.push(`/desk/${view.sessionId}/finale`)} style={{ marginTop: space.md }} />
-    </Card>
+    <Slip tone="paper" style={{ marginTop: space.lg }} inner={s.memo}>
+      <Text style={[s.memoHead, { ...typed }]}>{t('desk.map.waitingEyebrow')}</Text>
+      <Text style={s.memoBody}>{t(view.phase === 'closed' ? 'desk.map.closedText' : 'desk.map.waitingText')}</Text>
+      <PaperButton filled label={t(view.phase === 'closed' ? 'desk.map.toVerdict' : 'desk.map.toProsecutor')} onPress={() => router.push(`/desk/${view.sessionId}/finale`)} style={{ marginTop: space.md }} />
+    </Slip>
   );
 }
 
@@ -565,6 +566,9 @@ function Diary({ view, t }: { view: InvestigationView; t: Translate }) {
 }
 
 const s = StyleSheet.create({
+  memo: { padding: space.lg },
+  memoHead: { fontSize: 10.5, letterSpacing: 1.4, color: color.stamp, textTransform: 'uppercase' },
+  memoBody: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.ink, marginTop: space.sm },
   page: { paddingHorizontal: space.lg, paddingBottom: space.xxxl, maxWidth: 760, width: '100%', alignSelf: 'center' },
   whereRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm },
   hereCard: { padding: 8, paddingBottom: 0 },

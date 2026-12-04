@@ -152,7 +152,7 @@ export default function DayEnd() {
           <Button label={t('desk.dayEnd.keep')} kind="ghost" onPress={() => router.back()} style={{ marginTop: space.sm }} />
         </View>
       ) : (
-        <Card><T v="bodyDim">{t('desk.dayEnd.closed')}</T></Card>
+        <Slip tone="carbon" edge="torn" inner={{ padding: space.lg }}><Text style={{ ...typed, fontSize: 12.5, lineHeight: 19 }}>{t('desk.dayEnd.closed')}</Text></Slip>
       )}
 
       {/* the price list stays folded away until asked for */}
