@@ -23,7 +23,7 @@ export const facts: FactDef[] = [
   { id: 'f-sv-height-158', about: ['p-rakel'], text: L('Rakel Hovde was 158 centimetres tall.', 'Rakel Hovde’nin boyu 158 santimetreydi.') },
   { id: 'f-sv-window', text: L('First estimate of the time of death: between 22:00 and 02:00.', 'Ölüm saati için ilk tahmin: 22:00 ile 02:00 arası.') },
   { id: 'f-sv-wind-s', text: L('Until 23:10 the night was dry, the wind light and southerly.', '23:10’a kadar gece kuruydu; rüzgâr hafif, güneyden.') },
-  { id: 'f-sv-rain-2315', time: '23:15', text: L('At 23:15 the rain began and the wind went round to a south-westerly gale.', '23:15’te yağmur başladı; rüzgâr lodosa dönüp fırtınaya dönüştü.') },
+  { id: 'f-sv-rain-2315', time: '23:15', text: L('At 23:15 the rain began and the wind went round to a south-westerly gale.', '23:15’te yağmur başladı; rüzgâr lodosa çevirip fırtınaya dönüştü.') },
 
   // ── the lighthouse
   { id: 'f-sv-latch', text: L('The tower door’s iron latch drops shut with a clang that carries; from inside it opens by its handle.', 'Kule kapısının demir mandalı uzağa kadar duyulan bir şangırtıyla düşer; içeriden kolu çevrilerek açılır.') },
@@ -71,7 +71,7 @@ export const facts: FactDef[] = [
   { id: 'f-sv-tue-rain', about: ['p-rakel'], text: L('Rakel’s count sheet for Tuesday night: “23:10 RAIN · 0” on every line to the end.', 'Rakel’in salı gecesi sayım kâğıdı: “23:10 YAĞMUR · 0”, sonuna kadar her satırda.') },
   { id: 'f-sv-nest-jv', text: L('Nest card, peregrine, north cliff: “2 July 2025: nest empty. Eagle owl suspected. J.V.”', 'Yuva kartı, gökdoğan, kuzey yar: “2 Temmuz 2025: yuva boş. Puhudan şüpheleniliyor. J.V.”') },
   { id: 'f-sv-no-owl', text: L('The station’s island list: eagle owl, last recorded on Skarvøy in 2011.', 'İstasyonun ada listesi: puhu, Skarvøy’de en son 2011’de kaydedilmiş.') },
-  { id: 'f-sv-thermos', text: L('In the hut’s drying rack, the station thermos, washed and turned upside down.', 'Kulübenin süzgeçliğinde istasyonun termosu, yıkanmış ve ters çevrilmiş.') },
+  { id: 'f-sv-thermos', text: L('In the hut’s drying rack, the station thermos, washed and turned upside down.', 'Kulübenin kurutmalığında istasyonun termosu, yıkanmış ve ters çevrilmiş.') },
 
   // ── the jetty
   { id: 'f-sv-boat-mon', about: ['jorunn', 'mats'], text: L('Boat log, Monday 07:30 from Hallstedt: J. Vik and M. Saltvik.', 'Tekne defteri, pazartesi 07:30 Hallstedt’ten: J. Vik ve M. Saltvik.') },
@@ -130,14 +130,14 @@ export const facts: FactDef[] = [
   { id: 'f-sv-mats-refused', about: ['mats', 'p-rakel'], text: L('Rakel refused Mats the station’s series for his paper and wrote to his dean.', 'Rakel, Mats’ın makalesi için istasyonun serisini vermeyi reddetti ve dekanına yazdı.') },
   { id: 'f-sv-mats-jetty', time: '22:43', about: ['mats'], text: L('Mats says he phoned his wife from the end of the jetty from about 22:43 to 22:58.', 'Mats, aşağı yukarı 22:43’ten 22:58’e kadar iskelenin ucundan karısını aradığını söylüyor.') },
   { id: 'f-sv-hut-empty', time: '22:40', about: ['mats'], text: L('At about 22:40 Mats passed the ringing hut: light on, door open, nobody inside.', 'Saat 22:40 sularında Mats halkalama kulübesinin önünden geçti: ışık yanıyor, kapı açık, içeride kimse yok.') },
-  { id: 'f-sv-jetty-alone', about: ['mats'], text: L('While Mats stood at the end of the jetty, nobody else came down to it with a torch.', 'Mats iskelenin ucunda dururken oraya fenerle başka kimse inmedi.') },
+  { id: 'f-sv-jetty-alone', about: ['mats'], text: L('While Mats stood at the end of the jetty, nobody else came down to it with a torch.', 'Mats iskelenin ucunda dururken oraya el feneriyle başka kimse inmedi.') },
   { id: 'f-sv-mats-wryneck', about: ['mats', 'p-rakel'], text: L('Rakel once called Mats “a wryneck”, the summer he first came.', 'Rakel, Mats’ın ilk geldiği yaz ona bir keresinde “boyunçeviren” demişti.') },
   { id: 'f-sv-ring-finger', about: ['jorunn'], text: L('Since last summer Jorunn has worn a falcon ring on her little finger; since Thursday she has not.', 'Jorunn geçen yazdan beri serçe parmağında bir doğan halkası taşıyordu; perşembeden beri taşımıyor.') },
   { id: 'f-sv-arne-ward', time: '22:41', about: ['arne'], text: L('Arne admits the ward rang at 22:41 and he took the boat across alone to his dying wife.', 'Arne, servisin 22:41’de aradığını ve ölmek üzere olan karısına tekneyle tek başına geçtiğini kabul ediyor.') },
   { id: 'f-sv-mats-seen', time: '22:50', about: ['arne', 'mats'], text: L('At about 22:50 Arne saw Mats at the end of the jetty, holding his phone up into the wind.', 'Arne saat 22:50 sularında Mats’ı iskelenin ucunda, telefonunu rüzgâra doğru havaya kaldırmış hâlde gördü.') },
   { id: 'f-sv-climb-jv', about: ['arne', 'jorunn'], text: L('Every June Jorunn went down the north cliff on the rope with Rakel to ring the falcons.', 'Her haziran Jorunn doğanları halkalamak için Rakel’le birlikte iple kuzey yardan inerdi.') },
   { id: 'f-sv-liv-heath', time: '21:50', about: ['liv'], text: L('Liv admits she was out on the heath with her recorder from 21:50, against the station’s rules.', 'Liv, istasyonun kurallarına aykırı olarak 21:50’den itibaren kayıt cihazıyla fundalıkta olduğunu kabul ediyor.') },
-  { id: 'f-sv-liv-2246', time: '22:46', about: ['liv'], text: L('At a quarter to eleven Liv heard a scream by the tower and something heavy hit the ground.', 'Liv on bire çeyrek kala kulenin oralarda bir çığlık ve yere ağır bir şeyin düştüğünü duydu.') },
+  { id: 'f-sv-liv-2246', time: '22:46', about: ['liv'], text: L('At a quarter to eleven Liv heard a scream by the tower and something heavy hit the ground.', 'Liv on bire çeyrek kala kulenin oralarından bir çığlık, ardından yere ağır bir şeyin düştüğünü duydu.') },
   { id: 'f-sv-liv-promise', about: ['liv', 'jorunn'], text: L('When Liv ran in soaked at 23:25, Jorunn told her to say the wind had woken her.', 'Liv 23:25’te sırılsıklam içeri koştuğunda Jorunn ona rüzgârın uyandırdığını söylemesini tembihledi.') },
-  { id: 'f-sv-hut-torch', time: '22:36', about: ['liv'], text: L('At about 22:36 Liv saw a torch leave the ringing hut and go along the boardwalk to the tower.', 'Liv saat 22:36 sularında bir fenerin halkalama kulübesinden çıkıp tahta yoldan kuleye gittiğini gördü.') },
+  { id: 'f-sv-hut-torch', time: '22:36', about: ['liv'], text: L('At about 22:36 Liv saw a torch leave the ringing hut and go along the boardwalk to the tower.', 'Liv saat 22:36 sularında bir el fenerinin halkalama kulübesinden çıkıp tahta yoldan kuleye gittiğini gördü.') },
 ];

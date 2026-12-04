@@ -33,7 +33,7 @@ export const evidence: CaseDefinition['evidence'] = [
   {
     id: 'ev-nb-ilse', code: 'S-02', name: L('Statement: Ilse Varga, club member', 'İfade: Ilse Varga, kulüp üyesi'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
     foundAt: L('Taken in the club rooms, 07:30', 'Kulüp odalarında alındı, 07:30'), relatedPeople: ['p-varga', 'p-tor', 'viggo'],
-    description: L('The woman who found him, in her own exact words.', 'Onu bulan kadın, kendi titiz sözleriyle.'),
+    description: L('The woman who found him, in her own exact words.', 'Onu bulan kadın, harfi harfine kendi sözleriyle.'),
     body: [
       L(
         'I swim at twenty to seven every morning; my doctor’s orders. {{f-nb-ilse-0638|I keyed in at the gate at 06:38}}. I always look at my watch.',
@@ -73,7 +73,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Faxed by the harbourmaster, 07:50', 'Liman başkanlığı faksladı, 07:50'), relatedPeople: [],
     description: L('The station’s own record of the first snow.', 'İstasyonun ilk kara dair kendi kaydı.'),
     body: [
-      L('HALLSTEDT HARBOUR · weather station · Thursday 10 / Friday 11 December', 'HALLSTEDT LİMANI · meteoroloji istasyonu · 10 Perşembe / 11 Cuma Aralık'),
+      L('HALLSTEDT HARBOUR · weather station · Thursday 10 / Friday 11 December', 'HALLSTEDT LİMANI · meteoroloji istasyonu · 10 Aralık Perşembe / 11 Aralık Cuma'),
       L('Air −3 °C. Sea 4 °C. Wind north-east, light.', 'Hava −3 °C. Deniz 4 °C. Rüzgâr kuzeydoğu, hafif.'),
       L('{{f-nb-snow-start|23:20 Snow begins, heavy. First snow of the winter}}.', '{{f-nb-snow-start|23:20 Kar başladı, yoğun. Kışın ilk karı}}.'),
       L('{{f-nb-snow-stop|00:50 Snow stops. Depth 4 cm. Clear with frost after; no further snow before noon}}.', '{{f-nb-snow-stop|00:50 Kar dindi. Kalınlık 4 cm. Ardından açık ve ayaz; öğleden önce yeni kar yok}}.'),
@@ -83,12 +83,12 @@ export const evidence: CaseDefinition['evidence'] = [
   // ── the deck
   {
     id: 'ev-nb-gatelog', code: 'S-05', name: L('Ladder gate log, Thursday night', 'Merdiven kapısı kaydı, perşembe gecesi'), kind: 'document', role: 'decisive', reliability: 'confirmed', locationId: 'loc-nb-deck',
-    foundAt: L('The printer box on the ladder gate', 'Merdiven kapısındaki yazıcı kutu'), relatedPeople: ['p-tor', 'p-varga'],
+    foundAt: L('The printer box on the ladder gate', 'Merdiven kapısındaki yazıcı kutusu'), relatedPeople: ['p-tor', 'p-varga'],
     description: L('Fitted after 2009 so that nobody goes down the ladder unrecorded. It prints every opening.', '2009’dan sonra, kimse kayda geçmeden merdivenden inmesin diye takıldı. Her açılışı yazdırır.'),
     body: [
       L('LADDER GATE · Nordbad · fitted 2010 · from the deck by member code, from the sea by the handle; both logged', 'MERDİVEN KAPISI · Nordbad · 2010’da takıldı · güverteden üye şifresiyle, denizden kolla açılır; ikisi de kaydedilir'),
       L('Thu 10 Dec · 20:12 #31 M. EK · 20:40 #22 H. SØRLI · 21:15 #01 T. BRENNA · 21:19 SEA SIDE', '10 Ara Per · 20:12 #31 M. EK · 20:40 #22 H. SØRLI · 21:15 #01 T. BRENNA · 21:19 DENİZ TARAFI'),
-      L('{{f-nb-gate-2309|23:09 OPEN #01 T. BRENNA}}', '{{f-nb-gate-2309|23:09 AÇIK #01 T. BRENNA}}'),
+      L('{{f-nb-gate-2309|23:09 OPEN #01 T. BRENNA}}', '{{f-nb-gate-2309|23:09 AÇILDI #01 T. BRENNA}}'),
       L('{{?f-nb-gate-never|Next opening: Fri 06:41 #14 I. VARGA}}', '{{?f-nb-gate-never|Sonraki açılış: Cum 06:41 #14 I. VARGA}}'),
     ],
   },
@@ -100,7 +100,7 @@ export const evidence: CaseDefinition['evidence'] = [
   {
     id: 'ev-nb-thermo', code: 'S-07', name: L('Sauna thermometer', 'Sauna termometresi'), kind: 'digital', role: 'supporting', reliability: 'confirmed', locationId: 'loc-nb-deck',
     foundAt: L('Sauna wall', 'Sauna duvarı'), relatedPeople: [],
-    description: L('A small connected thermometer. Its readings are kept in the club’s app; the treasurer has the login.', 'Ağa bağlı küçük bir termometre. Ölçümleri kulübün uygulamasında tutuluyor; girişi saymanda.'),
+    description: L('A small connected thermometer. Its readings are kept in the club’s app; the treasurer has the login.', 'Ağa bağlı küçük bir termometre. Ölçümleri kulübün uygulamasında tutuluyor; şifresi saymanda.'),
   },
 
   // ── the club rooms
@@ -142,7 +142,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Harbourmaster’s office', 'Liman başkanlığı ofisi'), relatedPeople: [],
     description: L('The night recording of the camera that watches the slipway lamp.', 'Kızağın lambasına bakan kameranın gece kaydı.'),
     body: [
-      L('HARBOUR CAMERA 3 · the slipway · Thursday 10 / Friday 11 December · night view', 'LİMAN KAMERASI 3 · kızak · 10 Perşembe / 11 Cuma Aralık · gece görüşü'),
+      L('HARBOUR CAMERA 3 · the slipway · Thursday 10 / Friday 11 December · night view', 'LİMAN KAMERASI 3 · kızak · 10 Aralık Perşembe / 11 Aralık Cuma · gece görüşü'),
       L('{{f-nb-slipway-swimmer|23:38 a swimmer in a red head torch walks down the slipway into the sea}}', '{{f-nb-slipway-swimmer|23:38 kırmızı kafa lambalı bir yüzücü kızaktan denize iniyor}}'),
       L('{{f-nb-swimmer-out|00:06 the swimmer comes out, dresses on the bench and leaves towards Strandvei}}', '{{f-nb-swimmer-out|00:06 yüzücü sudan çıkıyor, bankta giyiniyor ve Strandvei’e doğru gidiyor}}'),
       L('The north pier is out of frame. 23:24–00:50 snow on the lens.', 'Kuzey iskelesi kadraj dışında. 23:24–00:50 arası mercekte kar.'),
@@ -181,7 +181,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Nordbad app, exported by the treasurer', 'Nordbad uygulaması, saymanın aldığı döküm'), relatedPeople: [],
     description: L('A reading every ten minutes, all night.', 'Bütün gece boyunca on dakikada bir ölçüm.'),
     body: [
-      L('NORDBAD APP · sauna thermometer · Thursday 10 – Friday 11 December · every 10 minutes', 'NORDBAD UYGULAMASI · sauna termometresi · 10 Perşembe – 11 Cuma Aralık · 10 dakikada bir'),
+      L('NORDBAD APP · sauna thermometer · Thursday 10 – Friday 11 December · every 10 minutes', 'NORDBAD UYGULAMASI · sauna termometresi · 10 Aralık Perşembe – 11 Aralık Cuma · 10 dakikada bir'),
       L('22:00 86 °C · 22:10 falling (stove banked) · 23:30 58 °C', '22:00 86 °C · 22:10 düşüyor (soba küllendi) · 23:30 58 °C'),
       L('{{f-nb-stove-fed|23:40 rising again: 58 °C → 79 °C by 00:20}}', '{{f-nb-stove-fed|23:40 yeniden yükseliyor: 00:20’ye kadar 58 °C → 79 °C}}'),
       L('{{f-nb-fed-again|01:50 rising again · 04:20 rising again · never below 55 °C}}', '{{f-nb-fed-again|01:50 yeniden yükseliyor · 04:20 yeniden yükseliyor · hiç 55 °C’nin altına inmiyor}}'),
@@ -193,7 +193,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Nordlås, on the prosecutor’s request', 'Nordlås, savcılığın talebiyle'), relatedPeople: ['viggo', 'henny', 'marit', 'p-varga'],
     description: L('Every code keyed in at the pier gate on Thursday night and Friday morning.', 'Perşembe gecesi ve cuma sabahı iskele kapısına girilen her şifre.'),
     body: [
-      L('NORDLÅS · pier gate, Nordbad · codes entered · Thursday 10 – Friday 11 December', 'NORDLÅS · iskele kapısı, Nordbad · girilen şifreler · 10 Perşembe – 11 Cuma Aralık'),
+      L('NORDLÅS · pier gate, Nordbad · codes entered · Thursday 10 – Friday 11 December', 'NORDLÅS · iskele kapısı, Nordbad · girilen şifreler · 10 Aralık Perşembe – 11 Aralık Cuma'),
       L('19:44 #07 V. STRAND · 19:52 #22 H. SØRLI · 20:06 #31 M. EK · six more by 20:15', '19:44 #07 V. STRAND · 19:52 #22 H. SØRLI · 20:06 #31 M. EK · 20:15’e kadar altı kişi daha'),
       L('22:00 night mode: from the shore by code only. Going out is not logged.', '22:00 gece modu: karadan yalnızca şifreyle. Çıkışlar kaydedilmez.'),
       L('{{f-nb-pier-none|No code entered between 20:15 and 06:38}}', '{{f-nb-pier-none|20:15 ile 06:38 arasında şifre girilmedi}}'),
@@ -318,7 +318,7 @@ export const contradictions: CaseDefinition['contradictions'] = [
   { id: 'c-nb-home', statementId: 's-nb-viggo-home', evidenceId: 'ev-nb-photos', summary: L('Viggo says he drove home at 22:05. At 06:59 his van stood behind the bathhouse under the night’s snow.', 'Viggo 22:05’te eve gittiğini söylüyor. 06:59’da minibüsü sauna evinin arkasında, gece yağan karın altında duruyordu.') },
   { id: 'c-nb-slept', statementId: 's-nb-viggo-slept', evidenceId: 'ev-nb-saunalog', summary: L('Viggo says he slept in the sauna. Someone fed its stove at 23:40, 01:50 and 04:20.', 'Viggo saunada uyuduğunu söylüyor. Biri sobayı 23:40’ta, 01:50’de ve 04:20’de beslemiş.') },
   { id: 'c-nb-henny', statementId: 's-nb-henny-home', evidenceId: 'ev-nb-barrier', summary: L('Henny says she drove home at 21:50. Her car left the car park at 23:08.', 'Henny 21:50’de eve gittiğini söylüyor. Arabası otoparktan 23:08’de çıkmış.') },
-  { id: 'c-nb-marit', statementId: 's-nb-marit-home', evidenceId: 'ev-nb-camera', summary: L('Marit says she went to bed after ten. At 23:38 a swimmer in a red head torch went in at the slipway.', 'Marit ondan sonra yattığını söylüyor. 23:38’de kırmızı kafa lambalı bir yüzücü kızaktan denize girmiş.') },
+  { id: 'c-nb-marit', statementId: 's-nb-marit-home', evidenceId: 'ev-nb-camera', summary: L('Marit says she went to bed after ten. At 23:38 a swimmer in a red head torch went in at the slipway.', 'Marit saat ondan sonra yattığını söylüyor. 23:38’de kırmızı kafa lambalı bir yüzücü kızaktan denize girmiş.') },
 ];
 
 export const accusation: CaseDefinition['accusation'] = {

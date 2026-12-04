@@ -85,7 +85,7 @@ export const facts: FactDef[] = [
   { id: 'f-vm-aksel-skipper', time: '22:50', about: ['aksel'], text: L('At 22:50 Aksel left the Skipper bar, unsteady, and drove off up the coast road.', '22:50’de Aksel Skipper barından sendeleyerek çıktı ve arabasıyla sahil yoluna saptı.') },
   { id: 'f-vm-office-dark', text: L('At 23:00 the port officer found the Sundby Line office dark and locked.', '23:00’te liman memuru Sundby Hattı ofisini karanlık ve kilitli buldu.') },
   { id: 'f-vm-sl1-2352', time: '23:52', about: ['maren'], text: L('SL-1, Maren’s estate, came through the harbour gate at 23:52.', 'Maren’in arabası SL-1 liman kapısından 23:52’de girdi.') },
-  { id: 'f-vm-wet-2355', about: ['maren'], text: L('At 23:55 Maren came onto the quay wet through and said she had been in the office since ten.', '23:55’te Maren sırılsıklam rıhtıma çıktı ve ondan beri ofiste olduğunu söyledi.') },
+  { id: 'f-vm-wet-2355', about: ['maren'], text: L('At 23:55 Maren came onto the quay wet through and said she had been in the office since ten.', '23:55’te Maren sırılsıklam rıhtıma çıktı ve saat ondan beri ofiste olduğunu söyledi.') },
   { id: 'f-vm-henrik-mess', about: ['henrik'], text: L('At 06:40 Henrik came up from the Ølund’s mess.', '06:40’ta Henrik Ølund’un mürettebat salonundan çıktı.') },
 
   // ── the lab

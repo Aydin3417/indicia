@@ -13,7 +13,7 @@ export const evidence: CaseDefinition['evidence'] = [
   {
     id: 'ev-sv-incident', code: 'S-01', name: L('First officer’s note', 'İlk gelen polisin notu'), kind: 'document', role: 'supporting', reliability: 'reliable',
     foundAt: L('Station file', 'Emniyet dosyası'), relatedPeople: ['liv', 'jorunn', 'p-rakel'],
-    description: L('What the first officer found on the island, and who said what.', 'İlk gelen polisin adada bulduğu ve kimin ne dediği.'),
+    description: L('What the first officer found on the island, and who said what.', 'İlk gelen polisin adada neler bulduğu, kimin ne dediği.'),
     body: [
       L('HALLSTEDT POLICE · first officer’s note · Thursday 8 October, 07:40 · Skarvøy', 'HALLSTEDT EMNİYETİ · ilk gelen polisin notu · 8 Ekim Perşembe, 07:40 · Skarvøy'),
       L(
@@ -40,7 +40,7 @@ export const evidence: CaseDefinition['evidence'] = [
   {
     id: 'ev-sv-livstmt', code: 'S-02', name: L('Statement: Liv Sandberg, volunteer', 'İfade: Liv Sandberg, gönüllü'), kind: 'testimony', role: 'supporting', reliability: 'questionable',
     foundAt: L('Taken in the common room, 07:55', 'Ortak salonda alındı, 07:55'), relatedPeople: ['liv', 'p-rakel', 'jorunn'],
-    description: L('The volunteer who found her, twenty minutes after.', 'Onu bulan gönüllü, yirmi dakika sonra.'),
+    description: L('The volunteer who found her, the same morning.', 'Onu bulan gönüllü, aynı sabah.'),
     body: [
       L(
         'It was my round to open the nets. {{f-sv-found-0610|She was on the rocks under the gallery at ten past six}}. I didn’t touch her. I ran for Jorunn.',
@@ -79,7 +79,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('The station’s automatic weather mast', 'İstasyonun otomatik meteoroloji direği'), relatedPeople: [],
     description: L('Wind and rain, as the mast on the roof recorded them.', 'Çatıdaki direğin kaydettiği hâliyle rüzgâr ve yağmur.'),
     body: [
-      L('SKARVØY STATION · automatic weather log · Wednesday 7 / Thursday 8 October', 'SKARVØY İSTASYONU · otomatik hava kaydı · 7 Çarşamba / 8 Perşembe Ekim'),
+      L('SKARVØY STATION · automatic weather log · Wednesday 7 / Thursday 8 October', 'SKARVØY İSTASYONU · otomatik hava kaydı · 7 Ekim Çarşamba / 8 Ekim Perşembe'),
       L('{{f-sv-wind-s|21:00–23:10 dry; wind south, 4–6 m/s}}.', '{{f-sv-wind-s|21:00–23:10 kuru; rüzgâr güney, 4–6 m/sn}}.'),
       L('{{f-sv-rain-2315|23:15 rain, heavy; wind south-west, 15–19 m/s}}.', '{{f-sv-rain-2315|23:15 yağmur, şiddetli; rüzgâr güneybatı, 15–19 m/sn}}.'),
       L('04:40 rain easing. 06:00 wind south-west, 12 m/s.', '04:40 yağmur hafifliyor. 06:00 rüzgâr güneybatı, 12 m/sn.'),
@@ -95,7 +95,7 @@ export const evidence: CaseDefinition['evidence'] = [
       L('Field notebook, R. Hovde, Skarvøy, autumn 2026. The last pages.', 'Saha defteri, R. Hovde, Skarvøy, sonbahar 2026. Son sayfalar.'),
       L('Mon 5. {{f-sv-nb-home|4A1133 came home. Abu Dhabi.}} I sat in the hut an hour with the letter.', 'Pzt 5. {{f-sv-nb-home|4A1133 eve döndü. Abu Dabi.}} Mektupla kulübede bir saat oturdum.'),
       L('{{f-sv-nb-boat|The Cuckoo and the Wryneck off the morning boat}}. The Cuckoo all smiles.', '{{f-sv-nb-boat|Guguk Kuşu ile Boyunçeviren sabah teknesinden indi}}. Guguk Kuşu gülücükler saçıyor.'),
-      L('Tue 6. {{f-sv-nb-wryneck|The Wryneck at my door again with its questions. Let it have the series; the series belongs to the birds}}.', 'Salı 6. {{f-sv-nb-wryneck|Boyunçeviren yine soruları ve kapımda. Seriyi alsın; seri kuşlarındır}}.'),
+      L('Tue 6. {{f-sv-nb-wryneck|The Wryneck at my door again with its questions. Let it have the series; the series belongs to the birds}}.', 'Salı 6. {{f-sv-nb-wryneck|Boyunçeviren yine sorularıyla kapımda. Seriyi alsın; seri kuşlarındır}}.'),
       L('{{f-sv-nb-july|Asked the Cuckoo about July again. “An eagle owl, Rakel.” Eagle owls don’t fly to Abu Dhabi}}.', '{{f-sv-nb-july|Guguk Kuşu’na temmuzu yine sordum. “Bir puhu, Rakel.” Puhular Abu Dabi’ye uçmaz}}.'),
       L('{{f-sv-nb-warbler|The Willow Warbler out on the heath at night again with its little machine}}. Must speak to it. Not yet.', '{{f-sv-nb-warbler|Söğütbülbülü geceleyin yine küçük makinesiyle fundalıkta}}. Onunla konuşmalıyım. Şimdi değil.'),
       L(
@@ -195,7 +195,7 @@ export const evidence: CaseDefinition['evidence'] = [
   {
     id: 'ev-sv-plotter', code: 'S-14', name: L('The boat’s plotter', 'Teknenin rota cihazı'), kind: 'digital', role: 'supporting', reliability: 'confirmed', locationId: 'loc-sv-jetty',
     foundAt: L('The console of the station boat', 'İstasyon teknesinin konsolu'), relatedPeople: [],
-    description: L('A small chart plotter that keeps a track of every trip, if someone reads it out.', 'Biri okursa her seferin rotasını saklayan küçük bir harita cihazı.'),
+    description: L('A small chart plotter that keeps a track of every trip, if someone reads it out.', 'Her seferin rotasını saklayan küçük bir harita cihazı; yeter ki biri okusun.'),
   },
 
   // ── the heath
@@ -211,7 +211,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('The nurses’ station, long-stay ward', 'Uzun süreli bakım servisinin hemşire masası'), relatedPeople: ['arne', 'henny'],
     description: L('The ward’s night, to the minute, in the night nurse’s hand.', 'Servisin gecesi, dakikası dakikasına, gece hemşiresinin el yazısıyla.'),
     body: [
-      L('HALLSTEDT HOSPITAL · long-stay ward · night log · Wed 7 / Thu 8 October', 'HALLSTEDT HASTANESİ · uzun süreli bakım servisi · gece defteri · 7 Çarşamba / 8 Perşembe Ekim'),
+      L('HALLSTEDT HOSPITAL · long-stay ward · night log · Wed 7 / Thu 8 October', 'HALLSTEDT HASTANESİ · uzun süreli bakım servisi · gece defteri · 7 Ekim Çarşamba / 8 Ekim Perşembe'),
       L('22:30 Rm 6 (E. Rønning): breathing worse, sats 84 %. Doctor informed.', '22:30 Oda 6 (E. Rønning): solunum kötüleşti, satürasyon %84. Doktora haber verildi.'),
       L('{{f-sv-call-2241|22:41 rang husband (A. Rønning), Skarvøy: “tonight, possibly”}}.', '{{f-sv-call-2241|22:41 eşi (A. Rønning) arandı, Skarvøy: “bu gece olabilir”}}.'),
       L('{{f-sv-ward-2352|23:52 husband arrived by boat, soaked through. Sat with her}}.', '{{f-sv-ward-2352|23:52 eşi tekneyle geldi, sırılsıklam. Yanına oturdu}}.'),
@@ -236,7 +236,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Digital lab, from the station computer', 'Dijital laboratuvar, istasyon bilgisayarından'), relatedPeople: ['mats'],
     description: L('Logins, jobs and input on the station computer from Wednesday evening.', 'Çarşamba akşamından itibaren istasyon bilgisayarındaki girişler, işler ve hareketler.'),
     body: [
-      L('STATION PC · audit log · Wednesday 7 / Thursday 8 October', 'İSTASYON BİLGİSAYARI · denetim kaydı · 7 Çarşamba / 8 Perşembe Ekim'),
+      L('STATION PC · audit log · Wednesday 7 / Thursday 8 October', 'İSTASYON BİLGİSAYARI · denetim kaydı · 7 Ekim Çarşamba / 8 Ekim Perşembe'),
       L('{{f-sv-pc-copy|21:31 login M. SALTVIK · copy job, full database → external drive · finished 00:10}}', '{{f-sv-pc-copy|21:31 giriş M. SALTVIK · kopyalama işi, tüm veritabanı → harici disk · bitiş 00:10}}'),
       L('{{f-sv-pc-idle|Keyboard and mouse: input 21:31–21:34; none 21:34–00:08; input 00:08–00:11}}', '{{f-sv-pc-idle|Klavye ve fare: hareket 21:31–21:34; 21:34–00:08 hiç yok; hareket 00:08–00:11}}'),
       L('00:11 logout.', '00:11 çıkış.'),
@@ -260,7 +260,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Digital lab, from the plotter', 'Dijital laboratuvar, rota cihazından'), relatedPeople: ['arne'],
     description: L('Wednesday night’s trip, read out of the plotter.', 'Çarşamba gecesi yapılan sefer, rota cihazından okunmuş hâliyle.'),
     body: [
-      L('Plotter track · station boat · Wednesday 7 / Thursday 8 October', 'Rota kaydı · istasyon teknesi · 7 Çarşamba / 8 Perşembe Ekim'),
+      L('Plotter track · station boat · Wednesday 7 / Thursday 8 October', 'Rota kaydı · istasyon teknesi · 7 Ekim Çarşamba / 8 Ekim Perşembe'),
       L('{{f-sv-track|23:05 off the Skarvøy jetty · 23:44 Hallstedt, hospital quay · 04:40 off the quay}}', '{{f-sv-track|23:05 Skarvøy iskelesinden ayrılış · 23:44 Hallstedt, hastane rıhtımı · 04:40 rıhtımdan ayrılış}}'),
       L('{{f-sv-track-back|05:25 Skarvøy jetty}}. Top speed 11 knots, heading into a south-westerly.', '{{f-sv-track-back|05:25 Skarvøy iskelesi}}. En yüksek hız 11 knot, lodosa karşı.'),
     ],
@@ -294,7 +294,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Phone company, on the prosecutor’s request', 'Telefon şirketi, savcılığın talebiyle'), relatedPeople: ['mats'],
     description: L('Every phone that used the island’s one mast on Wednesday night.', 'Çarşamba gecesi adanın tek baz istasyonunu kullanan her telefon.'),
     body: [
-      L('Mast SKV-1 (covers the jetty only) · Wednesday 7 / Thursday 8 October · 21:00–07:00', 'SKV-1 baz istasyonu (yalnızca iskeleyi kapsar) · 7 Çarşamba / 8 Perşembe Ekim · 21:00–07:00'),
+      L('Mast SKV-1 (covers the jetty only) · Wednesday 7 / Thursday 8 October · 21:00–07:00', 'SKV-1 baz istasyonu (yalnızca iskeleyi kapsar) · 7 Ekim Çarşamba / 8 Ekim Perşembe · 21:00–07:00'),
       L('{{f-sv-mast-mats|22:43–22:58 · M. Saltvik · outgoing call, 15 min}}', '{{f-sv-mast-mats|22:43–22:58 · M. Saltvik · giden arama, 15 dk}}'),
       L('No other traffic until 06:31 · L. Sandberg · 112.', '06:31’e kadar başka trafik yok · 06:31 · L. Sandberg · 112.'),
     ],
@@ -335,7 +335,7 @@ export const evidence: CaseDefinition['evidence'] = [
       L('Listen to 22:36, Detective. Before the latch.', '22:36’yı dinleyin, Komiser. Mandaldan önce.'),
       L(
         '{{f-sv-hut-torch|At twenty-five to eleven a torch came out of the ringing hut and went along the boardwalk to the tower. I thought: more coffee}}.',
-        '{{f-sv-hut-torch|On bire yirmi beş kala halkalama kulübesinden bir fener çıktı, tahta yoldan kuleye gitti. Yine kahve, diye düşündüm}}.',
+        '{{f-sv-hut-torch|On bire yirmi beş kala halkalama kulübesinden bir el feneri çıktı, tahta yoldan kuleye gitti. Yine kahve, diye düşündüm}}.',
       ),
       L(
         '{{f-sv-liv-promise|When I ran in soaked, Jorunn was by the stove. She said: say the wind woke you, I won’t tell Rakel}}.',
@@ -364,7 +364,7 @@ export const analyses: CaseDefinition['analyses'] = [
   },
   {
     id: 'a-sv-audio', evidenceId: 'ev-sv-recorder', discipline: 'digital', name: L('The recorder’s card (audio)', 'Kayıt cihazının kartı (ses)'),
-    result: [L('An hour and a half of the heath on Wednesday night, listened to and timed.', 'Çarşamba gecesi fundalıkta geçen bir buçuk saat; dinlenmiş ve zamanlanmış.')],
+    result: [L('An hour and a half of the heath on Wednesday night, listened to and timed.', 'Çarşamba gecesi fundalıkta geçen bir buçuk saat; dinlenip dakikası dakikasına işlenmiş.')],
     conclusion: L('The heath heard the tower.', 'Fundalık kuleyi duymuş.'),
     reveals: ['ev-sv-recording'],
     // W24: the analyst times every sound in it overnight. Sent on Thursday morning it comes back with the night (the
@@ -427,7 +427,7 @@ export const statements: CaseDefinition['statements'] = [
   { id: 's-sv-jorunn-owl', speakerId: 'jorunn', lane: 'jorunn', truthful: false, text: L('Jorunn: the peregrine chicks were taken by an eagle owl in July 2025.', 'Jorunn: gökdoğan yavrularını Temmuz 2025’te bir puhu kaptı.') },
   { id: 's-sv-jorunn-confession', speakerId: 'jorunn', lane: 'jorunn', time: '22:46', truthful: true, text: L('Jorunn: forced Rakel over the gallery rail to stop her reporting the sold falcon chicks, and wrote the rest of her count.', 'Jorunn: satılan doğan yavrularını bildirmesin diye Rakel’i balkon korkuluğundan attı ve sayımının geri kalanını kendisi yazdı.') },
 
-  { id: 's-sv-mats-bed', speakerId: 'mats', lane: 'mats', time: '22:00', truthful: false, text: L('Mats: was asleep in the dormitory from ten.', 'Mats: ondan itibaren yatakhanede uyuyordu.') },
+  { id: 's-sv-mats-bed', speakerId: 'mats', lane: 'mats', time: '22:00', truthful: false, text: L('Mats: was asleep in the dormitory from ten.', 'Mats: saat ondan itibaren yatakhanede uyuyordu.') },
   { id: 's-sv-mats-sat', speakerId: 'mats', lane: 'mats', time: '21:31', truthful: false, text: L('Mats: sat at the office computer the whole time the copy ran.', 'Mats: kopyalama sürdüğü müddetçe ofis bilgisayarının başında oturdu.') },
   { id: 's-sv-mats-jetty', speakerId: 'mats', lane: 'mats', time: '22:43', truthful: true, text: L('Mats: phoned his wife from the end of the jetty from 22:43 to 22:58; passed the empty ringing hut at 22:40.', 'Mats: 22:43’ten 22:58’e kadar iskelenin ucundan karısını aradı; 22:40’ta boş halkalama kulübesinin önünden geçti.') },
 
@@ -437,9 +437,9 @@ export const statements: CaseDefinition['statements'] = [
 ];
 
 export const contradictions: CaseDefinition['contradictions'] = [
-  { id: 'c-sv-once', statementId: 's-sv-jorunn-once', evidenceId: 'ev-sv-tally', summary: L('Jorunn says she never went up again after ten. From 22:50 on, the count sheet is in a hand that crosses its sevens.', 'Jorunn ondan sonra bir daha hiç çıkmadığını söylüyor. Sayım kâğıdı 22:50’den itibaren yedilerini çizen bir el yazısıyla yazılmış.') },
+  { id: 'c-sv-once', statementId: 's-sv-jorunn-once', evidenceId: 'ev-sv-tally', summary: L('Jorunn says she never went up again after ten. From 22:50 on, the count sheet is in a hand that crosses its sevens.', 'Jorunn saat ondan sonra kuleye bir daha çıkmadığını söylüyor. Sayım kâğıdı 22:50’den itibaren yedilerini çizen bir el yazısıyla yazılmış.') },
   { id: 'c-sv-key', statementId: 's-sv-jorunn-key', evidenceId: 'ev-sv-archive', summary: L('Jorunn says the Cuckoo is Mats. The first bird ringed the day Mats came was a wryneck; the day Jorunn came, a cuckoo.', 'Jorunn Guguk Kuşu’nun Mats olduğunu söylüyor. Mats’ın geldiği gün halkalanan ilk kuş bir boyunçevirendi; Jorunn’un geldiği gün bir guguk kuşu.') },
-  { id: 'c-sv-bed', statementId: 's-sv-mats-bed', evidenceId: 'ev-sv-pclog', summary: L('Mats says he was asleep from ten. At 21:31 he logged in to the office computer and started a copy of the whole database.', 'Mats ondan itibaren uyuduğunu söylüyor. 21:31’de ofis bilgisayarına girip bütün veritabanının kopyasını başlattı.') },
+  { id: 'c-sv-bed', statementId: 's-sv-mats-bed', evidenceId: 'ev-sv-pclog', summary: L('Mats says he was asleep from ten. At 21:31 he logged in to the office computer and started a copy of the whole database.', 'Mats saat ondan itibaren uyuduğunu söylüyor. 21:31’de ofis bilgisayarına girip bütün veritabanının kopyasını başlattı.') },
   { id: 'c-sv-boat', statementId: 's-sv-arne-boat', evidenceId: 'ev-sv-track', summary: L('Arne says the boat never left the jetty. Its plotter took it to the hospital quay and back.', 'Arne teknenin iskeleden hiç ayrılmadığını söylüyor. Rota cihazına göre hastane rıhtımına gidip gelmiş.') },
   { id: 'c-sv-slept', statementId: 's-sv-liv-slept', evidenceId: 'ev-sv-recording', summary: L('Liv says she slept until 23:30. Her own recorder on the heath has her whisper at 22:46.', 'Liv 23:30’a kadar uyuduğunu söylüyor. Fundalıktaki kendi kayıt cihazında 22:46’da onun fısıltısı var.') },
 ];
@@ -495,6 +495,6 @@ export const hints: CaseDefinition['hints'] = [
   },
   {
     id: 'sv-h7',
-    text: L('Every story about Wednesday night can be checked against something that kept count: the sheet, the recorder, the computer, the plotter, the ward’s night log.', 'Çarşamba gecesine dair her hikâye bir sayım tutan şeyle sınanabilir: sayım kâğıdı, kayıt cihazı, bilgisayar, rota cihazı, servisin gece defteri.'),
+    text: L('Every story about Wednesday night can be checked against something that kept count: the sheet, the recorder, the computer, the plotter, the ward’s night log.', 'Çarşamba gecesine dair her hikâye kayıt tutan bir şeyle sınanabilir: sayım kâğıdı, kayıt cihazı, bilgisayar, rota cihazı, servisin gece defteri.'),
   },
 ];

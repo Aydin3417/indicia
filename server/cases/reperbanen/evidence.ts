@@ -18,7 +18,7 @@ export const evidence: CaseDefinition['evidence'] = [
       L('HALLSTEDT POLICE · first officer’s note · Friday 13 November, 08:40 · Reperbanen 14', 'HALLSTEDT EMNİYETİ · ilk gelen polisin notu · 13 Kasım Cuma, 08:40 · Reperbanen 14'),
       L('Call 08:16. {{f-rp-found-0810|H. Tangen, 81, found on his study floor at 08:10 by his daughter, I. Tangen}}.', 'Çağrı 08:16. {{f-rp-found-0810|H. Tangen, 81, 08:10’da kızı I. Tangen tarafından çalışma odasının zemininde bulundu}}.'),
       L('{{f-rp-lamp-on|Lamp on at the chess table. Stove cold.}} Front door locked; back door on the latch.', '{{f-rp-lamp-on|Satranç masasındaki lamba yanıyor. Soba soğuk.}} Ön kapı kilitli; arka kapı mandalda.'),
-      L('09:05 the postmaster, G. Fjell, rang: he has held back Mr Tangen’s card to Gdańsk for us, at the counter.', '09:05’te postane müdürü G. Fjell aradı: Tangen Bey’in Gdańsk’a kartını bizim için ayırmış, gişede bekliyor.'),
+      L('09:05 the postmaster, G. Fjell, rang: he has held back Mr Tangen’s card to Gdańsk for us, at the counter.', '09:05’te postane müdürü G. Fjell aradı: Tangen Bey’in Gdańsk’a yazdığı kartı bizim için ayırmış, gişede bekliyor.'),
       L('— PC T. Haug', '— Polis Memuru T. Haug'),
     ],
   },
@@ -42,9 +42,9 @@ export const evidence: CaseDefinition['evidence'] = [
       L('I sit at my window in the evenings. Halvor’s study is right across from me; I see his lamp.', 'Akşamları penceremin önünde otururum. Halvor’un çalışma odası tam karşımda; lambasını görürüm.'),
       L(
         '{{f-rp-bodil-2140|At twenty to ten a young man went up his side path and let himself in at the back. The grandson, I think; he has a key}}.',
-        '{{f-rp-bodil-2140|Ona yirmi kala genç bir adam yan yoldan çıkıp arka kapıdan anahtarıyla girdi. Torunu galiba; onda anahtar var}}.',
+        '{{f-rp-bodil-2140|Ona yirmi kala genç bir adam yan patikadan yukarı çıktı, arka kapıdan anahtarıyla girdi. Torunu galiba; onda anahtar var}}.',
       ),
-      L('{{f-rp-bodil-2155|Ten minutes later he came out and went down to the corner, past the post box}}.', '{{f-rp-bodil-2155|On dakika sonra çıktı, aşağı, köşeye doğru, posta kutusunun önünden yürüdü}}.'),
+      L('{{f-rp-bodil-2155|Ten minutes later he came out and went down to the corner, past the post box}}.', '{{f-rp-bodil-2155|On dakika sonra çıktı, posta kutusunun önünden geçip aşağıya, köşeye yürüdü}}.'),
       L('{{f-rp-bodil-2200|At ten I looked over again: the lamp on, and Halvor at his board, as always}}.', '{{f-rp-bodil-2200|Saat onda yine baktım: lamba yanıyordu, Halvor da her zamanki gibi tahtasının başındaydı}}.'),
       L('Gunnar from the post always stops at my gate for a word on Thursdays. Everybody here knows Gunnar.', 'Postaneden Gunnar perşembeleri hep kapımda durup iki laf eder. Burada Gunnar’ı tanımayan yoktur.'),
     ],
@@ -102,7 +102,7 @@ export const evidence: CaseDefinition['evidence'] = [
       L('To Posten Norge AS, Group Security, Oslo. Hallstedt, Wednesday 11 November.', 'Posten Norge AS, Güvenlik Birimi, Oslo’ya. Hallstedt, 11 Kasım Çarşamba.'),
       L(
         '{{f-rp-carbon|Since March three cards I sent with money in them have arrived empty, the last to my god-daughter Mia. I post everything at Reperbanen, and I believe they are opened there}}.',
-        '{{f-rp-carbon|Martta bu yana içine para koyduğum üç kart boş ulaştı; sonuncusu vaftiz kızım Mia’ya. Her şeyi Reperbanen’den gönderiyorum ve kartların orada açıldığına inanıyorum}}.',
+        '{{f-rp-carbon|Marttan bu yana içine para koyduğum üç kart boş ulaştı; sonuncusu vaftiz kızım Mia’ya. Her şeyi Reperbanen’den gönderiyorum ve kartların orada açıldığına inanıyorum}}.',
       ),
       L('I name no one. I have known everyone at that counter for forty years. — H. Tangen', 'Kimsenin adını vermiyorum. O gişedeki herkesi kırk yıldır tanırım. — H. Tangen'),
     ],
@@ -134,7 +134,7 @@ export const evidence: CaseDefinition['evidence'] = [
   {
     id: 'ev-rp-card', code: 'R-12', name: L('The card to Gdańsk', 'Gdańsk’a giden kart'), kind: 'document', role: 'decisive', reliability: 'questionable', locationId: 'loc-rp-post',
     foundAt: L('An envelope marked POLICE at the counter', 'Gişede üstüne POLİS yazılmış bir zarf'), relatedPeople: ['p-halvor', 'p-jerzy', 'gunnar'],
-    description: L('One of Halvor’s own postcards, the address and the stamp in his hand from before; the move and the dates in green ink.', 'Halvor’un kendi kartlarından biri; adres ve pul önceden onun elinden; hamle ve tarihler yeşil mürekkeple.'),
+    description: L('One of Halvor’s own postcards, the address and the stamp in his hand from before; the move and the dates in green ink.', 'Halvor’un kendi kartlarından biri; adresi ve pulu daha önce onun elinden çıkmış; hamle ve tarihler yeşil mürekkeple.'),
     body: [
       L('To: J. Wolski, ul. Mariacka 12, Gdańsk, Poland', 'Alıcı: J. Wolski, ul. Mariacka 12, Gdańsk, Polonya'),
       L('{{?f-rp-counter-stamp|Postmark, round: HALLSTEDT 3 · REPERBANEN · 13.11 · 07:52}}', '{{?f-rp-counter-stamp|Damga, yuvarlak: HALLSTEDT 3 · REPERBANEN · 13.11 · 07:52}}'),
@@ -158,7 +158,7 @@ export const evidence: CaseDefinition['evidence'] = [
       L('{{f-rp-letter-tray|Posten Norge AS, Group Security, Oslo · stamped · sealed · no postmark}}', '{{f-rp-letter-tray|Posten Norge AS, Güvenlik Birimi, Oslo · pullu · kapalı · damgasız}}'),
       L(
         'Inside, the top copy of the letter: {{f-rp-carbon|three cards with money arrived empty since March, the last to Mia; he posts everything at Reperbanen and believes they are opened there}}.',
-        'İçinde mektubun asıl nüshası: {{f-rp-carbon|martta bu yana içinde para olan üç kart boş ulaşmış, sonuncusu Mia’ya; her şeyi Reperbanen’den gönderiyor ve kartların orada açıldığına inanıyor}}.',
+        'İçinde mektubun asıl nüshası: {{f-rp-carbon|marttan bu yana içinde para olan üç kart boş ulaşmış, sonuncusu Mia’ya; her şeyi Reperbanen’den gönderiyor ve kartların orada açıldığına inanıyor}}.',
       ),
       L('“I name no one.”', '“Kimsenin adını vermiyorum.”'),
     ],
@@ -246,7 +246,7 @@ export const evidence: CaseDefinition['evidence'] = [
     description: L('A ticket in the bus company’s app, with the stop and the minute it was scanned.', 'Otobüs şirketinin uygulamasında, okutulduğu durak ve dakikayla bir bilet.'),
     body: [
       L('HALLSTEDT TRAFIKK · single ticket · Thursday 12 November', 'HALLSTEDT TRAFIKK · tek biniş · 12 Kasım Perşembe'),
-      L('{{f-rp-bus-1118|11:18 boarded line 3 · Reperbanen → Torget}}', '{{f-rp-bus-1118|11:18 3 numaralı hat · Reperbanen → Torget}}'),
+      L('{{f-rp-bus-1118|11:18 boarded line 3 · Reperbanen → Torget}}', '{{f-rp-bus-1118|11:18 biniş · 3 numaralı hat · Reperbanen → Torget}}'),
     ],
   },
   {
@@ -270,7 +270,7 @@ export const evidence: CaseDefinition['evidence'] = [
         'At number 9 Bodil Sand is at her gate in a dressing gown. {{f-rp-bodil-nowave|“Thursday you went past me like I was a lamp post, Gunnar. First Thursday in years.”}}',
         '9 numarada Bodil Sand sabahlığıyla kapısında. {{f-rp-bodil-nowave|“Perşembe önümden sokak lambasıymışım gibi geçtin, Gunnar. Yıllardır ilk kez.”}}',
       ),
-      L('He laughs, squares the bundle in his hand on his knee, and rides on. He does not look at number 14.', 'Güler, elindeki mektup destesini dizinin üstünde hizalar ve bisiklete biner. 14 numaraya bakmaz.'),
+      L('He laughs, squares the bundle in his hand on his knee, and rides on. He does not look at number 14.', 'Güler, elindeki mektup destesini dizinin üstünde hizalar ve bisikletle yoluna devam eder. 14 numaraya bakmaz.'),
     ],
   },
 ];
@@ -339,7 +339,7 @@ export const statements: CaseDefinition['statements'] = [
   { id: 's-rp-sindre-club', speakerId: 'sindre', lane: 'sindre', time: '21:40', truthful: false, text: L('Sindre: was at the chess club on Thursday evening and never went near the house.', 'Sindre: perşembe akşamı satranç kulübündeydi, eve yaklaşmadı bile.') },
   { id: 's-rp-sindre-in', speakerId: 'sindre', lane: 'sindre', time: '21:40', truthful: true, text: L('Sindre: let himself in at 21:40, took money from the caddy, called through the study door; no answer.', 'Sindre: 21:40’ta içeri girdi, çay kutusundan para aldı, çalışma odasının kapısından seslendi; cevap yok.') },
   { id: 's-rp-sindre-bed', speakerId: 'sindre', lane: 'sindre', time: '11:00', truthful: false, text: L('Sindre: was in bed until noon on Thursday.', 'Sindre: perşembe öğlene kadar yataktaydı.') },
-  { id: 's-rp-sindre-pawn', speakerId: 'sindre', lane: 'sindre', time: '10:50', truthful: true, text: L('Sindre: was pawning his laptop on Storgata from 10:50 to 11:31.', 'Sindre: 10:50’den 11:31’e kadar Storgata’da dizüstü bilgisayarını rehine veriyordu.') },
+  { id: 's-rp-sindre-pawn', speakerId: 'sindre', lane: 'sindre', time: '10:50', truthful: true, text: L('Sindre: was pawning his laptop on Storgata from 10:50 to 11:31.', 'Sindre: 10:50’den 11:31’e kadar Storgata’da dizüstü bilgisayarını rehin bırakıyordu.') },
 
   { id: 's-rp-derya-log', speakerId: 'derya', lane: 'derya', time: '09:00', truthful: false, text: L('Derya: visited from 09:00 to 09:45 on Thursday; Halvor was well.', 'Derya: perşembe 09:00 ile 09:45 arasında ziyarete geldi; Halvor iyiydi.') },
   { id: 's-rp-derya-real', speakerId: 'derya', lane: 'derya', time: '10:45', truthful: true, text: L('Derya: came at 10:45; at 11:10 Halvor gave her a letter, posted at 11:12; bus at 11:18.', 'Derya: 10:45’te geldi; 11:10’da Halvor ona bir mektup verdi, 11:12’de postaladı; 11:18’de otobüse bindi.') },

@@ -104,7 +104,7 @@ export const deductions: DeductionDef[] = [
     title: L('Nothing was stolen', 'Hiçbir şey çalınmadı'),
     prompt: L(
       'Something moved in the gallery at {motion}; the fire door went at {door}. The fire door: {forced} The break-in came {from}. What it set in motion: {count}',
-      'Salonda bir şeyin kıpırdadığı saat: {motion}. Yangın kapısının açıldığı saat: {door}. Yangın kapısı: {forced} Girişin geldiği yer: {from}. Başlattığı şey: {count}',
+      'Salonda bir şeyin kıpırdadığı saat: {motion}. Yangın kapısının açıldığı saat: {door}. Yangın kapısı: {forced} Zorlamanın geldiği taraf: {from}. Başlattığı şey: {count}',
     ),
     blanks: [
       { id: 'motion', type: 'time', label: L('movement', 'hareket'), accept: ['01:52'] },
@@ -225,7 +225,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Konrad never left his van; someone on foot went in at the bay.', 'Konrad minibüsten hiç inmedi; kapıdan yürüyerek gelen biri girdi.'),
     confirmText: L(
       'The dealer sat in his van the whole time. Someone else came along the quay on foot and went in. The museum’s IT can now be asked whose phone was in the building.',
-      'Satıcı bütün o süre minibüsünde oturdu. Rıhtım boyunca yürüyerek gelen başka biri içeri girdi. Artık müzenin bilgi işleminden binada kimin telefonu olduğu istenebilir.',
+      'Satıcı bütün o süre minibüsünde oturdu. Rıhtım boyunca yürüyerek gelen başka biri içeri girdi. Artık müzenin bilgi işlem firmasına binada kimin telefonu olduğu sorulabilir.',
     ),
   },
   {
@@ -276,7 +276,7 @@ export const deductions: DeductionDef[] = [
     title: L('Why', 'Neden'),
     prompt: L(
       'What the committee said the gallery lacked: {lack} What the Brunnsvik would have been: {star} What the one who made it had given the gallery: {given} That person: {who}.',
-      'Komisyona göre salonun eksiği: {lack} Brunnsvik’in olacağı şey: {star} Onu yapanın salona verdiği: {given} O kişi: {who}.',
+      'Komisyona göre salonun eksiği: {lack} Brunnsvik’in salona kazandıracağı: {star} Onu yapanın salona verdiği: {given} O kişi: {who}.',
     ),
     blanks: [
       { id: 'lack', type: 'fact', label: L('the report', 'rapor'), accept: ['f-mt-nosignificance', 'f-mt-vote'] },
@@ -287,7 +287,7 @@ export const deductions: DeductionDef[] = [
     requires: { facts: ['f-mt-nosignificance'] },
     notYet: L(
       'Not yet. A report says what the gallery lacked; you need what it meant to the person who would lose it.',
-      'Henüz değil. Bir rapor salonun neyi eksik olduğunu söyler; onu kaybedecek kişi için ne ifade ettiğini bilmen gerek.',
+      'Henüz değil. Bir rapor salonda neyin eksik olduğunu söyler; onu kaybedecek kişi için ne ifade ettiğini bilmen gerek.',
     ),
     conclusion: L('Simon faked a national treasure to save the gallery he built.', 'Simon kurduğu salonu kurtarmak için ulusal bir hazine uydurdu.'),
     confirmText: L(

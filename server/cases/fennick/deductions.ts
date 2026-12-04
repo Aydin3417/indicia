@@ -83,7 +83,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('The heater was moved after 00:40 and never ran.', 'Isıtıcı 00:40’tan sonra yerinden alındı ve hiç çalışmadı.'),
     confirmText: L(
       'Staged. Whoever came after twenty to one wanted a heater fire, and never noticed the switch on the wall was off.',
-      'Sahnelenmiş. Biri yirmi kaladan sonra gelen kişi, yangın ısıtıcıdan çıkmış gibi görünsün istemiş; duvardaki anahtarın kapalı olduğunu ise hiç fark etmemiş.',
+      'Sahnelenmiş. Saat biri yirmi kaladan sonra gelen kişi, yangın ısıtıcıdan çıkmış gibi görünsün istemiş; duvardaki anahtarın kapalı olduğunu ise hiç fark etmemiş.',
     ),
   },
   {
@@ -96,7 +96,7 @@ export const deductions: DeductionDef[] = [
     blanks: [
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['selma'] },
       { id: 'time', type: 'time', label: L('let in at', 'giriş saati'), accept: ['21:15'] },
-      { id: 'pots', type: 'fact', label: L('her pieces', 'parçaları'), accept: ['f-sa-pots', 'f-selma-kiln'] },
+      { id: 'pots', type: 'fact', label: L('the pieces', 'parçaları'), accept: ['f-sa-pots', 'f-selma-kiln'] },
       { id: 'gone', type: 'fact', label: L('gone', 'gidiş'), accept: ['f-bike-0044', 'f-gate-0040'] },
     ],
     requires: { facts: ['f-sa-pots'] },
@@ -149,7 +149,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('The landlord knew the Unit 4 code.', '4 numaranın şifresini ev sahibi de biliyordu.'),
     confirmText: L(
       'The code was never a Vos family secret. The landlord has every one of them — and the print bureau now has a name to compare the alarm cover with.',
-      'O şifre hiçbir zaman Vos ailesinin sırrı değildi. Ev sahibinde hepsi var — parmak izi bürosunun da artık alarm kapağıyla karşılaştıracağı bir ismi.',
+      'O şifre hiçbir zaman Vos ailesinin sırrı değildi. Ev sahibinde hepsi var — parmak izi bürosunun da artık alarm kapağıyla karşılaştıracağı bir ismi var.',
     ),
   },
   {

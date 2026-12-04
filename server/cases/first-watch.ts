@@ -31,7 +31,7 @@ export const firstWatch: CaseDefinition = {
   },
 
   briefing: {
-    issuedBy: L('Hallstedt Station — night desk', 'Hallstedt Emniyeti — gece masası'),
+    issuedBy: L('Hallstedt Station — night desk', 'Hallstedt Emniyeti — nöbet masası'),
     date: L('Tuesday 11 February, 02:00', '11 Şubat Salı, 02:00'),
     location: L('Hallstedt Maritime Museum, Ostkai 4', 'Hallstedt Denizcilik Müzesi, Ostkai 4'),
     victim: {
@@ -144,7 +144,7 @@ export const firstWatch: CaseDefinition = {
       guarded: [],
       topics: [
         {
-          id: 't-night', label: L('Her night', 'Onun gecesi'),
+          id: 't-night', label: L('Her night', 'O gece'),
           keywords: [['where', 'night', 'home', 'came', 'back', 'glasses', 'nerede', 'gece', 'evde', 'geldi', 'gözlük']],
           description: 'Where Ada was during the night and why she came back.',
           tiers: [
@@ -213,7 +213,7 @@ export const firstWatch: CaseDefinition = {
               facts: ['Says Nils holds all the keys'],
               claims: [{
                 id: 'c-ada-nokey', text: L('Only the guard has keys to the cases.', 'Vitrinlerin anahtarı sadece bekçide.'), anchor: L('Nils has the keys. All of them.', 'Anahtarlar Nils’te. Hepsi.'),
-                press: { line: L('That’s his job, isn’t it? Keys and rounds. (She doesn’t look at the key cabinet.)', 'Onun işi bu, değil mi? Anahtar ve tur. (Anahtar dolabına bakmıyor.)') },
+                press: { line: L('That’s his job, isn’t it? Keys and rounds. (She doesn’t look at the key cabinet.)', 'Onun işi bu, değil mi? Anahtar ve tur. (Anahtar dolabına bakmaz.)') },
                 // optional (wave 4): one more lie to catch before the confrontation
                 breaks: [{ by: ['f-key-register', 'ev-keyregister'] }],
                 caught: L('(Her thumb rubs at nothing.) Polish is all over this building, Detective. That is not a key.', '(Başparmağıyla olmayan bir lekeyi ovalar.) Bu binanın her yeri cila, Komiser. O bir anahtar değil.'),
@@ -271,7 +271,7 @@ export const firstWatch: CaseDefinition = {
       guarded: [],
       topics: [
         {
-          id: 't-night', label: L('His night', 'Onun gecesi'),
+          id: 't-night', label: L('His night', 'O gece'),
           keywords: [['night', 'round', 'visitor', 'came', 'anyone', 'who', 'gece', 'tur', 'ziyaretçi', 'geldi', 'kimse']],
           description: 'Nils’s rounds and who came in.',
           tiers: [{
@@ -404,7 +404,7 @@ export const firstWatch: CaseDefinition = {
 
   hints: [
     { id: 'fw-h1', until: { evidence: ['ev-logbook'] }, text: L('Shine your torch on the guard’s desk. Guards write things down.', 'Fenerini bekçi masasına tut. Bekçiler her şeyi yazar.') },
-    { id: 'fw-h2', requires: { evidence: ['ev-logbook'] }, until: { facts: ['f-lund-0110'] }, text: L('Tap the underlined line in the log to put it in your notebook.', 'Defterdeki altı çizili satıra dokun; defterine geçsin.') },
+    { id: 'fw-h2', requires: { evidence: ['ev-logbook'] }, until: { facts: ['f-lund-0110'] }, text: L('Tap the underlined line in the log to put it in your notebook.', 'Ziyaretçi defterindeki altı çizili satıra dokun; senin defterine geçsin.') },
     { id: 'fw-h3', requires: { facts: ['f-lund-0110'] }, until: { facts: ['f-bag-heavy'] }, text: L('Ask Nils about the visitor and press him for details.', 'Nils’e ziyaretçiyi sor ve ayrıntı için üstele.') },
     { id: 'fw-h4', requires: { facts: ['f-bag-heavy'] }, until: { statements: ['s-ada-glasses'] }, text: L('Ada says she was home. Show her the line from the log.', 'Ada evde olduğunu söylüyor. Ona defterdeki satırı göster.') },
     { id: 'fw-h5', text: L('Everything she says can be checked against something in this room.', 'Söylediği her şey bu odadaki bir şeyle sınanabilir.') },

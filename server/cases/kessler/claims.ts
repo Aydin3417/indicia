@@ -134,7 +134,7 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
         claims: {
           0: [{
             id: 'c-clara-earrings', text: L('I lose earring backs all the time. I’ve worked in that room for nine years.', 'Küpe arkalığını sürekli kaybederim. Dokuz yıldır o odada çalışıyorum.'),
-            press: { line: L('Pearls, gold backs. Half the women in Hallstedt wear them. (She keeps her hands in her lap.)', 'İnci, altın arkalık. Hallstedt’teki kadınların yarısı takar. (Ellerini kucağından kaldırmıyor.)') },
+            press: { line: L('Pearls, gold backs. Half the women in Hallstedt wear them. (She keeps her hands in her lap.)', 'İnci, altın arkalık. Hallstedt’teki kadınların yarısı takar. (Ellerini kucağından kaldırmaz.)') },
             breaks: [{ by: ['f-pearl-back'] }],
           }],
           1: [{
@@ -386,7 +386,7 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
             press: { line: L('He moved stock around, like, all the time. I don’t touch the cabinet. Much. (He pulls his sleeves down over his hands.)', 'Malların yerini hep değiştirirdi. Ben vitrine dokunmam. Pek. (Kazağının kollarını ellerinin üstüne çeker.)') },
             breaks: [{ by: ['f-pawn-leo', 'ev-pawn'] }],
           }],
-          1: [{ id: 'c-leo-took', text: L('I took the bow and pawned it. That is why I went back.', 'Yayı ben aldım, rehine bıraktım. O yüzden döndüm.'), facts: ['f-leo-bow'] }],
+          1: [{ id: 'c-leo-took', text: L('I took the bow and pawned it. That is why I went back.', 'Yayı ben aldım, rehinciye bıraktım. O yüzden döndüm.'), facts: ['f-leo-bow'] }],
         },
       },
       't-violin': {

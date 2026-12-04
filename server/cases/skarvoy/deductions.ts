@@ -214,7 +214,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Rakel went over the rail at 22:46; someone left the tower at 22:52.', 'Rakel 22:46’da korkuluktan düştü; biri 22:52’de kuleden çıktı.'),
     confirmText: L(
       'Not half past twelve: a quarter to eleven, with the thrushes still passing and the night dry. Six minutes later the tower door shut behind somebody. Every alibi you were given for the hour after eleven covers the wrong hour.',
-      'Gece yarısı buçukta değil: on bire çeyrek kala; ardıçlar hâlâ geçerken ve gece kuruyken. Altı dakika sonra kule kapısı birinin arkasından kapandı. Sana on birden sonraki saat için verilen her tanıklık yanlış saati kapsıyor.',
+      'Saat yarımda değil: on bire çeyrek kala; ardıçlar hâlâ geçerken ve gece kuruyken. Altı dakika sonra kule kapısı birinin arkasından kapandı. Sana on birden sonraki saat için verilen her alibi yanlış saati kapsıyor.',
     ),
   },
   {
@@ -298,7 +298,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Rakel’s Wryneck is Mats, so her Cuckoo is somebody else.', 'Rakel’in Boyunçevireni Mats; demek ki Guguk Kuşu başka biri.'),
     confirmText: L(
       'A wryneck, the summer of 2019: he remembers it because it stung. The bird at her door with its questions, the one she had decided to let have the series, was Mats. One person, one bird. Whoever Rakel’s Cuckoo was, it was not him, and somebody told you it was. Which morning began with a cuckoo in the net, only the Ringing Centre’s archive can say.',
-      '2019 yazı, bir boyunçeviren: Mats bunu hatırlıyor, çünkü canını yakmış. Sorularıyla kapısına gelen, Rakel’in seriyi bırakmaya karar verdiği kuş oydu. Bir insan, bir kuş. Rakel’in Guguk Kuşu her kimse Mats değildi; biri sana öyle olduğunu söyledi. Hangi sabah ağa ilk guguk kuşunun düştüğünü yalnızca Halkalama Merkezi’nin arşivi söyleyebilir.',
+      '2019 yazı, bir boyunçeviren: Mats bunu hatırlıyor, çünkü canını yakmış. Sorularıyla kapısına gelen, Rakel’in seriyi vermeye karar verdiği kuş oydu. Bir insan, bir kuş. Rakel’in Guguk Kuşu her kimse Mats değildi; biri sana öyle olduğunu söyledi. Hangi sabah ağa ilk guguk kuşunun düştüğünü yalnızca Halkalama Merkezi’nin arşivi söyleyebilir.',
     ),
   },
   {
@@ -323,7 +323,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Rakel’s Cuckoo is Jorunn, who brought her the coffee at 21:40.', 'Rakel’in Guguk Kuşu, kahvesini 21:40’ta getiren Jorunn.'),
     confirmText: L(
       'A cuckoo in the first net at ten past five on 14 May 2014, the morning Jorunn Vik stepped off the boat. Every line about the Cuckoo you read on Thursday was about her: the coffee at twenty to ten, “tomorrow I ring the Centre”, the July chicks and the eagle owl. And she was the one who told you it was Mats. The duty judge signs a search of her room.',
-      '14 Mayıs 2014’te, Jorunn Vik’in tekneden indiği sabah, beşi on geçe ağa ilk düşen kuş bir guguk kuşu. Perşembe günü okuduğun Guguk Kuşu satırlarının hepsi onunla ilgiliydi: dokuza yirmi kala gelen kahve, “yarın Merkez’i arıyorum”, temmuz yavruları ve puhu. Sana onun Mats olduğunu söyleyen de oydu. Nöbetçi hâkim odasında arama kararını imzalıyor.',
+      '14 Mayıs 2014’te, Jorunn Vik’in tekneden indiği sabah, beşi on geçe ağa ilk düşen kuş bir guguk kuşu. Perşembe günü okuduğun Guguk Kuşu satırlarının hepsi onunla ilgiliydi: dokuza yirmi kala gelen kahve, “yarın Merkez’i arıyorum”, temmuz yavruları ve puhu. Sana onun Mats olduğunu söyleyen de oydu. Nöbetçi hâkim, odasının aranması için kararı imzalıyor.',
     ),
   },
   {
@@ -398,7 +398,7 @@ export const deductions: DeductionDef[] = [
     conclusion: L('Rakel fell at 22:46; the count after it was written, never heard.', 'Rakel 22:46’da düştü; ondan sonraki sayım hiç duyulmadı, yazıldı.'),
     confirmText: L(
       'The coffee, the count, the latch, the cry, the latch again; then the boat, the rain, and two women at a card table. Nobody stood on the gallery after a quarter to eleven, and nobody counted redwings at half past twelve.',
-      'Kahve, sayım, mandal, çığlık, yine mandal; sonra tekne, yağmur ve bir kart masasında iki kadın. On bire çeyrek kaladan sonra balkonda kimse durmadı; gece yarısı buçukta da kimse kızıl ardıç saymadı.',
+      'Kahve, sayım, mandal, çığlık, yine mandal; sonra tekne, yağmur ve bir kart masasında iki kadın. On bire çeyrek kaladan sonra balkonda kimse durmadı; saat yarımda da kimse kızıl ardıç saymadı.',
     ),
   },
 

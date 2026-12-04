@@ -77,7 +77,7 @@ export const facts: FactDef[] = [
   { id: 'f-anchor-2312', text: L('Jonas paid by card at The Anchor at 23:12.', 'Jonas 23:12’de The Anchor’da kartla ödeme yaptı.'), time: '23:12', about: ['jonas'] },
   { id: 'f-ruben-call', text: L('The bartender saw Jonas take a call outside around 22:45 and come back grey.', 'Barmen, Jonas’ın 22:45 sularında telefonla konuşmaya dışarı çıktığını, rengi atmış hâlde döndüğünü gördü.'), about: ['jonas'] },
   { id: 'f-anchor-distance', text: L('The Anchor is a 25-minute walk from Brenner Lane.', 'The Anchor, Brenner Sokağı’na yürüyerek 25 dakika.') },
-  { id: 'f-pawn-leo', text: L('Leo pawned the Sartory bow at 09:10 the next morning.', 'Leo ertesi sabah 09:10’da Sartory yayı rehine bıraktı.'), about: ['leo'] },
+  { id: 'f-pawn-leo', text: L('Leo pawned the Sartory bow at 09:10 the next morning.', 'Leo ertesi sabah 09:10’da Sartory yayı rehin bıraktı.'), about: ['leo'] },
 
   // ── lab
   { id: 'f-rag-blood', text: L('The rag carries Thomas’s blood.', 'Bezde Thomas’ın kanı var.') },

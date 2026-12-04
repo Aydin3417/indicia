@@ -19,7 +19,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-sv-headtorch', label: L('Head torch', 'Kafa lambası'), text: L('A head torch on its strap among the stones. The switch is at OFF.', 'Taşların arasında kayışıyla bir kafa lambası. Düğmesi KAPALI’da.'), x: 0.3, y: 0.62, facts: ['f-sv-lamp-off'] },
-          { id: 'dt-sv-pockets', label: L('The pockets', 'Cepler'), text: L('A pencil stub, a tide table folded small, and the tower key on a loop of string. In the breast pocket, an oilcloth notebook.', 'Bir kurşun kalem ucu, küçük katlanmış bir gelgit çizelgesi ve bir ip halkasına geçirilmiş kule anahtarı. Göğüs cebinde muşamba kaplı bir defter.'), x: 0.7, y: 0.4, facts: ['f-sv-door-shut'] },
+          { id: 'dt-sv-pockets', label: L('The pockets', 'Cepler'), text: L('A pencil stub, a tide table folded small, and the tower key on a loop of string. In the breast pocket, an oilcloth notebook.', 'Kısalmış bir kurşun kalem, küçük katlanmış bir gelgit çizelgesi ve bir ip halkasına geçirilmiş kule anahtarı. Göğüs cebinde muşamba kaplı bir defter.'), x: 0.7, y: 0.4, facts: ['f-sv-door-shut'] },
         ],
       },
       {
@@ -98,7 +98,7 @@ export const scenes: SceneDef[] = [
         id: 'z-sv-shelf', label: L('Her old notebooks', 'Eski defterleri'), shape: { kind: 'rect', x: 0.06, y: 0.34, w: 0.3, h: 0.08 }, requires: { deductions: ['d-sv-birds'] },
         closeUp: {
           art: 'skarvoy/shelf',
-          text: L('A shelf of oilcloth notebooks, one for every year since 1992, the oldest gone soft as cloth.', 'Her yıl için bir tane olmak üzere 1992’den beri muşamba kaplı defterlerin dizildiği bir raf; en eskisi bez gibi yumuşamış.'),
+          text: L('A shelf of oilcloth notebooks, one for every year since 1992, the oldest gone soft as cloth.', '1992’den bu yana her yıla bir tane, muşamba kaplı defterlerle dolu bir raf; en eskisi bez gibi yumuşamış.'),
         },
         details: [
           { id: 'dt-sv-first', label: L('1992', '1992'), text: L('Inside the cover, in a young hand: “House rule for my books: whoever comes to Skarvøy gets the name of the first bird I ring the day they arrive. Then I’ll never forget the day, and they’ll never know.”', 'Kapağın içinde genç bir el yazısıyla: “Defterlerimin kuralı: Skarvøy’e gelen herkes, geldiği gün halkaladığım ilk kuşun adını alır. Böylece o günü hiç unutmam, onlar da hiç bilmez.”'), x: 0.2, y: 0.5, facts: ['f-sv-rule'] },
@@ -194,11 +194,11 @@ export const scenes: SceneDef[] = [
         id: 'z-sv-binder', label: L('Count binder', 'Sayım klasörü'), shape: { kind: 'rect', x: 0.06, y: 0.4, w: 0.22, h: 0.14 },
         closeUp: {
           art: 'skarvoy/binder',
-          text: L('A ring binder of night-count sheets, one for every night since the first of September.', 'Bir eylülden beri her gece için bir kâğıt olan, gece sayımlarının tutulduğu bir klasör.'),
+          text: L('A ring binder of night-count sheets, one for every night since the first of September.', 'Eylülün birinden beri her gecenin sayım kâğıdını tutan bir klasör.'),
         },
         details: [
           { id: 'dt-sv-tuesday', label: L('Tuesday', 'Salı'), text: L('Tuesday’s sheet, R.H.: counts every ten minutes until 23:00; then “23:10 RAIN · 0” on every line to the end.', 'Salı kâğıdı, R.H.: 23:00’e kadar her on dakikada bir sayı; sonra sonuna kadar her satırda “23:10 YAĞMUR · 0”.'), x: 0.4, y: 0.4, facts: ['f-sv-tue-rain'] },
-          { id: 'dt-sv-rhsevens', label: L('Her sevens', 'Yedileri'), text: L('Leaf back through September: R.H.’s sevens, every one of them, a plain hook without a bar.', 'Eylüle doğru geri çevir: R.H.’nin yedileri, istisnasız hepsi, çizgisiz düz birer kanca.'), x: 0.7, y: 0.7, facts: ['f-sv-hand-rh'] },
+          { id: 'dt-sv-rhsevens', label: L('Her sevens', 'Yedileri'), text: L('Leaf back through September: R.H.’s sevens, every one of them, a plain hook without a bar.', 'Sayfaları eylül başına kadar geri çevir: R.H.’nin yedileri, istisnasız hepsi, çizgisiz düz birer kanca.'), x: 0.7, y: 0.7, facts: ['f-sv-hand-rh'] },
         ],
       },
       {
@@ -235,7 +235,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-sv-meter', label: L('Engine hours', 'Motor saati'), text: L('The hour meter on the console: 1 414.0.', 'Konsoldaki saat sayacı: 1 414,0.'), x: 0.6, y: 0.4, facts: ['f-sv-hours'] },
-          { id: 'dt-sv-salt', label: L('The windscreen', 'Ön cam'), text: L('A fresh crust of salt across the windscreen; spray dried white on the seats.', 'Ön camın boydan boya taze bir tuz kabuğu; koltuklarda bembeyaz kurumuş serpinti.'), x: 0.3, y: 0.3, facts: ['f-sv-salt'] },
+          { id: 'dt-sv-salt', label: L('The windscreen', 'Ön cam'), text: L('A fresh crust of salt across the windscreen; spray dried white on the seats.', 'Ön camda boydan boya taze bir tuz kabuğu; koltuklarda bembeyaz kurumuş serpinti.'), x: 0.3, y: 0.3, facts: ['f-sv-salt'] },
         ],
       },
       {
@@ -307,7 +307,7 @@ export const scenes: SceneDef[] = [
         id: 'z-sv-cliff', label: L('North cliff', 'Kuzey yar'), shape: { kind: 'rect', x: 0.7, y: 0.08, w: 0.24, h: 0.2 },
         closeUp: {
           art: 'skarvoy/cliff',
-          text: L('A sheer drop to the sea; two-thirds of the way down, a ledge streaked white with old droppings.', 'Denize dik bir iniş; üçte ikisinde eski kuş pisliğiyle beyaz beyaz çizilmiş bir çıkıntı.'),
+          text: L('A sheer drop to the sea; two-thirds of the way down, a ledge streaked white with old droppings.', 'Denize dik bir iniş; üçte ikisinde eski kuş pisliğinden çizgi çizgi beyazlamış bir çıkıntı.'),
         },
         details: [
           { id: 'dt-sv-anchors', label: L('Above the ledge', 'Çıkıntının üstü'), text: L('Two climbing anchors drilled into the rock, bright steel, with a plastic tag: “R.H. / J.V. 2025”.', 'Kayaya delinip çakılmış, parlak çelikten iki tırmanış ankrajı ve plastik bir etiket: “R.H. / J.V. 2025”.'), x: 0.5, y: 0.3, facts: ['f-sv-anchors'] },
@@ -317,7 +317,7 @@ export const scenes: SceneDef[] = [
         id: 'z-sv-path', label: L('The boardwalk', 'Tahta yol'), shape: { kind: 'rect', x: 0.74, y: 0.6, w: 0.2, h: 0.3 },
         closeUp: {
           art: 'skarvoy/path',
-          text: L('Ninety metres of boardwalk over the wet ground from the ringing hut to the tower door, a lamp on a post at each end.', 'Islak toprağın üstünden halkalama kulübesinden kule kapısına uzanan doksan metrelik tahta yol; iki ucunda direğe takılı birer lamba.'),
+          text: L('Ninety metres of boardwalk over the wet ground from the ringing hut to the tower door, a lamp on a post at each end.', 'Halkalama kulübesinden kule kapısına, ıslak toprağın üstünden uzanan doksan metrelik tahta yol; iki ucunda direğe takılı birer lamba.'),
         },
         details: [],
       },

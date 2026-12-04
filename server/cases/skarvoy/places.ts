@@ -35,7 +35,7 @@ export const locations: CaseDefinition['locations'] = [
     hotspots: [
       { id: 'h-sv-jacket', label: L('Her jacket', 'Ceketi'), x: 0.21, y: 0.75, reveals: ['ev-sv-notebook'], description: L('Rakel’s field jacket, and what is in its pockets.', 'Rakel’in saha ceketi ve ceplerindekiler.') },
       { id: 'h-sv-ring', label: L('The gallery', 'Balkon'), x: 0.77, y: 0.36, reveals: ['ev-sv-ring'], description: L('The iron rail and the boards at its foot.', 'Demir korkuluk ve dibindeki tahtalar.') },
-      { id: 'h-sv-clip', label: L('Count sheet', 'Sayım kâğıdı'), x: 0.69, y: 0.53, reveals: ['ev-sv-tally'], description: L('The clipboard with the night’s count.', 'Gecenin sayımının olduğu pano.') },
+      { id: 'h-sv-clip', label: L('Count sheet', 'Sayım kâğıdı'), x: 0.69, y: 0.53, reveals: ['ev-sv-tally'], description: L('The clipboard with the night’s count.', 'Üstünde gecenin sayımı olan pano.') },
     ],
     v2: { travel: 10 },
   },
@@ -69,7 +69,7 @@ export const locations: CaseDefinition['locations'] = [
     id: 'loc-sv-hut', name: L('The ringing hut', 'Halkalama kulübesi'),
     summary: L(
       'A tarred wooden hut by the nets where birds are weighed, measured and ringed: a long table under a lamp, strings of rings on hooks, the register, the binders, a sink and a drying rack.',
-      'Ağların yanında, kuşların tartılıp ölçüldüğü ve halkalandığı katranlı ahşap bir kulübe: bir lambanın altında uzun bir masa, çivilere asılı halka dizileri, halka defteri, klasörler, bir lavabo ve bir süzgeçlik.',
+      'Ağların yanında, kuşların tartılıp ölçüldüğü ve halkalandığı katranlı ahşap bir kulübe: bir lambanın altında uzun bir masa, çivilere asılı halka dizileri, halka defteri, klasörler, bir lavabo ve bir kurutmalık.',
     ),
     plan: [
       ...box(0.04, 0.06, 0.96, 0.94),

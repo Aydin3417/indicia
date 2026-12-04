@@ -72,7 +72,7 @@ export const briefing: CaseDefinition['briefing'] = {
   preliminaryFindings: [
     L(
       'The duty doctor sees an old man, a cold sea, an iced ladder and aquavit. The coroner’s officer will sign it as an accident on Saturday evening unless you give him a reason not to.',
-      'Nöbetçi hekim yaşlı bir adam, soğuk bir deniz, buz tutmuş bir merdiven ve akvavit görüyor. Aksi için bir sebep göstermezsen adli tıp memuru cumartesi akşamı bunu kaza diye imzalayacak.',
+      'Nöbetçi hekim yaşlı bir adam, soğuk bir deniz, buz tutmuş bir merdiven ve akvavit görüyor. Aksini düşündürecek bir sebep göstermezsen adli tıp memuru cumartesi akşamı bunu kaza diye imzalayacak.',
     ),
     L(
       'On Sunday at eleven the club holds a memorial swim at the same ladder. It was planned long before Thursday.',
@@ -116,7 +116,7 @@ export const truth: CaseDefinition['truth'] = {
   narrative: [
     L(
       'In December 2009 a boy of fifteen, Elias Sørli, drowned off the Nordbad ladder. The man on the ladder that night was Viggo Strand, twenty-seven, four beers into the evening. Tor Brenna told the inquest it had been him.',
-      'Aralık 2009’da on beş yaşında bir çocuk, Elias Sørli, Nordbad’ın merdiveninden denize düşüp boğuldu. O gece merdiven nöbetinde olan Viggo Strand’dı; yirmi yedi yaşında ve dördüncü birasındaydı. Tor Brenna soruşturmada nöbette kendisinin olduğunu söyledi.',
+      'Aralık 2009’da on beş yaşında bir çocuk, Elias Sørli, Nordbad’ın merdiveninde boğuldu. O gece merdiven nöbetinde olan Viggo Strand’dı; yirmi yedi yaşında ve dördüncü birasındaydı. Tor Brenna soruşturmada nöbette kendisinin olduğunu söyledi.',
     ),
     L(
       'Viggo stopped drinking, became the sauna master and taught children to be safe in the water, in the boy’s name. Seventeen years later Tor, sixty-eight and unwell, wrote to the boy’s mother: on Sunday, at the memorial, he would tell her everything, and Viggo would stand beside him.',

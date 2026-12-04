@@ -97,7 +97,7 @@ export const deductions: DeductionDef[] = [
     title: L('A car on the point', 'Burunda bir araba'),
     prompt: L(
       'A car crossed onto the point at {in} and back at {out}. What the camera caught on it: {car} Whose fleet it belongs to: {owner}.',
-      'Burna bir araba şu saatte geçti: {in}. Geri dönüş saati: {out}. Kameranın üstünde yakaladığı: {car} Ait olduğu filo: {owner}.',
+      'Burna bir araba şu saatte geçti: {in}. Geri dönüş saati: {out}. Kameranın arabada gördüğü: {car} Ait olduğu filo: {owner}.',
     ),
     blanks: [
       { id: 'in', type: 'time', label: L('in', 'giriş'), accept: ['22:29'] },

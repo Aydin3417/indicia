@@ -42,8 +42,13 @@ heard under it, rewrite it. Banned shapes (each one was found in the game and re
 | the player (address and title) | **Komiser** | every suspect says "Komiser"; never Müfettiş, never Dedektif |
 | co-op lead | **Başkomiser** | |
 | a co-op player without a name | Komiser | |
-| hint giver | Komiser yardımcısı | |
-| desk sergeant (deduction nudges, night notes) | nöbetçi amir | never "nöbetçi komiser" (Komiser is the player) |
+| hint giver, desk sergeant (hints, deduction nudges, night notes) | **nöbetçi amir** | never "nöbetçi komiser" (Komiser is the player), never "Komiser yardımcısı" (W29) |
+| the night desk (a place / a sender) | nöbet masası | a phone call goes to "emniyet": "emniyeti arıyor", never "masayı arıyor" |
+| deduction · confirmed | **çıkarım** · **doğrulandı / doğrulanan** | never "tespit", "kesinleşen", "onaylanan" (W29) |
+| interview (UI) | **sorgu** | never "görüşme" (W29) |
+| assist mode "Detective" | Komiser modu | never "Dedektif" outside the Dedektif Plus brand |
+| pawn (verb) | rehin bırakmak · rehinci | never "rehine" (= hostage) |
+| torch | el feneri | plain "fener" is a lighthouse in the island cases |
 | finale round | tur | never "raunt" |
 | paid tier (brand) | Dedektif Plus | brand only; "Detective Plus" never appears in TR |
 | free (money) | ücretsiz | e.g. the free case |
@@ -111,4 +116,9 @@ bored have usually read the file" · "I know how it looks."
 
 `svap`, `Bayan `, `izin belgesi`, `Müfettiş`, `müfettiş`, `Dedektif istedi`, `Detective Plus` (in TR), `korkarım`,
 `Korkarım`, `kastet`, `dair en ufak`, `hakkını aldı`, `yokluğunu hissed`, `Olta`, `kaçırdım`, `Norrhavn'un`, `aracı`
-(finale means), `bir virgül`, `glass that isn`, `stops writing`, `Close. Not close enough`.
+(finale means), `bir virgül`, `glass that isn`, `stops writing`, `Close. Not close enough`, `rehine bırak`, `Gece masası`,
+`masayı arıyor`, `Lawyers who sound bored`.
+
+Most of this list is enforced by `npm run lint:text` (`scripts/lint-text.ts`, part of `npm run check`), together with
+EN/TR key parity, placeholder parity, doubled full stops and stray spaces. `npx tsx scripts/lint-text.ts --dump DIR` writes
+a plain-text EN/TR dump per case and one for the UI — the fastest way to proofread a case end to end.

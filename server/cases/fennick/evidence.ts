@@ -41,7 +41,7 @@ export const evidence: CaseDefinition['evidence'] = [
       ),
       L(
         'The old oil heater lives in the corner by the sink, unplugged. {{f-heater-banned|I banned it from the drying room two winters ago}} — straw and paper everywhere.',
-        'Eski yağlı radyatör lavabonun yanındaki köşede durur, fişi çekili. {{f-heater-banned|İki kış önce kurutma odasına sokmayı yasakladım}} — her yer saman, kâğıt.',
+        'Eski yağlı ısıtıcı lavabonun yanındaki köşede durur, fişi çekili. {{f-heater-banned|İki kış önce kurutma odasına sokmayı yasakladım}} — her yer saman, kâğıt.',
       ),
       L(
         '{{f-tide-lines|Forty pieces for the Kunsthalle were drying on the racks, packed on straw}}. Eleven months of work.',
@@ -71,7 +71,7 @@ export const evidence: CaseDefinition['evidence'] = [
   },
   {
     id: 'ev-camreq', code: 'F-04', name: L('Ostkai camera — data request', 'Ostkai kamerası — kayıt talebi'), kind: 'document', role: 'supporting', reliability: 'confirmed',
-    foundAt: L('Desk sergeant’s tray', 'Nöbetçi memurun evrak sepeti'), relatedPeople: [],
+    foundAt: L('Desk sergeant’s tray', 'Nöbetçi amirin evrak sepeti'), relatedPeople: [],
     description: L(
       'A request to the traffic authority for Friday night’s pictures from the Ostkai junction. Unsigned: they release data only for a criminal inquiry.',
       'Trafik müdürlüğüne, Ostkai kavşağının cuma gecesi görüntüleri için bir talep formu. İmzasız: kayıtları yalnızca bir suç soruşturması için veriyorlar.',
@@ -97,7 +97,7 @@ export const evidence: CaseDefinition['evidence'] = [
   {
     id: 'ev-heater', code: 'F-08', name: L('The space heater', 'Isıtıcı'), kind: 'physical', role: 'supporting', reliability: 'confirmed', locationId: 'loc-studio',
     foundAt: L('Against the drying racks', 'Kurutma raflarının dibinde'), relatedPeople: [],
-    description: L('An old oil-filled heater, scorched on the rack side, its dial at the highest setting.', 'Eski bir yağlı radyatör; raflara bakan yanı kavrulmuş, düğmesi en yüksekte.'),
+    description: L('An old oil-filled heater, scorched on the rack side, its dial at the highest setting.', 'Eski bir yağlı ısıtıcı; raflara bakan yanı kavrulmuş, düğmesi en yüksekte.'),
   },
   {
     id: 'ev-notice', code: 'F-09', name: L('Notice to tenants', 'Kiracılara duyuru'), kind: 'document', role: 'decisive', reliability: 'confirmed', locationId: 'loc-studio',
@@ -281,7 +281,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('From Dahl’s breast pocket', 'Dahl’ın göğüs cebinden'), relatedPeople: ['oskar', 'p-agnes'],
     description: L('A typed letter from the landlord to Agnes Vos, his copy.', 'Ev sahibinden Agnes Vos’a daktiloyla yazılmış bir mektup; onun nüshası.'),
     body: [
-      L('Dear Agnes — I must warn you once more about the oil heater in your drying room. Should it cause a fire, you will understand that I cannot be responsible.', 'Sevgili Agnes Hanım, kurutma odanızdaki yağlı radyatör konusunda sizi bir kez daha uyarmak zorundayım. Bir yangına sebep olursa sorumluluğun bende olmayacağını takdir edersiniz.'),
+      L('Dear Agnes — I must warn you once more about the oil heater in your drying room. Should it cause a fire, you will understand that I cannot be responsible.', 'Sevgili Agnes Hanım, kurutma odanızdaki yağlı ısıtıcı konusunda sizi bir kez daha uyarmak zorundayım. Bir yangına sebep olursa sorumluluğun bende olmayacağını takdir edersiniz.'),
       L('Yours, Oskar — {{f-warning-letter|Thursday 2 October}}', 'Saygılarımla, Oskar — {{f-warning-letter|2 Ekim Perşembe}}'),
     ],
   },
@@ -292,7 +292,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Selma Aydın’s phone', 'Selma Aydın’ın telefonu'), relatedPeople: ['p-agnes', 'selma', 'bram'],
     description: L('Friday, 19:52. Fifty-one seconds.', 'Cuma, 19:52. Elli bir saniye.'),
     body: [
-      L('Selma, it’s me. I’ve been looking at the big jars since we locked up, and I hate them.', 'Selma, benim. Kapattığımızdan beri o büyük küplere bakıyorum; hiçbirini sevmedim.'),
+      L('Selma, it’s me. I’ve been looking at the big jars since we locked up, and I hate them.', 'Selma, benim. Kapattığımızdan beri o büyük küplere bakıyorum; hiçbirini sevmiyorum.'),
       L(
         '{{f-agnes-doubt|Half of what’s on those racks is tired. The Kunsthalle will hang it anyway, because it says Vos on the bottom}}.',
         '{{f-agnes-doubt|O raflardakilerin yarısı yorgun iş. Kunsthalle yine de asar; altında Vos yazıyor ya}}.',
@@ -422,7 +422,7 @@ export const analyses: CaseDefinition['analyses'] = [
   {
     // a night-fork job only (n1-teo, the written option): the airport police take the doorman's statement
     id: 'a-teo', evidenceId: 'ev-taxibook', discipline: 'records', name: L('Doorman’s statement (airport police)', 'Kapı görevlisinin ifadesi (havalimanı polisi)'),
-    lockedReason: L('The doorman is on his way to the airport; only the night desk can reach him.', 'Kapı görevlisi havalimanı yolunda; ona yalnızca gece masası ulaşabilir.'),
+    lockedReason: L('The doorman is on his way to the airport; only the night desk can reach him.', 'Kapı görevlisi havalimanı yolunda; ona yalnızca nöbetçi amir ulaşabilir.'),
     result: [L('A statement taken at the gate before the 06:10 flight to Lisbon.', '06:10 Lizbon uçuşundan önce kapıda alınmış bir ifade.')],
     conclusion: L('Dahl left the club on foot at ten past one.', 'Dahl kulüpten biri on geçe yürüyerek çıkmış.'),
     reveals: ['ev-teo'],

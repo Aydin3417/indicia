@@ -233,8 +233,8 @@ export const kesslerV2Layer: CaseV2 = {
       id: 'n1-lawyer', afterDay: 1, requires: { statements: ['s-clara-visit'] },
       title: L('Clara calls a lawyer', 'Clara avukat tutuyor'),
       text: L(
-        'At 21:30 a partner from Brandauer & Holm phones the desk: from tomorrow Clara Kessler answers nothing without him in the room. He sounds bored. Lawyers who sound bored have usually read the file.',
-        'Saat 21:30’da Brandauer & Holm’dan bir ortak avukat masayı arıyor: yarından itibaren Clara Kessler o odada olmadan hiçbir soruya cevap vermeyecek. Sesi sıkılmış gibi. Sıkılmış gibi konuşan avukatlar genellikle dosyayı okumuştur.',
+        'At 21:30 a partner from Brandauer & Holm phones the desk: from tomorrow Clara Kessler answers nothing without him in the room. He sounds bored, and he will bill her for the call.',
+        'Saat 21:30’da Brandauer & Holm’dan bir ortak avukat emniyeti arıyor: yarından itibaren Clara Kessler o odada olmadan hiçbir soruya cevap vermeyecek. Sesi sıkılmış gibi; bu telefonu da faturaya yazacak.',
       ),
     },
     {

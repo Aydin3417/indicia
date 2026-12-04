@@ -7,7 +7,7 @@ export const locations: CaseDefinition['locations'] = [
     id: 'loc-workshop', name: L('Workshop', 'Atölye'),
     summary: L(
       'Long, high-ceilinged room with north light. Benches, a tool wall, a rolling library ladder to the upper shelves of tonewood, a display cabinet of bows.',
-      'Kuzey ışığı alan, uzun, tavanı yüksek bir oda. Tezgâhlar, bir alet duvarı, üst raflardaki tonluk ağaçlara uzanan tekerlekli bir kütüphane merdiveni, yayların durduğu bir vitrin.',
+      'Kuzey ışığı alan, uzun, tavanı yüksek bir oda. Tezgâhlar, bir alet duvarı, üst raflardaki rezonans ağaçlarına uzanan tekerlekli bir kütüphane merdiveni, yayların durduğu bir vitrin.',
     ),
     plan: [
       { t: 'wall', x1: 0.04, y1: 0.05, x2: 0.96, y2: 0.05 },
@@ -39,7 +39,7 @@ export const locations: CaseDefinition['locations'] = [
         id: 'h-ladder', label: L('Library ladder', 'Kütüphane merdiveni'), x: 0.81, y: 0.40, reveals: ['ev-ladder'],
         description: L(
           'A wheeled oak ladder on its side, a metre from the body. It runs on a rail to the upper shelves — tonewood blanks under an even film of dust. The dust on the top two shelves is unbroken.',
-          'Cesetten bir metre ötede yan yatmış, tekerlekli meşe bir merdiven. Bir ray boyunca üst raflara uzanıyor — düzgün bir toz tabakası altında tonluk ağaç kütükleri. En üstteki iki rafta toz hiç bozulmamış.',
+          'Cesetten bir metre ötede yan yatmış, tekerlekli meşe bir merdiven. Bir ray boyunca üst raflara uzanıyor — düzgün bir toz tabakası altında rezonans ağacı kütükleri. En üstteki iki rafta toz hiç bozulmamış.',
         ),
       },
       {
@@ -170,7 +170,7 @@ export const locations: CaseDefinition['locations'] = [
     id: 'loc-back', name: L('Back entrance & courtyard', 'Arka giriş ve avlu'),
     summary: L(
       'Staff entrance off a cobbled courtyard shared with the flats behind. A fob reader that logs every door, coat hooks, bicycle rack.',
-      'Arkadaki apartmanla paylaşılan arnavutkaldırımı avluya açılan personel girişi. Her kapıyı kaydeden bir kart okuyucu, askılık, bisiklet park yeri.',
+      'Arkadaki apartmanla paylaşılan arnavutkaldırımlı avluya açılan personel girişi. Her kapıyı kaydeden bir kart okuyucu, askılık, bisiklet park yeri.',
     ),
     plan: [
       { t: 'wall', x1: 0.08, y1: 0.10, x2: 0.50, y2: 0.10 },

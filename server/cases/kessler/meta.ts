@@ -16,7 +16,7 @@ export const meta: CaseDefinition['meta'] = {
     'A master violin maker is found dead beside his workbench, a library ladder on its side. Uniform called it a fall. ' +
       'The pathologist refuses to sign. Four people were close to him that night — and a two-million-euro instrument sits in his vault.',
     'Usta bir keman yapımcısı tezgâhının dibinde ölü bulunuyor, yanında devrilmiş bir kütüphane merdiveni. Devriye “düşme” diye yazdı. ' +
-      'Adli tıp uzmanı imzalamıyor. O gece dört kişi ona yakındı — ve kasasında iki milyon avroluk bir çalgı duruyor.',
+      'Adli tıp uzmanı imzalamıyor. O gece dört kişi onun çevresindeydi — ve kasasında iki milyon avroluk bir çalgı duruyor.',
   ),
   tier: 'free',
   contentStatus: 'final',

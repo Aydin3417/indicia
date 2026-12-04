@@ -123,7 +123,7 @@ export const reperbanenV2Layer: CaseV2 = {
     },
     innocents: {
       sindre: {
-        defence: L('I was on Storgata pawning my laptop when he died. The pawnshop’s camera has me.', 'O öldüğünde Storgata’da dizüstümü rehine veriyordum. Rehincinin kamerası beni gösteriyor.'),
+        defence: L('I was on Storgata pawning my laptop when he died. The pawnshop’s camera has me.', 'O öldüğünde Storgata’da dizüstümü rehin bırakıyordum. Rehincinin kamerası beni gösteriyor.'),
         collapse: L(
           'Sindre Tangen was at a pawnshop counter across town from ten to eleven until half past, on camera, while his grandfather was alive at ten past and dead by half past. He took money and called through a door that night; he did not kill anyone. The charge falls apart, and whoever wrote that card is still out there.',
           'Sindre Tangen, dedesi on biri on geçe hayattayken ve on bir buçukta ölmüşken, on bire on kala ile on bir buçuk arası kameranın önünde şehrin öbür ucundaki bir rehincideydi. O gece para aldı ve bir kapının ardından seslendi; kimseyi öldürmedi. Suçlama dağılıyor; o kartı yazan kişi hâlâ dışarıda.',
@@ -154,10 +154,10 @@ export const reperbanenV2Layer: CaseV2 = {
     {
       // the fork: the stove rail at the lab overnight, or the morning round beside the postmaster's bike
       id: 'n1-rp-fork', afterDay: 1, requires: { deductions: ['d-rp-reply'] },
-      title: L('Two offers after dark', 'Akşam iki teklif'),
+      title: L('Two offers after dark', 'Akşam gelen iki teklif'),
       text: L(
         'At 20:30 the trace lab rings: they can work on the stove rail through the night if you sign for it now. At 21:10 the postmaster rings the desk himself. “I empty the box at half past seven, Detective. Walk the round with me in the morning, if it helps. Halvor would have liked it done properly.”',
-        'Saat 20:30’da iz laboratuvarı arıyor: şimdi imzalarsan soba korkuluğu üzerinde gece boyunca çalışabilirlermiş. 21:10’da postane müdürü masayı kendisi arıyor. “Kutuyu yedi buçukta boşaltırım, Komiser. İşinize yarayacaksa sabah dağıtımda benimle yürüyün. Halvor her şeyin usulüyle yapılmasını isterdi.”',
+        'Saat 20:30’da iz laboratuvarı arıyor: şimdi imzalarsan soba korkuluğu üzerinde gece boyunca çalışabilirlermiş. 21:10’da postane müdürü nöbet masasını bizzat arıyor. “Kutuyu yedi buçukta boşaltırım, Komiser. İşinize yarayacaksa sabah dağıtımda benimle yürüyün. Halvor her şeyin usulüyle yapılmasını isterdi.”',
       ),
       choice: {
         prompt: L('What do you do with tonight?', 'Bu geceyi neye ayırıyorsun?'),
@@ -194,7 +194,7 @@ export const reperbanenV2Layer: CaseV2 = {
       title: L('Night desk', 'Gece nöbeti'),
       text: L(
         'The night desk leaves a note: the coroner’s officer wants a decision by half past four on Saturday. Underneath, in another hand: “The undertaker rang. The daughter wants him buried with his pen.”',
-        'Gece nöbeti bir not bırakmış: adli tıp memuru cumartesi dört buçuğa kadar karar istiyor. Altında başka bir el yazısıyla: “Cenaze firması aradı. Kızı onu kalemiyle birlikte gömmek istiyor.”',
+        'Nöbetçi amir bir not bırakmış: adli tıp memuru cumartesi dört buçuğa kadar karar istiyor. Altında başka bir el yazısıyla: “Cenaze firması aradı. Kızı onu kalemiyle birlikte gömmek istiyor.”',
       ),
     },
   ],

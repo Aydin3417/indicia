@@ -79,7 +79,7 @@ const en = {
 const tr: Record<keyof typeof en, string> = {
   'deduction.eyebrow': 'Dosya',
   'deduction.title': 'Çıkarım defteri',
-  'deduction.counts': '{open} açık · {total} sorudan {done} kesinleşti',
+  'deduction.counts': '{open} açık · {total} sorudan {done} doğrulandı',
   'deduction.proofStar': '★ Kanıt yıldızı: {need} çıkarımdan {done} tamam ({total} soru var)',
   'deduction.proofStarWon': '★ Kanıt yıldızı: {need} çıkarımdan {done} tamam — yüzleşme de tutarsa yeter',
   'deduction.newOne': 'Yeni bir soru açıldı',

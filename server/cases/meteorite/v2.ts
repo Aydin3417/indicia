@@ -68,7 +68,7 @@ export const meteoriteV2Layer: CaseV2 = {
         },
         assist: ['d-mt-purge'], refutes: ['s-mt-simon-bay'],
         decoys: ['d-mt-time', 'f-mt-alarm-off', 'f-mt-all-knew'],
-        win: L('(His hand lies flat on the table, the way you hold a door.) She knocked. I kept thinking she would stop.', '(Eli masaya, bir kapıyı tutar gibi yapışır.) Vurdu. Duracak sandım hep.'),
+        win: L('(His hand lies flat on the table, the way you hold a door.) She knocked. I kept thinking she would stop.', '(Eli masaya, bir kapıyı tutar gibi yapışır.) Vurdu. Hep duracak sandım.'),
         lose: L('A smear on a door. The store has had people in gloves in and out all week, Detective.', 'Kapıda bir leke. Depoya bütün hafta eldivenli insanlar girip çıktı, Komiser.'),
       },
       {
@@ -121,7 +121,7 @@ export const meteoriteV2Layer: CaseV2 = {
     confession: {
       line: L(
         'She held the two prints under her lamp and said, “We don’t lie about stones, Simon. It’s the one thing we don’t do.” She would ring the committee in the morning. I shut the door and leaned on it. I told myself: only until she agrees. … I was nineteen when she put a lens in my hand. The last thing she looked at through it was my lie.',
-        'İki fotoğrafı lambasının altına tuttu: “Taşlar konusunda yalan söylemeyiz, Simon. Yapmadığımız tek şey bu.” Sabah komisyonu arayacaktı. Kapıyı kapadım, sırtımı dayadım. Kendime, razı olana kadar, dedim. … Elime o büyüteci verdiğinde on dokuz yaşındaydım. Onunla baktığı son şey benim yalanımdı.',
+        'İki fotoğrafı lambasının altına tutup “Taşlar konusunda yalan söylemeyiz, Simon. Yapmadığımız tek şey bu,” dedi. Sabah komisyonu arayacaktı. Kapıyı kapadım, sırtımı dayadım. Kendime, razı olana kadar, dedim. … Elime o büyüteci verdiğinde on dokuz yaşındaydım. Onunla baktığı son şey benim yalanımdı.',
       ),
       statementId: 's-mt-simon-confession',
     },
@@ -207,7 +207,7 @@ export const meteoriteV2Layer: CaseV2 = {
       title: L('Night desk', 'Gece nöbeti'),
       text: L(
         'The night desk leaves a note: the director rang twice about Monday. Underneath, in another hand: “Coroner’s officer wants a decision by Monday morning.”',
-        'Gece masası bir not bırakmış: müdür pazartesi için iki kez aramış. Altında başka bir el yazısıyla: “Adli tıp memuru pazartesi sabahına kadar karar istiyor.”',
+        'Nöbetçi amir bir not bırakmış: müdür pazartesi için iki kez aramış. Altında başka bir el yazısıyla: “Adli tıp memuru pazartesi sabahına kadar karar istiyor.”',
       ),
     },
   ],

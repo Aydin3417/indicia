@@ -37,7 +37,7 @@ export const scenes: SceneDef[] = [
         id: 'z-fy-heater', label: L('Space heater', 'Isıtıcı'), hotspotId: 'h-fy-heater', shape: { kind: 'rect', x: 0.56, y: 0.4, w: 0.07, h: 0.08 },
         closeUp: {
           art: 'fennick/heater',
-          text: L('An old oil-filled heater pushed right up against the racks, scorched on that side. Its cord runs to a socket on the wall.', 'Eski bir yağlı radyatör, rafların tam dibine itilmiş; o yanı kavrulmuş. Kablosu duvardaki bir prize gidiyor.'),
+          text: L('An old oil-filled heater pushed right up against the racks, scorched on that side. Its cord runs to a socket on the wall.', 'Eski bir yağlı ısıtıcı, rafların tam dibine itilmiş; o yanı kavrulmuş. Kablosu duvardaki bir prize gidiyor.'),
         },
         details: [
           { id: 'd-fy-plug', label: L('Dial and plug', 'Düğme ve fiş'), text: L('Plugged in. The dial is turned to the highest setting.', 'Fişe takılı. Düğmesi en yüksek kademeye çevrilmiş.'), x: 0.55, y: 0.38, facts: ['f-heater-plugged'] },
@@ -147,7 +147,7 @@ export const scenes: SceneDef[] = [
           text: L('The padlock is cut. Salt bags, a ladder, paint tins, a bench — and a shelf of lamp oil for the lanterns.', 'Asma kilit kesilmiş. Tuz çuvalları, bir merdiven, boya kutuları, bir tezgâh — ve fenerler için bir raf dolusu gaz yağı.'),
         },
         details: [
-          { id: 'd-fy-oilshelf', label: L('Lamp-oil shelf', 'Gaz yağı rafı'), text: L('Six one-litre bottles in a row, red caps. One gap, dust-free.', 'Kırmızı kapaklı altı adet bir litrelik şişe yan yana. Biri eksik; yeri tozsuz.'), x: 0.68, y: 0.34, facts: ['f-shed-gap'] },
+          { id: 'd-fy-oilshelf', label: L('Lamp-oil shelf', 'Gaz yağı rafı'), text: L('Six one-litre bottles in a row, red caps. One gap, dust-free.', 'Kırmızı kapaklı altı adet bir litrelik şişe yan yana. Sırada bir boşluk; tozsuz.'), x: 0.68, y: 0.34, facts: ['f-shed-gap'] },
           { id: 'd-fy-shedfloor', label: L('Floor by the shelf (UV)', 'Rafın önündeki zemin (UV)'), tool: 'uv', text: L('Under the lamp, fresh drips glow on the boards below the gap, and a line of them leads out of the door.', 'Lambanın altında, boşluğun altındaki tahtalarda taze damlalar ışıyor; bir sıra damla da kapıdan dışarı çıkıyor.'), x: 0.69, y: 0.56, r: 0.08, facts: ['f-shed-drips'] },
           { id: 'd-fy-battery', label: L('On the bench', 'Tezgâhın üstünde'), text: L('A 9-volt battery with tape round it: “SMOKE ALARM — June”, in Agnes’s hand.', 'Üstüne bant sarılmış 9 voltluk bir pil: “DUMAN ALARMI — Haziran”, Agnes’in el yazısıyla.'), x: 0.75, y: 0.72, facts: ['f-battery-found'] },
         ],

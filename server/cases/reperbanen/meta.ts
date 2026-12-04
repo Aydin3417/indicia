@@ -126,11 +126,11 @@ export const truth: CaseDefinition['truth'] = {
     ),
     L(
       'He had never looked at the game. Jerzy’s move, still sealed on the mat, was the knight; against the knight, Halvor’s own note said, that rook move loses the rook. The card answered a move Jerzy never made.',
-      'Oyuna hiç bakmamıştı. Jerzy’nin hamlesi, paspasın üstünde hâlâ kapalı duran zarfta, attı. Halvor’un kendi notuna göre ata karşı o kale hamlesi kaleyi kaybettirir. Kart, Jerzy’nin hiç yapmadığı bir hamleye cevap veriyordu.',
+      'Oyuna hiç bakmamıştı. Paspasta hâlâ açılmamış duran zarfta Jerzy atını oynamıştı. Halvor’un kendi notuna göre ata karşı o kale hamlesi kaleyi kaybettirir. Kart, Jerzy’nin hiç yapmadığı bir hamleye cevap veriyordu.',
     ),
     L(
       'The others lied for smaller reasons: Ingrid said she spoke to him at eight because she could not bear that she had not gone round; Sindre took money from the caddy that night and called through a shut door; Derya wrote nine o’clock in her log because her second job would cost her the first.',
-      'Ötekiler daha küçük sebeplerle yalan söyledi: Ingrid, o akşam babasına uğramadığına dayanamadığı için saat sekizde onunla konuştuğunu söyledi; Sindre o gece çay kutusundan para aldı ve kapalı bir kapının ardından seslendi; Derya, ikinci işi birincisine mal olmasın diye kayda saat dokuz yazdı.',
+      'Ötekiler daha küçük sebeplerle yalan söyledi: Ingrid, o akşam babasına uğramadığına dayanamadığı için saat sekizde onunla konuştuğunu söyledi; Sindre o gece çay kutusundan para aldı ve kapalı bir kapının ardından seslendi; Derya, ikinci işi yüzünden ilkini kaybetmemek için kayda saat dokuz yazdı.',
     ),
   ],
 };
@@ -147,7 +147,7 @@ export const people: CaseDefinition['people'] = [
     id: 'p-bodil', name: 'Bodil Sand', role: L('Neighbour at number 9 (witness)', '9 numaradaki komşu (tanık)'),
     description: L(
       'Widow across the lane. Sits at her front window most evenings; Halvor was godfather to her granddaughter Mia.',
-      'Sokağın karşısında oturan dul bir kadın. Çoğu akşam ön penceresinin önünde oturur; Halvor torunu Mia’nın vaftiz babasıydı.',
+      'Sokağın karşısında oturan dul bir kadın. Çoğu akşam ön penceresinin önünde oturur; Halvor, kadının torunu Mia’nın vaftiz babasıydı.',
     ),
   },
   {

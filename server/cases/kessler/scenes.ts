@@ -12,7 +12,7 @@ export const scenes: SceneDef[] = [
         facts: ['f-wound-left'],
         details: [
           { id: 'd-glasses', label: L('Reading glasses', 'Okuma gözlüğü'), text: L('Folded on the bench beside the lamp — not on him.', 'Lambanın yanında, tezgâhın üstünde katlı duruyor — üstünde değil.'), x: 0.23, y: 0.11, facts: ['f-glasses'] },
-          { id: 'd-hands', label: L('His hands', 'Elleri'), text: L('Clean palms, no bruised wrists. Suggestive — but a man can fall without throwing out his hands. Only the pathologist can say.', 'Avuçları temiz, bileklerinde morluk yok. Akla bir şey getiriyor — ama insan ellerini uzatmadan da düşebilir. Bunu ancak adli tabip söyler.'), x: 0.6, y: 0.8, facts: ['f-hands-clean'] },
+          { id: 'd-hands', label: L('His hands', 'Elleri'), text: L('Clean palms, no bruised wrists. Suggestive — but a man can fall without throwing out his hands. Only the pathologist can say.', 'Avuçları temiz, bileklerinde morluk yok. Düşündürücü — ama insan ellerini uzatmadan da düşebilir. Bunu ancak adli tabip söyler.'), x: 0.6, y: 0.8, facts: ['f-hands-clean'] },
         ],
       },
       {
@@ -21,7 +21,7 @@ export const scenes: SceneDef[] = [
           art: 'kessler/ladder',
           text: L(
             'The oak ladder on its side. Above it, the top shelves of tonewood under an even film of dust. If he climbed it, his hands and soles were on those upper rungs.',
-            'Meşe merdiven yan yatmış. Üstünde, düzgün bir toz tabakasının altında tonluk ağaçların durduğu raflar. Merdivene çıktıysa, elleri de tabanları da o üst basamaklara değmiştir.',
+            'Meşe merdiven yan yatmış. Üstünde, düzgün bir toz tabakasının altında rezonans ağaçlarının durduğu raflar. Merdivene çıktıysa, elleri de tabanları da o üst basamaklara değmiştir.',
           ),
         },
         details: [
@@ -42,7 +42,7 @@ export const scenes: SceneDef[] = [
       },
       {
         id: 'z-toolwall', label: L('Tool wall', 'Alet duvarı'), hotspotId: 'h-toolwall', shape: { kind: 'rect', x: 0.08, y: 0.07, w: 0.42, h: 0.08 },
-        closeUp: { art: 'kessler/toolwall', text: L('Six mallets on pegboard, each hanging inside its painted outline.', 'Delikli panoda altı tokmak; her biri kendi boyalı silüetinin içinde asılı.') },
+        closeUp: { art: 'kessler/toolwall', text: L('Six mallets on pegboard, each hanging inside its painted outline.', 'Delikli panoda altı tokmak; her biri kendi boyalı siluetinin içinde asılı.') },
         details: [{ id: 'd-crooked', label: L('Lignum vitae mallet', 'Gayak ağacı tokmak'), text: L('Crooked on its peg, the head cleaner than any of the others.', 'Askısında yamuk duruyor; başı ötekilerin hepsinden temiz.'), x: 0.66, y: 0.32, facts: ['f-mallet-crooked'] }],
       },
       {
@@ -170,7 +170,7 @@ export const scenes: SceneDef[] = [
       },
       {
         id: 'z-va-letter', label: L('Letter to the landlord', 'Ev sahibine mektup'), shape: { kind: 'rect', x: 0.6, y: 0.55, w: 0.22, h: 0.18 },
-        closeUp: { art: 'kessler/varga-letter', text: L('A draft in careful handwriting, third version, with the list to be copied in at the bottom.', 'Özenli bir el yazısıyla bir taslak, üçüncü hâli; listenin altına eklenecek.') },
+        closeUp: { art: 'kessler/varga-letter', text: L('A draft in careful handwriting, third version, with the list to be copied in at the bottom.', 'Özenli bir el yazısıyla taslak, üçüncü hâli; liste en alta geçirilecek.') },
         details: [{
           id: 'd-va-sensor', label: L('The complaint', 'Şikâyet'), x: 0.5, y: 0.4,
           text: L('“…the lamp you fitted in January comes on for anyone who walks to the workshop’s back door, and for nobody else. It shines straight into my kitchen.”', '“…Ocak’ta taktırdığınız lamba atölyenin arka kapısına yürüyen herkes için yanıyor, başka kimse için yanmıyor. Işığı doğrudan mutfağıma vuruyor.”'),
@@ -187,7 +187,7 @@ export const scenes: SceneDef[] = [
         closeUp: { art: 'kessler/clara-dish', text: L('A china dish on the bedside table: a watch, a hair tie, a pair of pearl studs.', 'Komodinin üstünde porselen bir tabak: bir saat, bir toka, bir çift inci küpe.') },
         details: [{
           id: 'd-cl-studs', label: L('Pearl studs', 'İnci küpeler'), x: 0.55, y: 0.5,
-          text: L('The right stud has a gold butterfly back. The left one has a clear plastic stopper, the kind sold on a card of twenty.', 'Sağ küpede altın, kelebek tipi bir arkalık var. Solundaysa yirmili kartelalarda satılan türden şeffaf plastik bir tıpa.'),
+          text: L('The right stud has a gold butterfly back. The left one has a clear plastic stopper, the kind sold on a card of twenty.', 'Sağ küpede altın, kelebek tipi bir arkalık var. Soldakinde ise yirmili kartelalarda satılan türden şeffaf plastik bir tıpa.'),
           facts: ['f-pearl-back'],
         }],
       },
@@ -201,7 +201,7 @@ export const scenes: SceneDef[] = [
         }],
       },
       {
-        id: 'z-cl-desk', label: L('Desk by the window', 'Penceredeki çalışma masası'), shape: { kind: 'rect', x: 0.16, y: 0.2, w: 0.26, h: 0.12 },
+        id: 'z-cl-desk', label: L('Desk by the window', 'Pencere önündeki masa'), shape: { kind: 'rect', x: 0.16, y: 0.2, w: 0.26, h: 0.12 },
         closeUp: { art: 'kessler/clara-desk', text: L('Ring binders labelled CK ATELIER, a laptop, a tray of receipts filed by month.', 'Üzerinde CK ATELIER yazan klasörler, bir dizüstü bilgisayar, aylara göre dizilmiş fişlerle dolu bir kutu.') },
         details: [{
           id: 'd-cl-receipt', label: L('September receipts', 'Eylül fişleri'), x: 0.7, y: 0.55,
@@ -231,7 +231,7 @@ export const scenes: SceneDef[] = [
         details: [
           {
             id: 'd-bk-pages', label: L('Initials', 'Paraflar'), x: 0.3, y: 0.45,
-            text: L('Every page initialled “C.K.”; “T. Kessler” only on the last. “Mr Kessler never came in,” says the adviser. “His daughter handled it.”', 'Her sayfada “C.K.” parafı; “T. Kessler” imzası yalnızca sonuncuda. “Bay Kessler hiç gelmedi,” diyor uzman. “Kızı halletti.”'),
+            text: L('Every page initialled “C.K.”; “T. Kessler” only on the last. “Mr Kessler never came in,” says the adviser. “His daughter handled it.”', 'Her sayfada “C.K.” parafı; “T. Kessler” imzası yalnızca sonuncuda. “Kessler Bey hiç gelmedi,” diyor uzman. “Kızı halletti.”'),
             facts: ['f-bank-papers'],
           },
         ],

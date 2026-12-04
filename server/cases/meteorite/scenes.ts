@@ -67,7 +67,7 @@ export const scenes: SceneDef[] = [
         id: 'z-mt-notice', label: L('Entrance', 'Giriş'), shape: { kind: 'rect', x: 0.06, y: 0.74, w: 0.18, h: 0.14 },
         closeUp: {
           art: 'meteorite/notice',
-          text: L('The gallery entrance: a printed notice on an easel and a small brass plaque on the door frame.', 'Salonun girişi: bir sehpanın üstünde basılı bir duyuru ve kapı kasasında küçük, pirinç bir levha.'),
+          text: L('The gallery entrance: a printed notice on an easel and a small brass plaque on the door frame.', 'Salonun girişi: bir şövalenin üstünde basılı bir duyuru ve kapı kasasında küçük, pirinç bir levha.'),
         },
         details: [
           { id: 'd-mt-poster', label: L('The notice', 'Duyuru'), text: L('“This gallery may close. The culture committee decides on Thursday 3 December. Tell them what it means to you.”', '“Bu salon kapanabilir. Kültür komisyonu 3 Aralık Perşembe günü karar veriyor. Sizin için ne ifade ettiğini onlara söyleyin.”'), x: 0.34, y: 0.4, facts: ['f-mt-vote'] },
@@ -91,14 +91,14 @@ export const scenes: SceneDef[] = [
         details: [
           { id: 'd-mt-display', label: L('The screen', 'Ekran'), text: L('“LAST CYCLE: MANUAL START 21:47 · OUTSIDE PANEL”.', '“SON DÖNGÜ: MANUEL BAŞLATMA 21:47 · DIŞ PANEL”.'), x: 0.3, y: 0.28, facts: ['f-mt-manual'] },
           { id: 'd-mt-timer', label: L('The timer dial', 'Zamanlayıcı'), text: L('Set to 23:00, every night.', 'Her gece için 23:00’e ayarlı.'), x: 0.76, y: 0.3, facts: ['f-mt-timer'] },
-          { id: 'd-mt-button', label: L('PURGE button (powder)', 'AZOT düğmesi (toz)'), tool: 'dust', text: L('The powder finds nothing on the green button. Not a smudge, not even an old one. The rest of the panel is greasy with prints.', 'Toz yeşil düğmede hiçbir şey bulmuyor. Ne bir leke var ne eski bir iz. Panelin geri kalanı ise izlerle yağlanmış.'), x: 0.42, y: 0.62, r: 0.09, facts: ['f-mt-panel-wiped'] },
+          { id: 'd-mt-button', label: L('PURGE button (powder)', 'AZOT düğmesi (toz)'), tool: 'dust', text: L('The powder finds nothing on the green button. Not a smudge, not even an old one. The rest of the panel is greasy with prints.', 'Toz yeşil düğmede hiçbir şey bulmuyor. Ne bir leke var ne eski bir iz. Panelin geri kalanı ise parmak izinden yağ içinde.'), x: 0.42, y: 0.62, r: 0.09, facts: ['f-mt-panel-wiped'] },
         ],
       },
       {
         id: 'z-mt-storedoor', label: L('Store door', 'Deponun kapısı'), shape: { kind: 'rect', x: 0.3, y: 0.36, w: 0.12, h: 0.1 },
         closeUp: {
           art: 'meteorite/storedoor',
-          text: L('A heavy insulated door, open now, a push bar on the inside. A typed notice taped at eye level.', 'Ağır, yalıtımlı bir kapı; şimdi açık, iç yüzünde bir itme kolu. Göz hizasına bantlanmış daktilo edilmiş bir not.'),
+          text: L('A heavy insulated door, open now, a push bar on the inside. A typed notice taped at eye level.', 'Ağır, yalıtımlı bir kapı; şimdi açık, iç yüzünde bir itme kolu. Göz hizasına bantla yapıştırılmış, daktiloyla yazılmış bir not.'),
         },
         details: [
           { id: 'd-mt-sign', label: L('The notice', 'Not'), text: L('“OXYGEN ALARM OUT OF ORDER — engineer booked. Do not enter during a purge. S.E., 23/11”.', '“OKSİJEN ALARMI ARIZALI — teknisyen çağrıldı. Azot basılırken girmeyin. S.E., 23/11”.'), x: 0.5, y: 0.22, facts: ['f-mt-alarm-off'] },
@@ -152,7 +152,7 @@ export const scenes: SceneDef[] = [
         id: 'z-mt-floor', label: L('Store floor', 'Deponun zemini'), shape: { kind: 'rect', x: 0.48, y: 0.16, w: 0.14, h: 0.18 },
         closeUp: {
           art: 'meteorite/floor',
-          text: L('Tape on the concrete between the cabinets, where she lay. A clipboard face up, a pencil rolled against a cabinet foot.', 'Dolapların arasında, beton zeminde, yattığı yerde şerit. Yüzü yukarı bakan altlıklı bir kâğıt ve bir dolap ayağına kadar yuvarlanmış bir kurşun kalem.'),
+          text: L('Tape on the concrete between the cabinets, where she lay. A clipboard face up, a pencil rolled against a cabinet foot.', 'Dolapların arasında, beton zeminde, yattığı yerde şerit. Yüzü yukarı bakan klipsli bir altlık ve bir dolap ayağına kadar yuvarlanmış bir kurşun kalem.'),
         },
         details: [
           { id: 'd-mt-clip', label: L('The clipboard', 'Altlık'), text: L('A list in her hand: “Drawer 6. Drawer 9.” Under it, “390?” ringed twice.', 'Onun el yazısıyla bir liste: “Çekmece 6. Çekmece 9.” Altında iki kez daire içine alınmış “390?”.'), x: 0.4, y: 0.4, facts: ['f-mt-clipboard'] },

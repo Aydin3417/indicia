@@ -232,7 +232,7 @@ export const deductions: DeductionDef[] = [
     title: L('The raised voice', 'Yükselen ses'),
     prompt: L(
       'Whom the neighbour heard shouting: {who}. Let out of the front door at {time}. Then the car: {car}',
-      'Komşunun bağırırken duyduğu: {who}. Ön kapıdan çıkış saati: {time}. Ardından araba: {car}',
+      'Bağırdığını komşunun duyduğu kişi: {who}. Ön kapıdan çıkış saati: {time}. Ardından araba: {car}',
     ),
     blanks: [
       { id: 'who', type: 'person', label: L('who', 'kim'), accept: ['miriam'] },

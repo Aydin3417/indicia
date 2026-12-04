@@ -113,11 +113,11 @@ export const truth: CaseDefinition['truth'] = {
     ),
     L(
       'Her lease had one way out: clause 14.2, if the premises were made unfit for use by fire. On Friday afternoon Dahl held his “annual safety inspection”, took the battery out of her smoke alarm and asked her assistant whether anyone worked at weekends. Nobody does, Selma told him.',
-      'Sözleşmenin tek bir çıkış kapısı vardı: mülk yangın yüzünden kullanılamaz hâle gelirse, 14.2. madde. Cuma öğleden sonra Dahl “yıllık güvenlik denetimi”ni yaptı, duman alarmının pilini çıkardı ve asistana hafta sonları çalışan olup olmadığını sordu. Kimse çalışmaz, dedi Selma.',
+      'Sözleşmenin tek bir çıkış kapısı vardı: mülk yangın yüzünden kullanılamaz hâle gelirse, 14.2. madde. Cuma öğleden sonra Dahl “yıllık güvenlik denetimi”ni yaptı, duman alarmının pilini çıkardı ve Agnes’in asistanına hafta sonları çalışan olup olmadığını sordu. Kimse çalışmaz, dedi Selma.',
     ),
     L(
       'But that night Selma came back at 21:15 to fire six pots for a prize in Agnes’s kiln, drying them with the old heater. Bram Vos came at 23:18 for a crate of his mother’s rejects to sell for cash; he saw Selma, and they agreed to say nothing. Bram drove off at 23:51. Selma put the heater back in its corner and left at 00:40.',
-      'Ama Selma o gece 21:15’te geri döndü; bir yarışma için altı parçasını Agnes’in fırınında pişirdi, onları eski ısıtıcıyla kuruttu. Bram Vos 23:18’de, annesinin ıskartaya ayırdığı işlerden bir kasayı nakde çevirmek için geldi. Selma’yı gördü; ikisi de susmaya karar verdi. Bram 23:51’de çıktı. Selma ısıtıcıyı köşesine koydu ve 00:40’ta gitti.',
+      'Ama Selma o gece 21:15’te geri döndü; bir yarışma için altı parçasını eski ısıtıcıyla kurutup Agnes’in fırınında pişirdi. Bram Vos 23:18’de, annesinin ıskartaya ayırdığı işlerden bir kasayı nakde çevirmek için geldi. Selma’yı gördü; ikisi de susmaya karar verdi. Bram 23:51’de çıktı. Selma ısıtıcıyı köşesine koydu ve 00:40’ta gitti.',
     ),
     L(
       'At the Harbour Club, Dahl paused the yard’s recorder from his phone at 01:00, took his coat at 01:08 and walked out into the night, waving away a car. At 01:36 he opened the gate with the Unit 4 code he had set himself, took a bottle of lamp oil from his own shed and let himself in with his master key.',

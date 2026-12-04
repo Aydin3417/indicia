@@ -55,7 +55,7 @@ export const voicemailV2Layer: CaseV2 = {
       },
       {
         id: 'r-vm-means', kind: 'means',
-        defence: L('She fell. Those stairs have been a ladder since our grandfather’s time. Everyone said so.', 'Düştü. O merdiven dedemizin zamanından beri merdiven değil, iskele. Herkes söylerdi.'),
+        defence: L('She fell. Those stairs have been a ladder since our grandfather’s time. Everyone said so.', 'Düştü. O merdiven dedemizin zamanından beri el merdiveni gibidir. Herkes söylerdi.'),
         prompt: L('Show that she did not fall on her own.', 'Kendi kendine düşmediğini göster.'),
         // wave 10: two pieces — the conclusion and a fact from her body or the landing that bears it out
         accept: ['d-vm-fall'],
@@ -66,7 +66,7 @@ export const voicemailV2Layer: CaseV2 = {
         assist: ['d-vm-fall'], refutes: ['s-vm-maren-found'],
         decoys: ['d-vm-time', 'f-vm-fall-look', 'f-vm-slipper'],
         win: L('(Her hand goes to her own upper arm.) I only took her arm. I wanted her to look at me.', '(Eli kendi üst koluna gider.) Sadece kolunu tuttum. Yüzüme baksın istedim.'),
-        lose: L('A folded rug. My sister never put a thing straight in her life.', 'Katlanmış bir yolluk. Kardeşim hayatında hiçbir şeyi düzeltmedi ki.'),
+        lose: L('A folded rug. My sister never put a thing straight in her life.', 'Katlanmış bir yolluk. Kardeşim hayatında hiçbir şeyi derleyip toplamadı ki.'),
       },
       {
         id: 'r-vm-lie', kind: 'lie',
@@ -85,12 +85,12 @@ export const voicemailV2Layer: CaseV2 = {
         accept: ['d-vm-recorded'],
         pair: {
           accept: ['f-vm-maren-recorded', 'f-vm-board-drove'],
-          half: L('(The lawyer, smoothly.) My client was at a board meeting on the sixteenth with four other people. That is not a crime.', '(Avukat, pürüzsüz bir sesle.) Müvekkilim on altısında dört kişiyle birlikte bir yönetim kurulu toplantısındaydı. Bu suç değil.'),
+          half: L('(The lawyer, smoothly.) My client was at a board meeting on the sixteenth with three other people. Attendance is not evidence.', '(Avukat, pürüzsüz bir sesle.) Müvekkilim on altısında üç kişiyle birlikte bir yönetim kurulu toplantısındaydı. Orada bulunmak kanıt değildir.'),
         },
         assist: ['d-vm-recorded'], refutes: ['s-vm-maren-lastword'],
         decoys: ['d-vm-ida', 'f-vm-loan', 'f-vm-ida-file'],
         win: L('I held the phone. “Say something happy, so Ida stops fretting.” She made me laugh on the first take.', 'Telefonu ben tuttum. “Mutlu bir şey söyle, Ida meraklanmasın.” İlk kayıtta beni güldürdü.'),
-        lose: L('Ida had it on her phone for three weeks. Ask her what she did with it.', 'Üç hafta boyunca telefonunda Ida’da durdu. Ona sorun, ne yaptı onunla.'),
+        lose: L('Ida had it on her phone for three weeks. Ask her how often she played it.', 'Üç haftadır Ida’nın telefonunda duruyordu. Kaç kez dinlediğini ona sorun.'),
       },
       {
         id: 'r-vm-motive', kind: 'motive',
@@ -157,7 +157,7 @@ export const voicemailV2Layer: CaseV2 = {
       title: L('Sigrid’s phone', 'Sigrid Hanım’ın telefonu'),
       text: L(
         'At 21:30 Sigrid Sundby rings the desk. She has played the message forty times. Tomorrow Maren is taking her to see the undertaker again, and Maren wants the phone “put away, for Mother’s sake”.',
-        'Saat 21:30’da Sigrid Sundby masayı arıyor. Mesajı kırk kez dinlemiş. Yarın Maren onu yine cenaze işleri için götürecek; Maren telefonun “annemin iyiliği için bir kenara kaldırılmasını” istiyor.',
+        'Saat 21:30’da Sigrid Sundby emniyeti arıyor. Mesajı kırk kez dinlemiş. Yarın Maren onu yine cenaze işleri için götürecek; Maren telefonun “annemin iyiliği için bir kenara kaldırılmasını” istiyor.',
       ),
       choice: {
         prompt: L('What happens to the message tonight?', 'Mesaja bu gece ne olsun?'),
@@ -166,12 +166,12 @@ export const voicemailV2Layer: CaseV2 = {
             id: 'fk-vm-lab', label: L('Copy it for the sound lab', 'Ses laboratuvarı için kopyala'),
             text: L(
               'A constable copies the file at her door. The sound lab has it in the morning; one of your lab lines is busy until about noon.',
-              'Bir polis memuru dosyayı kapıda kopyalıyor. Ses laboratuvarı sabah işe başlıyor; laboratuvar hatlarından biri öğlene kadar meşgul.',
+              'Bir polis memuru dosyayı kapıda kopyalıyor. Dosya sabah ses laboratuvarında olacak; laboratuvar hatlarından biri öğlene kadar meşgul.',
             ),
             lab: 'a-vm-audio',
           },
           {
-            id: 'fk-vm-sit', label: L('Sit with her and listen', 'Yanına git, birlikte dinleyin'), minutes: 60,
+            id: 'fk-vm-sit', label: L('Sit with her and listen', 'Yanına git, birlikte dinle'), minutes: 60,
             text: L(
               'You sit in Sigrid’s kitchen past midnight while she plays it again and again. You start tomorrow an hour late.',
               'Gece yarısını geçene kadar Sigrid Hanım’ın mutfağında oturursun; o da mesajı tekrar tekrar çalar. Yarına bir saat geç başlarsın.',
@@ -186,7 +186,7 @@ export const voicemailV2Layer: CaseV2 = {
       title: L('The sister rings', 'Abla arıyor'),
       text: L(
         'At 20:40 Maren Sundby rings the desk to ask when the body will be released. Before she rings off she says, unasked: “She was home safe at a quarter past eleven, Detective. Hold on to that.”',
-        'Saat 20:40’ta Maren Sundby masayı arayıp cesedin ne zaman teslim edileceğini soruyor. Kapatmadan önce, kimse sormadan ekliyor: “On biri çeyrek geçe evdeydi, sağ salimdi, Komiser. Buna tutunun.”',
+        'Saat 20:40’ta Maren Sundby emniyeti arayıp cesedin ne zaman teslim edileceğini soruyor. Kapatmadan önce, kimse sormadan ekliyor: “On biri çeyrek geçe evdeydi, sağ salimdi, Komiser. Buna tutunun.”',
       ),
     },
     {
@@ -194,7 +194,7 @@ export const voicemailV2Layer: CaseV2 = {
       title: L('Night desk', 'Gece nöbeti'),
       text: L(
         'The night desk leaves a note: the storm took a quay lamp and two moorings; nobody was hurt at sea. Underneath, in another hand: “Coroner wants a decision by Monday.”',
-        'Gece masası bir not bırakmış: fırtına rıhtımdaki bir lambayı ve iki palamarı götürmüş; denizde yaralanan yok. Altında başka bir el yazısıyla: “Adli tıp pazartesiye kadar karar istiyor.”',
+        'Nöbetçi amir bir not bırakmış: fırtına rıhtımdaki bir lambayı ve iki palamarı götürmüş; denizde yaralanan yok. Altında başka bir el yazısıyla: “Adli tıp pazartesiye kadar karar istiyor.”',
       ),
     },
   ],

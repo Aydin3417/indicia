@@ -250,7 +250,7 @@ export const miriam: SuspectDef = {
       ],
     },
     {
-      id: 't-confession', label: L('Did she kill him', 'Onu o mu öldürdü'),
+      id: 't-confession', label: L('Did she kill him', 'Thomas’ı o mu öldürdü'),
       keywords: [['kill', 'killed', 'murder', 'did you do', 'responsible', 'confess', 'öldür', 'cinayet', 'katil', 'itiraf']],
       description: 'Direct accusation.',
       tiers: [
