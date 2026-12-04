@@ -9,11 +9,28 @@ schemas = ["public"]
 
 [auth]
 site_url = "indicia://"
-additional_redirect_urls = ["indicia://**"]
+# W32-S: indicia://auth-callback is where Google sign-in returns; exp://** only for Expo Go during development
+additional_redirect_urls = ["indicia://**", "exp://**"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
-# every player starts as an anonymous user (src/api/auth.ts); Apple / Google linking comes later
+# every player starts as an anonymous user (src/api/auth.ts)
 enable_anonymous_sign_ins = true
+# W32-S: "Keep your file" links Apple / Google to that anonymous user (identity linking; docs/GO_LIVE.md §2)
+enable_manual_linking = true
+
+# W32-S: native Sign in with Apple (ID token). client_id = the bundle id; no secret needed for the native flow.
+[auth.external.apple]
+enabled = true
+client_id = "com.hellocotidie.indicia,host.exp.Exponent"
+secret = ""
+
+# W32-S: Google through Supabase-hosted OAuth (PKCE, system browser). Web client id + secret from Google Cloud; set the
+# two variables and switch this on for a local run (the hosted project is set in the Dashboard, docs/GO_LIVE.md §2).
+[auth.external.google]
+enabled = false
+client_id = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_EXTERNAL_GOOGLE_SECRET)"
+skip_nonce_check = false
 
 # The `api` function authenticates players itself (Supabase JWT checked against the project's JWKS in
 # server/http/auth.ts) and serves the RevenueCat webhook, which carries no Supabase JWT. With the platform check on,

@@ -5,6 +5,7 @@
 // NOTE: not yet deployed against a live project.
 import { createApp } from '../_shared/server/http/app.ts';
 import { supabaseUserDeleter } from '../_shared/server/http/auth.ts';
+import { appleRevokerFromEnv } from '../_shared/server/http/apple.ts';
 import { GameService } from '../_shared/server/service.ts';
 import { SupabaseStore } from '../_shared/server/store/supabaseStore.ts';
 import { gatewayFromEnv } from '../_shared/server/ai/gateway.ts';
@@ -17,6 +18,8 @@ const service = new GameService(store, gatewayFromEnv(env), {
   billing: billingFromEnv(env, false),
   analytics: analyticsFromEnv(env, false),
   deleteAuthUser: supabaseUserDeleter(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY),
+  // W32-S: APPLE_TEAM_ID / APPLE_KEY_ID / APPLE_PRIVATE_KEY / APPLE_CLIENT_ID (docs/GO_LIVE.md §2.5); unset = no revoke
+  revokeApple: appleRevokerFromEnv(env) ?? undefined,
 });
 const app = createApp(service, {
   allowDevAuth: false,

@@ -33,7 +33,23 @@ interface Claims {
   nbf?: number;
   role?: string;
   is_anonymous?: boolean;
+  /** W32-S: the sign-in methods on this user (`['apple']`, `['google']`, `['anonymous', 'apple']` …) */
+  app_metadata?: { provider?: string; providers?: string[] };
 }
+
+/**
+ * W32-S: who is calling, beyond the id. `anonymous` = a guest file (no Apple / Google identity linked yet);
+ * `providers` = the linked sign-ins, from the token's app_metadata (a freshly linked identity shows up on the new token
+ * the link returns). Dev tokens are anonymous with no providers.
+ */
+export interface Identity {
+  userId: string;
+  anonymous: boolean;
+  providers: string[];
+}
+
+/** The linked sign-in providers we show (anonymous / email are not "providers" to the player). */
+const SHOWN_PROVIDERS = new Set(['apple', 'google']);
 
 const b64urlBytes = (s: string): Uint8Array => {
   const b64 = s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4);
@@ -126,6 +142,11 @@ export function resetJwksCache() {
 
 /** Verify a Supabase access token; returns the user id (sub) or null. */
 export async function verifySupabaseJwt(token: string, cfg: AuthConfig, now = Date.now()): Promise<string | null> {
+  return (await verifySupabaseIdentity(token, cfg, now))?.userId ?? null;
+}
+
+/** W32-S: verify a Supabase access token; returns the caller's identity (id, guest or not, linked providers) or null. */
+export async function verifySupabaseIdentity(token: string, cfg: AuthConfig, now = Date.now()): Promise<Identity | null> {
   const parts = token.split('.');
   if (parts.length !== 3) return null;
   let header: { alg?: string; kid?: string; typ?: string };
@@ -165,24 +186,42 @@ export async function verifySupabaseJwt(token: string, cfg: AuthConfig, now = Da
   if (iss && iss !== '*' && claims.iss !== iss) return null;
   if (claims.role && claims.role !== 'authenticated') return null;
   if (typeof claims.sub !== 'string' || !/^[0-9a-fA-F-]{36}$/.test(claims.sub)) return null;
-  return claims.sub;
+  const listed = claims.app_metadata?.providers ?? (claims.app_metadata?.provider ? [claims.app_metadata.provider] : []);
+  const providers = [...new Set(listed.filter((p) => typeof p === 'string' && SHOWN_PROVIDERS.has(p)))].sort();
+  // a token without the claim (older GoTrue) counts as a guest only when nothing is linked
+  const anonymous = claims.is_anonymous === true || (claims.is_anonymous === undefined && providers.length === 0);
+  return { userId: claims.sub, anonymous, providers };
 }
 
 /** The player behind an Authorization header, or null. */
 export async function authenticateToken(header: string | undefined, cfg: AuthConfig): Promise<string | null> {
+  return (await authenticate(header, cfg))?.userId ?? null;
+}
+
+/** W32-S: the caller behind an Authorization header (id + guest flag + linked providers), or null. */
+export async function authenticate(header: string | undefined, cfg: AuthConfig): Promise<Identity | null> {
   const h = header ?? '';
   const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+  return token ? identifyToken(token, cfg) : null;
+}
+
+/** W32-S: a bare access token (no "Bearer ") to an identity, or null. Also used for the guest file in POST /me/merge. */
+export async function identifyToken(token: string, cfg: AuthConfig): Promise<Identity | null> {
   if (!token) return null;
   if (token.startsWith('dev.')) {
     if (!cfg.allowDevAuth) return null;
     const devId = token.slice(4);
-    return /^[a-zA-Z0-9-]{8,64}$/.test(devId) ? `dev-${devId}` : null;
+    return /^[a-zA-Z0-9-]{8,64}$/.test(devId) ? { userId: `dev-${devId}`, anonymous: true, providers: [] } : null;
   }
   if (!cfg.supabaseUrl && !cfg.jwks && !cfg.jwtSecret) return null;
-  return verifySupabaseJwt(token, cfg);
+  return verifySupabaseIdentity(token, cfg);
 }
 
-/** Supabase Auth admin: delete the sign-in identity (H6). Cascades to every row keyed on auth.users. */
+/**
+ * Supabase Auth admin: delete the sign-in identity (H6). Cascades to every row keyed on auth.users — including
+ * auth.identities, so a linked Apple / Google sign-in goes with it (W32-S): the same Apple ID or Google account starts a
+ * new, empty file next time.
+ */
 export function supabaseUserDeleter(supabaseUrl: string, serviceKey: string, fetchImpl: typeof fetch = fetch) {
   return async (userId: string) => {
     if (!/^[0-9a-fA-F-]{36}$/.test(userId)) return; // dev ids have no auth user

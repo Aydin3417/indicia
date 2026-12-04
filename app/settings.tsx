@@ -15,6 +15,9 @@ import { usePurchaseT } from '../src/purchases/usePurchaseT';
 import { Icon } from '../src/components/Icon';
 import { legalLink, type LegalPage } from '../src/features/a11y/legal';
 import { PaperSlip, Typed } from '../src/components/paper';
+import { KeepFileCard } from '../src/features/account/KeepFile';
+import { useAccount } from '../src/features/account/state';
+import { device as signInDevice } from '../src/features/account/device';
 import type { ReactNode } from 'react';
 import type { Profile } from '../shared/api';
 import { color, material, space } from '../src/theme/tokens';
@@ -64,6 +67,9 @@ export default function Settings() {
   const setSound = useSoundPrefs((x) => x.set);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [deleteStep, setDeleteStep] = useState<'idle' | 'confirm' | 'busy' | 'failed'>('idle');
+  // W32-S: a file sealed with Apple: Apple asks once more at deletion, so its tokens are revoked too
+  const sealed = useAccount((a) => !!a.account && !a.account.anonymous);
+  const sealedWithApple = useAccount((a) => !!a.account && !a.account.anonymous && a.account.providers.includes('apple') && a.offered.includes('apple'));
   useEffect(() => { api.me().then(setProfile).catch(() => undefined); }, []);
   useEffect(() => { useSoundPrefs.getState().hydrate().catch(() => undefined); }, []);
   const toggleAnalytics = async (share: boolean) => {
@@ -79,6 +85,10 @@ export default function Settings() {
         <Typed size={10} caps red>{t('shell.settings.form')}</Typed>
         <Typed size={12} dim style={{ marginTop: 2 }}>{t('settings.languageNote')}</Typed>
       </PaperSlip>
+      {/* W32-S: keep the file across phones and reinstalls (Sign in with Apple / Google); sign out lives here too */}
+      <Section title={t('w32s.card.eyebrow')}>
+        <KeepFileCard from="settings" signOut onSignedOut={() => { set({ onboarded: false, briefed: [] }); router.replace('/onboarding'); }} />
+      </Section>
       <Section title={t('settings.language')}>
         <Segmented<LangChoice>
           value={choice ?? 'device'}
@@ -209,13 +219,18 @@ export default function Settings() {
       </Section>
       <Section title={t('settings.data')}>
         <T v="bodyDim">{t('settings.dataText')}</T>
-        <Button
-          label={t('settings.reset')}
-          kind="danger"
-          style={{ marginTop: space.lg }}
-          onPress={async () => { await resetIdentity(); set({ onboarded: false, briefed: [] }); router.replace('/onboarding'); }}
-        />
-        <T v="small" style={{ marginTop: space.sm }}>{t('settings.resetNote')}</T>
+        {/* W32-S: a sealed file signs out from its card above (with the warning); Reset is for a guest file */}
+        {sealed ? null : (
+          <>
+            <Button
+              label={t('settings.reset')}
+              kind="danger"
+              style={{ marginTop: space.lg }}
+              onPress={async () => { await resetIdentity(); set({ onboarded: false, briefed: [] }); router.replace('/onboarding'); }}
+            />
+            <T v="small" style={{ marginTop: space.sm }}>{t('settings.resetNote')}</T>
+          </>
+        )}
         {/* wave 10: real account deletion (Apple 5.1.1(v), GDPR) — two taps, then the same exit as Reset */}
         <Button
           label={deleteStep === 'confirm' ? t('shell.settings.delete.confirm') : t('shell.settings.delete')}
@@ -228,7 +243,14 @@ export default function Settings() {
             if (deleteStep === 'idle' || deleteStep === 'failed') { setDeleteStep('confirm'); return; }
             setDeleteStep('busy');
             try {
-              await api.deleteAccount();
+              let appleAuthorizationCode: string | undefined;
+              if (sealedWithApple) {
+                // best effort: a cancelled sheet still deletes everything on our side
+                const n = await signInDevice.nonce().catch(() => null);
+                const cred = n ? await signInDevice.apple(n.hashed).catch(() => null) : null;
+                appleAuthorizationCode = cred?.authorizationCode;
+              }
+              await api.deleteAccount({ appleAuthorizationCode });
               set({ onboarded: false, briefed: [] });
               router.replace('/onboarding');
             } catch { setDeleteStep('failed'); }
@@ -237,6 +259,7 @@ export default function Settings() {
         <T v="small" style={{ marginTop: space.sm }}>
           {deleteStep === 'failed' ? t('shell.settings.delete.failed') : deleteStep === 'confirm' ? t('shell.settings.delete.confirmNote') : t('shell.settings.delete.note')}
         </T>
+        {deleteStep === 'confirm' && sealedWithApple ? <T v="small" style={{ marginTop: space.xs }}>{t('w32s.delete.apple')}</T> : null}
         {/* W29-M: Apple asks that a subscriber is told deletion does not cancel the subscription */}
         {profile?.plan === 'plus' ? (
           <T v="small" style={{ marginTop: space.sm, color: color.amber }}>

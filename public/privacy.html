@@ -39,6 +39,13 @@ why, who processes it for us, and how you delete it. Questions: <a href="mailto:
 <p>You never sign up. On first launch the game creates an anonymous player id so your cases, progress and Plus
 subscription can be saved. We do not ask for your name, email, phone number, contacts, location, photos or microphone.
 We do not show ads and do not track you across other apps or websites.</p>
+<p><b>Sealing your file (optional).</b> If you choose "Keep your file" and sign in with Apple or Google, that sign-in is
+linked to the same player id so your file opens on another phone or after a reinstall. Supabase then also keeps the
+provider's user id and the e-mail address the provider shares (with Apple you can use a private relay address). We
+never receive a password and do not ask Apple for your name. If a new phone already holds a guest file and you choose
+to open your sealed file there, the guest file's cases and cold-case days are moved into it and the guest id is
+deleted. Deleting your account also removes the linked sign-in; for Apple we also revoke the app's access to your
+Apple ID.</p>
 
 <h2>What we keep</h2>
 <ul>
@@ -63,7 +70,8 @@ We do not show ads and do not track you across other apps or websites.</p>
   <li><b>Mixpanel</b> (EU data residency): usage data, only when sharing is on.</li>
   <li>[[ONLY IF AI_PROVIDER IS SET: <b>Google (Gemini API)</b> / <b>OpenAI</b>: a question you type may be sent, without your
       player id, to sort it to the right topic. Delete this item if no AI provider is configured.]]</li>
-  <li><b>Apple</b> and <b>Google</b>: purchases, under their own privacy policies.</li>
+  <li><b>Apple</b> and <b>Google</b>: purchases, and signing you in if you seal your file, under their own privacy
+      policies.</li>
 </ul>
 
 <h2>Legal basis (EEA/UK/Turkey)</h2>
@@ -101,6 +109,13 @@ neden topladığını, bizim adımıza kimin işlediğini ve verini nasıl silec
 <p>Üye olmazsın. Oyun ilk açılışta, davaların, ilerlemen ve Plus aboneliğin kaybolmasın diye anonim bir oyuncu kimliği
 oluşturur. Adını, e-postanı, telefonunu, rehberini, konumunu, fotoğraflarını ya da mikrofonunu istemeyiz. Reklam
 göstermeyiz, seni başka uygulamalarda ya da sitelerde izlemeyiz.</p>
+<p><b>Dosyanı mühürlemek (isteğe bağlı).</b> “Dosyanı mühürle”yi seçip Apple ya da Google ile giriş yaparsan bu giriş
+aynı oyuncu kimliğine bağlanır; dosyan başka bir telefonda ya da uygulamayı yeniden yükleyince açılır. Bu durumda
+Supabase, sağlayıcının verdiği kullanıcı kimliğini ve paylaştığı e-posta adresini de saklar (Apple'da gizli,
+yönlendirmeli bir adres kullanabilirsin). Şifren bize hiç gelmez, Apple'dan adını istemeyiz. Yeni telefonda misafir
+bir dosya varken mühürlü dosyanı açmayı seçersen misafir dosyadaki davalar ve soğuk dosya günleri mühürlü dosyana
+taşınır, misafir kimlik silinir. Hesabını silmek bağlı girişi de kaldırır; Apple'da uygulamanın Apple kimliğine
+erişimini de iptal ederiz.</p>
 
 <h2>Neyi saklıyoruz</h2>
 <ul>
@@ -124,7 +139,7 @@ göstermeyiz, seni başka uygulamalarda ya da sitelerde izlemeyiz.</p>
   <li><b>Mixpanel</b> (veriler AB'de): kullanım verisi, yalnızca paylaşım açıksa.</li>
   <li>[[YALNIZCA AI_PROVIDER AYARLIYSA: <b>Google (Gemini API)</b> / <b>OpenAI</b>: yazdığın bir soru, oyuncu kimliğin
       olmadan, doğru konuya yönlendirilmek için gönderilebilir. Yapay zekâ sağlayıcısı yoksa bu maddeyi sil.]]</li>
-  <li><b>Apple</b> ve <b>Google</b>: satın almalar, kendi gizlilik politikalarına göre.</li>
+  <li><b>Apple</b> ve <b>Google</b>: satın almalar ve dosyanı mühürlersen girişin, kendi gizlilik politikalarına göre.</li>
 </ul>
 
 <h2>Hukuki dayanak ve KVKK</h2>

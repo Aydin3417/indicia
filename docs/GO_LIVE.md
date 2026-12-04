@@ -11,7 +11,12 @@ What the code already does, so you don't redo it:
 - cases are hashed, not validated, at runtime; validation runs in `npm run check`;
 - saves go through one `save_session` transaction with a rev check (`supabase/migrations/0004_platform.sql`);
 - the RevenueCat webhook re-fetches the subscriber from RevenueCat;
-- `DELETE /me` erases a player (sessions, profile, quotas, Mixpanel, auth user).
+- `DELETE /me` erases a player (sessions, profile, quotas, Mixpanel, auth user with its linked Apple / Google identity,
+  and Apple's tokens when a code is sent);
+- W32-S: "Keep your file" links Sign in with Apple (iOS, native ID token) or Google (Supabase-hosted OAuth + PKCE in the
+  system browser) to the anonymous user, so the user id — progress, career, cold-case streak, RevenueCat customer —
+  stays; on a new phone the same sign-in opens that file (`POST /me/merge` folds the new phone's guest file into it).
+  Design and tests: `docs/handoff/W32-S.md`.
 
 ## 0. Before you start
 
@@ -54,12 +59,41 @@ What the code already does, so you don't redo it:
    failed".
 2. **Attack protection:** turn on CAPTCHA for anonymous sign-ins once you have real traffic. This needs the client
    change noted in W10-P. Leave it off for the first testers.
-3. URL configuration: Site URL `indicia://`, redirect URL `indicia://**`. Apple and Google come later and need their
-   own developer accounts.
+3. URL configuration: Site URL `indicia://`, redirect URLs `indicia://**` (covers `indicia://auth-callback`, where Google
+   sign-in returns). For testing in Expo Go also add `exp://**` (remove it before launch if you like).
 4. **JWT keys:** new projects sign with asymmetric keys (ES256), and the function reads them from
    `https://<ref>.supabase.co/auth/v1/.well-known/jwks.json`. Nothing to configure.
    - If the project still uses the legacy HS256 secret, either migrate to signing keys (Dashboard → JWT Keys), or set
      `SUPABASE_JWT_SECRET` as a function secret (step 3).
+
+5. **W32-S — Sign In / Providers → "Allow manual linking": on** (the User Signups section of the same page). This is
+   what lets a guest link Apple / Google and keep its id. Off → the app says sealing "is not open yet".
+6. **Apple** (only if you ship Sign in with Apple; you must if you ship Google on iOS, App Store guideline 4.8):
+   - Apple Developer → Certificates, Identifiers & Profiles → Identifiers → `com.hellocotidie.indicia` → enable **Sign in
+     with Apple** (EAS turns the capability on by itself on the next build because `app.json` has
+     `ios.usesAppleSignIn: true`; check it is ticked).
+   - Supabase → Sign In / Providers → **Apple: on**. **Client IDs:** `com.hellocotidie.indicia` (add
+     `host.exp.Exponent` while you test in Expo Go). The native flow needs **no** Services ID and **no** secret key (they
+     are only for Apple sign-in on the web / Android, which Indicia does not offer).
+   - For token revocation on account deletion (Apple asks for it): Keys → **+** → name "Indicia Sign in with Apple",
+     tick **Sign in with Apple**, Configure → primary App ID `com.hellocotidie.indicia` → Save → download the `.p8` (only
+     once). Note the Key ID and your Team ID. Set the four function secrets in step 3 below.
+7. **Google** (iOS and Android):
+   - Google Cloud Console → a project for Indicia → Google Auth Platform → **Branding** (app name Indicia, support
+     e-mail, privacy policy URL `https://<domain>/privacy.html`, authorised domains `supabase.co` and your domain) →
+     **Audience**: External, then **Publish app** (in "Testing" only listed test users can sign in) → **Data access**:
+     `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile` (no sensitive scopes, so no review).
+   - **Clients → Create client → Web application**, name "Indicia (Supabase)". Authorised redirect URI: the callback
+     shown on Supabase's Google provider page, `https://<ref>.supabase.co/auth/v1/callback`. Copy the client id and
+     secret.
+   - Supabase → Sign In / Providers → **Google: on**, Client IDs = the web client id, Client Secret = its secret. Leave
+     **Skip nonce check** off.
+   - No iOS / Android OAuth clients are needed: the app opens Supabase's own Google page in the system browser
+     (`expo-web-browser`) and comes back on `indicia://auth-callback`. (Only if you later switch to native Google
+     Sign-In would you add iOS / Android client ids — with the Android SHA-1s from `eas credentials` — to that list.)
+8. **App switch:** set `EXPO_PUBLIC_SIGNIN_PROVIDERS` in the EAS environments (`apple,google`; RELEASE_CHECKLIST step 5).
+   Unset, the card says sealing is not open yet and the HQ prompt never shows, so a build can ship before the providers
+   are ready.
 
 ## 3. Edge Function secrets
 
@@ -76,6 +110,9 @@ supabase secrets set \
 # optional:
 #   AI_PROVIDER=gemini GEMINI_API_KEY=...   (check code.md M4 first: Gemini may reject the response schema)
 #   SUPABASE_JWT_SECRET=...                 (legacy HS256 projects only)
+#   W32-S, Sign in with Apple token revocation on account deletion (all four, or none):
+#   APPLE_TEAM_ID=<10-character team id> APPLE_KEY_ID=<key id> APPLE_CLIENT_ID=com.hellocotidie.indicia
+#   APPLE_PRIVATE_KEY=<the .p8 file's text; one line with \n escapes works too>
 ```
 
 - `REVENUECAT_SECRET_KEY` turns on the safe webhook path: every event is re-checked against RevenueCat.
@@ -130,8 +167,10 @@ the cases are no longer validated per isolate.
 6. App identity: the app configures the SDK once, with our user id as the RevenueCat app user id (`src/state/hq.ts` →
    `store.configure`). It calls `logIn` when the player changes, and asks the server to re-check when the customer info
    changes. Nothing to set.
-7. Project settings → **Restore behavior: "Transfer to new App User ID"** (the default). Players are anonymous, so a
-   reinstall or a new phone is a new app user id; Restore must move the subscription to it (`TRANSFER` webhook).
+7. Project settings → **Restore behavior: "Transfer to new App User ID"** (the default). A guest file's reinstall or new
+   phone is a new app user id; Restore must move the subscription to it (`TRANSFER` webhook). W32-S: a sealed file keeps
+   its id, and when the player opens a sealed file over a guest one the app calls `logIn(<sealed id>)` and
+   `syncPurchases()`; with this setting the receipt moves to the sealed file without a Restore tap.
 8. Sandbox test (App Store sandbox testers in App Store Connect → Users and Access → Sandbox; Play license testers in
    Play Console → Setup → License testing). The full checklist with expected results is in `docs/handoff/W29-M.md`:
    - purchase → Plus within seconds (the app syncs, and the webhook confirms);
@@ -180,6 +219,11 @@ the cases are no longer validated per isolate.
 - [ ] Account deletion: Settings → "Delete my account and data" (two taps). Check that the user is gone from
       Authentication → Users, that their rows are gone, and that the RevenueCat customer is gone (Customers search).
 - [ ] Data copy: Settings → Privacy and your data → "Get a copy of my data" (`GET /api/me/export`).
+- [ ] W32-S, "Keep your file" on real phones (the full list with expected results is in `docs/handoff/W32-S.md`):
+      seal with Apple (iPhone) and Google (iPhone + Android) → Authentication → Users shows the same user id with the
+      provider added; delete + reinstall → seal again → the old file opens; a second phone with its own progress →
+      the two-files card; sign out; delete a file sealed with Apple → gone from Users, and Indicia gone from the Apple
+      ID's "Sign in with Apple" list.
 - [ ] `select * from ai_cost_daily` and the Edge logs (cold-start CPU, p95 latency) after the first day.
 - [ ] The privacy policy names Supabase (EU) and Mixpanel (EU), and says how deletion works: fill the placeholders in the draft
       `public/privacy.html` (same facts as `docs/legal/privacy.en.md` / `privacy.tr.md`), host them as `<site>/privacy.html` and `<site>/terms.html`, and set

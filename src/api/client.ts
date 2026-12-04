@@ -1,5 +1,5 @@
 import type {
-  CaseSummary, DailyResponse, DailyView, InvestigationView, Locale, Profile, Pulse, SessionMode, V2Response,
+  CaseSummary, DailyResponse, DailyView, InvestigationView, Locale, MergeResult, Profile, Pulse, SessionMode, V2Response,
 } from '../../shared/api';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
@@ -55,12 +55,14 @@ interface RequestOptions {
   timeoutMs?: number;
   /** retry on network errors / timeouts / 502-504; default: only for idempotent methods */
   retry?: boolean;
+  /** W32-S: call as this access token instead of the device's session (the file found under a sign-in, before it is opened) */
+  bearer?: string;
 }
 
-async function once(method: string, path: string, body: unknown, timeoutMs: number, forceToken: boolean): Promise<ResponseLike> {
+async function once(method: string, path: string, body: unknown, timeoutMs: number, forceToken: boolean, as?: string): Promise<ResponseLike> {
   let bearer: string;
   try {
-    bearer = await accessToken(forceToken);
+    bearer = as ?? await accessToken(forceToken);
   } catch (e) {
     if (e instanceof AuthError && !e.network) throw new ApiFailure(e.message, 'unauthorized', 401);
     throw new ApiFailure(networkMessage, 'network', 0);
@@ -92,7 +94,7 @@ async function once(method: string, path: string, body: unknown, timeoutMs: numb
 async function request<T>(method: string, path: string, body?: unknown, opts: RequestOptions = {}): Promise<T> {
   if (!BASE) throw new ApiFailure('This build has no API address (EXPO_PUBLIC_API_URL).', 'server', 0);
   return sendWithRetry<T>({
-    send: (force) => once(method, path, body, opts.timeoutMs ?? TIMEOUT_MS, force),
+    send: (force) => once(method, path, body, opts.timeoutMs ?? TIMEOUT_MS, force, opts.bearer),
     retry: opts.retry ?? method !== 'POST',
     retries: RETRIES,
     backoff,
@@ -152,10 +154,16 @@ export const api = {
    * and, in production, the sign-in identity — then forget the identity on this device. Settings needs a button for
    * it (Apple 5.1.1(v)); after it resolves, send the player to onboarding as Reset does.
    */
-  deleteAccount: async () => {
-    await request<{ ok: true }>('DELETE', '/me');
+  deleteAccount: async (opts: { appleAuthorizationCode?: string } = {}) => {
+    // W32-S: with a fresh Apple authorization code the server also revokes Sign in with Apple's tokens
+    await request<{ ok: true }>('DELETE', '/me', opts.appleAuthorizationCode ? { appleAuthorizationCode: opts.appleAuthorizationCode } : undefined);
     await signOut();
   },
+
+  /** W32-S: the profile of the file kept under a sign-in, read with that file's token (before the player opens it) */
+  meAs: (bearer: string) => request<Profile>('GET', '/me', undefined, { bearer }),
+  /** W32-S: fold the guest file (its token) into the kept file (`into`, its token); the guest is erased on the server */
+  merge: (into: string, guest: string) => request<MergeResult>('POST', '/me/merge', { from: guest }, { bearer: into, retry: false }),
 
   /** W29-M: a copy of everything kept under this id (GDPR access / portability); plain JSON */
   exportData: () => request<Record<string, unknown>>('GET', '/me/export'),

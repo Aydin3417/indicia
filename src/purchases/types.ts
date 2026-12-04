@@ -51,6 +51,12 @@ export interface Store {
   plans(): Promise<Plan[]>;
   purchase(plan: Plan): Promise<PurchaseOutcome>;
   restore(): Promise<PurchaseOutcome>;
+  /**
+   * W32-S: after the player's id changed on this device (a kept file opened over a guest one), quietly re-send this
+   * store account's receipts so an active subscription follows the new id (RevenueCat restore behaviour "Transfer").
+   * No store sheet; never throws.
+   */
+  sync(): Promise<void>;
   /** Where the player manages or cancels the subscription (the store's own page); null when unknown. */
   manageUrl(): Promise<string | null>;
 }
@@ -76,6 +82,7 @@ export const testStore: Store = {
   async plans() { return TEST_PLANS; },
   async purchase() { return { ok: true }; },
   async restore() { return { ok: true }; },
+  async sync() {},
   async manageUrl() { return null; },
 };
 
