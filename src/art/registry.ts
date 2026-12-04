@@ -292,7 +292,7 @@ export const reports: Record<string, ArtImage> = {
 
 /** wave 4: night-event illustrations, keyed "<case art prefix>/<night event id>" */
 export const nights: Record<string, ArtImage> = {
-  "kessler/n1-pawn": { src: require("../../assets/art/nights/kessler/n1-pawn.webp"), w: 1080, h: 784, alt: { en: "A registry printout under the night desk lamp, one word underlined.", tr: "Gece masasının lambası altında bir kayıt dökümü; tek kelimenin altı çizili." } },
+  "kessler/n1-pawn": { src: require("../../assets/art/nights/kessler/n1-pawn.webp"), w: 1080, h: 784, alt: { en: "A registry printout under the night desk lamp, one word underlined.", tr: "Nöbet masasının lambası altında bir kayıt dökümü; tek kelimenin altı çizili." } },
   "kessler/n1-pawn-known": { src: require("../../assets/art/nights/kessler/n1-pawn-known.webp"), w: 1080, h: 784, alt: { en: "A pawnshop window at night with a violin bow on burgundy velvet.", tr: "Gece bir rehinci vitrini; bordo kadife üstünde bir keman yayı." } },
   "kessler/n1-lawyer": { src: require("../../assets/art/nights/kessler/n1-lawyer.webp"), w: 1080, h: 737, alt: { en: "A desk telephone just put down beside a lawyer’s card.", tr: "Az önce kapatılmış bir masa telefonu ve yanında bir avukat kartı." } },
   "kessler/n-day1": { src: require("../../assets/art/nights/kessler/n-day1.webp"), w: 1080, h: 784, alt: { en: "A note against a mug on an empty desk; the lab’s windows still lit outside.", tr: "Boş bir masada kupaya yaslanmış bir not; dışarıda laboratuvarın pencereleri hâlâ yanıyor." } },
@@ -306,7 +306,7 @@ export const nights: Record<string, ArtImage> = {
   "fennick/n2-nyberg": { src: require("../../assets/art/nights/fennick/n2-nyberg.webp"), w: 1080, h: 784, alt: { en: "A developer’s brochure of harbour flats open on a desk at night.", tr: "Gece bir masada açık duran liman konutları broşürü." } },
   "fennick/n-day2": { src: require("../../assets/art/nights/fennick/n-day2.webp"), w: 1080, h: 784, alt: { en: "The prosecutor’s office at night: three case files, the receiver off the hook.", tr: "Gece savcılık odası: üç dosya, ahizesi kalkık telefon." } },
   "voicemail/n1-vm-sigrid": { src: require("../../assets/art/nights/voicemail/n1-vm-sigrid.webp"), w: 1080, h: 784, alt: { en: "An old hand beside a glowing phone on a kitchen table at night.", tr: "Gece mutfak masasında, parlayan bir telefonun yanında yaşlı bir el." } },
-  "voicemail/n1-vm-maren": { src: require("../../assets/art/nights/voicemail/n1-vm-maren.webp"), w: 1080, h: 784, alt: { en: "A police night desk, the receiver off its cradle, rain on the window.", tr: "Karakolun gece masası; ahize kalkık, camda yağmur." } },
+  "voicemail/n1-vm-maren": { src: require("../../assets/art/nights/voicemail/n1-vm-maren.webp"), w: 1080, h: 784, alt: { en: "A police night desk, the receiver off its cradle, rain on the window.", tr: "Karakolun nöbet masası; ahize kalkık, camda yağmur." } },
   "voicemail/n-vm-day1": { src: require("../../assets/art/nights/voicemail/n-vm-day1.webp"), w: 1080, h: 784, alt: { en: "A wet harbour after the storm, a broken quay lamp, snapped mooring ropes.", tr: "Fırtınadan sonra ıslak liman; kırık bir rıhtım lambası, kopmuş halatlar." } },
 };
 

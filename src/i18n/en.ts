@@ -15,7 +15,6 @@ export const en = {
   'common.slow': 'The line is slow tonight. Still trying…',
   'net.offline': 'Line dropped. Reconnecting…',
   'net.retry': 'Try now',
-  'crash.eyebrow': 'Records office',
   'crash.title': 'A page tore out of the file',
   'crash.text': 'Something broke on our side. Your cases are kept at headquarters; nothing you filed is lost.',
   'crash.retry': 'Open it again',
@@ -40,7 +39,6 @@ export const en = {
 
   // ── first launch ──
   'onboarding.eyebrow': 'Hallstedt CID · Night desk',
-  'onboarding.title': 'Your first case is on the desk.',
   'onboarding.noCase': 'There is no case in the records office yet.',
   'onboarding.skip': 'Go to headquarters',
 
@@ -71,15 +69,10 @@ export const en = {
   'hq.order3': 'File what you can prove. A right guess with nothing behind it walks out of court.',
   'hq.questionsToday': 'Own-words questions today: {n} / {max}',
   'hq.plan': 'Plan',
-  'hq.planPlus': 'DETECTIVE PLUS',
-  'hq.planFree': 'STANDARD ISSUE',
   'hq.planPlusName': 'Detective Plus',
 
   'cases.eyebrow': 'Records office',
   'cases.title': 'Case files',
-  'cases.minutes': '{from}–{to} min',
-  'cases.suspects': '{n} suspects',
-  'cases.suspects_one': '1 suspect',
   'cases.closed': 'Closed',
   'cases.tutorial': 'Tutorial',
   'cases.more': 'Further files are being reviewed before release. Each one is checked end to end before it reaches your desk.',
@@ -95,7 +88,6 @@ export const en = {
   'case.difficulty': 'Difficulty',
   'case.length': 'Length',
   'case.lengthValue': '{from}–{to} minutes · played in short days',
-  'case.suspects': 'Suspects',
   'case.mode': 'Mode',
   'case.modeValue': 'Solo, or shared with up to five friends',
   'case.plusOnly': 'This file is part of Detective Plus.',
@@ -118,7 +110,6 @@ export const en = {
   'dossier.history': 'Case history',
   'dossier.noCases': 'No cases yet.',
   'dossier.closed': 'Closed',
-  'dossier.open': 'Open',
   'dossier.inProgress': 'Investigation in progress',
   'dossier.name': 'Name on reports',
 
@@ -167,7 +158,6 @@ export const en = {
 
   'desk.strip.day': 'Day {d}/{n}',
   'desk.strip.left': '{time} left today',
-  'desk.strip.leftShort': '{time} left',
   'desk.strip.endDay': 'Day’s done — end it',
   'desk.strip.investigationOver': 'The prosecutor is waiting',
   'desk.strip.spent': '−{time}',
@@ -182,7 +172,6 @@ export const en = {
   'desk.strip.starWorkToday': '★ Clock star: today, within {time} of work',
   'desk.strip.starLost': '★ Clock star out of reach: no hurry now',
   'desk.strip.starWon': '★ Clock star earned',
-  'desk.wait.title': 'Let time pass',
   'desk.wait.lab': 'Until the next lab result',
   'desk.wait.suspect': 'Until {name} can be seen',
   'desk.wait.minutes': 'Wait {time}',
@@ -231,13 +220,9 @@ export const en = {
   'desk.building.back': 'Back to the desk',
   'desk.crashed.title': 'This part stopped working',
 
-  'desk.map.youAreHere': 'You are here.',
   'desk.map.atStation': 'At the station. Pick a place to start.',
   'desk.map.places': 'Places',
   'desk.map.here': 'Here',
-  'desk.map.zonesLeft': '{n} spots not examined',
-  'desk.map.zonesLeft_one': '1 spot not examined',
-  'desk.map.zonesDone': 'Searched',
   'desk.map.noScene': 'Nothing to search',
   'desk.map.search': 'Search',
   'desk.map.go': 'Go · {cost}',
@@ -259,8 +244,6 @@ export const en = {
 
   'desk.lab.title': 'Lab bench',
   'desk.lab.free': 'Free · takes time',
-  'desk.lab.slot': 'Slot {n}',
-  'desk.lab.empty': 'Empty',
   'desk.lab.readyAt': 'ready {at}',
   'desk.lab.readyTitle': '{n} results ready',
   'desk.lab.readyTitle_one': 'Result ready',
@@ -301,7 +284,6 @@ export const en = {
   'desk.people.notNow': 'Not available now',
 
   'desk.dayEnd.title': 'The day’s ledger',
-  'desk.dayEnd.window': 'Working day {start}–{end}',
   'desk.dayEnd.over': 'Nothing more fits today.',
   'desk.dayEnd.confirmTitle': 'End day {d}?',
   'desk.dayEnd.lastTitle': 'End the last day?',
@@ -359,8 +341,6 @@ export const en = {
   'desk.report.nextMorning': 'Day {d} · morning',
   'desk.report.toProsecutor': 'See the prosecutor',
 
-  'desk.briefing.title': 'Briefing',
-  'desk.briefing.stamp': 'BRIEFING',
   'desk.briefing.victim': 'THE VICTIM',
   'desk.briefing.reporter': 'REPORTED BY',
   'desk.briefing.findings': 'PRELIMINARY FINDINGS',
@@ -370,10 +350,8 @@ export const en = {
   'desk.briefing.rule2': 'Doing everything won’t fit. Choose what matters.',
   'desk.briefing.rule3': 'The lab is free but slow, and takes {n} jobs at a time. Results land later, even overnight.',
   'desk.briefing.rule4': 'When the days run out you meet the prosecutor. You can go earlier.',
-  'desk.briefing.objectives': 'Objectives',
   'desk.briefing.begin': 'Start the investigation',
 
-  'desk.room.solo': 'This is a solo investigation.',
   'desk.room.eyebrow': 'Shared investigation',
   'desk.room.title': 'Investigation room',
   'desk.room.code': 'Room code',
@@ -387,7 +365,6 @@ export const en = {
   'desk.room.locked': 'Locked — nobody new can join.',
   'desk.room.players': 'Investigators · {n}/{max}',
   'desk.room.you': '(you)',
-  'desk.room.leadRole': 'Lead investigator — ends the day, faces the prosecutor',
   'desk.room.investigator': 'Detective',
   'desk.room.nameTitle': 'Your name on the team',
   'desk.room.nameText': 'Everyone without a name shows as “Detective”. Tell the others who you are.',
@@ -404,14 +381,11 @@ export const en = {
   'feel.day.last': 'The prosecutor’s office',
 
   // ── join, premium ──
-  'desk.error.toHq': 'Back to headquarters',
   'join.failed': 'Could not join that room.',
   'join.joining': 'Joining room {code}…',
   'premium.loading': 'Opening the records office…',
   'premium.eyebrow': 'Hallstedt CID',
-  'premium.stamp': 'DETECTIVE PLUS',
   'premium.titleActive': 'You are on Detective Plus.',
-  'premium.title': 'More cases. More questions in your own words.',
   'premium.activeUntil': 'Active until {date}. Manage or cancel it in your App Store or Google Play account.',
   'premium.quota': 'You have used today’s free questions in your own words. Pressing, presenting and topics stay free. The allowance resets at midnight UTC — or keep going now.',
   'premium.b1.title': '400 questions in your own words a day',
@@ -425,9 +399,7 @@ export const en = {
   'premium.per': '/ {period}',
   'premium.period.month': 'month',
   'premium.period.year': 'year',
-  'premium.start': 'Start Detective Plus',
   'premium.restore': 'Restore purchases',
-  'premium.legal': 'Subscriptions renew automatically until cancelled in your App Store or Google Play account settings, at least 24 hours before the period ends. Payment is taken by the store at confirmation.',
   'premium.dev.title': 'Development build',
   'premium.dev.text': 'No store is connected, so purchases here are free test grants for 30 days. Prices shown are test prices, not decided ones.',
   'premium.dev.accepted': 'This server accepts them.',
@@ -437,12 +409,8 @@ export const en = {
   'premium.notNow': 'Not now',
   'premium.storeDown': 'The store is unavailable.',
   'premium.activeToast': 'Detective Plus is active',
-  'premium.noneFound': 'No active Detective Plus subscription found.',
   'premium.thanks': 'Thank you. Your allowance is raised from today.',
   'premium.restored': 'Your subscription was restored.',
-  'premium.buyFailed': 'The purchase did not go through.',
-  'premium.confirmFailed': 'Could not confirm the purchase.',
-  'premium.restoreFailed': 'Could not restore.',
 } as const;
 
 export type ShellKey = keyof typeof en;

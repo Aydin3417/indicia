@@ -68,9 +68,7 @@ const en = {
   'finale.stamp.wrongful': 'WRONGFUL CHARGE',
 
   'finale.collapse.eyebrow': 'The accused answers',
-  'finale.confession.eyebrow': 'The accused',
 
-  'finale.verdict.eyebrow': 'Verdict',
   'finale.verdict.count': '{n} of 3 stars',
   'finale.verdict.next': 'What really happened',
   'finale.star.truth': 'Truth',
@@ -202,9 +200,7 @@ const tr: Record<keyof typeof en, string> = {
   'finale.stamp.wrongful': 'HAKSIZ SUÇLAMA',
 
   'finale.collapse.eyebrow': 'Sanık cevap veriyor',
-  'finale.confession.eyebrow': 'Sanık',
 
-  'finale.verdict.eyebrow': 'Karar',
   'finale.verdict.count': '3 yıldızdan {n}',
   'finale.verdict.next': 'Gerçekte ne oldu',
   'finale.star.truth': 'Gerçek',

@@ -27,7 +27,7 @@ export const longTide: ColdCase = {
     role: B('apprentice, Norrhavn boatyard', 'çırak, Norrhavn tersanesi'),
     claim: B(
       'Friday night I was at Bio Nord, Detective — the half-past-seven showing of The Long Tide, with my girlfriend. Out at about half nine. I never went near the yard after I locked up.',
-      'Cuma akşamı Bio Nord’daydım, Komiser; kız arkadaşımla Uzun Gelgit’in yedi buçuk seansı. Dokuz buçuk gibi çıktık. Ofisi kilitledikten sonra tersanenin yanına bile gitmedim.',
+      'Cuma akşamı Bio Nord’daydım, Komiser; kız arkadaşımla Uzun Gelgit’in yedi buçuk seansındaydık. Dokuz buçuk gibi çıktık. Ofisi kilitledikten sonra tersanenin yanına bile gitmedim.',
     ),
   },
   records: [
@@ -63,7 +63,7 @@ export const bib214: ColdCase = {
     kind: 'report',
     title: B('Harbour 10 km — results and official photo', 'Liman 10 km — sonuçlar ve resmî fotoğraf'),
     lines: [
-      { id: 'd1', text: B('HARBOUR 10 KM · Sunday 21 September · start 10:00 on Harbour Square, two laps of the harbour.', 'LİMAN 10 KM · 21 Eylül Pazar · start 10:00’da Liman Meydanı’nda, limanın etrafında iki tur.') },
+      { id: 'd1', text: B('HARBOUR 10 KM · Sunday 21 September · start 10:00 on Harbour Square, two laps of the harbour.', 'LİMAN 10 KM · 21 Eylül Pazar · çıkış 10:00’da Liman Meydanı’ndan, limanın etrafında iki tur.') },
       { id: 'd2', text: B('Results, women 30–39: 7th — T. Grön, bib 412, 1:02:41.', 'Sonuçlar, kadınlar 30–39: 7. — T. Grön, göğüs no. 412, 1:02:41.') },
       { id: 'd3', text: B('8th — L. Grön, bib 214, 1:03:05.', '8. — L. Grön, göğüs no. 214, 1:03:05.') },
       { id: 'd4', text: B('Official photo 0588, finish line, 11:03: a woman in a green vest, arms raised.', 'Resmî fotoğraf 0588, bitiş çizgisi, 11:03: yeşil atletli bir kadın, kolları havada.') },
@@ -107,7 +107,7 @@ export const leftShears: ColdCase = {
   title: B('The hedge', 'Çit'),
   premise: B(
     'Overnight someone cut the top off the old beech hedge in front of Oddny Rustad’s house, the hedge that blocks her neighbour’s view of the sea. The tree surgeon says it was done with hand shears, by a left hand. The neighbour, Edith Wall, says she is right-handed.',
-    'Gece biri Oddny Rustad’ın evinin önündeki, komşusunun deniz manzarasını kapatan eski kayın çitinin tepesini kesmiş. Ağaç uzmanı bunun el makasıyla, sol elle yapıldığını söylüyor. Komşu Edith Wall sağ elini kullandığını söylüyor.',
+    'Gece biri Oddny Rustad’ın evinin önündeki, komşusunun deniz manzarasını kapatan eski kayın çitinin tepesini kesmiş. Ağaç uzmanı bunun el makasıyla, sol elle yapıldığını söylüyor. Komşu Edith Wall ise sağlak olduğunu söylüyor.',
   ),
   document: {
     kind: 'log',
@@ -167,7 +167,7 @@ export const noAllergy: ColdCase = {
       { id: 'd2', text: B('Printed at the patient’s request for the boatyard’s health check, 3 June.', 'Hastanın isteğiyle tersanenin sağlık kontrolü için basıldı, 3 Haziran.') },
       { id: 'd3', text: B('Vaccinations up to date. Tetanus booster given in 2021.', 'Aşıları tam. Tetanos hatırlatma dozu 2021’de yapıldı.') },
       { id: 'd4', text: B('Allergies: none known. Skin tests for cat, dog, dust and pollen in 2023, all negative.', 'Alerji: bilinen yok. 2023’te kedi, köpek, toz ve polen deri testleri, hepsi negatif.') },
-      { id: 'd5', text: B('Regular medicine: none. No inhaler, no eye drops.', 'Düzenli ilaç: yok. Sprey yok, göz damlası yok.') },
+      { id: 'd5', text: B('Regular medicine: none. No inhaler, no eye drops.', 'Düzenli ilaç: yok. Astım spreyi yok, göz damlası yok.') },
       { id: 'd6', text: B('Last visit 12 May: sprained ankle playing football. Healed, no follow-up needed.', 'Son başvuru 12 Mayıs: futbolda burkulan ayak bileği. İyileşti, kontrol gerekmiyor.') },
       { id: 'd7', text: B('Height 1.84 m, weight 78 kg. Fit for heavy work, including work at sea and in the boatyard sheds.', 'Boy 1,84 m, kilo 78. Denizde ve tersane hangarlarında çalışmak dahil, ağır işe uygun.') },
     ],
@@ -197,7 +197,7 @@ export const noAllergy: ColdCase = {
   },
   explanation: B(
     'Berge’s reason for never going in is an allergy to cats. His own doctor tested him for cats in 2023: negative, no allergies known, no medicine. The cats never kept him out. It does not put the brooch in his pocket — but his “I can’t” is gone.',
-    'Berge’in eve hiç girmeme gerekçesi kedi alerjisi. Kendi doktoru onu 2023’te kediye karşı test etmiş: negatif; bilinen alerjisi yok, ilacı yok. Kediler onu hiç dışarıda tutmamış. Bu broşu cebine koymaz, ama “giremem” lafı çöktü.',
+    'Berge’nin eve hiç girmeme gerekçesi kedi alerjisi. Kendi doktoru onu 2023’te kedi alerjisi için test etmiş: negatif; bilinen alerjisi yok, ilacı yok. Kediler onu hiç dışarıda tutmamış. Bu, broşu onun cebine koymaz; ama “giremem” lafının artık bir hükmü yok.',
   ),
 };
 
@@ -232,7 +232,7 @@ export const canteenFriday: ColdCase = {
   },
   records: [
     { id: 'r1', label: B('Headteacher', 'Okul müdürü'), text: B('About €140 from the hatch cash box, missing since the 7th. The office was not forced.', 'Servis penceresinin kutusundan 140 € kadar para; ayın 7’sinden beri yok. Müdürlük zorlanmamış.') },
-    { id: 'r2', label: B('Pupil, class 6', 'Öğrenci, 6. sınıf'), text: B('We had fish soup on Friday. Mr Nyland served it, like always.', 'Cuma günü balık çorbası vardı. Nyland Bey dağıttı, her zamanki gibi.') },
+    { id: 'r2', label: B('Pupil, class 6', 'Öğrenci, 6. sınıf'), text: B('We had fish soup on Friday. Mr Nyland served it, like always.', 'Cuma günü balık çorbası vardı. Kaj Bey dağıttı, her zamanki gibi.') },
     { id: 'r3', label: B('Caretaker', 'Hademe'), text: B('Kaj came in that weekend to check the freezer, he said. He has his own key.', 'Kaj o hafta sonu dondurucuya bakmaya geldi, öyle dedi. Kendi anahtarı var.') },
   ],
   answer: 'd1',
@@ -297,7 +297,7 @@ export const darkLight: ColdCase = {
   },
   explanation: B(
     'That Monday the Kolholm light was off from eight in the evening until six the next morning while its lamp was changed. Engh came in at 23:50 “steering on the Kolholm light, as always” — a light that was not there. His night far out past Kolholm is as invented as the light he steered by.',
-    'O pazartesi Kolholm feneri, lambası değişirken akşam sekizden ertesi sabah altıya kadar sönüktü. Engh 23:50’de “her zamanki gibi Kolholm fenerine bakarak” girmiş; orada olmayan bir fenere. Kolholm’un açığında geçen gecesi de baktığı fener kadar uydurma.',
+    'O pazartesi Kolholm feneri, lambası değişirken akşam sekizden ertesi sabah altıya kadar sönüktü. Engh 23:50’de “her zamanki gibi Kolholm fenerine bakarak” girmiş; o gece yanmayan bir fenere. Kolholm’un açığında geçen gecesi de baktığı fener kadar uydurma.',
   ),
 };
 
@@ -326,7 +326,7 @@ export const drumKit: ColdCase = {
     role: B('Emil’s mother', 'Emil’in annesi'),
     claim: B(
       'My Emil was at home all Tuesday afternoon, Detective. I heard him on his drums upstairs from two till five — the whole street heard him. He can’t have been at the school.',
-      'Emil’im salı öğleden sonra boyunca evdeydi, Komiser. İkiden beşe kadar üst katta davul çaldığını duydum; bütün sokak duydu. Okulda olamaz.',
+      'Emil’im salı bütün öğleden sonra evdeydi, Komiser. İkiden beşe kadar üst katta davul çaldığını duydum; bütün sokak duydu. Okulda olamaz.',
     ),
   },
   records: [
@@ -366,9 +366,9 @@ export const cardOnly: ColdCase = {
       { id: 'd2', text: B('Open every day 07:30–18:00, including Sundays and holidays.', 'Her gün 07:30–18:00 açık, pazar ve bayramlar dahil.') },
       { id: 'd3', text: B('We are a card-only café: no cash taken here, not even coins. Phone payments welcome.', 'Kafemizde yalnızca kart geçer: nakit almıyoruz, bozuk para bile. Telefonla ödeme olur.') },
       { id: 'd4', text: B('Coffee €3.20 · cinnamon bun €3.80 · soup of the day with bread €8.50.', 'Kahve 3,20 € · tarçınlı çörek 3,80 € · ekmekli günün çorbası 8,50 €.') },
-      { id: 'd5', text: B('Free wifi; ask at the counter for the code. Window seats for laptops: 2 hours at busy times.', 'Ücretsiz internet; şifreyi tezgâhta sorun. Pencere önünde dizüstüyle oturma, kalabalıkta 2 saat.') },
+      { id: 'd5', text: B('Free wifi; ask at the counter for the code. Window seats for laptops: 2 hours at busy times.', 'Ücretsiz internet; şifreyi tezgâhta sorun. Kalabalık saatlerde pencere önünde dizüstüyle en çok 2 saat oturulur.') },
       { id: 'd6', text: B('Saturdays at 11:00: board games, and a cake baked in the Anchor’s kitchen.', 'Cumartesi 11:00’de: kutu oyunları ve Anchor’ın mutfağında pişen bir kek.') },
-      { id: 'd7', text: B('Please clear your own cups. Thank you for choosing the harbour.', 'Lütfen fincanınızı kendiniz bırakın. Limanı seçtiğiniz için teşekkürler.') },
+      { id: 'd7', text: B('Please clear your own cups. Thank you for choosing the harbour.', 'Lütfen fincanınızı tezgâha kendiniz bırakın. Limanı seçtiğiniz için teşekkürler.') },
     ],
   },
   suspect: {
@@ -376,7 +376,7 @@ export const cardOnly: ColdCase = {
     role: B('selling an e-bike online', 'internette elektrikli bisiklet satıyor'),
     claim: B(
       'From three till four I was in Kaffebaren on the square, Detective, coffee and a bun at the window. Paid cash, so you won’t find it on any statement — but I was there the whole hour.',
-      'Üçten dörde kadar meydandaki Kaffebaren’daydım, Komiser, pencerenin önünde kahveyle çörek. Nakit ödedim, o yüzden hiçbir hesap dökümünde bulamazsınız; ama bir saat boyunca oradaydım.',
+      'Üçten dörde kadar meydandaki Kaffebaren’deydim, Komiser, pencerenin önünde kahveyle çörek. Nakit ödedim, o yüzden hiçbir hesap dökümünde bulamazsınız; ama bir saat boyunca oradaydım.',
     ),
   },
   records: [
@@ -414,7 +414,7 @@ export const stitches: ColdCase = {
     lines: [
       { id: 'd1', text: B('HALLSTEDT HEALTH CENTRE · Evening emergency clinic · Saturday 8 November', 'HALLSTEDT SAĞLIK MERKEZİ · Akşam acil servisi · 8 Kasım Cumartesi') },
       { id: 'd2', text: B('19:55 · J. Fjord, 61 · cut thumb, kitchen knife · came with her husband.', '19:55 · J. Fjord, 61 · başparmak kesiği, mutfak bıçağı · kocasıyla geldi.') },
-      { id: 'd3', text: B('20:10 · J. Fjord seen by the duty nurse. Wound cleaned, 3 stitches.', '20:10 · J. Fjord nöbetçi hemşireye görüldü. Yara temizlendi, 3 dikiş.') },
+      { id: 'd3', text: B('20:10 · J. Fjord seen by the duty nurse. Wound cleaned, 3 stitches.', '20:10 · J. Fjord’a nöbetçi hemşire baktı. Yara temizlendi, 3 dikiş.') },
       { id: 'd4', text: B('20:50 · J. Fjord sent home; left with her husband by car.', '20:50 · J. Fjord taburcu; kocasıyla arabayla çıktı.') },
       { id: 'd5', text: B('21:15 · child, 7, earache. Seen 21:30, home 21:50.', '21:15 · çocuk, 7 · kulak ağrısı. 21:30’da görüldü, 21:50’de evine gitti.') },
       { id: 'd6', text: B('22:40 · man, 44, fall on wet steps. X-ray, sent home 23:55.', '22:40 · erkek, 44 · ıslak merdivende düşme. Röntgen, 23:55’te evine gönderildi.') },
@@ -438,7 +438,7 @@ export const stitches: ColdCase = {
   proof: {
     question: B('What does the clinic log prove?', 'Acil kaydı neyi kanıtlıyor?'),
     options: [
-      { id: 'a', text: B('Fjord left the clinic at 20:50: his evening there ends long before ten.', 'Fjord 20:50’de acilden çıktı: oradaki akşamı ondan çok önce bitiyor.') },
+      { id: 'a', text: B('Fjord left the clinic at 20:50: his evening there ends long before ten.', 'Fjord 20:50’de acilden çıktı: oradaki akşamı saat ondan çok önce bitiyor.') },
       { id: 'b', text: B('Janne Fjord was never at the clinic.', 'Janne Fjord acile hiç gelmedi.') },
       { id: 'c', text: B('The nurse wrote the wrong name.', 'Hemşire yanlış ismi yazdı.') },
     ],
@@ -446,7 +446,7 @@ export const stitches: ColdCase = {
   },
   explanation: B(
     'The visit was real: three stitches, his wife’s hand held. But she was sent home at 20:50 and left with her husband by car, and at midnight the waiting room was empty. Fjord’s “till nearly midnight” covers the very hour the Anchor’s cellar was opened.',
-    'Ziyaret gerçek: üç dikiş, tutulan bir el. Ama karısı 20:50’de taburcu edilmiş, kocasıyla arabayla çıkmış; gece yarısı bekleme salonu bomboş. Fjord’un “neredeyse gece yarısına kadar”ı, Anchor’ın mahzeninin açıldığı saati örtmek için.',
+    'Ziyaret gerçek: üç dikiş, tutulan bir el. Ama karısı 20:50’de taburcu edilmiş, kocasıyla arabayla çıkmış; gece yarısı bekleme salonu bomboş. Fjord’un “neredeyse gece yarısına kadar” demesi, Anchor’ın mahzeninin açıldığı saati örtmek için.',
   ),
 };
 
@@ -496,7 +496,7 @@ export const scooter: ColdCase = {
   },
   explanation: B(
     'Thirty kilometres in 58 minutes needs more than 31 km/h the whole way. A Zipp scooter cannot go faster than 25 km/h. Krog’s ride did not start in Lindby at seven. The coast road runs through Kroken, 6 km from the Anchor — where the shed stood.',
-    '58 dakikada otuz kilometre için yol boyunca saatte 31 km’den hızlı gitmek gerekir. Bir Zipp scooter 25 km/sa’i geçemez. Krog’un yolculuğu yedide Lindby’de başlamamış. Sahil yolu Anchor’a 6 km uzaklıktaki Kroken’den geçiyor; kulübenin olduğu yerden.',
+    '58 dakikada otuz kilometre için yol boyunca saatte 31 km’den hızlı gitmek gerekir. Bir Zipp scooter saatte 25 km’yi geçemez. Krog’un yolculuğu yedide Lindby’de başlamamış. Sahil yolu Anchor’a 6 km uzaklıktaki Kroken’den geçiyor; kulübenin olduğu yerden.',
   ),
 };
 
@@ -517,7 +517,7 @@ export const newOffice: ColdCase = {
       { id: 'd3', text: B('Berth 1 is yours for as long as you fish, and I am putting it in writing so nobody can argue later.', '1 numaralı yer, avlandığın sürece senin. Sonradan kimse itiraz etmesin diye yazıya döküyorum.') },
       { id: 'd4', text: B('Come and sign the berth book at our new office in the Fish Hall, first floor, any morning you like.', 'Hangi sabah istersen balık halindeki yeni ofisimize, birinci kata gel, yer defterini imzala.') },
       { id: 'd5', text: B('My regards to Agda and the boys. Tell them the gulls are still winning.', 'Agda’ya ve oğlanlara selam söyle. Martılar hâlâ kazanıyor de.') },
-      { id: 'd6', text: B('Yours, S. Hagberg, harbour master. Blue stamp: HARBOUR OFFICE · HALLSTEDT.', 'Saygılarımla, S. Hagberg, liman başkanı. Mavi mühür: LİMAN İDARESİ · HALLSTEDT.') },
+      { id: 'd6', text: B('Yours, S. Hagberg, harbour master. Blue stamp: HARBOUR OFFICE · HALLSTEDT.', 'Sevgilerimle, S. Hagberg, liman başkanı. Mavi mühür: LİMAN İDARESİ · HALLSTEDT.') },
     ],
   },
   suspect: {
@@ -594,7 +594,7 @@ export const thinIce: ColdCase = {
   },
   explanation: B(
     'After three nights above freezing the only ice was a 3 cm strip at the north bank; the middle and the south end were open water. Nobody skated “across the middle to the south end”. What Holt could see from “out there” he never saw — and his car stood at the north bank, one shore path away from the hut.',
-    'Üç gece sıfırın üstünde geçince geriye yalnızca kuzey kıyıda 3 cm’lik bir buz şeridi kalmış; ortası ve güney ucu açık su. Kimse “ortadan güney ucuna” kaymış olamaz. Holt’un “oradan” gördüğünü söylediği şeyi görmesi imkânsız; arabası da kuzey kıyıda, kulübeye tek bir kıyı yolu uzaklıkta duruyordu.',
+    'Üç gece sıfırın üstünde geçince geriye yalnızca kuzey kıyıda 3 cm’lik bir buz şeridi kalmış; ortası ve güney ucu açık su. Kimse “ortadan güney ucuna” kaymış olamaz. Holt’un “oradan” gördüğünü söylediği şeyi görmesi imkânsız; arabası da kuzey kıyıdaydı; kulübeyle arasında yalnızca bir kıyı yolu vardı.',
   ),
 };
 
@@ -630,7 +630,7 @@ export const buzzer: ColdCase = {
   },
   records: [
     { id: 'r1', label: B('Flat 2A', '2A dairesi'), text: B('Our cellar room forced. My husband’s tools and the kids’ bikes are gone.', 'Bodrum depomuz kırılmış. Kocamın aletleri ve çocukların bisikletleri gitmiş.') },
-    { id: 'r2', label: B('Flat 4A', '4A dairesi'), text: B('I heard the bell late, but I don’t open to anyone after ten.', 'Geç saatte zili duydum, ama ondan sonra kimseye açmam.') },
+    { id: 'r2', label: B('Flat 4A', '4A dairesi'), text: B('I heard the bell late, but I don’t open to anyone after ten.', 'Geç saatte zili duydum, ama akşam ondan sonra kimseye kapıyı açmam.') },
     { id: 'r3', label: B('Caretaker', 'Kapıcı'), text: B('The cellar common key is on every resident’s ring. Nothing else was forced.', 'Bodrumun ortak anahtarı her sakinin anahtarlığında var. Başka zorlanan yer yok.') },
   ],
   answer: 'd5',
@@ -645,7 +645,7 @@ export const buzzer: ColdCase = {
   },
   explanation: B(
     'At 23:40 someone rang 4A and got no answer. A minute later they rang 3B, and the door was released from inside flat 3B. Alstad says nobody rang her and she let nobody in. Her own door phone says otherwise — and the visitor left at 00:25, with the bikes.',
-    '23:40’ta biri 4A’nın zilini çalmış, cevap alamamış. Bir dakika sonra 3B’yi çalmış ve kapı 3B dairesinden açılmış. Alstad zilini kimsenin çalmadığını, kimseyi almadığını söylüyor. Kendi diafonu başka şey söylüyor; ziyaretçi de 00:25’te, bisikletlerle çıkmış.',
+    '23:40’ta biri 4A’nın zilini çalmış, cevap alamamış. Bir dakika sonra 3B’yi çalmış ve kapı 3B dairesinden açılmış. Alstad zilini kimsenin çalmadığını, kimseyi içeri almadığını söylüyor. Kendi diyafonu başka şey söylüyor; ziyaretçi de 00:25’te, bisikletlerle çıkmış.',
   ),
 };
 
@@ -694,7 +694,7 @@ export const fullHouse: ColdCase = {
     answer: 'a',
   },
   explanation: B(
-    'On Saturday all four rooms went to the Lindby Bird Club — eight guests, house full, no spare beds. There was no room free for Sand. He may have crossed on the 21:00, but his bed for the night is invented, and the night had a torch in the Falk house at two.',
+    'On Saturday all four rooms went to the Lindby Bird Club — eight guests, house full, no spare beds. There was no room free for Sand. He may have crossed on the 21:00, but his bed for the night is invented, and that night a torch was moving about the Falk house at two.',
     'Cumartesi dört odanın dördü de Lindby Kuş Kulübü’ne gitmiş: sekiz misafir, ev dolu, fazladan yatak yok. Sand’a boş oda yoktu. 21:00 seferiyle karşıya geçmiş olabilir; ama o geceki yatağı uydurma. O gece de saat ikide Falk’ların evinde bir el feneri dolaşıyordu.',
   ),
 };

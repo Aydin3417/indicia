@@ -10,7 +10,7 @@ export const evidence: CaseDefinition['evidence'] = [
     foundAt: L('Taken at the bakery, 03:20', 'Fırında alındı, 03:20'), relatedPeople: ['p-ruth', 'oskar'],
     description: L('What the baker across the yard heard and saw.', 'Avlunun karşısındaki fırıncının duyduğu ve gördüğü.'),
     body: [
-      L('I open the bakery at ten to one. When I came through the gate the studio was dark and the yard was empty.', 'Fırını biri on kala açarım. Kapıdan girdiğimde atölyenin ışıkları sönüktü, avlu bomboştu.'),
+      L('I open the bakery at ten to one. When I came through the gate the studio was dark and the yard was empty.', 'Fırını bire on kala açarım. Kapıdan girdiğimde atölyenin ışıkları sönüktü, avlu bomboştu.'),
       L(
         '{{f-buzz-0136|At 01:36 the gate keypad beeped}} — it’s loud, I looked at the oven clock. I thought it was one of the Vos lot; they come and go at all hours.',
         '{{f-buzz-0136|01:36’da kapının tuş takımı öttü}} — sesi yüksektir, fırının saatine baktım. Vos’lardan biridir dedim; onlar her saatte gelip gider.',

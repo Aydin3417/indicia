@@ -21,7 +21,7 @@ export const glasses: ColdCase = {
       { id: 'd6', text: B('Salted almonds ........ €3.00', 'Tuzlu badem ........ 3,00 €') },
       { id: 'd7', text: B('Total ........ €18.50 · paid in cash · table closed 22:47', 'Toplam ........ 18,50 € · nakit ödendi · masa kapanışı 22:47') },
       { id: 'd8', text: B('Tonight in the back room: accordion from 21:30. The kitchen closes at 22:00.', 'Bu akşam arka salonda: 21:30’dan itibaren akordeon. Mutfak 22:00’de kapanır.') },
-      { id: 'd9', text: B('Rooms upstairs from €60 a night, breakfast included. Ask at the bar.', 'Üst katta odalar, gecesi 60 €’dan başlayan fiyatlarla, kahvaltı dahil. Bara sorun.') },
+      { id: 'd9', text: B('Rooms upstairs from €60 a night, breakfast included. Ask at the bar.', 'Üst katta odalar, gecesi 60 €’dan başlayan fiyatlarla, kahvaltı dahil. Barda sorun.') },
       { id: 'd10', text: B('Service not included. Tips go in the lifeboat jar at the end of the bar — thank you!', 'Servis ücreti dahil değildir. Bahşişler barın ucundaki cankurtaran kumbarasına; teşekkürler!') },
     ],
   },
@@ -112,7 +112,7 @@ export const twoSeater: ColdCase = {
   title: B('Four friends, one red car', 'Dört arkadaş, bir kırmızı araba'),
   premise: B(
     'The night the auction house on Ostkai was broken into, a small red car was seen behind it. Signe Ahl owns a small red car. She says it spent the whole evening on the road to a party in Lindby, with her at the wheel and three friends inside.',
-    'Ostkai’deki müzayede evine girildiği gece arkasında küçük kırmızı bir araba görülmüş. Signe Ahl’in küçük kırmızı bir arabası var. Ahl, arabanın bütün akşam Lindby’deki bir partinin yolunda olduğunu, direksiyonda kendisinin, içinde de üç arkadaşının bulunduğunu söylüyor.',
+    'Ostkai’deki müzayede evine girildiği gece arkasında küçük kırmızı bir araba görülmüş. Signe Ahl’in küçük kırmızı bir arabası var. Ahl ise arabanın bütün akşam kendisinde olduğunu söylüyor: direksiyonda kendisi, içinde üç arkadaşı, Lindby’deki bir partiye gidip dönmüşler.',
   ),
   document: {
     kind: 'report',
@@ -172,11 +172,11 @@ export const wedding: ColdCase = {
     title: B('The wedding invitation', 'Düğün davetiyesi'),
     lines: [
       { id: 'd1', text: B('Karin Lindqvist and Elias Berg', 'Karin Lindqvist ve Elias Berg') },
-      { id: 'd2', text: B('would be glad to have you with them on the happiest day of their lives,', 'hayatlarının en mutlu gününde sizi de aralarında görmekten mutluluk duyarlar.') },
+      { id: 'd2', text: B('would be glad to have you with them on the happiest day of their lives,', 'hayatlarının en mutlu gününde sizi de aralarında görmekten onur duyarlar.') },
       { id: 'd3', text: B('in Lindby Church, on the 13th of June, at two in the afternoon.', 'Nikâh, 13 Haziran’da öğleden sonra ikide, Lindby Kilisesi’nde.') },
       { id: 'd4', text: B('Afterwards: dinner and dancing at the Lindby Mill until the small hours.', 'Ardından Lindby Değirmeni’nde sabaha kadar yemek ve dans.') },
       { id: 'd5', text: B('Please reply by 15 May to Karin, Strandvej 3, Hallstedt.', 'Lütfen 15 Mayıs’a kadar Karin’e haber verin: Strandvej 3, Hallstedt.') },
-      { id: 'd6', text: B('Rooms are held at the Mill Inn for the night of the wedding; mention the bride’s name.', 'Düğün gecesi için Değirmen Han’da odalar ayrıldı; gelinin adını söylemeniz yeterli.') },
+      { id: 'd6', text: B('Rooms are held at the Mill Inn for the night of the wedding; mention the bride’s name.', 'Düğün gecesi için Değirmen Hanı’nda odalar ayrıldı; gelinin adını söylemeniz yeterli.') },
       { id: 'd7', text: B('Dress: summer suits and dresses. No high heels on the old mill floor, please.', 'Kıyafet: yazlık takım ve elbise. Değirmenin eski tahta zemininde topuklu ayakkabı olmasın lütfen.') },
       { id: 'd8', text: B('A bus leaves the Mill for Hallstedt at 01:00 for those not staying.', 'Kalmayacak olanlar için saat 01:00’de Değirmen’den Hallstedt’e otobüs kalkacak.') },
     ],
@@ -192,7 +192,7 @@ export const wedding: ColdCase = {
   records: [
     { id: 'r1', label: B('Savings Bank, notice on the door', 'Tasarruf Bankası, kapıdaki duyuru'), text: B('Saturday desk open on Saturday 14 June, 09:00–12:00, for cheques and deposits.', 'Cumartesi gişesi 14 Haziran Cumartesi 09:00–12:00 arası çek ve yatırma işlemleri için açık.') },
     { id: 'r2', label: B('Bank cashier', 'Banka veznedarı'), text: B('The man with the cheque wore a summer suit and was in a hurry. I didn’t know his face.', 'Çeki getiren adam yazlık takım giymişti, aceleciydi. Yüzünü tanımadım.') },
-    { id: 'r3', label: B('Mill Inn register', 'Değirmen Han kayıt defteri'), text: B('Room 3, B. Lindqvist, the night of the wedding, paid in advance.', 'Oda 3, B. Lindqvist, düğün gecesi, peşin ödendi.') },
+    { id: 'r3', label: B('Mill Inn register', 'Değirmen Hanı kayıt defteri'), text: B('Room 3, B. Lindqvist, the night of the wedding, paid in advance.', 'Oda 3, B. Lindqvist, düğün gecesi, peşin ödendi.') },
     { id: 'r4', label: B('Wedding photographer', 'Düğün fotoğrafçısı'), text: B('Group photograph on the church steps at quarter past three, father of the bride in the middle.', 'Üçü çeyrek geçe kilisenin merdivenlerinde toplu fotoğraf, gelinin babası ortada.') },
   ],
   answer: 'd3',
@@ -207,7 +207,7 @@ export const wedding: ColdCase = {
   },
   explanation: B(
     'The bank’s notice says Saturday was the 14th of June. The wedding was on the 13th — a Friday. Lindqvist’s room at the Mill was for the wedding night, so on Saturday morning he was free to drive back to Hallstedt before the desk closed at noon.',
-    'Bankanın duyurusuna göre cumartesi 14 Haziran. Düğün 13’ündeymiş, yani cuma. Lindqvist’in Değirmen’deki odası düğün gecesi içinmiş; cumartesi sabahı gişe öğlen kapanmadan Hallstedt’e dönmek için bolca vakti var.',
+    'Bankanın duyurusuna göre cumartesi 14 Haziran. Düğün 13’ündeymiş, yani cuma. Lindqvist’in Değirmen’deki odası düğün gecesi içinmiş; cumartesi sabahı gişe öğlen kapanmadan Hallstedt’e dönmek için bolca vakti vardı.',
   ),
 };
 
@@ -258,7 +258,7 @@ export const bike: ColdCase = {
     answer: 'a',
   },
   explanation: B(
-    'From twenty to nine to ten to nine is ten minutes. The coast path to Kroken is 14 km; even a racing cyclist needs about 30 minutes. Ström did reach the hospital — the visitors are simply not signed in — but not when he says, and the clerk’s five minutes at nine fall inside the time he cannot account for.',
+    'From twenty to nine to ten to nine is ten minutes. The coast path to Kroken is 14 km; even a racing cyclist needs about 30 minutes. Ström may well have reached the hospital — visitors are not signed in after eight — but not when he says, and the clerk’s five minutes at nine fall inside the time he cannot account for.',
     'Dokuza yirmi kaladan dokuza on kalaya on dakika eder. Kroken’e sahil yolu 14 km; yarış bisikletçisinin bile 30 dakikası gider. Ström hastaneye gitmiş olabilir, ziyaretçi kaydı tutulmuyor; ama söylediği saatte değil. Gişe görevlisinin dokuzdaki beş dakikası da hesabını veremediği zamanın içinde kalıyor.',
   ),
 };

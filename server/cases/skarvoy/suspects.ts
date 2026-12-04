@@ -98,13 +98,13 @@ export const jorunn: SuspectDef = {
           stance: 'lie', emotion: 'anxious', statements: ['s-sv-jorunn-once'], stress: 15,
           line: L(
             '(Her thumb stops on the pale band.) All right. I took Rakel her coffee at twenty to ten, like every count night, and came down at ten. Later I walked down to look at the boat’s lines; the wind was coming. I never went up that tower again.',
-            '(Başparmağı soluk izin üstünde durur.) Peki. Her sayım gecesi olduğu gibi dokuza yirmi kala Rakel’e kahvesini götürdüm, onda indim. Sonra rüzgâr geliyordu, teknenin halatlarına bakmaya indim. O kuleye bir daha çıkmadım.',
+            '(Başparmağı soluk izin üstünde durur.) Peki. Her sayım gecesi olduğu gibi ona yirmi kala Rakel’e kahvesini götürdüm, onda indim. Sonra rüzgâr geliyordu, teknenin halatlarına bakmaya indim. O kuleye bir daha çıkmadım.',
           ),
           facts: ['Now admits she took the coffee up at 21:40; says she came down at ten and never went up again'],
           claims: [
             {
-              id: 'c-sv-jorunn-coffee', text: L('I took Rakel her coffee on the gallery at twenty to ten and came down at ten.', 'Dokuza yirmi kala Rakel’in kahvesini balkona götürdüm, onda indim.'),
-              anchor: L('I took Rakel her coffee at twenty to ten', 'dokuza yirmi kala Rakel’e kahvesini götürdüm'),
+              id: 'c-sv-jorunn-coffee', text: L('I took Rakel her coffee on the gallery at twenty to ten and came down at ten.', 'Ona yirmi kala Rakel’in kahvesini balkona götürdüm, onda indim.'),
+              anchor: L('I took Rakel her coffee at twenty to ten', 'ona yirmi kala Rakel’e kahvesini götürdüm'),
               facts: ['f-sv-jorunn-coffee'],
             },
             {
@@ -117,7 +117,7 @@ export const jorunn: SuspectDef = {
               ),
             },
             {
-              id: 'c-sv-jorunn-once', text: L('I never went up the tower again after ten.', 'Ondan sonra o kuleye bir daha hiç çıkmadım.'),
+              id: 'c-sv-jorunn-once', text: L('I never went up the tower again after ten.', 'Saat ondan sonra o kuleye bir daha hiç çıkmadım.'),
               anchor: L('I never went up that tower again.', 'O kuleye bir daha çıkmadım.'),
               refutedBy: ['d-sv-time', 'd-sv-count', 'f-sv-sevens', 'f-sv-hand-jv', 'f-sv-hut-torch', 'f-sv-ring-found', 'd-sv-ring', 'ev-sv-tally', 'f-sv-rec-latch'],
               caught: L(
@@ -306,12 +306,12 @@ export const mats: SuspectDef = {
           stance: 'lie', emotion: 'calm', statements: ['s-sv-mats-bed'],
           line: L(
             'Asleep by ten. Dormitory, top bunk by the window, earplugs in. The wind didn’t wake me; nothing wakes me. I heard about Rakel when Jorunn hammered on the door.',
-            'Onda uyuyordum. Yatakhane, pencere tarafındaki üst ranza, kulak tıkaçları takılı. Rüzgâr beni uyandırmadı; beni hiçbir şey uyandırmaz. Rakel’in haberini, Jorunn kapıyı yumruklayınca aldım.',
+            'Saat onda uyuyordum. Yatakhane, pencere tarafındaki üst ranza, kulak tıkaçları takılı. Rüzgâr beni uyandırmadı; beni hiçbir şey uyandırmaz. Rakel’in haberini, Jorunn kapıyı yumruklayınca aldım.',
           ),
           facts: ['Says he was asleep in the dormitory from ten'],
           claims: [{
-            id: 'c-sv-mats-bed', text: L('I was asleep in the dormitory by ten.', 'Onda yatakhanede uyuyordum.'),
-            anchor: L('Asleep by ten.', 'Onda uyuyordum.'),
+            id: 'c-sv-mats-bed', text: L('I was asleep in the dormitory by ten.', 'Saat onda yatakhanede uyuyordum.'),
+            anchor: L('Asleep by ten.', 'Saat onda uyuyordum.'),
             press: { line: L('(He polishes his glasses on his scarf.) Sea air. I sleep like a log out here. Ask my wife.', '(Gözlüğünü atkısıyla siler.) Deniz havası. Burada kütük gibi uyurum. Karıma sorun.') },
             breaks: [{ by: ['d-sv-copy', 'f-sv-pc-copy', 'ev-sv-pclog', 'f-sv-earplugs'] }],
           }],
@@ -393,8 +393,8 @@ export const mats: SuspectDef = {
       tiers: [{
         stance: 'truth', emotion: 'calm',
         line: L(
-          'She called me a wryneck once, the summer I first came. A bird that twists its head right round and hisses when you hold it. I took it as a compliment. (He polishes his glasses.) Apparently it wasn’t one.',
-          'İlk geldiğim yaz bana bir keresinde boyunçeviren dedi. Elinde tutunca başını tamamen çevirip yılan gibi tıslayan bir kuş. Övgü sandım. (Gözlüğünü atkısıyla siler.) Anlaşılan değilmiş.',
+          'She called me a wryneck once, the autumn I first came. A bird that twists its head right round and hisses when you hold it. I took it as a compliment. (He polishes his glasses.) Apparently it wasn’t one.',
+          'İlk geldiğim sonbahar bana bir keresinde boyunçeviren dedi. Elinde tutunca başını tamamen çevirip yılan gibi tıslayan bir kuş. Övgü sandım. (Gözlüğünü atkısıyla siler.) Anlaşılan değilmiş.',
         ),
         facts: ['Rakel once called him a wryneck'],
         claims: [{
@@ -484,7 +484,7 @@ export const arne: SuspectDef = {
           stance: 'lie', emotion: 'guarded', statements: ['s-sv-arne-boat'],
           line: L(
             'In my cabin by ten. The boat sat on her lines all night. In a south-westerly you don’t take her out; you look her over and you go to bed.',
-            'Onda kulübemdeydim. Tekne bütün gece halatlarında durdu. Lodosta tekne çıkarılmaz; bir göz atarsın, sonra yatarsın.',
+            'Saat onda kulübemdeydim. Tekne bütün gece halatlarında durdu. Lodosta tekne çıkarılmaz; bir göz atarsın, sonra yatarsın.',
           ),
           facts: ['Says the boat never left the jetty and he slept in his cabin'],
           claims: [{

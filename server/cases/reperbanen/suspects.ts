@@ -228,7 +228,7 @@ export const sindre: SuspectDef = {
   vulnerabilities: 'The caddy; the last thing he said to his grandfather on Sunday.',
   publicProfile: L('Halvor’s grandson, the strongest player at the Hallstedt club. Has a key to number 14.', 'Halvor’un torunu, Hallstedt kulübünün en güçlü oyuncusu. 14 numaranın anahtarı onda.'),
   claimedAlibi: L('At the chess club on Thursday evening; in bed on Thursday morning.', 'Perşembe akşamı satranç kulübünde; perşembe sabahı yatakta.'),
-  actualWhereabouts: 'Thursday 10:50–11:31 at Hallstedt Pant on Storgata pawning his laptop (rang Ingrid ~11:00 for money first). Evening: let himself in at the back of number 14 at 21:40, took 2 000 kroner from the caddy, called “Morfar?” through the shut study door, no answer; left 21:52 past the post box to the bus.',
+  actualWhereabouts: 'Thursday 10:50–11:31 at Hallstedt Pant on Storgata pawning his laptop (rang Ingrid ~11:00 for money first). Evening: let himself in at the back of number 14 at 21:40, took 2 000 kroner from the caddy, called “Morfar?” through the shut study door, no answer; left 21:50 past the post box to the bus.',
   motive: 'Money, and a quarrel on Sunday, as anyone would read it. Not one he acted on.',
   secrets: ['Took money from the caddy on Thursday night', 'Called through the study door and did not open it', 'Pawned his laptop on Thursday morning'],
   knows: ['The study door was shut with the lamp on at 21:45', 'Rook to e1 against the knight loses a rook'],
