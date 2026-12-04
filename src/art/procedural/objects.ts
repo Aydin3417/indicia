@@ -4,6 +4,7 @@
 // pegs, gates, drawer fronts) are drawn face-on, as the painted plates draw a pegboard. Pure and seeded.
 import { INK, n, rng } from './svg';
 import type { ObjKind } from './rooms';
+import * as F from './furniture';
 
 export interface B { x: number; y: number; w: number; h: number }
 export type Side = 't' | 'r' | 'b' | 'l';
@@ -20,12 +21,12 @@ export const C = {
   cloth: '#46525A', water: '#0D171D',
 };
 
-const R = (x: number, y: number, w: number, h: number, a: string) => `<rect x="${n(x)}" y="${n(y)}" width="${n(Math.max(0, w))}" height="${n(Math.max(0, h))}" ${a}/>`;
-const P = (d: string, a: string) => (d ? `<path d="${d}" ${a}/>` : '');
-const O = (cx: number, cy: number, r: number, a: string) => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(Math.max(0, r))}" ${a}/>`;
-const f = (fill: string, stroke: string = C.ink, sw = 2) => `fill="${fill}" stroke="${stroke}" stroke-width="${sw}"`;
-const st = (stroke: string, sw: number, op = 1) => `fill="none" stroke="${stroke}" stroke-width="${sw}"${op < 1 ? ` opacity="${op}"` : ''}`;
-const rx = (v: number) => ` rx="${n(v)}"`;
+export const R = (x: number, y: number, w: number, h: number, a: string) => `<rect x="${n(x)}" y="${n(y)}" width="${n(Math.max(0, w))}" height="${n(Math.max(0, h))}" ${a}/>`;
+export const P = (d: string, a: string) => (d ? `<path d="${d}" ${a}/>` : '');
+export const O = (cx: number, cy: number, r: number, a: string) => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(Math.max(0, r))}" ${a}/>`;
+export const f = (fill: string, stroke: string = C.ink, sw = 2) => `fill="${fill}" stroke="${stroke}" stroke-width="${sw}"`;
+export const st = (stroke: string, sw: number, op = 1) => `fill="none" stroke="${stroke}" stroke-width="${sw}"${op < 1 ? ` opacity="${op}"` : ''}`;
+export const rx = (v: number) => ` rx="${n(v)}"`;
 
 /** A local frame whose wall is at the top (y = 0) and whose room lies below; W runs along the wall, D away from it. */
 function frame(b: B, side: Side): { g: string; W: number; D: number } {
@@ -34,11 +35,11 @@ function frame(b: B, side: Side): { g: string; W: number; D: number } {
   if (side === 'r') return { g: `<g transform="translate(${n(b.x + b.w)} ${n(b.y)}) rotate(90)">`, W: b.h, D: b.w };
   return { g: `<g transform="translate(${n(b.x)} ${n(b.y)})">`, W: b.w, D: b.h };
 }
-const framed = (b: B, side: Side, body: (W: number, D: number) => string) => { const fr = frame(b, side); return fr.g + body(fr.W, fr.D) + '</g>'; };
+export const framed = (b: B, side: Side, body: (W: number, D: number) => string) => { const fr = frame(b, side); return fr.g + body(fr.W, fr.D) + '</g>'; };
 /** Face-on things hang with their long side level. */
-const level = (b: B): Side => (b.w >= b.h ? 't' : 'l');
+export const level = (b: B): Side => (b.w >= b.h ? 't' : 'l');
 
-const shadow = (x: number, y: number, w: number, h: number, r = 2) =>
+export const shadow = (x: number, y: number, w: number, h: number, r = 2) =>
   R(x + 5, y + 7, w, h, `fill="#000" opacity="0.28"${rx(r)}`) + R(x + 10, y + 14, w, h, `fill="#000" opacity="0.14"${rx(r + 4)}`);
 
 /** An irregular stone (a meteorite specimen, a rock in a stove), centred at cx, cy. */
@@ -56,7 +57,7 @@ function rock(r: () => number, cx: number, cy: number, s: number, fill = C.rock,
   return out;
 }
 
-const papers = (r: () => number, x: number, y: number, w: number, h: number, count: number) => {
+export const papers = (r: () => number, x: number, y: number, w: number, h: number, count: number) => {
   let out = '';
   for (let i = 0; i < count; i++) {
     const pw = Math.min(w * 0.45, 26 + r() * 22), ph = pw * 1.3;
@@ -68,10 +69,10 @@ const papers = (r: () => number, x: number, y: number, w: number, h: number, cou
   return out;
 };
 
-const glow = (cx: number, cy: number, r: number, color: string, k = 1) =>
+export const glow = (cx: number, cy: number, r: number, color: string, k = 1) =>
   O(cx, cy, r * 2.6, `fill="${color}" opacity="${n(0.08 * k)}"`) + O(cx, cy, r * 1.4, `fill="${color}" opacity="${n(0.18 * k)}"`) + O(cx, cy, r, `fill="${color}" opacity="${n(0.9 * k)}"`);
 
-const chair = (cx: number, cy: number, s: number, faceUp = true) =>
+export const chair = (cx: number, cy: number, s: number, faceUp = true) =>
   R(cx - s / 2 + 4, cy - s / 2 + 6, s, s, `fill="#000" opacity="0.3"${rx(s * 0.2)}`) +
   R(cx - s / 2, cy - s / 2, s, s, `${f('#3A2E24', C.ink, 1.6)}${rx(s * 0.2)}`) +
   P(`M${n(cx - s / 2)} ${n(cy + (faceUp ? s / 2 : -s / 2))}h${n(s)}`, st('#5C4A38', s * 0.22));
@@ -632,7 +633,8 @@ function generic(b: B, c: Ctx): string {
     // a crate
     let o = shadow(x, y, w, h) + R(x, y, w, h, f(C.wood, C.ink, 2.2));
     o += P(Array.from({ length: Math.floor(h / 16) }, (_, k) => `M${n(x + 2)} ${n(y + 16 + k * 16)}h${n(w - 4)}`).join(''), st(C.woodDk, 1.4));
-    return o + P(`M${n(x + 4)} ${n(y + 4)}L${n(x + w - 4)} ${n(y + h - 4)}M${n(x + w - 4)} ${n(y + 4)}L${n(x + 4)} ${n(y + h - 4)}`, st(C.woodHi, 4, 0.7));
+    // W27-E: a crate with two rope straps (it was crossed out with an X, which read as a placeholder box)
+    return o + P(`M${n(x + w * 0.28)} ${n(y)}v${n(h)}M${n(x + w * 0.72)} ${n(y)}v${n(h)}`, st('#B9A97E', 3, 0.75)) + papers(c.r, x + w * 0.36, y + 6, w * 0.3, h - 12, 1);
   }
   // a table under a cloth
   return shadow(x, y, w, h, 6) + R(x, y, w, h, `${f('#5A5248', C.ink, 2)}${rx(6)}`) + P(`M${n(x + 8)} ${n(y + h * 0.3)}q${n(w * 0.3)} ${n(h * 0.2)} ${n(w * 0.6)} 0t${n(w * 0.3)} 6`, st('#7A7266', 2.4, 0.7)) + papers(c.r, x + 8, y + 8, w - 16, h - 16, 1);
@@ -680,6 +682,40 @@ export function drawObject(kind: ObjKind, b: B, c: Ctx): string {
     case 'saw': return saw(b, c);
     case 'etch': return etch(b, c);
     case 'floor': return floorSpot(b, c);
+    // W27-E
+    case 'armchair': return F.armchair(b, c);
+    case 'chesstable': return F.chesstable(b, c);
+    case 'table': return F.table(b, c);
+    case 'counter': return F.counter(b, c);
+    case 'sorting': return F.sorting(b, c);
+    case 'frame': return F.frame(b);
+    case 'kettle': return F.kettle(b, c);
+    case 'tray': return F.tray(b, c);
+    case 'postbox': return F.postbox(b);
+    case 'busstop': return F.busstop(b, c);
+    case 'house': return F.house(b, c);
+    case 'houselit': return F.house(b, c, true);
+    case 'caddy': return F.caddy(b, c);
+    case 'mat': return F.mat(b, c);
+    case 'lantern': return F.lantern(b);
+    case 'clipboard': return F.clipboard(b);
+    case 'drying': return F.drying(b, c);
+    case 'lounge': return F.lounge(b, c);
+    case 'beds': return F.beds(b, c);
+    case 'bed': return F.beds(b, c, 1);
+    case 'wardbed': return F.beds(b, c, 1, true);
+    case 'sink': return F.sink(b, c);
+    case 'register': return F.register(b, c);
+    case 'rings': return F.rings(b, c);
+    case 'cardindex': return F.cardindex(b, c);
+    case 'shed': return F.shed(b, c);
+    case 'boat': return F.boat(b, c);
+    case 'lines': return F.lines(b, c);
+    case 'signal': return F.signal(b, c);
+    case 'recorder': return F.recorder(b, c);
+    case 'nets': return F.nets(b, c);
+    case 'cliff': return F.cliff(b, c);
+    case 'poster': return F.poster(b, c);
     default: return generic(b, c);
   }
 }

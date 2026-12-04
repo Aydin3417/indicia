@@ -13,10 +13,16 @@ export type ObjKind =
   | 'bench' | 'stove' | 'thermometer' | 'ladder' | 'pegs' | 'rail' | 'lockers'
   | 'gate' | 'barrier' | 'car' | 'van' | 'vanopen' | 'cab' | 'glovebox' | 'tools' | 'slipway' | 'shop'
   | 'saw' | 'etch' | 'floor'
+  // W27-E: the furniture of Return to Sender and Night Passage (furniture.ts)
+  | 'armchair' | 'chesstable' | 'table' | 'counter' | 'sorting' | 'frame' | 'kettle' | 'tray' | 'postbox' | 'busstop'
+  | 'house' | 'houselit' | 'caddy' | 'mat' | 'lantern' | 'clipboard' | 'drying' | 'lounge' | 'beds' | 'bed' | 'wardbed'
+  | 'sink' | 'register' | 'rings' | 'cardindex' | 'shed' | 'boat' | 'lines' | 'signal' | 'recorder' | 'nets' | 'cliff' | 'poster'
   | 'room' | 'deck' | 'corridor' | 'carpark' | 'quay' | 'pier' | 'yard'
+  // W27-E: areas
+  | 'rug' | 'lane' | 'rocks' | 'hallway' | 'clubtables'
   | 'generic';
 
-export type Ground = 'boards' | 'tiles' | 'stone' | 'concrete' | 'cobbles' | 'snow' | 'lino';
+export type Ground = 'boards' | 'tiles' | 'stone' | 'concrete' | 'cobbles' | 'snow' | 'lino' | 'heath';
 export type Shell = 'walls' | 'fence' | 'deck' | 'none';
 
 export interface Lamp { x: number; y: number; r: number; warm?: boolean; k?: number }
@@ -37,6 +43,68 @@ export interface RoomLook {
 }
 
 const ROOMS: Record<string, RoomLook> = {
+  // ── Return to Sender (reperbanen-post), W27-E: hand-set so nothing in its rooms is a crossed crate or a label
+  'loc-rp-study': {
+    ground: 'boards', shell: 'walls',
+    lamps: [{ x: 0.75, y: 0.3, r: 0.22, warm: true, k: 1.1 }, { x: 0.19, y: 0.24, r: 0.2, warm: true, k: 0.7 }, { x: 0.3, y: 0.68, r: 0.2, warm: true, k: 0.8 }],
+    objects: { 'z-rp-stove': 'stove', 'z-rp-chair': 'armchair', 'z-rp-board': 'chesstable', 'z-rp-desk': 'desk', 'z-rp-drawer': 'drawer', '@0.06,0.36': 'rug' },
+  },
+  'loc-rp-hall': {
+    ground: 'boards', shell: 'walls',
+    lamps: [{ x: 0.24, y: 0.4, r: 0.2, warm: true, k: 0.9 }, { x: 0.65, y: 0.42, r: 0.26, warm: true, k: 1 }],
+    objects: { '@0.06,0.1': 'hallway', '@0.5,0.1': 'room', 'z-rp-mat': 'mat', 'z-rp-phone': 'phone', 'z-rp-table': 'table', 'z-rp-caddy': 'caddy', 'z-rp-backdoor': 'door' },
+  },
+  'loc-rp-street': {
+    ground: 'cobbles', shell: 'none', outdoor: true,
+    lamps: [{ x: 0.46, y: 0.5, r: 0.2, warm: true, k: 1 }, { x: 0.72, y: 0.42, r: 0.16, warm: true, k: 0.9 }, { x: 0.8, y: 0.8, r: 0.14, k: 0.6 }],
+    objects: { '@0.36,0.08': 'lane', '@0.08,0.2': 'house', 'z-rp-window9': 'houselit', 'z-rp-gate14': 'gate', 'z-rp-box': 'postbox', 'z-rp-busstop': 'busstop' },
+  },
+  'loc-rp-post': {
+    ground: 'lino', shell: 'walls',
+    lamps: [{ x: 0.3, y: 0.2, r: 0.26, warm: true, k: 1 }, { x: 0.26, y: 0.52, r: 0.24, warm: true, k: 0.8 }, { x: 0.8, y: 0.2, r: 0.14, k: 0.5 }],
+    objects: { 'z-rp-counter': 'counter', 'z-rp-sorting': 'sorting', 'z-rp-staff': 'board', 'z-rp-photo': 'frame', 'z-rp-doorsign': 'door', '@0.8,0.5': 'door' },
+  },
+  'loc-rp-club': {
+    ground: 'boards', shell: 'walls',
+    lamps: [{ x: 0.35, y: 0.58, r: 0.3, warm: true, k: 1 }, { x: 0.8, y: 0.7, r: 0.16, warm: true, k: 0.8 }, { x: 0.28, y: 0.16, r: 0.2, k: 0.5 }],
+    objects: { 'z-rp-scores': 'board', 'z-rp-ladder': 'poster', '@0.1,0.4': 'clubtables', 'z-rp-blitz': 'kettle' },
+  },
+  'loc-rp-back': {
+    ground: 'lino', shell: 'walls',
+    lamps: [{ x: 0.26, y: 0.2, r: 0.24, warm: true, k: 1 }, { x: 0.7, y: 0.4, r: 0.22, k: 0.5 }],
+    objects: { 'z-rp-pmdesk': 'desk', 'z-rp-tray': 'tray', 'z-rp-shelf': 'shelf' },
+  },
+  // ── Night Passage (skarvoy-station), W27-E
+  'loc-sv-tower': {
+    ground: 'stone', shell: 'walls',
+    lamps: [{ x: 0.47, y: 0.31, r: 0.3, warm: true, k: 1.1 }, { x: 0.5, y: 0.85, r: 0.14, warm: true, k: 0.6 }],
+    objects: { 'z-sv-lantern': 'lantern', '@0.3,0.14': 'deck', 'z-sv-gallery': 'rail', 'z-sv-clip': 'clipboard', 'z-sv-foot': 'rocks', 'z-sv-door': 'door' },
+  },
+  'loc-sv-house': {
+    ground: 'boards', shell: 'walls',
+    lamps: [{ x: 0.2, y: 0.18, r: 0.22, warm: true, k: 1 }, { x: 0.26, y: 0.66, r: 0.24, warm: true, k: 0.9 }, { x: 0.74, y: 0.82, r: 0.16, warm: true, k: 0.8 }],
+    objects: { 'z-sv-office': 'desk', 'z-sv-pc': 'pc', 'z-sv-shelf': 'shelf', 'z-sv-staff': 'pegs', 'z-sv-drying': 'drying', 'z-sv-common': 'lounge', 'z-sv-dorm': 'beds', 'z-sv-jroom': 'bed' },
+  },
+  'loc-sv-hut': {
+    ground: 'concrete', shell: 'walls',
+    lamps: [{ x: 0.24, y: 0.2, r: 0.24, warm: true, k: 1 }, { x: 0.43, y: 0.47, r: 0.22, warm: true, k: 0.8 }, { x: 0.8, y: 0.58, r: 0.16, k: 0.5 }],
+    objects: { 'z-sv-register': 'register', 'z-sv-strings': 'rings', 'z-sv-poster': 'poster', 'z-sv-binder': 'register', 'z-sv-nests': 'cardindex', 'z-sv-sink': 'sink' },
+  },
+  'loc-sv-jetty': {
+    ground: 'stone', shell: 'none', outdoor: true, sea: { side: 'right', from: 0.4 },
+    lamps: [{ x: 0.89, y: 0.17, r: 0.16, k: 1 }, { x: 0.18, y: 0.17, r: 0.14, warm: true, k: 0.8 }, { x: 0.23, y: 0.7, r: 0.18, warm: true, k: 0.8 }],
+    objects: { 'z-sv-boatlog': 'shed', '@0.42,0.1': 'pier', 'z-sv-boat': 'boat', 'z-sv-mooring': 'lines', 'z-sv-signal': 'signal', 'z-sv-cabin': 'shed' },
+  },
+  'loc-sv-heath': {
+    ground: 'heath', shell: 'none', outdoor: true,
+    lamps: [{ x: 0.19, y: 0.67, r: 0.16, k: 0.6 }, { x: 0.5, y: 0.46, r: 0.24, k: 0.5 }],
+    objects: { 'z-sv-recorder': 'recorder', 'z-sv-nets': 'nets', 'z-sv-cliff': 'cliff', 'z-sv-path': 'pier' },
+  },
+  'loc-sv-ward': {
+    ground: 'lino', shell: 'walls',
+    lamps: [{ x: 0.2, y: 0.2, r: 0.22, warm: true, k: 1 }, { x: 0.7, y: 0.6, r: 0.26, k: 0.6 }, { x: 0.44, y: 0.5, r: 0.14, k: 0.5 }],
+    objects: { 'z-sv-wardlog': 'desk', 'z-sv-ward-board': 'board', 'z-sv-ward-room': 'wardbed', '@0.4,0.1': 'corridor' },
+  },
   // ── Nothing Was Stolen (meteorite-gallery)
   'loc-mt-gallery': {
     ground: 'stone', shell: 'walls',
@@ -105,6 +173,39 @@ const ROOMS: Record<string, RoomLook> = {
 
 /** Label keywords (English and Turkish, upper or lower case) → object. First match wins; order matters. */
 const KEYWORDS: [RegExp, ObjKind][] = [
+  // W27-E: the newer furniture first (a 'chess table' is not a desk, a 'boardwalk' not a notice board)
+  [/boardwalk/i, 'pier'],
+  [/chess ?table|satranç/i, 'chesstable'],
+  [/armchair|koltuk/i, 'armchair'],
+  [/post ?box|posta kutusu/i, 'postbox'],
+  [/bus ?stop|durak/i, 'busstop'],
+  [/sorting|ayırma/i, 'sorting'],
+  [/counter|gişe/i, 'counter'],
+  [/photo|fotoğraf/i, 'frame'],
+  [/kettle|çaydanlık/i, 'kettle'],
+  [/\btray\b|tepsi/i, 'tray'],
+  [/\brug\b|halı/i, 'rug'],
+  [/\bmat\b|paspas/i, 'mat'],
+  [/lantern|fener/i, 'lantern'],
+  [/clipboard/i, 'clipboard'],
+  [/drying|kurutma/i, 'drying'],
+  [/common room|lounge|salon/i, 'lounge'],
+  [/dormitor|yatakhane/i, 'beds'],
+  [/\bbed\b|yatak/i, 'bed'],
+  [/\bsink\b|lavabo|eviye/i, 'sink'],
+  [/register|binder|kayıt|klasör/i, 'register'],
+  [/nest cards|card index|fiş kutusu/i, 'cardindex'],
+  [/boathouse|cabin|\bshed\b|kulübe|baraka/i, 'shed'],
+  [/\bboat\b|tekne|sandal/i, 'boat'],
+  [/mooring|\blines\b|halat/i, 'lines'],
+  [/recorder|kaydedici/i, 'recorder'],
+  [/\bnets?\b/i, 'nets'],
+  [/cliff|uçurum/i, 'cliff'],
+  [/rules|poster|afiş/i, 'poster'],
+  [/rocks|kayalık/i, 'rocks'],
+  [/\blane\b/i, 'lane'],
+  [/\bhouse\b|no\. ?\d/i, 'house'],
+  [/\btables?\b/i, 'table'],
   [/fire ?door|yangın/i, 'firedoor'],
   [/loading|shutter|yükleme/i, 'shutter'],
   [/glove ?box|torpido/i, 'glovebox'],
@@ -157,7 +258,7 @@ const fold = (t: string) => t.replace(/[İI]/g, 'i').replace(/ı/g, 'i');
 const FOLDED: [RegExp, ObjKind][] = KEYWORDS.map(([re, kind]) => [new RegExp(fold(re.source), 'i'), kind]);
 
 /** Kinds that are a part of the floor (an area, a sub-room) rather than a thing standing on it. */
-export const AREA_KINDS = new Set<ObjKind>(['room', 'deck', 'corridor', 'carpark', 'quay', 'pier', 'yard']);
+export const AREA_KINDS = new Set<ObjKind>(['room', 'deck', 'corridor', 'carpark', 'quay', 'pier', 'yard', 'rug', 'lane', 'rocks', 'hallway', 'clubtables']);
 
 export function classify(look: RoomLook, rect: { x: number; y: number; w: number; h: number; dashed?: boolean }, labels: (string | undefined)[], zoneId?: string, holdsOthers = false): ObjKind {
   const o = look.objects ?? {};

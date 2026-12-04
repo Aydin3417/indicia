@@ -56,7 +56,11 @@ export const RANK_INSIGNIA: ImageSourcePropType[] = [
 ];
 export const rankInsignia = (i: number | undefined) => RANK_INSIGNIA[Math.max(0, Math.min(RANK_INSIGNIA.length - 1, i ?? 0))];
 
-/** The case-closed commendation (a brass lamp medal on a burgundy ribbon), shown on a correct verdict. */
+/**
+ * The case-closed commendation (a brass lamp medal on a burgundy ribbon), shown on a correct verdict. W27-E: the
+ * career cabinet should not reuse this one image for every commendation: `CommendationMedal` (src/art/medals.tsx,
+ * re-exported from src/art/components) draws a distinct ribbon and medal per commendation id, earned/locked/sealed.
+ */
 export const MEDAL_ART: ImageSourcePropType = require('../../assets/art/ranks/medal.webp');
 
 /** The paywall's hero falls back to this case's cover when the catalogue has no Plus case to show. */

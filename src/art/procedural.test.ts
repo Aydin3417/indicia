@@ -172,3 +172,83 @@ test('W26-F: every drawn-art case gives its evidence its cover accent (case 8 rp
   for (const [p, caseId] of Object.entries(byPrefix)) assert.equal(itemAccent(`ev-${p}-card`), caseLook(caseId).accent, p);
   assert.notEqual(itemAccent('ev-rp-warrant'), itemAccent('ev-zz-warrant'));
 });
+
+// W27-E: the art-less Plus cases drawn as real rooms, drawn faces with a tell, the medal set and the material kit.
+const study: PlanScene = {
+  locationId: 'loc-rp-study', name: 'Halvor’s study',
+  plan: [
+    ...box(0.04, 0.06, 0.96, 0.94),
+    { t: 'rect', x: 0.08, y: 0.1, w: 0.22, h: 0.22, label: 'STOVE' }, { t: 'rect', x: 0.62, y: 0.1, w: 0.16, h: 0.12, label: 'ARMCHAIR' },
+    { t: 'rect', x: 0.6, y: 0.26, w: 0.2, h: 0.16, label: 'CHESS TABLE' }, { t: 'rect', x: 0.08, y: 0.62, w: 0.34, h: 0.18, label: 'DESK' },
+    { t: 'rect', x: 0.44, y: 0.66, w: 0.12, h: 0.1, label: 'DRAWER' }, { t: 'rect', x: 0.06, y: 0.36, w: 0.36, h: 0.2, dashed: true, label: 'RUG' },
+    { t: 'body', x: 0.22, y: 0.4, angle: 200 }, { t: 'door', x: 0.9, y: 0.88, r: 0.06, angle: 180 },
+    { t: 'text', x: 0.62, y: 0.03, text: 'WINDOW ON THE LANE ↑' }, { t: 'text', x: 0.66, y: 0.97, text: 'HALL →' },
+  ],
+  zones: [
+    { id: 'z-rp-stove', label: 'The stove', shape: { kind: 'rect', x: 0.08, y: 0.1, w: 0.22, h: 0.22 }, reveal: 'visible' },
+    { id: 'z-rp-board', label: 'Chess table', shape: { kind: 'rect', x: 0.6, y: 0.26, w: 0.2, h: 0.16 }, reveal: 'visible' },
+    { id: 'z-rp-chair', label: 'Armchair', shape: { kind: 'rect', x: 0.62, y: 0.1, w: 0.16, h: 0.12 }, reveal: 'visible' },
+    { id: 'z-rp-desk', label: 'The desk', shape: { kind: 'rect', x: 0.08, y: 0.62, w: 0.34, h: 0.18 }, reveal: 'visible' },
+    { id: 'z-rp-drawer', label: 'The locked drawer', shape: { kind: 'rect', x: 0.44, y: 0.66, w: 0.12, h: 0.1 }, reveal: 'visible' },
+  ],
+};
+
+test('W27-E rooms: furniture by kind, no lettering or crossed boxes inside the room, inside the budget', () => {
+  const look = roomLook('loc-rp-study', []);
+  assert.equal(classify(look, { x: 0.62, y: 0.1, w: 0.16, h: 0.12 }, ['ARMCHAIR'], 'z-rp-chair'), 'armchair');
+  assert.equal(classify(look, { x: 0.6, y: 0.26, w: 0.2, h: 0.16 }, ['CHESS TABLE'], 'z-rp-board'), 'chesstable');
+  // words alone find the new kinds in a room nobody configured
+  const plain = roomLook('a-room-written-tomorrow', []);
+  assert.equal(classify(plain, { x: 0.1, y: 0.1, w: 0.1, h: 0.1 }, ['Post box']), 'postbox');
+  const svg = planSvg(study);
+  wellFormed(svg);
+  for (const z of study.zones) {
+    const s = z.shape as { x: number; y: number; w: number; h: number };
+    const r = (v: number) => String(Math.round(v * 10) / 10);
+    assert.ok(svg.includes(`x="${r(s.x * 1000)}" y="${r(s.y * 820)}" width="${r(s.w * 1000)}" height="${r(s.h * 820)}"`), `${z.id} footprint`);
+  }
+  for (const word of ['ARMCHAIR', 'CHESS TABLE', '>DESK<', '>RUG<', 'The stove']) assert.ok(!svg.includes(word), `no "${word}" lettering in the room`);
+  assert.ok(svg.length < 90_000 && elements(svg) < 600, `${svg.length} bytes, ${elements(svg)} elements`);
+});
+
+test('W27-E busts: a drawn face per person and stage, the tell hand only on breaking, faces differ between people', () => {
+  const faces = (id: string) => STAGES.map((stage) => bustSvg(id, { stage }));
+  const g = faces('gunnar');
+  g.forEach(wellFormed);
+  assert.equal(new Set(g).size, 4);
+  // the hand (its knuckle lines) is only there when the person breaks, and never in a face crop
+  const hand = /M-4 -2 L-3 6 M1 -4/; // the tell hand's knuckle lines: only when breaking, never in a face crop
+  assert.ok(hand.test(g[3]) && !hand.test(g[0]) && !hand.test(g[2]));
+  assert.ok(!hand.test(bustSvg('gunnar', { stage: 'breaking', crop: 'face' })));
+  assert.notEqual(bustSvg('gunnar', { stage: 'composed' }).replace(/gunnar/g, ''), bustSvg('sindre', { stage: 'composed' }).replace(/sindre/g, ''));
+});
+
+test('W27-E medals: every commendation its own drawing, families by id, locked and sealed states', async () => {
+  const { medalSvg, medalGroup } = await import('./procedural/medal.ts');
+  const ids = ['first_close', 'confession', 'three_stars', 'day_one', 'detective_clean', 'five_lies', 'clean_filings', 'first_try_finale', 'comeback', 'quiet', 'partners', 'improved', 'lies_25', 'deductions_25', 'cabinet', 'cold_first', 'cold_sharp', 'cold_week', 'cold_14', 'secret:reperbanen-post', 'an-id-from-tomorrow'];
+  const all = ids.map((id) => medalSvg(id, { caseId: id.startsWith('secret:') ? id.slice(7) : undefined }));
+  all.forEach(wellFormed);
+  assert.equal(new Set(all).size, ids.length, 'no two commendations share a drawing');
+  assert.equal(medalGroup('cold_week'), 'cold');
+  assert.equal(medalGroup('secret:x'), 'secret');
+  assert.equal(medalGroup('cabinet'), 'career');
+  assert.equal(medalSvg('quiet'), medalSvg('quiet'));
+  for (const state of ['locked', 'sealed'] as const) {
+    const s = medalSvg('quiet', { state });
+    wellFormed(s);
+    assert.notEqual(s, medalSvg('quiet'));
+  }
+});
+
+test('W27-E materials: edges, ruling, corners, tag, holder, tab and stamp frame are well formed and seeded', async () => {
+  const m = await import('./procedural/material.ts');
+  for (const side of ['top', 'bottom', 'left', 'right'] as const) for (const kind of ['torn', 'perforated', 'deckle'] as const) {
+    const a = m.edgeSvg(side, kind, 240, 7, '#F4EFE2', 'x');
+    wellFormed(a);
+    assert.equal(a, m.edgeSvg(side, kind, 240, 7, '#F4EFE2', 'x'));
+  }
+  assert.notEqual(m.edgeSvg('bottom', 'torn', 240, 7, '#fff', 'a'), m.edgeSvg('bottom', 'torn', 240, 7, '#fff', 'b'));
+  [m.ruledSvg(300, 200), m.cornerSvg(14), m.tagSvg(96, 34), m.holderSvg(120, 28), m.folderTabSvg(110, 22), m.stampFrameSvg(140, 40), m.stampFrameSvg(140, 40, '#8C2F33', '', '#F4EFE2')].forEach(wellFormed);
+  // worn ink only where the ground is known
+  assert.ok(m.stampFrameSvg(140, 40, '#8C2F33', '', '#F4EFE2').length > m.stampFrameSvg(140, 40).length);
+});

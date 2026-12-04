@@ -61,6 +61,8 @@ export interface BustLook {
   /** W24-N: a beard (and its colour in lamp light; left out = the hair's) */
   beard?: 'none' | 'short' | 'full';
   beardTone?: string;
+  /** W27-E: the hand gesture on the breaking stage (ART_BIBLE §6: one tell per person); left out = from the id */
+  tell?: 'brow' | 'hair' | 'mouth' | 'neck' | 'ear';
 }
 
 /** Hand-set busts for people of art-less cases (by person id, as the server sends it). */
@@ -70,10 +72,10 @@ const PEOPLE: Record<string, BustLook> = {
   // a messy bun, a camera strap (was a bob); Astrid 33, straight fair hair; Konrad 58, a tweed flat cap and a trimmed
   // grey beard (was a fedora); Vera 61, short iron-grey hair and her hand lens (was a dark bun); Bjørk 63, untidy white
   // hair (was bald). p-nils shows First Watch's painted Nils (src/art/index.ts, PERSON_ALIAS).
-  simon: { build: 'slim', hair: 'parted', hat: 'none', collar: 'suit', glasses: true, hairTone: '#5A4A36', extra: 'lens' },
-  nora: { build: 'slim', hair: 'bun', hat: 'none', collar: 'coat', extra: 'camera' },
-  astrid: { build: 'slim', hair: 'long', hat: 'none', collar: 'coat', glasses: false, hairTone: '#A8966E' },
-  konrad: { build: 'broad', hair: 'cropped', hat: 'cap', collar: 'shirt', beard: 'short', beardTone: '#8A877E' },
+  simon: { build: 'slim', hair: 'parted', hat: 'none', collar: 'suit', glasses: true, hairTone: '#5A4A36', extra: 'lens', tell: 'brow' },
+  nora: { build: 'slim', hair: 'bun', hat: 'none', collar: 'coat', extra: 'camera', tell: 'hair' },
+  astrid: { build: 'slim', hair: 'long', hat: 'none', collar: 'coat', glasses: false, hairTone: '#A8966E', tell: 'mouth' },
+  konrad: { build: 'broad', hair: 'cropped', hat: 'cap', collar: 'shirt', beard: 'short', beardTone: '#8A877E', tell: 'neck' },
   'p-vera': { build: 'slim', hair: 'pixie', hat: 'none', collar: 'turtleneck', glasses: true, hairTone: '#8E8C86', extra: 'lens' },
   'p-nils': { build: 'broad', hair: 'short', hat: 'cap', collar: 'coat' },
   'p-bjork': { build: 'slim', hair: 'parted', hat: 'none', collar: 'suit', hairTone: '#CFCBC0' },
@@ -81,26 +83,26 @@ const PEOPLE: Record<string, BustLook> = {
   // W24-N, after docs/art/nordbad.md: Viggo 44, close-cropped fair hair going grey, a short reddish beard; Marit 29, white-
   // blonde hair scraped back into a short ponytail, a down jacket (was long dark hair); Tor 68, the victim, a pilot's
   // cap, white crew-cut and a short white beard
-  viggo: { build: 'broad', hair: 'cropped', hat: 'none', collar: 'turtleneck', glasses: false, hairTone: '#8C8372', beard: 'short', beardTone: '#7A5038' },
+  viggo: { build: 'broad', hair: 'cropped', hat: 'none', collar: 'turtleneck', glasses: false, hairTone: '#8C8372', beard: 'short', beardTone: '#7A5038', tell: 'neck' },
   // W24: 52, short dark hair streaked with grey, a navy wool coat (docs/art/nordbad.md); also Night Passage's night nurse
-  henny: { build: 'slim', hair: 'pixie', hat: 'none', collar: 'coat', glasses: false, hairTone: '#4A4842' },
-  marit: { build: 'slim', hair: 'ponytail', hat: 'none', collar: 'coat', glasses: false, hairTone: '#CDC3A2' },
+  henny: { build: 'slim', hair: 'pixie', hat: 'none', collar: 'coat', glasses: false, hairTone: '#4A4842', tell: 'mouth' },
+  marit: { build: 'slim', hair: 'ponytail', hat: 'none', collar: 'coat', glasses: false, hairTone: '#CDC3A2', tell: 'hair' },
   'p-tor': { build: 'broad', hair: 'cropped', hat: 'cap', collar: 'coat', glasses: false, hairTone: '#D6D2C6', beard: 'short' },
   // Night Passage (Henny Sørli is First Snow's, above). W24, after docs/art/skarvoy.md: Jorunn 38, strong, a thick
   // dark-blonde plait, waxed jacket; Mats 47, lean, short hair greying, rimless glasses, jacket over a checked shirt;
   // Arne 61, short and broad, knitted watch cap, fisherman's jumper; Liv 20, slight, the station waterproof's hood up;
   // Rakel 63, small and wiry, short white hair she cuts herself, binoculars round her neck (was a cropped, dark,
   // male-reading head: the board's victim card showed a man)
-  jorunn: { build: 'medium', hair: 'plait', hat: 'none', collar: 'coat', glasses: false, hairTone: '#3A3224' },
-  mats: { build: 'slim', hair: 'short', hat: 'none', collar: 'shirt', glasses: true, hairTone: '#2A2A28' },
-  arne: { build: 'broad', hair: 'short', hat: 'beanie', collar: 'turtleneck', glasses: false },
-  liv: { build: 'slim', hair: 'bob', hat: 'hood', collar: 'coat', glasses: false },
+  jorunn: { build: 'medium', hair: 'plait', hat: 'none', collar: 'coat', glasses: false, hairTone: '#3A3224', tell: 'brow' },
+  mats: { build: 'slim', hair: 'short', hat: 'none', collar: 'shirt', glasses: true, hairTone: '#2A2A28', tell: 'ear' },
+  arne: { build: 'broad', hair: 'short', hat: 'beanie', collar: 'turtleneck', glasses: false, tell: 'neck' },
+  liv: { build: 'slim', hair: 'bob', hat: 'hood', collar: 'coat', glasses: false, tell: 'mouth' },
   'p-rakel': { build: 'slim', hair: 'pixie', hat: 'none', collar: 'coat', glasses: false, hairTone: '#A9A598', extra: 'binoculars' },
   // Return to Sender
-  gunnar: { build: 'broad', hair: 'short', hat: 'cap', collar: 'coat', glasses: true, hairTone: '#8E8A80' },
-  sindre: { build: 'slim', hair: 'parted', hat: 'none', collar: 'turtleneck', glasses: false, hairTone: '#6B5440' },
-  ingrid: { build: 'medium', hair: 'bob', hat: 'none', collar: 'coat', glasses: true, hairTone: '#8A8478' },
-  derya: { build: 'slim', hair: 'bun', hat: 'none', collar: 'shirt', glasses: false, hairTone: '#231C18' },
+  gunnar: { build: 'broad', hair: 'short', hat: 'cap', collar: 'coat', glasses: true, hairTone: '#8E8A80', tell: 'neck' },
+  sindre: { build: 'slim', hair: 'parted', hat: 'none', collar: 'turtleneck', glasses: false, hairTone: '#6B5440', tell: 'hair' },
+  ingrid: { build: 'medium', hair: 'bob', hat: 'none', collar: 'coat', glasses: true, hairTone: '#8A8478', tell: 'mouth' },
+  derya: { build: 'slim', hair: 'bun', hat: 'none', collar: 'shirt', glasses: false, hairTone: '#231C18', tell: 'brow' },
   'p-halvor': { build: 'slim', hair: 'bald', hat: 'none', collar: 'turtleneck', glasses: true, hairTone: '#DAD6CC', beard: 'short', beardTone: '#DAD6CC' },
   'p-bodil': { build: 'medium', hair: 'bun', hat: 'none', collar: 'coat', glasses: true, hairTone: '#DAD6CC' },
   'p-jerzy': { build: 'medium', hair: 'short', hat: 'fedora', collar: 'coat', glasses: false },
@@ -122,5 +124,6 @@ export function bustLook(id: string): Required<BustLook> {
     extra: set.extra ?? 'none',
     beard: set.beard ?? 'none',
     beardTone: set.beardTone ?? '',
+    tell: set.tell ?? (['brow', 'hair', 'mouth', 'neck', 'ear'] as const)[(h >>> 19) % 5],
   };
 }

@@ -190,3 +190,48 @@ draw the top, not the back). Flow project "Kas 25 - 22:14" holds every candidate
   from the screenshot is slightly softer than a Flow download; fine at the sizes shipped.
 * Generation failed with "unusual activity" on about a third of prompts in this pass (not charged); rewording and
   resubmitting worked.
+
+## 10. W27-E additions: drawn material, medals, faces, rooms, cover focus
+
+Everything here is code-drawn (`src/art/procedural/*`, SVG strings through `SvgXml`): seeded, pure, and native-safe
+(translucent shapes only, no SVG filters). No generated images were added.
+
+### Portrait cross-fade (P0)
+`PortraitPrint` computes one box from the composed art and gives it to every stage, keys its layers by stage (the
+outgoing layer keeps its element and source while it fades), and on a worsening stage pushes in about the face point
+(1 → 1.06 over 500 ms, hold 900 ms, back over 900 ms) instead of only the 1.5 % flinch. `pushIn={false}` turns it off,
+a number sets the scale; reduced motion turns both off. The face and the tell hand stay framed through the fade.
+
+### Material kit (`src/art/materials.tsx`, builders in `procedural/material.ts`)
+Low contrast and decorative (hidden from screen readers). Additive on `Textured`:
+`<Textured name="paper" edges={{ bottom: 'torn' }} ruled corners>`. `name` also takes `manila | kraft | felt | carbon`
+(tints in `MATERIAL_TINT` under the paper grain). Edge kinds: `torn`, `perforated`, `deckle`; a strip is `EDGE_DEPTH`
+(7 px) deep and hangs half outside, so leave that room. Standalone pieces: `PaperEdge`, `PhotoCorners`, `RuledLines`,
+`EvidenceTagArt` (manila tag on its string), `BrassHolder` (drawer-front label holder), `FolderTab`, `StampFrame`
+(pass `ground` = the colour it is stamped on for worn ink; without it the frame is clean).
+
+### Commendations (`src/art/medals.tsx`, `procedural/medal.ts`)
+`<CommendationMedal id group? caseId? state="earned|locked|sealed" size />`. Five families, each its own ribbon,
+metal and shape: case (burgundy, brass disc), skill (sage, silver cross pattée), career (navy, bronze octagon with
+laurel), cold (ice blue, pewter twelve-point star), secret (black and oxblood, a wax seal with the case's initials and
+accent ring). Every ladder id has its own emblem; unknown ids get a seeded one. Locked = an empty felt slot with a
+blind emboss; sealed = a dull seal with "?". `MEDAL_ART` stays for the verdict screen.
+
+### Faces on the drawn busts (`procedural/face.ts`)
+Minimal ink features in the lamp's light (brows, lids, nose, mouth), proportions from the person's id, and the four
+stages read from the face alone: composed level and still, uneasy brows lifted inward and eyes sliding off,
+strained brows knit, lids narrowed and sweat, breaking brows up, eyes wide, mouth open, a tear, and the person’s tell (`BustLook.tell`: brow, hair, mouth, neck, ear; hand-set
+for the Reperbanen, Skarvøy and Meteorite casts) as one hand raised into the frame. Never in a face crop. The ground
+behind gets watercolour pools (`washes`) and the coat's shadow side ink hatching.
+
+### Drawn rooms for the art-less cases
+All 6 Reperbanen and 7 Skarvøy rooms are hand-set in `procedural/rooms.ts`; new furniture in `procedural/furniture.ts`
+(armchair, chess table, counter, sorting table, post box, bus stop, houses, beds, lounge, nets, signal lamp, …).
+No lettering and no crossed boxes inside a room any more: the furniture says what it is. Every visible zone is still
+drawn at exactly its tap rectangle, and a plate stays under 90 KB / 600 elements (tests in `procedural.test.ts`).
+
+### Covers
+The drawn covers are laid in watercolour and ink: sage/ochre pools with tide lines over the ground and the folder, a
+soft lamp shaft, a rough doubled ink edge on the folder, spatter, heavier grain. Painted covers have a focal point
+(`COVER` in `src/art/index.ts`, `coverFocus` / `coverOffset`), so a wide or short crop keeps the subject in frame
+rather than cropping to the top.
