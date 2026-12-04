@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, FadeInUp, SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -48,6 +48,8 @@ export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, co
   const [picked, setPicked] = useState<ChipView | null>(null);
   const close = () => { setPicked(null); onClose(); };
   const picking = !!claim;
+  // W30-G: whatever was already put on the table in this case (any suspect) is no longer "New" in the picker
+  const shown = useMemo(() => new Set(view.suspects.flatMap((x) => x.log.filter((m) => m.action === 'present' && m.itemId).map((m) => m.itemId!))), [view.suspects]);
   // the drawer leaves the face in view: about the top third when picking, a strip when only reading
   const height = Math.round(Math.min(win.height - inset.top - (picking ? 190 : 110), win.height * (picking ? 0.74 : 0.86)));
   return (
@@ -83,7 +85,7 @@ export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, co
             <View style={{ flex: 1 }}>
               <Notebook
                 view={view} act={act} t={t}
-                mode={picking ? 'pick' : 'browse'} accept={['fact', 'evidence']}
+                mode={picking ? 'pick' : 'browse'} accept={['fact', 'evidence']} shown={picking ? shown : undefined}
                 onPick={picking ? (c: ChipView) => { tap(); setPicked(c); } : undefined}
               />
             </View>

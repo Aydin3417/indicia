@@ -1,10 +1,10 @@
 // Timeline puzzle: drag event cards into order; one card can be set aside as "doesn't fit".
 // Drag anywhere on the card (vertical move). ↑ ↓ and "set aside" buttons always work too.
 import { useRef, useState } from 'react';
-import { PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, PanResponder, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { color, font, radius, space } from '../../theme/tokens';
-import { feel } from './kit';
+import { feel, fmt } from './kit';
 import type { Translate } from './types';
 
 const ROW = 64;
@@ -46,7 +46,7 @@ export function Timeline({ cards, order, outlier, hasOutlier, locked, t, onChang
     onChange(o, out);
   };
 
-  const move = (id: string, delta: number) => {
+  const move = (id: string, delta: number, announce = false) => {
     const i = order.indexOf(id);
     const j = i + delta;
     if (i < 0 || j < 0 || j >= order.length) return;
@@ -54,6 +54,8 @@ export function Timeline({ cards, order, outlier, hasOutlier, locked, t, onChang
     [o[i], o[j]] = [o[j], o[i]];
     feel('light');
     onChange(o, outlier);
+    // W30-G: a screen reader hears where the card went (the drag itself has no spoken equivalent)
+    if (announce) AccessibilityInfo.announceForAccessibility(fmt(t('w30.order.moved'), { n: j + 1, max: order.length }));
   };
   const setAside = (id: string) => commitDrop(id, Number.MAX_SAFE_INTEGER);
   const bringBack = (id: string) => commitDrop(id, order.length);
@@ -80,6 +82,7 @@ export function Timeline({ cards, order, outlier, hasOutlier, locked, t, onChang
               t={t}
               onUp={() => move(id, -1)}
               onDown={() => move(id, 1)}
+              onAdjust={(d) => move(id, d, true)}
               onAside={hasOutlier ? () => setAside(id) : undefined}
               onDragStart={() => setDrag({ id, from: order.indexOf(id), to: order.indexOf(id) })}
               onDragMove={(dy) => {
@@ -170,16 +173,35 @@ function useDrag(locked: boolean, onStart: () => void, onMove: (dy: number) => v
   return { ty, handlers: responder.panHandlers };
 }
 
-function Row({ card, index, shift, total, locked, dragged, t, onUp, onDown, onAside, onDragStart, onDragMove, onDragEnd }: {
+function Row({ card, index, shift, total, locked, dragged, t, onUp, onDown, onAdjust, onAside, onDragStart, onDragMove, onDragEnd }: {
   card: Card; index: number; shift: number; total: number; locked: boolean; dragged: boolean; t: Translate;
-  onUp: () => void; onDown: () => void; onAside?: () => void;
+  onUp: () => void; onDown: () => void; onAdjust: (delta: -1 | 1) => void; onAside?: () => void;
   onDragStart: () => void; onDragMove: (dy: number) => void; onDragEnd: (dy: number) => void;
 }) {
   const { ty, handlers } = useDrag(locked, onDragStart, onDragMove, onDragEnd);
   const st = useAnimatedStyle(() => ({ transform: [{ translateY: dragged ? ty.value : shift }] }));
   return (
     <Animated.View style={[s.row, dragged && s.rowDragged, st]} {...handlers}>
-        <View style={s.handleZone} accessibilityLabel={t('deduction.timeline.drag')}>
+        {/* W30-G: for a screen reader the card is one adjustable element: its place and words, swipe up / down to move
+            it (the drag has no spoken route), and "set aside" as an action */}
+        <View
+          style={s.handleZone}
+          accessible
+          accessibilityRole={locked ? 'text' : 'adjustable'}
+          accessibilityLabel={fmt(t('w30.order.card'), { n: index + 1, max: total, text: card.text })}
+          accessibilityHint={locked ? undefined : t('w30.order.hint')}
+          accessibilityValue={{ min: 1, max: total, now: index + 1 }}
+          accessibilityActions={locked ? undefined : [
+            { name: 'increment', label: t('w30.order.down') },
+            { name: 'decrement', label: t('w30.order.up') },
+            ...(onAside ? [{ name: 'aside', label: t('deduction.timeline.setAside') }] : []),
+          ]}
+          onAccessibilityAction={(e) => {
+            if (e.nativeEvent.actionName === 'increment') onAdjust(1);
+            else if (e.nativeEvent.actionName === 'decrement') onAdjust(-1);
+            else if (e.nativeEvent.actionName === 'aside') onAside?.();
+          }}
+        >
           <Text style={s.pos}>{index + 1}</Text>
           <Text style={s.grip}>⋮⋮</Text>
           {/* three lines fit the 64 pt row (3 × 19): at 320 pt two cut the Turkish cards mid-phrase */}
