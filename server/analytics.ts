@@ -123,4 +123,7 @@ export const CLIENT_EVENTS = new Set([
   'daily_shared',
   // wave 13: the local "next cold case" reminder (product.md analytics 6): opt-in answer and a tapped reminder
   'notification_opt_in', 'notification_opened',
+  // W32-S: "Keep your file" (Sign in with Apple / Google). `provider` and `from` props only; never an email or token.
+  'keep_file_prompt_shown', 'keep_file_prompt_dismissed', 'keep_file_started', 'keep_file_linked', 'keep_file_cancelled',
+  'keep_file_failed', 'keep_file_conflict', 'keep_file_signed_out',
 ]);

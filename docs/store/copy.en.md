@@ -99,7 +99,9 @@ new case: "New in Plus: <title>. <catalogue tagline>"
 ## App Review notes (App Store Connect → App Review Information)
 
 ```
-No sign-in is needed: the game creates an anonymous player on first launch.
+No sign-in is needed: the game creates an anonymous player on first launch. Sign in with Apple / Google is optional
+("Keep your file", Settings → Your file, and the Dossier tab): it only links the anonymous player so progress survives a
+reinstall or a new phone. Sign in with Apple is offered wherever Google sign-in is.
 Detective Plus (auto-renewing subscription) opens from any locked case in the case list and from the plan badge on the HQ screen. Prices come
 from the App Store. Restore purchases is on the same screen. Use a Sandbox account to test.
 Account deletion: Settings → "Delete my account and data".

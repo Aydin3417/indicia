@@ -95,6 +95,8 @@ export interface ServiceOptions {
   limits?: Partial<Limits>;
   /** H6: delete the sign-in identity too (Supabase Auth admin API); absent = only the game data goes */
   deleteAuthUser?: (userId: string) => Promise<void>;
+  /** W32-S: revoke Sign in with Apple tokens on deletion (server/http/apple.ts); absent = not configured */
+  revokeApple?: (authorizationCode: string) => Promise<void>;
   /** wave 11: daily cold case clock and calendar (tests); default Date.now and COLD_EPOCH */
   daily?: { now?: () => number; epoch?: string };
 }
@@ -1084,7 +1086,11 @@ export class GameService {
    * the longest-serving member, who also becomes the owner); profile, quotas, AI usage and presence go; analytics are
    * told to forget them; and, where configured, the sign-in identity is deleted too. Idempotent.
    */
-  async deleteAccount(userId: string): Promise<{ ok: true }> {
+  async deleteAccount(userId: string, opts: { appleAuthorizationCode?: string } = {}): Promise<{ ok: true }> {
+    // W32-S: a file kept under an Apple ID — tell Apple to forget the app too (best effort: never blocks erasure)
+    if (opts.appleAuthorizationCode && this.opts.revokeApple) {
+      await this.opts.revokeApple(opts.appleAuthorizationCode).catch((e) => console.warn('[auth] apple revoke', (e as Error).message));
+    }
     const sessions = await this.store.listSummaries(userId);
     for (const s of sessions) {
       const rec = await this.store.getSession(s.id).catch(() => null);
@@ -1123,6 +1129,67 @@ export class GameService {
     this.profiles.delete(userId);
     if (this.opts.deleteAuthUser) await this.opts.deleteAuthUser(userId);
     return { ok: true };
+  }
+
+  // ───────────────────────────── W32-S: two files, one player
+
+  /**
+   * After a reinstall (or on a new phone) the game starts a new guest file; signing in with Apple / Google then opens
+   * the file kept under that sign-in. If the guest file already holds work, the player chose (in the app) to bring it
+   * along: this moves it into the kept file and erases the guest. Nothing is dropped silently:
+   *  - every investigation the guest was in moves (solo and shared; its id is re-keyed in the record), except an
+   *    open solo case whose case the kept file also has open — the kept file's run wins, and it is counted in `skipped`;
+   *  - daily cold-case days the kept file has not played move; a day both played keeps the kept file's answer;
+   *  - the name and language move only when the kept file has none of its own.
+   * Then the guest is deleted like DELETE /me (auth user, analytics, store customer). Idempotent enough to retry.
+   */
+  async mergeAccount(intoId: string, fromId: string): Promise<{ moved: number; skipped: number; days: number }> {
+    if (intoId === fromId) throw new ServiceError('That is the same file.', 'bad_request');
+    const into = await this.ensureProfile(intoId);
+    const from = await this.getProfile(fromId);
+    const mine = await this.store.listSummaries(intoId);
+    const openCases = new Set(mine.filter((s) => s.status !== 'closed').map((s) => s.caseId));
+    let moved = 0;
+    let skipped = 0;
+    for (const s of await this.store.listSummaries(fromId)) {
+      if (mine.some((m) => m.id === s.id)) continue; // both were in the same room: the guest's seat simply goes
+      if (s.status !== 'closed' && s.mode === 'solo' && openCases.has(s.caseId)) { skipped += 1; continue; }
+      const ok = await this.mutate(s.id, async () => {
+        const rec = await this.store.getSession(s.id);
+        if (!rec || !(rec.members ?? [rec.userId]).concat(rec.userId).includes(fromId)) return false;
+        // the id appears as the owner, a member, the host, the player map's key and on every log line: re-key it all
+        const rekeyed = JSON.parse(JSON.stringify({ userId: rec.userId, members: rec.members, state: rec.state }).split(JSON.stringify(fromId)).join(JSON.stringify(intoId))) as Pick<SessionRecord, 'userId' | 'members' | 'state'>;
+        const next: SessionRecord = { ...rec, ...rekeyed, members: [...new Set(rekeyed.members ?? [rekeyed.userId])] };
+        await this.store.saveSession(next);
+        return true;
+      }).catch((e) => { console.warn('[merge] session', s.id, (e as Error).message); return false; });
+      if (!ok) { skipped += 1; continue; }
+      await this.store.linkMember(intoId, s.id, s.userId === fromId ? 'host' : 'investigator').catch(() => undefined);
+      await this.store.unlinkMember(fromId, s.id).catch(() => undefined);
+      moved += 1;
+      if (s.status !== 'closed' && s.mode === 'solo') openCases.add(s.caseId);
+    }
+    let days = 0;
+    const played = new Set((await this.store.listDailyPlays(intoId, 400)).map((p) => p.day));
+    for (const p of await this.store.listDailyPlays(fromId, 400)) {
+      if (played.has(p.day)) continue;
+      try {
+        await this.store.saveDailyPlay({ ...p, userId: intoId, rev: 0 });
+        days += 1;
+      } catch (e) {
+        if (!isRevConflict(e)) throw e; // the kept file played that day meanwhile: its answer stays
+      }
+    }
+    if (from) {
+      let changed = false;
+      if (into.displayName === 'Investigator' && from.displayName && from.displayName !== 'Investigator') { into.displayName = from.displayName; changed = true; }
+      if (!into.locale && from.locale) { into.locale = from.locale; changed = true; }
+      if (changed) await this.saveProfile(into);
+    }
+    await this.emit(intoId, 'account_merged', { moved, skipped, days });
+    // the guest's own rows are moved; what is left of it (profile, quotas, auth user, store customer) goes
+    await this.deleteAccount(fromId);
+    return { moved, skipped, days };
   }
 
   /**

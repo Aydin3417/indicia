@@ -59,6 +59,12 @@ form answers are in `docs/store/`.
 
 - [ ] **[owner]** Supabase project in the EU, `supabase db push`, `npm run seed:cases`, auth settings (anonymous on),
       function secrets, `supabase functions deploy api`, smoke test.
+- [ ] **[owner] W32-S, "Keep your file"** (`docs/GO_LIVE.md` §2.5–2.8): Supabase **Allow manual linking** on; Apple
+      provider on with Client ID `com.hellocotidie.indicia`; Sign in with Apple capability on the App ID; a Sign in with
+      Apple key (.p8) → `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`, `APPLE_CLIENT_ID` function secrets; Google
+      Cloud consent screen published + a **Web** OAuth client with redirect `https://<ref>.supabase.co/auth/v1/callback`,
+      its id/secret in Supabase's Google provider; redirect URL `indicia://**` allowed. Then the device checks in
+      `docs/handoff/W32-S.md`.
 
 ## 4. Store products and RevenueCat (detail: `docs/GO_LIVE.md` step 5)
 
@@ -81,7 +87,11 @@ form answers are in `docs/store/`.
       eas env:create --environment production --name EXPO_PUBLIC_REVENUECAT_IOS_KEY --value appl_... --visibility sensitive
       eas env:create --environment production --name EXPO_PUBLIC_REVENUECAT_ANDROID_KEY --value goog_... --visibility sensitive
       eas env:create --environment production --name EXPO_PUBLIC_SHARE_URL --value https://<domain> --visibility plaintext
+      # W32-S: which sign-ins "Keep your file" offers, once they are set up in Supabase (unset = the feature stays closed)
+      eas env:create --environment production --name EXPO_PUBLIC_SIGNIN_PROVIDERS --value apple,google --visibility plaintext
       ```
+      No Google client ids go into the app: Google sign-in runs on Supabase's hosted page (the web client id and
+      secret live in the Supabase dashboard only).
       Same for `--environment preview` (RevenueCat keys optional there: without them preview uses the test store).
 - [ ] **[owner]** Credentials: let EAS create and keep them (iOS distribution certificate and profile, Android upload
       keystore) on the first `eas build`. Back up the Android keystore (`eas credentials`).

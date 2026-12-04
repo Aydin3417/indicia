@@ -6,7 +6,10 @@ binary. If one of these changes, change all three.
 
 What the build does (so the answers can be re-checked):
 
-- **Identity**: anonymous Supabase sign-in on first launch (`src/api/auth.ts`); no email, name, phone or social login.
+- **Identity**: anonymous Supabase sign-in on first launch (`src/api/auth.ts`). W32-S: **optional** Sign in with Apple /
+  Google ("Keep your file", `src/features/account/`) links that identity to the same user; Supabase Auth then holds the
+  provider's user id and the e-mail the provider shares (Apple: e-mail scope only, may be a relay address; no name).
+  The game server never stores or reads the e-mail.
 - **Server data** (Supabase, EU): player id, game sessions and actions, results, profile (display name for co-op,
   plan, analytics opt-out), daily question quota, rate-limit counters (`supabase/migrations/`).
 - **Typed text**: free questions to suspects (sent to the API; to an AI provider only if `AI_PROVIDER` is set, quoted,
@@ -29,8 +32,9 @@ Data used to track you: **No.** Data linked to you: the four types below. Data n
 | Purchases → Purchase History | Yes | Yes | No | App Functionality |
 | Usage Data → Product Interaction | Yes | Yes | No | App Functionality, Analytics |
 | User Content → Other User Content (typed questions, co-op display name) | Yes | Yes | No | App Functionality |
+| Contact Info → Email Address (W32-S, only if the player seals the file with Apple / Google) | Yes | Yes | No | App Functionality |
 
-Everything else (Contact Info, Health, Financial Info, Location, Sensitive Info, Contacts, Browsing/Search History,
+Everything else (other Contact Info, Health, Financial Info, Location, Sensitive Info, Contacts, Browsing/Search History,
 Diagnostics, Device ID, Photos, Audio, Gameplay Content as a separate type, Advertising Data, Other Data): **Not
 collected.**
 
@@ -58,8 +62,9 @@ which Play does not count as sharing):
 | Financial info → Purchase history | Yes | Required (only for players who buy) | No | App functionality |
 | App activity → App interactions | Yes | Optional (Settings switch) for analytics; required for saving progress | No | App functionality, Analytics |
 | App activity → Other user-generated content | Yes | Required (only if the player types) | No | App functionality |
+| Personal info → Email address (W32-S) | Yes | Optional (only when the player seals the file with Google / Apple) | No | App functionality, Account management |
 
-Not collected: location, personal info other than ids (name, email, address, phone …), messages, photos/videos,
+Not collected: location, personal info other than ids and the optional sign-in e-mail (name, address, phone …), messages, photos/videos,
 audio, health, contacts, calendar, files, web history, app info and performance (no crash SDK), device or other ids
 (AD_ID is blocked).
 

@@ -170,6 +170,31 @@ export interface Profile {
   history: { sessionId: string; caseId: string; title: string; status: SessionStatus; score?: number; stars?: number; rating?: string; at: number }[];
   /** W22-M: the service record (per-case trophies, career totals, commendations). Derived on the server, never stored. */
   career?: Career;
+  /** W32-S: how this file is kept (from the caller's token); absent from older servers */
+  account?: AccountInfo;
+}
+
+// ─────────────────────────────────────────────────────────────── W32-S: keeping the file (Sign in with Apple / Google)
+
+export type SignInProvider = 'apple' | 'google';
+
+/** Whether the file is a guest file on this device only, or kept under an Apple ID / Google account. */
+export interface AccountInfo {
+  /** true = a guest file (anonymous Supabase user): lost with the device unless it is kept */
+  anonymous: boolean;
+  /** the sign-ins linked to this file */
+  providers: SignInProvider[];
+}
+
+/** POST /me/merge: what moved from the guest file into the kept one. */
+export interface MergeResult {
+  /** investigations moved */
+  moved: number;
+  /** investigations not moved (an open run of a case the kept file also has open) */
+  skipped: number;
+  /** daily cold-case days moved */
+  days: number;
+  profile: Profile;
 }
 
 // ─────────────────────────────────────────────────────────────── W22-M: career (additive)

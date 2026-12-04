@@ -16,6 +16,7 @@ import { useLocale, useT } from '../../src/i18n';
 import { CaseFiles, Commendations, Insignia, PaperInkName, RankLadder, ServiceTotals } from '../../src/features/career/Career';
 import { Folder, MarginLabel, PaperButton, PaperSlip, RubberStamp, Studs, Typed } from '../../src/components/paper';
 import { useShellT } from '../../src/i18n/shell';
+import { KeepFileCard } from '../../src/features/account/KeepFile';
 import { color, font, material, space } from '../../src/theme/tokens';
 
 export default function Dossier() {
@@ -184,6 +185,11 @@ export default function Dossier() {
             onPress={() => router.push('/premium?source=dossier')}
           />
         </PaperSlip>
+      </Section>
+
+      {/* W32-S: the sealed personnel card: keep this file across phones and reinstalls (Apple / Google) */}
+      <Section title={t('w32s.card.eyebrow')}>
+        <KeepFileCard from="dossier" />
       </Section>
 
       {/* W28-X: the name is typed onto an index card, on the ruled line, and filed with a paper button */}

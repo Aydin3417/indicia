@@ -4,11 +4,12 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { GameService, ServiceError, isServiceError } from '../service.ts';
 import { localeFromHeader } from '../engine/i18n.ts';
-import { authenticateToken, type AuthConfig } from './auth.ts';
+import { authenticate, identifyToken, type AuthConfig, type Identity } from './auth.ts';
+import type { AccountInfo, SignInProvider } from '../../shared/api.ts';
 
 export type { AuthConfig } from './auth.ts';
 
-type Env = { Variables: { userId: string; locale: 'en' | 'tr' | undefined } };
+type Env = { Variables: { userId: string; identity: Identity; locale: 'en' | 'tr' | undefined } };
 
 /** M2: which budget a request draws from (per user, per minute). */
 function requestKind(method: string, path: string): 'action' | 'read' | 'join' | 'sync' | 'start' | 'write' {
@@ -43,6 +44,10 @@ const schemas = {
   lock: z.object({ locked: z.boolean() }),
   remove: z.object({ userId: z.string().min(1).max(80) }),
   rename: z.object({ displayName: z.string().min(1).max(40) }),
+  // W32-S: the guest file to fold into the caller's kept file (its own access token proves it is the caller's)
+  merge: z.object({ from: z.string().min(8).max(4096) }),
+  // W32-S: optional on DELETE /me: a fresh Sign in with Apple authorization code, so Apple's tokens are revoked too
+  erase: z.object({ appleAuthorizationCode: z.string().min(8).max(2048).optional() }),
   sync: z.object({ devGrant: z.boolean().optional() }),
   privacy: z.object({ analyticsOptOut: z.boolean() }),
   event: z.object({ name: z.string().min(1).max(40), props: z.record(z.string(), z.unknown()).optional() }),
@@ -132,9 +137,11 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
 
   app.use('*', async (c, next) => {
     if (c.req.method === 'OPTIONS' || c.req.path.endsWith('/health') || c.req.path.includes('/webhooks/')) return next();
-    const userId = await authenticateToken(c.req.header('authorization'), auth);
-    if (!userId) return c.json({ error: 'Sign in to continue.', code: 'unauthorized' }, 401);
+    const identity = await authenticate(c.req.header('authorization'), auth);
+    if (!identity) return c.json({ error: 'Sign in to continue.', code: 'unauthorized' }, 401);
+    const userId = identity.userId;
     c.set('userId', userId);
+    c.set('identity', identity);
     c.set('locale', localeFromHeader(c.req.header('accept-language')));
     await service.admit(userId, requestKind(c.req.method, c.req.path));
     return next();
@@ -145,10 +152,26 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
 
   app.get('/cases', async (c) => c.json(await service.listCases(uid(c), c.get('locale'))));
   app.put('/me/locale', async (c) => c.json(await service.setLocale(uid(c), (await body(c, schemas.locale)).locale)));
-  app.get('/me', async (c) => c.json(await service.profile(uid(c), c.get('locale'))));
+  // W32-S: the profile says how the file is kept (guest, or under Apple / Google), read from the caller's token
+  const account = (c: Context<Env>): AccountInfo => {
+    const i = c.get('identity');
+    return { anonymous: i.anonymous, providers: i.providers.filter((p): p is SignInProvider => p === 'apple' || p === 'google') };
+  };
+  app.get('/me', async (c) => c.json({ ...(await service.profile(uid(c), c.get('locale'))), account: account(c) }));
+  // W32-S: fold a guest file (this device's, before signing in) into the caller's kept file, then erase the guest.
+  // Only a guest file can be folded in: a kept file is never erased by someone holding one of its tokens.
+  app.post('/me/merge', async (c) => {
+    const from = await identifyToken((await body(c, schemas.merge)).from, auth);
+    if (!from) return c.json({ error: 'That file could not be confirmed. Sign in again.', code: 'unauthorized' }, 401);
+    if (!from.anonymous) return c.json({ error: 'Only a guest file can be brought along.', code: 'bad_request' }, 400);
+    if (from.userId === uid(c)) return c.json({ error: 'That is the same file.', code: 'bad_request' }, 400);
+    const r = await service.mergeAccount(uid(c), from.userId);
+    return c.json({ ...r, profile: { ...(await service.profile(uid(c), c.get('locale'))), account: account(c) } });
+  });
   app.put('/me', async (c) => c.json(await service.rename(uid(c), (await body(c, schemas.rename)).displayName)));
   // H6: erase the account (sessions, profile, quotas, analytics identity, sign-in identity where configured)
-  app.delete('/me', async (c) => c.json(await service.deleteAccount(uid(c))));
+  // W32-S: a linked Apple / Google identity goes with the auth user; an Apple authorization code also revokes Apple's tokens
+  app.delete('/me', async (c) => c.json(await service.deleteAccount(uid(c), await body(c, schemas.erase))));
   // W29-M: a copy of everything kept under this id (GDPR access / portability)
   app.get('/me/export', async (c) => c.json(await service.exportData(uid(c))));
   app.post('/me/entitlement/sync', async (c) => c.json(await service.syncEntitlement(uid(c), await body(c, schemas.sync))));

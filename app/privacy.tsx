@@ -45,6 +45,7 @@ export default function Privacy() {
     <Screen texture="desk">
       <TopBar title={t('privacy.title')} />
       <T v="bodyDim">{t('privacy.intro')}</T>
+      <T v="bodyDim" style={{ marginTop: space.md }}>{t('privacy.sealed')}</T>
       {block('privacy.store.title', 'privacy.store.text')}
       {block('privacy.who.title', 'privacy.who.text')}
       {block('privacy.keep.title', 'privacy.keep.text')}

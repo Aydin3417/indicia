@@ -92,6 +92,11 @@ const revenueCat: Store = {
       return { ok: false, failure: classifyStoreError(e) };
     }
   },
+  async sync() {
+    // W32-S: syncPurchases never shows a sheet; with "Transfer to new App User ID" it moves an active subscription to the
+    // id logged in above (the kept file just opened on this device)
+    await Purchases.syncPurchases().catch(() => undefined);
+  },
   async manageUrl() {
     try {
       const info = await Purchases.getCustomerInfo();

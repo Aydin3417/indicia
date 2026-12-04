@@ -16,6 +16,7 @@ import { hydrateAssistLevel } from '../src/state/assist';
 import { ReminderTaps } from '../src/notify/reminder';
 import { Crash } from '../src/components/Crash';
 import { FlightHost } from '../src/feel/flight';
+import { KeepFileChoiceHost } from '../src/features/account/KeepFile';
 
 /** W19-R: a render error shows a recover screen, never a white page (expo-router picks this export up). */
 export const ErrorBoundary = Crash;
@@ -62,6 +63,8 @@ export default function Root() {
         {/* W28-S: objects that travel between places (case cover, suspect portrait, evidence) fly above every screen */}
         <FlightHost />
         <Toasts />
+        {/* W32-S: the "two files" choice when a sign-in finds a sealed file (renders nothing until then) */}
+        <KeepFileChoiceHost />
         {/* wave 13: a tapped "next cold case" reminder opens /daily (renders nothing; a no-op on the web) */}
         <ReminderTaps />
       </SafeAreaProvider>

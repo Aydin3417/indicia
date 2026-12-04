@@ -14,6 +14,9 @@ type Persisted = {
   dailyReminder: boolean;
   /** the in-app "want a reminder?" card was answered (either way); after that only Settings offers it */
   reminderAsked: boolean;
+  /** W32-S: the one "seal your file" prompt after the first real case was answered (either way); after that only
+   *  Settings and the dossier offer it */
+  keepFileAsked: boolean;
 };
 
 interface Prefs extends Persisted {
@@ -25,7 +28,7 @@ interface Prefs extends Persisted {
 }
 
 const KEY = 'indicia.prefs.v1';
-const keys: (keyof Persisted)[] = ['onboarded', 'haptics', 'idleAssist', 'briefed', 'coached', 'dailyReminder', 'reminderAsked'];
+const keys: (keyof Persisted)[] = ['onboarded', 'haptics', 'idleAssist', 'briefed', 'coached', 'dailyReminder', 'reminderAsked', 'keepFileAsked'];
 
 export const usePrefs = create<Prefs>((set, get) => {
   const save = () => {
@@ -42,6 +45,7 @@ export const usePrefs = create<Prefs>((set, get) => {
     coached: [],
     dailyReminder: false,
     reminderAsked: false,
+    keepFileAsked: false,
     hydrate: async () => {
       try {
         const raw = await AsyncStorage.getItem(KEY);

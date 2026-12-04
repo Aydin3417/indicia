@@ -27,6 +27,10 @@ import { PlusShelfCard } from '../../src/features/ftue/PlusShelf';
 import { firstNight, showPlusShelf } from '../../src/features/ftue/ftue';
 import { FirstNightNote } from '../../src/features/ftue/FirstNight';
 import { Signature } from '../../src/features/career/Career';
+import { KeepFilePrompt } from '../../src/features/account/KeepFile';
+import { useAccount } from '../../src/features/account/state';
+import { shouldPrompt } from '../../src/features/account/flow';
+import { usePrefs } from '../../src/state/prefs';
 import { color, font, material, radius, space } from '../../src/theme/tokens';
 import { useMusic } from '../../src/sound/music';
 import { sound } from '../../src/sound';
@@ -42,6 +46,10 @@ export default function Headquarters() {
   const [w, setW] = useState(343);
   const [open, setOpen] = useState<'join' | 'orders' | null>(null);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+  // W32-S: how the file is kept, for the one "seal your file" prompt
+  const keepFileAsked = usePrefs((x) => x.keepFileAsked);
+  const { ready: accountReady, offered, account, hydrate: hydrateAccount } = useAccount();
+  useEffect(() => { hydrateAccount().catch(() => undefined); }, [hydrateAccount]);
   // W23-A: the theme once per launch, when the desk has sat still a few seconds (src/sound/music.ts)
   useMusic('theme', { delayMs: 4000, once: true });
   // W27-A: the office's quiet room tone under HQ (the ambience switch governs it); a case's own rooms take over on the desk
@@ -81,6 +89,11 @@ export default function Headquarters() {
   // W29-F: from the tutorial's verdict until a real case is opened, the Chief's note says what comes next (and carries
   // the one offer of a morning note). It stands in for the roster and the daily slip, which it lists itself.
   const night = firstNight(cases, daily ? { status: daily.view.play.status, played: daily.view.streak.played } : null);
+  // W32-S: once, after the first real case closes (never in the tutorial's first night): offer to seal the file
+  const keepPrompt = !night && shouldPrompt({
+    profile, tutorialIds: cases.filter((c) => c.tutorial).map((c) => c.id), answered: keepFileAsked,
+    available: accountReady && offered.length > 0 && !(account && !account.anonymous),
+  });
   const tutorial = night ? cases.find((c) => c.tutorial) : undefined;
 
   return (
@@ -132,6 +145,7 @@ export default function Headquarters() {
             </PaperSlip>
           </Appear>
         ) : null}
+        {keepPrompt ? <Appear delay={100} style={{ marginBottom: space.lg }}><KeepFilePrompt /></Appear> : null}
         {dailyFirst && !night ? <Appear delay={120}><HqDailyCard daily={daily} first /></Appear> : null}
         {featured ? (
           <Appear delay={dailyFirst && !night ? 220 : 120}>
