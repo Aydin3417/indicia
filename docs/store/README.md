@@ -6,13 +6,19 @@ script. When the UI changes, rebuild the screenshots; nothing here is hand-edite
 | Path | What |
 |---|---|
 | `copy.en.md`, `copy.tr.md` | Name, subtitle, promotional text, description, keyword field (with the reasoning), Play short description, screenshot headlines |
-| `shots/<lang>/ios-67/01-…06-*.jpg` | App Store, iPhone 6.7" (1290×2796). Upload in this order. |
+| `PRIVACY_ANSWERS.md` | App Privacy label, Play Data safety, age rating, export compliance, the iPad decision |
+| `release/splash-preview.jpg` | The launch screen as a phone shows it (review only; `scripts/store/icons.py` writes it) |
+| `shots/<lang>/ios-67/01-…06-*.jpg` | App Store, iPhone 6.9" slot (1290×2796 is one of its accepted sizes). Upload in this order. |
 | `shots/<lang>/play/01-…06-*.jpg` | Google Play phone (1080×1920) |
 | `shots/<lang>/_sheet.jpg` | Contact sheet, for review only (do not upload) |
 | `raw/<lang>/*.png` | The bare in-game captures (430×932 pt @3x) the shots are made from (git-ignored; step 1 recreates them) |
 | `../../scripts/store/capture.ts` | Step 1: plays the cases through the API and captures the screens |
 | `../../scripts/store/compose.py` | Step 2: backdrop, wordmark, headline, phone frame |
 | `../../scripts/store/cdp.ts` | The small Chrome DevTools driver step 1 uses (no Playwright package needed) |
+| `../../scripts/store/icons.py` | Android adaptive foreground + themed (monochrome) icon and the splash wordmark, from `assets/art/icon/icon-1024.png` |
+| `../../public/privacy.html`, `terms.html`, `support.html` | The legal and support pages the listings link to (EN + TR, owner fills the `[[…]]` fields) |
+
+Last rebuilt: W29 (4 Dec 2026), from the W27–W28 look (paper desk, card slam, drawn line-up, Plus case art).
 
 ## The six screenshots
 
@@ -22,7 +28,7 @@ list on the subscription page (covers, kind, difficulty, length and the catalogu
 
 | # | Screen and state | EN headline | TR headline |
 |---|---|---|---|
-| 1 | Kessler: interview with Leo Brandt (a suspect, not the culprit), the moment his "home all evening" breaks against his bicycle's tracks (CRACKED stamp over the portrait, caught at full ink) | Every lie leaves a mark. | Yalanı yüzüne vur. |
+| 1 | Kessler: interview with Leo Brandt (a suspect, not the culprit), the moment his "home all evening" breaks against his bicycle's tracks (the presented card slammed over the portrait with the CRACKED stamp, caught at full ink) | Every lie leaves a mark. | Yalanı yüzüne vur. |
 | 2 | The Voicemail: the cottage in the dark, zoomed in, torch beam held on the stair top (tone lifted by `LIFT` in compose.py so it reads as a thumbnail) | Search the dark. | Karanlıkta iz sür. |
 | 3 | Kessler: the Case Board at the end of day one, panned onto Miriam and Leo, Leo's cracked statement and his said-cards | Pull every thread. | Bütün ipler sende. |
 | 4 | The Voicemail: "the fall" (how it happened, not who) filed from a full draft, the stamp landing | No hunches. Only proof. | Tahmin yok, kanıt var. |
@@ -83,7 +89,8 @@ Options for `capture.ts`:
 How it reaches the states: the API runs in-process with dev auth, every shot gets its own fresh player with Plus, and
 the case's authored ideal path (`def.v2.idealPath`, the one `validate:cases` proves) is replayed over HTTP up to the
 step the shot needs. The browser is then seeded through `localStorage` (dev token, language, onboarded, coach marks
-seen, briefing read, sound off) and opened on the route. Shots 1 and 4 act through the real UI (the present in the
+seen, briefing read, sound off) and opened on the route. Shot 1 is rebuilt for W27-D's card slam: the CRACKED stamp now lands on the presented card, which lifts with it about
+0.9 s later, so `STORE_LIE_MS` defaults to 120. Shots 1 and 4 act through the real UI (the present in the
 interview; filing a deduction from a seeded draft) so the stamps are on screen; shot 1 is taken inside the shot, the
 moment the stamp is at full ink. Shot 5 taps "Choose the accused" to reach the line-up and stops there. Shot 6 hides
 the dashed "Development build" note, which only the test store shows (a shipped build never has it). Nothing in `app/` or `src/` has a capture hook; if a screen's text or test ids
@@ -93,8 +100,9 @@ Everything the script starts (API, Metro and its workers, Chromium) is stopped w
 
 ## Store specifics
 
-- App Store accepts the 6.7" set for every iPhone size; a 6.5" (1284×2778) set is not needed. iPad: the game has
-  no iPad layout, so do not tick iPad.
+- App Store: upload the set in the 6.9" iPhone slot (1290×2796 is accepted there); Apple scales it down for every
+  smaller iPhone, so no 6.5" or 5.5" set is needed. iPad: `ios.supportsTablet` is false (no iPad layout, see
+  `PRIVACY_ANSWERS.md`), so App Store Connect asks for no iPad screenshots.
 - Play: 2 to 8 phone screenshots, 16:9 or 9:16, min 320 px; these are 1080×1920 JPEG (quality 92, no alpha). App Store takes JPEG too.
 - Play also needs the 1024×500 feature graphic (`shots/<lang>/play/feature-1024x500.jpg`) and a 512×512 icon
   (`assets/art/icon/icon-512.png`).

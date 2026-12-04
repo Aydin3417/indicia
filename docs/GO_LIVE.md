@@ -134,15 +134,22 @@ the cases are no longer validated per isolate.
 
 ## 6. App build (EAS)
 
-1. `eas init`, then add `eas.json` with development, preview and production profiles. Not in the repo yet.
-2. For the preview and production profiles, set:
+`eas.json` is in the repo (W29-R): development / preview / production profiles, each reading its own EAS environment
+(`development`, `preview`, `production`), version numbers kept remotely (`appVersionSource: remote`, production
+`autoIncrement`). The full order of steps, with the exact `eas env:create` commands, is `docs/RELEASE_CHECKLIST.md`.
+
+1. `eas init` (links the project and writes `extra.eas.projectId`; commit that change).
+2. Create the variables in the **preview** and **production** EAS environments (never in the repo):
    - `EXPO_PUBLIC_API_URL=https://<ref>.supabase.co/functions/v1/api`
    - `EXPO_PUBLIC_SUPABASE_URL=https://<ref>.supabase.co`
    - `EXPO_PUBLIC_SUPABASE_ANON_KEY=<anon>`
-   - `EXPO_PUBLIC_REVENUECAT_IOS_KEY`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`
+   - `EXPO_PUBLIC_REVENUECAT_IOS_KEY` (`appl_…`), `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` (`goog_…`)
+   - `EXPO_PUBLIC_SHARE_URL=https://<your web domain>`
 3. `app.config.js` refuses a non-development EAS build (or `INDICIA_RELEASE=1 npx expo export`) when the API or Supabase
-   variables are missing, or when the API points at localhost.
-4. `eas build --profile development` first. Expo Go cannot run `react-native-purchases`.
+   variables are missing, or when the API points at localhost. A **production** build is also refused without the
+   RevenueCat key for its platform and the share URL, or with a RevenueCat `test_`/`sk_` key.
+4. A development build needs `expo-dev-client`, which is not installed yet (`npx expo install expo-dev-client`).
+   Expo Go cannot run `react-native-purchases`. Until then, test on devices with the **preview** profile.
 
 ## 7. Before inviting testers
 
@@ -160,11 +167,11 @@ the cases are no longer validated per isolate.
       `EXPO_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321` and the local anon key.
 - [ ] Concurrency in the real database: two devices in one co-op room tapping at once. Both actions must show up.
       Edge logs may show a `RevConflict` retry, which is fine; a 409 `busy` should be rare.
-- [ ] Account deletion: Settings → delete account. The UI button is not built yet; until then use
-      `curl -X DELETE …/api/me` with the player's token. Check that the user is gone from Authentication → Users, and
+- [ ] Account deletion: Settings → "Delete my account and data" (built in wave 10, `app/settings.tsx`). Check that the user is gone from Authentication → Users, and
       that their rows are gone.
 - [ ] `select * from ai_cost_daily` and the Edge logs (cold-start CPU, p95 latency) after the first day.
-- [ ] The privacy policy names Supabase (EU) and Mixpanel (EU), and says how deletion works.
+- [ ] The privacy policy names Supabase (EU) and Mixpanel (EU), and says how deletion works: the draft is
+      `public/privacy.html` (fill the `[[…]]` fields).
 
 ## Every later release
 

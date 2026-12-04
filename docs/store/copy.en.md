@@ -88,6 +88,42 @@ Subscriptions renew automatically until cancelled in your App Store or Google Pl
 Before you paste: confirm "No ads" still holds in the build you ship (true at `29d4d13`: no ad SDK in
 `package.json`), and that the free/Plus list matches the live catalogue. The case lengths in days are `v2.days`.
 
+## What's New (version 1.0.0, both stores; Play calls it "Release notes", 500)
+
+> The first edition. Eight cases on the desk, three of them free to the end, and a fresh cold case every day. Bring a
+> torch. (122)
+
+Later releases: one line per change a player can see, in the game's voice, never a case's solution. Example for a
+new case: "New in Plus: <title>. <catalogue tagline>"
+
+## App Review notes (App Store Connect → App Review Information)
+
+```
+No sign-in is needed: the game creates an anonymous player on first launch.
+Detective Plus (auto-renewing subscription) opens from any locked case in the case list and from the plan badge on the HQ screen. Prices come
+from the App Store. Restore purchases is on the same screen. Use a Sandbox account to test.
+Account deletion: Settings → "Delete my account and data".
+The game is fully playable in English and Turkish (follows the device language; Settings to switch).
+Suggested path to see the core loop (about 10 minutes): play "First Watch", the tutorial.
+```
+
+Demo account: none needed (leave "Sign-in required" unticked).
+
+## URLs (owner fills the domain; the web build serves these pages from `public/`)
+
+| Field | Value |
+|---|---|
+| Privacy Policy URL (both stores, required) | `https://[[YOUR DOMAIN]]/privacy.html` |
+| Support URL (App Store, required) | `https://[[YOUR DOMAIN]]/support.html` |
+| Marketing URL (App Store, optional) | `https://[[YOUR DOMAIN]]/` |
+| Terms of Use (EULA) link in the description or the EULA field | Apple's standard EULA is used; `https://[[YOUR DOMAIN]]/terms.html` adds the subscription terms. Apple asks for a Terms of Use link in the description or metadata of apps with subscriptions: add the line below at the end of the description before submitting. |
+
+Description footer to add once the domain is live:
+
+```
+Terms of Use: https://[[YOUR DOMAIN]]/terms.html · Privacy Policy: https://[[YOUR DOMAIN]]/privacy.html
+```
+
 ## Keywords (App Store, 100, comma-separated, no spaces)
 
 ```
