@@ -1,8 +1,10 @@
 // W22: the cork under the board and the red thread over it. One SVG each: the cork (a seeded speckle pattern, a lamp
 // pool and a vignette) and the strings (sagging thread from pin to pin, then brass pins on top of everything).
-import { memo, useMemo } from 'react';
+import { memo, useEffect, useMemo } from 'react';
 import { StyleSheet } from 'react-native';
 import Svg, { Circle, Defs, G as SvgG, Path, Pattern, RadialGradient, Rect, Stop, Ellipse } from 'react-native-svg';
+import Animated, { useAnimatedProps, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import { useReduceMotion } from '../../feel/juice';
 import type { Board, BoardCard, BoardLink } from './model';
 import { hash } from './model';
 
@@ -64,15 +66,43 @@ export function pinOf(c: BoardCard): [number, number] {
   return [c.x + c.w / 2 + n, c.y + 8];
 }
 
-/** Thread sags under its own weight: a quadratic curve dropping with the span. */
-function threadPath(a: [number, number], b: [number, number]): string {
+/** Thread sags under its own weight: a quadratic curve dropping with the span. `k` scales the sag (1 = at rest). */
+function threadPath(a: [number, number], b: [number, number], k = 1): string {
+  'worklet';
   const dx = b[0] - a[0];
   const dy = b[1] - a[1];
   const d = Math.hypot(dx, dy);
-  const sag = Math.min(90, 10 + d * 0.11);
+  const sag = Math.min(90, 10 + d * 0.11) * k;
   const mx = (a[0] + b[0]) / 2;
   const my = (a[1] + b[1]) / 2 + sag;
   return `M${a[0].toFixed(1)},${a[1].toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${b[0].toFixed(1)},${b[1].toFixed(1)}`;
+}
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+
+/**
+ * W27-C: a string that has just been tied: it goes on taut (straight, pin to pin), is let go and twangs, sagging past
+ * its rest, bouncing back and settling. Reduce motion: drawn at rest. Only new links play it, once.
+ */
+function TwangStrand({ a, b, delay, stroke, width, opacity }: { a: [number, number]; b: [number, number]; delay: number; stroke: string; width: number; opacity: number }) {
+  const reduce = useReduceMotion();
+  const k = useSharedValue(reduce ? 1 : 0);
+  const o = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => {
+    if (reduce) return;
+    o.value = withDelay(delay, withTiming(1, { duration: 120 }));
+    k.value = withDelay(delay + 90, withSpring(1, { damping: 4.5, stiffness: 170, mass: 0.7 }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const ax = a[0]; const ay = a[1]; const bx = b[0]; const by = b[1];
+  const line = useAnimatedProps(() => ({ d: threadPath([ax, ay], [bx, by], k.value), opacity: o.value }));
+  const shade = useAnimatedProps(() => ({ d: threadPath([ax, ay], [bx, by], k.value), opacity: o.value }));
+  return (
+    <SvgG opacity={opacity}>
+      <AnimatedPath animatedProps={shade} stroke={ink.threadShadow} strokeWidth={width + 0.8} fill="none" transform="translate(1.5,3)" />
+      <AnimatedPath animatedProps={line} stroke={stroke} strokeWidth={width} fill="none" strokeLinecap="round" />
+    </SvgG>
+  );
 }
 
 /**
@@ -80,8 +110,10 @@ function threadPath(a: [number, number], b: [number, number]): string {
  * covers a word. `over` (drawn above the cards): only the strings the player is looking at (focus / a tapped card),
  * brought to the front, and every pin.
  */
-export const StringsLayer = memo(function StringsLayer({ board, lit, dimmed, layer }: {
+export const StringsLayer = memo(function StringsLayer({ board, lit, dimmed, layer, twang }: {
   board: Board;
+  /** W27-C: links tied since the board was last seen, with when they twang (ms); under layer only */
+  twang?: Map<string, number>;
   layer: 'under' | 'over';
   /** links to draw bright (focus / selection); null = everything normal */
   lit: Set<string> | null;
@@ -104,6 +136,8 @@ export const StringsLayer = memo(function StringsLayer({ board, lit, dimmed, lay
     const on = !lit || lit.has(l.id);
     const op = layer === 'over' ? (l.auto ? 0.8 : 1) : on ? (l.auto ? 0.7 : 0.95) : 0.12;
     const w = l.auto ? 1.3 : 2;
+    const tw = layer === 'under' ? twang?.get(l.id) : undefined;
+    if (tw !== undefined) return <TwangStrand key={l.id} a={pinOf(a)} b={pinOf(b)} delay={tw} stroke={l.auto ? ink.threadAuto : ink.thread} width={w} opacity={op} />;
     return (
       <SvgG key={l.id} opacity={op}>
         <Path d={d} stroke={ink.threadShadow} strokeWidth={w + 0.8} fill="none" transform="translate(1.5,3)" />

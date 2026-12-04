@@ -1,23 +1,29 @@
 // The notebook: facts (grouped by person / time / source), evidence documents with collectable phrases,
 // and people. In `pick` mode every fact / evidence / person row is a choice for `onPick` (the finale,
 // the interview's "present" and the deduction book use it as their picker).
+//
+// W27-C: drawn as a notebook, not a list. Findings are lines written on a ruled page (times in the margin, a red
+// pencil tick for anything new, the source as a reference mark), people are divider tabs down the page's right edge,
+// evidence sits in sealed bags with a printed label, a document opens as the object on its index card over the typed
+// document itself, and the pickers become a drawer of index cards (the picked one lifts).
 import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import Animated, { Easing, FadeOut, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { itemArt, itemMotif, altOf } from '../../art';
 import { DrawnItem } from '../../art/fallback';
-import { FaceCrop, useArtReady } from '../../art/components';
+import { FaceCrop, Textured, useArtReady } from '../../art/components';
 import { useCoachAnchor, useCollapseOnScroll } from '../desk/chrome';
+import type { ChipType, ChipView, EvidenceV2View, FactView, InvestigationView, Segment } from '../../../shared/api';
+import { color, font, space } from '../../theme/tokens';
+import { Btn, LangRoot, Rise, feel, fmt } from '../deduction/kit';
+import { isOk, type Act, type Translate } from '../deduction/types';
+import { playSound } from '../../sound';
+import { InkStamp, useReduceMotion } from '../../feel/juice';
+import { DividerTab, EvidenceBag, LINE, MARGIN_X, MarginTick, NoteTabs, PencilChoice, RuledPage, TAB_OUT, sheet } from './Paper';
 
 /** an index card's paper: the evidence drawings' own ground colour (median of the 37 evidence, document and lab drawings' top band: 248 / 242 / 230), so the
  * drawing and the card read as one sheet with no lighter or darker square around the drawing (ui.md D3) */
 const CARD_PAPER = '#F8F2E6';
-import type { ChipType, ChipView, EvidenceV2View, FactView, InvestigationView, Segment } from '../../../shared/api';
-import { color, font, radius, space } from '../../theme/tokens';
-import { Btn, Eyebrow, LangRoot, MoreText, NewDot, Rise, feel, fmt } from '../deduction/kit';
-import { isOk, type Act, type Translate } from '../deduction/types';
-import { playSound } from '../../sound';
-import Animated, { FadeOut } from 'react-native-reanimated';
-import { InkStamp } from '../../feel/juice';
 
 export type NotebookTab = 'facts' | 'evidence' | 'people';
 
@@ -52,6 +58,9 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
   const [tab, setTab] = useState<NotebookTab>(tabs.includes(initialTab) ? initialTab : tabs[0] ?? 'facts');
   const [person, setPerson] = useState<string | null>(null);
   const [doc, setDoc] = useState<string | null>(null);
+  // W27-C: the picker's last choice lifts out of the drawer (the sheet around it shows what it will present)
+  const [picked, setPicked] = useState<string | null>(null);
+  const pick = onPick ? (c: ChipView) => { setPicked(`${c.type}:${c.id}`); onPick(c); } : undefined;
   useEffect(() => {
     if (openDoc && view.notebook.evidence.some((e) => e.id === openDoc.id)) { setTab('evidence'); setDoc(openDoc.id); }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -63,7 +72,7 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
   const evidence = doc ? view.notebook.evidence.find((e) => e.id === doc) : undefined;
   if (evidence) opened.add(readKey(view, evidence.id));
   if (evidence) {
-    return <LangRoot lang={view.locale}><DocumentReader view={view} ev={evidence} act={act} t={t} onBack={() => setDoc(null)} onPick={picking && accept.includes('evidence') ? onPick : undefined} /></LangRoot>;
+    return <LangRoot lang={view.locale}><DocumentReader view={view} ev={evidence} act={act} t={t} onBack={() => setDoc(null)} onPick={picking && accept.includes('evidence') ? pick : undefined} /></LangRoot>;
   }
 
   const counts: Record<NotebookTab, number> = {
@@ -77,53 +86,70 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
     people: 0,
   };
 
-  return (
-    <LangRoot lang={view.locale} style={embedded ? { flex: 0 } : null}>
-      <View style={s.tabs} accessibilityRole="tablist">
-        {tabs.map((tb) => (
-          <Pressable
-            key={tb}
-            ref={tb === 'evidence' ? evTabRef : undefined}
-            onPress={() => { feel('light'); setTab(tb); }}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: tab === tb }}
-            style={[s.tab, tab === tb && s.tabOn]}
-          >
-            <Text style={[s.tabText, tab === tb && { color: color.text }]}>{t(`notebook.tab.${tb}`)}</Text>
-            <Text style={[s.tabCount, newCounts[tb] ? { color: color.burgundyBright } : null]}>{newCounts[tb] ? `+${newCounts[tb]}` : counts[tb]}</Text>
-          </Pressable>
-        ))}
+  const body = (
+    <>
+      <View style={n.tabsRow}>
+        <NoteTabs
+          tabs={tabs}
+          value={tab}
+          onChange={(tb) => { feel('light'); if (tb !== tab) playSound('page'); setTab(tb); }}
+          label={(tb) => t(`notebook.tab.${tb}`)}
+          count={(tb) => counts[tb]}
+          badge={(tb) => newCounts[tb]}
+          anchor={{ tab: 'evidence', ref: evTabRef }}
+        />
       </View>
-      {picking ? <Text style={s.pickHint}>{t('notebook.pickHint')}</Text> : null}
-      <Scroller embedded={embedded}>
+      <Scroller embedded={embedded} tab={tab}>
         {tab === 'facts' ? (
-          <Facts view={view} act={act} t={t} person={person} setPerson={setPerson} onPick={picking && accept.includes('fact') ? onPick : undefined} />
+          picking ? <FactDrawer view={view} t={t} picked={picked} onPick={accept.includes('fact') ? pick : undefined} />
+            : <Facts view={view} act={act} t={t} person={person} setPerson={setPerson} />
         ) : tab === 'evidence' ? (
-          <EvidenceList view={view} act={act} t={t} onOpen={setDoc} onPick={picking && accept.includes('evidence') ? onPick : undefined} />
+          <EvidenceList view={view} act={act} t={t} onOpen={setDoc} picked={picked} onPick={picking && accept.includes('evidence') ? pick : undefined} />
         ) : (
-          <People view={view} t={t} onPick={picking && accept.includes('person') ? onPick : undefined} onFilter={(id) => { setPerson(id); setTab('facts'); }} />
+          <People view={view} t={t} picked={picked} onPick={picking && accept.includes('person') ? pick : undefined} onFilter={(id) => { setPerson(id); setTab('facts'); }} />
         )}
       </Scroller>
+    </>
+  );
+
+  return (
+    <LangRoot lang={view.locale} style={embedded ? { flex: 0 } : null}>
+      {embedded ? body : <Textured name="desk" opacity={0.55} tint="#17140F" style={{ flex: 1 }}>{body}</Textured>}
     </LangRoot>
   );
 }
 
-function Scroller({ embedded, children }: { embedded?: boolean; children: ReactNode }) {
+function Scroller({ embedded, tab, children }: { embedded?: boolean; tab: NotebookTab; children: ReactNode }) {
   // on the desk tab, scrolling down folds the strip (wave 10); harmless in the pickers, where there is no strip
   const onScroll = useCollapseOnScroll();
-  if (embedded) return <View style={s.page}>{children}</View>;
-  return <ScrollView contentContainerStyle={s.page} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={32}>{children}</ScrollView>;
+  const pad = tab === 'facts' ? n.pageFacts : n.page;
+  if (embedded) return <View style={pad}>{children}</View>;
+  return <ScrollView contentContainerStyle={pad} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" onScroll={onScroll} scrollEventThrottle={32}>{children}</ScrollView>;
 }
 
-// ─────────────────────────────────────────────────────────── facts
+/** the reference mark after a finding: the exhibit number when it came from one, else the kind of source */
+function refMark(view: InvestigationView, f: FactView, t: Translate): string {
+  const ref = f.source.ref;
+  if (ref) {
+    const ev = view.notebook.evidence.find((e) => e.id === ref);
+    if (ev) return ev.code;
+  }
+  if (f.source.type === 'document') {
+    const ev = view.notebook.evidence.find((e) => e.name === f.source.label);
+    if (ev) return ev.code;
+  }
+  return t(`notebook.ref.${f.source.type}`);
+}
 
-function Facts({ view, act, t, person, setPerson, onPick }: {
-  view: InvestigationView; act: Act; t: Translate; person: string | null; setPerson: (p: string | null) => void; onPick?: (c: ChipView) => void;
+// ─────────────────────────────────────────────────────────── facts (browse): the ruled page
+
+function Facts({ view, act, t, person, setPerson }: {
+  view: InvestigationView; act: Act; t: Translate; person: string | null; setPerson: (p: string | null) => void;
 }) {
   const [group, setGroup] = useState<GroupBy>('person');
   const names = useMemo(() => new Map(view.chips.people.map((p) => [p.id, p.label] as const)), [view.chips.people]);
   const facts = person ? view.notebook.facts.filter((f) => f.about.includes(person)) : view.notebook.facts;
-  const withFacts = view.chips.people.filter((p) => view.notebook.facts.some((f) => f.about.includes(p.id)));
+  const order = useMemo(() => new Map(view.chips.people.map((p, i) => [p.id, i] as const)), [view.chips.people]);
 
   const groups = useMemo(() => {
     const out: { key: string; title: string; facts: FactView[] }[] = [];
@@ -145,35 +171,133 @@ function Facts({ view, act, t, person, setPerson, onPick }: {
       }
       out.sort((a, b) => (a.key === '_' ? 1 : b.key === '_' ? -1 : 0));
     }
-    // new ones first inside each group
-    for (const g of out) g.facts.sort((a, b) => Number(b.isNew) - Number(a.isNew));
+    // new ones first inside each group (except on the clock, where the order is the point)
+    if (group !== 'time') for (const g of out) g.facts.sort((a, b) => Number(b.isNew) - Number(a.isNew));
     return out;
   }, [facts, group, names, person, t]);
 
+  const toggle = (id: string) => { feel('light'); playSound('page'); setPerson(person === id ? null : id); };
+
   return (
-    <View>
-      <View style={s.groupRow}>
-        <Eyebrow>{t('notebook.groupBy')}</Eyebrow>
+    <RuledPage>
+      {/* sort marks: pencilled words at the top of the page, the chosen one ringed */}
+      <View style={n.sortRow}>
+        <Text style={n.sortLabel}>{t('notebook.sortBy')}</Text>
         {(['person', 'time', 'source'] as GroupBy[]).map((g) => (
-          <Pressable key={g} onPress={() => { feel('light'); setGroup(g); }} accessibilityRole="button" accessibilityState={{ selected: group === g }} style={[s.mini, group === g && s.miniOn]}>
-            <Text style={[s.miniText, group === g && { color: color.text }]}>{t(`notebook.group.${g}`)}</Text>
-          </Pressable>
+          <PencilChoice key={g} label={t(`notebook.group.${g}`)} on={group === g} onPress={() => { feel('light'); setGroup(g); }} />
         ))}
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.pills}>
-        <Pill label={t('notebook.everyone')} on={!person} onPress={() => setPerson(null)} />
-        {withFacts.map((p) => <Pill key={p.id} label={p.label} on={person === p.id} onPress={() => setPerson(person === p.id ? null : p.id)} />)}
-      </ScrollView>
+      {person ? (
+        <View style={n.onlyRow}>
+          <Text style={n.onlyText} numberOfLines={1}>{fmt(t('notebook.onlyPerson'), { name: names.get(person) ?? person })}</Text>
+          <Pressable onPress={() => { feel('light'); setPerson(null); }} hitSlop={10} accessibilityRole="button" style={n.onlyAll}>
+            <Text style={n.onlyAllText}>{t('notebook.showEveryone')}</Text>
+          </Pressable>
+        </View>
+      ) : null}
 
-      {facts.length === 0 ? <Text style={s.empty}>{person ? t('notebook.noFactsPerson') : t('notebook.noFacts')}</Text> : null}
+      {facts.length === 0 ? <Text style={n.emptyLine}>{person ? t('notebook.noFactsPerson') : t('notebook.noFacts')}</Text> : null}
+      {groups.map((g, gi) => {
+        const pid = group === 'person' && g.key !== '_' ? g.key : null;
+        return (
+          <View key={g.key}>
+            <View style={n.groupHead}>
+              <Text style={[n.groupTitle, pid ? n.groupTitlePerson : null]} numberOfLines={1}>{g.title}</Text>
+              {pid ? (
+                <DividerTab
+                  name={(names.get(pid) ?? pid).split(' ')[0]}
+                  index={order.get(pid) ?? gi}
+                  on={person === pid}
+                  top={LINE * 0.5}
+                  onPress={() => toggle(pid)}
+                  a11y={fmt(t(person === pid ? 'notebook.dividerAllA11y' : 'notebook.dividerA11y'), { name: names.get(pid) ?? pid })}
+                />
+              ) : null}
+            </View>
+            {g.facts.map((f, i) => <FactLine key={f.id} f={f} view={view} t={t} act={act} delay={Math.min(i, 8) * 30} />)}
+          </View>
+        );
+      })}
+      <View style={{ height: LINE * 2 }} />
+    </RuledPage>
+  );
+}
+
+/** One finding written on the page: the time (or a dash) in the margin, a red tick if new, the line, its reference. */
+function FactLine({ f, view, t, act, delay }: { f: FactView; view: InvestigationView; t: Translate; act: Act; delay: number }) {
+  const ref = refMark(view, f, t);
+  const meta = `${t(`notebook.source.${f.source.type}`)} · ${f.source.label} · ${fmt(t('notebook.foundAt'), { day: f.found.day, time: f.found.label })}`;
+  return (
+    <Ink delay={delay}>
+      <View style={n.line} accessible accessibilityLabel={`${f.isNew ? `${t('notebook.new')}. ` : ''}${f.time ? `${f.time}. ` : ''}${f.text} (${meta})`}>
+        <View style={n.marginCol}>
+          {f.isNew ? <View style={n.tick}><MarginTick delay={delay + 200} /></View> : null}
+          {f.time ? <Text style={n.time}>{f.time}</Text> : <Text style={n.dash}>–</Text>}
+        </View>
+        <Text style={[n.lineText, f.private && n.lineTextPrivate]}>
+          {f.text}
+          <Text style={n.ref}>{'  '}{ref}</Text>
+        </Text>
+      </View>
+      {f.private ? <View style={n.privLine}><PrivateMark id={f.id} act={act} t={t} /></View> : null}
+    </Ink>
+  );
+}
+
+/** A line being written: fades in with a tiny settle (none with reduce motion). */
+function Ink({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => { if (!reduce) p.value = withDelay(delay, withTiming(1, { duration: 300, easing: Easing.out(Easing.cubic) })); }, [delay, p, reduce]);
+  const st = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ translateX: (1 - p.value) * -4 }] }));
+  return <Animated.View style={st}>{children}</Animated.View>;
+}
+
+// ─────────────────────────────────────────────────────────── facts (pick): the card drawer
+
+/**
+ * The picker: the notebook's findings as a drawer of index cards, filed under each person's divider, the newest at
+ * the front. A tap pulls the card up out of the drawer (it lifts and tilts); the sheet around it shows what will be
+ * presented and asks to confirm.
+ */
+function FactDrawer({ view, t, picked, onPick }: { view: InvestigationView; t: Translate; picked: string | null; onPick?: (c: ChipView) => void }) {
+  const [person, setPerson] = useState<string | null>(null);
+  const names = useMemo(() => new Map(view.chips.people.map((p) => [p.id, p.label] as const)), [view.chips.people]);
+  const withFacts = view.chips.people.filter((p) => view.notebook.facts.some((f) => f.about.includes(p.id) && !f.private));
+  const facts = view.notebook.facts.filter((f) => !f.private && (!person || f.about.includes(person)));
+  const groups = useMemo(() => {
+    const out: { key: string; title: string; facts: FactView[] }[] = [];
+    for (const f of facts) {
+      const k = person ?? f.about[0] ?? '_';
+      let g = out.find((x) => x.key === k);
+      if (!g) { g = { key: k, title: k === '_' ? t('notebook.group.general') : names.get(k) ?? k, facts: [] }; out.push(g); }
+      g.facts.push(f);
+    }
+    out.sort((a, b) => (a.key === '_' ? 1 : b.key === '_' ? -1 : 0));
+    return out;
+  }, [facts, names, person, t]);
+  return (
+    <View>
+      <Text style={n.pickHint}>{t('notebook.pickHint')}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={n.drawerTabs}>
+        <DrawerTab label={t('notebook.everyone')} on={!person} onPress={() => setPerson(null)} />
+        {withFacts.map((p) => <DrawerTab key={p.id} label={p.label.split(' ')[0]} on={person === p.id} onPress={() => setPerson(person === p.id ? null : p.id)} />)}
+      </ScrollView>
+      {facts.length === 0 ? <Text style={n.emptyDark}>{t('notebook.noFacts')}</Text> : null}
       {groups.map((g) => (
-        <View key={g.key} style={{ marginTop: space.lg }}>
-          <Eyebrow>{g.title}</Eyebrow>
-          <View style={{ marginTop: space.sm, gap: 6 }}>
+        <View key={g.key} style={{ marginTop: space.md }}>
+          <Text style={n.drawerHead}>{g.title}</Text>
+          <View style={n.drawerStack}>
             {g.facts.map((f, i) => (
-              <Rise key={f.id} delay={Math.min(i, 8) * 25}>
-                <FactRow f={f} t={t} act={act} onPick={onPick && !f.private ? () => onPick({ type: 'fact', id: f.id, label: f.text }) : undefined} />
-              </Rise>
+              <IndexCard
+                key={f.id}
+                n={i}
+                f={f}
+                refMark={refMark(view, f, t)}
+                picked={picked === `fact:${f.id}`}
+                onPress={onPick ? () => onPick({ type: 'fact', id: f.id, label: f.text }) : undefined}
+                a11yNew={t('notebook.new')}
+              />
             ))}
           </View>
         </View>
@@ -182,61 +306,75 @@ function Facts({ view, act, t, person, setPerson, onPick }: {
   );
 }
 
-function FactRow({ f, t, act, onPick }: { f: FactView; t: Translate; act: Act; onPick?: () => void }) {
-  const body = (
-    <View style={[s.fact, f.isNew && s.factNew, f.private && s.private]}>
-      <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
-        {f.time ? <Text style={s.time}>{f.time}</Text> : null}
-        <Text style={s.factText}>{f.text}</Text>
-        {f.isNew ? <NewDot label={t('notebook.new')} /> : null}
-      </View>
-      <Text style={s.factMeta} numberOfLines={1}>
-        {t(`notebook.source.${f.source.type}`)} · {f.source.label} · {fmt(t('notebook.foundAt'), { day: f.found.day, time: f.found.label })}
-      </Text>
-      {f.private ? <PrivateMark id={f.id} act={act} t={t} /> : null}
-    </View>
-  );
-  if (!onPick) return body;
+function DrawerTab({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={() => { feel('light'); onPick(); }} accessibilityRole="button" accessibilityLabel={f.text} style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}>
+    <Pressable onPress={() => { feel('light'); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }} style={[n.dTab, on && n.dTabOn]}>
+      <Text style={[n.dTabText, on && { color: color.ink }]} numberOfLines={1}>{label}</Text>
+    </Pressable>
+  );
+}
+
+/** One finding on an index card in the drawer: a red head rule, the time, the line, its reference. */
+function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew }: {
+  f: FactView; n: number; refMark: string; picked: boolean; onPress?: () => void; a11yNew: string;
+}) {
+  const reduce = useReduceMotion();
+  const lift = useSharedValue(picked ? 1 : 0);
+  useEffect(() => { lift.value = reduce ? (picked ? 1 : 0) : withSpring(picked ? 1 : 0, { damping: 14, stiffness: 220 }); }, [picked, lift, reduce]);
+  const rest = i % 3 === 0 ? -0.5 : i % 3 === 1 ? 0.4 : -0.15;
+  const st = useAnimatedStyle(() => ({
+    transform: [{ translateY: -lift.value * 6 }, { rotate: `${rest - lift.value * 1.6}deg` }, { scale: 1 + lift.value * 0.015 }],
+    zIndex: lift.value > 0.01 ? 5 : 0,
+  }));
+  const body = (
+    <Animated.View style={[n.card, picked && n.cardPicked, st]}>
+      <View style={n.cardHeadRule} />
+      <View style={n.cardTop}>
+        <Text style={n.cardTime}>{f.time ?? ''}</Text>
+        {f.isNew ? <MarginTick size={11} /> : null}
+        <Text style={n.cardRef}>{ref}</Text>
+      </View>
+      <Text style={n.cardText}>{f.text}</Text>
+    </Animated.View>
+  );
+  if (!onPress) return body;
+  return (
+    <Pressable
+      onPress={() => { feel('light'); onPress(); }}
+      accessibilityRole="button"
+      accessibilityState={{ selected: picked }}
+      accessibilityLabel={`${f.isNew ? `${a11yNew}. ` : ''}${f.text}`}
+    >
       {body}
     </Pressable>
   );
 }
 
-function Pill({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
-  return (
-    <Pressable onPress={() => { feel('light'); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }} style={[s.pill, on && s.pillOn]}>
-      <Text style={[s.pillText, on && { color: color.text }]}>{label}</Text>
-    </Pressable>
-  );
-}
+// ─────────────────────────────────────────────────────────── evidence: sealed bags
 
-// ─────────────────────────────────────────────────────────── evidence
-
-/**
- * Evidence as physical index cards (wave 10, ui.md D5): a two-column grid, each card the item's drawing large on
- * paper with its typed code under it. The drawing is multiplied onto the card so its own off-white ground melts
- * into the card instead of sitting on it as a lighter square (D3).
- */
-function EvidenceList({ view, act, t, onOpen, onPick }: { view: InvestigationView; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void }) {
+function EvidenceList({ view, act, t, onOpen, onPick, picked }: {
+  view: InvestigationView; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; picked: string | null;
+}) {
   const list = [...view.notebook.evidence].sort((a, b) => Number(unread(view, b)) - Number(unread(view, a)));
   // tutorial coach: the first document with a phrase still to note is what the notebook tip points at
   const coachId = list.find((e) => (e.body ?? []).some((line) => line.some((x) => x.key && !x.collected && x.mark !== 'plain')))?.id;
-  if (!list.length) return <Text style={s.empty}>{t('notebook.noEvidence')}</Text>;
+  if (!list.length) return <Text style={n.emptyDark}>{t('notebook.noEvidence')}</Text>;
   return (
-    <View style={s.grid}>
-      {list.map((e, i) => (
-        <Rise key={e.id} delay={Math.min(i, 8) * 30} style={s.gridCell}>
-          <EvidenceCard view={view} e={e} act={act} t={t} onOpen={onOpen} onPick={onPick} coach={e.id === coachId} />
-        </Rise>
-      ))}
+    <View>
+      {onPick ? <Text style={n.pickHint}>{t('notebook.pickHint')}</Text> : null}
+      <View style={n.grid}>
+        {list.map((e, i) => (
+          <Rise key={e.id} delay={Math.min(i, 8) * 30} style={n.gridCell}>
+            <EvidenceCard view={view} e={e} act={act} t={t} onOpen={onOpen} onPick={onPick} coach={e.id === coachId} picked={picked === `evidence:${e.id}`} tilt={i % 2 ? 0.7 : -0.6} />
+          </Rise>
+        ))}
+      </View>
     </View>
   );
 }
 
-function EvidenceCard({ view, e, act, t, onOpen, onPick, coach }: {
-  view: InvestigationView; e: EvidenceV2View; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; coach?: boolean;
+function EvidenceCard({ view, e, act, t, onOpen, onPick, coach, picked, tilt }: {
+  view: InvestigationView; e: EvidenceV2View; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; coach?: boolean; picked?: boolean; tilt: number;
 }) {
   const ref = useRef<ComponentRef<typeof View>>(null);
   useCoachAnchor('coach-notebook', ref, !!coach);
@@ -245,30 +383,35 @@ function EvidenceCard({ view, e, act, t, onOpen, onPick, coach }: {
   const pic = itemArt(e.id, e.kind);
   const fresh = unread(view, e);
   const ready = useArtReady();
+  const art = pic ? (ready ? <Image source={pic.art.src} style={[n.evArtImg, pic.generic && n.evArtGeneric]} resizeMode="cover" {...noA11y} /> : null)
+    : itemMotif(e.id) ? <DrawnItem id={e.id} width="100%" height="100%" /> : <Text style={n.evCodeBig}>{e.code}</Text>;
   return (
-    <View ref={ref} collapsable={false} style={[s.evCard, fresh && s.evCardNew, e.private && s.private]} testID={`evidence-${e.id}`}>
-      <Pressable onPress={() => { feel('light'); onOpen(e.id); }} accessibilityRole="button" accessibilityLabel={`${e.code} ${e.name}`} style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
-        <View style={s.evArt}>
-          {pic ? (ready ? <Image source={pic.art.src} style={[s.evArtImg, pic.generic && s.evArtGeneric]} resizeMode="cover" {...noA11y} /> : null)
-            : itemMotif(e.id) ? <DrawnItem id={e.id} width="100%" height="100%" /> : <Text style={s.evCodeBig}>{e.code}</Text>}
-          {fresh ? <View style={s.evNew}><NewDot label={t('notebook.new')} /></View> : null}
-        </View>
-        <View style={s.evLabel}>
-          <Text style={s.evCodeCard}>{e.code}</Text>
-          <Text style={s.evNameCard} numberOfLines={2}>{e.name}</Text>
-          <Text style={s.evMeta} numberOfLines={1}>
-            {t(`notebook.kind.${e.kind}`)}
-            {open ? ` · ${fmt(t('notebook.marked'), { n: open })}` : e.body?.length ? ` · ${t('notebook.document')}` : ''}
+    <View ref={ref} collapsable={false} testID={`evidence-${e.id}`} style={{ transform: [{ rotate: `${picked ? tilt * 2.4 : tilt}deg` }, { translateY: picked ? -5 : 0 }] }}>
+      <Pressable
+        onPress={() => { feel('light'); onOpen(e.id); }}
+        accessibilityRole="button"
+        accessibilityLabel={`${fresh ? `${t('notebook.new')}. ` : ''}${e.code} ${e.name}`}
+        style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.98 : 1 }] })}
+      >
+        <EvidenceBag code={e.code} name={e.name} kind={t(`notebook.kind.${e.kind}`)} art={art} fresh={fresh} picked={picked} sealed={t('notebook.sealed')}>
+          <Text style={n.evMeta} numberOfLines={1}>
+            {open ? fmt(t('notebook.marked'), { n: open }) : e.body?.length ? t('notebook.document') : e.foundAt}
           </Text>
-        </View>
+          {e.private ? <View style={n.privBag}><PrivateMark id={e.id} act={act} t={t} compact /></View> : null}
+        </EvidenceBag>
       </Pressable>
-      {e.private ? <View style={{ paddingHorizontal: 8, paddingBottom: 8 }}><PrivateMark id={e.id} act={act} t={t} compact /></View>
-        : onPick ? <Btn small kind="paper" label={t('notebook.use')} onPress={() => onPick({ type: 'evidence', id: e.id, label: `${e.code} ${e.name}` })} style={{ margin: 8, marginTop: 0 }} /> : null}
+      {!e.private && onPick ? (
+        <Pressable onPress={() => { feel('light'); onPick({ type: 'evidence', id: e.id, label: `${e.code} ${e.name}` }); }} accessibilityRole="button" accessibilityLabel={`${t('notebook.use')}: ${e.code} ${e.name}`} style={[n.useTag, picked && n.useTagOn]}>
+          <Text style={[n.useTagText, picked && { color: color.paper }]}>{t('notebook.use')}</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
 
 const noA11y = { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
+
+// ─────────────────────────────────────────────────────────── one document: the object on its card, the typed document
 
 function DocumentReader({ view, ev, act, t, onBack, onPick }: {
   view: InvestigationView; ev: EvidenceV2View; act: Act; t: Translate; onBack: () => void; onPick?: (c: ChipView) => void;
@@ -291,6 +434,13 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
   // a document lifted off the pile: the page sound (handoff L), once per document opened
   useEffect(() => { playSound('page'); }, [ev.id]);
 
+  // W27-C: the object slides out of its bag onto the desk
+  const reduce = useReduceMotion();
+  const out = useSharedValue(reduce ? 1 : 0);
+  useEffect(() => { if (!reduce) out.value = withTiming(1, { duration: 380, easing: Easing.out(Easing.cubic) }); }, [ev.id, out, reduce]);
+  const slide = useAnimatedStyle(() => ({ opacity: Math.min(1, out.value * 1.6), transform: [{ translateY: (1 - out.value) * 28 }, { scale: 0.94 + out.value * 0.06 }, { rotate: `${-0.8 * out.value}deg` }] }));
+  const sheetIn = useAnimatedStyle(() => ({ opacity: out.value, transform: [{ translateY: (1 - out.value) * 14 }] }));
+
   const collect = async (seg: Segment, line: number) => {
     if (!seg.key || seg.collected || busyKey) return;
     setBusyKey(seg.key);
@@ -306,96 +456,110 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
     }
   };
 
+  const rel = relLabel(t(`notebook.rel.${ev.reliability}`), ev.reliability);
+  const relTint = ev.reliability === 'confirmed' ? '#2F5A3A' : ev.reliability === 'questionable' ? color.stamp : color.inkDim;
+
   return (
-    <ScrollView contentContainerStyle={[s.page, { paddingBottom: 120 }]} showsVerticalScrollIndicator={false}>
-      <Pressable onPress={onBack} hitSlop={10} accessibilityRole="button" style={s.back}>
-        <Text style={s.backText}>‹ {t('notebook.back')}</Text>
-      </Pressable>
-      {drawn ? (
-        // W24-N: an object drawn in ink on the same index card
-        <View style={s.card}>
-          <DrawnItem id={ev.id} width={212} height={212} />
-          <View style={s.cardLabel}>
-            <Text style={s.cardCode}>{ev.code}</Text>
-            <Text style={s.cardName} numberOfLines={2}>{ev.name}</Text>
-          </View>
-        </View>
-      ) : null}
-      {pic ? (
-        // the object on its index card (ART_BIBLE §7): the drawing at ~60 % width, a typed label under it. Items without
-        // a picture of their own get their document / lab type's drawing (or the spot they were found at) instead.
-        <View style={s.card}>
-          <Image source={pic.art.src} style={[s.cardImg, pic.generic && s.cardImgGeneric]} resizeMode="contain" accessibilityLabel={altOf(pic.art, view.locale)} />
-          <View style={s.cardLabel}>
-            <Text style={s.cardCode}>{ev.code}</Text>
-            <Text style={s.cardName} numberOfLines={2}>{ev.name}</Text>
-          </View>
-        </View>
-      ) : null}
-      {pic || drawn ? <Eyebrow style={{ marginTop: space.lg }}>{ev.foundAt}</Eyebrow> : (
-        <>
-          <Eyebrow>{ev.code} · {ev.foundAt}</Eyebrow>
-          <Text style={s.h1} selectable>{ev.name}</Text>
-        </>
-      )}
-      <View style={{ marginTop: space.sm }}>
-        <MoreText style={s.desc} moreLabel={t('notebook.more')} lessLabel={t('notebook.less')}>{ev.description}</MoreText>
-      </View>
+    <Textured name="desk" opacity={0.55} tint="#17140F" style={{ flex: 1 }}>
+      <ScrollView contentContainerStyle={[n.page, { paddingBottom: 120 }]} showsVerticalScrollIndicator={false}>
+        <Pressable onPress={onBack} hitSlop={10} accessibilityRole="button" style={n.back}>
+          <Text style={n.backText}>‹ {t('notebook.back')}</Text>
+        </Pressable>
 
-      {ev.body?.length ? (
-        <View style={s.paper}>
-          <Text style={s.paperHint}>{t('notebook.readHint')}</Text>
-          {ev.body.map((line, i) => (
-            <View key={i}>
-            <Text style={s.docLine}>
-              {line.map((seg, j) => {
-                if (!seg.key) return <Text key={j}>{seg.text}</Text>;
-                const style = seg.collected ? s.segCollected : seg.mark === 'underline' ? s.segUnderline : s.segPlain;
-                return (
-                  <Text
-                    key={j}
-                    style={[style, busyKey === seg.key && { opacity: 0.5 }]}
-                    onPress={seg.collected ? undefined : () => collect(seg, i)}
-                    // 'link', not 'button': on the web a button is an inline-block, so the full stop after an
-                    // underlined phrase could wrap onto a line of its own (PLAYTEST_V5 §5.7)
-                    accessibilityRole={seg.collected ? undefined : 'link'}
-                    suppressHighlighting
-                  >
-                    {seg.text}
-                  </Text>
-                );
-              })}
-            </Text>
-            {noted?.line === i ? (
-              <Animated.View key={noted.n} exiting={FadeOut.duration(260)} pointerEvents="none" style={s.noted}>
-                <InkStamp label={t('w24p.doc.noted')} tint={color.stamp} size={11} rotate={-7} style={s.notedStamp} testID="doc-noted" />
-              </Animated.View>
-            ) : null}
+        {/* the object on its index card (ART_BIBLE §7): the drawing at ~60 % width on paper, a typed label under it */}
+        <Animated.View style={slide}>
+          <View style={n.objCard}>
+            <View style={n.objArt}>
+              {pic ? <Image source={pic.art.src} style={[n.objImg, pic.generic && n.objImgGeneric]} resizeMode="contain" accessibilityLabel={altOf(pic.art, view.locale)} />
+                : drawn ? <DrawnItem id={ev.id} width={200} height={200} />
+                  : <Text style={n.evCodeBig}>{ev.code}</Text>}
             </View>
-          ))}
-        </View>
-      ) : null}
+            <View style={n.objLabel}>
+              <View style={n.objLabelHead}>
+                <Text style={n.objCode}>{ev.code}</Text>
+                <Text style={n.objName} selectable>{ev.name}</Text>
+              </View>
+              <Text style={n.objDesc} selectable>{ev.description}</Text>
+              <Field k={t('notebook.foundField')} v={ev.foundAt} />
+              {ev.relatedPeople.length ? <Field k={t('notebook.related')} v={ev.relatedPeople.map((p) => p.name).join(', ')} /> : null}
+              <Field k={t('notebook.reliability')} v={rel} tint={relTint} />
+            </View>
+          </View>
+        </Animated.View>
 
-      {nothing ? (
-        <Rise key={nothing.key} style={s.gained}>
-          <Text style={[s.gainedText, { color: color.textDim }]} testID="doc-nothing">{nothing.text}</Text>
-        </Rise>
-      ) : null}
-      {gained.length ? (
-        <Rise key={gained[0]} style={s.gained}>
-          <Eyebrow tint={color.amber}>{t('notebook.collected')}</Eyebrow>
-          {gained.slice(0, 3).map((id) => <Text key={id} style={s.gainedText}>{factText(id) ?? id}</Text>)}
-        </Rise>
-      ) : null}
+        {ev.body?.length ? (
+          <Animated.View style={sheetIn}>
+            <Textured name="paper" opacity={0.5} tint="#EEE8DA" style={n.docSheet}>
+              {/* the letterhead: whose paper this is, what kind of record, the exhibit number */}
+              <View style={n.lh}>
+                <View style={{ flex: 1 }}>
+                  <Text style={n.lhDept} numberOfLines={1}>{t('notebook.lh.dept')}</Text>
+                  <Text style={n.lhTitle} numberOfLines={1}>{t(`notebook.lh.${ev.kind}`)}</Text>
+                </View>
+                <View style={n.lhBox}>
+                  <Text style={n.lhBoxKey}>{t('notebook.lh.exhibit')}</Text>
+                  <Text style={n.lhBoxVal}>{ev.code}</Text>
+                </View>
+              </View>
+              <View style={n.lhRule} /><View style={[n.lhRule, { marginTop: 2, opacity: 0.6 }]} />
+              <Text style={n.readHint}>{t('notebook.readHint')}</Text>
+              {ev.body.map((line, i) => (
+                <View key={i}>
+                  <Text style={n.docLine}>
+                    {line.map((seg, j) => {
+                      if (!seg.key) return <Text key={j}>{seg.text}</Text>;
+                      const style = seg.collected ? n.segCollected : seg.mark === 'underline' ? n.segUnderline : n.segPlain;
+                      return (
+                        <Text
+                          key={j}
+                          style={[style, busyKey === seg.key && { opacity: 0.5 }]}
+                          onPress={seg.collected ? undefined : () => collect(seg, i)}
+                          // 'link', not 'button': on the web a button is an inline-block, so the full stop after an
+                          // underlined phrase could wrap onto a line of its own (PLAYTEST_V5 §5.7)
+                          accessibilityRole={seg.collected ? undefined : 'link'}
+                          suppressHighlighting
+                        >
+                          {seg.text}
+                        </Text>
+                      );
+                    })}
+                  </Text>
+                  {noted?.line === i ? (
+                    <Animated.View key={noted.n} exiting={FadeOut.duration(260)} pointerEvents="none" style={n.noted}>
+                      <InkStamp label={t('w24p.doc.noted')} tint={color.stamp} size={11} rotate={-7} style={n.notedStamp} testID="doc-noted" />
+                    </Animated.View>
+                  ) : null}
+                </View>
+              ))}
+              {nothing ? (
+                <Rise key={nothing.key} style={n.pencilNote}>
+                  <Text style={[n.pencilNoteText, { color: color.inkDim }]} testID="doc-nothing">{nothing.text}</Text>
+                </Rise>
+              ) : null}
+              {gained.length ? (
+                <Rise key={gained[0]} style={n.pencilNote}>
+                  <Text style={n.pencilNoteHead}>{t('notebook.collected')}</Text>
+                  {gained.slice(0, 3).map((id) => <Text key={id} style={n.pencilNoteText}>{factText(id) ?? id}</Text>)}
+                </Rise>
+              ) : null}
+            </Textured>
+          </Animated.View>
+        ) : null}
 
-      {ev.relatedPeople.length ? (
-        <Text style={[s.factMeta, { marginTop: space.lg }]}>{t('notebook.related')}: {ev.relatedPeople.map((p) => p.name).join(', ')}</Text>
-      ) : null}
-      <Text style={[s.factMeta, { marginTop: 4 }]}>{t('notebook.reliability')}: {relLabel(t(`notebook.rel.${ev.reliability}`), ev.reliability)}</Text>
+        {ev.private ? <View style={{ marginTop: space.xl }}><PrivateMark id={ev.id} act={act} t={t} dark /></View> : null}
+        {onPick && !ev.private ? <Btn label={t('notebook.useThis')} onPress={() => onPick({ type: 'evidence', id: ev.id, label: `${ev.code} ${ev.name}` })} style={{ marginTop: space.xl }} /> : null}
+      </ScrollView>
+    </Textured>
+  );
+}
 
-      {ev.private ? <View style={{ marginTop: space.xl }}><PrivateMark id={ev.id} act={act} t={t} /></View> : null}
-      {onPick && !ev.private ? <Btn label={t('notebook.useThis')} onPress={() => onPick({ type: 'evidence', id: ev.id, label: `${ev.code} ${ev.name}` })} style={{ marginTop: space.xl }} /> : null}
-    </ScrollView>
+/** a typed form field on the index card: the key in small caps, the value on a ruled line */
+function Field({ k, v, tint }: { k: string; v: string; tint?: string }) {
+  return (
+    <View style={n.field}>
+      <Text style={n.fieldKey}>{k}</Text>
+      <Text style={[n.fieldVal, tint ? { color: tint } : null]}>{v}</Text>
+    </View>
   );
 }
 
@@ -405,7 +569,7 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
  * Co-op only (wave 5): an item found at a private place sits in the finder's own notes. The team cannot see or use it
  * until it is read out (POST /v2/share, free). Solo views never carry `private`, so none of this shows there.
  */
-function PrivateMark({ id, act, t, compact }: { id: string; act: Act; t: Translate; compact?: boolean }) {
+function PrivateMark({ id, act, t, compact, dark }: { id: string; act: Act; t: Translate; compact?: boolean; dark?: boolean }) {
   const [busy, setBusy] = useState(false);
   const readOut = async () => {
     if (busy) return;
@@ -415,112 +579,159 @@ function PrivateMark({ id, act, t, compact }: { id: string; act: Act; t: Transla
     if (isOk(r)) feel('light');
   };
   return (
-    <View style={[s.privRow, compact && s.privCompact]} testID={`private-${id}`}>
-      <Text style={s.privStamp}>{t('notebook.private')}</Text>
-      <Btn small kind="secondary" label={t('notebook.readOut')} onPress={readOut} busy={busy} />
+    <View style={[n.privRow, compact && n.privCompact]} testID={`private-${id}`}>
+      <Text style={[n.privStamp, dark && { color: color.burgundyBright }]}>{t('notebook.private')}</Text>
+      <Btn small kind={dark ? 'secondary' : 'paper'} label={t('notebook.readOut')} onPress={readOut} busy={busy} />
     </View>
   );
 }
 
-// ─────────────────────────────────────────────────────────── people
+// ─────────────────────────────────────────────────────────── people: the index page
 
-function People({ view, t, onPick, onFilter }: { view: InvestigationView; t: Translate; onPick?: (c: ChipView) => void; onFilter: (id: string) => void }) {
+function People({ view, t, onPick, onFilter, picked }: { view: InvestigationView; t: Translate; onPick?: (c: ChipView) => void; onFilter: (id: string) => void; picked: string | null }) {
   const suspects = new Map(view.suspects.map((x) => [x.id, x] as const));
   const people = new Map(view.people.map((x) => [x.id, x] as const));
   return (
-    <View style={{ gap: 6, marginTop: space.md }}>
+    <RuledPage>
+      <View style={{ height: LINE }} />
       {view.chips.people.map((p) => {
         const sus = suspects.get(p.id);
         const other = people.get(p.id);
-        const n = view.notebook.facts.filter((f) => f.about.includes(p.id)).length;
+        const count = view.notebook.facts.filter((f) => f.about.includes(p.id)).length;
+        const on = picked === `person:${p.id}`;
         return (
           <Pressable
             key={p.id}
             onPress={() => { feel('light'); if (onPick) onPick(p); else onFilter(p.id); }}
             accessibilityRole="button"
             accessibilityLabel={p.label}
-            style={({ pressed }) => [s.person, pressed && { opacity: 0.85 }]}
+            accessibilityState={onPick ? { selected: on } : undefined}
+            style={({ pressed }) => [n.person, (pressed || on) && { backgroundColor: 'rgba(140,47,51,0.07)' }]}
           >
-            <FaceCrop id={p.id} size={42} initials={sus?.initials ?? p.label.split(' ').map((w) => w[0]).join('').slice(0, 2)} tone={sus?.portraitTone} />
-            <View style={{ flex: 1 }}>
-              <Text style={s.evName}>{p.label}</Text>
-              <Text style={s.factMeta} numberOfLines={1}>{sus ? sus.relationship : other?.role ?? ''}</Text>
+            <View style={n.personFace}>
+              <FaceCrop id={p.id} size={40} initials={sus?.initials ?? p.label.split(' ').map((w) => w[0]).join('').slice(0, 2)} tone={sus?.portraitTone} />
             </View>
-            <Text style={s.personCount}>{onPick ? t('notebook.use') : fmt(t(n === 1 ? 'notebook.factCount1' : 'notebook.factCount'), { n })}</Text>
+            <View style={{ flex: 1, paddingLeft: 8 }}>
+              <Text style={n.personName} numberOfLines={1}>{p.label}</Text>
+              <Text style={n.personRole} numberOfLines={1}>{sus ? sus.relationship : other?.role ?? ''}</Text>
+            </View>
+            <Text style={n.personCount}>{onPick ? t('notebook.use') : fmt(t(count === 1 ? 'notebook.factCount1' : 'notebook.factCount'), { n: count })}</Text>
           </Pressable>
         );
       })}
-    </View>
+      <View style={{ height: LINE }} />
+    </RuledPage>
   );
 }
 
-const s = StyleSheet.create({
-  private: { borderColor: color.burgundy, borderStyle: 'dashed' },
-  privCompact: { marginTop: 0, flexDirection: 'column', alignItems: 'flex-end', gap: 4 },
-  privRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm, marginTop: space.sm },
-  privStamp: { fontFamily: font.monoMedium, fontSize: 10.5, letterSpacing: 1.2, color: color.burgundyBright, textTransform: 'uppercase', flexShrink: 1 },
-  page: { padding: space.lg, paddingTop: space.sm, paddingBottom: space.xxxl },
-  tabs: { flexDirection: 'row', marginHorizontal: space.lg, marginTop: space.md, borderWidth: 1, borderColor: color.border, borderRadius: radius.md, padding: 3, gap: 3 },
-  tab: { flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 6, paddingVertical: 9, borderRadius: radius.sm },
-  tabOn: { backgroundColor: color.elevated },
-  tabText: { fontFamily: font.sansMedium, fontSize: 13, color: color.textFaint },
-  tabCount: { fontFamily: font.mono, fontSize: 11, color: color.textFaint },
-  pickHint: { fontFamily: font.sans, fontSize: 12, color: color.amber, marginHorizontal: space.lg, marginTop: space.sm },
-  groupRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: space.md },
-  mini: { paddingHorizontal: 8, paddingVertical: 4, borderRadius: radius.sm },
-  miniOn: { backgroundColor: color.elevated },
-  miniText: { fontFamily: font.sansMedium, fontSize: 12, color: color.textFaint },
-  pills: { gap: 6, paddingVertical: space.md },
-  pill: { borderWidth: 1, borderColor: color.border, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 5 },
-  pillOn: { borderColor: color.burgundyBright, backgroundColor: color.burgundyDeep },
-  pillText: { fontFamily: font.sansMedium, fontSize: 12, color: color.textDim },
-  empty: { fontFamily: font.sans, fontSize: 14, color: color.textFaint, marginTop: space.lg },
-  fact: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, padding: space.md, gap: 6 },
-  factNew: { borderLeftWidth: 2, borderLeftColor: color.burgundyBright },
-  time: { fontFamily: font.monoMedium, fontSize: 12.5, lineHeight: 20, color: color.greenBright },
-  factText: { flex: 1, fontFamily: font.sans, fontSize: 14.5, lineHeight: 20, color: color.text },
-  factMeta: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 0.3, color: color.textFaint, marginTop: 2 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.md, marginTop: space.md },
-  gridCell: { width: '48.5%' },
-  evCard: {
-    backgroundColor: CARD_PAPER, borderRadius: radius.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, overflow: 'hidden',
-    shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 3,
+const INK = color.ink;
+const n = StyleSheet.create({
+  tabsRow: { paddingHorizontal: 10, paddingTop: space.md },
+  page: { padding: space.lg, paddingTop: space.md, paddingBottom: space.xxxl },
+  pageFacts: { paddingLeft: 8, paddingRight: 8 + TAB_OUT, paddingTop: 0, paddingBottom: space.xxxl },
+  // the sort marks and the "only one person" line each take whole ruled lines
+  sortRow: { height: LINE * 2, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: MARGIN_X + 4, paddingBottom: 0, flexWrap: 'nowrap' },
+  sortLabel: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1, color: sheet.pencil, textTransform: 'uppercase', lineHeight: LINE, marginRight: 2 },
+  onlyRow: { height: LINE, flexDirection: 'row', alignItems: 'center', paddingLeft: MARGIN_X + 10, paddingRight: 10, gap: 10 },
+  onlyText: { flex: 1, fontFamily: font.serifItalic, fontSize: 15, lineHeight: LINE, color: color.stamp },
+  onlyAll: { minHeight: LINE, justifyContent: 'center' },
+  onlyAllText: { fontFamily: font.serifItalic, fontSize: 14.5, color: sheet.pencil, textDecorationLine: 'underline' },
+  emptyLine: { fontFamily: font.serifItalic, fontSize: 16, lineHeight: LINE, color: sheet.pencil, paddingLeft: MARGIN_X + 10, paddingRight: 12, marginTop: LINE },
+  emptyDark: { fontFamily: font.sans, fontSize: 14, color: color.textFaint, marginTop: space.lg },
+  groupHead: { height: LINE * 2, justifyContent: 'flex-end', paddingLeft: MARGIN_X + 10, paddingRight: 10 },
+  groupTitle: { fontFamily: font.monoMedium, fontSize: 11.5, lineHeight: LINE, letterSpacing: 1.6, color: sheet.pencil, textTransform: 'uppercase' },
+  groupTitlePerson: { fontFamily: font.serifBold, fontSize: 18, letterSpacing: 0, color: INK, textTransform: 'none' },
+  line: { flexDirection: 'row', alignItems: 'flex-start' },
+  marginCol: { width: MARGIN_X, flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'flex-start', paddingRight: 6 },
+  tick: { position: 'absolute', left: 5, top: 6 },
+  time: { fontFamily: font.monoMedium, fontSize: 11.5, lineHeight: LINE, color: sheet.pencil },
+  dash: { fontFamily: font.mono, fontSize: 12, lineHeight: LINE, color: 'rgba(103,100,93,0.55)' },
+  lineText: { flex: 1, paddingLeft: 10, paddingRight: 10, fontFamily: font.serif, fontSize: 16.5, lineHeight: LINE, color: INK },
+  lineTextPrivate: { color: '#5B3A3A' },
+  ref: { fontFamily: font.monoMedium, fontSize: 10, letterSpacing: 0.4, color: color.stamp },
+  privLine: { minHeight: LINE * 2, justifyContent: 'center', paddingLeft: MARGIN_X + 10, paddingRight: 10 },
+  // the picker's drawer
+  pickHint: { fontFamily: font.serifItalic, fontSize: 15, color: color.amber, marginTop: space.md, marginBottom: space.sm },
+  drawerTabs: { gap: 4, paddingBottom: 2, paddingRight: space.lg },
+  dTab: { minHeight: 40, paddingHorizontal: 12, justifyContent: 'center', borderTopLeftRadius: 5, borderTopRightRadius: 5, backgroundColor: '#5E5442', borderWidth: StyleSheet.hairlineWidth, borderColor: '#2B2519' },
+  dTabOn: { backgroundColor: sheet.manila[0] },
+  dTabText: { fontFamily: font.monoMedium, fontSize: 11.5, letterSpacing: 0.8, color: '#E9DEC4', textTransform: 'uppercase' },
+  drawerHead: { fontFamily: font.mono, fontSize: 11, letterSpacing: 1.4, color: color.textFaint, textTransform: 'uppercase', marginBottom: 6 },
+  drawerStack: { gap: 6 },
+  card: {
+    backgroundColor: '#F1EBDD', borderRadius: 2, paddingHorizontal: 12, paddingTop: 6, paddingBottom: 10,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge,
+    shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 2,
   },
-  evCardNew: { borderColor: color.burgundyBright, borderWidth: 1 },
-  evArt: { width: '100%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: CARD_PAPER },
+  cardPicked: { borderColor: color.amber, borderWidth: 1.5, shadowOpacity: 0.6, shadowRadius: 10, shadowOffset: { width: 0, height: 8 } },
+  cardHeadRule: { position: 'absolute', left: 0, right: 0, top: 25, height: 1, backgroundColor: 'rgba(168,58,56,0.45)' },
+  cardTop: { height: 18, flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 5 },
+  cardTime: { fontFamily: font.monoMedium, fontSize: 11.5, color: sheet.pencil, minWidth: 0 },
+  cardRef: { marginLeft: 'auto', fontFamily: font.monoMedium, fontSize: 10, color: color.stamp, letterSpacing: 0.4 },
+  cardText: { fontFamily: font.serif, fontSize: 16, lineHeight: 22, color: INK },
+  // evidence
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: space.lg, marginTop: space.md },
+  gridCell: { width: '48%' },
   evArtImg: { width: '100%', height: '100%' },
   evArtGeneric: { opacity: 0.9 },
   evCodeBig: { fontFamily: font.monoMedium, fontSize: 22, letterSpacing: 2, color: color.stamp },
-  evNew: { position: 'absolute', top: 6, right: 6 },
-  evLabel: { borderTopWidth: 1, borderTopColor: color.paperEdge, borderStyle: 'dashed', paddingHorizontal: 9, paddingTop: 7, paddingBottom: 9, gap: 2 },
-  evCodeCard: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 1, color: color.stamp },
-  evNameCard: { fontFamily: font.monoMedium, fontSize: 13, lineHeight: 17, color: color.ink },
-  evMeta: { fontFamily: font.mono, fontSize: 10, letterSpacing: 0.3, color: color.inkDim },
-  card: { borderRadius: radius.sm, borderWidth: 1, borderColor: color.paperEdge, alignItems: 'center', paddingTop: space.lg, marginTop: space.sm, backgroundColor: CARD_PAPER },
-  cardImg: { width: 212, height: 212 },
-  cardImgGeneric: { width: 184, height: 184, borderRadius: 2 },
-  cardLabel: { alignSelf: 'stretch', borderTopWidth: 1, borderTopColor: color.paperEdge, borderStyle: 'dashed', marginTop: space.sm, paddingHorizontal: space.lg, paddingVertical: space.md, flexDirection: 'row', gap: space.md, alignItems: 'baseline' },
-  cardCode: { fontFamily: font.monoMedium, fontSize: 12, color: color.stamp, letterSpacing: 1 },
-  cardName: { flex: 1, fontFamily: font.monoMedium, fontSize: 14, lineHeight: 19, color: color.ink },
-  evName: { fontFamily: font.sansMedium, fontSize: 14.5, lineHeight: 20, color: color.text, flexShrink: 1 },
-  back: { paddingVertical: space.sm, marginBottom: space.sm, alignSelf: 'flex-start' },
+  evMeta: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 0.3, color: color.inkDim },
+  privBag: { marginTop: 4 },
+  useTag: {
+    alignSelf: 'center', marginTop: 8, minHeight: 44, minWidth: 96, paddingHorizontal: 16, justifyContent: 'center', alignItems: 'center',
+    backgroundColor: color.paper, borderRadius: 3, borderWidth: 1, borderColor: color.ink,
+  },
+  useTagOn: { backgroundColor: color.stamp, borderColor: color.stamp },
+  useTagText: { fontFamily: font.monoMedium, fontSize: 12.5, letterSpacing: 1.6, color: color.ink, textTransform: 'uppercase' },
+  // document reader
+  back: { paddingVertical: space.sm, marginBottom: space.sm, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontFamily: font.sansMedium, fontSize: 14, color: color.textDim },
-  h1: { fontFamily: font.serif, fontSize: 24, lineHeight: 29, color: color.text, marginTop: 4 },
-  desc: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.textDim },
-  paper: { marginTop: space.lg, backgroundColor: color.paper, borderRadius: radius.sm, borderWidth: 1, borderColor: color.paperEdge, padding: space.lg, gap: 4 },
-  paperHint: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1, color: color.inkDim, textTransform: 'uppercase', marginBottom: space.sm },
-  docLine: { fontFamily: font.mono, fontSize: 12.5, lineHeight: 20, color: color.ink },
-  segUnderline: { textDecorationLine: 'underline', textDecorationColor: color.stamp, color: color.ink, fontFamily: font.monoMedium },
-  segPlain: { color: color.ink },
+  objCard: {
+    backgroundColor: CARD_PAPER, borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, paddingTop: space.lg,
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 4,
+  },
+  objArt: { alignSelf: 'center', width: '62%', aspectRatio: 1, alignItems: 'center', justifyContent: 'center' },
+  objImg: { width: '100%', height: '100%' },
+  objImgGeneric: { width: '88%', height: '88%', borderRadius: 2 },
+  objLabel: { marginTop: space.lg, borderTopWidth: 1, borderTopColor: color.paperEdge, borderStyle: 'dashed', paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.lg, gap: 6 },
+  objLabelHead: { flexDirection: 'row', gap: space.md, alignItems: 'baseline' },
+  objCode: { fontFamily: font.monoMedium, fontSize: 12.5, color: color.stamp, letterSpacing: 1 },
+  objName: { flex: 1, fontFamily: font.monoMedium, fontSize: 15, lineHeight: 20, color: INK },
+  objDesc: { fontFamily: font.serif, fontSize: 15.5, lineHeight: 22, color: '#34322D', marginTop: 2, marginBottom: 4 },
+  field: { flexDirection: 'row', alignItems: 'baseline', gap: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: 'rgba(30,29,27,0.3)', paddingBottom: 3 },
+  fieldKey: { width: 92, fontFamily: font.mono, fontSize: 10, letterSpacing: 1, color: color.inkDim, textTransform: 'uppercase' },
+  fieldVal: { flex: 1, fontFamily: font.monoMedium, fontSize: 12.5, lineHeight: 17, color: INK },
+  docSheet: {
+    marginTop: space.xl, borderRadius: 1, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, padding: space.lg, paddingTop: space.md,
+    shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3,
+  },
+  lh: { flexDirection: 'row', alignItems: 'flex-end', gap: space.md },
+  lhDept: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 1.4, color: color.inkDim, textTransform: 'uppercase' },
+  lhTitle: { fontFamily: font.serifBold, fontSize: 19, lineHeight: 24, letterSpacing: 0.4, color: INK, marginTop: 2 },
+  lhBox: { borderWidth: 1, borderColor: INK, paddingHorizontal: 7, paddingVertical: 3, alignItems: 'center' },
+  lhBoxKey: { fontFamily: font.mono, fontSize: 8.5, letterSpacing: 1, color: color.inkDim, textTransform: 'uppercase' },
+  lhBoxVal: { fontFamily: font.monoMedium, fontSize: 13, color: color.stamp, letterSpacing: 0.8 },
+  lhRule: { height: 1.2, backgroundColor: INK, marginTop: space.sm },
+  readHint: { fontFamily: font.serifItalic, fontSize: 13.5, color: sheet.pencil, marginTop: space.sm, marginBottom: space.sm },
+  docLine: { fontFamily: font.mono, fontSize: 13, lineHeight: 22, color: INK, marginBottom: 2 },
+  // collectable phrases: underlined in pencil; taken ones get a soft highlighter wash
+  segUnderline: { textDecorationLine: 'underline', textDecorationColor: 'rgba(60,58,54,0.85)', textDecorationStyle: 'solid', color: INK, fontFamily: font.monoMedium },
+  segPlain: { color: INK },
+  segCollected: { backgroundColor: 'rgba(196,160,84,0.30)', color: INK },
   noted: { position: 'absolute', right: -6, top: -10 },
   notedStamp: { backgroundColor: color.paper },
-  segCollected: { backgroundColor: 'rgba(116,133,117,0.28)', color: color.ink },
-  gained: { marginTop: space.lg, borderLeftWidth: 2, borderLeftColor: color.amber, paddingLeft: space.md, gap: 4 },
-  gainedText: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.text },
-  person: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: color.surface, borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, padding: space.md },
-  initials: { width: 36, height: 44, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
-  initialsText: { fontFamily: font.serif, fontSize: 15, color: 'rgba(232,229,222,0.86)' },
-  personCount: { fontFamily: font.mono, fontSize: 11, color: color.textDim },
+  pencilNote: { marginTop: space.md, borderLeftWidth: 2, borderLeftColor: color.amber, paddingLeft: space.md, gap: 2 },
+  pencilNoteHead: { fontFamily: font.monoMedium, fontSize: 10.5, letterSpacing: 1.2, color: '#8A6E37', textTransform: 'uppercase' },
+  pencilNoteText: { fontFamily: font.serifItalic, fontSize: 15, lineHeight: 21, color: INK },
+  privCompact: { marginTop: 0, flexDirection: 'column', alignItems: 'flex-start', gap: 4 },
+  privRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.sm },
+  privStamp: { fontFamily: font.monoMedium, fontSize: 10.5, letterSpacing: 1.2, color: color.stamp, textTransform: 'uppercase', flexShrink: 1 },
+  // people: an index page, two ruled lines a person
+  person: { height: LINE * 2, flexDirection: 'row', alignItems: 'center', paddingRight: 12 },
+  personFace: { width: MARGIN_X, alignItems: 'center' },
+  personName: { fontFamily: font.serifBold, fontSize: 17, lineHeight: LINE, color: INK },
+  personRole: { fontFamily: font.serifItalic, fontSize: 14, lineHeight: LINE - 4, color: sheet.pencil },
+  personCount: { fontFamily: font.monoMedium, fontSize: 11, color: color.stamp, letterSpacing: 0.4 },
 });
 
 /** A reliability grade in the UI language; an unknown grade shows as sent. */
