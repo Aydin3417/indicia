@@ -241,13 +241,13 @@ const SHOTS: Shot[] = [
       await wait(500);
       await b.click(locale === 'tr' ? 'Kanıt göster ·' : 'Present ·');
       // the break beat is short (W24-P): the presented card slams on and the CRACKED stamp inks in over the face, then
-      // lifts about a second later. Watch for the stamp at full ink and capture that frame here (guarded first).
+      // lifts with the card about 0.9 s later (W27-D). Watch for the stamp at full ink and capture that frame here (guarded first).
       const inked = `(() => { const e = document.querySelector('[data-testid=interview-cracked]'); if (!e) return 0;
         let o = 1; for (let n = e; n && n !== document.body; n = n.parentElement) o *= Number(getComputedStyle(n).opacity);
         return o; })()`;
       for (let i = 0; i < 120; i++) {
         if ((await b.eval<number>(inked)) > 0.9) {
-          await wait(Number(process.env.STORE_LIE_MS ?? 700));
+          await wait(Number(process.env.STORE_LIE_MS ?? 120)); // W29: the card slam holds ~900 ms (W27-D), so shoot early
           await guard(b, locale, [KESSLER]);
           await b.screenshot(out);
           return 'captured';

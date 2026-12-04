@@ -89,6 +89,27 @@ Yapıştırmadan önce: abonelik adı uygulamadakiyle aynı kalsın ("Dedektif P
 doğru mu bak (`29d4d13`'te `package.json`'da reklam SDK'sı yok) ve ücretsiz/Plus listesinin canlı katalogla
 eşleştiğini doğrula. Gün sayıları `v2.days`'ten.
 
+## Yenilikler (1.0.0, iki mağaza; Play'de "Sürüm notları", 500)
+
+> İlk baskı. Masada sekiz dava var, üçü baştan sona ücretsiz; her gün de yeni bir soğuk dosya. Fenerini unutma. (109)
+
+Sonraki sürümler: oyuncunun göreceği her değişiklik için oyunun sesiyle bir satır; hiçbir davanın çözümü yazılmaz.
+Yeni dava örneği: "Plus'ta yeni: <ad>. <katalog satırı>"
+
+## Adresler (alan adını sahibi doldurur; sayfalar web derlemesinde `public/` altından gelir)
+
+| Alan | Değer |
+|---|---|
+| Gizlilik politikası (iki mağaza, zorunlu) | `https://[[ALAN ADI]]/privacy.html#tr` |
+| Destek adresi (App Store, zorunlu) | `https://[[ALAN ADI]]/support.html` |
+| Kullanım koşulları | `https://[[ALAN ADI]]/terms.html#tr` |
+
+Alan adı yayına girince açıklamanın sonuna ekle:
+
+```
+Kullanım Koşulları: https://[[ALAN ADI]]/terms.html#tr · Gizlilik Politikası: https://[[ALAN ADI]]/privacy.html#tr
+```
+
 ## Anahtar kelimeler (App Store, 100, virgülle, boşluksuz)
 
 ```
