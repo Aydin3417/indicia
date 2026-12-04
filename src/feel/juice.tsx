@@ -125,7 +125,11 @@ export function TickCount({ value, delay = 0, style, flash = color.amber, onTick
  * A paper card (the item just presented) that slams onto the print: drops from 1.25× with a deep shadow to rest
  * at 1×, holds, then lifts away. Reduce motion: a plain fade in and out.
  */
-export function CardSlam({ label, sub, delay = 0, hold = 700, style }: { label: string; sub?: string; delay?: number; hold?: number; style?: StyleProp<ViewStyle> }) {
+export function CardSlam({ label, sub, delay = 0, hold = 700, style, children, testID }: {
+  label: string; sub?: string; delay?: number; hold?: number; style?: StyleProp<ViewStyle>;
+  /** W27-D: drawn on the card and lifted away with it (the CRACKED stamp lands on the card, not on the face) */
+  children?: ReactNode; testID?: string;
+}) {
   const reduce = useReduceMotion();
   const p = useSharedValue(0);
   const out = useSharedValue(0);
@@ -140,9 +144,10 @@ export function CardSlam({ label, sub, delay = 0, hold = 700, style }: { label: 
     transform: reduce ? [{ rotate: '-4deg' }] : [{ translateY: (1 - p.value) * 60 - out.value * 16 }, { scale: 1.25 - p.value * 0.25 }, { rotate: `${-4 + (1 - p.value) * 6}deg` }],
   }));
   return (
-    <Animated.View pointerEvents="none" style={[j.card, st, style]}>
+    <Animated.View pointerEvents="none" style={[j.card, st, style]} testID={testID}>
       {sub ? <Text style={j.cardSub} numberOfLines={1}>{sub}</Text> : null}
       <Text style={j.cardText} numberOfLines={3}>{label}</Text>
+      {children}
     </Animated.View>
   );
 }
@@ -176,15 +181,25 @@ export function useBump(trigger: unknown, to = 1.3, delay = 0) {
   return useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
 }
 
-/** A push-in of a print (a won round): 1 → `to` → 1 over ~900 ms. */
-export function usePushIn(trigger: unknown, to = 1.04) {
+/**
+ * A push-in of a print (a won round): 1 → `to` → 1 over ~900 ms. W27-D: `opts` shape it: `inMs` to get there, `holdMs`
+ * to stay pushed in (a break: 500 ms in, held while the face changes, so the tell gesture fills the frame), `outMs` to
+ * settle back, `delay` before it starts, and `originY` (0 top … 1 bottom) for the point that stays put (the face).
+ */
+export function usePushIn(trigger: unknown, to = 1.04, opts: { inMs?: number; holdMs?: number; outMs?: number; delay?: number; originY?: number; height?: number } = {}) {
   const reduce = useReduceMotion();
   const sc = useSharedValue(1);
+  const { inMs = 380, holdMs = 0, outMs = 700, delay = 0, originY = 0.5, height = 0 } = opts;
   useEffect(() => {
     if (reduce || !trigger) return;
-    sc.value = withSequence(withTiming(to, { duration: 380, easing: Easing.out(Easing.cubic) }), withTiming(1, { duration: 700, easing: Easing.inOut(Easing.quad) }));
-  }, [trigger, to, reduce, sc]);
-  return useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
+    sc.value = withDelay(delay, withSequence(
+      withTiming(to, { duration: inMs, easing: Easing.out(Easing.cubic) }),
+      withDelay(holdMs, withTiming(1, { duration: outMs, easing: Easing.inOut(Easing.quad) })),
+    ));
+  }, [trigger, to, reduce, sc, inMs, holdMs, outMs, delay]);
+  // scale about originY: shift by the distance the origin would travel from the centre
+  const shift = (originY - 0.5) * height;
+  return useAnimatedStyle(() => ({ transform: [{ translateY: shift * (1 - sc.value) }, { scale: sc.value }] }));
 }
 
 /**

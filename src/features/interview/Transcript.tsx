@@ -4,6 +4,10 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import type { ClaimView, InterviewLineView } from '../../../shared/api';
 import { color, font, radius, space } from '../../theme/tokens';
 import { Clamp } from './Clamp';
+import { InkStrike, MarginNote, STRIKE_RED } from './InkStrike';
+
+/** when the red stroke starts after a break lands (the card has slammed onto the print by then) */
+export const BREAK_INK_MS = 420;
 import type { Say } from './useStrings';
 
 export interface ClaimHooks {
@@ -34,15 +38,25 @@ export function Transcript({ log, say, itemLabel, coop, you, hooks }: {
     if (marker(m, 'start') && marker(log[i - 1], 'leave') && same(m, log[i - 1])) return false;
     return true;
   });
+  // W27-D: the engine marks a break (or a caught lie) on the suspect's reply, not on the present itself; carry it back
+  // to the player's present so that line can be struck through
+  const struck = new Map<number, string>();
+  let lastPresent: number | null = null;
+  for (const m of log) {
+    if (m.from === 'player') lastPresent = m.action === 'present' ? m.seq : null;
+    else if (lastPresent !== null && (m.outcome === 'break' || m.outcome === 'caught')) struck.set(lastPresent, m.outcome);
+  }
   return (
     <View style={{ gap: space.lg }}>
-      {shown.map((m) => <Line key={m.seq} m={m} say={say} itemLabel={itemLabel} animate={m.seq > (firstSeq.current ?? -1)} coop={coop} you={you} hooks={hooks} />)}
+      {shown.map((m) => <Line key={m.seq} m={m} say={say} itemLabel={itemLabel} animate={m.seq > (firstSeq.current ?? -1)} coop={coop} you={you} hooks={hooks} result={struck.get(m.seq) ?? m.outcome} />)}
     </View>
   );
 }
 
-function Line({ m, say, itemLabel, animate, coop, hooks }: {
+function Line({ m, say, itemLabel, animate, coop, hooks, result }: {
   m: InterviewLineView; say: Say; itemLabel: (id: string) => string; animate: boolean; coop: boolean; you?: string; hooks: ClaimHooks;
+  /** what came of this line (for a present: the reply's break or caught) */
+  result?: string;
 }) {
   const entering = animate ? FadeInDown.duration(240) : undefined;
   if (m.from === 'system') {
@@ -63,17 +77,33 @@ function Line({ m, say, itemLabel, animate, coop, hooks }: {
       : m.action === 'press' ? say('interview.log.press')
       : m.action === 'present' ? say('interview.log.present')
       : say('interview.log.ask');
+    // W27-D: a present that cracks the claim (or catches a lie) is the transcript's own event: the item goes down as a
+    // slip, the claim is struck through in red ink (ruled in brass for a lie), and a typed margin note follows. The
+    // stroke waits for the card to slam onto the print in the header (BREAK_INK_MS).
+    const struck = m.action === 'present' && (result === 'break' || result === 'caught') && !!m.text;
     return (
       <Animated.View entering={entering} style={s.player}>
         <Text style={s.playerLabel}>{who ? `${who} · ` : ''}{label}</Text>
-        {m.action === 'present' && m.itemId ? <Text style={s.item} numberOfLines={2}>▸ {itemLabel(m.itemId)}</Text> : null}
-        {m.text ? (
+        {m.action === 'present' && m.itemId ? (
+          <View style={s.slip}><Text style={s.slipText} numberOfLines={2}>{itemLabel(m.itemId)}</Text></View>
+        ) : null}
+        {struck ? (
+          <InkStrike
+            text={`“${m.text}”`} animate={animate} delay={BREAK_INK_MS} ms={result === 'break' ? 640 : 520}
+            mode={result === 'break' ? 'strike' : 'rule'} tint={result === 'break' ? STRIKE_RED : color.amber}
+            align="right" textStyle={s.playerQuote} lineHeight={20}
+          />
+        ) : m.text ? (
           <Text style={m.action === 'ask' ? s.playerText : s.playerQuote} numberOfLines={m.action === 'ask' ? undefined : 2}>
             {m.action === 'press' || m.action === 'present' ? `“${m.text}”` : m.text}
           </Text>
         ) : null}
-        {m.outcome === 'break' ? <Text style={s.broke}>{say('interview.log.broke')}</Text> : null}
-        {m.outcome === 'caught' ? <Text style={[s.broke, { color: color.amber }]}>{say('interview.log.caught')}</Text> : null}
+        {result === 'break' ? (
+          <MarginNote label={say('interview.w27.storyChanged', { time: m.at.label })} animate={animate} delay={BREAK_INK_MS + 700} testID="interview-story-changed" />
+        ) : null}
+        {result === 'caught' ? (
+          <MarginNote label={say('interview.w27.lieNoted', { time: m.at.label })} tint={color.amber} animate={animate} delay={BREAK_INK_MS + 560} />
+        ) : null}
       </Animated.View>
     );
   }
@@ -172,6 +202,12 @@ const s = StyleSheet.create({
     paddingHorizontal: 12, paddingVertical: 8, borderRadius: 4,
   },
   item: { fontFamily: font.mono, fontSize: 12, lineHeight: 17, color: color.amber, textAlign: 'right' },
+  // the presented item as a typed slip of paper, a hair askew
+  slip: {
+    backgroundColor: color.paper, borderRadius: 2, paddingHorizontal: 8, paddingVertical: 4, maxWidth: '100%',
+    transform: [{ rotate: '-0.8deg' }], borderLeftWidth: 3, borderLeftColor: color.amber,
+  },
+  slipText: { fontFamily: font.mono, fontSize: 11.5, lineHeight: 16, color: color.ink },
   broke: { fontFamily: font.monoMedium, fontSize: 10, letterSpacing: 1.4, color: color.burgundyBright, textTransform: 'uppercase' },
   suspect: { alignSelf: 'flex-start', maxWidth: '94%', borderLeftWidth: 2, paddingLeft: 12 },
   emotion: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.2, color: color.textFaint, textTransform: 'uppercase', marginBottom: 3 },
@@ -180,7 +216,7 @@ const s = StyleSheet.create({
   claim: { textDecorationLine: 'underline', textDecorationColor: color.amber, textDecorationStyle: 'solid', color: color.text },
   claimFresh: { backgroundColor: 'rgba(184,154,98,0.12)' },
   claimOn: { backgroundColor: 'rgba(184,154,98,0.28)', color: color.text },
-  claimBroken: { textDecorationLine: 'line-through', textDecorationColor: color.burgundyBright, color: color.textDim },
+  claimBroken: { textDecorationLine: 'line-through', textDecorationColor: STRIKE_RED, color: color.textDim },
   claimOld: { color: color.textDim },
   loose: { borderLeftWidth: 2, borderLeftColor: color.amber, paddingLeft: space.sm, paddingVertical: 2, borderRadius: radius.sm },
   looseOn: { backgroundColor: 'rgba(184,154,98,0.2)' },

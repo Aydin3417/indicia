@@ -53,6 +53,8 @@ class SoundEngine {
   private playing = Object.fromEntries(ROOM_IDS.map((id) => [id, false])) as Record<RoomId, boolean>;
   private wanted: RoomId | null = null;
   private duckUntil = 0;
+  /** W27-D: the end of a hold's duck (holdDuck), 0 when none */
+  private heldDuck = 0;
   /** the room's duck factor and the music's own step-down under cues, both moved linearly in tick() */
   private duck = 1;
   private musicDuck = 1;
@@ -112,8 +114,12 @@ class SoundEngine {
     } catch { /* silent */ }
   }
 
-  /** Plays one interface sound now (if the player allows sound effects and the app is in front). */
-  play(id: SfxId): void {
+  /**
+   * Plays one interface sound now (if the player allows sound effects and the app is in front). W27-D: `gain` (0..1,
+   * default 1) plays the file under its baked level, e.g. the confession's carriage bell is `press` at 0.3 (≈ -10 dB,
+   * about -34 LUFS heard: just over the room tone, well under every everyday cue).
+   */
+  play(id: SfxId, gain = 1): void {
     this.start();
     const prefs = useSoundPrefs.getState();
     if (!prefs.ready) return this.log('sfx', id, 'not-ready');
@@ -132,7 +138,7 @@ class SoundEngine {
       }
       const player = this.voice(id);
       this.voices = this.voices.filter((v) => v.player !== player);
-      player.volume = 1;
+      player.volume = Math.max(0, Math.min(1, gain));
       player.seekTo(0).catch(() => undefined);
       player.play();
       this.voices.push({ id, player, until: t + def.dur * 1000, priority: def.priority });
@@ -143,6 +149,28 @@ class SoundEngine {
     } catch {
       this.log('sfx', id, 'error');
     }
+  }
+
+  /**
+   * W27-D: duck the room tone for `ms` (hold to charge: the room holds its breath while the finger is down). Ends
+   * early with releaseDuck(); a cue that is still sounding keeps its own duck.
+   */
+  holdDuck(ms: number): void {
+    this.start();
+    this.heldDuck = now() + Math.max(0, ms);
+    this.duckUntil = Math.max(this.duckUntil, this.heldDuck);
+    this.tick();
+    this.ensureTicker();
+  }
+
+  releaseDuck(): void {
+    if (!this.heldDuck) return;
+    const t = now();
+    // give back only the part of the duck the hold asked for, not a cue's own
+    const cue = this.voices.filter((v) => v.until > t).reduce((m, v) => Math.max(m, v.until), 0);
+    if (this.duckUntil === this.heldDuck) this.duckUntil = Math.min(this.duckUntil, Math.max(t, cue));
+    this.heldDuck = 0;
+    this.ensureTicker();
   }
 
   /** Plays `id` after `ms` (cue sequences such as day → night). */

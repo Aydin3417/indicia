@@ -14,6 +14,8 @@ import { useReduceMotion } from '../../feel/juice';
 import { SuspectHeader } from './SuspectHeader';
 import { Transcript } from './Transcript';
 import { isFailure, type InterviewScreenProps } from './types';
+import { ToastGuard } from '../../components/Toasts';
+import { useStage } from '../../feel/stage';
 import { minutes, useSay, type Say } from './useStrings';
 import type { InterviewStringKey } from './strings';
 
@@ -135,11 +137,10 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
           setTimeout(() => setHold(null), 680);
           setTimeout(() => setSlam((x) => (x?.key === k ? null : x)), 1700);
           // every breakthrough shows on the composure meter; say how far they slipped
-          const c = e.composure;
-          const slip = c && c.from !== c.to
-            ? say('interview.fx.composure', { from: say(`interview.composure.${c.from}` as never), to: say(`interview.composure.${c.to}` as never) })
-            : say('interview.fx.slips');
-          show('good', say('interview.fx.break'), lab ? `${slip} · ${lab}` : slip);
+          // W27-D: no banner. The break is the transcript's own event (the claim struck through in red, a margin
+          // note) and the meter stepping down; the stage is held for the whole beat so no toast (the lab slip) lands on it
+          useStage.getState().claimFor(BREAK_STAGE_MS);
+          setBanner(null);
         }
         else if (e.outcome === 'resist') { card('shake'); feel('light'); show('info', say('interview.fx.resist'), lab); }
         // wave 10: right item, no break route — caught in a lie: free, a flinch, the claim is marked for the finale
@@ -148,7 +149,9 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
           card('caught'); setReactKey(k); feel('sting');
           setCaught(k);
           setTimeout(() => setCaught((x) => (x === k ? null : x)), 1500);
-          show('good', e.message ?? say('interview.fx.caught'), lab);
+          // W27-D: the lie is ruled in brass in the transcript with its margin note; no banner over it
+          useStage.getState().claimFor(1600);
+          setBanner(null);
         }
         else if (e.outcome === 'ended') { card('shake'); feel('warning'); show('bad', e.message ?? say('interview.fx.ended'), say('interview.reason.refused')); }
         else { card('shake'); feel('warning'); show('warn', say('interview.fx.wrong'), lab); }
@@ -233,6 +236,8 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
         style={[s.column, { paddingTop: inset.top }]}
         onLayout={(e) => { const { width, height } = e.nativeEvent.layout; setFrame((f) => ({ ...f, w: width, h: height })); }}
       >
+        {/* W27-D: toasts (the lab slip) sit under the portrait, never on it */}
+        <ToastGuard edge="top">
         <View onLayout={(e) => { const h = e.nativeEvent.layout.height; setFrame((f) => ({ ...f, header: h + inset.top })); }}>
           <SuspectHeader
             suspect={suspect} clock={clock} notebookCount={notebookCount} say={say} onLeave={leave}
@@ -242,6 +247,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
             stage={hold ?? undefined} slam={slam} caught={caught}
           />
         </View>
+        </ToastGuard>
 
         <ScrollView ref={scroll} style={{ flex: 1 }} contentContainerStyle={[s.scroll, bannerRoom ? { paddingBottom: bannerRoom + space.sm * 2 } : null]} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {/* one answer, its claims underlined inside it (PLAYTEST_V2 §7.9): no repeated claim cards */}
@@ -262,6 +268,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
           >
             <Text style={s.bannerText}>{banner.text}</Text>
             {banner.sub ? <Text style={s.bannerSub}>{banner.sub}</Text> : null}
+            <View style={[s.bannerTear, { backgroundColor: bannerEdge[banner.tone] }]} />
           </Animated.View>
         ) : null}
 
@@ -408,13 +415,14 @@ function Dock({
           <Text style={[s.hint, { flex: 1, textAlign: 'left' }]} numberOfLines={2}>
             {openCount === 1 ? say('interview.claim.open1') : say('interview.claim.open', { n: openCount })} · {say('interview.claim.hint')}
           </Text>
-          <Pressable onPress={onCycle} hitSlop={8} style={s.nextBtn} accessibilityRole="button" testID="claim-next">
+          <Pressable onPress={onCycle} hitSlop={8} style={s.nextBtn} accessibilityRole="button" accessibilityLabel={say('interview.w27.nextClaim')} testID="claim-next">
             <Text style={s.nextText}>{say('interview.claim.next')} ›</Text>
           </Pressable>
         </View>
       ) : null}
       {askOpen ? (
         <View style={s.askRow}>
+          <Text style={s.askMargin}>?</Text>
           <TextInput
             value={askText}
             onChangeText={onAskText}
@@ -427,8 +435,9 @@ function Dock({
             onSubmitEditing={onAsk}
             blurOnSubmit={false}
           />
+          {/* the carriage return: send the typed line */}
           <Pressable onPress={onAsk} disabled={busy || !askText.trim()} style={[s.sendBtn, (busy || !askText.trim()) && { opacity: 0.4 }]} accessibilityRole="button" accessibilityLabel={say('interview.ask.send')}>
-            <Icon name="send" size={18} tint={color.text} />
+            <Text style={s.sendKey}>⏎</Text>
           </Pressable>
         </View>
       ) : null}
@@ -440,21 +449,23 @@ function Dock({
         />
         <Pressable
           onPress={onNotebook}
-          style={s.askToggle}
+          style={({ pressed }) => [s.askToggle, pressed && { opacity: 0.8 }]}
           accessibilityRole="button"
           accessibilityLabel={say('interview.notebook.open')}
           testID="interview-notebook-open"
         >
-          {/* the notebook inside the room (wave 9); the header's notebook counter opens it too */}
-          <Icon name="notebook" size={19} tint={color.textDim} />
+          {/* the notebook inside the room (wave 9); the header's notebook counter opens it too. W27-D: labelled */}
+          <Icon name="notebook" size={18} tint={color.text} />
+          <Text style={s.tabLabel} numberOfLines={1}>{say('interview.w27.tabNotebook')}</Text>
         </Pressable>
         <Pressable
           onPress={onAskToggle}
-          style={[s.askToggle, askOpen && { borderColor: color.amber }]}
+          style={({ pressed }) => [s.askToggle, askOpen && s.askToggleOn, pressed && { opacity: 0.8 }]}
           accessibilityRole="button"
           accessibilityLabel={say('interview.ask')}
         >
-          <Icon name={askOpen ? 'close' : 'note'} size={18} tint={askOpen ? color.amber : color.textDim} />
+          <Icon name={askOpen ? 'close' : 'note'} size={17} tint={askOpen ? color.amber : color.text} />
+          <Text style={[s.tabLabel, askOpen && { color: color.amber }]} numberOfLines={1}>{say(askOpen ? 'interview.w27.tabClose' : 'interview.w27.tabAsk')}</Text>
         </Pressable>
       </View>
       {!askOpen ? (
@@ -539,12 +550,14 @@ function FlyChip({ fly, frame, say }: { fly: { n: number; key: number } | null; 
 /** How long a found item takes to reach the notebook counter (the counter ticks then). */
 export const FLY_MS = 640;
 
+/** W27-D: what the room says back is a typed chit of paper slid across the table; its left edge carries the tone */
+const bannerEdge: Record<Tone, string> = { good: color.amber, info: color.inkDim, warn: color.stamp, bad: color.stamp };
 const bannerTone: Record<Tone, object> = {
-  good: { backgroundColor: color.burgundy, borderColor: color.burgundyBright },
-  info: { backgroundColor: color.elevated, borderColor: color.border },
-  warn: { backgroundColor: color.burgundyDeep, borderColor: color.burgundy },
-  bad: { backgroundColor: color.burgundyDeep, borderColor: color.burgundyBright },
+  good: { borderLeftColor: color.amber }, info: { borderLeftColor: color.inkDim }, warn: { borderLeftColor: color.stamp }, bad: { borderLeftColor: color.stamp },
 };
+
+/** how long the break holds the stage: the card slam, the stroke through the claim, the margin note, a beat to read */
+const BREAK_STAGE_MS = 3400;
 
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: color.bg },
@@ -554,11 +567,13 @@ const s = StyleSheet.create({
   teach: { borderWidth: 1, borderColor: color.border, borderStyle: 'dashed', borderRadius: radius.md, padding: space.md, gap: 6 },
   teachLine: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.textDim },
   banner: {
-    position: 'absolute', left: space.lg, right: space.lg, borderWidth: 1, borderRadius: radius.md,
-    paddingHorizontal: space.md, paddingVertical: 10,
+    position: 'absolute', left: space.lg + 6, right: space.lg + 6, borderLeftWidth: 3, borderRadius: 2, backgroundColor: color.paper,
+    paddingHorizontal: space.md, paddingVertical: 9, transform: [{ rotate: '-0.6deg' }],
+    shadowColor: '#000', shadowOpacity: 0.45, shadowRadius: 10, shadowOffset: { width: 0, height: 5 }, elevation: 6,
   },
-  bannerText: { fontFamily: font.sansBold, fontSize: 14, lineHeight: 19, color: color.text },
-  bannerSub: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textDim, marginTop: 2 },
+  bannerText: { fontFamily: font.serif, fontSize: 15.5, lineHeight: 20, color: color.ink },
+  bannerSub: { fontFamily: font.mono, fontSize: 11, lineHeight: 15, letterSpacing: 0.3, color: color.inkDim, marginTop: 2 },
+  bannerTear: { position: 'absolute', right: 0, top: 0, bottom: 0, width: 3, opacity: 0.25 },
   dock: {
     borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.border, paddingHorizontal: space.lg, paddingTop: space.md,
     backgroundColor: color.bg, gap: space.sm,
@@ -567,8 +582,9 @@ const s = StyleSheet.create({
   window: { fontFamily: font.mono, fontSize: 12, color: color.textDim, textAlign: 'center' },
   hint: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1, color: color.textFaint, textAlign: 'center', textTransform: 'uppercase' },
   openRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  nextBtn: { borderWidth: 1, borderColor: color.amber, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 6 },
-  nextText: { fontFamily: font.monoMedium, fontSize: 12, color: color.amber },
+  // W27-D: a pencilled "next" in the margin, not a pager button (the hit area stays 44 pt)
+  nextBtn: { minHeight: 44, minWidth: 56, justifyContent: 'center', alignItems: 'flex-end', paddingLeft: 8 },
+  nextText: { fontFamily: font.serifItalic, fontSize: 16, color: color.amber, textDecorationLine: 'underline', textDecorationColor: 'rgba(184,154,98,0.5)' },
   selRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   selText: { flex: 1, fontFamily: font.serifItalic, fontSize: 14, color: color.amber },
   moves: { flexDirection: 'row', gap: space.sm },
@@ -579,14 +595,23 @@ const s = StyleSheet.create({
   movePrimary: { backgroundColor: color.burgundy, borderColor: color.burgundy },
   moveLabel: { fontFamily: font.sansBold, fontSize: 15, color: color.text },
   moveCost: { fontFamily: font.mono, fontSize: 11, lineHeight: 14, color: 'rgba(232,229,222,0.7)', textAlign: 'center', alignSelf: 'stretch' },
-  askToggle: { width: 48, height: 48, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, alignItems: 'center', justifyContent: 'center' },
+  // W27-D: two labelled tabs (a notebook, a pencil for your own question) instead of bare icon squares
+  askToggle: {
+    width: 64, minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface,
+    alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 4,
+  },
+  askToggleOn: { borderColor: color.amber, backgroundColor: 'rgba(184,154,98,0.08)' },
+  tabLabel: { fontFamily: font.sansMedium, fontSize: 10.5, color: color.textDim },
+  askMargin: { fontFamily: font.serifItalic, fontSize: 20, color: color.burgundyBright, width: 14, textAlign: 'center' },
+  sendKey: { fontFamily: font.monoMedium, fontSize: 20, color: color.ink, marginTop: -2 },
   askLink: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.6, color: color.textFaint },
   askRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
+  // W27-D: a typed line on a ruled pad: no box, a rule under the words
   input: {
-    flex: 1, minHeight: 44, backgroundColor: color.surface, borderRadius: radius.md, borderWidth: 1, borderColor: color.border,
-    paddingHorizontal: space.md, fontFamily: font.sans, fontSize: 15, color: color.text,
+    flex: 1, minHeight: 44, borderBottomWidth: 1, borderBottomColor: 'rgba(184,154,98,0.55)',
+    paddingHorizontal: 2, fontFamily: font.mono, fontSize: 15, color: color.text,
   },
-  sendBtn: { width: 44, height: 44, borderRadius: radius.md, backgroundColor: color.burgundy, alignItems: 'center', justifyContent: 'center' },
+  sendBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: color.paper, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: color.paperEdge },
   fly: {
     position: 'absolute', left: 0, top: 0, flexDirection: 'row', alignItems: 'center', gap: 5,
     backgroundColor: color.paper, borderRadius: radius.md, paddingHorizontal: 10, paddingVertical: 6,
