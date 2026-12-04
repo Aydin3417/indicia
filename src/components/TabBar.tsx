@@ -63,7 +63,7 @@ const s = StyleSheet.create({
   },
   inner: { flexDirection: 'row', maxWidth: 760, width: '100%', alignSelf: 'center' },
   item: { flex: 1, alignItems: 'center', paddingTop: 11, paddingBottom: 4, gap: 5, paddingHorizontal: space.xs },
-  label: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1, color: color.textFaint, textTransform: 'uppercase' },
+  label: { fontFamily: font.sansMedium, fontSize: 10.5, letterSpacing: 0.9, color: color.textFaint, textTransform: 'uppercase' },
   labelOn: { color: color.text },
   rule: { position: 'absolute', top: 0, left: 0, height: 2, width: 28, borderRadius: 1, backgroundColor: color.burgundyBright },
   badge: { position: 'absolute', top: -2, right: -5, width: 7, height: 7, borderRadius: 4, backgroundColor: color.amber },

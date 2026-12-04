@@ -13,7 +13,10 @@ import { PageSkeleton } from '../../components/Skeleton';
 import { InkStamp, StarPop, useReduceMotion } from '../../feel/juice';
 import { Btn, LandingStamp, Rise, feel } from '../deduction/kit';
 import { toast } from '../../state/toasts';
-import { color, font, radius, space, type } from '../../theme/tokens';
+import { color, font, material, radius, space, type } from '../../theme/tokens';
+import { Folder, PaperSlip, Typed } from '../../components/paper';
+import { playSound } from '../../sound';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { shareResult } from './share';
 import { DailyShareButton } from '../share/ShareButtons';
 import { usePrefs } from '../../state/prefs';
@@ -53,6 +56,11 @@ export function DailyScreen() {
       take(r.view);
       setEvent(r.event.kind);
       setSelected(null);
+      // W27-A: the cold case has its own sounds now: a wrong pick, a right one, a closed file
+      if (r.event.kind === 'wrong') playSound('wrong');
+      else if (r.event.kind === 'right' || r.event.kind === 'proved') playSound('confirmed');
+      else if (r.event.kind === 'failed' || r.event.kind === 'disproved') playSound('lost');
+      else playSound('page');
       if (r.event.kind === 'wrong') {
         feel('warning');
         toast({ title: t('daily.wrong'), text: t('daily.wrong.text'), tone: 'alert' });
@@ -139,20 +147,30 @@ export function DailyScreen() {
 // ─────────────────────────────────────────────────────────── pieces
 
 function Intro({ t, view, busy, onOpen }: { t: Translate; view: DailyView; busy: boolean; onOpen: () => void }) {
+  const st = useShellT();
+  // W27-A: today's file is a folder on the desk; the week is a desk calendar under it with the streak stamped on its days
   return (
     <Rise style={{ marginTop: space.lg }}>
-      <Paper style={s.paper}>
-        <Text style={s.paperKind}>{t('daily.eyebrow', { n: view.number })}</Text>
-        <Text style={s.paperTitle}>{t('daily.intro.title')}</Text>
-        <Text style={s.paperBody}>{view.case.premise}</Text>
-        <View style={s.rule} />
-        <Text style={[s.paperBody, { color: color.inkDim }]}>{t('daily.intro.rules')}</Text>
-      </Paper>
+      <Folder tab={t('daily.eyebrow', { n: view.number })} tone="manila">
+        <PaperSlip tone="paper" padded={false} style={s.introSheet}>
+          <View style={{ padding: space.lg }}>
+            <Text style={s.paperTitle}>{t('daily.intro.title')}</Text>
+            <Text style={s.paperBody}>{view.case.premise}</Text>
+            <View style={s.rule} />
+            <Typed size={12} dim>{t('daily.intro.rules')}</Typed>
+          </View>
+        </PaperSlip>
+      </Folder>
       <Notice t={t} view={view} />
       <Btn label={t('daily.intro.open')} busy={busy} onPress={onOpen} style={{ marginTop: space.xl }} />
       <Hint style={{ marginTop: space.md, textAlign: 'center' }}>{t('daily.intro.same')}</Hint>
       {/* W25-D: a returning detective sees the week, the streak and the days off before opening the file */}
-      {view.streak.played > 0 || view.streak.current > 0 ? <StreakRow t={t} view={view} /> : null}
+      {view.streak.played > 0 || view.streak.current > 0 ? <StreakRow t={t} view={view} /> : view.week?.length ? (
+        <View style={{ marginTop: space.xl }}>
+          <Eyebrow style={{ marginBottom: space.sm }}>{st('shell.daily.calendar')}</Eyebrow>
+          <WeekStrip week={view.week} />
+        </View>
+      ) : null}
     </Rise>
   );
 }
@@ -162,10 +180,19 @@ function Intro({ t, view, busy, onOpen }: { t: Translate; view: DailyView; busy:
  * ones empty — the same order as the share line (🔎🟩). The right pick used to be appended as a fourth slot.
  */
 function Trail({ view }: { view: DailyView }) {
+  const st = useShellT();
   const slots = Array.from({ length: Math.max(view.maxAttempts, view.play.picks.length) }, (_, i) => view.play.picks[i]);
+  // W27-A: the tries are three pencilled rings on the file; a wrong pick is struck through in red pencil, the right one ticked
   return (
-    <View style={s.trail} accessibilityLabel={`${view.play.attemptsLeft}`}>
-      {slots.map((pick, i) => <View key={i} style={[s.slot, pick ? (pick.ok ? s.slotHit : s.slotMiss) : null]} />)}
+    <View style={s.trail} accessibilityLabel={`${st('shell.daily.tries')}: ${view.play.attemptsLeft}`}>
+      <Typed size={10} caps style={{ color: color.textDim }}>{st('shell.daily.tries')}</Typed>
+      {slots.map((pick, i) => (
+        <Svg key={i} width={24} height={24} viewBox="0 0 24 24">
+          <Circle cx={12} cy={12} r={8.5} stroke={pick ? (pick.ok ? color.greenBright : '#C46A6A') : color.textFaint} strokeWidth={1.4} fill="none" strokeDasharray={pick ? undefined : '2 2.5'} />
+          {pick && !pick.ok ? <Path d="M4 20 L20 4 M5 5 L19 19" stroke="#D27272" strokeWidth={2.2} strokeLinecap="round" /> : null}
+          {pick && pick.ok ? <Path d="M6.5 12.5 l3.5 3.5 l7.5 -8" stroke={color.greenBright} strokeWidth={2.2} strokeLinecap="round" fill="none" /> : null}
+        </Svg>
+      ))}
     </View>
   );
 }
@@ -183,11 +210,11 @@ function Line({ item, view, selected, disabled, onPress, paper }: {
     prevMissed.current = missed;
   }, [missed, shake]);
   const st = useAnimatedStyle(() => ({ transform: [{ translateX: shake.value }] }));
-  const ink = paper ? color.ink : color.text;
+  const ink = material.typed;
   return (
     <Animated.View style={st}>
       <Pressable
-        onPress={onPress}
+        onPress={() => { playSound('press'); onPress(); }}
         disabled={disabled || missed}
         accessibilityRole="button"
         accessibilityState={{ selected, disabled: disabled || missed }}
@@ -199,7 +226,7 @@ function Line({ item, view, selected, disabled, onPress, paper }: {
         ]}
       >
         {item.label ? <Text style={s.recordLabel}>{item.label}</Text> : null}
-        <Text style={[paper ? s.lineText : s.recordText, { color: missed ? (paper ? color.inkDim : color.textFaint) : ink }, missed && s.struck]}>{item.text}</Text>
+        <Text style={[paper ? s.lineText : s.recordText, { color: missed ? color.inkDim : ink }, missed && s.struck]}>{item.text}</Text>
         {missed ? <Text style={s.missMark}>✕</Text> : null}
       </Pressable>
     </Animated.View>
@@ -405,10 +432,8 @@ function Tomorrow({ t, view, left }: { t: Translate; view: DailyView; left: numb
 
 const s = StyleSheet.create({
   eyebrow: { marginBottom: space.sm },
-  trail: { flexDirection: 'row', gap: 6, marginBottom: space.lg, marginTop: space.xs },
-  slot: { width: 18, height: 18, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border },
-  slotMiss: { backgroundColor: color.burgundy, borderColor: color.burgundy },
-  slotHit: { backgroundColor: color.green, borderColor: color.greenBright },
+  trail: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: space.lg, marginTop: space.xs },
+  introSheet: { transform: [{ rotate: '0.6deg' }], marginTop: space.xs },
   claim: { borderLeftWidth: 2, borderLeftColor: color.burgundyBright, paddingLeft: space.md, paddingVertical: space.xs },
   claimText: { ...type.quote },
   paper: { padding: space.lg },
@@ -420,11 +445,15 @@ const s = StyleSheet.create({
   lineSelected: { borderColor: color.amber, backgroundColor: 'rgba(184,154,98,0.16)' },
   lineAnswer: { borderColor: color.green, backgroundColor: 'rgba(116,133,117,0.2)' },
   lineText: { flex: 1, fontFamily: font.mono, fontSize: 12.5, lineHeight: 19 },
-  record: { backgroundColor: color.surface, borderWidth: 1, borderColor: color.borderSoft, borderRadius: radius.md, padding: space.md, paddingRight: space.xl },
-  recordSelected: { borderColor: color.amber, backgroundColor: color.elevated },
-  recordAnswer: { borderColor: color.greenBright },
-  recordLabel: { ...type.eyebrow, fontSize: 10, marginBottom: 4 },
-  recordText: { fontFamily: font.sans, fontSize: 14, lineHeight: 20 },
+  // W27-A: a record is a typed index card (red rule under the label), not a dark row
+  record: {
+    backgroundColor: material.index, borderWidth: 1.5, borderColor: 'transparent', borderRadius: 2, padding: space.md, paddingRight: space.xl, minHeight: 44,
+    shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 6, shadowOffset: { width: 0, height: 3 }, elevation: 2,
+  },
+  recordSelected: { borderColor: color.amber, backgroundColor: '#F3EBD6', transform: [{ rotate: '-0.6deg' }, { translateY: -2 }] },
+  recordAnswer: { borderColor: '#4B6A50' },
+  recordLabel: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.2, textTransform: 'uppercase', color: color.stamp, marginBottom: 6, paddingBottom: 4, borderBottomWidth: 1, borderBottomColor: 'rgba(140,47,51,0.35)' },
+  recordText: { fontFamily: font.mono, fontSize: 13, lineHeight: 19 },
   struck: { textDecorationLine: 'line-through' },
   missMark: { position: 'absolute', right: 8, top: 6, fontFamily: font.monoMedium, fontSize: 13, color: color.stamp },
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.lg, gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderColor: color.border, backgroundColor: color.bg },

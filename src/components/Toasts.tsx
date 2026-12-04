@@ -1,17 +1,82 @@
-﻿import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { FadeInDown, FadeInUp, FadeOutDown, FadeOutUp } from 'react-native-reanimated';
+import Svg, { Circle } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
-import { nextSlotId, useToasts } from '../state/toasts';
-import { color, font, radius, space } from '../theme/tokens';
+import { nextSlotId, useToasts, type Toast } from '../state/toasts';
+import { useStageFree } from '../feel/stage';
+import { color, font, material, space } from '../theme/tokens';
 
+// W27-A: a toast is a slip of paper shot in on the pneumatic tube: it drops from the top edge on a short spring, with a
+// perforated top where it was torn off the pad, a typed heading in the ink of its kind and the text in ribbon ink.
 const tint = {
-  evidence: color.greenBright, neutral: color.textDim, alert: color.burgundyBright, proof: color.burgundyBright,
-  team: color.amber, lab: color.amber,
+  evidence: '#4B6A50', neutral: color.inkDim, alert: color.stamp, proof: color.stamp,
+  team: '#7D5F27', lab: '#7D5F27',
 } as const;
 
+/**
+ * W27-A: while a big moment holds the stage (src/feel/stage.ts: a stamp, a broken claim, the night) the host takes every
+ * toast off the screen and keeps it; when the stage is free again the newest two come back with fresh timers, so a
+ * "lab result ready" slip never lands on a cracking face. Same pattern as FeelOverlay's day turn.
+ */
+function useHoldWhileStaged() {
+  const free = useStageFree();
+  useEffect(() => {
+    if (free) return;
+    const held: Omit<Toast, 'id'>[] = [];
+    const take = (list: Toast[]) => {
+      if (!list.length) return;
+      for (const x of list) { const { id: _id, ...rest } = x; held.push(rest); }
+      useToasts.setState({ toasts: [] });
+    };
+    take(useToasts.getState().toasts);
+    const unsub = useToasts.subscribe((st) => take(st.toasts));
+    return () => {
+      unsub();
+      for (const x of held.slice(-2)) useToasts.getState().push(x);
+    };
+  }, [free]);
+}
+
+function Perforation({ width }: { width: number }) {
+  if (!width) return null;
+  const n = Math.max(6, Math.floor(width / 10));
+  const step = width / n;
+  return (
+    <Svg width={width} height={4} style={s.perf} pointerEvents="none">
+      {Array.from({ length: n }, (_, i) => <Circle key={i} cx={(i + 0.5) * step} cy={0} r={2.4} fill={material.hole} />)}
+    </Svg>
+  );
+}
+
+function Slip({ t, onDone }: { t: Toast; onDone: (id: number) => void }) {
+  const [w, setW] = useState(0);
+  return (
+    <View style={s.toast} accessibilityRole="alert" onLayout={(e) => setW(Math.round(e.nativeEvent.layout.width))}>
+      <View style={[s.mark, { backgroundColor: tint[t.tone] }]} />
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={[s.title, { color: tint[t.tone] }]} numberOfLines={2}>{t.title}</Text>
+        {t.text ? <Text style={s.text} numberOfLines={2}>{t.text}</Text> : null}
+      </View>
+      {t.action ? (
+        <Pressable
+          onPress={() => { t.action!.onPress(); onDone(t.id); }}
+          hitSlop={8}
+          style={({ pressed }) => [s.action, { borderColor: tint[t.tone], opacity: pressed ? 0.7 : 1 }]}
+          accessibilityRole="button"
+          accessibilityLabel={t.action.label}
+        >
+          <Text style={[s.actionText, { color: tint[t.tone] }]}>{t.action.label}</Text>
+        </Pressable>
+      ) : null}
+      <Perforation width={w} />
+    </View>
+  );
+}
+
 export function Toasts() {
+  useHoldWhileStaged();
   const toasts = useToasts((s) => s.toasts);
   const slot = useToasts((s) => s.slots[s.slots.length - 1]);
   const dismiss = useToasts((s) => s.dismiss);
@@ -26,30 +91,16 @@ export function Toasts() {
     : { top: Math.max(inset.top + 8, (slot?.offset ?? 0) + 6) };
   return (
     <View pointerEvents="box-none" style={[s.wrap, place]} testID="toast-host">
-      {toasts.map((t) => (
+      {toasts.map((t, i) => (
         <Animated.View
           key={t.id}
-          entering={(bottom ? FadeInDown : FadeInUp).duration(220)}
+          // from the top it drops out of the tube on a short spring; at the bottom it rises (reduce motion: a fade)
+          entering={(bottom ? FadeInUp : FadeInDown).springify().damping(15).stiffness(190)}
           exiting={(bottom ? FadeOutDown : FadeOutUp).duration(180)}
-          style={{ width: '100%', maxWidth: 520 }}
+          style={{ width: '100%', maxWidth: 520, transform: [{ rotate: `${[-0.5, 0.4, -0.2][t.id % 3]}deg` }], zIndex: 10 - i }}
           pointerEvents={t.action ? 'auto' : 'none'}
         >
-          <View style={[s.toast, { borderLeftColor: tint[t.tone] }]} accessibilityRole="alert">
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={[s.title, { color: tint[t.tone] }]} numberOfLines={2}>{t.title}</Text>
-              {t.text ? <Text style={s.text} numberOfLines={2}>{t.text}</Text> : null}
-            </View>
-            {t.action ? (
-              <Pressable
-                onPress={() => { t.action!.onPress(); dismiss(t.id); }}
-                style={({ pressed }) => [s.action, { opacity: pressed ? 0.7 : 1 }]}
-                accessibilityRole="button"
-                accessibilityLabel={t.action.label}
-              >
-                <Text style={s.actionText}>{t.action.label}</Text>
-              </Pressable>
-            ) : null}
-          </View>
+          <Slip t={t} onDone={dismiss} />
         </Animated.View>
       ))}
     </View>
@@ -88,12 +139,15 @@ export function ToastGuard({ edge, children, style }: { edge: 'top' | 'bottom'; 
 const s = StyleSheet.create({
   wrap: { position: 'absolute', left: 0, right: 0, alignItems: 'center', gap: space.sm, paddingHorizontal: space.lg, zIndex: 50 },
   toast: {
-    width: '100%', backgroundColor: color.elevated, borderRadius: radius.md, borderLeftWidth: 3, flexDirection: 'row', alignItems: 'center',
-    borderColor: color.border, paddingVertical: space.sm + 2, paddingHorizontal: space.lg, gap: space.md,
-    shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, elevation: 6,
+    width: '100%', backgroundColor: color.paper, borderRadius: 2, flexDirection: 'row', alignItems: 'center',
+    paddingTop: space.md, paddingBottom: space.sm + 2, paddingLeft: space.md, paddingRight: space.md, gap: space.md,
+    borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge,
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 8,
   },
-  title: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 1.3, textTransform: 'uppercase' },
-  text: { fontFamily: font.sans, fontSize: 14, lineHeight: 19, color: color.text, marginTop: 3 },
-  action: { borderWidth: 1, borderColor: color.amber, borderRadius: radius.sm, paddingHorizontal: space.md, paddingVertical: 6 },
-  actionText: { fontFamily: font.sansMedium, fontSize: 13, color: color.amber },
+  perf: { position: 'absolute', left: 0, top: -1 },
+  mark: { width: 3, alignSelf: 'stretch', borderRadius: 1, opacity: 0.85 },
+  title: { fontFamily: font.monoMedium, fontSize: 11, lineHeight: 15, letterSpacing: 1.2, textTransform: 'uppercase' },
+  text: { fontFamily: font.mono, fontSize: 13, lineHeight: 18, color: material.typed, marginTop: 3 },
+  action: { borderWidth: 1.5, borderRadius: 2, paddingHorizontal: space.md, minHeight: 36, justifyContent: 'center', transform: [{ rotate: '-2deg' }] },
+  actionText: { fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase' },
 });

@@ -29,7 +29,7 @@ const dateOf = (ms: number, locale: string) => new Date(ms).toLocaleDateString(l
 
 // ───────────────────────────────────────────────────────────── service record
 
-export function ServiceTotals({ career }: { career: Career }) {
+export function ServiceTotals({ career, paper }: { career: Career; paper?: boolean }) {
   const t = useT();
   const k = career.totals;
   const cells: [string, string][] = [
@@ -40,6 +40,19 @@ export function ServiceTotals({ career }: { career: Career }) {
     [t('career.total.cold'), String(k.coldBestStreak)],
     [t('career.total.medals'), `${k.commendations}/${k.commendationsTotal}`],
   ];
+  // W27-A: on the personnel sheet the record is a typed form: six ruled boxes, a printed label and the figure in ink
+  if (paper) {
+    return (
+      <View style={s.formGrid} testID="career-totals">
+        {cells.map(([label, v], i) => (
+          <View key={label} style={[s.formCell, i % 3 > 0 && s.formCellRule, i >= 3 && s.formCellTop]}>
+            <Text style={s.formLabel} numberOfLines={2}>{label}</Text>
+            <Text style={s.formValue}>{v}</Text>
+          </View>
+        ))}
+      </View>
+    );
+  }
   return (
     <View style={s.ledger} testID="career-totals">
       {cells.map(([label, v]) => (
@@ -66,10 +79,11 @@ export function Medal({ c, size = 52 }: { c: CommendationView; size?: number }) 
     );
   }
   const p = c.progress ? c.progress.n / Math.max(1, c.progress.of) : 0;
+  // W27-A: not yet awarded = the empty slot in the felt, pressed where the medal will sit; progress fills it with brass
   return (
-    <View style={[s.ring, { width: size * 0.78, height: size * 0.78, borderRadius: size }]}>
+    <View style={[s.slot, { width: size * 0.78, height: size * 0.78, borderRadius: size }]}>
       {p > 0 ? <View style={[s.ringFill, { height: `${Math.round(p * 100)}%` }]} /> : null}
-      <Icon name="lock" size={size * 0.28} tint={color.textDecor} />
+      <Icon name="lock" size={size * 0.26} tint="#4A4D4B" />
     </View>
   );
 }
@@ -82,35 +96,40 @@ export function Commendations({ career }: { career: Career }) {
   const sel = list.find((c) => c.id === open);
   return (
     <Section title={t('career.medals')} right={<Hint>{t('career.medals.count', { n: career.totals.commendations, max: career.totals.commendationsTotal })}</Hint>}>
-      {sel ? (
-        <View style={s.medalDetail} testID="career-medal-detail">
-          <Medal c={sel} size={60} />
-          <View style={{ flex: 1, minWidth: 0 }}>
-            <T v="heading" style={!sel.earned ? { color: color.textDim } : undefined}>{sel.name}</T>
-            <T v="small" style={{ marginTop: 2 }}>{sel.desc}</T>
-            <T v="mono" style={s.medalMeta}>
-              {sel.earned && sel.at ? t('career.medal.earned', { date: dateOf(sel.at, locale) })
-                : sel.sealed ? t('career.medal.sealed')
-                : sel.progress ? t('career.medal.progress', { n: sel.progress.n, of: sel.progress.of })
-                : t('career.medal.locked')}
-            </T>
+      {/* W27-A: a shadow box: a brass frame round dark felt, the medals pinned in it, the empty slots waiting */}
+      <View style={s.box}>
+        <View style={s.felt}>
+          {sel ? (
+            <View style={s.medalDetail} testID="career-medal-detail">
+              <Medal c={sel} size={60} />
+              <View style={{ flex: 1, minWidth: 0 }}>
+                <Text style={[s.detailName, !sel.earned && { color: color.inkDim }]}>{sel.name}</Text>
+                <Text style={s.detailDesc}>{sel.desc}</Text>
+                <Text style={s.medalMeta}>
+                  {sel.earned && sel.at ? t('career.medal.earned', { date: dateOf(sel.at, locale) })
+                    : sel.sealed ? t('career.medal.sealed')
+                    : sel.progress ? t('career.medal.progress', { n: sel.progress.n, of: sel.progress.of })
+                    : t('career.medal.locked')}
+                </Text>
+              </View>
+            </View>
+          ) : null}
+          <View style={s.grid}>
+            {list.map((c) => (
+              <Pressable
+                key={c.id}
+                onPress={() => { tap(); playSound('tool'); setOpen(c.id); }}
+                style={({ pressed }) => [s.tile, open === c.id && s.tileOn, pressed && { opacity: 0.7 }]}
+                accessibilityRole="button"
+                accessibilityLabel={`${c.name}. ${c.earned ? '' : t('career.medal.locked')}`}
+                accessibilityState={{ selected: open === c.id }}
+              >
+                <Medal c={c} size={44} />
+                <Text style={[s.tileName, !c.earned && { color: '#7E817D' }]} numberOfLines={2}>{c.name}</Text>
+              </Pressable>
+            ))}
           </View>
         </View>
-      ) : null}
-      <View style={s.grid}>
-        {list.map((c) => (
-          <Pressable
-            key={c.id}
-            onPress={() => { tap(); setOpen(c.id); }}
-            style={({ pressed }) => [s.tile, open === c.id && s.tileOn, pressed && { opacity: 0.7 }]}
-            accessibilityRole="button"
-            accessibilityLabel={`${c.name}. ${c.earned ? '' : t('career.medal.locked')}`}
-            accessibilityState={{ selected: open === c.id }}
-          >
-            <Medal c={c} size={44} />
-            <Text style={[s.tileName, !c.earned && { color: color.textFaint }]} numberOfLines={2}>{c.name}</Text>
-          </Pressable>
-        ))}
       </View>
     </Section>
   );
@@ -297,6 +316,60 @@ export function DeskTitle({ text, rankIndex, style }: { text: string; rankIndex:
   );
 }
 
+/** W27-A: the pen inks as they look on paper (the INKS colours are tuned for the dark desk). */
+const PAPER_INK: Record<InkId, string> = { graphite: '#2E2D2A', blueblack: '#233863', oxblood: '#7A2A2F', gold: '#86672A' };
+
+/** W27-A: the name in the rank's pen, on paper (the personnel sheet). */
+export function PaperInkName({ name, rankIndex, style }: { name: string; rankIndex: number; style?: object }) {
+  const ink = useInk(rankIndex);
+  return <Text style={[s.paperName, style, { color: PAPER_INK[ink.id] }]} numberOfLines={2}>{name}</Text>;
+}
+
+/** once a session: the signature writes itself the first time HQ shows it, and simply sits there after that */
+let signedThisSession = false;
+
+/**
+ * W27-A: HQ's name as a signature: a name card on the desk, a typed "on duty tonight" over a rule, the name written
+ * on it in Newsreader italic at a slant with the rank's pen. The first time a session shows it, the ink runs on from
+ * left to right (600 ms). From Senior Detective up the card sits in the brass plate (the rank perk). Reduce motion: no
+ * stroke, it is just there.
+ */
+export function Signature({ text, label, rankIndex, maxWidth }: { text: string; label: string; rankIndex: number; maxWidth?: number }) {
+  const ink = useInk(rankIndex);
+  const reduce = useReduceMotion();
+  const [w, setW] = useState(0);
+  const k = useSharedValue(signedThisSession || reduce ? 1 : 0);
+  useEffect(() => {
+    if (!w || signedThisSession || reduce) return;
+    signedThisSession = true;
+    k.value = withDelay(350, withTiming(1, { duration: 650, easing: Easing.inOut(Easing.quad) }));
+  }, [w, reduce, k]);
+  const reveal = useAnimatedStyle(() => ({ width: w ? Math.max(1, w * k.value) : undefined }));
+  const plate = hasPerk(rankIndex, 'plate');
+  // measured at 30 pt; a long rank (TR "Komiser Yardımcısı") is set smaller to fit the card instead of being cut off
+  const [nat, setNat] = useState(0);
+  const avail = (maxWidth ?? 400) - 28;
+  const size = nat > avail ? Math.max(18, Math.floor((30 * avail) / nat)) : 30;
+  useEffect(() => { if (nat) setW(Math.min(Math.ceil((nat * size) / 30) + 2, avail)); }, [nat, size, avail]);
+  return (
+    <View style={[plate && s.sigPlate, { alignSelf: 'flex-start', maxWidth, transform: [{ rotate: '-1.5deg' }] }]} testID={plate ? 'hq-nameplate' : 'hq-signature'}>
+      <View style={s.sigCard}>
+        <Text style={s.sigLabel} numberOfLines={1}>{label}</Text>
+        <View style={{ height: size + 10, justifyContent: 'flex-end' }}>
+          {/* measured once at full width (invisible), then shown through a clip that runs from left to right */}
+          <View style={s.sigMeasure} pointerEvents="none">
+            <Text onLayout={(e) => setNat(e.nativeEvent.layout.width)} style={[s.sigName, { fontSize: 30, lineHeight: 36 }]}>{text}</Text>
+          </View>
+          <Animated.View style={[{ overflow: 'hidden' }, reveal]}>
+            <Text style={[s.sigName, { fontSize: size, lineHeight: size + 6, color: PAPER_INK[ink.id], width: w || undefined }]} numberOfLines={1}>{text}</Text>
+          </Animated.View>
+        </View>
+        <View style={s.sigRule} />
+      </View>
+    </View>
+  );
+}
+
 /** HQ: the brass nameplate under the name (Senior Detective and up). Renders its child bare below that rank. */
 export function NamePlate({ rankIndex, children }: { rankIndex: number; children: React.ReactNode }) {
   if (!hasPerk(rankIndex, 'plate')) return <>{children}</>;
@@ -381,10 +454,13 @@ const s = StyleSheet.create({
   cellLabel: { marginTop: 4, fontSize: 10, lineHeight: 14, letterSpacing: 0.9 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space.md, marginHorizontal: -4 },
   tile: { width: '25%', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: 4, borderRadius: radius.md, minHeight: 96 },
-  tileOn: { backgroundColor: color.surface },
-  tileName: { fontFamily: font.sans, fontSize: 11, lineHeight: 14, color: color.text, textAlign: 'center', marginTop: 4 },
-  medalDetail: { flexDirection: 'row', gap: space.md, alignItems: 'center', backgroundColor: color.surface, borderRadius: radius.md, padding: space.md, borderWidth: StyleSheet.hairlineWidth, borderColor: color.border },
-  medalMeta: { marginTop: 6, fontSize: 11, color: color.amber },
+  tileOn: { backgroundColor: 'rgba(184,154,98,0.12)' },
+  tileName: { fontFamily: font.sans, fontSize: 11, lineHeight: 14, color: '#D9D3C4', textAlign: 'center', marginTop: 4 },
+  medalDetail: {
+    flexDirection: 'row', gap: space.md, alignItems: 'center', backgroundColor: '#EEEAE0', borderRadius: 2, padding: space.md, margin: 2, marginBottom: space.xs,
+    transform: [{ rotate: '-0.6deg' }],
+  },
+  medalMeta: { marginTop: 6, fontFamily: font.mono, fontSize: 11, color: color.stamp },
   ring: { alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderStyle: 'dashed', borderColor: color.border, overflow: 'hidden', marginVertical: 5 },
   ringFill: { position: 'absolute', left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(184,154,98,0.18)' },
   seal: { alignItems: 'center', justifyContent: 'center', backgroundColor: color.burgundyDeep, borderWidth: 1.5, borderColor: color.burgundy, marginVertical: 5 },
@@ -405,6 +481,30 @@ const s = StyleSheet.create({
     alignSelf: 'flex-start', paddingHorizontal: space.md, paddingVertical: 2, borderRadius: 3, borderWidth: 1,
     borderColor: 'rgba(201,170,107,0.75)', backgroundColor: 'rgba(120,96,52,0.42)',
   },
+  sigPlate: { padding: 4, borderRadius: 3, backgroundColor: 'rgba(176,141,87,0.85)', borderWidth: 1, borderColor: '#6A5230' },
+  sigCard: {
+    backgroundColor: '#EEEAE0', paddingHorizontal: space.md, paddingTop: 7, paddingBottom: 8, borderRadius: 2,
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 4,
+  },
+  sigLabel: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 1.2, color: color.stamp, textTransform: 'uppercase' },
+  sigName: { fontFamily: font.serifItalic, transform: [{ rotate: '-3deg' }], paddingRight: 8, paddingLeft: 2 },
+  sigMeasure: { position: 'absolute', opacity: 0, left: 0, bottom: 0, width: 1200, flexDirection: 'row', alignItems: 'flex-end' },
+  sigRule: { height: 1, backgroundColor: 'rgba(30,29,27,0.45)', marginTop: -4 },
+  paperName: { fontFamily: font.serifItalic, fontSize: 28, lineHeight: 33, transform: [{ rotate: '-1.5deg' }] },
+  formGrid: { flexDirection: 'row', flexWrap: 'wrap', borderWidth: 1, borderColor: 'rgba(30,29,27,0.5)' },
+  formCell: { width: '33.33%', paddingHorizontal: 8, paddingVertical: 6, minHeight: 64 },
+  formCellRule: { borderLeftWidth: 1, borderLeftColor: 'rgba(30,29,27,0.5)' },
+  formCellTop: { borderTopWidth: 1, borderTopColor: 'rgba(30,29,27,0.5)' },
+  formLabel: { fontFamily: font.sansMedium, fontSize: 8.5, lineHeight: 11, letterSpacing: 0.3, color: color.stamp, textTransform: 'uppercase' },
+  formValue: { fontFamily: font.mono, fontSize: 22, lineHeight: 28, color: '#2B2722', marginTop: 2 },
+  box: {
+    marginTop: space.md, padding: 5, borderRadius: 3, backgroundColor: '#8A6C3E', borderWidth: 1, borderColor: '#5E4826', borderTopColor: '#C9A86C',
+    shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5,
+  },
+  felt: { backgroundColor: '#17191A', borderRadius: 2, padding: space.sm, borderWidth: 2, borderColor: '#0A0B0B', borderTopColor: '#050606' },
+  slot: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#0F1011', borderWidth: 1, borderColor: '#0A0A0A', borderBottomColor: '#2C2F2E', overflow: 'hidden', marginVertical: 5 },
+  detailName: { fontFamily: font.serifBold, fontSize: 17, lineHeight: 21, color: color.ink },
+  detailDesc: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 17, color: color.inkDim, marginTop: 2 },
   verdictBox: { marginTop: space.lg, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth, borderColor: color.border },
   pin: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: 6 },
   pinName: { fontFamily: font.sansBold, fontSize: 15, color: color.text },

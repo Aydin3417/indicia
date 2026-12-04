@@ -7,7 +7,8 @@ import { Eyebrow, T } from '../../components/ui';
 import { color, font, radius, space } from '../../theme/tokens';
 import { weekStatusKey, weekdayShort } from './notice';
 
-export function WeekStrip({ week, compact }: { week: DailyWeekDay[]; compact?: boolean }) {
+/** `onPaper`: the inks for a manila or paper ground (the HQ docket slip) instead of the dark desk. */
+export function WeekStrip({ week, compact, onPaper }: { week: DailyWeekDay[]; compact?: boolean; onPaper?: boolean }) {
   const t = useT();
   const locale = useLocale();
   const size = compact ? 18 : 30;
@@ -19,8 +20,8 @@ export function WeekStrip({ week, compact }: { week: DailyWeekDay[]; compact?: b
         return (
           <View key={w.day} style={{ alignItems: 'center', gap: 4 }}>
             {compact ? null : <Text style={[s.wd, isToday && { color: color.amber }]}>{weekdayShort(w.day, locale)}</Text>}
-            <View style={[s.cell, { width: size, height: size }, cellStyle(w), isToday && s.today]}>
-              <Text style={[s.glyph, compact && { fontSize: 10, lineHeight: 12 }, { color: glyphColor(w) }]}>{glyph(w)}</Text>
+            <View style={[s.cell, onPaper && s.cellPaper, { width: size, height: size }, onPaper ? paperCell(w) : cellStyle(w), isToday && (onPaper ? s.todayPaper : s.today)]}>
+              <Text style={[s.glyph, compact && { fontSize: 10, lineHeight: 12 }, { color: onPaper ? paperGlyph(w) : glyphColor(w) }]}>{glyph(w)}</Text>
             </View>
           </View>
         );
@@ -71,7 +72,22 @@ function cellStyle(w: DailyWeekDay) {
   return null;
 }
 
+function paperGlyph(w: DailyWeekDay): string {
+  if (w.covered) return '#6E531F';
+  if (w.status === 'solved' || w.status === 'failed') return color.paper;
+  return color.inkDim;
+}
+function paperCell(w: DailyWeekDay) {
+  if (w.covered) return { borderColor: '#6E531F', backgroundColor: 'rgba(110,83,31,0.12)' };
+  if (w.status === 'solved') return { backgroundColor: '#4B6A50', borderColor: '#4B6A50' };
+  if (w.status === 'failed') return { backgroundColor: color.stamp, borderColor: color.stamp };
+  if (w.status === 'before') return { borderStyle: 'dashed' as const };
+  return null;
+}
+
 const s = StyleSheet.create({
+  cellPaper: { borderColor: 'rgba(43,39,34,0.45)' },
+  todayPaper: { borderColor: color.stamp, borderWidth: 1.5 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'flex-end' },
   wd: { fontFamily: font.mono, fontSize: 10.5, color: color.textFaint, letterSpacing: 0.5 },
   cell: { borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, alignItems: 'center', justifyContent: 'center' },

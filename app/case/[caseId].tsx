@@ -1,7 +1,12 @@
-import { useCallback, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
-import { Button, Divider, ErrorState, Eyebrow, Hint, KeyValue, Paper, PaperText, Screen, Stamp, T, TopBar } from '../../src/components/ui';
+import Animated, { Easing, FadeIn, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Button, Divider, ErrorState, Eyebrow, Hint, Paper, PaperText, Screen, T, TopBar } from '../../src/components/ui';
+import { FormStrip, MarginLabel, RubberStamp, Typed } from '../../src/components/paper';
+import { useReduceMotion } from '../../src/feel/juice';
+import { haptic } from '../../src/feel';
+import { playSound } from '../../src/sound';
 import { PageSkeleton } from '../../src/components/Skeleton';
 import { Stars } from '../../src/components/Stars';
 import { CoverCard, FaceCrop } from '../../src/art/components';
@@ -12,15 +17,33 @@ import { applyAssistDefault } from '../../src/state/assist';
 import { api, ApiFailure } from '../../src/api/client';
 import { useT } from '../../src/i18n';
 import { ReplayPull } from '../../src/features/career/Career';
-import { color, space } from '../../src/theme/tokens';
+import { color, font, space } from '../../src/theme/tokens';
 
 export default function CaseDetail() {
   const t = useT();
+  const st = useShellT();
   const { caseId } = useLocalSearchParams<{ caseId: string }>();
   const { cases, profile, error, refresh } = useHq();
   const [busy, setBusy] = useState<'open' | 'restart' | 'coop' | null>(null);
   const [w, setW] = useState(343);
+  const reduce = useReduceMotion();
+  // W27-A: the case page arrives: the cover settles onto the desk from a touch larger (reduce motion: it fades in)
+  const settle = useSharedValue(0);
+  const settled = useAnimatedStyle(() => ({
+    opacity: Math.min(1, settle.value * 1.6),
+    transform: reduce ? [] : [{ scale: 1.04 - 0.04 * settle.value }, { translateY: 6 - 6 * settle.value }],
+  }));
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+  // W27-A: the synopsis sheet is laid down with a paper sound once the file is on the desk
+  const found = !!cases?.some((x) => x.id === caseId);
+  const paged = useRef(false);
+  useEffect(() => {
+    if (!found || paged.current) return;
+    paged.current = true;
+    settle.value = withTiming(1, { duration: reduce ? 260 : 380, easing: Easing.out(Easing.cubic) });
+    const id = setTimeout(() => playSound('page'), 420);
+    return () => clearTimeout(id);
+  }, [found]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error && !cases) return <ErrorState message={error} onRetry={refresh} />;
   const c = cases?.find((x) => x.id === caseId);
@@ -69,7 +92,7 @@ export default function CaseDetail() {
   return (
     <Screen texture="desk">
       <TopBar eyebrow={t('cases.eyebrow')} />
-      <View onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
+      <Animated.View style={settled} onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
         <CoverCard
           caseId={c.id}
           width={w}
@@ -77,15 +100,32 @@ export default function CaseDetail() {
           eyebrow={c.caseNumber}
           title={c.title}
           tagline={c.tagline}
-          right={<Stamp label={closed ? t('case.stamp.closed') : active ? t('case.stamp.open') : t('case.stamp.unsolved')} rotate={closed ? -4 : 5} tint={closed ? color.greenBright : color.burgundyBright} />}
+          // the file's state is stamped on 300 ms after it lands, with the weight of a stamp
+          right={<RubberStamp animate delay={300} label={closed ? t('case.stamp.closed') : active ? t('case.stamp.open') : t('case.stamp.unsolved')} rotate={closed ? -4 : 5} tone={closed ? 'sage' : 'bright'} size="md" onLanded={() => haptic('land')} />}
         />
-      </View>
+      </Animated.View>
       <Suspects suspects={c.suspects} count={c.suspectCount} />
-      <Paper style={{ marginTop: space.xl }}>
-        <PaperText selectable style={{ fontSize: 15, lineHeight: 23 }}>{c.synopsis}</PaperText>
-        <View style={s.rule} />
-        <PaperText mono dim>{t('case.setting')}   {c.setting}</PaperText>
-      </Paper>
+      {/* W27-A: the summary is a typed police form: a form number, the synopsis, the setting in the red margin, and
+          difficulty / length / mode typed into ruled boxes */}
+      <Animated.View entering={FadeIn.delay(reduce ? 0 : 380).duration(320)}>
+        <Paper style={{ marginTop: space.xl, paddingTop: space.md }}>
+          <View style={s.formHead}>
+            <Typed size={10} caps dim numberOfLines={1} style={{ flex: 1 }}>{st('shell.case.form')}</Typed>
+            <Typed size={10} caps red numberOfLines={1}>{c.caseNumber}</Typed>
+          </View>
+          <View style={s.formRule} />
+          <Text selectable style={s.synopsis}>{c.synopsis}</Text>
+          <MarginLabel label={t('case.setting')} style={{ marginTop: space.lg }}>{c.setting}</MarginLabel>
+          <FormStrip
+            style={{ marginTop: space.lg }}
+            cells={[
+              { label: t('case.difficulty'), value: difficultyLabel(c.difficulty) },
+              { label: t('case.length'), value: t('case.lengthValue', { from: c.durationMinutes[0], to: c.durationMinutes[1] }), wide: true },
+            ]}
+          />
+          <FormStrip style={{ marginTop: -1 }} cells={[{ label: t('case.mode'), value: t('case.modeValue') }]} />
+        </Paper>
+      </Animated.View>
 
       {caseStars(c) !== undefined ? (
         <View style={s.starsRow}>
@@ -98,12 +138,6 @@ export default function CaseDetail() {
         const record = !c.locked ? profile?.career?.cases.find((r) => r.caseId === c.id) : undefined;
         return record ? <ReplayPull record={record} detectiveOnly /> : null;
       })()}
-
-      <View style={{ marginTop: space.xl }}>
-        <KeyValue k={t('case.difficulty')} v={difficultyLabel(c.difficulty)} />
-        <KeyValue k={t('case.length')} v={t('case.lengthValue', { from: c.durationMinutes[0], to: c.durationMinutes[1] })} />
-        <KeyValue k={t('case.mode')} v={t('case.modeValue')} />
-      </View>
 
       <Divider />
       {c.locked ? (
@@ -152,7 +186,9 @@ function Suspects({ suspects, count }: { suspects?: { id: string; name: string; 
 
 const s = StyleSheet.create({
   paperHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
-  rule: { height: 1, backgroundColor: color.paperEdge, marginVertical: space.lg },
+  formHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  formRule: { height: 1, backgroundColor: 'rgba(140,47,51,0.4)', marginTop: space.sm, marginBottom: space.md },
+  synopsis: { fontFamily: font.serif, fontSize: 16.5, lineHeight: 25, color: color.ink },
   starsRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.lg },
   faces: { flexDirection: 'row', justifyContent: 'flex-start', gap: space.md },
 });

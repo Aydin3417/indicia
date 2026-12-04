@@ -10,8 +10,10 @@ import { useShellT } from '../src/i18n/shell';
 import { hydrateAssistLevel, setAssistLevel, useAssistLevel, type AssistLevel } from '../src/state/assist';
 import { useCreditsT } from '../src/i18n/credits';
 import { Icon } from '../src/components/Icon';
+import { PaperSlip, Typed } from '../src/components/paper';
+import type { ReactNode } from 'react';
 import type { Profile } from '../shared/api';
-import { color, space } from '../src/theme/tokens';
+import { color, material, space } from '../src/theme/tokens';
 import {
   askReminderPermission, cancelDailyReminder, getReminderPermission, reminderSupported, syncDailyReminder,
   type ReminderPermission,
@@ -67,6 +69,11 @@ export default function Settings() {
   return (
     <Screen texture="desk">
       <TopBar title={t('settings.title')} />
+      {/* W27-A: the settings are a requisition for the desk: a typed form header, the switches on steel switch plates */}
+      <PaperSlip tone="index" edge="torn" edgeAt="bottom" tilt={-0.5} style={{ marginTop: space.xs }}>
+        <Typed size={10} caps red>{t('shell.settings.form')}</Typed>
+        <Typed size={12} dim style={{ marginTop: 2 }}>{t('settings.languageNote')}</Typed>
+      </PaperSlip>
       <Section title={t('settings.language')}>
         <Segmented<LangChoice>
           value={choice ?? 'device'}
@@ -77,9 +84,9 @@ export default function Settings() {
             { value: 'device', label: t('settings.languageDevice') },
           ]}
         />
-        <T v="small" style={{ marginTop: space.sm }}>{t('settings.languageNote')}</T>
       </Section>
       <Section title={t('settings.feedback')}>
+        <Plate>
         <Pressable style={s.row} onPress={() => set({ haptics: !haptics })} accessibilityRole="switch" accessibilityState={{ checked: haptics }}>
           <T>{t('settings.haptics')}</T>
           <Toggle value={haptics} onChange={(v) => set({ haptics: v })} />
@@ -106,6 +113,7 @@ export default function Settings() {
           </View>
           <Toggle value={music} onChange={(v) => setSound({ music: v })} />
         </Pressable>
+        </Plate>
       </Section>
       {reminderSupported ? (
         <Section title={t('shell.settings.notify')}>
@@ -136,15 +144,18 @@ export default function Settings() {
           ]}
         />
         <T v="small" style={{ marginTop: space.sm }}>{assist === 'guided' ? t('shell.settings.assist.guidedNote') : t('shell.settings.assist.detectiveNote')}</T>
-        <Pressable style={[s.row, { marginTop: space.sm }]} onPress={() => set({ idleAssist: !idleAssist })} accessibilityRole="switch" accessibilityState={{ checked: idleAssist }}>
+        <Plate style={{ marginTop: space.md }}>
+        <Pressable style={s.row} onPress={() => set({ idleAssist: !idleAssist })} accessibilityRole="switch" accessibilityState={{ checked: idleAssist }}>
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.idleAssist')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.idleAssistNote')}</T>
           </View>
           <Toggle value={idleAssist} onChange={(v) => set({ idleAssist: v })} />
         </Pressable>
+        </Plate>
       </Section>
       <Section title={t('settings.privacy')}>
+        <Plate>
         <Pressable style={s.row} onPress={() => profile && toggleAnalytics(profile.analyticsOptOut)} disabled={!profile}>
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.analytics')}</T>
@@ -152,6 +163,7 @@ export default function Settings() {
           </View>
           <Toggle value={profile ? !profile.analyticsOptOut : true} disabled={!profile} onChange={toggleAnalytics} />
         </Pressable>
+        </Plate>
       </Section>
       <Section title={t('settings.content')}>
         <T v="bodyDim">{t('settings.contentText')}</T>
@@ -207,6 +219,21 @@ export default function Settings() {
   );
 }
 
+/** W27-A: a steel switch plate with four screws; its rows are split by hairlines */
+function Plate({ children, style }: { children: ReactNode; style?: object }) {
+  return (
+    <View style={[s.plate, style]}>
+      {[{ top: 5, left: 5 }, { top: 5, right: 5 }, { bottom: 5, left: 5 }, { bottom: 5, right: 5 }].map((p, i) => <View key={i} style={[s.screw, p]} />)}
+      {children}
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space.sm },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: space.sm + 2, minHeight: 52 },
+  plate: {
+    backgroundColor: material.steel, borderRadius: 4, paddingHorizontal: space.lg, paddingVertical: space.xs, borderWidth: 1, borderColor: '#0E1011', borderTopColor: '#454C50',
+    shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 3,
+  },
+  screw: { position: 'absolute', width: 5, height: 5, borderRadius: 3, backgroundColor: '#5A6064', borderWidth: StyleSheet.hairlineWidth, borderColor: '#1A1D1F' },
 });

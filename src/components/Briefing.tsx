@@ -1,13 +1,18 @@
-import { useState } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import type { InvestigationView } from '../../shared/api';
-import { CoverCard, FaceCrop } from '../art/components';
+import { ArtBox, FaceCrop } from '../art/components';
+import { coverArt } from '../art';
+import { DrawnCover } from '../art/fallback';
+import { Folder, PaperClip, PaperSlip, RubberStamp, Typed } from './paper';
+import { haptic } from '../feel';
+import { playSound } from '../sound';
 import { Button, Hint, Paper, PaperText, Screen, T, TopBar, tap } from './ui';
 import { Icon, type IconName } from './Icon';
 import { fmtMinutes } from '../i18n';
 import { useShellT } from '../i18n/shell';
-import { color, font, space } from '../theme/tokens';
+import { color, font, material, space } from '../theme/tokens';
 
 /**
  * The staged case briefing (wave 10, ui.md A1 / product.md F1): one screen, short, in three beats —
@@ -35,13 +40,44 @@ export function CaseBriefing({ view, first, onBegin }: { view: InvestigationView
   const initials = b.victim.name.split(' ').map((x) => x[0]).join('').slice(0, 2);
   // a staged entrance only the first time; reopening from the map shows everything at once
   const enter = (i: number) => (first ? FadeInDown.delay(150 + i * 260).duration(420) : undefined);
+  // W27-A: the first time, "Start the investigation" stamps the orders RECEIVED (at the shift's start time), and the
+  // desk opens once the stamp has landed. Reopened from the desk, Back just goes back.
+  const [received, setReceived] = useState(false);
+  const leaving = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (leaving.current) clearTimeout(leaving.current); }, []);
+  const begin = () => {
+    if (!first) { onBegin(); return; }
+    if (received) return;
+    setReceived(true);
+    leaving.current = setTimeout(onBegin, 700);
+  };
+  const cover = coverArt(view.case.id);
+  const printW = short ? 84 : 104;
+  const printH = Math.round(printW * 4 / 3);
 
   return (
-    <Screen texture="desk" footer={<View style={s.footer}><Button label={first ? t('desk.briefing.begin') : t('common.back')} onPress={onBegin} testID="briefing-begin" /></View>}>
+    <Screen texture="desk" footer={<View style={s.footer}><Button label={first ? t('desk.briefing.begin') : t('common.back')} onPress={begin} busy={received} testID="briefing-begin" /></View>}>
       <TopBar onBack={first ? false : undefined} eyebrow={view.case.caseNumber} />
 
+      {/* W27-A: the case folder: its number on the tab, the cover tucked in as a 3:4 print (never cropped to a band),
+          the title and where and when typed beside it */}
       <Animated.View entering={first ? FadeIn.duration(500) : undefined} onLayout={(e) => setW(Math.min(e.nativeEvent.layout.width, 520))}>
-        <CoverCard caseId={view.case.id} caseNumber={view.case.caseNumber} width={w} height={Math.round(Math.min(w * (short ? 0.5 : 0.72), short ? 180 : 300))} eyebrow={b.issuedBy} title={view.case.title} tagline={`${b.date} · ${b.location}`} />
+        <Folder tab={view.case.caseNumber} tone="manila">
+          <View style={s.folderRow}>
+            <View style={s.print}>
+              {cover ? <ArtBox art={cover} width={printW} height={printH} />
+                : <DrawnCover caseId={view.case.id} caseNumber={view.case.caseNumber} width={printW} height={printH} clearTop={0.04} clearBottom={0.04} />}
+              <PaperClip style={s.clip} />
+            </View>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Typed size={9.5} caps red numberOfLines={3}>{b.issuedBy}</Typed>
+              <Text style={[s.caseTitle, w < 340 && { fontSize: 22, lineHeight: 26 }]}>{view.case.title}</Text>
+              <View style={s.typedRule} />
+              <Typed size={11.5}>{b.date}</Typed>
+              <Typed size={11.5} dim>{b.location}</Typed>
+            </View>
+          </View>
+        </Folder>
       </Animated.View>
 
       <Animated.View entering={enter(1)}>
@@ -59,21 +95,31 @@ export function CaseBriefing({ view, first, onBegin }: { view: InvestigationView
       </Animated.View>
 
       <Animated.View entering={enter(2)} style={{ marginTop: space.xl }}>
-        <View style={s.ordersHead}>
-          <T v="heading">{t('shell.briefing.orders')}</T>
-          <View style={s.shift}>
-            <Icon name="clock" size={15} tint={color.amber} />
-            <Hint style={{ color: color.amber }}>{t('shell.briefing.shift', { n: clock.days, start: clock.dayStart, end: clock.dayEnd })}</Hint>
-          </View>
-        </View>
-        <View style={{ gap: space.sm, marginTop: space.md }}>
-          {b.objectives.map((o, i) => (
-            <View key={i} style={s.row}>
-              <T v="mono" style={{ color: color.burgundyBright }}>{String(i + 1).padStart(2, '0')}</T>
-              <T v="body" style={{ flex: 1 }}>{o}</T>
+        {/* W27-A: the orders are a typed sheet; the RECEIVED stamp lands on it when the investigation starts */}
+        <PaperSlip tone="index" edge="perforated" edgeAt="top" tilt={-0.5}>
+          <View style={s.ordersHead}>
+            <Typed size={10} caps red>{t('shell.briefing.orders')}</Typed>
+            <View style={s.shift}>
+              <Icon name="clock" size={14} tint={color.inkDim} />
+              <Typed size={11} dim>{t('shell.briefing.shift', { n: clock.days, start: clock.dayStart, end: clock.dayEnd })}</Typed>
             </View>
-          ))}
-        </View>
+          </View>
+          <View style={{ gap: space.sm, marginTop: space.md }}>
+            {b.objectives.map((o, i) => (
+              <View key={i} style={s.row}>
+                <Typed red size={13}>{String(i + 1).padStart(2, '0')}</Typed>
+                <Text style={s.order}>{o}</Text>
+              </View>
+            ))}
+          </View>
+          {received ? (
+            <RubberStamp
+              animate label={t('shell.briefing.received', { time: clock.dayStart })} tone="red" size="md" rotate={-7}
+              onLanded={() => { haptic('land'); playSound('confirmed'); }}
+              style={s.received}
+            />
+          ) : null}
+        </PaperSlip>
       </Animated.View>
 
       <Animated.View entering={enter(3)}>
@@ -116,6 +162,16 @@ const s = StyleSheet.create({
   footer: { paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: color.border, backgroundColor: color.bg },
   paper: { marginTop: space.md, padding: space.lg },
   victim: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md },
+  folderRow: { flexDirection: 'row', gap: space.lg, alignItems: 'flex-start' },
+  print: {
+    padding: 3, backgroundColor: '#F2EEE4', transform: [{ rotate: '-2.5deg' }], marginTop: 4, marginLeft: 2,
+    shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 6, shadowOffset: { width: 1, height: 3 }, elevation: 3,
+  },
+  clip: { position: 'absolute', top: -12, left: 14, transform: [{ rotate: '5deg' }] },
+  caseTitle: { fontFamily: font.serifBold, fontSize: 25, lineHeight: 29, color: material.typed, marginTop: 4 },
+  typedRule: { height: 1, backgroundColor: 'rgba(43,39,34,0.35)', marginVertical: space.sm },
+  order: { flex: 1, fontFamily: font.sans, fontSize: 14.5, lineHeight: 21, color: color.ink },
+  received: { position: 'absolute', right: 12, bottom: 10 },
   ordersHead: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, flexWrap: 'wrap' },
   shift: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   row: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
