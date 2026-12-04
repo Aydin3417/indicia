@@ -10,6 +10,8 @@ export interface BillingConfig {
   entitlementId: string;
   /** local development only: allow a no-charge "purchase" so the paywall can be exercised */
   allowDevPurchases: boolean;
+  /** W29-M: production — a webhook is acted on only through a RevenueCat re-fetch, never on its body alone */
+  refuseUnverifiedWebhooks?: boolean;
 }
 
 export function billingFromEnv(env: Record<string, string | undefined>, dev: boolean): BillingConfig {
@@ -18,6 +20,7 @@ export function billingFromEnv(env: Record<string, string | undefined>, dev: boo
     webhookAuth: env.REVENUECAT_WEBHOOK_AUTH || undefined,
     entitlementId: env.REVENUECAT_ENTITLEMENT ?? 'plus',
     allowDevPurchases: dev && env.ALLOW_DEV_PURCHASES !== '0',
+    refuseUnverifiedWebhooks: !dev,
   };
 }
 
@@ -40,6 +43,17 @@ export async function fetchEntitlement(cfg: BillingConfig, appUserId: string, no
   if (!res.ok) throw new Error(`revenuecat ${res.status}`);
   const body = (await res.json()) as { subscriber?: { entitlements?: Record<string, RcEntitlement>; subscriptions?: Record<string, RcSubscription> } };
   return entitlementFromSubscriber(body.subscriber?.entitlements ?? {}, cfg.entitlementId, now, body.subscriber?.subscriptions ?? {});
+}
+
+/** W29-M: erase the RevenueCat customer (account deletion). A 404 means it is already gone. */
+export async function deleteSubscriber(cfg: BillingConfig, appUserId: string): Promise<void> {
+  if (!cfg.revenueCatSecret) return;
+  const res = await fetch(`https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`, {
+    method: 'DELETE',
+    headers: { authorization: `Bearer ${cfg.revenueCatSecret}`, accept: 'application/json' },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok && res.status !== 404) throw new Error(`revenuecat ${res.status}`);
 }
 
 interface RcEntitlement { expires_date: string | null; product_identifier?: string; grace_period_expires_date?: string | null }

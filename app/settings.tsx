@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AppState, Linking, Pressable, StyleSheet, View } from 'react-native';
+import { AppState, Linking, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
 import { Button, Divider, Screen, Section, Segmented, T, Toggle, TopBar } from '../src/components/ui';
 import { usePrefs } from '../src/state/prefs';
@@ -9,6 +9,7 @@ import { useI18n, type Locale } from '../src/i18n';
 import { useShellT } from '../src/i18n/shell';
 import { hydrateAssistLevel, setAssistLevel, useAssistLevel, type AssistLevel } from '../src/state/assist';
 import { useCreditsT } from '../src/i18n/credits';
+import { usePurchaseT } from '../src/purchases/usePurchaseT';
 import { Icon } from '../src/components/Icon';
 import { PaperSlip, Typed } from '../src/components/paper';
 import type { ReactNode } from 'react';
@@ -26,6 +27,7 @@ export default function Settings() {
   const assist = useAssistLevel();
   useEffect(() => { hydrateAssistLevel().catch(() => undefined); }, []);
   const c = useCreditsT();
+  const pt = usePurchaseT();
   const { haptics, idleAssist, dailyReminder, set } = usePrefs();
   // wave 13: the daily cold-case reminder. Native only (hidden on the web); re-read the OS permission when the
   // player comes back from the phone's settings.
@@ -164,6 +166,14 @@ export default function Settings() {
           <Toggle value={profile ? !profile.analyticsOptOut : true} disabled={!profile} onChange={toggleAnalytics} />
         </Pressable>
         </Plate>
+        {/* W29-M: what is kept, who handles it, a copy of it (app/privacy.tsx) */}
+        <Pressable style={[s.row, { marginTop: space.md }]} onPress={() => router.push('/privacy')} accessibilityRole="button" testID="settings-privacy">
+          <View style={{ flex: 1, paddingRight: space.md }}>
+            <T>{pt('privacy.open')}</T>
+            <T v="small" style={{ marginTop: 2 }}>{pt('privacy.openNote')}</T>
+          </View>
+          <Icon name="chevron" size={16} tint={color.textDim} />
+        </Pressable>
       </Section>
       <Section title={t('settings.content')}>
         <T v="bodyDim">{t('settings.contentText')}</T>
@@ -205,6 +215,12 @@ export default function Settings() {
         <T v="small" style={{ marginTop: space.sm }}>
           {deleteStep === 'failed' ? t('shell.settings.delete.failed') : deleteStep === 'confirm' ? t('shell.settings.delete.confirmNote') : t('shell.settings.delete.note')}
         </T>
+        {/* W29-M: Apple asks that a subscriber is told deletion does not cancel the subscription */}
+        {profile?.plan === 'plus' ? (
+          <T v="small" style={{ marginTop: space.sm, color: color.amber }}>
+            {pt('purchases.deleteNote', { store: pt(Platform.OS === 'ios' ? 'purchases.store.ios' : Platform.OS === 'android' ? 'purchases.store.android' : 'purchases.store.other') })}
+          </T>
+        ) : null}
       </Section>
       {profile?.billing.devPurchases ? (
         <Section title={t('settings.dev')}>

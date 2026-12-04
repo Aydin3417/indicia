@@ -157,6 +157,9 @@ export const api = {
     await signOut();
   },
 
+  /** W29-M: a copy of everything kept under this id (GDPR access / portability); plain JSON */
+  exportData: () => request<Record<string, unknown>>('GET', '/me/export'),
+
   /** v2: content language; null = follow the device */
   setLocale: (locale: Locale | null) => request<Profile>('PUT', '/me/locale', { locale }),
   start: (caseId: string, restart = false, mode: SessionMode = 'solo') =>

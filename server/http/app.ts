@@ -149,6 +149,8 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
   app.put('/me', async (c) => c.json(await service.rename(uid(c), (await body(c, schemas.rename)).displayName)));
   // H6: erase the account (sessions, profile, quotas, analytics identity, sign-in identity where configured)
   app.delete('/me', async (c) => c.json(await service.deleteAccount(uid(c))));
+  // W29-M: a copy of everything kept under this id (GDPR access / portability)
+  app.get('/me/export', async (c) => c.json(await service.exportData(uid(c))));
   app.post('/me/entitlement/sync', async (c) => c.json(await service.syncEntitlement(uid(c), await body(c, schemas.sync))));
   app.post('/me/entitlement/dev-reset', async (c) => c.json(await service.devResetPlan(uid(c))));
   app.put('/me/privacy', async (c) => c.json(await service.setAnalyticsOptOut(uid(c), (await body(c, schemas.privacy)).analyticsOptOut)));

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Image, Linking, Platform, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Profile } from '../shared/api';
@@ -16,12 +16,16 @@ import Svg, { Line } from 'react-native-svg';
 import { coverArt } from '../src/art';
 import { DrawnCover } from '../src/art/fallback';
 import { api, ApiFailure } from '../src/api/client';
-import { store, type Plan } from '../src/purchases';
+import { APPLE_EULA, StoreError, store, type Plan, type StoreFailure } from '../src/purchases';
+import { legalUrls } from '../src/purchases/legal';
+import { buyPlan, restorePlan, watchEntitlement } from '../src/purchases/flow';
+import { failureKey } from '../src/purchases/errors';
+import { ctaKey, introLine, monthlyOf } from '../src/purchases/price';
+import { usePurchaseT } from '../src/purchases/usePurchaseT';
 import { toast } from '../src/state/toasts';
 import { difficultyLabel, useHq } from '../src/state/hq';
 import { freeCaseTitles, joinList } from '../src/features/ftue/ftue';
 import { useLocale } from '../src/i18n';
-import { useShellT } from '../src/i18n/shell';
 import { PAYWALL_HERO_CASE } from '../src/theme/keyArt';
 import { keepTogether, paywallHero } from '../src/state/catalog';
 import { color, font, material, radius, space } from '../src/theme/tokens';
@@ -39,33 +43,15 @@ const PAYWALL = {
   title: 'shell.premium.title',
   titleActive: 'premium.titleActive',
   sub: 'shell.premium.sub',
-  cta: 'premium.start',
   /** benefit keys: `${key}.title` / `${key}.text` */
   benefits: ['premium.b2', 'premium.b1', 'premium.b3'],
   /** the plan period that carries the "best value" badge */
   badgePeriod: 'year' as Plan['period'],
 } as const;
 
-/** "$44.99" → "$3.75", "₺1.299,99" → "₺108,33": the store's own currency format, divided by 12. */
-function perMonth(price: string): string | null {
-  const m = price.match(/\d[\d.,\s ]*/);
-  if (!m) return null;
-  const raw = m[0].trim();
-  const lastSep = Math.max(raw.lastIndexOf('.'), raw.lastIndexOf(','));
-  const decimals = lastSep >= 0 && raw.length - lastSep - 1 === 2;
-  const dec = decimals ? raw[lastSep] : null;
-  const value = Number(decimals ? raw.slice(0, lastSep).replace(/[^\d]/g, '') + '.' + raw.slice(lastSep + 1) : raw.replace(/[^\d]/g, ''));
-  if (!Number.isFinite(value) || value <= 0) return null;
-  const monthly = value / 12;
-  const group = dec === ',' ? '.' : ',';
-  const [int, frac] = monthly.toFixed(2).split('.');
-  const intFmt = int!.replace(/\B(?=(\d{3})+(?!\d))/g, group);
-  return price.replace(m[0].trim(), `${intFmt}${dec ?? '.'}${frac}`);
-}
-
 export default function Premium() {
   const { source, case: fromCase } = useLocalSearchParams<{ source?: string; case?: string }>();
-  const t = useShellT();
+  const t = usePurchaseT();
   const locale = useLocale();
   const safe = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -76,7 +62,12 @@ export default function Premium() {
   const [plans, setPlans] = useState<Plan[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [busy, setBusy] = useState<'buy' | 'restore' | null>(null);
-  const [terms, setTerms] = useState(false);
+  // W29-M: the offerings could not be loaded (offline, store down): a retry instead of an empty page
+  const [plansError, setPlansError] = useState<StoreFailure | null>(null);
+  // W29-M: a purchase waiting for approval (Ask to Buy) or for the server's confirmation; Plus is being watched for
+  const [waiting, setWaiting] = useState<'pending' | 'unconfirmed' | null>(null);
+  const stopWatch = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopWatch.current?.(), []);
   // W27-A: the PLUS stamp that lands on the chosen coupon when the button is pressed (a new key each press)
   const [stamped, setStamped] = useState(0);
   const tracked = useRef(false);
@@ -96,9 +87,10 @@ export default function Premium() {
         await store.configure(me.userId);
         configuredFor = me.userId;
       }
-      const list = await store.plans();
-      setPlans(list);
-      setChosen((list.find((p) => p.period === PAYWALL.badgePeriod) ?? list[0])?.id ?? null);
+      // W29-M: a build without store keys talking to a server that refuses test purchases sells nothing (never test
+      // prices in a release build)
+      if (store.kind === 'test' && !me.billing.devPurchases) setPlans([]);
+      else await loadPlans();
       if (!tracked.current) {
         tracked.current = true;
         api.event('paywall_viewed', { source: source ?? 'direct', plan: me.plan });
@@ -108,49 +100,85 @@ export default function Premium() {
       setPlans([]);
       // no profile: a full-page error with a retry; a profile but no store: the page shows and the toast says why
       if (!me) setFailed(msg);
-      else toast({ title: msg, tone: 'alert' });
+      else { setPlansError('store'); toast({ title: msg, tone: 'alert' }); }
     }
-  }, [source, t]);
+  }, [source, t]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { load(); }, [load]);
 
-  const finish = async (devGrant: boolean, verb: string) => {
-    const me = await api.syncEntitlement(devGrant);
+  async function loadPlans() {
+    setPlansError(null);
+    try {
+      const list = await store.plans();
+      setPlans(list);
+      setChosen((list.find((p) => p.period === PAYWALL.badgePeriod) ?? list[0])?.id ?? null);
+    } catch (e) {
+      setPlans([]);
+      setPlansError(e instanceof StoreError ? e.failure : 'unknown');
+    }
+  }
+
+  // Plus that arrives some other way (the SDK listener after an Ask to Buy approval, a webhook seen by HQ) shows here too
+  const hqProfile = useHq((s) => s.profile);
+  useEffect(() => {
+    if (hqProfile?.plan === 'plus' && profile && profile.plan !== 'plus') { setProfile(hqProfile); setWaiting(null); }
+  }, [hqProfile]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const unlocked = async (me: Profile, verb: string) => {
+    stopWatch.current?.();
+    setWaiting(null);
     setProfile(me);
     await refreshHq();
-    if (me.plan === 'plus') toast({ title: t('premium.activeToast'), text: verb, tone: 'evidence' });
-    else toast({ title: t('premium.noneFound'), tone: 'neutral' });
+    toast({ title: t('premium.activeToast'), text: verb, tone: 'evidence' });
+  };
+
+  /** pending / unconfirmed: keep looking for Plus while the page is open (the webhook flips the server) */
+  const watch = (kind: 'pending' | 'unconfirmed') => {
+    setWaiting(kind);
+    stopWatch.current?.();
+    stopWatch.current = watchEntitlement(api, (me) => { unlocked(me, t('premium.thanks')).catch(() => undefined); });
   };
 
   const buy = async () => {
     const plan = plans?.find((p) => p.id === chosen);
-    if (!plan) return;
+    if (!plan || busy) return;
     setStamped((n) => n + 1);
     setBusy('buy');
-    api.event('purchase_started', { plan: plan.id, store: store.kind });
+    api.event('purchase_started', { plan: plan.id, store: store.kind, trial: !!plan.intro?.free });
     try {
-      const out = await store.purchase(plan);
-      if (out.cancelled) { api.event('purchase_cancelled', { plan: plan.id }); return; }
-      if (!out.ok) { toast({ title: out.error ?? t('premium.buyFailed'), tone: 'alert' }); return; }
-      await finish(store.kind === 'test', t('premium.thanks'));
-    } catch (e) {
-      toast({ title: e instanceof ApiFailure ? e.message : t('premium.confirmFailed'), tone: 'alert' });
+      const r = await buyPlan({ store, api }, plan);
+      if (r.kind === 'active') await unlocked(r.profile, t('premium.thanks'));
+      else if (r.kind === 'cancelled') api.event('purchase_cancelled', { plan: plan.id });
+      else if (r.kind === 'pending') { api.event('purchase_pending', { plan: plan.id }); watch('pending'); }
+      else if (r.kind === 'unconfirmed') { if (r.profile) setProfile(r.profile); watch('unconfirmed'); }
+      else {
+        api.event('purchase_failed', { plan: plan.id, reason: r.failure });
+        toast({ title: t(failureKey(r.failure) ?? 'purchases.fail.unknown'), tone: 'alert' });
+      }
     } finally {
       setBusy(null);
     }
   };
 
   const restore = async () => {
+    if (busy) return;
     setBusy('restore');
     try {
-      const out = await store.restore();
-      if (!out.ok) { toast({ title: out.error ?? t('premium.restoreFailed'), tone: 'alert' }); return; }
-      await finish(false, t('premium.restored'));
-    } catch (e) {
-      toast({ title: e instanceof ApiFailure ? e.message : t('premium.restoreFailed'), tone: 'alert' });
+      const r = await restorePlan({ store, api });
+      if (r.kind === 'restored') await unlocked(r.profile, t('premium.restored'));
+      else if (r.kind === 'none') { setProfile(r.profile); toast({ title: t('purchases.restore.none'), tone: 'neutral' }); }
+      else toast({ title: r.failure && r.failure !== 'unknown' ? t(failureKey(r.failure) ?? 'purchases.restore.failed') : r.message ?? t('purchases.restore.failed'), tone: 'alert' });
     } finally {
       setBusy(null);
     }
   };
+
+  const storeName = t(Platform.OS === 'ios' ? 'purchases.store.ios' : Platform.OS === 'android' ? 'purchases.store.android' : 'purchases.store.other');
+  // W29-M (3.1.2): public/privacy.html and public/terms.html on the legal site (src/purchases/legal.ts); while that is
+  // still a placeholder, the privacy link opens the in-app copy and the terms link Apple's standard EULA
+  const legal = legalUrls();
+  const openPrivacy = () => { tap(); if (legal.placeholder) router.push('/privacy'); else Linking.openURL(legal.privacy).catch(() => router.push('/privacy')); };
+  const openTerms = () => { tap(); Linking.openURL(legal.placeholder ? APPLE_EULA : legal.terms).catch(() => undefined); };
+  const manage = async () => { tap(); const url = await store.manageUrl(); if (url) Linking.openURL(url).catch(() => undefined); };
 
   const close = () => (router.canGoBack() ? router.back() : router.replace('/hq'));
 
@@ -158,6 +186,8 @@ export default function Premium() {
   if (!profile || !plans) return <PageSkeleton label={t('premium.loading')} />;
   const active = profile.plan === 'plus';
   const testMode = store.kind === 'test';
+  const chosenPlan = plans.find((p) => p.id === chosen);
+  const lapsedOpen = (cases ?? []).some((c) => c.tier === 'plus' && !c.locked && c.session?.status === 'active');
 
   // the product is the hero: the case the player tapped, else the newest Plus case with a cover (W15-U: it used to
   // be the oldest), else the fallback. W20-A: the case the player tapped wins even before its poster exists (it is
@@ -209,14 +239,22 @@ export default function Premium() {
           <Hint style={{ marginTop: space.xs }}>{t('w15.premium.cases', { n: plusTitles.length, list: plusTitles.join(' · ') })}</Hint>
         ) : null}
 
+        {/* W29-M: a Plus that ended while cases were open: those files stay open (server: fair lapse rule) */}
+        {!active && lapsedOpen ? <Hint style={{ marginTop: space.sm }}>{t('purchases.lapsed')}</Hint> : null}
+
         {!active ? (
           <>
-            {plans.length === 0 ? <T v="bodyDim" style={{ marginTop: space.md }}>{t('premium.unavailable')}</T> : null}
+            {plansError ? (
+              <View style={{ marginTop: space.md }} testID="paywall-plans-failed">
+                <T v="bodyDim">{t('purchases.plans.failed')} {t(failureKey(plansError) ?? 'purchases.fail.unknown')}</T>
+                <Button label={t('purchases.plans.retry')} kind="secondary" compact style={{ marginTop: space.sm, alignSelf: 'flex-start' }} onPress={() => { tap(); loadPlans(); }} />
+              </View>
+            ) : plans.length === 0 ? <T v="bodyDim" style={{ marginTop: space.md }}>{t('premium.unavailable')}</T> : null}
             {/* W27-A: the plans are two printed subscription coupons; the chosen one is torn a little forward */}
             <View style={{ gap: space.md, marginTop: space.lg }} accessibilityRole="radiogroup">
               {plans.map((p) => {
                 const on = chosen === p.id;
-                const month = p.period === 'year' ? perMonth(p.price) : null;
+                const month = monthlyOf(p);
                 return (
                   <Coupon
                     key={p.id}
@@ -229,11 +267,13 @@ export default function Premium() {
                     badge={p.period === PAYWALL.badgePeriod && plans.length > 1 ? t('premium.bestValue') : undefined}
                     head={t('shell.premium.coupon')}
                     stamp={on && stamped ? { key: stamped, label: t('shell.premium.plusStamp') } : undefined}
+                    offer={introLine(p, t) ?? undefined}
                   />
                 );
               })}
             </View>
-            <Button label={t(PAYWALL.cta)} style={{ marginTop: space.md }} onPress={buy} busy={busy === 'buy'} disabled={!chosen || busy !== null} testID="paywall-buy" />
+            <Button label={t(ctaKey(chosenPlan))} style={{ marginTop: space.md }} onPress={buy} busy={busy === 'buy'} disabled={!chosen || busy !== null || waiting === 'pending'} testID="paywall-buy" />
+            {waiting ? <Hint style={{ marginTop: space.sm }}>{t(waiting === 'pending' ? 'purchases.fail.pending' : 'purchases.unconfirmed')}</Hint> : null}
           </>
         ) : null}
         {/* V9: bought from a case's page → the way into that case, not just "Back" */}
@@ -241,16 +281,36 @@ export default function Premium() {
           <Button label={t('premium.openCase', { title: boughtFor.title })} onPress={() => (router.canGoBack() ? router.back() : router.replace(`/case/${fromCase}`))} style={{ marginTop: space.md }} />
         ) : null}
 
+        {active ? (
+          <View style={{ marginTop: space.md }}>
+            <Button label={t('purchases.manage')} kind="secondary" icon="link" onPress={manage} testID="paywall-manage" />
+            <T v="small" style={{ marginTop: space.xs }}>{t('purchases.manageNote', { store: storeName })}</T>
+          </View>
+        ) : null}
+
+        {/* W29-M (App Store 3.1.2, Play): restore, the auto-renew terms, and working links to the terms and the privacy
+            policy are always on the page, never behind a toggle */}
         <View style={s.links}>
-          <Pressable onPress={restore} disabled={busy !== null} style={s.link} accessibilityRole="button">
+          <Pressable onPress={restore} disabled={busy !== null} style={s.link} accessibilityRole="button" testID="paywall-restore">
             <Text style={s.linkText}>{busy === 'restore' ? '…' : t('premium.restore')}</Text>
           </Pressable>
           <View style={s.linkDot} />
-          <Pressable onPress={() => { tap(); setTerms((x) => !x); }} style={s.link} accessibilityRole="button" accessibilityState={{ expanded: terms }}>
-            <Text style={s.linkText}>{t('shell.premium.terms')}</Text>
+          <Pressable onPress={openTerms} style={s.link} accessibilityRole="link" testID="paywall-terms">
+            <Text style={s.linkText}>{t('purchases.link.terms')}</Text>
+          </Pressable>
+          <View style={s.linkDot} />
+          <Pressable onPress={openPrivacy} style={s.link} accessibilityRole="link" testID="paywall-privacy">
+            <Text style={s.linkText}>{t('purchases.link.privacy')}</Text>
           </Pressable>
         </View>
-        {terms ? <Hint style={{ textAlign: 'center' }}>{t('premium.legal')}</Hint> : null}
+        {!active && plans.length ? (
+          <Hint style={{ textAlign: 'center' }}>
+            {t('purchases.legal', {
+              store: storeName,
+              plans: plans.map((p) => t('purchases.legal.plan', { title: t(`premium.plan.${p.period}`), price: p.price, period: t(`premium.period.${p.period}`) })).join('; '),
+            })}
+          </Hint>
+        ) : null}
 
         {plusCases.length ? (
           <View style={{ marginTop: space.xl }} testID="paywall-shelf">
@@ -312,9 +372,11 @@ export default function Premium() {
  * The chosen coupon is pulled forward (a slight turn and lift, 180 ms; reduce motion: no movement) and takes the PLUS
  * stamp when the subscribe button is pressed.
  */
-function Coupon({ on, onPress, title, price, per, month, badge, head, stamp }: {
+function Coupon({ on, onPress, title, price, per, month, badge, head, stamp, offer }: {
   on: boolean; onPress: () => void; title: string; price: string; per: string; month?: string; badge?: string; head: string;
   stamp?: { key: number; label: string };
+  /** W29-M: an intro offer line ("1 week free, then $44.99 a year") */
+  offer?: string;
 }) {
   const reduce = useReduceMotion();
   const k = useSharedValue(on ? 1 : 0);
@@ -324,7 +386,7 @@ function Coupon({ on, onPress, title, price, per, month, badge, head, stamp }: {
     shadowOpacity: 0.25 + 0.3 * k.value,
   }));
   return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}, ${price} ${per}`}>
+    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}, ${price} ${per}${offer ? `. ${offer}` : ''}`}>
       <Animated.View style={[s.coupon, !on && s.couponOff, st]}>
         <View style={s.couponFrame}>
           <View style={s.stub}>
@@ -338,6 +400,7 @@ function Coupon({ on, onPress, title, price, per, month, badge, head, stamp }: {
             <Typed size={13} caps style={{ marginTop: 3 }} numberOfLines={1}>{title}</Typed>
             <Text style={s.couponPrice}>{price}<Text style={s.couponPer}> {per}</Text></Text>
             {month ? <Typed size={11} dim>{month}</Typed> : null}
+            {offer ? <Typed size={11} red style={{ marginTop: 2 }}>{offer}</Typed> : null}
           </View>
         </View>
         {badge ? <RubberStamp label={badge} tone="red" size="sm" rotate={8} style={s.badge} /> : null}
@@ -355,7 +418,8 @@ const s = StyleSheet.create({
   couponOff: { backgroundColor: material.carbon },
   couponFrame: { flexDirection: 'row', borderWidth: 1, borderStyle: 'dashed', borderColor: 'rgba(43,39,34,0.45)', borderRadius: 2, minHeight: 78 },
   stub: { width: 48, alignItems: 'center', justifyContent: 'center' },
-  cut: { alignSelf: 'stretch' },
+  // W29-M: out of the layout flow (on the web a 100 %-tall SVG in a row stretched every coupon to ~150 px of air)
+  cut: { position: 'absolute', left: 48, top: 0, bottom: 0 },
   box: { width: 20, height: 20, borderWidth: 1.5, borderColor: material.typed, borderRadius: 2, alignItems: 'center', justifyContent: 'center' },
   boxOn: { backgroundColor: color.stamp, borderColor: color.stamp },
   couponPrice: { fontFamily: font.serifBold, fontSize: 24, lineHeight: 29, color: color.ink, marginTop: 2 },
@@ -374,7 +438,7 @@ const s = StyleSheet.create({
   radioOn: { borderColor: color.amber, backgroundColor: color.amber },
   price: { fontFamily: font.serif, fontSize: 20, color: color.text },
   per: { fontFamily: font.sans, fontSize: 12, color: color.textDim },
-  links: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', marginTop: space.xs },
+  links: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', marginTop: space.xs },
   link: { minHeight: 44, paddingHorizontal: space.md, justifyContent: 'center' },
   linkText: { fontFamily: font.sans, fontSize: 13, color: color.textDim, textDecorationLine: 'underline' },
   linkDot: { width: 3, height: 3, borderRadius: 2, backgroundColor: color.textDecor },

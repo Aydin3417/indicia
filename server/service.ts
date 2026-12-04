@@ -21,7 +21,7 @@ import {
   KeyedMutex, MemoryRateLimiter, isRevConflict, type ProfileRecord, type SessionRecord, type SessionSummary, type Store,
 } from './store/store.ts';
 import { logicHash } from './store/editions.ts';
-import { fetchEntitlement, interpretWebhook, safeEqual, webhookSubject, type BillingConfig } from './billing.ts';
+import { deleteSubscriber, fetchEntitlement, interpretWebhook, safeEqual, webhookSubject, type BillingConfig } from './billing.ts';
 import { CLIENT_EVENTS, NoopAnalytics, type Analytics, type Props } from './analytics.ts';
 import { ColdDesk, ColdError, type AnswerBody } from './cold/desk.ts';
 import type { DailyResponse, DailyView } from '../shared/api.ts';
@@ -343,7 +343,8 @@ export class GameService {
         difficulty: def.meta.difficulty, durationMinutes: def.meta.durationMinutes, tagline: L(def.meta.tagline),
         synopsis: L(def.meta.synopsis), setting: L(def.meta.setting), suspectCount: def.suspects.length,
         suspects: def.suspects.map((x) => ({ id: x.id, name: x.name, initials: x.initials })), tier: def.meta.tier,
-        locked: def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus',
+        // W29-M (fair lapse rule): a Plus case opened while subscribed stays open to its player until it is closed
+        locked: def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus' && !sessions.some((s) => s.caseId === def.id && open.has(s.id)),
         ...(def.meta.tutorial ? { tutorial: true } : {}),
         crime: v2.legacyCrime(v2.crimeOf(def)), offence: v2.crimeOf(def),
         session: latest ? { id: latest.id, status: latest.status, score: latest.score, stars: starsOf(latest), updatedAt: latest.updatedAt } : undefined,
@@ -365,7 +366,9 @@ export class GameService {
     const profile = await this.ensureProfile(userId);
     const pc = await this.locked(caseId);
     const { def } = pc;
-    if (def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus') throw new ServiceError('This case requires Detective Plus.', 'locked');
+    const entitled = def.meta.tier !== 'plus' || effectivePlan(profile) === 'plus';
+    // W29-M (fair lapse rule): without Plus, an open Plus investigation can still be continued, never started anew
+    if (!entitled && restart) throw new ServiceError('This case requires Detective Plus.', 'locked');
     if (!restart) {
       // reuse an open investigation of the same kind that can still be continued
       const existing = (await this.store.listSummaries(userId))
@@ -376,6 +379,7 @@ export class GameService {
         const rec = mode === 'coop' ? await this.store.getSession(s.id) : null;
         return { sessionId: s.id, roomCode: rec?.state.roomCode };
       }
+      if (!entitled) throw new ServiceError('This case requires Detective Plus.', 'locked');
     }
     await this.rememberEdition(pc);
     const id = crypto.randomUUID();
@@ -1023,6 +1027,8 @@ export class GameService {
       if (r.was !== r.now) await this.emit(userId, 'purchase_verified', { product: 'dev_test', via: 'dev' });
       return this.profile(userId);
     }
+    // W29-M: a re-check without a grant (Restore, the SDK listener) in development reports the plan as it is
+    if (b.allowDevPurchases) return this.profile(userId);
     throw new ServiceError('Purchases are not available in this build.', 'bad_request');
   }
 
@@ -1057,6 +1063,8 @@ export class GameService {
       }
       return true;
     }
+    // W29-M: production never trusts an event body; without the secret key the event waits (5xx → RevenueCat retries)
+    if (b.refuseUnverifiedWebhooks) throw new ServiceError('Store verification is not configured.', 'server');
     const outcome = interpretWebhook(b, body);
     if (!outcome) return true;
     if (outcome.until === null && outcome.expiredAt !== undefined) {
@@ -1108,10 +1116,37 @@ export class GameService {
       else await this.store.unlinkMember(userId, s.id).catch(() => undefined);
     }
     await this.opts.analytics.forget(userId);
+    // W29-M: the store-side customer goes too (GDPR); an active subscription is not cancelled by this, and Restore
+    // attaches it to the player's next identity. Best effort: a RevenueCat outage must not block the erasure.
+    if (this.opts.billing.revenueCatSecret) await deleteSubscriber(this.opts.billing, userId).catch((e) => console.warn('[billing] delete subscriber', (e as Error).message));
     await this.store.deleteUserData(userId);
     this.profiles.delete(userId);
     if (this.opts.deleteAuthUser) await this.opts.deleteAuthUser(userId);
     return { ok: true };
+  }
+
+  /**
+   * W29-M (GDPR access / portability): everything kept under this id, as JSON. Solo investigations include their full
+   * stored state (moves, transcripts with the typed questions); shared rooms only this player's summary, because the
+   * rest of a room is other people's data.
+   */
+  async exportData(userId: string) {
+    const p = await this.ensureProfile(userId);
+    const summaries = await this.store.listSummaries(userId);
+    const sessions = [];
+    for (const s of summaries) {
+      const rec = s.mode === 'solo' && s.userId === userId ? await this.store.getSession(s.id).catch(() => null) : null;
+      sessions.push({ ...s, ...(rec ? { state: rec.state } : {}) });
+    }
+    const day = new Date().toISOString().slice(0, 10);
+    return {
+      exportedAt: new Date().toISOString(),
+      userId,
+      profile: { displayName: p.displayName, plan: effectivePlan(p), plusUntil: p.plusUntil ?? null, analyticsOptOut: !!p.analyticsOptOut, locale: p.locale ?? null, createdAt: p.createdAt },
+      today: { questions: await this.store.countQuestions(userId, day) },
+      sessions,
+      dailyPlays: await this.store.listDailyPlays(userId, 400),
+    };
   }
 
   async setAnalyticsOptOut(userId: string, optOut: boolean) {
