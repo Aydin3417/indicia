@@ -51,6 +51,9 @@ export default function CaseLibrary() {
   );
 }
 
+/** the tab row sits on the dark desk, so each stamp takes its on-dark ink */
+const ON_DESK = { red: 'bright', green: 'sage', amber: 'amber', ink: 'amber' } as const;
+
 function CaseFolder({ c, fresh }: { c: CaseSummary; fresh: boolean }) {
   const t = useShellT();
   const closed = c.session?.status === 'closed';
@@ -68,6 +71,8 @@ function CaseFolder({ c, fresh }: { c: CaseSummary; fresh: boolean }) {
     <Folder
       tab={c.caseNumber}
       tone={tone}
+      // W28-X: the state stamp sits on the tab row, clear of the tagline (on the label it inked over its last line)
+      tabRight={stamp ? <RubberStamp label={stamp.label} tone={ON_DESK[stamp.tone]} size="sm" rotate={-4} /> : undefined}
       onPress={() => router.push(`/case/${c.id}`)}
       accessibilityLabel={[c.title, stamp?.label].filter(Boolean).join(', ')}
       testID={`case-folder-${c.id}`}
@@ -83,7 +88,6 @@ function CaseFolder({ c, fresh }: { c: CaseSummary; fresh: boolean }) {
           <Text style={s.title}>{c.title}</Text>
           <Typed size={10.5} caps dim numberOfLines={1} style={{ marginTop: 2 }}>{c.category}</Typed>
           <Text style={s.tagline} numberOfLines={3}>{c.tagline}</Text>
-          {stamp ? <RubberStamp label={stamp.label} tone={stamp.tone} size="sm" rotate={7} style={s.stamp} /> : null}
         </View>
       </View>
       <View style={s.foot}>
@@ -109,6 +113,5 @@ const s = StyleSheet.create({
   },
   title: { fontFamily: font.serifBold, fontSize: 19, lineHeight: 23, color: color.ink, paddingRight: 4 },
   tagline: { fontFamily: font.serifItalic, fontSize: 14, lineHeight: 19, color: color.inkDim, marginTop: space.sm },
-  stamp: { position: 'absolute', right: 6, bottom: 4 },
   foot: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md, paddingTop: space.xs },
 });

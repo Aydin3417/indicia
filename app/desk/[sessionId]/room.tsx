@@ -4,7 +4,7 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
 import * as Linking from 'expo-linking';
-import { Button, Card, ErrorState, Paper, PaperText, Screen, Section, T, Tag, TopBar, tap } from '../../../src/components/ui';
+import { Button, ErrorState, Screen, Section, TopBar, tap } from '../../../src/components/ui';
 import { useDesk } from '../../../src/state/desk';
 import { toast } from '../../../src/state/toasts';
 import { api, ApiFailure } from '../../../src/api/client';
@@ -12,6 +12,7 @@ import { useT } from '../../../src/i18n';
 import { color, font, radius, space } from '../../../src/theme/tokens';
 import { M, Pin, Ruled, Slip, hand, typed } from '../../../src/features/desk/materials';
 import { useReduceMotion } from '../../../src/feel/juice';
+import { PaperButton, PaperSlip, Typed } from '../../../src/components/paper';
 import { playSound } from '../../../src/sound';
 
 /** Co-op room for a v2 session: code, invite, players, lock/remove (lead), activity. */
@@ -91,16 +92,17 @@ export default function DeskRoom() {
       {/* wave 6: a friend arriving by invite link from first launch has no name yet — every unnamed member would
           read "Investigator" to the others. Ask once, here, where the names matter. */}
       {active && ['Investigator', t('desk.room.investigator')].includes(room.players.find((p) => p.id === view.you)?.name ?? '') ? (
-        <Card accent={color.amber} style={{ marginTop: space.lg, gap: space.sm }}>
-          <T v="heading">{t('desk.room.nameTitle')}</T>
-          <T v="small">{t('desk.room.nameText')}</T>
-          <View style={s.row}>
+        // W28-X: an index card to sign (it was the room's one dark card)
+        <PaperSlip tone="index" fastener="clip" tilt={-0.5} style={{ marginTop: space.lg }}>
+          <Text style={s.nameTitle}>{t('desk.room.nameTitle')}</Text>
+          <Typed size={11.5} dim style={{ marginTop: 2 }}>{t('desk.room.nameText')}</Typed>
+          <View style={[s.row, { marginTop: space.sm, alignItems: 'flex-end' }]}>
             <TextInput value={name} onChangeText={setName} maxLength={40} style={s.input} placeholder={t('desk.room.namePlaceholder')}
-              placeholderTextColor={color.textFaint} accessibilityLabel={t('desk.room.nameTitle')} testID="room-name" />
-            <Button label={t('common.save')} kind="secondary" compact busy={busy === 'name'} disabled={!name.trim()}
+              placeholderTextColor={color.inkDim} accessibilityLabel={t('desk.room.nameTitle')} testID="room-name" />
+            <PaperButton label={t('common.save')} busy={busy === 'name'} disabled={!name.trim()}
               onPress={() => guard('name', () => api.rename(name.trim()))} />
           </View>
-        </Card>
+        </PaperSlip>
       ) : null}
 
       <Section title={t('desk.room.players', { n: room.players.length, max: room.maxPlayers })}>
@@ -219,7 +221,8 @@ const s = StyleSheet.create({
   logText: { fontFamily: font.mono, fontSize: 12, lineHeight: 18, color: '#2A3346' },
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   dot: { width: 8, height: 8, borderRadius: 4 },
-  input: { flex: 1, borderBottomWidth: 1, borderColor: color.border, paddingVertical: 8, fontFamily: font.sans, fontSize: 16, color: color.text },
+  input: { flex: 1, minHeight: 44, borderBottomWidth: 1, borderColor: 'rgba(30,29,27,0.5)', paddingVertical: 8, fontFamily: font.serifItalic, fontSize: 19, color: M.inkBlue },
+  nameTitle: { fontFamily: font.serifBold, fontSize: 17, lineHeight: 22, color: color.ink },
   logRow: { flexDirection: 'row', gap: space.md, paddingVertical: 4 },
   logTime: { fontFamily: font.monoMedium, fontSize: 11, color: color.inkDim, width: 44, paddingTop: 1 },
 });

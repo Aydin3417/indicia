@@ -26,6 +26,7 @@ import { useMusic, verdictMusic } from '../../sound/music';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Scrim } from '../../components/Scrim';
+import { PaperSlip, RubberStamp } from '../../components/paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RANK_SEEN } from '../../state/rankSeen';
 import { useT } from '../../i18n';
@@ -669,9 +670,13 @@ function Confirm({ view, t, id, suspect, busy, error, onCharge, onBack }: {
     >
       <Portrait s={suspect} name={name} />
       <Rise delay={100}><Text style={s.h1}>{fmt(t('finale.confirm.title'), { name })}</Text></Rise>
+      {/* W28-X: the caution is the prosecutor's typed notice clipped to the charge sheet, its head a red stamp (it was
+          the last dark burgundy box in the finale) */}
       <Rise delay={220} style={s.warn}>
-        <Text style={s.warnHead}>{t((view.prosecutor?.wrongChargesLeft ?? 1) > 1 ? 'finale.confirm.noReturnFirst' : 'finale.confirm.noReturn')}</Text>
-        <Text style={s.warnBody}>{t((view.prosecutor?.wrongChargesLeft ?? 1) > 1 ? 'finale.confirm.bodyFirst' : 'finale.confirm.body')}</Text>
+        <PaperSlip tone="paper" fastener="clip" tilt={-0.7} testID="finale-caution">
+          <RubberStamp label={t((view.prosecutor?.wrongChargesLeft ?? 1) > 1 ? 'finale.confirm.noReturnFirst' : 'finale.confirm.noReturn')} tone="red" size="sm" rotate={-3} style={{ alignSelf: 'flex-end' }} />
+          <Text style={s.warnBody}>{t((view.prosecutor?.wrongChargesLeft ?? 1) > 1 ? 'finale.confirm.bodyFirst' : 'finale.confirm.body')}</Text>
+        </PaperSlip>
       </Rise>
       {error ? <Text style={s.error}>{error}</Text> : null}
     </Beat>
@@ -1495,9 +1500,8 @@ const s = StyleSheet.create({
   quoteBox: { marginTop: space.xl, paddingLeft: space.lg },
   quoteMark: { position: 'absolute', left: -4, top: -14, fontFamily: font.serif, fontSize: 44, color: color.amber, opacity: 0.55 },
   quote: { fontFamily: font.serifItalic, fontSize: 21, lineHeight: 30, color: color.text },
-  warn: { marginTop: space.xl, borderWidth: 1, borderColor: color.burgundy, backgroundColor: color.burgundyDeep, borderRadius: radius.md, padding: space.lg, gap: 6 },
-  warnHead: { fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 1.6, color: color.burgundyBright, textTransform: 'uppercase' },
-  warnBody: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.text },
+  warn: { marginTop: space.xl },
+  warnBody: { fontFamily: font.mono, fontSize: 12.5, lineHeight: 19, color: M.ink, marginTop: space.sm },
   error: { fontFamily: font.sans, fontSize: 13, color: color.burgundyBright, marginTop: space.md, textAlign: 'center' },
   hold: { minHeight: 54, borderRadius: radius.md, borderWidth: 1, borderColor: color.burgundyBright, backgroundColor: color.burgundyDeep, justifyContent: 'center', alignItems: 'center', overflow: 'hidden' },
   holdFill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: color.burgundy },

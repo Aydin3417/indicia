@@ -23,7 +23,7 @@ export const sheet = {
   manila: ['#CDB680', '#BFA56E', '#D7C493', '#C4AC78', '#B89C66'],
   bag: 'rgba(226,232,232,0.14)',
   bagEdge: 'rgba(232,238,238,0.34)',
-  seal: '#9A2F31',
+  seal: color.stamp,
 } as const;
 
 /** one ruled line: every text line on the page sits on it */

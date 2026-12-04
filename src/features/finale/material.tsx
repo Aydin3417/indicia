@@ -1,23 +1,23 @@
 // W27-D: the finale's materials — paper, a manila file, a line-up wall, blotting paper, wax and a notary's press.
-// Local constants only (src/theme/tokens.ts belongs to package A; these can be promoted later).
+// W28-X: manila and the stamp red come from src/theme/tokens.ts; the rest are the finale's own.
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Line, Path, RadialGradient, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { InkBleed, useReduceMotion } from '../../feel/juice';
-import { color, font } from '../../theme/tokens';
+import { color, font, material } from '../../theme/tokens';
 
 export const M = {
   paper: color.paper,
   paperShade: '#D6CFBF',
   paperLine: 'rgba(30,29,27,0.16)',
-  manila: '#C7AE7A',
-  manilaEdge: '#A48C5B',
+  manila: material.manila,
+  manilaEdge: material.manilaEdge,
   manilaShade: '#B39966',
   ink: color.ink,
   inkDim: color.inkDim,
-  /** typewriter ribbon red */
-  red: '#9E2F35',
+  /** typewriter ribbon red: the stamp red everywhere (W28-X) */
+  red: color.stamp,
   wax: '#7E242A',
   waxHi: '#B0525A',
   waxLo: '#4B1317',

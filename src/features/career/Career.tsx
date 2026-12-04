@@ -7,7 +7,7 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import type { Career, CaseRecordView, CommendationView, Profile, StarKey } from '../../../shared/api';
-import { Button, Card, Eyebrow, Hint, Section, T, tap } from '../../components/ui';
+import { Button, Eyebrow, Hint, Section, T, tap } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { Stars } from '../../components/Stars';
 import { ArtBox } from '../../art/components';
@@ -22,9 +22,13 @@ import { api, ApiFailure, v2 } from '../../api/client';
 import { applyAssistDefault } from '../../state/assist';
 import { toast } from '../../state/toasts';
 import { fmtMinutes, useLocale, useT, type Translate } from '../../i18n';
-import { color, font, radius, space } from '../../theme/tokens';
+import { color, font, material, radius, space } from '../../theme/tokens';
+import { Folder, PaperButton, PaperSlip, RubberStamp, Studs, Typed } from '../../components/paper';
 import { INK_ORDER, INKS, RANK_PERKS, closingNote, earnedBy, hasPerk, inkUnlocked, missingStars, offerDetective, perkFor, trophyOrder, type InkId } from './perks';
 import { chooseInk, useInk } from './ink';
+
+/** the green of a CLOSED stamp on paper (paper.tsx RubberStamp `green`) */
+const STAMP_GREEN = '#4F6B52';
 
 const dateOf = (ms: number, locale: string) => new Date(ms).toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-GB');
 
@@ -151,7 +155,7 @@ function noteLine(t: Translate, r: CaseRecordView): string {
 const starName = (t: Translate, k: StarKey) => t(`career.star.${k}`);
 
 /** What is left to earn on a closed case, how to earn it, and the way back in. */
-export function ReplayPull({ record, compact, detectiveOnly }: { record: CaseRecordView; compact?: boolean; detectiveOnly?: boolean }) {
+export function ReplayPull({ record, compact, detectiveOnly, paper }: { record: CaseRecordView; compact?: boolean; detectiveOnly?: boolean; paper?: boolean }) {
   const t = useT();
   const [busy, setBusy] = useState<'plain' | 'detective' | null>(null);
   const missing = missingStars(record);
@@ -174,6 +178,41 @@ export function ReplayPull({ record, compact, detectiveOnly }: { record: CaseRec
     : k === 'proof' ? t('career.how.proof', { first: record.needs.firstTry, rounds: record.needs.rounds, d: record.needs.deductions, dt: record.needs.deductionsTotal })
     : record.needs.clockBy ? t('career.how.clockBy', { day: record.needs.clockBy.day, time: record.needs.clockBy.time })
       : t('career.how.clock', { time: fmtMinutes(t, record.needs.clockMinutes) }));
+  // W28-X: on the dossier the pull is typed on the file's index card: ink, not the desk's amber, and buttons on paper
+  if (paper) {
+    return (
+      <View style={{ marginTop: space.md, gap: space.sm }} testID={`replay-${record.caseId}`}>
+        {left <= 0 ? <Typed size={11.5} style={{ color: STAMP_GREEN }}>{t('career.left.none')}</Typed> : (
+          <>
+            <Text style={s.pullHead}>
+              {missing.length
+                ? t(left === 1 ? 'career.left.one' : 'career.left.many', { n: left, stars: missing.map((k) => starName(t, k)).join(', ') })
+                : t('career.left.unknown', { n: left })}
+            </Text>
+            {!compact ? missing.map((k) => (
+              <View key={k} style={s.howRow}>
+                <Icon name="star" size={12} tint={color.stamp} />
+                <Text style={s.pullHow}>{how(k)}</Text>
+              </View>
+            )) : null}
+          </>
+        )}
+        <View style={s.actions}>
+          {record.openSessionId ? (detectiveOnly ? null : (
+            <PaperButton label={t('career.resume')} onPress={() => router.push(`/desk/${record.openSessionId}`)} />
+          )) : (
+            <>
+              {left > 0 && !detectiveOnly ? <PaperButton label={t('career.reopen')} filled busy={busy === 'plain'} onPress={() => reopen(false)} /> : null}
+              {offerDetective(record) ? (
+                <PaperButton label={t('career.reopenDetective')} busy={busy === 'detective'} onPress={() => reopen(true)} testID={`reopen-detective-${record.caseId}`} />
+              ) : null}
+            </>
+          )}
+        </View>
+        {offerDetective(record) && !compact ? <Text style={s.pullHow}>{t('career.reopenDetective.sub')}</Text> : null}
+      </View>
+    );
+  }
   return (
     <View style={{ marginTop: space.md, gap: space.sm }} testID={`replay-${record.caseId}`}>
       {left <= 0 ? <T v="small" style={{ color: color.greenBright }}>{t('career.left.none')}</T> : (
@@ -213,26 +252,35 @@ export function CaseFiles({ career, rankIndex, caseNumbers }: { career: Career; 
   const stamp = hasPerk(rankIndex, 'stamp');
   return (
     <Section title={t('career.files')}>
-      {career.cases.length === 0 ? <T v="bodyDim">{t('career.files.empty')}</T> : null}
-      <View style={{ gap: space.md }}>
+      {/* W28-X: an empty drawer is a typed slip, not a grey sentence on the desk */}
+      {career.cases.length === 0 ? (
+        <PaperSlip tone="carbon" edge="torn" edgeAt="bottom" tilt={-0.6} testID="career-files-empty">
+          <Typed size={12}>{t('career.files.empty')}</Typed>
+        </PaperSlip>
+      ) : null}
+      {/* W28-X: every closed case is a grey-board file (as in the records office), its number on the tab and an index
+          card inside: the cover clipped on, the closing note typed, the stars as brass studs and the CID stamp */}
+      <View style={{ gap: space.lg }}>
         {career.cases.map((r) => (
-          <Card key={r.caseId}>
-            <Pressable onPress={() => router.push(`/desk/${r.sessionId}/finale`)} accessibilityRole="button" accessibilityLabel={`${r.title}, ${t('career.verdictLink')}`} style={s.fileHead}>
-              {coverArt(r.caseId) ? <ArtBox art={coverArt(r.caseId)} width={40} height={54} style={s.thumb} />
-                : <DrawnCover caseId={r.caseId} caseNumber={caseNumbers?.[r.caseId]} width={40} height={54} clearTop={0.02} clearBottom={0.02} style={s.thumb} />}
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <T v="heading" numberOfLines={1}>{r.title}</T>
-                <T v="small" style={{ marginTop: 2 }} numberOfLines={2}>{noteLine(t, r)}</T>
-                <T v="small" style={{ marginTop: 2, color: color.textFaint }}>{t('career.files.closedTimes', { n: r.closed })}</T>
-              </View>
-              <View style={{ alignItems: 'flex-end', gap: 10 }}>
-                <Stars count={r.bestStars} />
-                {/* the CID case stamp (a rank perk) */}
-                {stamp ? <InkStamp label={t('career.files.stamp')} tint={color.burgundyBright} size={9} rotate={-7} delay={0} /> : null}
-              </View>
-            </Pressable>
-            <ReplayPull record={r} />
-          </Card>
+          <Folder key={r.caseId} tone="slate" tab={caseNumbers?.[r.caseId] ?? t('dossier.closed')}
+            tabRight={stamp ? <RubberStamp label={t('career.files.stamp')} tone="sage" size="sm" rotate={-5} /> : undefined}>
+            <View style={s.fileCard}>
+              <Pressable onPress={() => router.push(`/desk/${r.sessionId}/finale`)} accessibilityRole="button" accessibilityLabel={`${r.title}, ${t('career.verdictLink')}`} style={s.fileHead}>
+                <View style={s.filePhoto}>
+                  {coverArt(r.caseId) ? <ArtBox art={coverArt(r.caseId)} width={44} height={59} />
+                    : <DrawnCover caseId={r.caseId} caseNumber={caseNumbers?.[r.caseId]} width={44} height={59} clearTop={0.02} clearBottom={0.02} />}
+                </View>
+                <View style={{ flex: 1, minWidth: 0 }}>
+                  <Text style={s.fileTitle} numberOfLines={2}>{r.title}</Text>
+                  <Typed size={11} dim style={{ marginTop: 2 }} numberOfLines={2}>{noteLine(t, r)}</Typed>
+                  <Typed size={10} caps dim style={{ marginTop: 2 }}>{t('career.files.closedTimes', { n: r.closed })}</Typed>
+                </View>
+                <Studs count={r.bestStars} size={14} label={t('career.rank.stars', { n: r.bestStars })} />
+              </Pressable>
+              <View style={s.fileRule} />
+              <ReplayPull record={r} paper />
+            </View>
+          </Folder>
         ))}
       </View>
     </Section>
@@ -252,47 +300,54 @@ export function RankLadder({ career, rankIndex }: { career: Career; rankIndex: n
   const ink = useInk(rankIndex);
   return (
     <Section title={t('career.ranks')}>
-      <View style={{ gap: 2 }}>
+      {/* W28-X: the ranks as a typed service roster pinned to the desk: the rank you hold ringed in red pencil, the
+          ones above in faded type with a pencil lock; then the pens, as strokes of ink on the same sheet */}
+      <PaperSlip tone="paper" fastener="pin" testID="rank-roster">
         {career.ranks.map((r, i) => {
           const perk = RANK_PERKS[i];
           const have = i <= rankIndex;
           return (
-            <View key={i} style={[s.rankRow, i === rankIndex && s.rankRowOn]} testID={`rank-row-${i}`}>
-              <Image source={rankInsignia(i)} style={[s.rankPic, !have && { opacity: 0.35 }]} accessibilityIgnoresInvertColors />
+            <View key={i} style={[s.rankRow, i > 0 && s.rankRule]} testID={`rank-row-${i}`}>
+              <Image source={rankInsignia(i)} style={[s.rankPic, !have && { opacity: 0.3 }]} accessibilityIgnoresInvertColors />
               <View style={{ flex: 1, minWidth: 0 }}>
-                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: space.sm }}>
-                  <T v="heading" style={!have ? { color: color.textFaint } : undefined} numberOfLines={1}>{r.name}</T>
-                  <T v="mono" style={{ color: color.textFaint, fontSize: 11 }}>{t('career.rank.stars', { n: r.stars })}</T>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
+                  <View style={i === rankIndex ? s.rankRing : undefined}>
+                    <Text style={[s.rankName, !have && { color: color.inkDim }]} numberOfLines={1}>{r.name}</Text>
+                  </View>
+                  <Typed size={10.5} dim>{t('career.rank.stars', { n: r.stars })}</Typed>
                 </View>
-                <T v="small" style={[{ marginTop: 1 }, !have && { color: color.textFaint }]}>{t(`career.perk.${perk}`)} — {t(`career.perk.${perk}.desc`)}</T>
+                <Text style={[s.rankPerk, !have && { opacity: 0.75 }]}>{t(`career.perk.${perk}`)} — {t(`career.perk.${perk}.desc`)}</Text>
               </View>
-              {have ? <Icon name="check" size={16} tint={i === rankIndex ? color.amber : color.greenBright} /> : <Icon name="lock" size={14} tint={color.textDecor} />}
+              {have ? <Icon name="check" size={16} tint={i === rankIndex ? color.stamp : color.inkDim} /> : <Icon name="lock" size={14} tint={material.pencil} />}
             </View>
           );
         })}
-      </View>
-      <Eyebrow style={{ marginTop: space.lg }}>{t('career.ink')}</Eyebrow>
-      <View style={s.inks}>
-        {INK_ORDER.map((id: InkId) => {
-          const ok = inkUnlocked(rankIndex, id);
-          const on = ink.id === id;
-          return (
-            <Pressable
-              key={id}
-              disabled={!ok}
-              onPress={() => { tap(); chooseInk(id); }}
-              style={[s.ink, on && { borderColor: INKS[id].color }]}
-              accessibilityRole="button"
-              accessibilityState={{ selected: on, disabled: !ok }}
-              accessibilityLabel={ok ? t(`career.ink.${id}`) : t('career.ink.locked', { rank: career.ranks[INKS[id].rank]?.name ?? '' })}
-              testID={`ink-${id}`}
-            >
-              <View style={[s.inkDot, { backgroundColor: ok ? INKS[id].color : color.border }]} />
-              <Text style={[s.inkLabel, !ok && { color: color.textFaint }]} numberOfLines={1}>{ok ? t(`career.ink.${id}`) : career.ranks[INKS[id].rank]?.name ?? ''}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
+        <View style={s.penHead}>
+          <Typed size={10} caps red>{t('career.ink')}</Typed>
+        </View>
+        <View style={s.inks}>
+          {INK_ORDER.map((id: InkId) => {
+            const ok = inkUnlocked(rankIndex, id);
+            const on = ink.id === id;
+            return (
+              <Pressable
+                key={id}
+                disabled={!ok}
+                onPress={() => { tap(); chooseInk(id); }}
+                style={({ pressed }) => [s.ink, on && s.inkOn, pressed && { transform: [{ translateY: 1 }] }]}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on, disabled: !ok }}
+                accessibilityLabel={ok ? t(`career.ink.${id}`) : t('career.ink.locked', { rank: career.ranks[INKS[id].rank]?.name ?? '' })}
+                testID={`ink-${id}`}
+              >
+                {/* a stroke of the pen on the sheet; a locked pen is a dashed pencil outline */}
+                <View style={[s.inkStroke, ok ? { backgroundColor: PAPER_INK[id] } : s.inkLocked]} />
+                <Text style={[s.inkLabel, !ok && { color: color.inkDim }]} numberOfLines={2}>{ok ? t(`career.ink.${id}`) : career.ranks[INKS[id].rank]?.name ?? ''}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </PaperSlip>
     </Section>
   );
 }
@@ -454,9 +509,9 @@ const s = StyleSheet.create({
   cell: { width: '33.33%', paddingRight: space.xs },
   cellLabel: { marginTop: 4, fontSize: 10, lineHeight: 14, letterSpacing: 0.9 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: space.md, marginHorizontal: -4 },
-  tile: { width: '25%', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: 4, borderRadius: radius.md, minHeight: 96 },
+  tile: { width: '25%', alignItems: 'center', paddingVertical: space.sm, paddingHorizontal: 1, borderRadius: radius.md, minHeight: 96 },
   tileOn: { backgroundColor: 'rgba(184,154,98,0.12)' },
-  tileName: { fontFamily: font.sans, fontSize: 11, lineHeight: 14, color: '#D9D3C4', textAlign: 'center', marginTop: 4 },
+  tileName: { fontFamily: font.sans, fontSize: 10.5, lineHeight: 13.5, color: '#D9D3C4', textAlign: 'center', marginTop: 4 },
   medalDetail: {
     flexDirection: 'row', gap: space.md, alignItems: 'center', backgroundColor: '#EEEAE0', borderRadius: 2, padding: space.md, margin: 2, marginBottom: space.xs,
     transform: [{ rotate: '-0.6deg' }],
@@ -470,13 +525,35 @@ const s = StyleSheet.create({
   thumb: { borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge },
   howRow: { flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.xs },
-  rankRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm, paddingHorizontal: space.sm, borderRadius: radius.md },
-  rankRowOn: { backgroundColor: color.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: color.amber },
+  rankRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.sm + 2 },
+  rankRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: 'rgba(30,29,27,0.35)' },
   rankPic: { width: 34, height: 34, borderRadius: 4 },
+  rankName: { fontFamily: font.serifBold, fontSize: 16, lineHeight: 20, color: color.ink },
+  /** red pencil ring round the rank held */
+  rankRing: { borderWidth: 1.5, borderColor: material.redPencil, borderRadius: 14, paddingHorizontal: 7, marginLeft: -7, transform: [{ rotate: '-1.5deg' }] },
+  rankPerk: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 17, color: color.inkDim, marginTop: 2 },
+  penHead: { marginTop: space.md, paddingTop: space.md, borderTopWidth: 1, borderTopColor: 'rgba(140,47,51,0.4)' },
   inks: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.sm },
-  ink: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderColor: color.border, borderRadius: radius.md, paddingHorizontal: space.md, minHeight: 40 },
-  inkDot: { width: 12, height: 12, borderRadius: 6 },
-  inkLabel: { fontFamily: font.sans, fontSize: 13, color: color.text, maxWidth: 120 },
+  ink: {
+    width: '47%', flexGrow: 1, flexDirection: 'row', alignItems: 'center', gap: space.sm, borderWidth: 1, borderColor: 'rgba(30,29,27,0.3)',
+    borderRadius: 2, paddingHorizontal: space.sm, minHeight: 44,
+  },
+  inkOn: { borderColor: material.typed, borderWidth: 1.5, backgroundColor: 'rgba(255,255,255,0.35)' },
+  inkStroke: { width: 22, height: 5, borderRadius: 3, transform: [{ rotate: '-8deg' }] },
+  inkLocked: { borderWidth: 1, borderStyle: 'dashed', borderColor: material.pencil, height: 7 },
+  inkLabel: { flex: 1, fontFamily: font.sans, fontSize: 12.5, lineHeight: 16, color: color.ink },
+  fileCard: {
+    backgroundColor: material.index, borderRadius: 2, padding: space.md,
+    shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 1,
+  },
+  filePhoto: {
+    padding: 2, backgroundColor: '#F4F1EA', transform: [{ rotate: '-2deg' }],
+    shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 3, shadowOffset: { width: 1, height: 2 }, elevation: 2,
+  },
+  fileTitle: { fontFamily: font.serifBold, fontSize: 17, lineHeight: 21, color: color.ink },
+  fileRule: { height: 1, backgroundColor: 'rgba(140,47,51,0.35)', marginTop: space.md },
+  pullHead: { fontFamily: font.sansBold, fontSize: 14, lineHeight: 19, color: color.stamp },
+  pullHow: { flex: 1, fontFamily: font.sans, fontSize: 12.5, lineHeight: 17, color: color.inkDim },
   laurel: { padding: 3, borderWidth: 2, borderColor: color.amber, backgroundColor: 'rgba(184,154,98,0.12)' },
   plate: {
     alignSelf: 'flex-start', paddingHorizontal: space.md, paddingVertical: 2, borderRadius: 3, borderWidth: 1,
@@ -499,10 +576,10 @@ const s = StyleSheet.create({
   formLabel: { fontFamily: font.sansMedium, fontSize: 8.5, lineHeight: 11, letterSpacing: 0.3, color: color.stamp, textTransform: 'uppercase' },
   formValue: { fontFamily: font.mono, fontSize: 22, lineHeight: 28, color: '#2B2722', marginTop: 2 },
   box: {
-    marginTop: space.md, padding: 5, borderRadius: 3, backgroundColor: '#8A6C3E', borderWidth: 1, borderColor: '#5E4826', borderTopColor: '#C9A86C',
+    marginTop: space.md, padding: 5, borderRadius: 3, backgroundColor: material.brass, borderWidth: 1, borderColor: material.brassLo, borderTopColor: material.brassHi,
     shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 12, shadowOffset: { width: 0, height: 6 }, elevation: 5,
   },
-  felt: { backgroundColor: '#17191A', borderRadius: 2, padding: space.sm, borderWidth: 2, borderColor: '#0A0B0B', borderTopColor: '#050606' },
+  felt: { backgroundColor: material.felt, borderRadius: 2, padding: space.sm, borderWidth: 2, borderColor: '#0A0B0B', borderTopColor: '#050606' },
   slot: { alignItems: 'center', justifyContent: 'center', backgroundColor: '#0F1011', borderWidth: 1, borderColor: '#0A0A0A', borderBottomColor: '#2C2F2E', overflow: 'hidden', marginVertical: 5 },
   detailName: { fontFamily: font.serifBold, fontSize: 17, lineHeight: 21, color: color.ink },
   detailDesc: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 17, color: color.inkDim, marginTop: 2 },

@@ -90,7 +90,7 @@ export function PaperSlip({ children, tone = 'paper', edge = 'plain', edgeAt = '
   }));
   const press = (on: boolean) => { if (!reduce) lift.value = withTiming(on ? 1 : 0, { duration: on ? 110 : 200, easing: Easing.out(Easing.cubic) }); };
   const sheet = (
-    <Animated.View style={[s.slipShadow, st, style]} onLayout={(e: LayoutChangeEvent) => setW(Math.round(e.nativeEvent.layout.width))}>
+    <Animated.View testID={onPress ? undefined : testID} style={[s.slipShadow, st, style]} onLayout={(e: LayoutChangeEvent) => setW(Math.round(e.nativeEvent.layout.width))}>
       <Textured name="paper" opacity={tone === 'manila' ? 0.35 : 0.6} tint={TONE_BG[tone]} style={[s.slip, { borderColor: TONE_EDGE[tone] }, padded && s.slipPad]}>
         {children}
       </Textured>
@@ -383,6 +383,35 @@ export function DrawerTray({ children, style }: { children: ReactNode; style?: S
   return <View style={[s.tray, style]}>{children}</View>;
 }
 
+// ───────────────────────────────────────────────────────────── a button on paper
+
+/**
+ * A button drawn on paper: an ink rule box with typed words (a requisition line), or `filled` in burgundy ink. Use it
+ * for every action that sits ON a sheet (the dark `Button` is for the desk itself). 44 pt tall at least; a long Turkish
+ * label wraps to a second line instead of being cut. `busy` shows an ellipsis; `disabled` fades it like pencil.
+ * (W27-B drew it for the desk; W28-X moved it here.)
+ */
+export function PaperButton({ label, sub, onPress, disabled, busy, filled, style, testID, accessibilityLabel }: {
+  label: string; sub?: string; onPress?: () => void; disabled?: boolean; busy?: boolean; filled?: boolean;
+  style?: StyleProp<ViewStyle>; testID?: string; accessibilityLabel?: string;
+}) {
+  const locale = useLocale();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled || busy}
+      accessibilityRole="button"
+      accessibilityState={{ disabled: !!disabled, busy: !!busy }}
+      accessibilityLabel={accessibilityLabel ?? (sub ? `${label} · ${sub}` : label)}
+      testID={testID}
+      style={({ pressed }) => [s.pbtn, filled && s.pbtnFilled, pressed && { transform: [{ translateY: 1 }], opacity: 0.85 }, disabled && { opacity: 0.45 }, style]}
+    >
+      <Text style={[s.pbtnText, filled && { color: '#F4EBDD' }]} numberOfLines={2}>{busy ? '…' : upper(label, locale)}</Text>
+      {sub && !busy ? <Text style={[s.pbtnSub, filled && { color: 'rgba(244,235,221,0.8)' }]} numberOfLines={1}>{sub}</Text> : null}
+    </Pressable>
+  );
+}
+
 // ───────────────────────────────────────────────────────────── fasteners
 
 export function PaperClip({ style, size = 34 }: { style?: StyleProp<ViewStyle>; size?: number }) {
@@ -448,5 +477,9 @@ const s = StyleSheet.create({
   drawerOpen: { borderBottomColor: material.brassLo },
   holder: { padding: 3, borderRadius: 2, backgroundColor: material.brass, borderWidth: 1, borderColor: material.brassLo, maxWidth: '72%' },
   holderCard: { backgroundColor: material.index, paddingHorizontal: 10, paddingVertical: 4 },
+  pbtn: { minHeight: touch.min, paddingHorizontal: 14, paddingVertical: 6, justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: 'rgba(30,29,27,0.8)', borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)' },
+  pbtnFilled: { backgroundColor: color.burgundy, borderColor: material.pressboardEdge },
+  pbtnText: { fontFamily: font.monoMedium, fontSize: 13, lineHeight: 17, letterSpacing: 0.6, color: color.ink, textAlign: 'center' },
+  pbtnSub: { fontFamily: font.mono, fontSize: 10.5, color: color.inkDim, marginTop: 1 },
   tray: { backgroundColor: material.felt, borderWidth: 1, borderTopWidth: 0, borderColor: '#0E1011', marginHorizontal: 6, padding: space.md, borderBottomLeftRadius: 3, borderBottomRightRadius: 3 },
 });

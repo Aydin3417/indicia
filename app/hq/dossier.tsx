@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
-import { Button, Card, Divider, ErrorState, Eyebrow, KeyValue, Screen, Section, T, Tag } from '../../src/components/ui';
-import { Stars } from '../../src/components/Stars';
+import { Button, Divider, ErrorState, Eyebrow, Screen, Section, T } from '../../src/components/ui';
 import { ArtBox } from '../../src/art/components';
 import { coverArt } from '../../src/art';
 import { DrawnCover } from '../../src/art/fallback';
@@ -12,8 +11,8 @@ import { api, ApiFailure } from '../../src/api/client';
 import { toast } from '../../src/state/toasts';
 import { PageSkeleton } from '../../src/components/Skeleton';
 import { useLocale, useT } from '../../src/i18n';
-import { CaseFiles, Commendations, InkName, Insignia, PaperInkName, RankLadder, ServiceTotals } from '../../src/features/career/Career';
-import { MarginLabel, PaperSlip, Typed } from '../../src/components/paper';
+import { CaseFiles, Commendations, Insignia, PaperInkName, RankLadder, ServiceTotals } from '../../src/features/career/Career';
+import { Folder, MarginLabel, PaperButton, PaperSlip, RubberStamp, Studs, Typed } from '../../src/components/paper';
 import { useShellT } from '../../src/i18n/shell';
 import { color, font, material, space } from '../../src/theme/tokens';
 
@@ -123,21 +122,32 @@ export default function Dossier() {
       ) : old}
       {shown.length || !career ? (
       <Section title={career ? t('career.open') : t('dossier.history')}>
-        {shown.length === 0 ? <T v="bodyDim">{t('dossier.noCases')}</T> : null}
-        <View style={{ gap: space.sm }}>
+        {shown.length === 0 ? (
+          <PaperSlip tone="carbon" edge="torn" edgeAt="bottom" tilt={-0.6}><Typed size={12}>{t('dossier.noCases')}</Typed></PaperSlip>
+        ) : null}
+        {/* W28-X: an open investigation is a manila file still on the desk, its state stamped on the tab */}
+        <View style={{ gap: space.lg }}>
           {shown.map((h) => (
-            <Card key={h.sessionId} onPress={() => router.push(h.status === 'closed' ? `/desk/${h.sessionId}/finale` : `/desk/${h.sessionId}`)}>
+            <Folder
+              key={h.sessionId}
+              tone={h.status === 'closed' ? 'slate' : 'manila'}
+              tab={caseNumbers[h.caseId] ?? h.title}
+              tabRight={<RubberStamp label={h.status === 'closed' ? t('dossier.closed') : t('dossier.inProgress')} tone={h.status === 'closed' ? 'sage' : 'bright'} size="sm" rotate={-4} />}
+              onPress={() => router.push(h.status === 'closed' ? `/desk/${h.sessionId}/finale` : `/desk/${h.sessionId}`)}
+              accessibilityLabel={`${h.title}, ${h.status === 'closed' ? t('dossier.closed') : t('dossier.inProgress')}`}
+            >
               <View style={s.row}>
-                {coverArt(h.caseId) ? <ArtBox art={coverArt(h.caseId)} width={36} height={48} style={s.thumb} />
-                  : <DrawnCover caseId={h.caseId} caseNumber={caseNumbers[h.caseId]} width={36} height={48} clearTop={0.02} clearBottom={0.02} style={s.thumb} />}
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <T v="heading">{h.title}</T>
-                  <T v="small" style={{ marginTop: 2 }}>{h.status === 'closed' ? t('dossier.closed') : t('dossier.inProgress')} · {date(h.at)}</T>
+                <View style={s.photo}>
+                  {coverArt(h.caseId) ? <ArtBox art={coverArt(h.caseId)} width={40} height={54} />
+                    : <DrawnCover caseId={h.caseId} caseNumber={caseNumbers[h.caseId]} width={40} height={54} clearTop={0.02} clearBottom={0.02} />}
                 </View>
-                {h.status === 'closed' && h.stars !== undefined ? <Stars count={h.stars} />
-                  : <Tag label={h.status === 'closed' ? t('dossier.closed') : t('dossier.open')} tint={h.status === 'closed' ? color.greenBright : color.burgundyBright} />}
+                <View style={s.label}>
+                  <Text style={s.title} numberOfLines={2}>{h.title}</Text>
+                  <Typed size={11} dim style={{ marginTop: 2 }}>{date(h.at)}</Typed>
+                </View>
+                {h.status === 'closed' && h.stars !== undefined ? <Studs count={h.stars} size={14} /> : null}
               </View>
-            </Card>
+            </Folder>
           ))}
         </View>
       </Section>
@@ -145,29 +155,37 @@ export default function Dossier() {
 
       {career ? <RankLadder career={career} rankIndex={profile.rankIndex} /> : null}
 
+      {/* W28-X: the plan is a carbon of the subscription slip, perforated along the top like the paywall's coupons */}
       <Section title={t('dossier.plan')}>
-        <Card accent={profile.plan === 'plus' ? color.amber : undefined}>
-          <T v="heading">{profile.plan === 'plus' ? t('hq.planPlusName') : t('dossier.planFreeName')}</T>
-          <T v="small" style={{ marginTop: 2 }}>
-            {profile.plan === 'plus' && profile.plusUntil
-              ? t('dossier.plusUntil', { date: date(profile.plusUntil), n: profile.usage.dailyLimit })
-              : t('dossier.questionsUsed', { n: profile.usage.questionsToday, max: profile.usage.dailyLimit })}
-          </T>
-          <Button
+        <PaperSlip tone="carbon" edge="perforated" edgeAt="top" testID="dossier-plan">
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: space.md }}>
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <Text style={s.title}>{profile.plan === 'plus' ? t('hq.planPlusName') : t('dossier.planFreeName')}</Text>
+              <Typed size={11.5} dim style={{ marginTop: 4 }}>
+                {profile.plan === 'plus' && profile.plusUntil
+                  ? t('dossier.plusUntil', { date: date(profile.plusUntil), n: profile.usage.dailyLimit })
+                  : t('dossier.questionsUsed', { n: profile.usage.questionsToday, max: profile.usage.dailyLimit })}
+              </Typed>
+            </View>
+            {profile.plan === 'plus' ? <RubberStamp label={st('shell.premium.plusStamp')} tone="red" size="sm" rotate={6} /> : null}
+          </View>
+          <PaperButton
             label={profile.plan === 'plus' ? t('dossier.manage') : t('dossier.seePlus')}
-            kind="secondary"
-            compact
+            filled={profile.plan !== 'plus'}
             style={{ marginTop: space.md, alignSelf: 'flex-start' }}
             onPress={() => router.push('/premium?source=dossier')}
           />
-        </Card>
+        </PaperSlip>
       </Section>
 
+      {/* W28-X: the name is typed onto an index card, on the ruled line, and filed with a paper button */}
       <Section title={t('dossier.name')}>
-        <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-          <TextInput value={name} onChangeText={setName} maxLength={40} style={s.input} placeholder={t('desk.room.investigator')} placeholderTextColor={color.textFaint} accessibilityLabel={t('dossier.name')} />
-          <Button label={t('common.save')} kind="secondary" compact onPress={save} busy={saving} disabled={!name.trim() || name === profile.displayName} />
-        </View>
+        <PaperSlip tone="index">
+          <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-end' }}>
+            <TextInput value={name} onChangeText={setName} maxLength={40} style={s.input} placeholder={t('desk.room.investigator')} placeholderTextColor={color.inkDim} accessibilityLabel={t('dossier.name')} />
+            <PaperButton label={t('common.save')} busy={saving} disabled={!name.trim() || name === profile.displayName} onPress={save} />
+          </View>
+        </PaperSlip>
       </Section>
 
       <Divider style={{ marginTop: space.xxl }} />
@@ -177,10 +195,12 @@ export default function Dossier() {
 }
 
 const s = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  photo: { padding: 2, backgroundColor: '#F4F1EA', transform: [{ rotate: '-2deg' }], shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 3, shadowOffset: { width: 1, height: 2 }, elevation: 2 },
+  label: { flex: 1, minWidth: 0, backgroundColor: material.index, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: 2 },
+  title: { fontFamily: font.serifBold, fontSize: 17, lineHeight: 21, color: color.ink },
   ledger: { flexDirection: 'row', gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: color.border, paddingVertical: space.lg },
-  thumb: { borderRadius: 2, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge },
-  input: { flex: 1, borderBottomWidth: 1, borderColor: color.textFaint, paddingVertical: 8, fontFamily: font.mono, fontSize: 15, letterSpacing: 0.4, color: color.text },
+  input: { flex: 1, minHeight: 44, borderBottomWidth: 1, borderColor: 'rgba(30,29,27,0.5)', paddingVertical: 8, fontFamily: font.mono, fontSize: 15, letterSpacing: 0.4, color: material.typed },
   sheetHead: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   sheetRule: { height: 1, backgroundColor: 'rgba(140,47,51,0.4)', marginTop: space.sm, marginBottom: space.md },
   photoSlot: { padding: 4, backgroundColor: '#F4F1EA', borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge, transform: [{ rotate: '1.5deg' }] },

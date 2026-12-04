@@ -8,21 +8,22 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSeq
 import Svg, { Circle, Defs, Ellipse, Line, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { Textured } from '../../art/components';
 import { useReduceMotion } from '../../feel/juice';
-import { color, font } from '../../theme/tokens';
+import { color, font, material } from '../../theme/tokens';
 
-/** Local material colours (promote to tokens.ts through package A). */
+/** The desk's material colours. W28-X: brass, manila and the red pencil now come from the shared tokens (one brass,
+ * one stamp red across the game); the rest are the desk's own. */
 export const M = {
-  brass: '#B8955A',
-  brassHi: '#E3C88E',
-  brassLo: '#6A4F25',
+  brass: material.brass,
+  brassHi: material.brassHi,
+  brassLo: material.brassLo,
   bakelite: '#16110E',
   bakeliteHi: '#2A211B',
-  manila: '#D9C79F',
-  manilaEdge: '#B9A47A',
+  manila: material.manilaPale,
+  manilaEdge: material.manilaPaleEdge,
   telegram: '#EDE2BF',
   carbon: '#DCD8CE',
   graphite: '#4B4943',
-  pencilRed: '#9A3B36',
+  pencilRed: material.redPencil,
   ink: color.ink,
   inkBlue: '#24324A',
   tape: '#E9E2C8',
@@ -325,33 +326,8 @@ const sl = StyleSheet.create({
   flip: { backgroundColor: '#1A1613', borderRadius: 2, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: '#3A2F26' },
   flipText: { fontFamily: font.monoMedium, color: '#F1E6CF', textAlign: 'center' },
   flipColon: { fontFamily: font.monoMedium, color: M.brass, marginHorizontal: 0.5 },
-  pbtn: { minHeight: 44, paddingHorizontal: 14, justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: 'rgba(30,29,27,0.8)', borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)' },
-  pbtnFilled: { backgroundColor: '#7E3237', borderColor: '#5A2328' },
-  pbtnText: { fontFamily: font.monoMedium, fontSize: 13, letterSpacing: 0.6, color: color.ink, textTransform: 'uppercase' },
-  pbtnSub: { fontFamily: font.mono, fontSize: 10.5, color: color.inkDim, marginTop: 1 },
   hinge: { position: 'absolute', left: 0, right: 0, top: '50%', height: 1, backgroundColor: 'rgba(0,0,0,0.75)' },
 });
 
-/**
- * A button drawn on paper: an ink rule box with typed words (a requisition line), or `filled` in burgundy ink.
- * 44 pt tall at least. `busy` shows an ellipsis; `disabled` fades it like pencil.
- */
-export function PaperButton({ label, sub, onPress, disabled, busy, filled, style, testID, accessibilityLabel }: {
-  label: string; sub?: string; onPress?: () => void; disabled?: boolean; busy?: boolean; filled?: boolean;
-  style?: StyleProp<ViewStyle>; testID?: string; accessibilityLabel?: string;
-}) {
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled || busy}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled, busy: !!busy }}
-      accessibilityLabel={accessibilityLabel ?? (sub ? `${label} · ${sub}` : label)}
-      testID={testID}
-      style={({ pressed }) => [sl.pbtn, filled && sl.pbtnFilled, pressed && { transform: [{ translateY: 1 }], opacity: 0.85 }, disabled && { opacity: 0.45 }, style]}
-    >
-      <Text style={[sl.pbtnText, filled && { color: '#F4EBDD' }]} numberOfLines={1}>{busy ? '…' : label}</Text>
-      {sub && !busy ? <Text style={[sl.pbtnSub, filled && { color: 'rgba(244,235,221,0.8)' }]} numberOfLines={1}>{sub}</Text> : null}
-    </Pressable>
-  );
-}
+/** W28-X: promoted to the shared kit (src/components/paper.tsx); re-exported so the desk's imports stay as they are. */
+export { PaperButton } from '../../components/paper';

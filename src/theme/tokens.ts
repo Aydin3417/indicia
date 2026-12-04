@@ -36,6 +36,9 @@ export const material = {
   /** a carbon copy / duty slip: a shade greyer */
   carbon: '#DAD4C6',
   manila: '#C7B48A',
+  /** W28-X: a sun-bleached manila for small cards on the desk (who can be seen, the people tab, the daily file) */
+  manilaPale: '#D9C79F',
+  manilaPaleEdge: '#B9A47A',
   manilaEdge: '#A48F63',
   manilaDark: '#8E7B55',
   /** the burgundy pressboard of a Plus file */

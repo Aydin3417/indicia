@@ -182,12 +182,20 @@ function Book({ view, t, announced, marked, onOpen }: {
 
 function ConfirmedSentence({ view, d, index }: { view: InvestigationView; d: DeductionView; index: Map<string, AnyChip> }) {
   if (d.kind === 'timeline') return <ProvenTimeline d={d} />;
+  // W28-X: a filed finding is a whole sentence ("…no old layers."); before a "." or "," in the prompt its own stop is dropped ("layers.," read wrong)
+  const tokens = tokenize(d.prompt, d.blanks);
+  const fill = (tk: (typeof tokens)[number]) => {
+    if (tk.kind !== 'blank') return '';
+    const b = d.blanks!.find((x) => x.id === tk.id)!;
+    return b.filled ? labelFor(view, b, b.filled, index) : '—';
+  };
   return (
     <Text style={s.paperLine}>
-      {tokenize(d.prompt, d.blanks).map((tk, i) => {
+      {tokens.map((tk, i) => {
         if (tk.kind === 'text') return <Text key={i}>{tk.text}</Text>;
-        const b = d.blanks!.find((x) => x.id === tk.id)!;
-        return <Text key={i} style={s.paperFill}>{b.filled ? labelFor(view, b, b.filled, index) : '—'}</Text>;
+        const next = tokens[i + 1];
+        const text = next?.kind === 'text' && /^[.,;:]/.test(next.text) ? fill(tk).replace(/\.\s*$/, '') : fill(tk);
+        return <Text key={i} style={s.paperFill}>{text}</Text>;
       })}
     </Text>
   );
