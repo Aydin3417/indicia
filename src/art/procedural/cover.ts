@@ -39,11 +39,11 @@ export function coverSvg(caseId: string, w: number, h: number, opts: CoverOpts =
 
   const defs =
     `<radialGradient id="${id}-lamp" gradientUnits="userSpaceOnUse" cx="${n(cx)}" cy="${n(cy - band * 0.1)}" r="${n(W * 0.78)}">` +
-    `<stop offset="0" stop-color="${INK.lamp}" stop-opacity="0.34"/><stop offset="0.35" stop-color="${INK.lampDeep}" stop-opacity="0.28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>` +
+    `<stop offset="0" stop-color="#FFD9A0" stop-opacity="0.5"/><stop offset="0.3" stop-color="${INK.lamp}" stop-opacity="0.3"/><stop offset="0.6" stop-color="${INK.lampDeep}" stop-opacity="0.2"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="${id}-rim" cx="0.82" cy="0.18" r="0.7"><stop offset="0" stop-color="${look.accent}" stop-opacity="0.16"/><stop offset="1" stop-color="${look.accent}" stop-opacity="0"/></radialGradient>` +
     `<radialGradient id="${id}-vig" cx="0.5" cy="0.55" r="0.75"><stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.82"/></radialGradient>` +
     `<linearGradient id="${id}-top" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#08090A" stop-opacity="0.95"/><stop offset="1" stop-color="#08090A" stop-opacity="0"/></linearGradient>` +
-    `<linearGradient id="${id}-folder" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#4A3D2B"/><stop offset="1" stop-color="#211B13"/></linearGradient>` +
+    `<linearGradient id="${id}-folder" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#7A6040"/><stop offset="0.6" stop-color="#4A3A28"/><stop offset="1" stop-color="#241C13"/></linearGradient>` +
     motif.defs +
     second.defs;
 
@@ -91,7 +91,7 @@ export function coverSvg(caseId: string, w: number, h: number, opts: CoverOpts =
   const sx = W * (0.08 + r() * 0.1);
   const shaft = (k: number, o: number) =>
     `<path d="M${n(sx - W * 0.06 * k)} 0 L${n(sx + W * 0.1 * k)} 0 L${n(cx + fw * 0.28 * k)} ${n(bottom)} L${n(cx - fw * 0.36 * k)} ${n(bottom)} Z" fill="${INK.lamp}" opacity="${o}"/>`;
-  const light = shaft(1, 0.045) + shaft(0.55, 0.05);
+  const light = shaft(1, 0.07) + shaft(0.55, 0.09);
   // ink spatter near the folder, as off a dipped pen
   let spat = '';
   for (let i = 0; i < 9; i++) {
@@ -102,7 +102,10 @@ export function coverSvg(caseId: string, w: number, h: number, opts: CoverOpts =
   const ticks = `<path d="M${t} ${t + 16}V${t}H${t + 16} M${W - t - 16} ${t}H${W - t}V${t + 16} M${t} ${H - t - 16}V${H - t}H${t + 16} M${W - t - 16} ${H - t}H${W - t}V${H - t - 16}" fill="none" stroke="${INK.brass}" stroke-width="1.2" opacity="0.35"/>`;
 
   const body =
-    `<rect width="${W}" height="${H}" fill="#121412"/>` +
+    `<rect width="${W}" height="${H}" fill="#151210"/>` +
+    // W28-P: the desk the file lies on, old boards with their grain, so the cover is a lamp-lit place, not a void
+    `<path d="${Array.from({ length: Math.ceil(H / 46) }, (_, i) => `M0 ${n(i * 46 + 23)}H${W}`).join('')}" stroke="#2A2018" stroke-width="44" opacity="0.5"/>` +
+    `<path d="${Array.from({ length: Math.ceil(H / 46) }, (_, i) => `M0 ${n(i * 46)}H${W}M${n((i * 137) % W)} ${n(i * 46)}v46`).join('')}" stroke="#070605" stroke-width="2" opacity="0.6"/>` +
     washes(seed ^ 0xa11, W, H, ['#4E5F50', '#8A6A3A', '#6E8270', look.accent, '#2A2D2C'], 8, 1.5, { x: 0, y: top * 0.6, w: W, h: H - top * 0.6 }) +
     `<rect width="${W}" height="${H}" fill="url(#${id}-lamp)"/>` +
     light +

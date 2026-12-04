@@ -418,3 +418,163 @@ export function clubTables(x: number, y: number, w: number, h: number, r: () => 
   }
   return o;
 }
+
+// ── W28-P: the furniture of Nothing Was Stolen (meteorite-gallery), and the set dressing (`decor`) that fills the
+// empty floor of its rooms: never a tappable spot, always clear of one (procedural.test.ts).
+
+/** A plinth with a specimen under a glass dome and its small brass label. */
+export function pedestal(b: B): string {
+  const { x, y, w, h } = b;
+  const s = Math.min(w, h);
+  const cx = x + w / 2, cy = y + h / 2;
+  return shadow(cx - s / 2, cy - s / 2, s, s, 3) + R(cx - s / 2, cy - s / 2, s, s, `${f('#3A3530', C.ink, 2)}${rx(3)}`) +
+    R(cx - s * 0.36, cy - s * 0.36, s * 0.72, s * 0.72, f('#26211C', C.ink, 1)) +
+    O(cx, cy, s * 0.2, f(C.rock, C.ink, 1.2)) + P(`M${n(cx - s * 0.12)} ${n(cy - s * 0.06)}q${n(s * 0.1)} ${n(-s * 0.1)} ${n(s * 0.2)} ${n(-s * 0.04)}`, st(C.rockHi, 1.4, 0.8)) +
+    O(cx, cy, s * 0.32, `fill="${C.glass}" opacity="0.12" stroke="#EAF2F6" stroke-width="1" stroke-opacity="0.4"`) +
+    R(cx - 6, cy + s * 0.38, 12, 4, `fill="${INK.brass}"`) + glow(cx, cy - s * 0.3, 2.2, INK.lamp, 0.6);
+}
+
+/** A gallery bench: a padded top on a dark frame. */
+export function museumBench(b: B): string {
+  const { x, y, w, h } = b;
+  return shadow(x, y, w, h, 4) + R(x, y, w, h, `${f('#24201B', C.ink, 2)}${rx(4)}`) + R(x + 4, y + 4, w - 8, h - 8, `${f('#4A3A30', C.ink, 1)}${rx(3)}`) +
+    P(`M${n(x + 8)} ${n(y + 6)}h${n(w - 16)}`, st('#7A6250', 1.6, 0.6)) +
+    P(Array.from({ length: Math.max(1, Math.floor(w / 40)) }, (_, k) => `M${n(x + 20 + k * 40)} ${n(y + h / 2)}h0.1`).join(''), `stroke="#1A1410" stroke-width="3" stroke-linecap="round"`);
+}
+
+/** Gas cylinders chained to the wall (the dry store's nitrogen). */
+export function cylinders(b: B, c: Ctx): string {
+  return framed(b, c.side, (W, D) => {
+    const k = Math.max(2, Math.floor(W / 34)), r = Math.min(D * 0.42, W / k / 2 - 2);
+    let o = P(`M0 ${n(D * 0.5)}H${n(W)}`, st('#6E6A60', 2, 0.7));
+    for (let i = 0; i < k; i++) {
+      const cx = (i + 0.5) * (W / k), cy = D * 0.5;
+      o += O(cx + 3, cy + 4, r, `fill="#000" opacity="0.35"`) + O(cx, cy, r, f('#3E5A4A', C.ink, 1.6)) + O(cx, cy, r * 0.45, f('#2A2A2A', C.ink, 1)) + O(cx - r * 0.35, cy - r * 0.35, r * 0.2, `fill="#C9D2CC" opacity="0.4"`);
+    }
+    return o;
+  });
+}
+
+const crateAt = (x: number, y: number, w: number, h: number, r: () => number) =>
+  R(x + 4, y + 5, w, h, `fill="#000" opacity="0.3"`) + R(x, y, w, h, f(r() < 0.5 ? '#7A6040' : '#6A5236', C.ink, 1.8)) +
+  P(`M${n(x + 4)} ${n(y + h / 3)}h${n(w - 8)}M${n(x + 4)} ${n(y + (2 * h) / 3)}h${n(w - 8)}`, st('#3E2F21', 1.4, 0.8)) + R(x + 4, y + 4, w - 8, h - 8, st('#9A7C58', 1, 0.4));
+
+/** A flatbed trolley with a crate on it. */
+export function trolley(b: B, c: Ctx): string {
+  const { x, y, w, h } = b;
+  return shadow(x, y, w, h) + R(x, y, w, h, f('#4A4E50', C.ink, 1.8)) + P(`M${n(x + w)} ${n(y + 4)}h8v${n(h - 8)}h-8`, st('#7A8082', 3)) +
+    crateAt(x + w * 0.15, y + h * 0.12, w * 0.55, h * 0.76, c.r);
+}
+
+/** Wooden crates stacked against each other. */
+export function crates(b: B, c: Ctx): string {
+  const { x, y, w, h } = b;
+  const big = Math.min(w, h) * 0.62;
+  return crateAt(x, y + h - big, big, big, c.r) + crateAt(x + w - big * 0.8, y, big * 0.8, big * 0.8, c.r) + (w > big * 1.8 ? crateAt(x + big + 4, y + h - big * 0.7, big * 0.7, big * 0.7, c.r) : '');
+}
+
+/** A flight of stairs seen from above, darker as it goes down. */
+export function stairs(b: B): string {
+  const { x, y, w, h } = b;
+  const along = h >= w;
+  const k = 8;
+  let d = '', sh = '';
+  for (let i = 1; i < k; i++) {
+    if (along) { d += `M${n(x)} ${n(y + (i * h) / k)}h${n(w)}`; sh += R(x, y + (i * h) / k, w, h / k, `fill="#000" opacity="${n(0.04 * i)}"`); }
+    else { d += `M${n(x + (i * w) / k)} ${n(y)}v${n(h)}`; sh += R(x + (i * w) / k, y, w / k, h, `fill="#000" opacity="${n(0.04 * i)}"`); }
+  }
+  return R(x, y, w, h, f('#4A4640', C.ink, 2)) + sh + P(d, st('#1A1714', 1.6)) + P(along ? `M${n(x + w - 6)} ${n(y)}v${n(h)}` : `M${n(x)} ${n(y + h - 6)}h${n(w)}`, st(C.metalHi, 3, 0.6));
+}
+
+/** Steel filing cabinets in a row along the wall. */
+export function filing(b: B, c: Ctx): string {
+  return shadow(b.x, b.y, b.w, b.h) + framed(b, c.side, (W, D) => {
+    const k = Math.max(1, Math.round(W / 50));
+    let o = '';
+    for (let i = 0; i < k; i++) {
+      const x0 = (i * W) / k;
+      o += R(x0, 0, W / k - 2, D, f('#5A5E58', C.ink, 1.6)) + R(x0 + 4, D - 10, W / k - 10, 5, `fill="${C.metalHi}" opacity="0.6"`);
+    }
+    return o + papers(c.r, 4, 2, W - 8, D - 14, 1);
+  });
+}
+
+/** A cast-iron radiator along the wall. */
+export function radiator(b: B, c: Ctx): string {
+  return framed(b, c.side, (W, D) => {
+    let d = '';
+    for (let xx = 4; xx < W - 2; xx += 6) d += `M${n(xx)} 2v${n(D - 4)}`;
+    return R(1, 2, W, D, `fill="#000" opacity="0.3"`) + R(0, 0, W, D, `${f('#8A8478', C.ink, 1.4)}${rx(2)}`) + P(d, st('#4A463E', 2));
+  });
+}
+
+/** A potted plant: a clay pot and a crown of leaves. */
+export function plant(b: B, c: Ctx): string {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, s = Math.min(b.w, b.h) / 2;
+  let leaves = '';
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + c.r() * 0.4;
+    leaves += `M${n(cx)} ${n(cy)}Q${n(cx + Math.cos(a + 0.4) * s * 0.9)} ${n(cy + Math.sin(a + 0.4) * s * 0.9)} ${n(cx + Math.cos(a) * s * 1.15)} ${n(cy + Math.sin(a) * s * 1.15)}Q${n(cx + Math.cos(a - 0.4) * s * 0.6)} ${n(cy + Math.sin(a - 0.4) * s * 0.6)} ${n(cx)} ${n(cy)}`;
+  }
+  return O(cx + 4, cy + 5, s * 0.9, `fill="#000" opacity="0.3"`) + O(cx, cy, s * 0.62, f('#8A4E34', C.ink, 1.6)) + P(leaves, f('#46603E', C.ink, 1.1)) + P(leaves, st('#7A9A68', 0.8, 0.4));
+}
+
+/** A street lamp seen from above: its post, the arm, the lantern burning. */
+export function lamppost(b: B): string {
+  const cx = b.x + b.w / 2, cy = b.y + b.h / 2, s = Math.min(b.w, b.h) / 2;
+  return O(cx + 3, cy + 4, s * 0.5, `fill="#000" opacity="0.4"`) + O(cx, cy, s * 0.5, f('#26282A', C.ink, 1.6)) + P(`M${n(cx)} ${n(cy)}l${n(s * 1.2)} ${n(-s * 0.6)}`, st('#26282A', 3)) +
+    glow(cx + s * 1.2, cy - s * 0.6, s * 0.45, INK.lamp, 1);
+}
+
+/** The recount table: grey foam trays laid out in rows, and a camera on its stand. */
+export function trays(b: B, c: Ctx): string {
+  const { x, y, w, h } = b;
+  let o = shadow(x, y, w, h, 3) + R(x, y, w, h, f('#4A4A44', C.ink, 2));
+  const cols = Math.max(2, Math.floor(w / 46)), rows = Math.max(2, Math.floor(h / 42));
+  const tw = (w - 12) / cols, th = (h - 12) / rows;
+  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    if (c.r() < 0.15) continue;
+    const tx = x + 6 + i * tw, ty = y + 6 + j * th;
+    o += R(tx + 2, ty + 2, tw - 4, th - 4, f('#6E706A', C.ink, 0.8)) + O(tx + tw / 2, ty + th / 2, Math.min(tw, th) * 0.18, f(C.rock, C.ink, 0.8));
+  }
+  return o + R(x + w - 30, y + h - 26, 22, 18, f('#2A2A2A', C.ink, 1.2)) + O(x + w - 19, y + h - 17, 5, f('#4A5A66', C.ink, 1));
+}
+
+/** Plastic drums and brown acid bottles on a drip tray. */
+export function drums(b: B, c: Ctx): string {
+  const { x, y, w, h } = b;
+  let o = R(x, y, w, h, f('#2A2E30', C.ink, 1.4));
+  const k = Math.max(2, Math.min(9, Math.floor((w * h) / 900)));
+  for (let i = 0; i < k; i++) {
+    const cx = x + 8 + c.r() * (w - 16), cy = y + 8 + c.r() * (h - 16), r = 5 + c.r() * 4;
+    o += O(cx, cy, r, f(i % 3 ? '#5A3A1E' : '#3E5A6A', C.ink, 1)) + O(cx - r * 0.3, cy - r * 0.3, r * 0.25, `fill="#E8D6B0" opacity="0.4"`);
+  }
+  return o;
+}
+
+/** A boiler in the plant room: a round tank, pipes, a gauge. */
+export function boiler(b: B): string {
+  const { x, y, w, h } = b;
+  const r = Math.min(w, h) * 0.4, cx = x + w / 2, cy = y + h / 2;
+  return O(cx + 4, cy + 6, r, `fill="#000" opacity="0.35"`) + O(cx, cy, r, f('#5A3E34', C.ink, 2)) + O(cx, cy, r * 0.7, st('#2A1E18', 1.6, 0.8)) +
+    P(`M${n(cx - r)} ${n(cy)}H${n(x)}M${n(cx)} ${n(cy - r)}V${n(y)}`, st('#7A7266', 5)) + O(cx + r * 0.4, cy - r * 0.4, r * 0.2, f(C.paper, C.ink, 1));
+}
+
+/** Pipes along a wall: two runs with brackets. */
+export function pipes(b: B, c: Ctx): string {
+  return framed(b, c.side, (W, D) => {
+    let br = '';
+    for (let xx = 20; xx < W; xx += 70) br += `M${n(xx)} 0v${n(D)}`;
+    return P(`M0 ${n(D * 0.3)}H${n(W)}`, st('#000', 7, 0.3)) + P(`M0 ${n(D * 0.25)}H${n(W)}`, st('#6E6A60', 5)) + P(`M0 ${n(D * 0.75)}H${n(W)}`, st('#5A6A70', 4)) + P(br, st('#2A2620', 2));
+  });
+}
+
+/** An easel with a printed notice on it (the gallery's entrance). */
+export function easel(b: B, c: Ctx): string {
+  const { x, y, w, h } = b;
+  const cx = x + w / 2, cy = y + h / 2, s = Math.min(w, h);
+  return P(`M${n(cx - s * 0.4)} ${n(cy + s * 0.45)}L${n(cx)} ${n(cy - s * 0.4)}L${n(cx + s * 0.4)} ${n(cy + s * 0.45)}M${n(cx)} ${n(cy - s * 0.4)}V${n(cy + s * 0.5)}`, st(C.woodDk, 4)) +
+    `<g transform="rotate(${n((c.r() - 0.5) * 8)} ${n(cx)} ${n(cy)})">` + R(cx - s * 0.32 + 4, cy - s * 0.3 + 5, s * 0.64, s * 0.5, `fill="#000" opacity="0.3"`) +
+    R(cx - s * 0.32, cy - s * 0.3, s * 0.64, s * 0.5, f(C.paper, C.ink, 1.2)) + R(cx - s * 0.26, cy - s * 0.24, s * 0.52, s * 0.1, `fill="#2F4A3E" opacity="0.8"`) +
+    P(`M${n(cx - s * 0.24)} ${n(cy - s * 0.04)}h${n(s * 0.46)}M${n(cx - s * 0.24)} ${n(cy + s * 0.06)}h${n(s * 0.36)}`, st('#3A3229', 1.2, 0.6)) + '</g>';
+}

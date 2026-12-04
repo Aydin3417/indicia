@@ -17,12 +17,15 @@ export type ObjKind =
   | 'armchair' | 'chesstable' | 'table' | 'counter' | 'sorting' | 'frame' | 'kettle' | 'tray' | 'postbox' | 'busstop'
   | 'house' | 'houselit' | 'caddy' | 'mat' | 'lantern' | 'clipboard' | 'drying' | 'lounge' | 'beds' | 'bed' | 'wardbed'
   | 'sink' | 'register' | 'rings' | 'cardindex' | 'shed' | 'boat' | 'lines' | 'signal' | 'recorder' | 'nets' | 'cliff' | 'poster'
+  // W28-P: Nothing Was Stolen's furniture and set dressing
+  | 'pedestal' | 'museumbench' | 'cylinders' | 'trolley' | 'crates' | 'stairs' | 'filing' | 'radiator' | 'plant' | 'lamppost'
+  | 'trays' | 'drums' | 'boiler' | 'pipes' | 'easel'
   | 'room' | 'deck' | 'corridor' | 'carpark' | 'quay' | 'pier' | 'yard'
   // W27-E: areas
   | 'rug' | 'lane' | 'rocks' | 'hallway' | 'clubtables'
   | 'generic';
 
-export type Ground = 'boards' | 'tiles' | 'stone' | 'concrete' | 'cobbles' | 'snow' | 'lino' | 'heath';
+export type Ground = 'boards' | 'tiles' | 'stone' | 'concrete' | 'cobbles' | 'snow' | 'lino' | 'heath' | 'parquet';
 export type Shell = 'walls' | 'fence' | 'deck' | 'none';
 
 export interface Lamp { x: number; y: number; r: number; warm?: boolean; k?: number }
@@ -40,7 +43,14 @@ export interface RoomLook {
   lamps?: Lamp[];
   /** rect → object, by zone id or `@x,y` (the rect's top-left, two decimals) */
   objects?: Record<string, ObjKind>;
+  /**
+   * W28-P: set dressing on the empty floor (0..1 of the plate, like the plan): never tappable, never on a spot (a test
+   * checks it against the case's zones), drawn under the room's own objects. `side` = the wall it stands against.
+   */
+  decor?: Decor[];
 }
+
+export interface Decor { kind: ObjKind; x: number; y: number; w: number; h: number; side?: 't' | 'r' | 'b' | 'l' }
 
 const ROOMS: Record<string, RoomLook> = {
   // ── Return to Sender (reperbanen-post), W27-E: hand-set so nothing in its rooms is a crossed crate or a label
@@ -105,37 +115,66 @@ const ROOMS: Record<string, RoomLook> = {
     lamps: [{ x: 0.2, y: 0.2, r: 0.22, warm: true, k: 1 }, { x: 0.7, y: 0.6, r: 0.26, k: 0.6 }, { x: 0.44, y: 0.5, r: 0.14, k: 0.5 }],
     objects: { 'z-sv-wardlog': 'desk', 'z-sv-ward-board': 'board', 'z-sv-ward-room': 'wardbed', '@0.4,0.1': 'corridor' },
   },
-  // ── Nothing Was Stolen (meteorite-gallery)
+  // ── Nothing Was Stolen (meteorite-gallery), W28-P: hand-set like the other two, after docs/art/meteorite.md: oak
+  // parquet under two rows of lamp-lit cases, plinths and benches; a cold-lit dry store with its nitrogen, plant room,
+  // trolley and stairs; offices with filing, plants, radiators and the recount table; a wet quay under street lamps;
+  // the dealer's workshop with its shelves of envelopes, acid bottles and the van in a yard
   'loc-mt-gallery': {
-    ground: 'stone', shell: 'walls',
-    lamps: [{ x: 0.5, y: 0.45, r: 0.42, warm: true, k: 1 }, { x: 0.5, y: 0.78, r: 0.2, warm: true, k: 0.8 }, { x: 0.12, y: 0.8, r: 0.16, k: 0.5 }],
-    objects: { 'z-mt-cases': 'vitrines', 'z-mt-case14': 'vitrine', 'z-mt-firedoor': 'firedoor', 'z-mt-sensor': 'panel', 'z-mt-brunnsvik': 'vitrine', 'z-mt-notice': 'entrance' },
+    ground: 'parquet', shell: 'walls',
+    lamps: [{ x: 0.5, y: 0.45, r: 0.3, warm: true, k: 1.1 }, { x: 0.77, y: 0.47, r: 0.1, warm: true, k: 1 }, { x: 0.5, y: 0.77, r: 0.16, warm: true, k: 1.3 }, { x: 0.19, y: 0.24, r: 0.09, warm: true, k: 0.9 }, { x: 0.79, y: 0.2, r: 0.09, warm: true, k: 0.9 }, { x: 0.15, y: 0.81, r: 0.12, k: 0.6 }],
+    objects: { 'z-mt-cases': 'vitrines', 'z-mt-case14': 'vitrine', 'z-mt-firedoor': 'firedoor', 'z-mt-sensor': 'panel', 'z-mt-brunnsvik': 'vitrine', 'z-mt-notice': 'easel' },
+    decor: [
+      { kind: 'pedestal', x: 0.16, y: 0.2, w: 0.07, h: 0.09 }, { kind: 'pedestal', x: 0.755, y: 0.155, w: 0.07, h: 0.09 }, { kind: 'pedestal', x: 0.66, y: 0.74, w: 0.07, h: 0.09 },
+      { kind: 'museumbench', x: 0.1, y: 0.46, w: 0.13, h: 0.05 }, { kind: 'museumbench', x: 0.74, y: 0.66, w: 0.14, h: 0.05 },
+    ],
   },
   'loc-mt-store': {
     ground: 'concrete', shell: 'walls',
-    lamps: [{ x: 0.36, y: 0.22, r: 0.3, warm: true, k: 0.9 }, { x: 0.6, y: 0.5, r: 0.22, k: 0.6 }],
+    lamps: [{ x: 0.36, y: 0.22, r: 0.3, k: 1 }, { x: 0.36, y: 0.45, r: 0.12, warm: true, k: 1.3 }, { x: 0.72, y: 0.5, r: 0.18, warm: true, k: 0.7 }, { x: 0.14, y: 0.72, r: 0.14, warm: true, k: 0.6 }, { x: 0.82, y: 0.2, r: 0.12, warm: true, k: 0.6 }],
     objects: {
       'z-mt-drawer6': 'drawer', 'z-mt-drawer9': 'drawer', 'z-mt-cabinets': 'drawers', 'z-mt-panel': 'gauge', 'z-mt-storedoor': 'door',
       'z-mt-floor': 'floor', 'z-mt-fusebox': 'fuses', 'z-mt-bay': 'shutter', '@0.06,0.06': 'room', '@0.06,0.42': 'corridor',
     },
+    decor: [
+      { kind: 'room', x: 0.68, y: 0.06, w: 0.28, h: 0.3 }, { kind: 'boiler', x: 0.84, y: 0.1, w: 0.1, h: 0.14 },
+      { kind: 'cylinders', x: 0.49, y: 0.075, w: 0.14, h: 0.06, side: 't' },
+      { kind: 'trolley', x: 0.64, y: 0.47, w: 0.12, h: 0.08 }, { kind: 'crates', x: 0.81, y: 0.66, w: 0.13, h: 0.14 },
+      { kind: 'stairs', x: 0.06, y: 0.63, w: 0.16, h: 0.14 }, { kind: 'shelf', x: 0.32, y: 0.7, w: 0.34, h: 0.06, side: 'b' },
+      { kind: 'pipes', x: 0.26, y: 0.88, w: 0.66, h: 0.04, side: 'b' },
+    ],
   },
   'loc-mt-office': {
     ground: 'boards', shell: 'walls',
-    lamps: [{ x: 0.2, y: 0.2, r: 0.26, warm: true, k: 1 }, { x: 0.74, y: 0.22, r: 0.24, warm: true, k: 0.8 }, { x: 0.26, y: 0.72, r: 0.26, warm: true, k: 0.8 }],
+    lamps: [{ x: 0.2, y: 0.18, r: 0.22, warm: true, k: 1.2 }, { x: 0.74, y: 0.22, r: 0.24, warm: true, k: 0.9 }, { x: 0.26, y: 0.72, r: 0.24, warm: true, k: 1 }, { x: 0.52, y: 0.74, r: 0.16, k: 0.7 }, { x: 0.6, y: 0.52, r: 0.14, warm: true, k: 0.6 }],
     objects: {
       'z-mt-veradesk': 'desk', 'z-mt-pc': 'pc', 'z-mt-phone': 'phone', 'z-mt-printer': 'printer', 'z-mt-staffwall': 'board',
       'z-mt-director': 'desk', 'z-mt-window': 'window', 'z-mt-simondesk': 'desk', '@0.04,0.06': 'room', '@0.54,0.06': 'room', '@0.06,0.6': 'room',
     },
+    decor: [
+      { kind: 'plant', x: 0.21, y: 0.29, w: 0.06, h: 0.07 }, { kind: 'trays', x: 0.44, y: 0.64, w: 0.18, h: 0.2 },
+      { kind: 'filing', x: 0.86, y: 0.62, w: 0.08, h: 0.26, side: 'r' }, { kind: 'plant', x: 0.74, y: 0.83, w: 0.06, h: 0.07 },
+      { kind: 'radiator', x: 0.8, y: 0.415, w: 0.12, h: 0.03, side: 't' }, { kind: 'museumbench', x: 0.06, y: 0.52, w: 0.1, h: 0.045 },
+    ],
   },
   'loc-mt-quay': {
     ground: 'cobbles', shell: 'none', outdoor: true, sea: { side: 'bottom', from: 0.86 }, facade: true,
-    lamps: [{ x: 0.18, y: 0.22, r: 0.22, warm: true, k: 1 }, { x: 0.78, y: 0.5, r: 0.24, warm: true, k: 0.9 }, { x: 0.46, y: 0.18, r: 0.14, k: 0.6 }],
+    lamps: [{ x: 0.18, y: 0.2, r: 0.2, warm: true, k: 1.2 }, { x: 0.36, y: 0.38, r: 0.16, warm: true, k: 1 }, { x: 0.64, y: 0.27, r: 0.14, warm: true, k: 0.9 }, { x: 0.78, y: 0.5, r: 0.2, warm: true, k: 0.8 }, { x: 0.5, y: 0.92, r: 0.3, k: 0.5 }],
     objects: { 'z-mt-guarddesk': 'desk', 'z-mt-shop': 'shop', 'z-mt-baydoor': 'shutter', '@0.06,0.66': 'quay' },
+    decor: [
+      { kind: 'lamppost', x: 0.31, y: 0.4, w: 0.04, h: 0.05 }, { kind: 'lamppost', x: 0.59, y: 0.29, w: 0.04, h: 0.05 },
+      { kind: 'bench', x: 0.36, y: 0.5, w: 0.14, h: 0.05 }, { kind: 'crates', x: 0.83, y: 0.26, w: 0.1, h: 0.1 },
+      { kind: 'boat', x: 0.16, y: 0.875, w: 0.24, h: 0.06 },
+    ],
   },
   'loc-mt-workshop': {
     ground: 'concrete', shell: 'walls',
-    lamps: [{ x: 0.22, y: 0.24, r: 0.26, warm: true, k: 1 }, { x: 0.6, y: 0.18, r: 0.18, warm: true, k: 0.8 }, { x: 0.7, y: 0.7, r: 0.28, k: 0.6 }],
+    lamps: [{ x: 0.22, y: 0.22, r: 0.24, warm: true, k: 1.1 }, { x: 0.6, y: 0.18, r: 0.16, warm: true, k: 1.2 }, { x: 0.23, y: 0.48, r: 0.14, warm: true, k: 0.7 }, { x: 0.7, y: 0.7, r: 0.3, k: 0.6 }],
     objects: { 'z-mt-saw': 'saw', 'z-mt-etch': 'etch', 'z-mt-jobbook': 'desk', 'z-mt-van': 'van' },
+    decor: [
+      { kind: 'yard', x: 0.46, y: 0.52, w: 0.5, h: 0.42 },
+      { kind: 'shelf', x: 0.74, y: 0.08, w: 0.2, h: 0.07, side: 't' }, { kind: 'drums', x: 0.4, y: 0.42, w: 0.07, h: 0.12 },
+      { kind: 'tools', x: 0.08, y: 0.64, w: 0.3, h: 0.1, side: 'l' }, { kind: 'crates', x: 0.78, y: 0.3, w: 0.12, h: 0.12 },
+    ],
   },
   // ── First Snow (nordbad-pier)
   'loc-nb-deck': {

@@ -6,6 +6,7 @@
 // an evidence card: the same plate, enlarged around the spot, framed like a forensic photograph with a scale and a tent.
 import type { PlanShape, ZoneShapeView } from '../../../shared/api';
 import { FONT, INK, esc, grain, hash, n, rng, svgRoot } from './svg';
+import { washes } from './face';
 import { AREA_KINDS, classify, roomLook, type Ground, type ObjKind, type RoomLook } from './rooms';
 import { C, drawObject, type Side } from './objects';
 import { clubTables, rug } from './furniture';
@@ -44,7 +45,7 @@ const holds = (a: Rct, b: Rct) => a !== b && b.x >= a.x - 0.005 && b.y >= a.y - 
 // ─────────────────────────────────────────────────────────────── grounds
 
 const GROUND_FILL: Record<Ground, string> = {
-  boards: '#3E3329', stone: '#3B3935', concrete: '#3C3B37', tiles: '#3C3A35', lino: '#363731', cobbles: '#35332F', snow: '#7A848B', heath: '#2D3226',
+  boards: '#3E3329', parquet: '#46372A', stone: '#3B3935', concrete: '#3C3B37', tiles: '#3C3A35', lino: '#363731', cobbles: '#35332F', snow: '#7A848B', heath: '#2D3226',
 };
 
 function ground(kind: Ground, x: number, y: number, w: number, h: number, r: () => number, idp: string): { defs: string; body: string } {
@@ -63,6 +64,25 @@ function groundRaw(kind: Ground, x: number, y: number, w: number, h: number, r: 
       if (r() < 0.5) c += `M${n(x + r() * w * 0.6)} ${n(yy - 13 + (r() - 0.5) * 8)}h${n(60 + r() * 160)}`;
     }
     return { defs: '', body: base + `<path d="${a}" stroke="#16110C" stroke-width="2" opacity="0.7"/><path d="${b}" stroke="#16110C" stroke-width="1.6" opacity="0.6"/><path d="${c}" stroke="#7A6248" stroke-width="1" opacity="0.25"/>` };
+  }
+  if (kind === 'parquet') {
+    // W28-P: worn oak parquet in a basket weave, cells of three blocks turned each way, a few blocks paler or darker
+    const cs = 54;
+    let row = 0;
+    for (let yy = y; yy < y2; yy += cs, row++) {
+      let col = 0;
+      for (let xx = x; xx < x2; xx += cs, col++) {
+        const across = (row + col) % 2 === 0;
+        for (let k = 1; k < 3; k++) a += across ? `M${n(xx)} ${n(yy + (k * cs) / 3)}h${n(cs)}` : `M${n(xx + (k * cs) / 3)} ${n(yy)}v${n(cs)}`;
+        const pick = r();
+        if (pick < 0.12) b += `M${n(xx)} ${n(yy)}h${cs}v${cs}h-${cs}z`;
+        else if (pick > 0.9) c += `M${n(xx)} ${n(yy)}h${cs}v${cs}h-${cs}z`;
+      }
+    }
+    for (let yy = y; yy <= y2; yy += cs) a += `M${n(x)} ${n(yy)}H${n(x2)}`;
+    let grid = '';
+    for (let xx = x; xx <= x2; xx += cs) grid += `M${n(xx)} ${n(y)}V${n(y2)}`;
+    return { defs: '', body: base + `<path d="${b}" fill="#000" opacity="0.14"/><path d="${c}" fill="#C9A27A" opacity="0.07"/><path d="${a}" stroke="#1A130D" stroke-width="1.2" opacity="0.55"/><path d="${grid}" stroke="#140F0A" stroke-width="2" opacity="0.6"/>` };
   }
   if (kind === 'stone' || kind === 'tiles' || kind === 'lino') {
     const sw = kind === 'stone' ? 120 : kind === 'tiles' ? 60 : 50, sh = kind === 'stone' ? 80 : sw;
@@ -126,7 +146,7 @@ function sea(x: number, y: number, w: number, h: number, r: () => number): strin
 
 // ─────────────────────────────────────────────────────────────── areas (parts of the floor)
 
-const SUBFLOOR: Record<Ground, Ground> = { boards: 'lino', stone: 'boards', concrete: 'tiles', tiles: 'boards', lino: 'boards', cobbles: 'concrete', snow: 'boards', heath: 'boards' };
+const SUBFLOOR: Record<Ground, Ground> = { boards: 'lino', parquet: 'lino', stone: 'boards', concrete: 'tiles', tiles: 'boards', lino: 'boards', cobbles: 'concrete', snow: 'boards', heath: 'boards' };
 
 function area(kind: ObjKind, b: Rct, look: RoomLook, box: { x: number; y: number; w: number; h: number }, r: () => number, idp: string): { defs: string; body: string } {
   const x = X(b.x), y = Y(b.y), w = X(b.w), h = Y(b.h);
@@ -210,6 +230,26 @@ function area(kind: ObjKind, b: Rct, look: RoomLook, box: { x: number; y: number
   return { defs: '', body: `<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="#46443F"/>` + p };
 }
 
+const mix2 = (a: string, b: string, t: number) => {
+  const p = (h: string, i: number) => parseInt(h.slice(1 + i * 2, 3 + i * 2), 16);
+  return '#' + [0, 1, 2].map((i) => Math.round(p(a, i) * (1 - t) + p(b, i) * t).toString(16).padStart(2, '0')).join('');
+};
+
+/** W28-P: the inner faces of the outer walls, seen from above (a dolls'-house bevel), lit from the upper left, with the
+ *  shadow the walls throw onto the floor along their foot. */
+function wallFaces(x: number, y: number, w: number, h: number): string {
+  const t = 18;
+  const x2 = x + w, y2 = y + h;
+  const face = (d: string, c: string) => `<path d="${d}" fill="${c}" stroke="#110E0B" stroke-width="1.2"/>`;
+  return face(`M${n(x)} ${n(y)}H${n(x2)}L${n(x2 - t)} ${n(y + t)}H${n(x + t)}Z`, '#4C463D') +
+    face(`M${n(x)} ${n(y)}L${n(x + t)} ${n(y + t)}V${n(y2 - t)}L${n(x)} ${n(y2)}Z`, '#403B33') +
+    face(`M${n(x2)} ${n(y)}V${n(y2)}L${n(x2 - t)} ${n(y2 - t)}V${n(y + t)}Z`, '#2A2622') +
+    face(`M${n(x)} ${n(y2)}H${n(x2)}L${n(x2 - t)} ${n(y2 - t)}H${n(x + t)}Z`, '#221F1B') +
+    `<path d="M${n(x + t)} ${n(y + t + 9)}H${n(x2 - t)}M${n(x + t + 9)} ${n(y + t)}V${n(y2 - t)}" stroke="#000" stroke-width="18" opacity="0.2"/>` +
+    `<path d="M${n(x + t)} ${n(y + t + 3)}H${n(x2 - t)}M${n(x + t + 3)} ${n(y + t)}V${n(y2 - t)}" stroke="#000" stroke-width="6" opacity="0.25"/>` +
+    `<path d="M${n(x + t)} ${n(y + t)}H${n(x2 - t)}" stroke="#8A7E68" stroke-width="1.2" opacity="0.5"/>`;
+}
+
 /** Wall lines with thickness: a light outline either side of a dark core (the cut walls of a plan). */
 const wallStroke = (d: string, t: number) => (d ? `<path d="${d}" stroke="#A8977A" stroke-width="${t + 3}" stroke-linecap="square" opacity="0.4"/><path d="${d}" stroke="#110E0B" stroke-width="${t}" stroke-linecap="square"/>` : '');
 
@@ -288,11 +328,33 @@ function planBody(sc: PlanScene, id: string, seed: number): { defs: string; body
     out += `<path d="M0 0H${PLAN_W}V${PLAN_H}H0Z M${n(bx)} ${n(by)}V${n(by + bh)}H${n(bx + bw)}V${n(by)}Z" fill="#0E0D0C" fill-rule="evenodd"/>`;
   }
 
+  // W28-P: the floor laid in watercolour (a few loose pools and their tide lines, so no floor is one flat fill), then
+  // the inner faces of the walls seen from above, lit from the upper left, as in the painted plates
+  {
+    const fill = GROUND_FILL[look.ground];
+    const area0 = whole ? { x: 0, y: 0, w: PLAN_W, h: PLAN_H } : { x: bx, y: by, w: bw, h: bh };
+    out += washes(seed ^ 0x3c1, PLAN_W, PLAN_H, [mix2(fill, '#C9A27A', 0.4), mix2(fill, '#000000', 0.5), mix2(fill, '#7E8670', 0.4)], 5, 0.9, area0);
+  }
+  if (look.shell === 'walls') out += wallFaces(bx, by, bw, bh);
   // areas and objects, big first
   const floorColor = GROUND_FILL[look.ground];
   let ticks = '';
-  list.forEach((r, i) => {
-    const kind = classify(look, r, [r.label, r.zoneLabel], r.zoneId, list.some((o) => holds(r, o)));
+  const drawDecor = () => { for (const [i, d] of (look.decor ?? []).entries()) {
+    const rr = rng(hash(`${sc.locationId}/decor${i}`));
+    const r0 = { x: d.x, y: d.y, w: d.w, h: d.h };
+    if (AREA_KINDS.has(d.kind)) {
+      const a = area(d.kind, r0, look, box, rr, `${id}-d${i}`);
+      defs += a.defs;
+      out += a.body;
+    } else out += drawObject(d.kind, { x: X(d.x), y: Y(d.y), w: X(d.w), h: Y(d.h) }, { r: rr, side: d.side ?? nearestSide(r0, box), snow: !!look.snow, outdoor: !!look.outdoor, id: `${id}-d${i}` });
+  } };
+  // W28-P: two passes, so the set dressing stands on a sub-room's floor but under every object of the room
+  const kinds = list.map((r) => classify(look, r, [r.label, r.zoneLabel], r.zoneId, list.some((o) => holds(r, o))));
+  const order = [...list.keys()].filter((i) => AREA_KINDS.has(kinds[i])).concat(-1, [...list.keys()].filter((i) => !AREA_KINDS.has(kinds[i])));
+  order.forEach((i) => {
+    if (i < 0) { drawDecor(); return; }
+    const r = list[i];
+    const kind = kinds[i];
     const x = X(r.x), y = Y(r.y), w = X(r.w), h = Y(r.h);
     const rr = rng(hash(`${sc.locationId}/${r.zoneId ?? `${r.x},${r.y}`}`));
     if (AREA_KINDS.has(kind)) {
@@ -340,10 +402,12 @@ function planBody(sc: PlanScene, id: string, seed: number): { defs: string; body
     const gid = `${id}-L${i}`;
     const col = l.warm ? '#F2C27C' : '#BFD6E4';
     const k = l.k ?? 1;
-    defs += `<radialGradient id="${gid}" cx="${n(X(l.x))}" cy="${n(Y(l.y))}" r="${n(X(l.r))}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${col}" stop-opacity="${n(0.26 * k)}"/><stop offset="0.45" stop-color="${col}" stop-opacity="${n(0.1 * k)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
+    // W28-P: a real pool of lamp light: a hot centre, a soft shoulder, falling off to nothing (the room is darkened
+    // first, so the pools carry the scene, like the painted plates' one warm lamp)
+    defs += `<radialGradient id="${gid}" cx="${n(X(l.x))}" cy="${n(Y(l.y))}" r="${n(X(l.r))}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${col}" stop-opacity="${n(Math.min(0.62, 0.44 * k))}"/><stop offset="0.3" stop-color="${col}" stop-opacity="${n(0.24 * k)}"/><stop offset="0.65" stop-color="${col}" stop-opacity="${n(0.07 * k)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
     lights += `<circle cx="${n(X(l.x))}" cy="${n(Y(l.y))}" r="${n(X(l.r))}" fill="url(#${gid})"/>`;
   });
-  if (look.outdoor) out += `<rect width="${PLAN_W}" height="${PLAN_H}" fill="#0A1622" opacity="0.3"/>`;
+  out += look.outdoor ? `<rect width="${PLAN_W}" height="${PLAN_H}" fill="#0A1622" opacity="0.38"/>` : `<rect width="${PLAN_W}" height="${PLAN_H}" fill="#07080A" opacity="0.26"/>`;
   // W27-E: no lettering inside the room: the furniture is drawn as what it is, and the scene names its spots itself
   out += extras + lights + `<path d="${ticks}" fill="none" stroke="${INK.brassHi}" stroke-width="1.6" opacity="0.6"/>`;
   return { defs, body: out };
@@ -405,11 +469,11 @@ function drawPlan(sc: PlanScene, opts: PlanOpts): string {
   const defs =
     p.defs +
     `<radialGradient id="${id}-lamp" cx="0.36" cy="0.3" r="0.85"><stop offset="0" stop-color="${INK.lamp}" stop-opacity="0.14"/><stop offset="0.6" stop-color="${INK.lampDeep}" stop-opacity="0.06"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>` +
-    `<radialGradient id="${id}-vig" cx="0.5" cy="0.5" r="0.72"><stop offset="0.6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.6"/></radialGradient>`;
+    `<radialGradient id="${id}-vig" cx="0.5" cy="0.5" r="0.72"><stop offset="0.5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.72"/></radialGradient>`;
   const body =
     p.body +
     `<rect width="${PLAN_W}" height="${PLAN_H}" fill="url(#${id}-lamp)"/>` +
-    grain(seed, PLAN_W, PLAN_H, 700, 0.9) +
+    grain(seed, PLAN_W, PLAN_H, 900, 1) +
     `<rect width="${PLAN_W}" height="${PLAN_H}" fill="url(#${id}-vig)"/>` +
     block;
   // the canvas stretches the plate to its own box (CANVAS_W × CANVAS_H has the same aspect), like a painted plate
@@ -469,7 +533,8 @@ function drawDetail(sc: PlanScene, zoneId: string, opts: DetailOpts): string {
   const defs =
     p.defs +
     `<clipPath id="${id}-ph"><rect x="${M}" y="${M}" width="${P}" height="${PH}"/></clipPath>` +
-    `<radialGradient id="${id}-spot" cx="${n((zx + zw / 2) / S)}" cy="${n((zy + zh / 2) / S)}" r="0.55"><stop offset="0" stop-color="${INK.lamp}" stop-opacity="0.22"/><stop offset="1" stop-color="#000" stop-opacity="0.55"/></radialGradient>`;
+    // W28-P: the torch from the upper left (as on the painted close-ups): a hot warm centre just above and left of the spot
+    `<radialGradient id="${id}-spot" cx="${n((zx + zw / 2) / S - 0.05)}" cy="${n((zy + zh / 2) / S - 0.05)}" r="0.6"><stop offset="0" stop-color="#FFE0A8" stop-opacity="0.34"/><stop offset="0.35" stop-color="${INK.lamp}" stop-opacity="0.12"/><stop offset="0.7" stop-color="#000" stop-opacity="0.25"/><stop offset="1" stop-color="#000" stop-opacity="0.62"/></radialGradient>`;
   const corner = (x: number, y: number, rot: number) => `<path transform="translate(${n(x)} ${n(y)}) rotate(${rot})" d="M0 0h18l-18 18z" fill="#2A2014" stroke="${INK.brass}" stroke-width="1" opacity="0.9"/>`;
   const body =
     `<rect width="${S}" height="${S}" fill="#1B1B1C"/>` +
