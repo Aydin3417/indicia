@@ -13,6 +13,7 @@ import { minutes, type Say } from './useStrings';
 import { quoted } from '../../i18n/plural';
 import { PresentFacts } from './PresentFacts';
 import { presentSort } from './presentOrder';
+import { usePinList } from '../../state/notes';
 
 function Sheet({ visible, onClose, title, children, footer }: { visible: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
   const inset = useSafeAreaInsets();
@@ -42,15 +43,13 @@ function Sheet({ visible, onClose, title, children, footer }: { visible: boolean
  * W27-D: a drawer pulled up over the dimmed portrait, not a page that replaces the room: the suspect stays in view
  * while you choose what to show them. The chosen item lifts out as an index card, tilted, ready to slam onto the print.
  */
-export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, cost, say, onPresent, suspectName, pins }: {
+export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, cost, say, onPresent, suspectName }: {
   visible: boolean; onClose: () => void; claim: ClaimView | undefined; view: InvestigationView; act: Act; t: (key: string) => string;
   tried: Set<string>; cost: number; say: Say; onPresent: (itemId: string) => void; suspectName: string;
-  /**
-   * W37-B (B7/D1): fact ids the player pinned, first in the Detective layout. TODO(W37-D merge): pass package D's
-   * selector from src/state/notes.ts here (InterviewScreen); absent until D lands, so no pins show.
-   */
-  pins?: readonly string[];
 }) {
+  // W37-B (B7/D1): the facts the player pinned (package D's notes) come first in the Detective layout; the Guided
+  // layout is D's own Notebook, which floats them already
+  const pins = usePinList(view.sessionId);
   const inset = useSafeAreaInsets();
   const win = useWindowDimensions();
   const [picked, setPicked] = useState<ChipView | null>(null);

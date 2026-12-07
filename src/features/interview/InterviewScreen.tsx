@@ -201,6 +201,17 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
         else if (e.outcome === 'colour') { feel('light'); show('info', say('interview.fx.colour'), lab); }
         else { feel('light'); show('good', say(e.outcome === 'advance' ? 'interview.fx.advance' : 'interview.fx.detail'), lab); }
         break;
+      case 'interview_start':
+        // W37-B (A6): they came in changed by something they heard overnight: the greeting is new and the day's
+        // patience moved (down: braced, with a lawyer; up: ready to talk). The pips crack or refill on their own.
+        if (e.outcome === 'opening_if' && delta !== 0) {
+          feel(delta < 0 ? 'warning' : 'light');
+          show(delta < 0 ? 'warn' : 'good', say(delta < 0 ? 'interview.fx.openingBraced' : 'interview.fx.openingOpen'), say('interview.fx.patienceN', { n: delta > 0 ? `+${delta}` : `−${-delta}` }));
+          break;
+        }
+        feel('light');
+        if (lab) show('info', lab);
+        break;
       case 'ask':
         // W37-B (B2): a firm question that went nowhere costs a pip (and at the last pip ends the interview)
         if (delta < 0) {
@@ -267,8 +278,9 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
     const text = askText.trim();
     if (!text || busy) return;
     setHold(suspect.composure);
-    // W37-B (B2): the tone goes with the question (absent = a plain question, the classifier decides as before)
-    const res = await run('ask', tone === 'neutral' ? { text } : { text, tone });
+    // W37-B (B2): the tone always goes with the question (left out, the server would take the classifier's reading of
+    // the words instead of what the player chose on the pad)
+    const res = await run('ask', { text, tone });
     if (res) { setAskText(''); setAskOpen(false); setTone('neutral'); }
   };
 
@@ -484,7 +496,7 @@ function Dock({
           </Pressable>
         </View>
       ) : null}
-      {askOpen ? <ToneRow say={say} tone={tone} onTone={onTone} cost={minutes(say, costs.freeQuestion)} /> : null}
+      {askOpen ? <ToneRow say={say} tone={tone} onTone={onTone} cost={minutes(say, costs.freeQuestion)} gentleUsed={!!suspect.interview.gentleUsed} /> : null}
       {askOpen ? (
         <View style={s.askRow}>
           <Text style={s.askMargin}>?</Text>
@@ -547,7 +559,9 @@ function Dock({
  * and what it risks: a plain question, pressing hard (rattles them; if it goes nowhere it costs a patience pip) or
  * going gently (once a day it gives a pip back). Tone never opens a locked topic (the engine's rule).
  */
-function ToneRow({ say, tone, onTone, cost }: { say: Say; tone: AskTone; onTone: (t: AskTone) => void; cost: string }) {
+function ToneRow({ say, tone, onTone, cost, gentleUsed }: { say: Say; tone: AskTone; onTone: (t: AskTone) => void; cost: string; gentleUsed: boolean }) {
+  // today's gentle pip already came back (W37-A `interview.gentleUsed`): going gently still calms them, gives none
+  const risk = (k: AskTone) => say(k === 'gentle' && gentleUsed ? 'interview.tone.gentle.used' : `interview.tone.${k}.risk`);
   const tones: AskTone[] = ['neutral', 'firm', 'gentle'];
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={say('interview.tone.title')} testID="ask-tones">
@@ -558,13 +572,13 @@ function ToneRow({ say, tone, onTone, cost }: { say: Say; tone: AskTone; onTone:
           return (
             <Pressable
               key={k} onPress={() => onTone(k)} accessibilityRole="radio" accessibilityState={{ checked: on }}
-              accessibilityLabel={`${say(`interview.tone.${k}`)}. ${cost}, ${say(`interview.tone.${k}.effect`)}. ${say(`interview.tone.${k}.risk`)}`}
+              accessibilityLabel={`${say(`interview.tone.${k}`)}. ${cost}, ${say(`interview.tone.${k}.effect`)}. ${risk(k)}`}
               style={({ pressed }) => [s.tone, on && s.toneOn, k === 'firm' && on && s.toneFirm, pressed && { opacity: 0.85 }]}
               testID={`ask-tone-${k}`}
             >
               <Text style={[s.toneLabel, on && { color: k === 'firm' ? color.burgundyBright : color.amber }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{say(`interview.tone.${k}`)}</Text>
               <Text style={s.toneNote} numberOfLines={2}>{cost} · {say(`interview.tone.${k}.effect`)}</Text>
-              <Text style={[s.toneRisk, k === 'firm' && { color: 'rgba(214,92,98,0.9)' }, k === 'gentle' && { color: color.amber }]} numberOfLines={2}>{say(`interview.tone.${k}.risk`)}</Text>
+              <Text style={[s.toneRisk, k === 'firm' && { color: 'rgba(214,92,98,0.9)' }, k === 'gentle' && !gentleUsed && { color: color.amber }]} numberOfLines={2}>{risk(k)}</Text>
             </Pressable>
           );
         })}
