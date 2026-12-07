@@ -222,6 +222,13 @@ export interface CaseRecordView {
   days: number;
   /** most lies put on record in one run */
   lies?: number;
+  /** W37-A0 (A7, D6): clues of the Reconstruction found on the best run, out of the case's total */
+  clues?: { found: number; total: number };
+  /**
+   * W37-A0 (A7, D6): lies put on record on the best run, out of the case's total. The plan called this `lies`, but that
+   * name already carries the plain count above (read by the career screen), so the tally lives here.
+   */
+  liesOf?: { found: number; total: number };
   /** a run with the right name played in Detective assist from start to finish */
   detective?: boolean;
   /** the best run (the verdict screen of it) */
@@ -724,6 +731,10 @@ export interface FinaleRoundView {
   placed?: string[];
   /** wave 10: won, then overturned by the accused's counter-move */
   overturned?: boolean;
+  /** W37-A0 (A5, D2): after a wrong `fill` filing with ≥ 3 blanks, how many of the last filing's blanks hold */
+  holds?: { right: number; of: number };
+  /** W37-A0 (A5, D2): while open, the minutes the next wrong filing of this question would cost */
+  nextMissCost?: number;
   /** the accused's reaction once decided */
   reaction?: string;
 }
@@ -749,6 +760,11 @@ export interface V2Result {
   /** wave 7: the exact offence ('arson' etc.); prefer it over `crime` */
   offence?: OffenceKind;
   debrief: CaseResult['debrief'];
+  /**
+   * W37-A0 (A8, B5): present only when a rewind is available (after a weak/wrongful close, once per run):
+   * `POST v2/rewind` restores the start of `day`; that run cannot earn the Proof star.
+   */
+  rewind?: { day: number };
 }
 
 export interface FinaleView {
@@ -887,6 +903,23 @@ export interface SpokenLine {
   emotion?: Emotion;
 }
 
+/** W37-A0: outcomes of `present` (`misaimed`: the item answers another heard claim of this suspect; time spent, no patience lost) */
+export type PresentOutcome = 'break' | 'caught' | 'resist' | 'wrong' | 'ended' | 'misaimed';
+/** W37-A0: outcomes of `probe` (`near`: a miss close to an unfound hidden zone of that tool; costs as a miss) */
+export type ProbeOutcome = 'hit' | 'miss' | 'near';
+/**
+ * W37-A0 (A3, B2): how a free question is asked. `neutral` is the default classifier path; `firm` adds stress and costs
+ * 1 patience when it reaches nothing or repeats; `gentle` restores 1 patience once a day, no stress. Never opens a locked topic.
+ */
+export type AskTone = 'neutral' | 'firm' | 'gentle';
+
+/** W37-A0: body of `POST /sessions/:id/v2/ask` (`tone` optional; absent = the classifier decides as before) */
+export interface AskBody {
+  suspectId: string;
+  text: string;
+  tone?: AskTone;
+}
+
 export interface V2Event {
   kind: V2EventKind;
   ok: boolean;
@@ -920,6 +953,16 @@ export interface V2Event {
   result?: V2Result;
   /** wave 5, co-op: the day ended by itself after this action (everyone done); the report of the day that closed */
   dayEnded?: DayReportView;
+  /** W37-A0 (A2, B5): finale_answer: the wrong item answers another round or the counter (still retry/lost) */
+  misplaced?: true;
+  /** W37-A0 (A5, D2): deduce → wrong on a fill with ≥ 3 blanks: how many blanks of this filing hold */
+  holds?: { right: number; of: number };
+  /** W37-A0 (A3, B2, B6): patience change this action caused, when it is not a plain loss (e.g. +1 on a break or a gentle question) */
+  patienceDelta?: number;
+  /** W37-A0 (A3, B2): ask: the tone the question was taken in */
+  tone?: AskTone;
+  /** W37-A0 (A3, B3): press: the press yielded the claim's authored slip (line, facts and evidence as usual) */
+  slip?: true;
 }
 
 export interface V2Response {
