@@ -127,6 +127,16 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
     if (view.finale?.confessionSeen === false) act('/finale/seen').catch(() => undefined);
   };
 
+  // W37-B (B5, A8): after a weak or wrongful close the file can be reopened once from the morning of the last day
+  // played (the server says so with `result.rewind`); that run can no longer earn the Proof star
+  const rewind = async () => {
+    const r = await run('/rewind', {});
+    if (!isOk(r)) return;
+    feel('medium');
+    playSound('folder');
+    (onReopen ?? onDone)();
+  };
+
   const afterRound = () => {
     if (view.result) setBeat(view.result.outcome === 'confession' && view.finale?.confession ? { k: 'confession' } : { k: 'verdict' });
     else setBeat({ k: 'round' });
@@ -205,7 +215,12 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
       );
       break;
     case 'verdict':
-      body = view.result ? <Verdict view={view} t={t} onNext={() => { usePrefs.getState().markDebriefed(view.sessionId); setBeat({ k: 'debrief' }); }} /> : null;
+      body = view.result ? (
+        <Verdict
+          view={view} t={t} onNext={() => { usePrefs.getState().markDebriefed(view.sessionId); setBeat({ k: 'debrief' }); }}
+          rewind={view.result.rewind && view.mode !== 'coop' ? { day: view.result.rewind.day, busy, error, onPress: rewind } : undefined}
+        />
+      ) : null;
       break;
     case 'debrief':
       body = view.result ? <Debrief view={view} t={t} onDone={onDone} resumed={resumedDebrief} /> : null;
@@ -767,6 +782,9 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
   const [chosen, setChosen] = useState<AnyChip | null>(null);
   const [retry, setRetry] = useState<string | null>(null);
   const [half, setHalf] = useState<{ note: string; line?: string } | null>(null);
+  // W37-B (B5, F-1): the item answers another round (or the counter): the accused reacts to what was shown instead of
+  // repeating the defence, and a note says it belongs elsewhere. Still a used try.
+  const [misplaced, setMisplaced] = useState<string | null>(null);
   const { style: shakeStyle, shake } = useShake();
   const index = useMemo(() => chipIndex(view), [view]);
 
@@ -802,6 +820,12 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       feel('warning');
       shake();
       setHalf(null);
+      if (r.event.misplaced) {
+        setMisplaced(r.event.line?.text || t('finale.round.misplacedLine'));
+        setRetry(t('finale.round.misplaced'));
+        return;
+      }
+      setMisplaced(null);
       // W31 (RC1-07): the server's message is "Not good enough. Try again. <what to prove>", and after a miss what to
       // prove stands in the prompt box right above it (round.prompt): say only the first half here
       setRetry(t('finale.round.retry'));
@@ -893,7 +917,9 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       <Portrait s={suspect} name={f.accusedName} small />
       {counter ? <ExhibitCard label={t('finale.counter.exhibit')} text={counter.exhibit} /> : null}
       <Animated.View style={shakeStyle}>
-        <Quote key={counter ? 'counter' : round.id} text={defence} t={t} delay={counter ? 500 : 150} />
+        {misplaced
+          ? <View testID="finale-misplaced-line"><Quote key={`m-${misplaced}`} text={misplaced} t={t} delay={120} /></View>
+          : <Quote key={counter ? 'counter' : round.id} text={defence} t={t} delay={counter ? 500 : 150} />}
       </Animated.View>
       <Rise delay={450} style={s.promptBox}>
         <Text style={[s.promptText, !counter && !round.prompt && { color: color.textDim }]} testID="finale-prompt">{prompt}</Text>
@@ -910,7 +936,7 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       </Rise>
       {half?.line ? <Quote key={half.line} text={half.line} t={t} tint={color.textDim} /> : null}
       {half ? <Rise style={s.half}><Text style={s.halfText} testID="finale-half">{half.note}</Text></Rise> : null}
-      {retry ? <Rise style={s.retry}><Text style={s.retryText}>{retry}</Text></Rise> : null}
+      {retry ? <Rise key={retry} style={[s.retry, misplaced ? s.misplaced : null]}><Text style={[s.retryText, misplaced ? s.misplacedText : null]} testID={misplaced ? 'finale-misplaced' : undefined}>{retry}</Text></Rise> : null}
       {!lead ? (
         <Text style={[s.dim, { marginTop: space.md }]} testID="finale-follow">
           {t('finale.round.leadAnswers')}{mine ? ` · ${t('finale.round.yourSuggestion')}: ${mine.label}` : ''}
@@ -1057,7 +1083,11 @@ function Reaction({ view, t, round, suspect, last, onNext, played }: {
 
 // ─────────────────────────────────────────────────────────── verdict and debrief
 
-function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; onNext: () => void }) {
+function Verdict({ view, t, onNext, rewind }: {
+  view: InvestigationView; t: Translate; onNext: () => void;
+  /** W37-B (B5): the reopen offer, when the server has one (`result.rewind`) */
+  rewind?: { day: number; busy: boolean; error: string | null; onPress: () => void };
+}) {
   const r = view.result!;
   const reduce = useReduceMotion();
   const stamp = t(`finale.stamp.${r.outcome}`);
@@ -1092,7 +1122,20 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
   const sheetSt = useAnimatedStyle(() => ({ opacity: 1 - rise.value * 0.6, transform: [{ translateY: rise.value * 420 }, { rotate: `${-0.6 + rise.value * 2}deg` }] }));
   const accused = view.suspects.find((x) => x.id === r.accusedId)?.name ?? view.finale?.accusedName ?? '';
   return (
-    <Beat action={<Btn label={t('finale.verdict.next')} onPress={onNext} />}>
+    <Beat
+      action={
+        rewind ? (
+          <View style={{ gap: space.sm }}>
+            {rewind.error ? <Text style={s.error}>{rewind.error}</Text> : null}
+            <Btn label={t('finale.verdict.next')} onPress={onNext} />
+            <Pressable onPress={rewind.onPress} disabled={rewind.busy} accessibilityRole="button" style={({ pressed }) => [s.rewind, (pressed || rewind.busy) && { opacity: 0.7 }]} testID="verdict-rewind">
+              <Text style={s.rewindText}>{fmt(t('finale.rewind.button'), { d: rewind.day })}</Text>
+              <Text style={s.rewindNote}>{t('finale.rewind.note')}</Text>
+            </Pressable>
+          </View>
+        ) : <Btn label={t('finale.verdict.next')} onPress={onNext} />
+      }
+    >
       {/* the commendations (VerdictMedals, below) are the medal's place now; nothing is pinned on the accused */}
       <Animated.View style={sheetSt} testID="verdict-sheet">
         <Sheet style={s.court}>
@@ -1658,6 +1701,11 @@ const s = StyleSheet.create({
   refusal: { marginTop: space.lg, borderWidth: 1, borderColor: color.burgundy, backgroundColor: color.burgundyDeep, borderRadius: radius.md, padding: space.md },
   refusalText: { fontFamily: font.sansMedium, fontSize: 14, lineHeight: 20, color: color.text },
   outVeil: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(12,13,14,0.62)', alignItems: 'center', justifyContent: 'center' },
+  misplaced: { borderLeftColor: color.amber },
+  misplacedText: { color: color.amber },
+  rewind: { minHeight: 48, borderWidth: 1, borderColor: color.border, borderStyle: 'dashed', borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm, justifyContent: 'center' },
+  rewindText: { fontFamily: font.sansMedium, fontSize: 14.5, color: color.text },
+  rewindNote: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textDim, marginTop: 2 },
   retryText: { fontFamily: font.sansMedium, fontSize: 14, color: color.burgundyBright },
   pickHead: { padding: space.lg, paddingBottom: space.sm, borderBottomWidth: 1, borderBottomColor: color.borderSoft, gap: space.sm },
   backText: { fontFamily: font.sansMedium, fontSize: 14, color: color.textDim },

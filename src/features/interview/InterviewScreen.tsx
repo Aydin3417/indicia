@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } 
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withTiming, interpolate } from 'react-native-reanimated';
-import type { ClaimView, Composure, SuspectV2View, TopicV2View, V2Event } from '../../../shared/api';
+import type { AskTone, ClaimView, Composure, InvestigationView, SuspectV2View, TopicV2View, V2Event } from '../../../shared/api';
 import { Button, Eyebrow } from '../../components/ui';
 import { Icon } from '../../components/Icon';
 import { color, font, radius, space } from '../../theme/tokens';
@@ -19,6 +19,9 @@ import { useStage } from '../../feel/stage';
 import { minutes, useSay, type Say } from './useStrings';
 import type { InterviewStringKey } from './strings';
 import { quoted } from '../../i18n/plural';
+import { setTension } from '../../sound';
+import { tensionOn } from '../../feel/kinds';
+import type { LineMark } from './Transcript';
 
 type Tone = 'good' | 'info' | 'warn' | 'bad';
 type Banner = { tone: Tone; text: string; sub?: string; key: number };
@@ -50,6 +53,11 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
   const [sheet, setSheet] = useState<'notebook' | 'topic' | null>(null);
   const [askOpen, setAskOpen] = useState(false);
   const [askText, setAskText] = useState('');
+  // W37-B (B2): how the next free question is asked; back to a plain question after each one sent
+  const [tone, setTone] = useState<AskTone>('neutral');
+  // W37-B (B1, B3): transcript lines this visit marked as misaimed (the player's present) or as a slip (the reply);
+  // the server's own log outcome marks them too, this covers the moment before the next fetch
+  const [marks, setMarks] = useState<ReadonlyMap<number, LineMark>>(new Map());
   const [fx, setFx] = useState<Record<string, CardFx>>({});
   const [fresh, setFresh] = useState<Set<string>>(new Set());
   const [banner, setBanner] = useState<Banner | null>(null);
@@ -121,8 +129,24 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
 
   const show = (tone: Tone, text: string, sub?: string) => setBanner({ tone, text, sub, key: ++seq.current });
 
-  const react = (e: V2Event, claimId?: string) => {
+  // W37-B (B6): at "breaking" the room holds its breath: the room tone steps down and a low heartbeat runs under the
+  // interview (src/sound: the Ambience switch decides whether it sounds). Off when they recover or the room is left.
+  const tense = tensionOn(suspect.composure, investigating && iv.open);
+  useEffect(() => { setTension(tense); }, [tense]);
+  useEffect(() => () => setTension(false), []);
+
+  /** the newest line of this suspect's log in `v` that matches `pick` */
+  const lastLine = (v: InvestigationView | undefined, pick: (m: SuspectV2View['log'][number]) => boolean) =>
+    [...(v?.suspects.find((x) => x.id === suspect.id)?.log ?? [])].reverse().find(pick)?.seq;
+  const mark = (seqNo: number | undefined, m: LineMark) => { if (seqNo !== undefined) setMarks((cur) => new Map(cur).set(seqNo, m)); };
+
+  const react = (e: V2Event, claimId?: string, next?: InvestigationView) => {
     const k = ++seq.current;
+    // W37-B: patience that came back (a break, a gentle question) or went (a firm question that reached nothing)
+    const before = suspect.interview.patience;
+    const after = next?.suspects.find((x) => x.id === suspect.id)?.interview.patience;
+    const delta = e.patienceDelta ?? (after !== undefined ? after - before : 0);
+    const up = delta > 0 ? say('interview.fx.patienceUp') : undefined;
     if (e.cost > 0) setCostFlash({ n: e.cost, key: k });
     const gained = (e.newFacts?.length ?? 0) + (e.newEvidence?.length ?? 0);
     if (gained) setFly({ n: gained, key: k });
@@ -155,16 +179,49 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
           setBanner(null);
         }
         else if (e.outcome === 'ended') { card('shake'); feel('warning'); show('bad', e.message ?? say('interview.fx.ended'), say('interview.reason.refused')); }
+        // W37-B (B1): the item answers another thing this suspect said: the card shudders like a resist, no patience
+        // goes, and the transcript notes under the present line that it was relevant, only not to this claim
+        else if (e.outcome === 'misaimed') {
+          card('shake'); feel('light');
+          mark(lastLine(next, (m) => m.from === 'player' && m.action === 'present'), 'misaimed');
+          setBanner(null);
+        }
         else { card('shake'); feel('warning'); show('warn', say('interview.fx.wrong'), lab); }
         break;
       case 'press':
+        // W37-B (B3): the slip: the reply is marked in the transcript and the contradiction sting rings
+        if (e.slip) {
+          feel('sting');
+          mark(lastLine(next, (m) => m.from === 'suspect'), 'slip');
+          useStage.getState().claimFor(1400);
+          show('good', say('interview.fx.detail'), lab);
+          break;
+        }
         if (e.outcome === 'nothing') { card('nudge'); feel('light'); show('info', say('interview.fx.nothing'), lab); }
         else if (e.outcome === 'colour') { feel('light'); show('info', say('interview.fx.colour'), lab); }
         else { feel('light'); show('good', say(e.outcome === 'advance' ? 'interview.fx.advance' : 'interview.fx.detail'), lab); }
         break;
-      case 'ask':
+      case 'interview_start':
+        // W37-B (A6): they came in changed by something they heard overnight: the greeting is new and the day's
+        // patience moved (down: braced, with a lawyer; up: ready to talk). The pips crack or refill on their own.
+        if (e.outcome === 'opening_if' && delta !== 0) {
+          feel(delta < 0 ? 'warning' : 'light');
+          show(delta < 0 ? 'warn' : 'good', say(delta < 0 ? 'interview.fx.openingBraced' : 'interview.fx.openingOpen'), say('interview.fx.patienceN', { n: delta > 0 ? `+${delta}` : `−${-delta}` }));
+          break;
+        }
         feel('light');
-        show(e.outcome === 'opened' ? 'good' : 'info', say(e.outcome === 'opened' ? 'interview.fx.opened' : e.outcome === 'repeat' ? 'interview.fx.repeat' : 'interview.fx.deflect'), lab);
+        if (lab) show('info', lab);
+        break;
+      case 'ask':
+        // W37-B (B2): a firm question that went nowhere costs a pip (and at the last pip ends the interview)
+        if (delta < 0) {
+          feel('warning');
+          if (e.outcome === 'ended') show('bad', e.message ?? say('interview.fx.ended'), say('interview.reason.refused'));
+          else show('warn', say('interview.fx.firmMiss'), lab);
+          break;
+        }
+        feel('light');
+        show(e.outcome === 'opened' ? 'good' : 'info', say(e.outcome === 'opened' ? 'interview.fx.opened' : e.outcome === 'repeat' ? 'interview.fx.repeat' : 'interview.fx.deflect'), up ?? lab);
         break;
       default:
         feel('light');
@@ -187,7 +244,13 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
         if (claimId && r !== 'no_time') setFx((f) => ({ ...f, [claimId]: { kind: 'nudge', key: ++seq.current } }));
         return null;
       }
-      react(res.event, claimId);
+      react(res.event, claimId, res.view);
+      // W37-B (B3): a press or a firm question can wear them down a stage; the face keeps its old expression for a
+      // beat (as after a break) while the meter steps down, then changes
+      if (path !== 'present') {
+        const now = res.view.suspects.find((x) => x.id === suspect.id)?.composure;
+        setTimeout(() => setHold(null), now && now !== suspect.composure ? 680 : 0);
+      }
       return res;
     } finally {
       setBusy(false);
@@ -203,7 +266,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
   };
 
   const raise = (topicId: string) => { setSheet(null); run('topic', { topicId }); };
-  const press = () => { if (selectedClaim) run('press', { claimId: selectedClaim.id }, selectedClaim.id); };
+  const press = () => { if (selectedClaim && !busy) { setHold(suspect.composure); run('press', { claimId: selectedClaim.id }, selectedClaim.id); } };
   const present = (itemId: string) => {
     setSheet(null);
     if (!selectedClaim) return;
@@ -213,9 +276,12 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
   };
   const ask = async () => {
     const text = askText.trim();
-    if (!text) return;
-    const res = await run('ask', { text });
-    if (res) { setAskText(''); setAskOpen(false); }
+    if (!text || busy) return;
+    setHold(suspect.composure);
+    // W37-B (B2): the tone always goes with the question (left out, the server would take the classifier's reading of
+    // the words instead of what the player chose on the pad)
+    const res = await run('ask', { text, tone });
+    if (res) { setAskText(''); setAskOpen(false); setTone('neutral'); }
   };
 
   // the portrait is the page's anchor: about 40 % of the height, folded to a strip on short screens, while typing,
@@ -254,7 +320,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
           {/* one answer, its claims underlined inside it (PLAYTEST_V2 §7.9): no repeated claim cards */}
           <Transcript
             log={suspect.log} say={say} itemLabel={itemLabel} coop={view.mode === 'coop'} you={view.you}
-            hooks={{ claims: claimMap, selected: selectedClaim?.id ?? null, onSelect: pick, fresh, lang: view.locale }}
+            hooks={{ claims: claimMap, selected: selectedClaim?.id ?? null, onSelect: pick, fresh, lang: view.locale, marks }}
           />
 
           {openTopics === 0 && investigating ? <Teach say={say} t={t} /> : null}
@@ -280,7 +346,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
           <Dock
             view={view} suspect={suspect} say={say} busy={busy} selectedClaim={selectedClaim} hasClaims={activeClaims.length > 0}
             openCount={activeClaims.length} onCycle={cycle}
-            availableTopics={available.length} askOpen={askOpen} askText={askText}
+            availableTopics={available.length} askOpen={askOpen} askText={askText} tone={tone} onTone={(x) => { feel('light'); setTone(x); }}
             onStart={() => run('interview', {})}
             onRaise={() => setSheet('topic')}
             onPress={press}
@@ -341,11 +407,11 @@ function pressNote(say: Say, c: ClaimView, cost: string): string {
 }
 
 function Dock({
-  view, suspect, say, busy, selectedClaim, hasClaims, openCount, availableTopics, askOpen, askText,
+  view, suspect, say, busy, selectedClaim, hasClaims, openCount, availableTopics, askOpen, askText, tone, onTone,
   onStart, onRaise, onPress, onPresent, onDeselect, onCycle, onAskToggle, onAskText, onAsk, onExit, onNotebook,
 }: {
   view: InterviewScreenProps['view']; suspect: SuspectV2View; say: Say; busy: boolean; selectedClaim?: ClaimView; hasClaims: boolean;
-  openCount: number; availableTopics: number; askOpen: boolean; askText: string;
+  openCount: number; availableTopics: number; askOpen: boolean; askText: string; tone: AskTone; onTone: (t: AskTone) => void;
   onStart: () => void; onRaise: () => void; onPress: () => void; onPresent: () => void; onDeselect: () => void; onCycle: () => void;
   onAskToggle: () => void; onAskText: (v: string) => void; onAsk: () => void; onExit: () => void; onNotebook: () => void;
 }) {
@@ -430,6 +496,7 @@ function Dock({
           </Pressable>
         </View>
       ) : null}
+      {askOpen ? <ToneRow say={say} tone={tone} onTone={onTone} cost={minutes(say, costs.freeQuestion)} gentleUsed={!!suspect.interview.gentleUsed} /> : null}
       {askOpen ? (
         <View style={s.askRow}>
           <Text style={s.askMargin}>?</Text>
@@ -483,6 +550,39 @@ function Dock({
           <Text style={s.askLink}>{say('interview.ask')} · {minutes(say, costs.freeQuestion)}</Text>
         </Pressable>
       ) : null}
+    </View>
+  );
+}
+
+/**
+ * W37-B (DYNAMICS_AUDIT B2, I-1): how the question is asked. Three typed choices on the pad, each with what it costs
+ * and what it risks: a plain question, pressing hard (rattles them; if it goes nowhere it costs a patience pip) or
+ * going gently (once a day it gives a pip back). Tone never opens a locked topic (the engine's rule).
+ */
+function ToneRow({ say, tone, onTone, cost, gentleUsed }: { say: Say; tone: AskTone; onTone: (t: AskTone) => void; cost: string; gentleUsed: boolean }) {
+  // today's gentle pip already came back (W37-A `interview.gentleUsed`): going gently still calms them, gives none
+  const risk = (k: AskTone) => say(k === 'gentle' && gentleUsed ? 'interview.tone.gentle.used' : `interview.tone.${k}.risk`);
+  const tones: AskTone[] = ['neutral', 'firm', 'gentle'];
+  return (
+    <View accessibilityRole="radiogroup" accessibilityLabel={say('interview.tone.title')} testID="ask-tones">
+      <Text style={s.toneTitle}>{say('interview.tone.title')}</Text>
+      <View style={s.tones}>
+        {tones.map((k) => {
+          const on = tone === k;
+          return (
+            <Pressable
+              key={k} onPress={() => onTone(k)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+              accessibilityLabel={`${say(`interview.tone.${k}`)}. ${cost}, ${say(`interview.tone.${k}.effect`)}. ${risk(k)}`}
+              style={({ pressed }) => [s.tone, on && s.toneOn, k === 'firm' && on && s.toneFirm, pressed && { opacity: 0.85 }]}
+              testID={`ask-tone-${k}`}
+            >
+              <Text style={[s.toneLabel, on && { color: k === 'firm' ? color.burgundyBright : color.amber }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{say(`interview.tone.${k}`)}</Text>
+              <Text style={s.toneNote} numberOfLines={2}>{cost} · {say(`interview.tone.${k}.effect`)}</Text>
+              <Text style={[s.toneRisk, k === 'firm' && { color: 'rgba(214,92,98,0.9)' }, k === 'gentle' && !gentleUsed && { color: color.amber }]} numberOfLines={2}>{risk(k)}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -619,6 +719,17 @@ const s = StyleSheet.create({
   sendKey: { fontFamily: font.monoMedium, fontSize: 20, color: color.ink, marginTop: -2 },
   askLink: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.6, color: color.textFaint },
   askRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
+  toneTitle: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.1, color: color.textFaint, textTransform: 'uppercase', marginBottom: 6 },
+  tones: { flexDirection: 'row', gap: 6 },
+  tone: {
+    flex: 1, minHeight: 64, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface,
+    paddingHorizontal: 7, paddingVertical: 6, gap: 1,
+  },
+  toneOn: { borderColor: color.amber, backgroundColor: 'rgba(184,154,98,0.10)' },
+  toneFirm: { borderColor: color.burgundyBright, backgroundColor: 'rgba(158,47,53,0.14)' },
+  toneLabel: { fontFamily: font.sansBold, fontSize: 13.5, color: color.text },
+  toneNote: { fontFamily: font.mono, fontSize: 10, lineHeight: 13, color: 'rgba(232,229,222,0.72)' },
+  toneRisk: { fontFamily: font.mono, fontSize: 10, lineHeight: 13, color: color.textFaint },
   // W27-D: a typed line on a ruled pad: no box, a rule under the words
   input: {
     flex: 1, minHeight: 44, borderBottomWidth: 1, borderBottomColor: 'rgba(184,154,98,0.55)',

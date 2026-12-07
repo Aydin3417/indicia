@@ -35,6 +35,9 @@ import { usePrefs } from '../../state/prefs';
 import { railTools, toolCoachKey } from '../polish/logic';
 
 const IDLE_MS = 20_000;
+/** W37-B (B4): in Guided a close-up's detail rings wait this long (or for two empty taps) before they show */
+const RINGS_IDLE_MS = 10_000;
+const RINGS_AFTER_MISSES = 2;
 /** before the first close-up of a case the glow comes much earlier (PLAYTEST_V2 §7.8) */
 const IDLE_FIRST_MS = 7_000;
 const TOUCH_LIFT = 44; // on touch the beam sits above the fingertip so the finger doesn't cover it
@@ -50,6 +53,8 @@ type Pending =
   | { kind: 'tap'; zoneId: string; x: number; y: number; tool: 'uv' | 'dust' | 'camera'; cost: number; label: string };
 
 type Msg = { text: string; tone: 'info' | 'warn' | 'good'; key: number };
+/** W37-B (B4): where a probe came up empty this visit (scene fractions); `near` = close to a hidden trace */
+type Chalk = { key: number; x: number; y: number; near: boolean };
 
 interface DustApi {
   add: (x: number, y: number) => void;
@@ -87,6 +92,49 @@ function Shimmer({ x, y }: { x: number; y: number }) {
         <Circle cx={S / 2} cy={S / 2} r={3} fill="#F4E8C8" />
       </Svg>
     </Animated.View>
+  );
+}
+
+/**
+ * W37-B (B4, S-2): a probe that found nothing leaves a faint chalk ring on the plate for the rest of the visit, so the
+ * room remembers where you already looked. A `near` miss first blooms as a warm halo (something faint, close by), then
+ * settles into a warm-tinted ring. Reduce motion: the halo fades in and out, it does not swell.
+ */
+function ChalkRing({ x, y, near, fresh }: { x: number; y: number; near: boolean; fresh: boolean }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(fresh ? 0 : 1);
+  useEffect(() => { if (fresh) p.value = withTiming(1, { duration: near ? 1400 : 360, easing: Easing.out(Easing.cubic) }); }, [p, fresh, near]);
+  const S = 64;
+  const ring = useAnimatedStyle(() => ({ opacity: Math.min(1, p.value * 2) }));
+  const halo = useAnimatedStyle(() => ({
+    opacity: near ? Math.sin(Math.min(1, p.value) * Math.PI) * 0.85 : 0,
+    transform: [{ scale: reduce ? 1 : 0.6 + p.value * 0.9 }],
+  }));
+  const H = 150;
+  return (
+    <>
+      {near ? (
+        <Animated.View pointerEvents="none" testID="probe-near-halo" style={[{ position: 'absolute', left: x - H / 2, top: y - H / 2, width: H, height: H }, halo]}>
+          <Svg width={H} height={H}>
+            <Defs>
+              <RadialGradient id="nearHalo" cx="0.5" cy="0.5" r="0.5">
+                <Stop offset="0" stopColor="#F3C77A" stopOpacity={0.75} />
+                <Stop offset="0.55" stopColor="#E0A55A" stopOpacity={0.28} />
+                <Stop offset="1" stopColor="#E0A55A" stopOpacity={0} />
+              </RadialGradient>
+            </Defs>
+            <Circle cx={H / 2} cy={H / 2} r={H / 2} fill="url(#nearHalo)" />
+          </Svg>
+        </Animated.View>
+      ) : null}
+      <Animated.View pointerEvents="none" testID="probe-chalk" style={[{ position: 'absolute', left: x - S / 2, top: y - S / 2, width: S, height: S }, ring]}>
+        <Svg width={S} height={S}>
+          {/* a hand-drawn ring: two loose passes of chalk that do not quite close */}
+          <Path d={`M${S / 2 + 20} ${S / 2 - 6} A 20 19 0 1 0 ${S / 2 + 17} ${S / 2 + 11}`} stroke={near ? 'rgba(243,199,122,0.55)' : 'rgba(236,232,220,0.34)'} strokeWidth={1.6} strokeLinecap="round" fill="none" />
+          <Path d={`M${S / 2 - 18} ${S / 2 + 9} A 19 18 0 0 1 ${S / 2 + 10} ${S / 2 - 17}`} stroke={near ? 'rgba(243,199,122,0.35)' : 'rgba(236,232,220,0.2)'} strokeWidth={1} strokeLinecap="round" fill="none" />
+        </Svg>
+      </Animated.View>
+    </>
   );
 }
 
@@ -230,6 +278,16 @@ function ExitIcon() {
   );
 }
 
+/** W37-B: a key that changes whenever a detail of the open zone is found (restarts the Guided rings' idle timer). */
+function lastFindKey(view: InvestigationView, zoneId: string | null): string {
+  if (!zoneId) return '';
+  for (const sc of view.scenes) {
+    const z = sc.zones.find((x) => x.id === zoneId);
+    if (z) return String((z.closeUp?.details ?? []).filter((d) => d.found).length);
+  }
+  return '';
+}
+
 export function SceneScreen(props: SceneScreenProps) {
   const { view: propView, locationId, act, onExit, t, idleAssist = true, haptics = true, openZone: linkZone } = props;
   const tt = useMemo(() => withFallback(t), [t]);
@@ -265,6 +323,11 @@ export function SceneScreen(props: SceneScreenProps) {
   const [flights, setFlights] = useState<Flight[]>([]);
   const [firstFind, setFirstFind] = useState<{ key: number; at: { x: number; y: number } } | null>(null);
   const [glint, setGlint] = useState<{ key: number; at: { x: number; y: number } } | null>(null);
+  // W37-B (B4): the empty probes of this visit (the room) and the empty taps on each close-up print
+  const [chalk, setChalk] = useState<Chalk[]>([]);
+  const [cuMisses, setCuMisses] = useState<Record<string, { x: number; y: number }[]>>({});
+  // W37-B (B4): Guided close-ups whose detail rings are showing (after RINGS_IDLE_MS or RINGS_AFTER_MISSES empty taps)
+  const [ringsFor, setRingsFor] = useState<ReadonlySet<string>>(new Set());
   // assist level (stream G): Detective draws no rings and no "N spots left" count
   const detective = isDetective(view);
   const [idleZone, setIdleZone] = useState<string | null>(null);
@@ -341,7 +404,7 @@ export function SceneScreen(props: SceneScreenProps) {
   useBackClose(!!openZoneId || !!pending, () => { if (openZoneId) closeZone(); else setPending(null); });
   useEffect(() => { flat.value = zones.map((z) => flatten(z.id, z.shape)); }, [zones, flat]);
   useEffect(() => { brushing.value = tool === 'dust' && !openZoneId ? 1 : 0; }, [tool, openZoneId, brushing]);
-  useEffect(() => { lastProgress.current = Date.now(); setIdleZone(null); setPending(null); setOpenZoneId(null); }, [locationId]);
+  useEffect(() => { lastProgress.current = Date.now(); setIdleZone(null); setPending(null); setOpenZoneId(null); setChalk([]); setCuMisses({}); setRingsFor(new Set()); }, [locationId]);
   // W24: arriving from the board on a spot already examined opens its close-up straight away (it costs nothing).
   // Declared after the room reset above, which also runs on mount.
   useEffect(() => {
@@ -542,7 +605,7 @@ export function SceneScreen(props: SceneScreenProps) {
     return tt(fallback);
   };
 
-  const applyEvent = (res: ActionResult, from: { x: number; y: number }) => {
+  const applyEvent = (res: ActionResult, from: { x: number; y: number }, at?: { x: number; y: number }) => {
     const ev: V2Event = res.event;
     if (ev.cost > 0) setSpent({ m: ev.cost, key: ++seq.current });
     const nv = res.view;
@@ -581,7 +644,11 @@ export function SceneScreen(props: SceneScreenProps) {
         const z = ev.zoneId;
         setTimeout(() => openAt(z), 700);
       } else {
-        say(ev.message ?? tt('scene.msg.nothing'));
+        // W37-B (B4): a miss leaves its chalk ring; a near miss says so and blooms warm where it was tried
+        const near = ev.outcome === 'near';
+        say(ev.message ?? tt(near ? 'scene.msg.near' : 'scene.msg.nothing'), near ? 'good' : 'info');
+        if (near) feel.light();
+        if (at) setChalk((all) => [...all.slice(-23), { key: ++seq.current, x: at.x, y: at.y, near }]);
       }
     }
     // W17: a line read in the close-up that holds nothing says so (free)
@@ -590,12 +657,18 @@ export function SceneScreen(props: SceneScreenProps) {
       setSelectedDetail(ev.detailId ?? null);
       if (ev.outcome === 'already') say(tt('scene.msg.alreadyFound'));
       // wave 10: a tap that hit nothing (free for the first few per spot, then it costs the tool's minutes)
-      if (ev.outcome === 'miss') { feel.light(); say(ev.message ?? tt('scene.msg.miss')); }
+      if (ev.outcome === 'miss') {
+        feel.light(); say(ev.message ?? tt('scene.msg.miss'));
+        // W37-B (B4): the empty tap stays chalked on the print; two of them bring the Guided rings out
+        const z = ev.zoneId ?? openZoneId;
+        if (z && at) setCuMisses((m) => ({ ...m, [z]: [...(m[z] ?? []).slice(-11), at] }));
+        if (z && (cuMisses[z]?.length ?? 0) + 1 >= RINGS_AFTER_MISSES) setRingsFor((cur) => (cur.has(z) ? cur : new Set(cur).add(z)));
+      }
       else setTapAt(null);
     }
   };
 
-  const run = async (path: string, body: unknown, from: { x: number; y: number }, fallback: SceneStringKey = 'scene.err.generic') => {
+  const run = async (path: string, body: unknown, from: { x: number; y: number }, fallback: SceneStringKey = 'scene.err.generic', at?: { x: number; y: number }) => {
     if (busy) return;
     setBusy(true);
     let res: ActionResult | ActFailure | null = null;
@@ -607,7 +680,7 @@ export function SceneScreen(props: SceneScreenProps) {
       return;
     }
     setLocal(res.view);
-    applyEvent(res, from);
+    applyEvent(res, from, at);
   };
 
   const rootPoint = (p: { x: number; y: number }) => ({ x: area.x + p.x, y: area.y + p.y });
@@ -676,12 +749,12 @@ export function SceneScreen(props: SceneScreenProps) {
       setPending(null);
       const x = Math.min(1, Math.max(0, p.sx));
       const y = Math.min(1, Math.max(0, p.sy));
-      void run('/probe', { locationId, tool: p.tool, x, y }, rootPoint(toArea(p.sx, p.sy)));
+      void run('/probe', { locationId, tool: p.tool, x, y }, rootPoint(toArea(p.sx, p.sy)), undefined, { x, y });
       return;
     }
     if (!affordable(p.cost)) { feel.warning(); say(tt('scene.msg.noTime'), 'warn'); return; }
     setPending(null);
-    if (p.kind === 'tap') { void run('/detail', { zoneId: p.zoneId, x: p.x, y: p.y, tool: p.tool }, { x: rootSize.w / 2, y: area.y + area.h * 0.4 }); return; }
+    if (p.kind === 'tap') { void run('/detail', { zoneId: p.zoneId, x: p.x, y: p.y, tool: p.tool }, { x: rootSize.w / 2, y: area.y + area.h * 0.4 }, undefined, { x: p.x, y: p.y }); return; }
     void run('/detail', { zoneId: p.zoneId, detailId: p.detailId, tool: p.tool }, { x: rootSize.w / 2, y: area.y + area.h * 0.4 });
   };
 
@@ -698,8 +771,18 @@ export function SceneScreen(props: SceneScreenProps) {
       return;
     }
     setPending(null);
-    void run('/detail', { zoneId: openZone.id, x, y }, { x: rootSize.w / 2, y: area.y + area.h * 0.4 });
+    void run('/detail', { zoneId: openZone.id, x, y }, { x: rootSize.w / 2, y: area.y + area.h * 0.4 }, undefined, { x, y });
   };
+
+  // W37-B (B4, S-1): in Guided the close-up opens bare, like a photograph; its detail rings come out after a while
+  // without a find (the idle-glow setting) or after two empty taps. Once out they stay out for this visit.
+  const ringsOut = !!openZoneId && ringsFor.has(openZoneId);
+  useEffect(() => {
+    if (!openZoneId || detective || ringsOut || !idleAssist) return;
+    const z = openZoneId;
+    const h = setTimeout(() => setRingsFor((cur) => (cur.has(z) ? cur : new Set(cur).add(z))), RINGS_IDLE_MS);
+    return () => clearTimeout(h);
+  }, [openZoneId, detective, ringsOut, idleAssist, lastFindKey(view, openZoneId)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── close-up details
   const openZone = openZoneId ? zones.find((z) => z.id === openZoneId) : undefined;
@@ -883,6 +966,7 @@ export function SceneScreen(props: SceneScreenProps) {
             {area.w > 0 ? <Torch x={tx} y={ty} size={torchSize} tool={tool} ambient /> : null}
             <Animated.View style={[st.canvas, canvasStyle]} pointerEvents="none">
               {idle && !openZone ? (() => { const c = zoneCentre(idle.shape); return <Shimmer x={c.x * CANVAS_W} y={c.y * CANVAS_H} />; })() : null}
+              {chalk.map((c, i) => <ChalkRing key={c.key} x={c.x * CANVAS_W} y={c.y * CANVAS_H} near={c.near} fresh={i === chalk.length - 1} />)}
               {pending && (pending.kind === 'inspect' || pending.kind === 'probe') && !openZone ? <Reticle x={pending.sx * CANVAS_W} y={pending.sy * CANVAS_H} tint={accent} /> : null}
             </Animated.View>
             {litId && !openZone ? <View testID={`lit-${litId}`} style={st.probe} pointerEvents="none" /> : null}
@@ -914,7 +998,8 @@ export function SceneScreen(props: SceneScreenProps) {
             selectedDetail={selectedDetail}
             pendingDetail={pending?.kind === 'detail' ? pending.detailId : null}
             onDetail={onDetail}
-            bare={detective}
+            bare={detective || !ringsOut}
+            misses={cuMisses[openZone.id]}
             onTap={onTap}
             tapAt={tapAt}
             docs={openDocs}

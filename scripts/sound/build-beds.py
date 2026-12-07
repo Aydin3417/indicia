@@ -20,6 +20,10 @@ Beds (location → bed lives in src/sound/catalog.ts, LOCATION_ROOM):
            murmuring two rooms away
   rain     a city interior at night: rain on the glass, a gutter dripping, a car hissing past on wet tarmac
   ward     the long-stay ward at night: ventilation, a fluorescent tube, a far monitor and one soft call chime
+  pulse    W37-B, not a place: the interview's tension layer at composure "breaking" (src/sound/engine.ts setTension).
+           A slow, muffled heartbeat (lub-dub, 66.7 bpm) over a faint blood-rush hush. Built exactly periodic (no
+           crossfade), so it loops on the beat; no beat sits within 0.3 s of the seam. Not percussive UI: it is a bed,
+           felt more than heard, played well under the room tone's own level (catalog PULSE_GAIN).
 """
 import sys
 from pathlib import Path
@@ -449,8 +453,42 @@ def circular_hp(x, hz):
     return np.fft.irfft(np.fft.rfft(x) * g, len(x))
 
 
+def pulse(rng):
+    """W37-B: the heartbeat under a breaking suspect. Exactly periodic: 16 beats of PERIOD s, no seam crossfade."""
+    period, beats = 0.9, 16
+    L = period * beats
+    n = int(round(L * SR))
+    tt = np.arange(n) / SR
+
+    def thump(f0, f1, dur, tau, amp):
+        m = int(dur * SR)
+        t = np.arange(m) / SR
+        f = f1 + (f0 - f1) * np.exp(-t / 0.05)  # a quick downward glide: the chest wall settling
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        # the fundamental (~55 Hz) is felt on headphones; the 2nd and 3rd partials carry it on a phone speaker
+        body = np.sin(ph) + 0.85 * np.sin(2 * ph) + 0.4 * np.sin(3 * ph)
+        e = env_ad(m, 0.008, tau)
+        thud = filt(white(rng, m), "lowpass", 220, 2) * env_ad(m, 0.004, 0.025) * 0.35
+        return amp * (body * e + thud)
+
+    x = np.zeros(n)
+    lub_at, dub_after = 0.32, 0.25
+    for k in range(beats):
+        a = 1.0 + 0.08 * (rng.random() - 0.5)
+        place(x, thump(68, 52, 0.6, 0.085, a), lub_at + k * period)
+        place(x, thump(80, 60, 0.5, 0.065, 0.62 * a), lub_at + k * period + dub_after)
+    x = filt(x, "lowpass", 320, 2)
+    # the hush the beat sits in (circular so the loop stays seamless): dark noise, breathing very slowly with the loop
+    hush = np.fft.irfft(np.fft.rfft(brown(rng, n)) * (np.fft.rfftfreq(n, 1 / SR) < 260), n)
+    hush = hush / np.std(hush) * (1 + 0.15 * np.sin(2 * np.pi * tt / L))
+    x = x / np.sqrt(np.mean(x ** 2)) + 0.22 * hush
+    return x, L
+
+
 BEDS = {"harbour": harbour, "snow": snow, "coast": coast, "museum": museum, "radio": radio, "cottage": cottage,
-        "rain": rain, "ward": ward}
+        "rain": rain, "ward": ward, "pulse": pulse}
+# beds built exactly periodic: no rotation to a zero crossing (it would move the beat towards the seam)
+NO_ROLL = {"pulse"}
 SEEDS = {name: 2300 + i for i, name in enumerate(BEDS)}
 
 
@@ -470,7 +508,8 @@ def main() -> None:
         h = SR // 2
         cross = np.flatnonzero(np.sign(x[:h]) != np.sign(x[1:h + 1]))
         i = int(cross[np.argmin(np.abs(x[cross]))]) + 1 if len(cross) else 0
-        x = np.roll(x, -i)
+        if name not in NO_ROLL:
+            x = np.roll(x, -i)
         peak = float(np.max(np.abs(x)))
         if peak > 0.7:
             raise SystemExit(f"{name}: peak {20 * np.log10(peak):.1f} dBFS too hot for a bed")

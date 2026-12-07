@@ -11,6 +11,9 @@ import { Icon } from '../../components/Icon';
 import { color, font, radius, space } from '../../theme/tokens';
 import { minutes, type Say } from './useStrings';
 import { quoted } from '../../i18n/plural';
+import { PresentFacts } from './PresentFacts';
+import { presentSort } from './presentOrder';
+import { usePinList } from '../../state/notes';
 
 function Sheet({ visible, onClose, title, children, footer }: { visible: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
   const inset = useSafeAreaInsets();
@@ -44,11 +47,17 @@ export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, co
   visible: boolean; onClose: () => void; claim: ClaimView | undefined; view: InvestigationView; act: Act; t: (key: string) => string;
   tried: Set<string>; cost: number; say: Say; onPresent: (itemId: string) => void; suspectName: string;
 }) {
+  // W37-B (B7/D1): the facts the player pinned (package D's notes) come first in the Detective layout; the Guided
+  // layout is D's own Notebook, which floats them already
+  const pins = usePinList(view.sessionId);
   const inset = useSafeAreaInsets();
   const win = useWindowDimensions();
   const [picked, setPicked] = useState<ChipView | null>(null);
   const close = () => { setPicked(null); onClose(); };
   const picking = !!claim;
+  // W37-B (B7): at the Detective level the facts lie by the clock, not under each person's name
+  const byClock = picking && presentSort(view.assistLevel) === 'time';
+  const [tab, setTab] = useState<'facts' | 'evidence'>('facts');
   // W30-G: whatever was already put on the table in this case (any suspect) is no longer "New" in the picker
   const shown = useMemo(() => new Set(view.suspects.flatMap((x) => x.log.filter((m) => m.action === 'present' && m.itemId).map((m) => m.itemId!))), [view.suspects]);
   // the drawer leaves the face in view: about the top third when picking, a strip when only reading
@@ -83,12 +92,35 @@ export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, co
                 </ScrollView>
               </View>
             ) : null}
+            {byClock ? (
+              <View style={s.clockTabs} testID="present-tabs">
+                {(['facts', 'evidence'] as const).map((k) => (
+                  <Pressable
+                    key={k} onPress={() => { tap(); setTab(k); }} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
+                    style={[s.clockTab, tab === k && s.clockTabOn]} testID={`present-tab-${k}`}
+                  >
+                    <Text style={[s.clockTabText, tab === k && { color: color.ink }]} numberOfLines={1}>
+                      {t(`notebook.tab.${k}`)} · {k === 'facts' ? view.notebook.facts.filter((x) => !x.private).length : view.notebook.evidence.length}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
             <View style={{ flex: 1 }}>
-              <Notebook
-                view={view} act={act} t={t}
-                mode={picking ? 'pick' : 'browse'} accept={['fact', 'evidence']} shown={picking ? shown : undefined}
-                onPick={picking ? (c: ChipView) => { tap(); setPicked(c); } : undefined}
-              />
+              {byClock && tab === 'facts' ? (
+                <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg }} showsVerticalScrollIndicator={false}>
+                  <PresentFacts
+                    view={view} t={t} say={say} picked={picked?.type === 'fact' ? picked.id : null} shown={shown} pins={pins}
+                    onPick={(c: ChipView) => { tap(); setPicked(c); }}
+                  />
+                </ScrollView>
+              ) : (
+                <Notebook
+                  view={view} act={act} t={t}
+                  mode={picking ? 'pick' : 'browse'} accept={byClock ? ['evidence'] : ['fact', 'evidence']} shown={picking ? shown : undefined}
+                  onPick={picking ? (c: ChipView) => { tap(); setPicked(c); } : undefined}
+                />
+              )}
             </View>
             {picking ? (
               <View style={[s.fullFoot, { paddingBottom: Math.max(inset.bottom, space.md) }]}>
@@ -159,6 +191,13 @@ const s = StyleSheet.create({
     backgroundColor: color.bg, borderTopWidth: 1, borderColor: color.border, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg,
     paddingHorizontal: space.lg, paddingTop: space.sm, width: '100%', maxWidth: 760, alignSelf: 'center',
   },
+  clockTabs: { flexDirection: 'row', gap: 4, paddingHorizontal: space.lg, paddingTop: space.sm },
+  clockTab: {
+    flex: 1, minHeight: 44, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 10, borderTopLeftRadius: 5, borderTopRightRadius: 5,
+    backgroundColor: '#5E5442', borderWidth: StyleSheet.hairlineWidth, borderColor: '#2B2519',
+  },
+  clockTabOn: { backgroundColor: '#E3D5B4' },
+  clockTabText: { fontFamily: font.monoMedium, fontSize: 11.5, letterSpacing: 0.8, color: '#E9DEC4', textTransform: 'uppercase' },
   grip: { alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: color.border, marginBottom: space.md },
   head: { flexDirection: 'row', alignItems: 'center', marginBottom: space.md },
   claim: { fontFamily: font.serifItalic, fontSize: 14.5, lineHeight: 20, color: color.amber },

@@ -4,6 +4,7 @@
     python scripts/sound/encode.py --verify   # verify the shipped files only
     python scripts/sound/encode.py --md       # verify and print markdown tables (docs/handoff/R.md)
     python scripts/sound/encode.py --kinds rooms,music   # encode only those, then verify everything
+    python scripts/sound/encode.py --kinds rooms --only pulse   # W37-B: only these masters (comma list), then verify
 
 Masters (rendered / built, never shipped): assets/audio/master/{sfx,rooms,music}/*.wav
 Shipped (required by src/sound/catalog.ts):  assets/audio/{sfx,rooms,music}/*.m4a
@@ -205,8 +206,11 @@ def main() -> None:
     if "--verify" not in sys.argv and "--md" not in sys.argv:
         # --kinds rooms,music: re-encode only those families (W23-A: leaves the shipped sfx bytes untouched)
         kinds = sys.argv[sys.argv.index("--kinds") + 1].split(",") if "--kinds" in sys.argv else KINDS
+        only = sys.argv[sys.argv.index("--only") + 1].split(",") if "--only" in sys.argv else None
         for kind in kinds:
             for src in sorted((MASTER / kind).glob("*.wav")):
+                if only and src.stem not in only:
+                    continue
                 print(f"{kind}/{src.stem}: {encode(kind, src)}", flush=True)
     if not verify("--md" in sys.argv):
         raise SystemExit("some files failed verification")

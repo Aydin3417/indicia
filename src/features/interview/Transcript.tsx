@@ -11,6 +11,9 @@ export const BREAK_INK_MS = 420;
 import type { Say } from './useStrings';
 import { quoted } from '../../i18n/plural';
 
+/** W37-B: a transcript line marked by this visit's events (a misaimed present, a slip in the reply). */
+export type LineMark = 'misaimed' | 'slip';
+
 export interface ClaimHooks {
   /** every claim of this suspect, by id */
   claims: Map<string, ClaimView>;
@@ -20,6 +23,8 @@ export interface ClaimHooks {
   fresh: Set<string>;
   /** the content language of the lines (quotation marks: “…” or „…“) */
   lang?: string;
+  /** W37-B: lines marked by events this visit (the log's own `outcome` marks them as well once fetched) */
+  marks?: ReadonlyMap<number, LineMark>;
 }
 
 /**
@@ -47,8 +52,10 @@ export function Transcript({ log, say, itemLabel, coop, you, hooks }: {
   let lastPresent: number | null = null;
   for (const m of log) {
     if (m.from === 'player') lastPresent = m.action === 'present' ? m.seq : null;
-    else if (lastPresent !== null && (m.outcome === 'break' || m.outcome === 'caught')) struck.set(lastPresent, m.outcome);
+    else if (lastPresent !== null && (m.outcome === 'break' || m.outcome === 'caught' || m.outcome === 'misaimed')) struck.set(lastPresent, m.outcome);
   }
+  // W37-B (B1): a present the screen saw come back misaimed, before the log says so
+  for (const [seqNo, mk] of hooks.marks ?? []) if (mk === 'misaimed' && !struck.has(seqNo)) struck.set(seqNo, 'misaimed');
   return (
     <View style={{ gap: space.lg }}>
       {shown.map((m) => <Line key={m.seq} m={m} say={say} itemLabel={itemLabel} animate={m.seq > (firstSeq.current ?? -1)} coop={coop} you={you} hooks={hooks} result={struck.get(m.seq) ?? m.outcome} />)}
@@ -107,12 +114,18 @@ function Line({ m, say, itemLabel, animate, coop, hooks, result }: {
         {result === 'caught' ? (
           <MarginNote label={say('interview.w27.lieNoted', { time: m.at.label })} tint={color.amber} animate={animate} delay={BREAK_INK_MS + 560} />
         ) : null}
+        {/* W37-B (B1): the right kind of item, aimed at the wrong claim: no stroke, a pencilled note under the slip */}
+        {result === 'misaimed' ? (
+          <MarginNote label={say('interview.misaimed')} tint={color.amber} animate={animate} delay={260} testID="interview-misaimed" />
+        ) : null}
       </Animated.View>
     );
   }
   // W15-U: an answer only fades in — it does not slide, so a claim is where the finger lands from the first frame
   const answerEntering = animate ? FadeIn.duration(180) : undefined;
-  const tone = m.outcome === 'wrong' ? color.burgundyBright : m.outcome === 'resist' || m.outcome === 'caught' ? color.amber : color.border;
+  // W37-B (B3): the slip a press drew out (the log says `slip`, or this visit's event marked the reply)
+  const slip = m.outcome === 'slip' || hooks.marks?.get(m.seq) === 'slip';
+  const tone = m.outcome === 'wrong' ? color.burgundyBright : slip || m.outcome === 'resist' || m.outcome === 'caught' || m.outcome === 'misaimed' ? color.amber : color.border;
   const hasClaims = !!(m.claims?.length || m.looseClaims?.length);
   return (
     <Animated.View entering={answerEntering} style={[s.suspect, { borderLeftColor: tone }]}>
@@ -120,6 +133,7 @@ function Line({ m, say, itemLabel, animate, coop, hooks, result }: {
       {hasClaims ? <Answer m={m} hooks={hooks} say={say} /> : (
         <Clamp text={m.text} style={s.suspectText} fontSize={17} more={say('interview.more')} less={say('interview.less')} selectable initiallyOpen={animate} />
       )}
+      {slip ? <MarginNote label={say('interview.slip', { time: m.at.label })} tint={color.amber} animate={animate} delay={420} align="left" testID="interview-slip" /> : null}
     </Animated.View>
   );
 }
