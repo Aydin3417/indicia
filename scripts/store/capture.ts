@@ -1,6 +1,6 @@
-// Store-listing kit, step 1: capture real in-game states at 430×932 @3x (1290×2796) in EN and TR.
+// Store-listing kit, step 1: capture real in-game states at 430×932 @3x (1290×2796) in EN, TR and DE.
 //
-//   npx tsx scripts/store/capture.ts [--only=<shot>[,<shot>]] [--lang=en|tr] [--keep] [--metro-ready] [--selftest]
+//   npx tsx scripts/store/capture.ts [--only=<shot>[,<shot>]] [--lang=en|tr|de] [--keep] [--metro-ready] [--selftest]
 //
 // What it does (nothing in app/ or src/ is touched; every capture hook lives here):
 //   1. runs the real API in-process on :8885 over a throw-away data dir (dev auth on), so it can grant Plus to the
@@ -51,7 +51,7 @@ async function call<T = any>(user: string, method: string, url: string, locale: 
 }
 
 async function grantPlus(user: string, locale: Locale) {
-  await store.saveProfile({ userId: `dev-${user}`, displayName: locale === 'tr' ? 'Komiser' : 'Inspector', plan: 'plus', plusUntil: Date.now() + 30 * 86_400_000, locale, createdAt: Date.now() - 20 * 86_400_000 });
+  await store.saveProfile({ userId: `dev-${user}`, displayName: locale === 'tr' ? 'Komiser' : locale === 'de' ? 'Kommissar' : 'Inspector', plan: 'plus', plusUntil: Date.now() + 30 * 86_400_000, locale, createdAt: Date.now() - 20 * 86_400_000 });
 }
 
 /** the same request mapping as server/content/playthrough.ts */
@@ -128,6 +128,14 @@ async function seed(b: Browser, user: string, locale: Locale, sessions: string[]
 /** `run` brings the screen into the state; the runner then checks it for spoilers of `cases` and captures it */
 type Shot = { name: string; cases: string[]; run: (b: Browser, locale: Locale, out: string) => Promise<void | 'captured'> };
 
+/** the few UI labels the shots click, per language (the app's own strings: w15.star.gotIt, interview.present,
+ *  finale.intro.choose) */
+const UI: Record<Locale, { gotIt: string; present: string; choose: string }> = {
+  en: { gotIt: 'Got it', present: 'Present', choose: 'Choose the accused' },
+  tr: { gotIt: 'Anladım', present: 'Kanıt göster', choose: 'Sanığı seç' },
+  de: { gotIt: 'Verstanden', present: 'Vorlegen', choose: 'Angeklagten wählen' },
+};
+
 const KESSLER = 'kessler-workshop';
 const ASH = 'fennick-yard';
 const VOICE = 'skarnes-point';
@@ -144,7 +152,7 @@ const view = (user: string, locale: Locale, sid: string) => call<any>(user, 'GET
 /** the "Clock star: see the prosecutor by …" banner and similar one-off notes */
 async function dismissNotes(b: Browser, locale: Locale) {
   for (let i = 0; i < 3; i++) {
-    const p = await b.locate(locale === 'tr' ? 'Anladım' : 'Got it', { exact: true });
+    const p = await b.locate(UI[locale].gotIt, { exact: true });
     if (!p) return;
     await b.clickAt(p.x, p.y);
     await wait(600);
@@ -235,11 +243,11 @@ const SHOTS: Shot[] = [
       await b.goto(`${WEB}/desk/${sid}/interview/leo`, 4000);
       await b.tap('claim-c-leo-home');
       await wait(900);
-      await b.click(locale === 'tr' ? 'Kanıt göster' : 'Present', { exact: true });
+      await b.click(UI[locale].present, { exact: true });
       await wait(1200);
       await b.click(item.label, { scroll: true });
       await wait(500);
-      await b.click(locale === 'tr' ? 'Kanıt göster ·' : 'Present ·');
+      await b.click(`${UI[locale].present} ·`);
       // the break beat is short (W24-P): the presented card slams on and the CRACKED stamp inks in over the face, then
       // lifts with the card about 0.9 s later (W27-D). Watch for the stamp at full ink and capture that frame here (guarded first).
       const inked = `(() => { const e = document.querySelector('[data-testid=interview-cracked]'); if (!e) return 0;
@@ -326,7 +334,7 @@ const SHOTS: Shot[] = [
       await b.goto(`${WEB}/desk/${sid}/finale`, 6000);
       await dismissNotes(b, locale);
       // past the prosecutor's brief to the line-up itself; nobody is picked
-      await b.click(locale === 'tr' ? 'Sanığı seç' : 'Choose the accused', { exact: true }).catch(() => undefined);
+      await b.click(UI[locale].choose, { exact: true }).catch(() => undefined);
       await wait(1500);
     },
   },
@@ -364,6 +372,9 @@ const SHOTS: Shot[] = [
   },
 ];
 
+/** German store shots for now: only shots whose cases are all free (and not the Plus shelf) */
+const deReady = (shot: Shot) => shot.cases.length > 0 && shot.cases.every((c) => caseById(c).meta.tier === 'free');
+
 // ───────────────────────────── run
 function startMetro(): ChildProcess {
   const tmp = mkdtempSync(path.join(tmpdir(), 'indicia-store-metro-'));
@@ -373,7 +384,7 @@ function startMetro(): ChildProcess {
 
 async function main() {
   const only = args.get('only')?.split(',');
-  const langs: Locale[] = args.get('lang') ? [args.get('lang') as Locale] : ['en', 'tr'];
+  const langs: Locale[] = args.get('lang') ? [args.get('lang') as Locale] : ['en', 'tr', 'de'];
   const server = serve({ fetch: app.fetch, port: API_PORT, hostname: '127.0.0.1' });
   const metro = args.has('metro-ready') ? null : startMetro();
   const b = new Browser();
@@ -411,6 +422,9 @@ async function main() {
       mkdirSync(dir, { recursive: true });
       for (const shot of SHOTS) {
         if (only && !only.includes(shot.name)) continue;
+        // W34-P: German covers the free cases only for now (the Plus cases are still being translated): a shot that
+        // plays a Plus case, or shows the Plus shelf, is left for later
+        if (locale === 'de' && !deReady(shot)) { console.log(`  - de/${shot.name}: Plus case not in German yet, skipped`); continue; }
         const t = Date.now();
         try {
           const out = path.join(dir, `${shot.name}.png`);

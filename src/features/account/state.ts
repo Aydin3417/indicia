@@ -6,6 +6,7 @@ import type { Provider } from '../../api/gotrue';
 import { api } from '../../api/client';
 import { store as purchases } from '../../purchases';
 import { useHq } from '../../state/hq';
+import { usePrefs } from '../../state/prefs';
 import { toast } from '../../state/toasts';
 import { t } from '../../i18n';
 import { availableProviders, device, webBuild } from './device';
@@ -77,6 +78,8 @@ export const useAccount = create<AccountState>((set, get) => ({
   signOut: async () => {
     api.event('keep_file_signed_out', {});
     await auth.signOut();
+    // W34-P: the blank file is a new file; its first real case may offer "Keep your file" again
+    usePrefs.getState().set({ keepFileAsked: false });
     // W33-QA: the blank file replaces the sealed one everywhere at once: HQ's cached profile (name, rank, Plus) and the
     // store SDK's user (refresh → purchases.configure with the new id) no longer wait for HQ's next focus
     await useHq.getState().refresh();

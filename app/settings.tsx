@@ -87,7 +87,7 @@ export default function Settings() {
       </PaperSlip>
       {/* W32-S: keep the file across phones and reinstalls (Sign in with Apple / Google); sign out lives here too */}
       <Section title={t('w32s.card.eyebrow')}>
-        <KeepFileCard from="settings" signOut onSignedOut={() => { set({ onboarded: false, briefed: [] }); router.replace('/onboarding'); }} />
+        <KeepFileCard from="settings" signOut onSignedOut={() => { set({ onboarded: false, briefed: [], keepFileAsked: false }); router.replace('/onboarding'); }} />
       </Section>
       <Section title={t('settings.language')}>
         <Segmented<LangChoice>
@@ -227,7 +227,7 @@ export default function Settings() {
               label={t('settings.reset')}
               kind="danger"
               style={{ marginTop: space.lg }}
-              onPress={async () => { await resetIdentity(); set({ onboarded: false, briefed: [] }); router.replace('/onboarding'); }}
+              onPress={async () => { await resetIdentity(); set({ onboarded: false, briefed: [], keepFileAsked: false }); router.replace('/onboarding'); }}
             />
             <T v="small" style={{ marginTop: space.sm }}>{t('settings.resetNote')}</T>
           </>
@@ -252,7 +252,7 @@ export default function Settings() {
                 appleAuthorizationCode = cred?.authorizationCode;
               }
               await api.deleteAccount({ appleAuthorizationCode });
-              set({ onboarded: false, briefed: [] });
+              set({ onboarded: false, briefed: [], keepFileAsked: false });
               router.replace('/onboarding');
             } catch { setDeleteStep('failed'); }
           }}

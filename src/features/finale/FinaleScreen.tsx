@@ -34,6 +34,7 @@ import { RANK_SEEN } from '../../state/rankSeen';
 import { useT } from '../../i18n';
 import { nestQuotes, quoted } from '../../i18n/plural';
 import { useHq } from '../../state/hq';
+import { usePrefs } from '../../state/prefs';
 import { nextCase } from '../../state/catalog';
 import { HqDailyCard, useDaily } from '../daily/HqDailyCard';
 import { VerdictShareButton } from '../share/ShareButtons';
@@ -72,6 +73,8 @@ type Beat =
 function initialBeat(view: InvestigationView): Beat {
   // W17: a confession the player never read (the app closed on the last reaction) plays again before the verdict
   if (view.phase === 'closed' && view.result?.outcome === 'confession' && view.finale?.confession && view.finale.confessionSeen === false) return { k: 'confession' };
+  // W34-P: a reload on the debrief comes back to the debrief (laid out whole), not to the verdict
+  if (view.phase === 'closed' && view.result && usePrefs.getState().debriefed.includes(view.sessionId)) return { k: 'debrief' };
   if (view.phase === 'closed' && view.result) return { k: 'verdict' };
   if (view.phase === 'finale' && view.finale) return { k: 'round' };
   return { k: 'intro' };
@@ -79,6 +82,8 @@ function initialBeat(view: InvestigationView): Beat {
 
 export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: FinaleScreenProps) {
   const [beat, setBeat] = useState<Beat>(() => initialBeat(view));
+  // the debrief this screen opened on (a reload) was already watched: it starts laid out whole, at the end
+  const [resumedDebrief] = useState(() => beat.k === 'debrief');
   // W27-D: the item just put on the table, so the round's stamp lands on that card (not on the face)
   const [played, setPlayed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -200,10 +205,10 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
       );
       break;
     case 'verdict':
-      body = view.result ? <Verdict view={view} t={t} onNext={() => setBeat({ k: 'debrief' })} /> : null;
+      body = view.result ? <Verdict view={view} t={t} onNext={() => { usePrefs.getState().markDebriefed(view.sessionId); setBeat({ k: 'debrief' }); }} /> : null;
       break;
     case 'debrief':
-      body = view.result ? <Debrief view={view} t={t} onDone={onDone} /> : null;
+      body = view.result ? <Debrief view={view} t={t} onDone={onDone} resumed={resumedDebrief} /> : null;
       break;
   }
 
@@ -1100,7 +1105,7 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
           {sameWords ? null : <Text style={s.courtTitle}>{r.title}</Text>}
           <Text style={[s.courtDetail, sameWords && { marginTop: space.md }]}>{r.detail}</Text>
           <View style={s.courtStamp} pointerEvents="none">
-            <InkStamp label={stamp} tint={tint} size={stamp.length > 12 ? 20 : 26} rotate={-7} delay={STAMP_AT} onLanded={() => feel(r.outcome === 'weak' || r.outcome === 'wrongful' ? 'warning' : 'land')} testID="verdict-stamp" />
+            <InkStamp label={stamp} tint={tint} size={stamp.length > 12 ? 20 : stamp.length > 9 ? 22 : 26} maxFontSizeMultiplier={1.2} rotate={-7} delay={STAMP_AT} onLanded={() => feel(r.outcome === 'weak' || r.outcome === 'wrongful' ? 'warning' : 'land')} testID="verdict-stamp" />
           </View>
           <Text style={s.courtSeals}>{t('finale.w27.seals')}</Text>
           {/* the three stars as wax seals pressed in one by one, each with its sound (ui.md C4); a missed one is a
@@ -1255,7 +1260,7 @@ function StarRow({ label, why, on, delay, quiet }: { label: string; why: string;
   );
 }
 
-function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; onDone: () => void }) {
+function Debrief({ view, t, onDone, resumed }: { view: InvestigationView; t: Translate; onDone: () => void; resumed?: boolean }) {
   const r = view.result!;
   const d = r.debrief;
   const beats = d.beats ?? [];
@@ -1263,8 +1268,8 @@ function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; o
   const { next } = useNextAction(view);
   const confession = r.outcome === 'confession' ? view.finale?.confession : undefined;
   // W31-D: the night, beat by beat; a tap lays the next slip down, "Show it all" lays the rest at once
-  const [shown, setShown] = useState(beats.length ? 1 : 0);
-  const [quiet, setQuiet] = useState(false);
+  const [shown, setShown] = useState(resumed ? beats.length : beats.length ? 1 : 0);
+  const [quiet, setQuiet] = useState(!!resumed);
   const [report, setReport] = useState(false);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const reduce = useReduceMotion();
@@ -1603,7 +1608,9 @@ const s = StyleSheet.create({
   courtRule2: { height: 1, backgroundColor: M.ink, marginTop: 2, opacity: 0.4 },
   courtTitle: { fontFamily: font.serifBold, fontSize: 28, lineHeight: 33, color: M.ink, marginTop: space.md, paddingRight: 60 },
   courtDetail: { fontFamily: font.serif, fontSize: 16.5, lineHeight: 24, color: M.ink, marginTop: space.sm },
-  courtStamp: { alignSelf: 'flex-end', marginTop: space.md, marginRight: 6, marginBottom: -space.sm },
+  // W34-P: tilted -7°, the stamp's left end drops about a tenth of its width below its box (and the right end rises as
+  // much): room above and below so it never lands on the detail line or on "Seals of the court"
+  courtStamp: { alignSelf: 'flex-end', maxWidth: '100%', marginTop: space.lg + 4, marginRight: 6, marginBottom: space.sm },
   courtSeals: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.6, color: M.inkDim, textTransform: 'uppercase', marginTop: space.lg, textAlign: 'center' },
   seals: { flexDirection: 'row', justifyContent: 'space-around', marginTop: space.sm },
   tickBox: { width: 16, height: 16, borderWidth: 1.2, borderColor: color.greenBright, borderRadius: 2, alignItems: 'center', justifyContent: 'center', marginTop: 2 },

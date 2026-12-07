@@ -17,6 +17,8 @@ type Persisted = {
   /** W32-S: the one "seal your file" prompt after the first real case was answered (either way); after that only
    *  Settings and the dossier offer it */
   keepFileAsked: boolean;
+  /** W34-P: closed sessions whose debrief the player has reached; a reload there resumes the debrief, laid out whole */
+  debriefed: string[];
 };
 
 interface Prefs extends Persisted {
@@ -25,10 +27,11 @@ interface Prefs extends Persisted {
   set: (p: Partial<Persisted>) => void;
   markBriefed: (sessionId: string) => void;
   markCoached: (step: string) => void;
+  markDebriefed: (sessionId: string) => void;
 }
 
 const KEY = 'indicia.prefs.v1';
-const keys: (keyof Persisted)[] = ['onboarded', 'haptics', 'idleAssist', 'briefed', 'coached', 'dailyReminder', 'reminderAsked', 'keepFileAsked'];
+const keys: (keyof Persisted)[] = ['onboarded', 'haptics', 'idleAssist', 'briefed', 'coached', 'dailyReminder', 'reminderAsked', 'keepFileAsked', 'debriefed'];
 
 export const usePrefs = create<Prefs>((set, get) => {
   const save = () => {
@@ -46,6 +49,7 @@ export const usePrefs = create<Prefs>((set, get) => {
     dailyReminder: false,
     reminderAsked: false,
     keepFileAsked: false,
+    debriefed: [],
     hydrate: async () => {
       try {
         const raw = await AsyncStorage.getItem(KEY);
@@ -62,6 +66,11 @@ export const usePrefs = create<Prefs>((set, get) => {
     markBriefed: (sessionId) => {
       if (get().briefed.includes(sessionId)) return;
       set({ briefed: [...get().briefed.slice(-40), sessionId] });
+      save();
+    },
+    markDebriefed: (sessionId) => {
+      if (get().debriefed.includes(sessionId)) return;
+      set({ debriefed: [...get().debriefed.slice(-40), sessionId] });
       save();
     },
     markCoached: (step) => {
