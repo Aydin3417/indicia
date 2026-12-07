@@ -211,6 +211,13 @@ export const LOCATION_ROOM: Record<string, RoomId> = {
   'loc-vm-harbour': 'harbour',
   'loc-vm-house': 'rain',
   'loc-vm-radio': 'radio',
+  // kaigata — The Last Request: Radio Hallstedt (studio, control room, newsroom), the porter's lodge, two homes
+  'loc-lr-studio': 'radio',
+  'loc-lr-control': 'radio',
+  'loc-lr-news': 'radio',
+  'loc-lr-lodge': 'quiet',
+  'loc-lr-flat': 'cottage',
+  'loc-lr-house': 'cottage',
 };
 
 /** The bed for a location nobody mapped yet. */
