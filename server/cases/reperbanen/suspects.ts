@@ -225,7 +225,7 @@ export const gunnar: SuspectDef = {
       ],
     },
   ],
-  v2: { patience: 3 },
+  v2: { patience: 4 },
 };
 
 export const sindre: SuspectDef = {
@@ -402,7 +402,7 @@ export const sindre: SuspectDef = {
       }],
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 3 },
 };
 
 export const ingrid: SuspectDef = {
@@ -536,7 +536,7 @@ export const ingrid: SuspectDef = {
       }],
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 5 },
 };
 
 export const derya: SuspectDef = {
@@ -687,4 +687,4 @@ export const derya: SuspectDef = {
   v2: { patience: 4 },
 };
 
-export const suspects: SuspectDef[] = [gunnar, sindre, ingrid, derya];
+export const suspects: SuspectDef[] = [sindre, gunnar, ingrid, derya];

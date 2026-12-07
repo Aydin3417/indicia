@@ -35,7 +35,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-rp-bodil', code: 'R-03', name: L('Statement: Bodil Sand, number 9', 'İfade: Bodil Sand, 9 numara', 'Aussage: Bodil Sand, Nummer 9'), kind: 'testimony', role: 'misleading', reliability: 'questionable',
+    id: 'ev-rp-bodil', code: 'R-03', name: L('Statement: Bodil Sand, number 9', 'İfade: Bodil Sand, 9 numara', 'Aussage: Bodil Sand, Nummer 9'), kind: 'testimony', role: 'misleading', reliability: 'unverified',
     foundAt: L('Taken at her kitchen table, Friday 09:40', 'Mutfak masasında alındı, cuma 09:40', 'Aufgenommen an ihrem Küchentisch, Freitag 09:40'), relatedPeople: ['p-bodil', 'sindre', 'p-halvor'],
     description: L('The neighbour across the lane, who sits at her window in the evenings.', 'Akşamları penceresinin önünde oturan, sokağın karşısındaki komşu.', 'Die Nachbarin von gegenüber, die abends an ihrem Fenster sitzt.'),
     body: [
@@ -51,7 +51,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-rp-ingrid1', code: 'R-04', name: L('Statement: Ingrid Tangen, daughter', 'İfade: Ingrid Tangen, kızı', 'Aussage: Ingrid Tangen, Tochter'), kind: 'testimony', role: 'misleading', reliability: 'questionable',
+    id: 'ev-rp-ingrid1', code: 'R-04', name: L('Statement: Ingrid Tangen, daughter', 'İfade: Ingrid Tangen, kızı', 'Aussage: Ingrid Tangen, Tochter'), kind: 'testimony', role: 'misleading', reliability: 'unverified',
     foundAt: L('Taken in the kitchen at number 14, 08:55', '14 numaranın mutfağında alındı, 08:55', 'Aufgenommen in der Küche von Nummer 14, 08:55'), relatedPeople: ['ingrid', 'p-halvor'],
     description: L('The daughter who found him, a few minutes after.', 'Onu bulan kızı, birkaç dakika sonra.', 'Die Tochter, die ihn gefunden hat, ein paar Minuten danach.'),
     body: [
@@ -136,7 +136,7 @@ export const evidence: CaseDefinition['evidence'] = [
 
   // ── the post office
   {
-    id: 'ev-rp-card', code: 'R-12', name: L('The card to Gdańsk', 'Gdańsk’a giden kart', 'Die Karte nach Gdańsk'), kind: 'document', role: 'decisive', reliability: 'questionable', locationId: 'loc-rp-post',
+    id: 'ev-rp-card', code: 'R-12', name: L('The card to Gdańsk', 'Gdańsk’a giden kart', 'Die Karte nach Gdańsk'), kind: 'document', role: 'decisive', reliability: 'unverified', locationId: 'loc-rp-post',
     foundAt: L('An envelope marked POLICE at the counter', 'Gişede üstüne POLİS yazılmış bir zarf', 'Ein Umschlag mit der Aufschrift POLIZEI am Schalter'), relatedPeople: ['p-halvor', 'p-jerzy', 'gunnar'],
     description: L('One of Halvor’s own postcards, the address and the stamp in his hand from before; the move and the dates in green ink.', 'Halvor’un kendi kartlarından biri; adresi ve pulu daha önce onun elinden çıkmış; hamle ve tarihler yeşil mürekkeple.', 'Eine von Halvors eigenen Postkarten, Adresse und Marke schon früher von seiner Hand; Zug und Daten in grüner Tinte.'),
     body: [
@@ -268,7 +268,7 @@ export const evidence: CaseDefinition['evidence'] = [
   },
   {
     // the night fork's long option: the Saturday round with the postmaster
-    id: 'ev-rp-ride', code: 'R-23', name: L('The morning round, Saturday', 'Sabah dağıtımı, cumartesi', 'Die Morgenrunde, Samstag'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-rp-ride', code: 'R-23', name: L('The morning round, Saturday', 'Sabah dağıtımı, cumartesi', 'Die Morgenrunde, Samstag'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Reperbanen, Saturday 07:30', 'Reperbanen, cumartesi 07:30', 'Reperbanen, Samstag 07:30'), relatedPeople: ['gunnar', 'p-bodil'],
     description: L('What you saw and heard walking the lane beside the postmaster’s bike.', 'Postane müdürünün bisikletinin yanında sokakta yürürken gördüklerin ve duydukların.', 'Was Sie gesehen und gehört haben, als Sie neben dem Fahrrad des Postmeisters die Gasse entlanggingen.'),
     body: [

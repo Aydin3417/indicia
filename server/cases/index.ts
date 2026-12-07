@@ -11,7 +11,7 @@ import { reperbanen } from './reperbanen.ts';
 import { kaigata } from './kaigata.ts';
 
 /**
- * Kessler stays first (the case list's default); the tutorial carries meta.tutorial (→ CaseSummary.tutorial).
+ * Until W37 Kessler stood first (the case list's default); the tutorial carries meta.tutorial (→ CaseSummary.tutorial).
  * Wave 7: "Ash and Glaze" (fennick-yard, arson) — the first Detective Plus case (meta.tier 'plus').
  * Wave 11: "The Voicemail" (skarnes-point, murder) — the second Plus case, listed after Ash and Glaze.
  * Wave 14: "Nothing Was Stolen" (meteorite-gallery, murder) — the third Plus case, listed after The Voicemail.
@@ -23,8 +23,11 @@ import { kaigata } from './kaigata.ts';
  *   last: the newest release, and the first case offered to a Plus player.
  * Wave 33: "The Last Request" (kaigata-radio, murder) — the sixth Plus case, two days, a poisoned flask on a live radio
  *   show. Listed last: the newest release, and the first case offered to a Plus player.
+ * W37-C (DYNAMICS_AUDIT K-1): the free path climbs. The tutorial first, then First Snow (two days, the gentlest full
+ *   case), then the Kessler Workshop (three days, the biggest); `nextCase()` takes free cases in this order. The Plus
+ *   cases follow in release order, the newest last (the "new" badge and a Plus player's first offer).
  */
-export const ALL_CASES: CaseDefinition[] = [kessler, firstWatch, fennick, voicemail, meteorite, nordbad, skarvoy, reperbanen, kaigata];
+export const ALL_CASES: CaseDefinition[] = [firstWatch, nordbad, kessler, fennick, voicemail, meteorite, skarvoy, reperbanen, kaigata];
 
 /** The tutorial ("İlk Nöbet / First Watch"); clients read CaseSummary.tutorial instead of this id. */
 export const TUTORIAL_CASE_ID = FIRST_WATCH_ID;

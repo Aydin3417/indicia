@@ -71,10 +71,11 @@ function playIn(locale: 'en' | 'tr') {
 const endOfDay1 = (x: PathStep) => x.do === 'endDay';
 const finaleStep = path.find((x) => x.do === 'finale') as { do: 'finale'; accused: string; answers: string[] };
 
-test('nordbad-pier is registered after Nothing Was Stolen, valid, a murder and a free case', () => {
+test('nordbad-pier is registered right after the tutorial, valid, a murder and a free case', () => {
   const ids = ALL_CASES.map((c) => c.id);
-  // wave 22: Night Passage is now the newest release, listed after this case
-  assert.equal(ids.indexOf(def.id), ids.indexOf(meteorite.id) + 1);
+  // W37-C (C7): the free path climbs, so the gentlest full case comes straight after the tutorial
+  assert.equal(ids.indexOf(def.id), ids.indexOf('first-watch') + 1);
+  assert.ok(ids.indexOf(def.id) < ids.indexOf(kessler.id) && ids.indexOf(def.id) < ids.indexOf(meteorite.id));
   const r = validateCase(def);
   assert.deepEqual(r.errors, []);
   assert.equal(def.meta.tier, 'free');
@@ -104,13 +105,13 @@ test('nordbad-pier is registered after Nothing Was Stolen, valid, a murder and a
   for (const o of others) for (const id of keys(o)) assert.ok(!mine.has(id), `art key ${id} is also used by ${o.id}`);
 });
 
-test('a free player goes from Kessler to First Snow; a Plus player still gets Plus first', () => {
+test('a free player goes from the tutorial to First Snow, then Kessler; a Plus player still gets Plus first', () => {
   const cat = ALL_CASES.map((c) => ({ id: c.id, tier: c.meta.tier ?? 'free', tutorial: !!c.meta.tutorial } as { id: string; tier: 'free' | 'plus'; tutorial?: boolean; session?: { id: string; status: 'active' | 'closed' } }));
   const closed = (ids: string[]) => cat.map((c) => (ids.includes(c.id) ? { ...c, session: { id: `s-${c.id}`, status: 'closed' as const } } : c)) as never[];
   const tutorial = ALL_CASES.find((c) => c.meta.tutorial)!.id;
-  // after the tutorial, Kessler first (catalogue order), then this case
-  assert.deepEqual(nextCase(closed([tutorial]), { plus: false, after: tutorial }), { kind: 'case', id: kessler.id });
-  assert.deepEqual(nextCase(closed([tutorial, kessler.id]), { plus: false, after: kessler.id }), { kind: 'case', id: def.id });
+  // W37-C (C7): after the tutorial, this case first (catalogue order: the gentler bridge), then Kessler
+  assert.deepEqual(nextCase(closed([tutorial]), { plus: false, after: tutorial }), { kind: 'case', id: def.id });
+  assert.deepEqual(nextCase(closed([tutorial, def.id]), { plus: false, after: def.id }), { kind: 'case', id: kessler.id });
   // only when both free cases are done does the paywall teaser come
   assert.equal(nextCase(closed([tutorial, kessler.id, def.id]), { plus: false, after: def.id })?.kind, 'teaser');
   // wave 22: the "new" badge and a Plus player's first offer moved to the newest Plus case (Night Passage)

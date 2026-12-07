@@ -1,7 +1,7 @@
 // SERVER-ONLY. Attach a v2 game layer to an existing (v1) case without retyping it.
 // Authors may also write v2 fields inline in the case file; both shapes produce the same CaseDefinition.
 import type {
-  CaseDefinition, CaseV2, ClaimDef, LabAnalysisDef, LocationDef, SuspectV2, Text, TopicV2,
+  CaseDefinition, CaseV2, ClaimDef, FactDef, LabAnalysisDef, LocationDef, OpeningIfDef, SlipDef, SuspectV2, Text, TopicV2,
 } from '../engine/types.ts';
 import { stripMarkup, tx } from '../engine/i18n.ts';
 
@@ -19,6 +19,46 @@ export interface V2Overlay {
     v2?: SuspectV2;
     topics?: Record<string, { v2?: TopicV2; claims?: Record<number, ClaimDef[]> }>;
   }>;
+}
+
+/**
+ * W37-C: the dynamics layer of a case, kept in one file per case (`<case>/dynamics.ts`) so the slips and the night's
+ * consequences can be read together. `facts` are the world facts the night forks grant (one per option), `forks`
+ * adds them to the options' grants, `slips` puts an authored slip on a claim, `openingIf` gives a suspect a different
+ * opening once the player's choice has reached them. All of it is optional data (W37-A0 contract): an engine without
+ * the W37-A behaviour ignores slips and conditional openings, and a world fact is only a line in the notebook.
+ */
+export interface DynamicsLayer {
+  facts?: FactDef[];
+  /** night-fork option id → facts it grants as well (each option's own world fact) */
+  forks?: Record<string, string[]>;
+  /** claim id → its slip */
+  slips?: Record<string, SlipDef>;
+  /** suspect id → conditional openings, first match wins */
+  openingIf?: Record<string, OpeningIfDef[]>;
+}
+
+export function withDynamics(base: CaseDefinition, o: DynamicsLayer): CaseDefinition {
+  const def: CaseDefinition = structuredClone(base);
+  const v2 = def.v2;
+  if (!v2) throw new Error(`dynamics: ${def.id} has no v2 layer`);
+  v2.facts.push(...(o.facts ?? []));
+  for (const [optionId, facts] of Object.entries(o.forks ?? {})) {
+    const opt = (v2.nightEvents ?? []).flatMap((n) => n.choice?.options ?? []).find((x) => x.id === optionId);
+    if (!opt) throw new Error(`dynamics: unknown night option ${optionId}`);
+    opt.grants = { ...opt.grants, facts: [...(opt.grants?.facts ?? []), ...facts] };
+  }
+  for (const [claimId, slip] of Object.entries(o.slips ?? {})) {
+    const claim = def.suspects.flatMap((s) => s.topics.flatMap((t) => t.tiers.flatMap((tier) => tier.claims ?? []))).find((c) => c.id === claimId);
+    if (!claim) throw new Error(`dynamics: unknown claim ${claimId} (a slip needs an authored claim)`);
+    claim.slip = slip;
+  }
+  for (const [sid, list] of Object.entries(o.openingIf ?? {})) {
+    const s = def.suspects.find((x) => x.id === sid);
+    if (!s) throw new Error(`dynamics: unknown suspect ${sid}`);
+    s.v2 = { ...s.v2, openingIf: list };
+  }
+  return def;
 }
 
 export function withV2(base: CaseDefinition, o: V2Overlay): CaseDefinition {

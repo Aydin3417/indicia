@@ -34,7 +34,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-nb-ilse', code: 'S-02', name: L('Statement: Ilse Varga, club member', 'İfade: Ilse Varga, kulüp üyesi', 'Aussage: Ilse Varga, Clubmitglied'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-nb-ilse', code: 'S-02', name: L('Statement: Ilse Varga, club member', 'İfade: Ilse Varga, kulüp üyesi', 'Aussage: Ilse Varga, Clubmitglied'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Taken in the club rooms, 07:30', 'Kulüp odalarında alındı, 07:30', 'Aufgenommen in den Clubräumen, 07:30'), relatedPeople: ['p-varga', 'p-tor', 'viggo'],
     description: L('The woman who found him, in her own exact words.', 'Onu bulan kadın, harfi harfine kendi sözleriyle.', 'Die Frau, die ihn fand, genau in ihren eigenen Worten.'),
     body: [
@@ -246,7 +246,7 @@ export const evidence: CaseDefinition['evidence'] = [
   },
   {
     // the night fork's long option: walking the pier at dawn with Ilse Varga
-    id: 'ev-nb-ilse2', code: 'S-19', name: L('Ilse Varga, on the pier at dawn', 'Ilse Varga, şafakta iskelede', 'Ilse Varga, im Morgengrauen auf dem Steg'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-nb-ilse2', code: 'S-19', name: L('Ilse Varga, on the pier at dawn', 'Ilse Varga, şafakta iskelede', 'Ilse Varga, im Morgengrauen auf dem Steg'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('North pier, Saturday 06:40', 'Kuzey iskelesi, cumartesi 06:40', 'Nordsteg, Samstag 06:40'), relatedPeople: ['p-varga'],
     description: L('What she remembered walking the pier again at the same minute.', 'Aynı dakikada iskelede yeniden yürürken hatırladıkları.', 'Was ihr einfiel, als sie zur selben Minute noch einmal über den Steg ging.'),
     body: [

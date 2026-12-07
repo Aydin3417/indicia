@@ -169,6 +169,7 @@ export function validateCase(def: CaseDefinition): ValidationReport {
     refReq(h.requires, `hint ${h.id}`);
     refReq(h.until, `hint ${h.id}`);
   }
+  errors.push(...metaTells(def));
 
   // ── reachability: an exhaustive player who examines everything, runs every lab
   //    and presents every piece of evidence to every suspect, repeatedly.
@@ -228,7 +229,47 @@ export function validateCase(def: CaseDefinition): ValidationReport {
   };
 }
 
-function tierOpen(tier: TierDef, presented: string[], st: SessionState, stress: number): boolean {
+/**
+ * W37-C (DYNAMICS_AUDIT T-1…T-3): the data must not give the culprit away to a player who reads habits instead of
+ * evidence.
+ *  - Cast order: `suspects` drives the case page, the People tab and the lineup's "No. 1"; the culprit is never first.
+ *  - Patience: the pips are drawn in every interview header; the culprit is never the one suspect with the fewest.
+ *  - Reliability: a witness statement (kind 'testimony') is stamped `unverified` whoever made it, and no document is
+ *    `questionable` (a stamp that only ever sat on the lie). A real grade needs its reason in the text first.
+ */
+export function metaTells(def: CaseDefinition): string[] {
+  const errors: string[] = [];
+  const killer = def.truth.killerId;
+  if (def.suspects[0]?.id === killer) errors.push(`cast order: the culprit (${killer}) is listed first; the lineup's "No. 1" must never be the answer`);
+  const patience = (id: string) => def.suspects.find((s) => s.id === id)?.v2?.patience ?? 4;
+  const others = def.suspects.filter((s) => s.id !== killer).map((s) => patience(s.id));
+  if (others.length && others.every((p) => p > patience(killer))) {
+    errors.push(`patience: the culprit (${killer}, ${patience(killer)}) has fewer pips than every other suspect (${others.join('/')}); set patience by character, not by guilt`);
+  }
+  for (const e of def.evidence) {
+    if (e.kind === 'testimony' && e.reliability !== 'unverified') errors.push(`evidence ${e.id}: a witness statement is "${e.reliability}"; statements are stamped "unverified"`);
+    else if (e.reliability === 'questionable') errors.push(`evidence ${e.id}: "questionable" marks the lie for the player; use "unverified"`);
+  }
+  return errors;
+}
+
+/**
+ * W37-C (C1): across the catalogue, where the culprit sits in the cast must not become a habit either: every full
+ * case puts them at index ≥ 1 (see `metaTells`), and the full cases together use at least three different positions,
+ * none of them more than half the time.
+ */
+export function catalogueTells(cases: CaseDefinition[]): string[] {
+  const full = cases.filter((c) => !c.meta.tutorial);
+  const pos = full.map((c) => c.suspects.findIndex((s) => s.id === c.truth.killerId));
+  const counts = new Map<number, number>();
+  for (const p of pos) counts.set(p, (counts.get(p) ?? 0) + 1);
+  const errors: string[] = [];
+  if (full.length >= 4 && counts.size < 3) errors.push(`catalogue: the culprit sits at only ${counts.size} cast position(s) (${[...counts.keys()].map((p) => p + 1).join(', ')}); vary it`);
+  for (const [p, n] of counts) if (full.length >= 4 && n > full.length / 2) errors.push(`catalogue: the culprit is No. ${p + 1} in ${n} of ${full.length} cases`);
+  return errors;
+}
+
+function tierOpen(tier: TierDef,presented: string[], st: SessionState, stress: number): boolean {
   const r = tier.requires;
   if (!r) return true;
   if (r.presented && !r.presented.every((e) => presented.includes(e))) return false;
