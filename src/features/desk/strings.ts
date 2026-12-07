@@ -102,5 +102,55 @@ const tr: typeof en = {
   'w27b.close.tag': '{n} numaralı kanıt',
 };
 
-export const strings = { en, tr };
+const de: typeof en = {
+  'w27b.plan.title': 'Stadtplan',
+  'w27b.plan.station': 'Wache',
+  'w27b.plan.a11y': 'Stadtplan des Falls: {n} Orte. Sie sind hier: {here}.',
+  'w27b.plan.north': 'N',
+
+  'w27b.sgt.says': 'Der Wachhabende, über seiner Tasse:',
+  'w27b.sgt.ask': 'Wachhabenden fragen',
+
+  'w27b.lab.tray': 'Schale {n}',
+  'w27b.lab.awaiting': 'wartet auf Probe',
+  'w27b.lab.request': 'Laborauftrag',
+  'w27b.lab.send': 'Senden',
+  'w27b.lab.sendFree': 'gratis',
+  'w27b.lab.result': 'Ergebnis',
+
+  'w27b.wait.title': 'Die Uhr laufen lassen',
+
+  'w27b.people.file': 'Akte',
+  'w27b.people.roster': 'Erreichbar',
+  'w27b.people.tapHint': 'Tippen Sie auf eine Akte, um sie zu öffnen.',
+  'w27b.people.patience': 'Geduld',
+
+  'w27b.punch.card': 'Stempelkarte',
+  'w27b.punch.in': 'Kommen',
+  'w27b.punch.now': 'Jetzt',
+  'w27b.punch.out': 'Gehen',
+  'w27b.punch.hold': 'Ausstempeln',
+  'w27b.punch.costs': 'Was wie lange dauert',
+  'w27b.punch.costsHide': 'Preisliste zuklappen',
+
+  'w27b.night.day': 'Tag',
+
+  'w27b.tg.head': 'Telegramm',
+  'w27b.tg.from': 'Nachtdienst',
+  'w27b.tg.stop': 'stop',
+  'w27b.tg.authorised': 'Genehmigt',
+  'w27b.tg.pick': 'Wählen Sie eines der beiden Telegramme oben.',
+
+  'w27b.report.carbon': 'Durchschlag · Tag {d}',
+
+  'w27b.room.sheet': 'Anwesenheitsliste',
+  'w27b.room.line': 'Name',
+  'w27b.room.role': 'Funktion',
+  'w27b.room.present': 'anwesend',
+  'w27b.room.away': 'abwesend',
+
+  'w27b.close.tag': 'Beweisstück {n}',
+};
+
+export const strings = { en, tr, de };
 export default strings;

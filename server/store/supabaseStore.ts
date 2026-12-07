@@ -200,7 +200,7 @@ export class SupabaseStore implements Store {
   }
 
   async getProfile(userId: string): Promise<ProfileRecord | null> {
-    const rows = await this.rest<{ user_id: string; display_name: string; plan: 'free' | 'plus'; plus_until: string | null; analytics_opt_out: boolean; locale: 'en' | 'tr' | null; created_at: string }[]>(
+    const rows = await this.rest<{ user_id: string; display_name: string; plan: 'free' | 'plus'; plus_until: string | null; analytics_opt_out: boolean; locale: 'en' | 'tr' | 'de' | null; created_at: string }[]>(
       `user_profiles?user_id=eq.${enc(userId)}&select=user_id,display_name,plan,plus_until,analytics_opt_out,locale,created_at`,
     );
     const r = rows?.[0];

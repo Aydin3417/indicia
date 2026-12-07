@@ -96,5 +96,48 @@ const tr = {
   'w29f.note.no': 'Gerek yok',
 };
 
-export const strings = { en, tr };
+const de: typeof en = {
+  'w24f.title.meta': 'Ihr erster Fall · {from}–{to} Min.',
+
+  'w24f.first.eyebrow': 'Erster Fall abgeschlossen',
+  'w24f.first.title': 'Das ist die ganze Arbeit.',
+  'w24f.first.scene': 'Sie haben den Tatort durchsucht und behalten, was zählt.',
+  'w24f.first.lie': 'Sie haben eine Lüge mit einem einzigen Beweisstück entlarvt.',
+  'w24f.first.deduction': 'Sie haben die Teile zusammengesetzt, und die Schlussfolgerung hielt.',
+  'w24f.first.defence': 'Sie haben am Tisch {n} von {total} Einwänden gebrochen.',
+  'w24f.first.after': 'Die nächsten Akten sind länger, und die Leute darin lügen besser.',
+
+  'w24f.next.free': 'Kostenlos · {from}–{to} Min., in kurzen Tagen gespielt',
+  'w24f.next.owned': '{from}–{to} Min., in kurzen Tagen gespielt',
+  'w24f.next.plus': 'Detective Plus · {from}–{to} Min.',
+
+  'w24f.shelf.eyebrow': 'Detective Plus',
+  'w24f.shelf.title': '{n} weitere Fälle im Regal',
+  'w24f.shelf.title_one': 'Ein weiterer Fall im Regal',
+
+  'w24f.premium.shelf': 'Die Fälle in Plus',
+  'w24f.premium.minutes': '{from}–{to} Min.',
+  'w24f.premium.freeStay': '{list} bleiben für alle kostenlos, von Anfang bis Ende.',
+
+  'w24f.deduction.toCase': 'Zurück zum Fall',
+
+  'w29f.night.eyebrow': 'Vom Chef · Nachtdienst',
+  'w29f.night.title': '{case} ist abgeschlossen. Gute Arbeit.',
+  'w29f.night.lead': 'Zwei Akten warten. Fangen Sie mit einer an.',
+  'w29f.night.leadOne': 'Heute Nacht bleibt eine Akte: Ihr erster echter Fall.',
+  'w29f.night.tutorial': 'abgeschlossen',
+  'w29f.night.daily': 'Altfall des Tages',
+  'w29f.night.dailySub': '3–5 Min. · jede Mitternacht ein neuer',
+  'w29f.night.dailyDone': 'für heute erledigt; der nächste öffnet um Mitternacht',
+  'w29f.night.nextSub': 'Ihr erster echter Fall · {from}–{to} Min., in kurzen Etappen',
+  'w29f.night.nextSubShort': 'Ihr erster echter Fall, in kurzen Etappen',
+  'w29f.night.done': 'Erledigt',
+  'w29f.night.todo': 'Noch offen',
+  'w29f.note.eyebrow': 'Der Wachhabende',
+  'w29f.note.text': 'Neue Akten landen um Mitternacht auf diesem Tisch. Soll ich Ihnen morgens um neun eine Notiz hinlegen? Eine Notiz, mehr nicht.',
+  'w29f.note.yes': 'Notiz hinlegen',
+  'w29f.note.no': 'Nicht nötig',
+};
+
+export const strings = { en, tr, de };
 export default strings;

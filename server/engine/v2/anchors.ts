@@ -24,10 +24,15 @@ const STOP: Record<Locale, Set<string>> = {
     'it’s', 'i’m', 'don’t', 'didn’t', 'would', 'could', 'been', 'into', 'him.', 'our', 'your', 'very', 'yes', 'well']),
   tr: new Set(['bir', 'bu', 'şu', 'ama', 'için', 'gibi', 'çok', 'daha', 'ben', 'sen', 'biz', 'siz', 'onu', 'ona', 'onun', 'beni', 'bana',
     'benim', 'diye', 'kadar', 'sonra', 'önce', 'hiç', 'her', 'evet', 'hayır', 'değil', 'yok', 'var', 'olan', 'oldu', 'ile', 'mi', 'mı', 'de', 'da']),
+  // W33
+  de: new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine', 'einen', 'einem', 'einer', 'und', 'oder', 'aber', 'nicht', 'ich',
+    'sie', 'wir', 'ihr', 'ihn', 'ihm', 'mir', 'mich', 'mein', 'meine', 'sein', 'seine', 'war', 'ist', 'hat', 'habe', 'hatte', 'wie',
+    'was', 'wer', 'wenn', 'dann', 'noch', 'schon', 'auch', 'nur', 'mit', 'von', 'für', 'auf', 'aus', 'bei', 'nach', 'zum', 'zur',
+    'ja', 'nein', 'doch', 'so', 'da', 'es', 'er', 'um', 'im', 'am', 'an', 'in', 'zu', 'dass', 'sich', 'kein', 'keine', 'gar']),
 };
 
 function stems(text: string, locale: Locale): Set<string> {
-  const words = text.toLocaleLowerCase(locale === 'tr' ? 'tr' : 'en').match(/[\p{L}\p{N}’']+/gu) ?? [];
+  const words = text.toLocaleLowerCase(locale).match(/[\p{L}\p{N}’']+/gu) ?? [];
   const out = new Set<string>();
   for (const w of words) {
     const word = w.replace(/[’']s$/, '').replace(/[’']/g, '');

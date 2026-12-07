@@ -129,7 +129,7 @@ export const playSeconds = (p: DailyPlay): number | undefined =>
 export function minutesLabel(seconds: number, locale: Locale): string {
   const m = Math.max(1, Math.round(seconds / 60));
   const n = m > 99 ? '99+' : String(m);
-  return locale === 'tr' ? `${n} dk` : `${n} min`;
+  return locale === 'tr' ? `${n} dk` : locale === 'de' ? `${n} Min.` : `${n} min`;
 }
 
 /**

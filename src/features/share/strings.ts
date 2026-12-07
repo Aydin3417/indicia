@@ -103,5 +103,53 @@ const tr: typeof en = {
   'share.daily.inviteSub': 'Herkese aynı dosya. Bugünkünü dene:',
 };
 
-export const strings = { en, tr };
+const de: typeof en = {
+  'share.open': 'Ergebnis teilen',
+  'share.openDaily': 'Als Bild teilen',
+  'share.title': 'Teilen',
+  'share.hint': 'Keine Namen, keine Lösung: nur, wie Sie abgeschnitten haben. Freunde bekommen einen Link zum selben Fall.',
+  'share.hintDaily': 'Keine Lösung auf der Karte: nur Ihre Versuche und Ihre Serie. Der Link öffnet den heutigen Altfall.',
+  'share.format.story': 'Story 9:16',
+  'share.format.square': 'Quadrat',
+  'share.image': 'Bild teilen',
+  'share.image.web': 'Bild speichern',
+  'share.text': 'Text kopieren',
+  'share.text.native': 'Als Text teilen',
+  'share.close': 'Schließen',
+  'share.saved': 'Bild gespeichert',
+  'share.copied': 'Kopiert',
+  'share.failed': 'Teilen geht gerade nicht.',
+
+  'share.card.closed': 'Fall abgeschlossen',
+  'share.card.stars': '{n} von 3 Sternen',
+  'share.card.rank': 'Dienstgrad',
+  'share.card.days': 'Tage',
+  'share.card.clock': 'Auf der Uhr',
+  'share.card.invite': 'Schaffen Sie es schneller?',
+  'share.card.inviteWrong': 'Der hat mich geschlagen. Knacken Sie ihn?',
+  'share.card.noSpoilers': 'Keine Spoiler auf dieser Karte',
+
+  'share.line.confession': 'Am {d}. Tag ein Geständnis bekommen',
+  'share.line.charged': 'Am {d}. Tag {who} aufgeklärt',
+  'share.line.weak': 'Am {d}. Tag {who} aufgeklärt, die Anklage hielt knapp',
+  'share.line.wrongful': 'Am {d}. Tag die falsche Person angeklagt',
+  'share.who.murder': 'den Mord',
+  'share.who.theft': 'den Diebstahl',
+  'share.who.arson': 'die Brandstiftung',
+
+  'share.textVerdict': 'Indicia · {title}\n{line} · {stars}\n{invite} {link}',
+
+  'share.daily.eyebrow': 'Altfall',
+  'share.daily.solved': 'Gelöst',
+  'share.daily.failed': 'Ungelöst',
+  'share.daily.tries': 'Versuche',
+  'share.daily.time': 'Zeit',
+  'share.daily.streak': 'Serie',
+  'share.daily.streakDays': '{n} Tage',
+  'share.daily.streakDays_one': '{n} Tag',
+  'share.daily.invite': 'Ein Altfall am Tag. Drei Versuche.',
+  'share.daily.inviteSub': 'Derselbe Fall für alle. Der von heute:',
+};
+
+export const strings = { en, tr, de };
 export default strings;

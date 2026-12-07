@@ -22,7 +22,7 @@ function files(dir: string, out: string[] = []): string[] {
 }
 
 const tableFiles = [
-  'src/i18n/en.ts', 'src/i18n/tr.ts', 'src/i18n/shell.ts', 'src/i18n/credits.ts',
+  'src/i18n/en.ts', 'src/i18n/tr.ts', 'src/i18n/de.ts', 'src/i18n/shell.ts', 'src/i18n/credits.ts', 'src/purchases/strings.ts',
   ...readdirSync(join(root, 'src/features')).map((d) => `src/features/${d}/strings.ts`),
 ].filter((f) => { try { return statSync(join(root, f)).isFile(); } catch { return false; } });
 

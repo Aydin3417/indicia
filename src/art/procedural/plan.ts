@@ -431,7 +431,7 @@ export interface PlanOpts {
   /** the room's name for the title block; left out = no title block */
   title?: string;
   /** the viewer's language (Turkish upper-cases i as İ) */
-  locale?: 'tr' | 'en';
+  locale?: 'tr' | 'en' | 'de';
 }
 
 /** Drawn plates by their inputs: a room is drawn once per session, not on every mount (plate, thumbnail, close-up). */
@@ -485,7 +485,7 @@ export interface DetailOpts {
   /** the evidence tent's number (1-based) */
   index?: number;
   caseNumber?: string;
-  locale?: 'tr' | 'en';
+  locale?: 'tr' | 'en' | 'de';
 }
 
 function zoneBox(s: ZoneShapeView): { x: number; y: number; w: number; h: number } {
@@ -529,7 +529,7 @@ function drawDetail(sc: PlanScene, zoneId: string, opts: DetailOpts): string {
   // the forensic scale under the photo: six alternating centimetres
   let scale = '';
   for (let i = 0; i < 6; i++) scale += `<rect x="${n(M + 6 + i * 11)}" y="${n(M + PH + 10)}" width="11" height="6" fill="${i % 2 ? INK.bone : '#0C0C0D'}" stroke="${INK.bone}" stroke-width="0.6"/>`;
-  const caption = `${(opts.caseNumber ?? '').toUpperCase()}${opts.caseNumber ? ' · ' : ''}${opts.locale === 'tr' ? 'DELİL' : 'ITEM'} ${idx}`;
+  const caption = `${(opts.caseNumber ?? '').toUpperCase()}${opts.caseNumber ? ' · ' : ''}${opts.locale === 'tr' ? 'DELİL' : opts.locale === 'de' ? 'BEWEIS' : 'ITEM'} ${idx}`;
   const defs =
     p.defs +
     `<clipPath id="${id}-ph"><rect x="${M}" y="${M}" width="${P}" height="${PH}"/></clipPath>` +

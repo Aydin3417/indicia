@@ -5,7 +5,7 @@ import type {
   CaseSummary, ErrorReason, InvestigationView, Profile, Pulse, SessionMode, V2Event, V2Response,
 } from '../shared/api.ts';
 import type { Locale } from './engine/types.ts';
-import { sys, tx, type SysKey } from './engine/i18n.ts';
+import { caseLocale, sys, tx, type SysKey } from './engine/i18n.ts';
 import * as v2 from './engine/v2/actions.ts';
 import type { Ctx as V2Ctx } from './engine/v2/actions.ts';
 import { projectV2, refText } from './engine/v2/projection.ts';
@@ -329,13 +329,15 @@ export class GameService {
   async listCases(userId: string, hint?: Locale): Promise<CaseSummary[]> {
     const profile = await this.ensureProfile(userId);
     const locale = profile.locale ?? hint ?? 'en';
-    const L = (t: Parameters<typeof tx>[0]) => tx(t, locale);
     const sessions = await this.store.listSummaries(userId);
     const reg = await this.cases();
     // an open session counts when it can still be continued: current edition, or its own edition is stored (H1)
     const open = new Set<string>();
     for (const s of sessions) if (s.status !== 'closed' && (await this.resumable(s))) open.add(s.id);
     return [...reg.values()].map(({ def }) => {
+      // W33: a case without complete German is listed (and played) in English as a whole, marked for the UI
+      const cl = caseLocale(def, locale);
+      const L = (t: Parameters<typeof tx>[0]) => tx(t, cl);
       const latest = sessions
         .filter((s) => s.caseId === def.id && (s.status === 'closed' || open.has(s.id)))
         .sort((a, b) => b.updatedAt - a.updatedAt)[0];
@@ -348,6 +350,7 @@ export class GameService {
         // W29-M (fair lapse rule): a Plus case opened while subscribed stays open to its player until it is closed
         locked: def.meta.tier === 'plus' && effectivePlan(profile) !== 'plus' && !sessions.some((s) => s.caseId === def.id && open.has(s.id)),
         ...(def.meta.tutorial ? { tutorial: true } : {}),
+        ...(cl !== locale ? { englishOnly: true } : {}),
         crime: v2.legacyCrime(v2.crimeOf(def)), offence: v2.crimeOf(def),
         session: latest ? { id: latest.id, status: latest.status, score: latest.score, stars: starsOf(latest), updatedAt: latest.updatedAt } : undefined,
         ...(best.length ? { bestStars: Math.max(...best) } : {}),
@@ -588,7 +591,7 @@ export class GameService {
     v2s.seen[userId] = Math.max(v2s.seen[userId] ?? 0, rows[userId]?.seen ?? 0);
     const online = Object.entries({ ...Object.fromEntries(Object.entries(rows).map(([k, r]) => [k, r.at])), [userId]: now })
       .filter(([, t]) => now - t < ONLINE_MS).map(([id]) => id);
-    const view = projectV2(def, rec.state, rec.id, userId, online, locale);
+    const view = projectV2(def, rec.state, rec.id, userId, online, caseLocale(def, locale));
     if (markSeen) v2s.seen[userId] = v2s.seq;
     await this.store.touch(rec.id, userId, markSeen ? v2s.seq : undefined);
     return view;
@@ -606,7 +609,8 @@ export class GameService {
    * (wave 6) when someone leaves or is removed — a lead who leaves a team that is all done used to leave the day open
    * with nobody left who would act.
    */
-  private async endDayIfAllDone(rec: SessionRecord, def: Def, userId: string, alsoOnline: string[], locale: Locale) {
+  private async endDayIfAllDone(rec: SessionRecord, def: Def, userId: string, alsoOnline: string[], playerLocale: Locale) {
+    const locale = caseLocale(def, playerLocale);
     if (rec.state.mode !== 'coop' || !rec.state.v2 || rec.state.v2.phase !== 'investigating') return undefined;
     const online = await this.online(rec.id);
     if (!everyoneDone(def, rec.state, [...online, ...alsoOnline].filter((id) => id in rec.state.players))) return undefined;
@@ -638,7 +642,7 @@ export class GameService {
       const { rec, def } = await this.load(userId, sessionId);
       if (!def.v2 || !rec.state.v2) throw new ServiceError('This case has no v2 investigation.', 'not_found');
       const now = Date.now();
-      const ctx: V2Ctx = { def, st: rec.state, now, locale, actorId: userId };
+      const ctx: V2Ctx = { def, st: rec.state, now, locale: caseLocale(def, locale), actorId: userId };
       let event: V2Event;
       try {
         // co-op (wave 5): the action runs on the actor's own clock and place
@@ -985,7 +989,7 @@ export class GameService {
         .filter((s) => s.status === 'closed' || !reg.get(s.caseId) || open.has(s.id))
         .sort((a, b) => b.updatedAt - a.updatedAt)
         .map((s) => ({
-          sessionId: s.id, caseId: s.caseId, title: tx(reg.get(s.caseId)?.def.meta.title ?? s.caseId, locale), status: s.status,
+          sessionId: s.id, caseId: s.caseId, title: (() => { const d = reg.get(s.caseId)?.def; return d ? tx(d.meta.title, caseLocale(d, locale)) : s.caseId; })(), status: s.status,
           score: s.score, stars: starsOf(s), rating: s.rating, at: s.updatedAt,
         })),
       career: buildCareer({
@@ -993,7 +997,7 @@ export class GameService {
         plays: await this.store.listDailyPlays(userId, 400),
         today: coldDay(this.opts.daily?.now?.() ?? Date.now()),
         cases: [...reg.values()].map((x) => x.def),
-        title: (def) => tx(def.meta.title, locale),
+        title: (def) => tx(def.meta.title, caseLocale(def, locale)),
         ranks: RANK_STARS.map((n, i) => ({ name: rankName(i), stars: n })),
       }),
     };

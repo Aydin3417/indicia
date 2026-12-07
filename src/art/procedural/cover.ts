@@ -126,4 +126,4 @@ export function coverSvg(caseId: string, w: number, h: number, opts: CoverOpts =
 
 /** The words a screen reader gets for a drawn cover. */
 export const coverAlt = (title: string, locale: string) =>
-  locale === 'tr' ? `${title}: dosya kapağı, lamba ışığında bir dava klasörü.` : `${title}: case-file cover, a folder under a desk lamp.`;
+  locale === 'tr' ? `${title}: dosya kapağı, lamba ışığında bir dava klasörü.` : locale === 'de' ? `${title}: Aktendeckel, eine Mappe im Licht der Schreibtischlampe.` : `${title}: case-file cover, a folder under a desk lamp.`;

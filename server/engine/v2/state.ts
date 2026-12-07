@@ -431,4 +431,4 @@ export function proofNeeds(v2: CaseV2): { firstTry: number; deductions: number }
   return { firstTry: cfg.proofFirstTry ?? n - 1, deductions: Math.ceil(v2.deductions.length * (cfg.proofDeductions ?? 0.6) - 1e-9) };
 }
 
-export const localeOrEn =(l: Locale | undefined): Locale => (l === 'tr' ? 'tr' : 'en');
+export const localeOrEn =(l: Locale | undefined): Locale => (l === 'tr' || l === 'de' ? l : 'en');

@@ -4,12 +4,13 @@ import { cors } from 'hono/cors';
 import { z } from 'zod';
 import { GameService, ServiceError, isServiceError } from '../service.ts';
 import { localeFromHeader } from '../engine/i18n.ts';
+import type { Locale } from '../engine/types.ts';
 import { authenticate, identifyToken, type AuthConfig, type Identity } from './auth.ts';
 import type { AccountInfo, SignInProvider } from '../../shared/api.ts';
 
 export type { AuthConfig } from './auth.ts';
 
-type Env = { Variables: { userId: string; identity: Identity; locale: 'en' | 'tr' | undefined } };
+type Env = { Variables: { userId: string; identity: Identity; locale: Locale | undefined } };
 
 /** M2: which budget a request draws from (per user, per minute). */
 function requestKind(method: string, path: string): 'action' | 'read' | 'join' | 'sync' | 'start' | 'write' {
@@ -52,7 +53,7 @@ const schemas = {
   privacy: z.object({ analyticsOptOut: z.boolean() }),
   event: z.object({ name: z.string().min(1).max(40), props: z.record(z.string(), z.unknown()).optional() }),
   // ── v2
-  locale: z.object({ locale: z.enum(['en', 'tr']).nullable() }),
+  locale: z.object({ locale: z.enum(['en', 'tr', 'de']).nullable() }),
   travel: z.object({ locationId: id }),
   inspect: z.object({ zoneId: id }),
   probe: z.object({ locationId: id, tool: z.enum(['uv', 'dust']), x: z.number().min(0).max(1), y: z.number().min(0).max(1) }),

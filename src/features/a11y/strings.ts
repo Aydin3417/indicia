@@ -19,5 +19,14 @@ const tr: typeof en = {
   'legal.opensBrowser': 'Tarayıcıda açılır',
 };
 
-export const strings = { en, tr };
+const de: typeof en = {
+  'a11y.hold.hint': 'Zum Bestätigen gedrückt halten. Mit Screenreader doppelt tippen.',
+  'legal.title': 'Rechtliches und Support',
+  'legal.privacy': 'Datenschutzerklärung',
+  'legal.terms': 'Nutzungsbedingungen',
+  'legal.support': 'Support',
+  'legal.opensBrowser': 'Öffnet sich im Browser',
+};
+
+export const strings = { en, tr, de };
 export default strings;

@@ -54,7 +54,7 @@ export interface ProfileRecord {
   plusUntil?: number | null;
   analyticsOptOut?: boolean;
   /** v2: chosen content language; absent = follow the device */
-  locale?: 'en' | 'tr';
+  locale?: 'en' | 'tr' | 'de';
   createdAt: number;
 }
 

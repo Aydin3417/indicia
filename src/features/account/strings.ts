@@ -113,5 +113,57 @@ const tr: Record<keyof typeof en, string> = {
   'w32s.delete.apple': 'Apple bir kez daha soracak; Indicia’yı o da unutsun diye.',
 };
 
-export const strings = { en, tr };
+const de: Record<keyof typeof en, string> = {
+  'w32s.card.eyebrow': 'Ihre Akte',
+  'w32s.card.form': 'Personalakte · Versiegelung',
+  'w32s.card.title.guest': 'Akte sichern',
+  'w32s.card.body.guest': 'Ihre Akte liegt im Moment nur auf diesem Telefon. Versiegeln Sie sie mit Ihrer Apple-ID oder Ihrem Google-Konto, dann folgen Ihnen Fälle, Dienstgrad und Altfall-Serie auf ein neues Telefon oder nach einer Neuinstallation. Kein Passwort, und nirgends wird etwas veröffentlicht.',
+  'w32s.card.stamp.guest': 'Unversiegelt',
+  'w32s.card.stamp.kept': 'Versiegelt',
+  'w32s.card.title.kept': 'Akte versiegelt',
+  'w32s.card.body.kept': 'Verwahrt unter Ihrem {provider}. Melden Sie sich damit auf einem beliebigen Telefon an, und die Akte öffnet sich dort.',
+  'w32s.provider.apple': 'Apple-ID',
+  'w32s.provider.google': 'Google-Konto',
+  'w32s.google.button': 'Weiter mit Google',
+  'w32s.web.note': 'Versiegeln geht in der App für iPhone und Android. Im Browser bleibt Ihre Akte in diesem Browser.',
+  'w32s.unavailable.note': 'Versiegeln ist in dieser Version noch nicht verfügbar. Ihre Akte ist auf diesem Telefon sicher.',
+  'w32s.busy': 'Rückfrage bei der Registratur …',
+
+  'w32s.linked': 'Akte versiegelt. Sie folgt Ihnen auf jedes Telefon.',
+  'w32s.fail.network': 'Die Registratur ist nicht erreichbar. Prüfen Sie die Verbindung und versuchen Sie es erneut.',
+  'w32s.fail.not_configured': 'Versiegeln ist noch nicht verfügbar. Ihre Akte ist auf diesem Telefon sicher.',
+  'w32s.fail.unknown': 'Das Siegel hat nicht gehalten. An Ihrer Akte hat sich nichts geändert; versuchen Sie es erneut.',
+  'w32s.opened': 'Versiegelte Akte geöffnet.',
+  'w32s.opened.moved': 'Versiegelte Akte geöffnet. {n} Akten von diesem Telefon wurden ihr hinzugefügt.',
+  'w32s.opened.moved_one': 'Versiegelte Akte geöffnet. Eine Akte von diesem Telefon wurde ihr hinzugefügt.',
+  'w32s.kept': 'Sie arbeiten mit der Akte dieses Telefons weiter. Sie ist nicht versiegelt.',
+
+  'w32s.lost.title': 'Ihre versiegelte Akte wartet',
+  'w32s.lost.body': 'Dieses Telefon ist abgemeldet. Melden Sie sich erneut mit Ihrem {provider} an, um Ihre Akte zu öffnen.',
+
+  'w32s.choice.eyebrow': 'Zwei Akten, ein Kommissar',
+  'w32s.choice.title': 'Unter Ihrem {provider} liegt schon eine Akte',
+  'w32s.choice.body': 'Wählen Sie, mit welcher Akte Sie auf diesem Telefon arbeiten. Ohne Ihr Wort wird nichts weggeworfen.',
+  'w32s.choice.saved': 'Versiegelte Akte',
+  'w32s.choice.here': 'Auf diesem Telefon',
+  'w32s.choice.line': 'Gelöste Fälle: {closed} · Sterne: {stars}',
+  'w32s.choice.open': 'Versiegelte Akte öffnen',
+  'w32s.choice.openNote': 'Die Arbeit dieses Telefons wandert hinein: gelöste Fälle und Altfall-Tage. Ist derselbe Fall in beiden Akten offen, bleibt der Stand der versiegelten Akte.',
+  'w32s.choice.keep': 'Diese Akte behalten',
+  'w32s.choice.keepNote': 'Hier ändert sich nichts. Die versiegelte Akte bleibt unberührt unter Ihrem {provider}, und diese bleibt unversiegelt.',
+
+  'w32s.signout': 'Auf diesem Telefon abmelden',
+  'w32s.signout.warn': 'Dieses Telefon öffnet dann eine leere Akte. Ihre versiegelte Akte bleibt sicher: Melden Sie sich mit Ihrem {provider} an, um sie wieder zu öffnen.',
+  'w32s.signout.confirm': 'Abmelden, leere Akte anlegen',
+  'w32s.signout.cancel': 'Angemeldet bleiben',
+
+  'w32s.prompt.eyebrow': 'Von der Registratur',
+  'w32s.prompt.text': 'Der erste echte Fall ist gelöst. Sollen wir die Akte versiegeln, damit sie Ihnen bei einem Telefonwechsel folgt? Ein Tippen, kein Passwort.',
+  'w32s.prompt.no': 'Nein danke',
+  'w32s.prompt.later': 'Das geht jederzeit in den Einstellungen oder im Dossier.',
+
+  'w32s.delete.apple': 'Apple fragt noch einmal nach, damit auch Apple Indicia vergisst.',
+};
+
+export const strings = { en, tr, de };
 export default strings;

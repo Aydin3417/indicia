@@ -85,7 +85,7 @@ export function ForkCard({ fork, view, art, altText }: { fork: NightForkView; vi
                     <Text style={s.tgHeadText}>{t('w27b.tg.from')} · {view.case.caseNumber}</Text>
                   </View>
                   <View style={s.tgRule} />
-                  <Text style={s.tgLabel}>{o.label.toLocaleUpperCase(view.locale === 'tr' ? 'tr-TR' : 'en-GB')} <Text style={s.tgStop}>{t('w27b.tg.stop').toLocaleUpperCase(view.locale === 'tr' ? 'tr-TR' : 'en-GB')}</Text></Text>
+                  <Text style={s.tgLabel}>{o.label.toLocaleUpperCase(view.locale === 'tr' ? 'tr-TR' : view.locale === 'de' ? 'de-DE' : 'en-GB')} <Text style={s.tgStop}>{t('w27b.tg.stop').toLocaleUpperCase(view.locale === 'tr' ? 'tr-TR' : view.locale === 'de' ? 'de-DE' : 'en-GB')}</Text></Text>
                   {costLine(t, o, view.clock.dayStart).map((line) => (
                     <Text key={line} style={s.cost}>{line}</Text>
                   ))}

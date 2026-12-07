@@ -49,5 +49,25 @@ const tr = {
   'w10.map.done': 'Hepsine bakıldı',
 };
 
-export const strings = { en, tr };
+const de: typeof en = {
+  'w10.star.a11y': 'Frist für den Uhr-Stern',
+  'w10.coach.hide': 'Blendet diesen Tipp aus',
+  'w10.find.one': 'Ins Notizbuch',
+  'w10.find.many': '{n} ins Notizbuch',
+  'w10.find.first': '+1 Fund',
+  'w10.cracked': 'Geknackt',
+  'w10.presented': 'Vorgelegt',
+  'w10.fork.decide': 'Zug für heute Nacht wählen',
+  'w10.fork.letTeam': 'Das macht die Frühschicht',
+  'w10.fork.report': 'Der Tagesbericht',
+  'w10.lineup.hint': 'Tippen Sie auf ein Gesicht, um Anklage zu erheben.',
+  'w10.verdict.rank': '{n}★ bis {rank}',
+  'w10.verdict.rankTop': 'Dienstgrad: {rank}',
+  'w10.verdict.details': 'Warum diese Sterne',
+  'w10.verdict.hide': 'Ausblenden',
+  'w10.map.unexamined': '{n} nicht untersucht',
+  'w10.map.done': 'Untersucht',
+};
+
+export const strings = { en, tr, de };
 export default strings;

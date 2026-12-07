@@ -9,7 +9,7 @@ import { GameService } from '../service.ts';
 import { FileStore } from '../store/fileStore.ts';
 import { createApp } from '../http/app.ts';
 import { ALL_CASES } from '../cases/index.ts';
-import { markedFacts, stripMarkup, tx } from '../engine/i18n.ts';
+import { caseLocale, markedFacts, stripMarkup, tx } from '../engine/i18n.ts';
 import { indexOf, shapeCenter } from '../engine/v2/state.ts';
 import type { CaseDefinition, Locale, PathStep } from '../engine/types.ts';
 import type { ApiError, InvestigationView, V2Response } from '../../shared/api.ts';
@@ -71,17 +71,19 @@ function requests(def: CaseDefinition, step: PathStep): { url: string; body: unk
 
 /** Every bilingual content string of a case, per language (markup stripped), where the two differ. */
 function languageStrings(def: CaseDefinition): Record<Locale, Set<string>> {
-  const out: Record<Locale, Set<string>> = { en: new Set(), tr: new Set() };
+  const out: Record<Locale, Set<string>> = { en: new Set(), tr: new Set(), de: new Set() };
   const walk = (v: unknown) => {
     if (!v || typeof v !== 'object') return;
     if (Array.isArray(v)) { v.forEach(walk); return; }
     const o = v as Record<string, unknown>;
-    if (typeof o.en === 'string' && typeof o.tr === 'string' && Object.keys(o).length === 2) {
+    if (typeof o.en === 'string' && typeof o.tr === 'string' && Object.keys(o).every((k) => k === 'en' || k === 'tr' || k === 'de')) {
       const en = stripMarkup(o.en).trim();
       const tr = stripMarkup(o.tr).trim();
+      const de = typeof o.de === 'string' ? stripMarkup(o.de).trim() : undefined;
       // long, distinctive strings only: short labels (names, times, "G.B.G.") may legitimately coincide
-      if (en !== tr && en.length >= 16) out.en.add(en);
-      if (en !== tr && tr.length >= 16) out.tr.add(tr);
+      if (en !== tr && en !== de && en.length >= 16) out.en.add(en);
+      if (en !== tr && tr !== de && tr.length >= 16) out.tr.add(tr);
+      if (de !== undefined && de !== en && de !== tr && de.length >= 16) out.de.add(de);
       return;
     }
     Object.values(o).forEach(walk);
@@ -102,16 +104,19 @@ const fail = (msg: string) => { failed = true; console.log(`  ✗ ${msg}`); };
 for (const def of ALL_CASES) {
   if (!def.v2) continue;
   const strings = languageStrings(def);
-  for (const locale of ['en', 'tr'] as Locale[]) {
-    const other: Locale = locale === 'en' ? 'tr' : 'en';
+  for (const locale of ['en', 'tr', 'de'] as Locale[]) {
+    // W33: a case without complete German is played in English by a German reader (never a mix)
+    const content = caseLocale(def, locale);
+    const other = (['en', 'tr', 'de'] as Locale[]).filter((l) => l !== content).join('+');
+    const foreign = new Set((['en', 'tr', 'de'] as Locale[]).filter((l) => l !== content).flatMap((l) => [...strings[l]]));
     const user = `play-${def.id}-${locale}`.slice(0, 40);
     if (def.meta.tier === 'plus') await grantPlus(user);
     const start = await call<{ sessionId: string }>(user, 'POST', '/sessions', locale, { caseId: def.id });
     if (start.status !== 200) { fail(`${def.id}/${locale}: cannot start (${start.status})`); continue; }
     const sid = start.json.sessionId;
     let view = (await call<InvestigationView>(user, 'GET', `/sessions/${sid}/v2`, locale)).json;
-    let leaked = leaks(view, strings[other]);
-    if (view.locale !== locale) fail(`${def.id}/${locale}: view locale is ${view.locale}`);
+    let leaked = leaks(view, foreign);
+    if (view.locale !== content) fail(`${def.id}/${locale}: view locale is ${view.locale}`);
     if (leaked.length) fail(`${def.id}/${locale}: opening view carries ${other} text: ${leaked.join(' | ')}`);
     let requestsSent = 0;
     let last: V2Response | undefined;
@@ -126,14 +131,14 @@ for (const def of ALL_CASES) {
         if (last.event.outcome === 'confirmed') counts.confirmed++;
         if (last.event.report?.night) counts.nights++;
         if (last.event.kind === 'night_choice') counts.forks++;
-        leaked = leaks(last, strings[other]);
+        leaked = leaks(last, foreign);
         if (leaked.length) fail(`${def.id}/${locale}: ${JSON.stringify(step)} carries ${other} text: ${leaked.join(' | ')}`);
       }
     }
     view = (await call<InvestigationView>(user, 'GET', `/sessions/${sid}/v2`, locale)).json;
     const r = view.result;
     if (!r || r.outcome !== 'confession' || r.starCount !== 3) fail(`${def.id}/${locale}: ended ${r?.outcome ?? 'open'} with ${r?.starCount ?? 0} stars`);
-    leaked = leaks(view, strings[other]);
+    leaked = leaks(view, foreign);
     if (leaked.length) fail(`${def.id}/${locale}: closed view carries ${other} text: ${leaked.join(' | ')}`);
     console.log(
       `■ ${def.id} [${locale}] ${requestsSent} requests · ${r?.outcome} · ${r?.starCount}★ · breaks ${counts.break} · deductions ${counts.confirmed}/${def.v2.deductions.length}` +
@@ -148,7 +153,7 @@ for (const def of ALL_CASES) {
     if (offence !== 'murder') {
       const { crime: _legacy, ...caseText } = view.case;
       const words = JSON.stringify([r?.detail, caseText]).toLowerCase();
-      if (/killer|murder|katil|cinayet/.test(words)) fail(`${def.id}/${locale}: a ${offence}'s verdict talks about a killing: ${r?.detail}`);
+      if (/killer|murder|katil|cinayet|Mörder|Mord\b/.test(words)) fail(`${def.id}/${locale}: a ${offence}'s verdict talks about a killing: ${r?.detail}`);
     }
     if (r?.offence !== offence) fail(`${def.id}/${locale}: result.offence is ${r?.offence}`);
     if (r?.crime !== (offence === 'theft' ? 'theft' : 'murder')) fail(`${def.id}/${locale}: result.crime (legacy) is ${r?.crime}`);
@@ -167,7 +172,7 @@ for (const def of ALL_CASES) {
           const ev = (res.json as V2Response).event;
           if (step.do.startsWith('wrong') && ev.outcome !== 'wrong') fail(`${def.id}/${locale} newcomer: ${step.do} gave ${ev.outcome}`);
           if (ev.outcome === 'confirmed' && !firstWin) firstWin = (res.json as V2Response).view.clock.timeLabel;
-          leaked = leaks(res.json, strings[other]);
+          leaked = leaks(res.json, foreign);
           if (leaked.length) fail(`${def.id}/${locale} newcomer: ${JSON.stringify(step)} carries ${other} text: ${leaked.join(' | ')}`);
         }
       }

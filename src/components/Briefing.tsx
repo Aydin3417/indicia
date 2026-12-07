@@ -11,6 +11,7 @@ import { Button, Hint, Paper, PaperText, Screen, T, TopBar, tap } from './ui';
 import { Icon, type IconName } from './Icon';
 import { fmtMinutes } from '../i18n';
 import { useShellT } from '../i18n/shell';
+import { useLocale } from '../i18n';
 import { color, font, material, space } from '../theme/tokens';
 
 /**
@@ -22,6 +23,7 @@ import { color, font, material, space } from '../theme/tokens';
  */
 export function CaseBriefing({ view, first, onBegin }: { view: InvestigationView; first: boolean; onBegin: () => void }) {
   const t = useShellT();
+  const locale = useLocale();
   const b = view.briefing;
   const { clock } = view;
   const [w, setW] = useState(343);
@@ -74,6 +76,8 @@ export function CaseBriefing({ view, first, onBegin }: { view: InvestigationView
               <View style={s.typedRule} />
               <Typed size={11.5}>{b.date}</Typed>
               <Typed size={11.5} dim>{b.location}</Typed>
+              {/* W33: the reader's language has no version of this file yet: it is served in English */}
+              {view.locale !== locale ? <Typed size={9.5} caps red style={{ marginTop: 4 }}>{t('w33.englishOnly')}</Typed> : null}
             </View>
           </View>
         </Folder>

@@ -18,6 +18,7 @@ import { ToastGuard } from '../../components/Toasts';
 import { useStage } from '../../feel/stage';
 import { minutes, useSay, type Say } from './useStrings';
 import type { InterviewStringKey } from './strings';
+import { quoted } from '../../i18n/plural';
 
 type Tone = 'good' | 'info' | 'warn' | 'bad';
 type Banner = { tone: Tone; text: string; sub?: string; key: number };
@@ -253,7 +254,7 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
           {/* one answer, its claims underlined inside it (PLAYTEST_V2 §7.9): no repeated claim cards */}
           <Transcript
             log={suspect.log} say={say} itemLabel={itemLabel} coop={view.mode === 'coop'} you={view.you}
-            hooks={{ claims: claimMap, selected: selectedClaim?.id ?? null, onSelect: pick, fresh }}
+            hooks={{ claims: claimMap, selected: selectedClaim?.id ?? null, onSelect: pick, fresh, lang: view.locale }}
           />
 
           {openTopics === 0 && investigating ? <Teach say={say} t={t} /> : null}
@@ -398,7 +399,7 @@ function Dock({
     return (
       <Animated.View entering={FadeIn.duration(160)} style={{ gap: space.sm }}>
         <View style={s.selRow}>
-          <Text style={s.selText} numberOfLines={1}>“{selectedClaim.text}”</Text>
+          <Text style={s.selText} numberOfLines={1}>{quoted(selectedClaim.text, view.locale)}</Text>
           <Pressable hitSlop={12} onPress={onDeselect} accessibilityRole="button" accessibilityLabel={say('interview.deselect')}>
             <Icon name="close" size={16} tint={color.textDim} />
           </Pressable>

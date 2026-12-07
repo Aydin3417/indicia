@@ -96,6 +96,7 @@ export default function Settings() {
           options={[
             { value: 'en', label: t('settings.lang.en') },
             { value: 'tr', label: t('settings.lang.tr') },
+            { value: 'de', label: t('settings.lang.de') },
             { value: 'device', label: t('settings.languageDevice') },
           ]}
         />

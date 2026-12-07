@@ -8,11 +8,16 @@ export type Stance = 'truth' | 'lie' | 'partial' | 'evasive' | 'misremember';
 export type Emotion = 'calm' | 'guarded' | 'irritated' | 'anxious' | 'distressed' | 'hostile' | 'resigned' | 'grieving';
 
 // ───────────────────────────────────────────────────────────── localisation
-export type Locale = 'en' | 'tr';
-/** A player-facing content string in both languages. `tr` may be missing only in a draft case. */
+export type Locale = 'en' | 'tr' | 'de';
+/**
+ * A player-facing content string. `tr` may be missing only in a draft case. `de` (W33) is optional: a case is played in
+ * German only when every string of it has `de` (server/engine/i18n.ts caseLocale); otherwise it falls back to English
+ * as a whole, never string by string.
+ */
 export interface LocalText {
   en: string;
   tr?: string;
+  de?: string;
 }
 /** Every player-facing content field. A plain string counts as English only (draft content). */
 export type Text = string | LocalText;

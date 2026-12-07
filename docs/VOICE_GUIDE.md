@@ -132,3 +132,91 @@ exceptions live in its `ALLOW` table with a reason. `npm run check:keys` fails o
 Most of this list is enforced by `npm run lint:text` (`scripts/lint-text.ts`, part of `npm run check`), together with
 EN/TR key parity, placeholder parity, doubled full stops and stray spaces. `npx tsx scripts/lint-text.ts --dump DIR` writes
 a plain-text EN/TR dump per case and one for the UI — the fastest way to proofread a case end to end.
+
+## 8. Deutsch (W33)
+
+German is the third language. Same rule as Turkish: **write the German from the scene, not from the English column.**
+The target is a German crime novelist on a dry day — short sentences, concrete nouns, no flourish, no Anglicisms where a
+plain German word exists. Read the line aloud. If you can hear the English under it ("Das macht keinen Sinn",
+"am Ende des Tages", "Ich bin nicht sicher"), rewrite it ("Das ergibt keinen Sinn", "letztlich", "Ich weiß nicht recht").
+
+### 8.1 Address (decided W33)
+
+* **Everybody says _Sie_ to the player** — suspects, witnesses, the desk sergeant, the prosecutor, the narrator,
+  the UI. Equals among themselves say _du_ (family, old friends, colleagues of one rank).
+* **No vocative title.** EN "Detective" and TR "Komiser" in a mouth are dropped in German, or turned into the
+  sentence: "Hören Sie …", "Sehen Sie …", "Bei allem Respekt …". Reason: German titles are gendered
+  ("Herr Kommissar" / "Frau Kommissarin") and the player has no gender. Never "Herr Kommissar", never "Detective".
+* The player's job, when it must be named in narration or UI, is **"Kommissar"** used as the rank title of the
+  Kriminalpolizei (as a Dienstgrad, the way "Detective" is a rank in English). Ranks in the dossier are Dienstgrade:
+  Kommissaranwärter · Kommissar · Oberkommissar · Hauptkommissar · Erster Hauptkommissar · Kriminalrat.
+  Known compromise (generic masculine on rank labels only); a later setting could offer "Kommissarin".
+* The narrator (briefings, nights, stage directions in brackets, notebook, toasts) also uses _Sie_ — or avoids the
+  pronoun: "(Sie antwortet, bevor die Frage zu Ende ist.)" rather than "bevor Sie Ihre Frage beendet haben".
+  Stage directions are present tense, third person, no explanation of what the tell means (§5).
+
+### 8.2 Glossary
+
+| Concept | Deutsch | Notes |
+|---|---|---|
+| the player's unit | **Dezernat für schwere Kriminalität** · letterhead: Kriminalpolizei Hallstedt — Dezernat für schwere Kriminalität · short: **Kripo Hallstedt**; one-line eyebrow where width is tight (HQ): Kripo Hallstedt · Kapitaldelikte | never "Mordkommission" (not every case is a murder) |
+| detective (player, rank) | Kommissar (rank only, see 8.1) | never "Detektiv" (that is a private eye) |
+| evidence (item) · evidence (tab, collective) | **Beweisstück** · **Beweise** | "Asservat" only in lab reports and court papers |
+| clue / hint (hint giver's nudge) | **Hinweis** | |
+| finding (lab, scene) | Befund | |
+| deduction · confirmed | **Schlussfolgerung** · **bestätigt** | the chip label is the short conclusion, not "Schluss" |
+| interview (UI) · interview (protocol) | **Verhör** · Vernehmung | "Verhör" on buttons and tabs; "Vernehmungsprotokoll" on paper |
+| statement | Aussage | |
+| suspect | Verdächtige / Verdächtiger | |
+| witness | Zeuge / Zeugin | |
+| alibi | Alibi | |
+| motive · means · opportunity | **Motiv** · **Tatmittel** (weapon: Tatwaffe) · Gelegenheit | finale round kinds |
+| prosecutor | **Staatsanwalt** / Staatsanwältin (follow the character's gender) · the office: Staatsanwaltschaft | |
+| warrant (search) · production/seizure order | **Durchsuchungsbeschluss** · Herausgabe-/Beschlagnahmebeschluss | |
+| pathologist · post-mortem | Rechtsmediziner(in) · Obduktion | time of death: Todeszeitpunkt |
+| swab | **Abstrich** | |
+| fingerprint(s) | Fingerabdruck · ein Satz Fingerabdrücke | |
+| lab slot | Laborplatz | |
+| desk sergeant (hints, nudges, night notes) | **der Wachhabende** | |
+| the night desk (place / sender) | **die Wache** · "Nachtdienst" as sender | a phone call goes "an die Wache" |
+| CCTV · door/access log | Überwachungskamera · Zugangsprotokoll | |
+| key fob | Schlüsselchip | |
+| torch | Taschenlampe | "Leuchtturm" is the lighthouse |
+| finale round | Runde | |
+| verdict · charge | Urteil / Ergebnis · Anklage | "Anklage erheben" |
+| confession | Geständnis | |
+| case file · cold case | **Akte** / Fall · **Altfall** (daily: "Altfall des Tages") | |
+| notebook | Notizbuch | |
+| paid tier (brand) | **Detective Plus** | brand name, not translated (store product name) |
+| free (money) · free (costs no game time) | **kostenlos** · **gratis** | "Ansehen · gratis" |
+| assist modes Guided / Detective | Geführt / Kommissar | |
+| honorifics | **Herr X / Frau X** in speech · "Sehr geehrte Frau X" in letters · surname in narration | |
+
+### 8.3 Times, numbers, dates
+
+* Documents: **23:15** (colon, 24 h); "Uhr" after a bare time in running text ("um 23:15 Uhr"), not in tables or logs.
+* Speech: spoken times. **Mind "halb": "halb elf" is 10:30 / 22:30, not 11:30.** Use "Viertel nach zehn" (10:15),
+  "Viertel vor elf" (10:45), "zwanzig nach elf" (11:20), "zehn vor zwölf" (11:50), "kurz nach Mitternacht".
+  Avoid regional forms ("viertel elf", "dreiviertel elf") and "fünf vor halb" constructions: write "fünf nach zehn"
+  rather than "zwanzig vor halb elf". The timeline checker reads these words; a wrong "halb" fails it.
+* Numbers: decimal comma, dot or thin space for thousands: 3,50 €, 1.200 €. Euro after the figure with a space.
+  Figures in a cold case must stay the same figures as in EN (the validator compares them).
+* Dates: "14. März", "am Donnerstag, dem 14. März". Weekday names capitalised.
+
+### 8.4 Typography
+
+* Quotation marks „so“ and inner ‚so‘. Apostrophe ’ (not '). Ellipsis … Dash – with spaces.
+* Genitive of names: Claras, Toms; names ending in s/z/x take an apostrophe: Jonas’ Werkstatt, Kranz’ Bericht.
+* Nouns are capitalised; compound nouns are joined (Zugangsprotokoll), never "Zugangs Protokoll". Long compounds are
+  fine in prose, but keep **buttons and chips short** (≤ 18 characters where the English is ≤ 12): prefer "Ansehen"
+  to "Genauer betrachten".
+* Upper-case labels: the UI upper-cases with `toLocaleUpperCase('de-DE')`; "ß" becomes "SS". Do not write labels in
+  capitals yourself.
+
+### 8.5 Markup and structure (case files)
+
+* `{{f-id|Wortlaut}}` / `{{?f-id|Wortlaut}}`: the **same fact ids in the same order** as EN; the span covers the German
+  words that carry the fact. `{placeholder}` names stay identical.
+* A claim's `anchor` must be an exact substring of the German answer it sits in.
+* Same limits as §5 (spoken ≤ ~45 words; documents ≤ ~30 words per line). German runs ~20 % longer: cut, don't pad.
+* Private words and tics (§6) get German equivalents chosen once per character and kept.

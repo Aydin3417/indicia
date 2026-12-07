@@ -8,7 +8,7 @@ import { MAX_ATTEMPTS, isClosed, misses, playSeconds, shareText } from './judge.
 import type { Bi, ColdCase } from './types.ts';
 import { shiftDay } from './calendar.ts';
 
-const tx = (b: Bi, locale: Locale) => (locale === 'tr' ? b.tr || b.en : b.en);
+const tx = (b: Bi, locale: Locale) => (locale === 'tr' ? b.tr || b.en : locale === 'de' ? b.de || b.en : b.en);
 
 const KIND_LABEL: Record<DailyDocKind, Bi> = {
   log: { en: 'Log', tr: 'Kayıt defteri' },

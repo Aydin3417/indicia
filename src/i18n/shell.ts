@@ -148,7 +148,75 @@ const tr: Table = {
   'shell.briefing.received': "Teslim alındı · {time}",
 };
 
-const tables: Record<Locale, Table> = { en, tr };
+// German (W33): Sie-form, glossary in docs/VOICE_GUIDE.md §8.
+const de: Table = {
+  'shell.title.hook': 'Jeder lügt. Beweise nicht.',
+  'shell.title.begin': 'Beginnen',
+  'shell.title.tap': 'Zum Beginnen irgendwo tippen',
+  'shell.title.preparing': 'Akte wird geöffnet…',
+
+  'shell.briefing.orders': 'Ihr Auftrag',
+  'shell.briefing.shift_one': 'Eine Schicht · {start}–{end}',
+  'shell.briefing.shift': '{n} Tage · je {start}–{end}',
+  'shell.briefing.more': 'Ganzen Bericht lesen',
+  'shell.briefing.less': 'Bericht zuklappen',
+
+  'shell.hq.friendsNote': 'Raumcode von einem Freund? Steigen Sie an seinem Tisch ein.',
+
+  'shell.case.suspects': 'Verdächtige',
+
+  'shell.premium.title': 'Mehr Fälle auf Ihrem Tisch.',
+  'shell.premium.sub': 'Jede Plus-Akte, sobald sie erscheint.',
+  'shell.premium.perMonth': '≈ {price} im Monat',
+  'shell.premium.included': 'Was Sie bekommen',
+  'shell.premium.close': 'Schließen',
+  'shell.premium.plusStamp': 'PLUS',
+
+  'shell.settings.assist': 'Hilfestufe',
+  'shell.settings.assist.guided': 'Geführt',
+  'shell.settings.assist.detective': 'Kommissar',
+  'shell.settings.assist.guidedNote': 'Ein schwacher Schimmer, wenn Sie feststecken, und das Spiel zeigt, was neu ist.',
+  'shell.settings.assist.detectiveNote': 'Kein Schimmer, keine Winke. Sie finden es – oder nicht.',
+  'shell.settings.delete': 'Mein Konto und meine Daten löschen',
+  'shell.settings.delete.confirm': 'Zum endgültigen Löschen erneut tippen',
+  'shell.settings.delete.note': 'Löscht Ihre Fälle, Ihren Fortschritt und Ihr Profil von unseren Servern. Gemeinsame Räume laufen ohne Sie weiter.',
+  'shell.settings.delete.confirmNote': 'Das lässt sich nicht rückgängig machen. Ein Abo wird in Ihrem Store-Konto verwaltet und hier nicht gekündigt.',
+  'shell.settings.delete.failed': 'Löschen gerade nicht möglich. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+
+  'shell.notify.channel': 'Täglicher Altfall',
+  'shell.notify.ask.title': 'Eine Notiz auf Ihren Tisch?',
+  'shell.notify.ask.text': 'Jeden Tag öffnet sich ein neuer Altfall. Wir können Ihnen am nächsten Morgen um 9 Uhr eine Erinnerung hinlegen. Sonst nichts, und Sie können sie in den Einstellungen abschalten.',
+  'shell.notify.ask.yes': 'Erinnern',
+  'shell.notify.ask.no': 'Nicht jetzt',
+  'shell.notify.on': 'Erledigt. Bis morgen um 9.',
+  'shell.notify.denied': 'Dann keine Erinnerungen.',
+  'shell.notify.deniedText': 'Falls Sie es sich anders überlegen: Es steht in den Einstellungen.',
+  'shell.settings.notify': 'Mitteilungen',
+  'shell.settings.notify.daily': 'Erinnerung an den Tagesfall',
+  'shell.settings.notify.dailyNote': 'Eine Erinnerung um 9 Uhr am Morgen, nachdem Sie einen Altfall abgeschlossen haben. Nie mehr als eine.',
+  'shell.settings.notify.blocked': 'Mitteilungen für Indicia sind in den Einstellungen Ihres Telefons ausgeschaltet.',
+  'shell.settings.notify.openSettings': 'Telefoneinstellungen öffnen',
+  // ── W27-A (paper kit, shell screens)
+  'shell.error.card': 'Archiv · Karteikarte',
+  'shell.error.stamp': 'NICHT IN DEN AKTEN',
+  'shell.title.slip': 'Dienstzettel · Nachtdienst',
+  'shell.title.slipSub': 'Melden beim Dezernat für schwere Kriminalität',
+  'shell.hq.onDuty': 'Heute Nacht im Dienst',
+  'shell.hq.roster': 'Dienstplan',
+  'shell.hq.rosterLine': 'Abgeschlossen {closed} · Richtig {correct} · Sterne {stars}',
+  'shell.hq.noRoom': 'Kein offener Raum mit diesem Code.',
+  'shell.cases.meta': '{difficulty} · {from}–{to} Min.',
+  'shell.case.form': 'Akte · Formular CID-4',
+  'shell.daily.tries': 'Versuche',
+  'shell.daily.calendar': 'Diese Woche auf dem Tisch',
+  'shell.dossier.photo': 'Dienstgrad',
+  'shell.settings.form': 'Materialanforderung · Formular R-7',
+  'shell.premium.coupon': 'Abo-Coupon',
+  'shell.title.stamp': 'Nacht',
+  'shell.briefing.received': 'Eingegangen · {time}',
+};
+
+const tables: Record<Locale, Table> = { en, tr, de };
 
 const fill = (s: string, vars?: Vars) =>
   vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s;

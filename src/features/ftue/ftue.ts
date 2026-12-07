@@ -76,8 +76,8 @@ export function freeCaseTitles(cases: readonly Entry[] | null | undefined): stri
 }
 
 /** "A", "A and B", "A, B and C" (EN) / "A ve B", "A, B ve C" (TR). */
-export function joinList(items: readonly string[], locale: 'en' | 'tr'): string {
-  const and = locale === 'tr' ? ' ve ' : ' and ';
+export function joinList(items: readonly string[], locale: 'en' | 'tr' | 'de'): string {
+  const and = locale === 'tr' ? ' ve ' : locale === 'de' ? ' und ' : ' and ';
   if (items.length <= 1) return items[0] ?? '';
   return `${items.slice(0, -1).join(', ')}${and}${items[items.length - 1]}`;
 }

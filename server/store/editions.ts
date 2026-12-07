@@ -14,7 +14,8 @@ const TOKEN = /\{\{\??[a-zA-Z0-9_-]+\||\{[a-zA-Z0-9_-]+\}/g;
 const isLocalText = (v: unknown): v is { en: string; tr?: string } => {
   if (!v || typeof v !== 'object' || Array.isArray(v)) return false;
   const keys = Object.keys(v);
-  return typeof (v as { en?: unknown }).en === 'string' && keys.every((k) => k === 'en' || (k === 'tr' && typeof (v as { tr?: unknown }).tr === 'string'));
+  // W33: `de` is text as well — adding German to a case must not change its logic skeleton
+  return typeof (v as { en?: unknown }).en === 'string' && keys.every((k) => (k === 'en' || k === 'tr' || k === 'de') && typeof (v as Record<string, unknown>)[k] === 'string');
 };
 
 /** The definition with text replaced by its logic skeleton (exported for tests). */

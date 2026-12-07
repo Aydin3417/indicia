@@ -10,5 +10,9 @@ const tr = {
   'w18.rank.promoted': 'Terfi',
 };
 
-export const strings = { en, tr };
+const de: typeof en = {
+  'w18.rank.promoted': 'Befördert',
+};
+
+export const strings = { en, tr, de };
 export default strings;

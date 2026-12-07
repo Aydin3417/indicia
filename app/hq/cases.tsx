@@ -92,6 +92,8 @@ function CaseFolder({ c, fresh }: { c: CaseSummary; fresh: boolean }) {
         <View style={s.label}>
           <Text style={s.title}>{c.title}</Text>
           <Typed size={10.5} caps dim numberOfLines={1} style={{ marginTop: 2 }}>{c.category}</Typed>
+          {/* W33: a German reader, a case not yet in German: it plays in English, and the label says so */}
+          {c.englishOnly ? <Typed size={10} caps red numberOfLines={1} style={{ marginTop: 2 }}>{t('w33.englishOnly')}</Typed> : null}
           <Text style={s.tagline} numberOfLines={3}>{c.tagline}</Text>
         </View>
       </View>

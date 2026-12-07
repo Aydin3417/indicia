@@ -29,5 +29,17 @@ const tr = {
   'w15.cases.new': 'Yeni',
 };
 
-export const strings = { en, tr };
+const de: typeof en = {
+  'w15.star.today': 'Heute',
+  'w15.star.day': 'Tag {d}',
+  'w15.star.work': 'Arbeitszeit',
+  'w15.star.explain': 'Erheben Sie Ihre Anklage vorher (die Tür, oben rechts). Später schließt den Fall auch, nur ohne diesen Stern.',
+  'w15.star.explainWork': 'Erheben Sie Ihre Anklage innerhalb dieser Arbeitszeit (die Tür, oben rechts). Später schließt den Fall auch, nur ohne diesen Stern.',
+  'w15.star.gotIt': 'Verstanden',
+  'w15.star.gotItA11y': 'Blendet die Erklärung zum Uhr-Stern aus',
+  'w15.premium.cases': '{n} Plus-Fälle: {list}',
+  'w15.cases.new': 'Neu',
+};
+
+export const strings = { en, tr, de };
 export default strings;

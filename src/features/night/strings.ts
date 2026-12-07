@@ -30,5 +30,20 @@ const tr = {
   'night.fork.open': 'Karar ver',
 };
 
-export const strings = { en, tr };
+const de: typeof en = {
+  'night.fork.eyebrow': 'Die Entscheidung heute Nacht',
+  'night.fork.decided': 'Entschieden',
+  'night.fork.minutes': 'Kostet morgen früh {time}',
+  'night.fork.free': 'Kostet keine Zeit',
+  'night.fork.lab': 'Belegt einen Laborplatz: {name}, fertig {at}',
+  'night.fork.choose': 'Das hier',
+  'night.fork.default': 'Wenn Sie nicht wählen, geschieht das.',
+  'night.fork.notChosen': 'Verworfen',
+  'night.fork.leadOnly': 'Das entscheidet die Ermittlungsleitung.',
+  'night.fork.toastTitle': 'Über Nacht entschieden',
+  'night.fork.waiting': 'Eine Entscheidung von letzter Nacht wartet',
+  'night.fork.open': 'Entscheiden',
+};
+
+export const strings = { en, tr, de };
 export default strings;

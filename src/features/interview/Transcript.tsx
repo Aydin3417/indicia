@@ -9,6 +9,7 @@ import { InkStrike, MarginNote, STRIKE_RED } from './InkStrike';
 /** when the red stroke starts after a break lands (the card has slammed onto the print by then) */
 export const BREAK_INK_MS = 420;
 import type { Say } from './useStrings';
+import { quoted } from '../../i18n/plural';
 
 export interface ClaimHooks {
   /** every claim of this suspect, by id */
@@ -17,6 +18,8 @@ export interface ClaimHooks {
   onSelect: (id: string) => void;
   /** claims that just arrived (highlighted once) */
   fresh: Set<string>;
+  /** the content language of the lines (quotation marks: “…” or „…“) */
+  lang?: string;
 }
 
 /**
@@ -89,13 +92,13 @@ function Line({ m, say, itemLabel, animate, coop, hooks, result }: {
         ) : null}
         {struck ? (
           <InkStrike
-            text={`“${m.text}”`} animate={animate} delay={BREAK_INK_MS} ms={result === 'break' ? 640 : 520}
+            text={quoted(m.text, hooks.lang)} animate={animate} delay={BREAK_INK_MS} ms={result === 'break' ? 640 : 520}
             mode={result === 'break' ? 'strike' : 'rule'} tint={result === 'break' ? STRIKE_RED : color.amber}
             align="right" textStyle={s.playerQuote} lineHeight={20}
           />
         ) : m.text ? (
           <Text style={m.action === 'ask' ? s.playerText : s.playerQuote} numberOfLines={m.action === 'ask' ? undefined : 2}>
-            {m.action === 'press' || m.action === 'present' ? `“${m.text}”` : m.text}
+            {m.action === 'press' || m.action === 'present' ? quoted(m.text, hooks.lang) : m.text}
           </Text>
         ) : null}
         {result === 'break' ? (
@@ -176,7 +179,7 @@ function Answer({ m, hooks, say }: { m: InterviewLineView; hooks: ClaimHooks; sa
                 testID={`claim-${c.id}`}
                 style={[s.loose, on && s.looseOn, c.status === 'broken' && s.looseBroken]}
               >
-                <Text style={[s.looseText, active && s.claim, c.status === 'broken' && s.claimBroken, c.status === 'superseded' && s.claimOld]} numberOfLines={2}>“{c.text}”</Text>
+                <Text style={[s.looseText, active && s.claim, c.status === 'broken' && s.claimBroken, c.status === 'superseded' && s.claimOld]} numberOfLines={2}>{quoted(c.text, hooks.lang)}</Text>
               </Pressable>
             );
           })}

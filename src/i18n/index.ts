@@ -12,6 +12,7 @@ import type { Locale, Profile } from '../../shared/api';
 import { api, setNetworkMessage, setRequestLocale, setServerMessage } from '../api/client';
 import { en } from './en';
 import { tr } from './tr';
+import { de } from './de';
 import { loadFeatureStrings } from './features';
 
 export type { Locale };
@@ -21,7 +22,7 @@ export type Translate = (key: string, vars?: Vars) => string;
 
 const CHOICE_KEY = 'indicia.locale.v1';
 
-let tables: Record<Locale, Record<string, string>> = { en: { ...en }, tr: { ...tr } };
+let tables: Record<Locale, Record<string, string>> = { en: { ...en }, tr: { ...tr }, de: { ...de } };
 let featureSources: string[] = [];
 
 /** Re-reads features' strings.ts (they may land while the app runs). Cheap; called on start and on demand. */
@@ -29,19 +30,22 @@ export function mergeFeatureStrings() {
   const f = loadFeatureStrings();
   featureSources = f.sources;
   // shell keys win on a collision; features own their own namespaces (interview.*, scene.*, …)
-  tables = { en: { ...f.en, ...en }, tr: { ...f.tr, ...tr } };
+  tables = { en: { ...f.en, ...en }, tr: { ...f.tr, ...tr }, de: { ...f.de, ...de } };
 }
 export const mergedFeatureSources = () => featureSources;
+
 
 export function deviceLocale(): Locale {
   try {
     const nav = Platform.OS === 'web' && typeof navigator !== 'undefined' ? (navigator.languages?.[0] ?? navigator.language) : undefined;
-    const tag = nav ?? Intl.DateTimeFormat().resolvedOptions().locale ?? 'en';
-    return tag.toLowerCase().startsWith('tr') ? 'tr' : 'en';
+    return localeFromTag(nav ?? Intl.DateTimeFormat().resolvedOptions().locale ?? 'en');
   } catch {
     return 'en';
   }
 }
+
+import { isPluralOne, localeFromTag } from './plural';
+export { intlTag, isPluralOne, localeFromTag, nestQuotes, quoted, quoteMarks } from './plural';
 
 const fill = (s: string, vars?: Vars) =>
   vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s;
@@ -49,7 +53,7 @@ const fill = (s: string, vars?: Vars) =>
 export function translate(locale: Locale, key: string, vars?: Vars): string {
   const table = tables[locale];
   const n = vars?.n;
-  if (typeof n === 'number' && n === 1) {
+  if (typeof n === 'number' && isPluralOne(locale, n)) {
     // the English singular is a fallback only when this language has no form of the key at all (Turkish has no
     // separate singular: "1 öneri" must not become "1 suggestion" — wave 6)
     const one = table[`${key}_one`] ?? (table[key] === undefined ? tables.en[`${key}_one`] : undefined);
@@ -106,7 +110,7 @@ export const useI18n = create<I18nStore>((set, get) => {
       let saved: Locale | null = null;
       try {
         const raw = await AsyncStorage.getItem(CHOICE_KEY);
-        if (raw === 'en' || raw === 'tr') saved = raw;
+        if (raw === 'en' || raw === 'tr' || raw === 'de') saved = raw;
       } catch {
         // storage unavailable: device language
       }

@@ -166,7 +166,91 @@ const tr: Record<SceneStringKey, string> = {
 
 };
 
-export const sceneStrings: { en: Record<SceneStringKey, string>; tr: Record<SceneStringKey, string> } = { en, tr };
+const de: Record<SceneStringKey, string> = {
+  'scene.exit': 'Tatort verlassen',
+  'scene.exitShort': 'Gehen',
+  'scene.day': 'Tag {d}/{n}',
+  'scene.spotsLeft': 'noch {n} Stellen',
+  'scene.spotsLeft1': 'noch 1 Stelle',
+  'scene.spotsDone': 'Alle Stellen untersucht',
+  'scene.leftShort': 'noch {t}',
+  'scene.hm': '{h} Std. {m} Min.',
+  'scene.h': '{h} Std.',
+  'scene.min': '{m} Min.',
+  'scene.spent': '−{m} Min.',
+  'scene.notebook': 'Notizbuch',
+  'scene.zoomIn': 'Vergrößern',
+  'scene.zoomOut': 'Verkleinern',
+
+  'scene.tool.torch': 'Taschenlampe',
+  'scene.tool.uv': 'UV-Lampe',
+  'scene.tool.dust': 'Pulver',
+  'scene.tool.camera': 'Kamera',
+  'scene.toolIn.uv': 'unter UV',
+  'scene.toolIn.dust': 'mit Pulver',
+  'scene.toolIn.camera': 'mit der Kamera',
+
+  'scene.hint.torch': 'Schwenken Sie das Licht. Tippen Sie an, was Ihnen auffällt.',
+  'scene.hint.uv': 'Tippen Sie auf eine Stelle, um sie unter UV abzusuchen.',
+  'scene.hint.dust': 'Streichen Sie mit dem Finger Pulver über eine Fläche.',
+  'scene.hint.camera': 'Die Kamera ist für Details. Gehen Sie erst näher heran.',
+  'scene.hint.closeup': 'Tippen Sie an, was nicht ins Bild passt.',
+
+  'scene.cost.closeUp': 'Nahaufnahme',
+  'scene.cost.probe': '{a}, {b}, wenn sich etwas zeigt',
+  'scene.cost.tool': 'Werkzeug',
+  'scene.cost.reopen': 'Schon gesehen – gratis',
+  'scene.cost.look': 'Genauer hinsehen · gratis',
+
+  'scene.do.examine': 'Untersuchen',
+  'scene.do.uv': 'Unter UV absuchen',
+  'scene.do.dust': 'Auf Spuren prüfen',
+  'scene.do.photo': 'Foto machen',
+  'scene.do.detailTool': '{tool} ansehen',
+  'scene.do.cancel': 'Nicht jetzt',
+
+  'scene.target.here': 'Diese Stelle',
+  'scene.target.powder': 'Die eingestaubte Stelle',
+
+  'scene.msg.nothing': 'Hier lohnt kein zweiter Blick.',
+  'scene.msg.cameraMain': 'Von hier gibt es nichts zu fotografieren. Gehen Sie erst näher heran.',
+  'scene.msg.brushMore': 'Noch etwas mehr Pulver, bis die Fläche bedeckt ist.',
+  'scene.msg.hit': 'Da zeigt sich etwas.',
+  'scene.msg.noTime': 'Dafür reicht die Zeit heute nicht mehr.',
+  'scene.msg.dayOver': 'Der Tag ist vorbei. Verlassen Sie den Tatort und beenden Sie den Tag.',
+  'scene.msg.dayOverTeam': 'Ihre Zeit für heute ist um. Verlassen Sie den Tatort und tippen Sie auf „Für heute fertig“.',
+  'scene.msg.newFact': 'Neuer Befund',
+  'scene.msg.newEvidence': 'Neues Beweisstück',
+  'scene.msg.alreadyFound': 'Das haben Sie schon.',
+
+  'scene.err.generic': 'Das hat nicht geklappt. Noch einmal versuchen.',
+  'scene.err.needs_tool': 'So nicht. Etwas anderes würde es zeigen.',
+  'scene.err.needs_dust': 'Die Taschenlampe zeigt das nicht. Wählen Sie unten Pulver und tippen Sie noch einmal.',
+  'scene.err.needs_uv': 'Nicht unter diesem Licht. Wählen Sie unten die UV-Lampe und tippen Sie noch einmal.',
+  'scene.err.not_here': 'Sie sind gerade nicht an diesem Ort.',
+  'scene.err.no_time': 'Dafür reicht die Zeit heute nicht mehr.',
+  'scene.err.phase': 'Die Ermittlung ist darüber hinaus.',
+  'scene.err.locked': 'Da kommen Sie noch nicht heran.',
+
+  'scene.closeup.back': 'Zurück in den Raum',
+  'scene.closeup.found': 'Hier gefunden',
+  'scene.closeup.read': 'Hier lesen',
+  'scene.closeup.readHint': 'Tippen Sie auf die unterstrichene Zeile, um sie zu notieren.',
+  'scene.closeup.nothingMore': 'Sonst fällt Ihnen nichts auf.',
+  'scene.closeup.something': 'Hier ist etwas',
+  'scene.closeup.tapHere': 'Diese Stelle',
+  'scene.hint.closeupTap': 'Nichts ist markiert. Tippen Sie dorthin, wo etwas nicht stimmt.',
+  'scene.hint.closeupTapMarked': 'Das Bild. Tippen Sie auf eine markierte Stelle oder dorthin, wo sonst etwas nicht stimmt.',
+  'scene.msg.miss': 'Da ist nichts.',
+
+  'scene.empty': 'Hier gibt es nichts zu durchsuchen.',
+};
+
+export const sceneStrings: {
+  en: Record<SceneStringKey, string>;
+  tr: Record<SceneStringKey, string>;
+  de: Record<SceneStringKey, string>;
+} = { en, tr, de };
 
 /** Fill `{name}` placeholders. */
 export function fmt(s: string, vars: Record<string, string | number>): string {

@@ -1,14 +1,58 @@
 // SERVER-ONLY. Localisation: content strings are { en, tr }; the server sends one language only.
-import type { Locale, Text } from './types.ts';
+import type { CaseDefinition, Locale, Text } from './types.ts';
+import { S_DE } from './i18n.de.ts';
 
-export const LOCALES: Locale[] = ['en', 'tr'];
+export const LOCALES: Locale[] = ['en', 'tr', 'de'];
 
-/** Resolve a content string. Missing Turkish (draft content) falls back to English. */
+/** Resolve a content string. Missing Turkish (draft content) or German falls back to English. */
 export function tx(t: Text | undefined, locale: Locale): string {
   if (t === undefined) return '';
   if (typeof t === 'string') return t;
-  return (locale === 'tr' ? t.tr || t.en : t.en) ?? '';
+  return (locale === 'tr' ? t.tr || t.en : locale === 'de' ? t.de || t.en : t.en) ?? '';
 }
+
+// ───────────────────────────────────────────── W33: per-case content language
+// German arrived after most cases were written. A case is shown in German only when EVERY player-facing string in it
+// has `de`; otherwise the whole case is served in English (with the UI still German and a note "Akte nur auf
+// Englisch"), never a mix of German and English lines. Turkish and English are always complete (validated).
+
+const textObj = (x: unknown): x is { en: string; tr?: string; de?: string } =>
+  !!x && typeof x === 'object' && !Array.isArray(x) && typeof (x as { en?: unknown }).en === 'string' &&
+  Object.keys(x).every((k) => k === 'en' || k === 'tr' || k === 'de');
+
+/** Counts the content strings of a case and how many of them have German. */
+export function germanCoverage(root: unknown): { total: number; de: number } {
+  const seen = new Set<unknown>();
+  const out = { total: 0, de: 0 };
+  const walk = (x: unknown) => {
+    if (!x || typeof x !== 'object' || seen.has(x)) return;
+    seen.add(x);
+    if (textObj(x)) {
+      out.total++;
+      if (typeof x.de === 'string' && x.de.trim()) out.de++;
+      return;
+    }
+    for (const v of Object.values(x as Record<string, unknown>)) walk(v);
+  };
+  walk(root);
+  return out;
+}
+
+const caseLocales = new WeakMap<object, Locale[]>();
+/** The languages a case's content is complete in (cached per definition). */
+export function caseContentLocales(def: CaseDefinition): Locale[] {
+  let l = caseLocales.get(def);
+  if (!l) {
+    const c = germanCoverage(def);
+    l = c.total > 0 && c.de === c.total ? ['en', 'tr', 'de'] : ['en', 'tr'];
+    caseLocales.set(def, l);
+  }
+  return l;
+}
+
+/** The language a case's content is served in for a player who reads `locale`. */
+export const caseLocale = (def: CaseDefinition, locale: Locale): Locale =>
+  caseContentLocales(def).includes(locale) ? locale : 'en';
 
 export const txs = (list: Text[] | undefined, locale: Locale): string[] => (list ?? []).map((t) => tx(t, locale));
 
@@ -16,7 +60,7 @@ export const txs = (list: Text[] | undefined, locale: Locale): string[] => (list
 export function variants(t: Text | undefined): string[] {
   if (t === undefined) return [];
   if (typeof t === 'string') return [t];
-  return [t.en, t.tr].filter((x): x is string => !!x);
+  return [t.en, t.tr, t.de].filter((x): x is string => !!x);
 }
 
 /** Accept-Language → locale. Only the first language that we support counts. */
@@ -33,12 +77,12 @@ export function localeFromHeader(header: string | undefined | null): Locale | un
     .sort((a, b) => b.q - a.q || a.i - b.i);
   for (const r of ranked) {
     const base = r.tag.split('-')[0];
-    if (base === 'tr' || base === 'en') return base;
+    if (base === 'tr' || base === 'en' || base === 'de') return base;
   }
   return undefined;
 }
 
-export const isLocale = (v: unknown): v is Locale => v === 'en' || v === 'tr';
+export const isLocale = (v: unknown): v is Locale => v === 'en' || v === 'tr' || v === 'de';
 
 // ───────────────────────────────────────────── document markup
 // Evidence body lines may mark phrases that become facts when tapped:
@@ -228,6 +272,9 @@ export function durationText(minutes: number, locale: Locale): string {
   if (locale === 'tr') {
     if (h) parts.push(`${h} saat`);
     if (m || !h) parts.push(`${m} dakika`);
+  } else if (locale === 'de') {
+    if (h) parts.push(`${h} ${h === 1 ? 'Stunde' : 'Stunden'}`);
+    if (m || !h) parts.push(`${m} ${m === 1 ? 'Minute' : 'Minuten'}`);
   } else {
     if (h) parts.push(`${h} hour${h === 1 ? '' : 's'}`);
     if (m || !h) parts.push(`${m} minute${m === 1 ? '' : 's'}`);
@@ -236,7 +283,7 @@ export function durationText(minutes: number, locale: Locale): string {
 }
 
 export function sys(key: SysKey, locale: Locale, ...args: (string | number)[]): string {
-  let s: string = S[key][locale];
+  let s: string = locale === 'de' ? (S_DE[key] ?? S[key].en) : S[key][locale];
   args.forEach((a, i) => (s = s.replace(`{${i}}`, String(a))));
   return s;
 }

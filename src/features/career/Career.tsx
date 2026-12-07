@@ -30,7 +30,7 @@ import { chooseInk, useInk } from './ink';
 /** the green of a CLOSED stamp on paper (paper.tsx RubberStamp `green`) */
 const STAMP_GREEN = '#4F6B52';
 
-const dateOf = (ms: number, locale: string) => new Date(ms).toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-GB');
+const dateOf = (ms: number, locale: string) => new Date(ms).toLocaleDateString(locale === 'tr' ? 'tr-TR' : locale === 'de' ? 'de-DE' : 'en-GB');
 
 // ───────────────────────────────────────────────────────────── service record
 

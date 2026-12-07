@@ -7,7 +7,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } 
 import { router, useFocusEffect } from 'expo-router';
 import type { DailyEvent, DailyView } from '../../../shared/api';
 import { api, ApiFailure } from '../../api/client';
-import { fmtCountdown, useT, type Translate } from '../../i18n';
+import { fmtCountdown, quoted, useLocale, useT, type Translate } from '../../i18n';
 import { ErrorState, Eyebrow, Hint, Paper, Screen, T, TopBar } from '../../components/ui';
 import { PageSkeleton } from '../../components/Skeleton';
 import { InkStamp, StarPop, useReduceMotion } from '../../feel/juice';
@@ -29,6 +29,7 @@ type Item = { id: string; text: string; label?: string };
 
 export function DailyScreen() {
   const t = useT();
+  const locale = useLocale();
   const [view, setView] = useState<DailyView | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -121,7 +122,7 @@ export function DailyScreen() {
           <Rise delay={80} style={{ marginTop: space.xl }}>
             <Eyebrow style={s.eyebrow}>{t('daily.claim')}</Eyebrow>
             <View style={s.claim}>
-              <Text style={s.claimText}>“{view.case.suspect.claim}”</Text>
+              <Text style={s.claimText}>{quoted(view.case.suspect.claim, locale)}</Text>
               <T v="small" style={{ marginTop: space.sm }}>{view.case.suspect.name} · {view.case.suspect.role}</T>
             </View>
           </Rise>

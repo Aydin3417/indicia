@@ -159,7 +159,7 @@ export default function DeskRoom() {
           {room.activity.length === 0 ? <Text style={s.logText}>{t('desk.room.nothing')}</Text> : null}
           {room.activity.slice(0, 30).map((a, i) => (
             <View key={`${a.at}-${i}`} style={s.logRow}>
-              <Text style={s.logTime}>{new Date(a.at).toLocaleTimeString(view.locale === 'tr' ? 'tr-TR' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}</Text>
+              <Text style={s.logTime}>{new Date(a.at).toLocaleTimeString(view.locale === 'tr' ? 'tr-TR' : view.locale === 'de' ? 'de-DE' : 'en-GB', { hour: '2-digit', minute: '2-digit' })}</Text>
               <Text style={[s.logText, { flex: 1 }]}><Text style={{ fontFamily: font.monoMedium }}>{a.actor}</Text> {a.text}</Text>
             </View>
           ))}
