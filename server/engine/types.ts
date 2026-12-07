@@ -362,6 +362,11 @@ export interface CostTable {
   present: number;
   freeQuestion: number;
   wrongDeduction: number;
+  /**
+   * W37-A0 (A5): the first wrong filing of a given deduction question costs this instead of `wrongDeduction`;
+   * later wrong filings of the same question cost `wrongDeduction`. Absent: the engine uses 15.
+   */
+  wrongDeductionFirst?: number;
   hint: number;
   /** raising a topic inside an open interview (not in PLAN_V2's table; 0 by default) */
   openTopic: number;
@@ -446,6 +451,35 @@ export interface FactDef {
 export interface SuspectV2 {
   /** wrong presentations allowed per day, 3–5 (default 4) */
   patience?: number;
+  /**
+   * W37-A0 (A6, C5): conditional openings. When an interview starts (not a free resume), the first entry whose
+   * `requires` is met replaces the opening/return line, once per day; its `patience` delta (e.g. -1 when the suspect
+   * arrives with a lawyer) applies to that day's patience, never below 1. Typically keyed on a night-fork world fact.
+   */
+  openingIf?: OpeningIfDef[];
+}
+
+/** W37-A0: one conditional opening line of a suspect (see `SuspectV2.openingIf`). */
+export interface OpeningIfDef {
+  requires: Requirement;
+  line: Text;
+  /** change to that day's patience (minimum 1 after applying) */
+  patience?: number;
+}
+
+/**
+ * W37-A0 (A3, C4): a slip authored on a claim. Pressing the claim once the suspect's composure has reached `at` yields
+ * `line` (plus `facts`/`evidence`) once per run; `pressState()` reports `yes` while it is unclaimed and reachable.
+ */
+export interface SlipDef {
+  /** the composure stage at which pressing yields the slip (reached through this suspect's breaks) */
+  at: 'uneasy' | 'strained' | 'breaking';
+  /** the revealing line the suspect lets slip */
+  line: Text;
+  /** fact ids written to the notebook (optional second route, never required by the ideal path) */
+  facts?: string[];
+  /** evidence ids discovered */
+  evidence?: string[];
 }
 
 export interface TopicV2 {
@@ -477,6 +511,8 @@ export interface ClaimDef {
    * Optional: without it the span is found by matching the claim against the answer's sentences.
    */
   anchor?: Text;
+  /** W37-A0: a slip that pressing yields once the suspect is at a given composure stage (see `SlipDef`) */
+  slip?: SlipDef;
 }
 
 export interface PressDef {
