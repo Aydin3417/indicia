@@ -56,15 +56,17 @@ export function Transcript({ log, say, itemLabel, coop, you, hooks }: {
   }
   // W37-B (B1): a present the screen saw come back misaimed, before the log says so
   for (const [seqNo, mk] of hooks.marks ?? []) if (mk === 'misaimed' && !struck.has(seqNo)) struck.set(seqNo, 'misaimed');
+  // W37-QA: the newest reply is never folded behind "More" (an `openingIf` greeting on arrival is the day's news)
+  const newest = [...shown].reverse().find((m) => m.from === 'suspect')?.seq;
   return (
     <View style={{ gap: space.lg }}>
-      {shown.map((m) => <Line key={m.seq} m={m} say={say} itemLabel={itemLabel} animate={m.seq > (firstSeq.current ?? -1)} coop={coop} you={you} hooks={hooks} result={struck.get(m.seq) ?? m.outcome} />)}
+      {shown.map((m) => <Line key={m.seq} m={m} say={say} itemLabel={itemLabel} animate={m.seq > (firstSeq.current ?? -1)} open={m.seq === newest} coop={coop} you={you} hooks={hooks} result={struck.get(m.seq) ?? m.outcome} />)}
     </View>
   );
 }
 
-function Line({ m, say, itemLabel, animate, coop, hooks, result }: {
-  m: InterviewLineView; say: Say; itemLabel: (id: string) => string; animate: boolean; coop: boolean; you?: string; hooks: ClaimHooks;
+function Line({ m, say, itemLabel, animate, open, coop, hooks, result }: {
+  m: InterviewLineView; say: Say; itemLabel: (id: string) => string; animate: boolean; open?: boolean; coop: boolean; you?: string; hooks: ClaimHooks;
   /** what came of this line (for a present: the reply's break or caught) */
   result?: string;
 }) {
@@ -131,7 +133,7 @@ function Line({ m, say, itemLabel, animate, coop, hooks, result }: {
     <Animated.View entering={answerEntering} style={[s.suspect, { borderLeftColor: tone }]}>
       {m.emotion ? <Text style={s.emotion}>{say(`interview.emotion.${m.emotion}` as never)}</Text> : null}
       {hasClaims ? <Answer m={m} hooks={hooks} say={say} /> : (
-        <Clamp text={m.text} style={s.suspectText} fontSize={17} more={say('interview.more')} less={say('interview.less')} selectable initiallyOpen={animate} />
+        <Clamp text={m.text} style={s.suspectText} fontSize={17} more={say('interview.more')} less={say('interview.less')} selectable initiallyOpen={animate || open} />
       )}
       {slip ? <MarginNote label={say('interview.slip', { time: m.at.label })} tint={color.amber} animate={animate} delay={420} align="left" testID="interview-slip" /> : null}
     </Animated.View>

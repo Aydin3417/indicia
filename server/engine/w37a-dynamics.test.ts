@@ -226,8 +226,11 @@ test('A3c: composure never rises; a tone never opens a locked topic; without a t
   }
   // no tone: an aggressive classification is taken as firm, an empathetic one as gentle
   const p = s.interviews.jonas.patience;
+  const before = st.suspects.jonas.stress;
   assert.equal(A.ask(ctx(), 'jonas', 'YOU ARE LYING!!!', cls([], 'aggressive')).tone, 'firm');
-  assert.equal(s.interviews.jonas.patience, p - 1);
+  // W37-QA: an older client (no tone in the body) never offered "Press hard": stress yes, but no pip for a miss
+  assert.equal(s.interviews.jonas.patience, p);
+  assert.equal(st.suspects.jonas.stress, Math.min(100, before + A.FIRM_STRESS));
   assert.equal(A.ask(ctx(), 'jonas', 'Sorry for your loss.', cls([], 'empathetic')).tone, 'gentle');
   assert.equal(A.ask(ctx(), 'jonas', 'Hm.', cls([])).tone, 'neutral');
 });

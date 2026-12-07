@@ -860,8 +860,10 @@ export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classificati
   }
   const extra = (): Partial<V2Event> => ({ tone, patience: iv.patience, ...(patienceDelta ? { patienceDelta } : {}) });
   /** a firm question that got nowhere: one pip; the last one shuts the door for today */
+  // W37-QA: only a firm tone the player chose ("Press hard", with its risk spelled out) costs a pip. A client that sends
+  // no tone (an older build) never offered that choice, so a shouty question it sends adds stress but no pip loss.
   const firmMiss = (ev: V2Event): V2Event => {
-    if (tone !== 'firm') return { ...ev, ...extra() };
+    if (tone !== 'firm' || asked !== 'firm') return { ...ev, ...extra() };
     iv.patience -= 1;
     patienceDelta = -1;
     if (iv.patience <= 0) {
@@ -1620,6 +1622,8 @@ export function resultView(ctx: Ctx, locale: Locale): NonNullable<V2Event['resul
     minutesLeft: totalBudget(v2, s) - elapsedOf(v2, s),
     debrief: buildDebrief(ctx.def, ctx.st, f.closedAt ?? ctx.now, locale),
     ...(rewindAvailable(ctx.st) ? { rewind: rewindAvailable(ctx.st)! } : {}),
+    // W37-QA: say why the Proof star is off when the numbers alone would have earned it
+    ...(s.rewound ? { rewound: true as const } : {}),
   };
 }
 

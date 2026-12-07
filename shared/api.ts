@@ -770,6 +770,8 @@ export interface V2Result {
    * `POST v2/rewind` restores the start of `day`; that run cannot earn the Proof star.
    */
   rewind?: { day: number };
+  /** W37-QA: this run was reopened from a morning (A8), so it could not earn the Proof star */
+  rewound?: true;
 }
 
 export interface FinaleView {

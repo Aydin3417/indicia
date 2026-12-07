@@ -97,6 +97,8 @@ test('A8: a rewound run that plays the case right confesses without the Proof st
   assert.equal(f.outcome, 'confession');
   assert.equal(f.stars!.proof, false, 'a rewound run cannot earn Proof');
   assert.equal(f.stars!.truth, true);
+  // W37-QA: the verdict can say why the star is off (the numbers alone would have earned it)
+  assert.equal(A.resultView(ctx(), 'en').rewound, true);
   assert.equal(A.rewindAvailable(r.st), undefined);
   assert.equal(careerFacts(r.st)!.outcome, 'confession');
   const sum = summarize({ id: 'x', userId: 'u', members: ['u'], caseId: kessler.id, updatedAt: 1, lastSeen: 1, state: r.st });
