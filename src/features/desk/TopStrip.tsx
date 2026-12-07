@@ -5,15 +5,17 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming, FadeOutUp, FadeIn } from 'react-native-reanimated';
+import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming, FadeOutUp, FadeIn } from 'react-native-reanimated';
 import { useReduceMotion } from '../../feel/juice';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { InvestigationView } from '../../../shared/api';
 import { tap } from '../../components/ui';
 import { fmtMinutes, fmtMinutesCompact, useT } from '../../i18n';
 import { stripFit, type StripFit } from './stripFit';
-import { useFeelCue } from '../../feel';
-import { useStageFree } from '../../feel/stage';
+import { haptic, useFeelCue } from '../../feel';
+import { playSound } from '../../sound';
+import { isStageFree, useStageFree } from '../../feel/stage';
+import { lastHour, quarterTicks, STAR_SETTLE_MS } from './clockFeel';
 import { useDesk } from '../../state/desk';
 import { useChrome } from './chrome';
 import { starChipParts } from './starChip';
@@ -37,6 +39,10 @@ export function TopStrip({ view }: { view: InvestigationView }) {
     scale.value = withSequence(withTiming(1.14, { duration: 140 }), withTiming(1, { duration: 260 }));
     setSpent({ cost: cue.event?.cost ?? 0, seq: cue.seq });
     setTimeout(() => setSpent((s) => (s?.seq === cue.seq ? null : s)), 1400);
+    // W37-D4: in the last hour of the day, time spent is heard: one clock tick per quarter hour of a spend over 15 min
+    // (the feel layer already ticked once; these are the rest), each with a detent under the thumb
+    const extra = quarterTicks(cue.event?.cost ?? 0, view.clock.remainingToday, view.phase === 'investigating');
+    for (let i = 0; i < extra; i++) setTimeout(() => { playSound('tick'); haptic('select'); }, 300 + i * 190);
   });
   const timeStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
 
@@ -76,8 +82,15 @@ export function TopStrip({ view }: { view: InvestigationView }) {
   // Once up it stays up until "got it", even if another moment claims the stage meanwhile.
   const [starShown, setStarShown] = useState(false);
   const starDue = prefsReady && !starTaught && starTime && view.clock.clockStar?.state === 'open' && phase === 'investigating';
-  useEffect(() => { if (starDue && stageFree) setStarShown(true); }, [starDue, stageFree]);
-  const teachStar = starDue && (stageFree || starShown);
+  // W37-D4 (J-1, [07]): queued on the stage. The confirmed view arrives a moment before the stamp claims the stage, so
+  // "free right now" let the banner in on top of CONFIRMED. It now waits until the stage has stayed free for 3 s after
+  // the star became due (and after any stamp, break or verdict), then checks once more.
+  useEffect(() => {
+    if (!starDue || !stageFree || starShown) return;
+    const id = setTimeout(() => { if (isStageFree()) setStarShown(true); }, STAR_SETTLE_MS);
+    return () => clearTimeout(id);
+  }, [starDue, stageFree, starShown]);
+  const teachStar = starDue && starShown;
   const learnStar = () => { tap(); usePrefs.getState().markCoached('clockStar'); setStarOpen(false); };
   useEffect(() => {
     if (!starOpen) return;
@@ -104,6 +117,8 @@ export function TopStrip({ view }: { view: InvestigationView }) {
   const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : fmtMinutesCompact(t, clock.remainingToday);
 
   const nowMin = toMinutes(clock.timeLabel);
+  // W37-D4 (C-4): the last hour of a working day reads as pressure, not as a number
+  const late = lastHour(clock.remainingToday, phase === 'investigating' && !dayOver);
   const dayMinutes = clock.minutesPerDay || 480;
   return (
     <View style={[s.wrap, { paddingTop: inset.top + (collapsed ? 4 : 6), paddingBottom: collapsed ? 5 : space.sm + 1 }]} testID="desk-strip">
@@ -112,7 +127,7 @@ export function TopStrip({ view }: { view: InvestigationView }) {
       <View style={[s.row, { height: collapsed ? 34 : 44 }]}>
         <Pressable
           onPress={onClock}
-          style={({ pressed }) => [s.clock, dayOver && s.clockOver, { opacity: pressed ? 0.8 : 1 }]}
+          style={({ pressed }) => [s.clock, dayOver && s.clockOver, late && s.clockLate, { opacity: pressed ? 0.8 : 1 }]}
           accessibilityRole="button"
           accessibilityLabel={t('desk.strip.a11yClock', { d: clock.day, n: clock.days, time: clock.timeLabel, left: fmtMinutes(t, clock.remainingToday) })}
           testID="strip-clock"
@@ -125,12 +140,12 @@ export function TopStrip({ view }: { view: InvestigationView }) {
             </Animated.View>
           </View>
           <View style={{ flex: 1, minWidth: 0 }} onLayout={(e) => setRoom(Math.round(e.nativeEvent.layout.width))}>
-            <Text style={[s.left, dayOver && { color: color.text }]} numberOfLines={1}>{leftText}</Text>
+            <Text style={[s.left, dayOver && { color: color.text }, late && { color: '#F0A49A' }]} numberOfLines={1}>{leftText}</Text>
             {/* the text's own width, off-flow and unseen: what the row would need to show it whole */}
             <View style={s.measure} pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <Text style={[s.left, { alignSelf: 'flex-start' }]} numberOfLines={1} onLayout={(e) => setNeed(Math.ceil(e.nativeEvent.layout.width))}>{leftText}</Text>
             </View>
-            {collapsed ? null : <DayRule frac={frac} hours={Math.round(dayMinutes / 60)} />}
+            {collapsed ? null : <DayRule frac={frac} hours={Math.round(dayMinutes / 60)} late={late} />}
           </View>
           {spent && spent.cost > 0 ? (
             <Animated.Text key={spent.seq} entering={FadeIn.duration(120)} exiting={FadeOutUp.duration(400)} style={s.spent}>
@@ -211,12 +226,25 @@ function Unfold({ children }: { children: ReactNode }) {
 }
 
 /** The working day as a ruled strip: an hour tick per hour, the spent part shaded in graphite, a pencil tick at now. */
-function DayRule({ frac, hours }: { frac: number; hours: number }) {
+function DayRule({ frac, hours, late }: { frac: number; hours: number; late?: boolean }) {
   const used = 1 - Math.max(0, Math.min(1, frac));
   const low = frac < 0.2;
+  // W37-D4: the last hour: a red wash over the rule that breathes (reduced motion: steady red)
+  const reduce = useReduceMotion();
+  const glow = useSharedValue(0);
+  useEffect(() => {
+    cancelAnimation(glow);
+    if (!late) { glow.value = 0; return; }
+    if (reduce) { glow.value = 0.85; return; }
+    glow.value = 0.35;
+    glow.value = withRepeat(withTiming(1, { duration: 900, easing: Easing.inOut(Easing.sin) }), -1, true);
+    return () => cancelAnimation(glow);
+  }, [late, reduce, glow]);
+  const glowSt = useAnimatedStyle(() => ({ opacity: glow.value }));
   return (
     <View style={s.rule}>
       <View style={[s.ruleUsed, { width: `${used * 100}%` }]} />
+      {late ? <Animated.View pointerEvents="none" style={[s.ruleLate, glowSt]} testID="strip-last-hour" /> : null}
       {Array.from({ length: Math.max(1, hours) - 1 }, (_, i) => (
         <View key={i} style={[s.ruleTick, { left: `${((i + 1) / Math.max(1, hours)) * 100}%` }]} />
       ))}
@@ -324,6 +352,8 @@ const s = StyleSheet.create({
   day: { fontFamily: font.mono, fontSize: 8.5, letterSpacing: 1, color: M.brass, textTransform: 'uppercase', marginBottom: 1 },
   rule: { height: 6, marginTop: 5, backgroundColor: '#D9D0BA', borderRadius: 1, overflow: 'hidden' },
   ruleUsed: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: 'rgba(75,73,67,0.45)' },
+  ruleLate: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: 'rgba(196,72,64,0.7)' },
+  clockLate: { borderColor: '#8A3A36' },
   ruleTick: { position: 'absolute', top: 0, width: StyleSheet.hairlineWidth, height: 3, backgroundColor: '#5A5448' },
   pencil: { position: 'absolute', top: -1, width: 2, height: 8, marginLeft: -1, backgroundColor: '#2B2925', transform: [{ rotate: '8deg' }] },
   left: { fontFamily: font.sans, fontSize: 11.5, color: '#CFC3AE' },

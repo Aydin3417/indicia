@@ -70,6 +70,12 @@ const en = {
   'deduction.plateWon': 'enough for the proof star, if the confrontation holds',
   'deduction.holdHint': 'Hold the stamp down to file',
   'deduction.tableHint': 'Takes the card back so you can choose again',
+  // W37-D1/D2: spent cards in the hand; partial confirmation and the next miss's cost
+  'deduction.spent': 'used',
+  'deduction.holds': '{right} of {of} hold',
+  'deduction.holdsBody': 'The rest doesn’t. Change what doesn’t hold and file again.',
+  'deduction.heldLast': 'last time {right} of {of} held',
+  'deduction.nextMiss': 'Next miss on this question: −{cost}',
 };
 
 const tr: Record<keyof typeof en, string> = {
@@ -140,6 +146,11 @@ const tr: Record<keyof typeof en, string> = {
   'deduction.plateWon': 'kanıt yıldızına yeter, yüzleşme de tutarsa',
   'deduction.holdHint': 'Dosyalamak için damgayı basılı tut',
   'deduction.tableHint': 'Kartı geri alır, yeniden seçersin',
+  'deduction.spent': 'kullanıldı',
+  'deduction.holds': '{of} boşluktan {right} tanesi tutuyor',
+  'deduction.holdsBody': 'Gerisi tutmuyor. Tutmayanı değiştir, yeniden dosyala.',
+  'deduction.heldLast': 'son seferde {of} boşluktan {right} tanesi tuttu',
+  'deduction.nextMiss': 'Bu soruda bir sonraki yanlış: −{cost}',
 };
 
 const de: Record<keyof typeof en, string> = {
@@ -210,6 +221,11 @@ const de: Record<keyof typeof en, string> = {
   'deduction.plateWon': 'genug für den Beweis-Stern, wenn die Gegenüberstellung hält',
   'deduction.holdHint': 'Stempel gedrückt halten zum Vorlegen',
   'deduction.tableHint': 'Nimmt die Karte zurück, damit Sie neu wählen können',
+  'deduction.spent': 'verwendet',
+  'deduction.holds': '{right} von {of} halten',
+  'deduction.holdsBody': 'Der Rest nicht. Ändern Sie, was nicht hält, und legen Sie es erneut vor.',
+  'deduction.heldLast': 'zuletzt hielten {right} von {of}',
+  'deduction.nextMiss': 'Nächster Fehlversuch bei dieser Frage: −{cost}',
 };
 
 export const strings = { en, tr, de };

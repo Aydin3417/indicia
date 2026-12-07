@@ -12,6 +12,7 @@ import { useReduceMotion } from '../../feel/juice';
 import { color, font } from '../../theme/tokens';
 import { labelFor, tokenize } from './chips';
 import { feel, type AnyChip } from './kit';
+import { PinMark } from '../notebook/Paper';
 
 /** a no-break space: a blank's line never splits from its pencilled hint */
 const NB = ' ';
@@ -100,7 +101,7 @@ export function InkLink({ label, onPress, strong, style }: { label: string; onPr
  * One candidate in the hand: an index card (paper, a red head rule) with the finding or name written on it. `n`
  * fans the hand a little (alternate tilt); `used` greys it (already in a blank); `lifted` is while it is dragged.
  */
-export function HandCard({ chip, n, used, compact, lifted }: { chip: AnyChip; n: number; used?: boolean; compact?: boolean; lifted?: boolean }) {
+export function HandCard({ chip, n, used, compact, lifted, pinned, spent }: { chip: AnyChip; n: number; used?: boolean; compact?: boolean; lifted?: boolean; pinned?: boolean; spent?: string }) {
   const reduce = useReduceMotion();
   const lift = useSharedValue(0);
   useEffect(() => { lift.value = reduce ? (lifted ? 1 : 0) : withSpring(lifted ? 1 : 0, { damping: 14, stiffness: 240 }); }, [lifted, lift, reduce]);
@@ -110,8 +111,11 @@ export function HandCard({ chip, n, used, compact, lifted }: { chip: AnyChip; n:
     : chip.type === 'evidence' && evidenceArt(chip.id) ? <Image source={evidenceArt(chip.id)!.src} style={c.thumb} resizeMode="cover" />
       : null;
   return (
-    <Animated.View style={[c.hand, compact && c.handCompact, used && { opacity: 0.42 }, lifted && c.handLifted, st]}>
+    <Animated.View style={[c.hand, compact && c.handCompact, spent && !pinned && { opacity: 0.66 }, used && { opacity: 0.42 }, lifted && c.handLifted, st]}>
       {!compact ? <View style={c.handRule} /> : null}
+      {/* W37-D1: the player's pin, and a pencilled "used" on a card that already did its work elsewhere */}
+      {pinned ? <View style={c.handPin} pointerEvents="none"><PinMark size={15} /></View> : null}
+      {spent ? <Text style={c.handSpent}>✓ {spent}</Text> : null}
       <View style={c.handRow}>
         {face}
         <Text style={[c.handText, compact && c.handTextCompact, chip.type === 'time' && { fontFamily: font.monoMedium, fontSize: 15 }]} numberOfLines={compact ? 1 : 4}>{chip.label}</Text>
@@ -169,6 +173,8 @@ const c = StyleSheet.create({
   handLifted: { shadowOpacity: 0.7, shadowRadius: 12, shadowOffset: { width: 0, height: 10 }, elevation: 9, borderColor: color.amber },
   handRule: { position: 'absolute', left: 0, right: 0, top: 6, height: 1, backgroundColor: card.head, opacity: 0.6 },
   handRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  handPin: { position: 'absolute', right: 4, top: -5, zIndex: 2 },
+  handSpent: { fontFamily: font.serifItalic, fontSize: 12, color: card.pencil, marginBottom: 2 },
   handText: { flexShrink: 1, fontFamily: font.serif, fontSize: 15.5, lineHeight: 21, color: color.ink },
   handTextCompact: { fontFamily: font.serifBold, fontSize: 15.5 },
   thumb: { width: 30, height: 30, borderRadius: 2, backgroundColor: color.paper },

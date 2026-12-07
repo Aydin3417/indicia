@@ -77,6 +77,19 @@ const en = {
   'notebook.lh.financial': 'Financial record',
   'notebook.lh.footage': 'Footage log',
   'notebook.lh.photo': 'Photograph',
+  // W37-D1: pins, used, the unused filter
+  'notebook.pinned': 'Pinned',
+  'notebook.pin': 'Pin to the top',
+  'notebook.unpin': 'Unpin',
+  'notebook.pinnedA11y': 'Pinned',
+  'notebook.pinHint': 'Hold a line to pin it to the top.',
+  'notebook.used': 'used',
+  'notebook.usedA11y': 'Already used',
+  'notebook.show': 'Show',
+  'notebook.filter.all': 'All',
+  'notebook.filter.unused': 'Unused ({n})',
+  'notebook.drawerUnused': 'Unused',
+  'notebook.noUnused': 'Everything here has done its work. Keep digging.',
 };
 
 const tr: Record<keyof typeof en, string> = {
@@ -155,6 +168,18 @@ const tr: Record<keyof typeof en, string> = {
   'notebook.lh.financial': 'Mali kayıt',
   'notebook.lh.footage': 'Görüntü kaydı dökümü',
   'notebook.lh.photo': 'Fotoğraf',
+  'notebook.pinned': 'İğnelenenler',
+  'notebook.pin': 'En üste iğnele',
+  'notebook.unpin': 'İğneyi çıkar',
+  'notebook.pinnedA11y': 'İğnelendi',
+  'notebook.pinHint': 'Bir satırı basılı tut, en üste iğnelensin.',
+  'notebook.used': 'kullanıldı',
+  'notebook.usedA11y': 'Zaten kullanıldı',
+  'notebook.show': 'Göster',
+  'notebook.filter.all': 'Hepsi',
+  'notebook.filter.unused': 'Kullanılmayan ({n})',
+  'notebook.drawerUnused': 'Kullanılmayan',
+  'notebook.noUnused': 'Buradakilerin hepsi işini gördü. Aramayı sürdür.',
 };
 
 const de: Record<keyof typeof en, string> = {
@@ -233,6 +258,18 @@ const de: Record<keyof typeof en, string> = {
   'notebook.lh.financial': 'Finanzunterlage',
   'notebook.lh.footage': 'Videoprotokoll',
   'notebook.lh.photo': 'Lichtbild',
+  'notebook.pinned': 'Angepinnt',
+  'notebook.pin': 'Oben anpinnen',
+  'notebook.unpin': 'Lösen',
+  'notebook.pinnedA11y': 'Angepinnt',
+  'notebook.pinHint': 'Halten Sie eine Zeile gedrückt, um sie oben anzupinnen.',
+  'notebook.used': 'verwendet',
+  'notebook.usedA11y': 'Bereits verwendet',
+  'notebook.show': 'Zeigen',
+  'notebook.filter.all': 'Alle',
+  'notebook.filter.unused': 'Unbenutzt ({n})',
+  'notebook.drawerUnused': 'Unbenutzt',
+  'notebook.noUnused': 'Alles hier hat seinen Dienst getan. Graben Sie weiter.',
 };
 
 export const strings = { en, tr, de };

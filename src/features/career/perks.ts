@@ -66,5 +66,18 @@ export function trophyOrder(list: readonly CommendationView[]): CommendationView
   return [...earned, ...open, ...sealed];
 }
 
+/**
+ * W37-D6 (A7): the best run's clue and lie tally, Obra Dinn's "fates" counter for a case ("Clues 13/27 · Lies 1/7").
+ * Absent on servers that do not send it yet, and for a case with nothing to count. `complete` when both are full.
+ */
+export function replayTally(r: Pick<CaseRecordView, 'clues' | 'liesOf'>): { clues?: { found: number; total: number }; lies?: { found: number; total: number }; complete: boolean } | null {
+  const ok = (x?: { found: number; total: number }) => (x && x.total > 0 ? { found: Math.min(x.found, x.total), total: x.total } : undefined);
+  const clues = ok(r.clues);
+  const lies = ok(r.liesOf);
+  if (!clues && !lies) return null;
+  const full = (x?: { found: number; total: number }) => !x || x.found >= x.total;
+  return { ...(clues ? { clues } : {}), ...(lies ? { lies } : {}), complete: full(clues) && full(lies) };
+}
+
 /** Whether a "Reopen in Detective mode" challenge makes sense: closed, never won in Detective, nothing open. */
 export const offerDetective = (r: Pick<CaseRecordView, 'detective' | 'openSessionId'>) => !r.detective && !r.openSessionId;

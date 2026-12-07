@@ -5,7 +5,7 @@
 import { useEffect, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming, Easing } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { textureArt } from '../../art';
 import { useReduceMotion } from '../../feel/juice';
 import { color, font } from '../../theme/tokens';
@@ -156,6 +156,40 @@ export function PencilChoice({ label, on, onPress }: { label: string; on: boolea
       {on ? <View style={p.ring} pointerEvents="none" /> : null}
       <Text style={[p.choiceText, on && { color: sheet.ink, fontFamily: font.serifBold }]}>{label}</Text>
     </Pressable>
+  );
+}
+
+/**
+ * W37-D1: a map pin pushed into the page: a red bead head over a short steel point, drawn (no art asset). `pop` plays a
+ * small press-in when it has just been set (none with reduce motion).
+ */
+export function PinMark({ size = 14, pop = false }: { size?: number; pop?: boolean }) {
+  const reduce = useReduceMotion();
+  const k = useSharedValue(pop && !reduce ? 0 : 1);
+  useEffect(() => {
+    if (pop && !reduce) k.value = withTiming(1, { duration: 220, easing: Easing.out(Easing.back(2.2)) });
+  }, [pop, reduce, k]);
+  const st = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - k.value) * -5 }, { scale: 0.7 + k.value * 0.3 }], opacity: 0.4 + k.value * 0.6 }));
+  return (
+    <Animated.View style={[{ width: size, height: size }, st]} pointerEvents="none">
+      <Svg width={size} height={size} viewBox="0 0 14 14">
+        <Path d="M7 7.2 L9.6 12.8" stroke="#6E6A62" strokeWidth={1.2} strokeLinecap="round" />
+        <Circle cx={6.2} cy={5.6} r={4.3} fill="#A8322F" />
+        <Circle cx={4.9} cy={4.2} r={1.3} fill="rgba(255,220,210,0.75)" />
+      </Svg>
+    </Animated.View>
+  );
+}
+
+/** W37-D1: "spent" in the margin: a pencilled check through a small ring (already used to break a claim or prove a deduction). */
+export function UsedMark({ size = 13 }: { size?: number }) {
+  return (
+    <View style={{ width: size, height: size }} pointerEvents="none">
+      <Svg width={size} height={size} viewBox="0 0 13 13">
+        <Circle cx={6.5} cy={6.5} r={5.4} stroke={sheet.pencil} strokeWidth={0.9} fill="none" opacity={0.8} />
+        <Path d="M3.9 6.7 L5.8 8.6 L9.3 4.4" stroke={sheet.pencil} strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      </Svg>
+    </View>
   );
 }
 

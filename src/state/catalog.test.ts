@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hqHeading, keepTogether, libraryOrder, newCaseId, nextCase, paywallHero } from './catalog.ts';
+import { curveOrder, hqHeading, keepTogether, libraryOrder, newCaseId, nextCase, paywallHero } from './catalog.ts';
 
 const cases = [
   { id: 'kessler', tier: 'free' },
@@ -99,4 +99,50 @@ test('next case: nothing new left → the cold case if open, else the weakest ca
   assert.deepEqual(nextCase(done(2), { plus: true }), { kind: 'replay', id: 'kessler' }); // the tutorial is not a replay
   assert.equal(nextCase(done(3), { plus: true }), null);
   assert.equal(nextCase(null, { plus: true }), null);
+});
+
+// ── W37-D6: the difficulty curve (audit K-1)
+const real = (plus: boolean, played: Record<string, Partial<E>> = {}): never[] =>
+  ([
+    { id: 'kessler', tier: 'free', difficulty: 'intermediate', durationMinutes: [60, 100] },
+    { id: 'first-watch', tier: 'free', tutorial: true, difficulty: 'beginner', durationMinutes: [8, 15] },
+    { id: 'fennick', tier: 'plus', difficulty: 'intermediate', durationMinutes: [50, 80] },
+    { id: 'voicemail', tier: 'plus', difficulty: 'advanced', durationMinutes: [45, 70] },
+    { id: 'meteorite', tier: 'plus', difficulty: 'advanced', durationMinutes: [50, 80] },
+    { id: 'nordbad', tier: 'free', difficulty: 'intermediate', durationMinutes: [30, 50] },
+    { id: 'skarvoy', tier: 'plus', difficulty: 'expert', durationMinutes: [60, 90] },
+    { id: 'reperbanen', tier: 'plus', difficulty: 'advanced', durationMinutes: [45, 70] },
+    { id: 'kaigata', tier: 'plus', difficulty: 'advanced', durationMinutes: [45, 70] },
+  ] as (E & { difficulty: string; durationMinutes: [number, number] })[]).map((c) => ({ ...c, locked: c.tier === 'plus' && !plus, ...played[c.id] })) as never[];
+
+test('curve: after the tutorial a free player gets Nordbad (the gentler bridge), then Kessler', () => {
+  assert.deepEqual(nextCase(real(false, { 'first-watch': closed() }), { plus: false, after: 'first-watch' }), { kind: 'case', id: 'nordbad' });
+  assert.deepEqual(nextCase(real(false, { 'first-watch': closed(), nordbad: closed() }), { plus: false, after: 'nordbad' }), { kind: 'case', id: 'kessler' });
+});
+
+test('curve: a Plus player after the tutorial is offered an intermediate case, not the newest advanced one', () => {
+  const pick = nextCase(real(true, { 'first-watch': closed() }), { plus: true, after: 'first-watch' });
+  assert.equal(pick?.kind, 'case');
+  const diff = (real(true) as { id: string; difficulty: string }[]).find((c) => c.id === (pick as { id: string }).id)?.difficulty;
+  assert.equal(diff, 'intermediate');
+  // and on HQ with a fresh catalogue
+  assert.deepEqual(nextCase(real(true, { 'first-watch': closed() }), { plus: true }), pick);
+});
+
+test('curve: after three closed real cases today’s rule returns (Plus: the newest Plus case)', () => {
+  const three = real(true, { 'first-watch': closed(), nordbad: closed(), kessler: closed(), fennick: closed() });
+  assert.deepEqual(nextCase(three, { plus: true }), { kind: 'case', id: 'kaigata' });
+  // two closed: still on the curve (the gentlest left is an advanced case, the shortest of them, catalogue order on a tie)
+  const two = real(true, { 'first-watch': closed(), nordbad: closed(), kessler: closed() });
+  assert.deepEqual(nextCase(two, { plus: true }), { kind: 'case', id: 'fennick' });
+});
+
+test('curve: never offers a locked case, and an open investigation still comes first', () => {
+  assert.deepEqual(nextCase(real(false, { 'first-watch': closed(), nordbad: closed(), kessler: closed() }), { plus: false }), { kind: 'teaser', id: 'kaigata' });
+  assert.deepEqual(nextCase(real(true, { 'first-watch': closed(), kaigata: active(4) }), { plus: true }), { kind: 'resume', id: 'kaigata' });
+});
+
+test('curve order: difficulty, then length, then the order given; unknown difficulty last', () => {
+  const xs = [{ id: 'a', tier: 'free' }, { id: 'b', tier: 'free', difficulty: 'advanced' }, { id: 'c', tier: 'free', difficulty: 'intermediate', durationMinutes: [60, 90] }, { id: 'd', tier: 'free', difficulty: 'intermediate', durationMinutes: [30, 40] }] as never[];
+  assert.deepEqual(curveOrder(xs).map((x: { id: string }) => x.id), ['d', 'c', 'b', 'a']);
 });
