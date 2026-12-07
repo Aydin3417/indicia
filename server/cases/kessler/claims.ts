@@ -189,12 +189,13 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
       },
       't-copy': {
         // the label names the copy: it stays hidden until the player has found out about it
-        v2: { chips: ['ev-copyreport', 'f-copy-jf', 'f-is-copy', 'ev-workbook'] },
+        // W37-C (C6): once Jonas has told you about the 22:43 call (f-jonas-told), a follow-up about the copy is in scope
+        v2: { chips: ['ev-copyreport', 'f-copy-jf', 'f-is-copy', 'ev-workbook', 'f-jonas-told'] },
         claims: {
           0: [{
             id: 'c-jonas-studies', text: L('I make study copies. A copy isn’t a crime.', 'Çalışma kopyaları yaparım. Kopya suç değil.', 'Ich mache Studienkopien. Eine Kopie ist kein Verbrechen.'),
             press: { line: L('You learn the wood by copying it. Every maker does. (He looks at the window, not at you.)', 'Ahşabı kopyalayarak öğrenirsin. Her usta yapar. (Sana değil, pencereye bakar.)', 'Die Maserung lernt man, indem man sie kopiert. Jeder Geigenbauer macht das. (Er sieht zum Fenster, nicht zu Ihnen.)') },
-            breaks: [{ by: ['f-copy-jf', 'f-note-jf', 'f-call-jonas', 'f-leo-copy', 'ev-copyreport', 'ev-calllog'] }],
+            breaks: [{ by: ['f-copy-jf', 'f-note-jf', 'f-call-jonas', 'f-jonas-told', 'f-leo-copy', 'ev-copyreport', 'ev-calllog'] }],
           }],
           1: [{
             id: 'c-jonas-forclara', text: L('Clara commissioned the copy: €8,000 cash, delivered 12 July.', 'Kopyayı Clara ısmarladı: 8.000 € nakit, 12 Temmuz’da teslim.', 'Clara hat die Kopie bestellt: 8.000 € bar, geliefert am 12. Juli.'), facts: ['f-jonas-ck'],

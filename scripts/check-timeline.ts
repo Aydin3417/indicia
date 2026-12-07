@@ -22,12 +22,12 @@ const LIST = process.argv.includes('--list');
 /** path fragments (case id + path) whose time mismatch is deliberate; each with a reason */
 const ALLOW: Record<string, string> = {
   'kessler-workshop:fact f-thump-2320': 'the thump is "just after the 23:15 news began"; the time chip is 23:20',
-  'skarnes-point:suspects[1].topics[0].tiers[1].claims[1].press.line': '"one and a bit" is beers, not a time',
+  'skarnes-point:suspects[0].topics[0].tiers[1].claims[1].press.line': '"one and a bit" is beers, not a time',
   'nordbad-pier:v2.deductions[6].confirmText': '"an hour after the last snowflake" (EN) = "son kar tanesinden bir saat sonra"',
   'nordbad-pier:v2.nightEvents[2].text': '"more snow from noon" = "öğleden sonra yine kar"',
   'skarvoy-station:evidence[22].body[2]': 'the Turkish log line repeats the 112 call time in its own column',
   'skarvoy-station:v2.nightEvents[0].text': '"since this afternoon" = "öğleden beri"',
-  'reperbanen-post:suspects[1].opening': '"beating him at twelve" is an age',
+  'reperbanen-post:suspects[0].opening': '"beating him at twelve" is an age',
   'reperbanen-post:suspects[3].topics[0].tiers[1].claims[1].anchor': 'the English anchor leaves out the hour, the line names it just before',
   'cold#5 cc-no-card:explanation': '"six minutes after the cigarettes" is measured from an event, not a clock time',
   'cold#10 cc-coast-path:explanation': '"from twenty to nine to ten to nine" is two times in a row, read as ranges by the parser',
@@ -35,8 +35,8 @@ const ALLOW: Record<string, string> = {
 
 /** W33: deliberate EN/DE differences, each with a reason */
 const ALLOW_DE: Record<string, string> = {
-  'kessler-workshop:suspects[0].topics[0].tiers[1].claims[0].caught': 'EN "twenty-three minutes past" leaves the hour to the printout; German names it (dreiundzwanzig nach elf)',
-  'kessler-workshop:suspects[0].topics[0].tiers[2].claims[0].caught': 'EN reads the log as "twenty-three thirty-eight" (not parsed); DE "Dreiundzwanzig Uhr achtunddreißig" is the same 23:38',
+  'kessler-workshop:suspects[2].topics[0].tiers[1].claims[0].caught': 'EN "twenty-three minutes past" leaves the hour to the printout; German names it (dreiundzwanzig nach elf)',
+  'kessler-workshop:suspects[2].topics[0].tiers[2].claims[0].caught': 'EN reads the log as "twenty-three thirty-eight" (not parsed); DE "Dreiundzwanzig Uhr achtunddreißig" is the same 23:38',
   'kessler-workshop:v2.nightEvents[0].choice.options[1].text': '"eine Stunde später" = "an hour late": a delay, not a clock time',
   'cold#21 cc-thursday-market:premise': '"zwischen neun und zwölf" = "between nine and noon" (ranges with zwischen are not read)',
   'cold#52 cc-drum-kit:records[1].text': '"mittags" = "at lunchtime"',

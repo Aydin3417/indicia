@@ -180,6 +180,22 @@ const S = {
   interview_again_0: { en: 'You again, Detective. Go on.', tr: 'Yine siz, Komiser. Buyurun.' },
   interview_again_1: { en: 'Back already, Detective? Ask, then.', tr: 'Bu kadar çabuk mu döndünüz, Komiser? Sorun bakalım.' },
   interview_again_2: { en: 'Where were we, Detective?', tr: 'Nerede kalmıştık, Komiser?' },
+  // W37-A: every move talks back. A1, an item that answers another claim of this suspect (suspect-neutral, never names it)
+  present_misaimed_0: { en: 'That’s not what I said about this.', tr: 'Bu konuda öyle bir şey demedim ki.' },
+  present_misaimed_1: { en: 'You’re mixing things up, Detective. That’s about something else.', tr: 'Karıştırıyorsunuz, Komiser. O başka bir şeyle ilgili.' },
+  present_misaimed_2: { en: 'Keep that for another question. It doesn’t touch this one.', tr: 'Onu başka bir soruya saklayın. Bununla bir ilgisi yok.' },
+  // A2, a confrontation answer that answers another round or the counter-move
+  finale_misplaced_0: { en: 'You’re ahead of yourself, Detective. That isn’t what we’re on.', tr: 'Acele ediyorsunuz, Komiser. Şu an onu konuşmuyoruz.' },
+  finale_misplaced_1: { en: 'That answers a different question. Not this one.', tr: 'O başka bir sorunun cevabı. Bunun değil.' },
+  finale_misplaced_2: { en: 'Hold on to that. It isn’t what I just said.', tr: 'Onu elinizde tutun. Az önce söylediğim şey o değil.' },
+  // A4, a probe miss close to an unfound trace
+  probe_near_uv: { en: 'Something glows faintly, close by. Not quite here.', tr: 'Yakında bir yerde soluk bir ışıma var. Tam burası değil.' },
+  probe_near_dust: { en: 'The powder picks up something faint close by. Not quite here.', tr: 'Toz yakınlarda belli belirsiz bir iz yakalıyor. Tam burası değil.' },
+  // A5, a wrong filing of a sentence with three or more blanks: how many hold ({0} right of {1})
+  deduction_holds: { en: '{0} of {1} blanks hold.', tr: '{1} boşluktan {0} tanesi tutuyor.' },
+  // A8, the file reopened from this morning after a weak or wrongful close
+  rewound: { en: 'The file is open again, as it stood this morning. The Proof star is out of reach this time.', tr: 'Dosya bu sabahki hâliyle yeniden açık. Bu sefer Kanıt yıldızı yok.' },
+  no_rewind: { en: 'This file cannot be reopened.', tr: 'Bu dosya yeniden açılamaz.' },
   verdict_charged: { en: 'Charged — the case holds', tr: 'İddianame hazır — dava sağlam' },
   verdict_weak: { en: 'Right name, weak case', tr: 'Doğru isim, zayıf dava' },
   verdict_wrongful: { en: 'Wrongful accusation', tr: 'Haksız suçlama' },

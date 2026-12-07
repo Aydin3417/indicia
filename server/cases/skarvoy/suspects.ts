@@ -260,7 +260,7 @@ export const jorunn: SuspectDef = {
       }],
     },
   ],
-  v2: { patience: 3 },
+  v2: { patience: 4 },
 };
 
 export const mats: SuspectDef = {
@@ -445,7 +445,7 @@ export const mats: SuspectDef = {
       }],
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 3 },
 };
 
 export const arne: SuspectDef = {
@@ -742,7 +742,7 @@ export const liv: SuspectDef = {
       }],
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 5 },
 };
 
-export const suspects: SuspectDef[] = [jorunn, mats, arne, liv];
+export const suspects: SuspectDef[] = [mats, arne, jorunn, liv];

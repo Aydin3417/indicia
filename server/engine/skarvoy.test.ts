@@ -73,10 +73,11 @@ const endDays = path.flatMap((x, i) => (x.do === 'endDay' ? [i] : []));
 const endOfDay = (n: number) => (x: PathStep) => path.indexOf(x) === endDays[n - 1];
 const finaleStep = path.find((x) => x.do === 'finale') as { do: 'finale'; accused: string; answers: string[] };
 
-test('skarvoy-station is registered after First Snow, valid, a murder, a three-day Plus case', () => {
+test('skarvoy-station is registered after Nothing Was Stolen, valid, a murder, a three-day Plus case', () => {
   const ids = ALL_CASES.map((c) => c.id);
-  // wave 24: Return to Sender is now the newest release, listed after this case
-  assert.equal(ids.indexOf(def.id), ids.indexOf(nordbad.id) + 1);
+  // W37-C (C7): First Snow moved up the free path; the Plus cases keep their release order
+  assert.ok(ids.indexOf(def.id) > ids.indexOf(nordbad.id));
+  assert.equal(ids.indexOf(def.id), ids.indexOf('meteorite-gallery') + 1);
   const r = validateCase(def);
   assert.deepEqual(r.errors, []);
   assert.equal(def.meta.tier, 'plus');

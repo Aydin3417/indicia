@@ -19,6 +19,8 @@ type Persisted = {
   keepFileAsked: boolean;
   /** W34-P: closed sessions whose debrief the player has reached; a reload there resumes the debrief, laid out whole */
   debriefed: string[];
+  /** W37-D1: notebook items the player pinned, per session (fact / evidence ids); read through src/state/notes.ts */
+  pins: Record<string, string[]>;
 };
 
 interface Prefs extends Persisted {
@@ -28,10 +30,12 @@ interface Prefs extends Persisted {
   markBriefed: (sessionId: string) => void;
   markCoached: (step: string) => void;
   markDebriefed: (sessionId: string) => void;
+  /** W37-D1: pin or unpin a notebook item in one session */
+  togglePin: (sessionId: string, id: string) => void;
 }
 
 const KEY = 'indicia.prefs.v1';
-const keys: (keyof Persisted)[] = ['onboarded', 'haptics', 'idleAssist', 'briefed', 'coached', 'dailyReminder', 'reminderAsked', 'keepFileAsked', 'debriefed'];
+const keys: (keyof Persisted)[] = ['onboarded', 'haptics', 'idleAssist', 'briefed', 'coached', 'dailyReminder', 'reminderAsked', 'keepFileAsked', 'debriefed', 'pins'];
 
 export const usePrefs = create<Prefs>((set, get) => {
   const save = () => {
@@ -50,6 +54,7 @@ export const usePrefs = create<Prefs>((set, get) => {
     reminderAsked: false,
     keepFileAsked: false,
     debriefed: [],
+    pins: {},
     hydrate: async () => {
       try {
         const raw = await AsyncStorage.getItem(KEY);
@@ -71,6 +76,15 @@ export const usePrefs = create<Prefs>((set, get) => {
     markDebriefed: (sessionId) => {
       if (get().debriefed.includes(sessionId)) return;
       set({ debriefed: [...get().debriefed.slice(-40), sessionId] });
+      save();
+    },
+    togglePin: (sessionId, id) => {
+      const all = get().pins ?? {};
+      const cur = all[sessionId] ?? [];
+      const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id];
+      // the newest sessions only: a long career must not grow the prefs blob forever
+      const rest = Object.entries(all).filter(([k]) => k !== sessionId).slice(-30);
+      set({ pins: Object.fromEntries([...rest, ...(next.length ? [[sessionId, next] as const] : [])]) });
       save();
     },
     markCoached: (step) => {

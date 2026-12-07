@@ -7,7 +7,7 @@ import { L } from '../text.ts';
 
 export const evidence: CaseDefinition['evidence'] = [
   {
-    id: 'ev-neighbour', code: 'E-01', name: L('Statement — Ilse Varga (neighbour)', 'İfade — Ilse Varga (komşu)', 'Vernehmungsprotokoll – Ilse Varga (Nachbarin)'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-neighbour', code: 'E-01', name: L('Statement — Ilse Varga (neighbour)', 'İfade — Ilse Varga (komşu)', 'Vernehmungsprotokoll – Ilse Varga (Nachbarin)'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Taken by PC Moen, 14 March 10:20', 'Polis memuru Moen tarafından alındı, 14 Mart 10:20', 'Aufgenommen von Polizeimeister Moen, 14. März, 10:20 Uhr'), relatedPeople: ['p-varga'],
     description: L('The neighbour across the courtyard heard two things on the night of 13 March.', 'Avlunun karşısındaki komşu 13 Mart gecesi iki şey duydu.', 'Die Nachbarin auf der anderen Hofseite hat in der Nacht des 13. März zwei Dinge gehört.'),
     body: [
@@ -424,7 +424,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ),
   },
   {
-    id: 'ev-anchor', code: 'E-28', name: L('Alibi verified — The Anchor', 'Alibi doğrulandı — The Anchor', 'Alibi bestätigt – The Anchor'), kind: 'testimony', role: 'supporting', reliability: 'confirmed',
+    id: 'ev-anchor', code: 'E-28', name: L('Alibi verified — The Anchor', 'Alibi doğrulandı — The Anchor', 'Alibi bestätigt – The Anchor'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Card records & statement of Ruben Okafor', 'Kart kayıtları ve Ruben Okafor’un ifadesi', 'Kartendaten und Vernehmungsprotokoll Ruben Okafor'), relatedPeople: ['jonas', 'p-okafor'],
     description: L('Jonas Feld was at The Anchor through the time of death.', 'Jonas Feld ölüm saati boyunca The Anchor’daydı.', 'Jonas Feld war über den gesamten Todeszeitraum im The Anchor.'),
     body: [

@@ -63,7 +63,7 @@ test('every action charges its PLAN_V2 cost; refusals are free', () => {
   assert.equal(s.minute, s.spent);
 });
 
-test('a wrong deduction costs 30; filling with something you do not hold is refused for free', () => {
+test('a wrong deduction costs 15 the first time, 30 after; filling with something you do not hold is refused for free', () => {
   const { s, ctx } = game();
   A.travel(ctx(), 'loc-workshop');
   A.inspect(ctx(), 'z-body');
@@ -72,9 +72,10 @@ test('a wrong deduction costs 30; filling with something you do not hold is refu
   assert.equal(s.minute, before);
   const wrong = A.deduce(ctx(), 'd-not-fall', { fills: { proof: 'f-fobs' } });
   assert.equal(wrong.outcome, 'wrong');
-  assert.equal(wrong.cost, 30);
+  assert.equal(wrong.cost, 15, 'W37-A (A5): the first miss on a question is cheaper');
   assert.equal(s.deductions['d-not-fall'].attempts, 1);
   assert.doesNotMatch(wrong.message!, /proof/i, 'the game never says which blank is wrong');
+  assert.equal(A.deduce(ctx(), 'd-not-fall', { fills: { proof: 'f-fobs' } }).cost, 30, 'later misses cost the full price');
 });
 
 test('the day has a hard limit; ending it forfeits the rest and opens the next morning', () => {
@@ -227,7 +228,7 @@ test('presenting: a break advances the tier machine; the right item too early is
   assert.equal(s.interviews.clara.patience, p);
   assert.equal(reason(() => A.present(ctx(), 'clara', 'c-clara-safe', 'f-copy-jf')), 'claim_closed');
   const composureBefore = st.suspects.clara.stress;
-  assert.ok(composureBefore > kessler.suspects[0].baseline.stress, 'breaks raise stress (composure)');
+  assert.ok(composureBefore > kessler.suspects.find((x) => x.id === 'clara')!.baseline.stress, 'breaks raise stress (composure)');
 });
 
 test('a confirmed deduction unlocks what it promises', () => {
@@ -374,7 +375,7 @@ test('locale: the server returns only the requested language', () => {
   assert.ok(!JSON.stringify(trv).includes('A fall?'), 'no English shadow copy');
   assert.equal(projectV2(kessler, g.st, 'x', 'h', [], 'en').deductions.find((x) => x.id === 'd-not-fall')!.title, 'A fall?');
   // draft content without Turkish falls back to English
-  assert.equal(trv.suspects[0].name, 'Clara Kessler');
+  assert.equal(trv.suspects.find((x) => x.id === 'clara')!.name, 'Clara Kessler');
   assert.equal(localeFromHeader('tr-TR,tr;q=0.9,en;q=0.8'), 'tr');
   assert.equal(localeFromHeader('de-DE,en;q=0.5'), 'de');
   assert.equal(localeFromHeader('en;q=0.4, tr;q=0.8'), 'tr');
@@ -475,7 +476,7 @@ test('validator rejects missing translations unless the case is a draft', () => 
 test('validator rejects locks nothing opens, bad references and mismatched document markup', () => {
   const lock = broken((d) => { d.locations[0].v2 = { locked: true }; });
   assert.ok(lock.includes('location:loc-workshop is locked and nothing unlocks it'));
-  const ref = broken((d) => { d.suspects[0].topics[0].tiers[0].claims![0].breaks![0].by.push('f-typo'); });
+  const ref = broken((d) => { d.suspects.find((x) => x.id === 'clara')!.topics[0].tiers[0].claims![0].breaks![0].by.push('f-typo'); });
   assert.ok(ref.some((e) => e.includes('"f-typo" is not a fact')));
   const mk = broken((d) => {
     const e = d.evidence.find((x) => x.id === 'ev-neighbour')!;

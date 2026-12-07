@@ -1,5 +1,5 @@
 import type {
-  CaseSummary, DailyResponse, DailyView, InvestigationView, Locale, MergeResult, Profile, Pulse, SessionMode, V2Response,
+  AskTone, CaseSummary, DailyResponse, DailyView, InvestigationView, Locale, MergeResult, Profile, Pulse, SessionMode, V2Response,
 } from '../../shared/api';
 import { Platform } from 'react-native';
 import Constants from 'expo-constants';
@@ -107,7 +107,7 @@ async function request<T>(method: string, path: string, body?: unknown, opts: Re
 export type V2Path =
   | 'travel' | 'inspect' | 'probe' | 'detail' | 'collect' | 'lab' | 'lab/collect'
   | 'interview' | 'interview/leave' | 'topic' | 'press' | 'present' | 'ask'
-  | 'deduce' | 'hint' | 'end-day' | 'finale' | 'finale/answer' | 'finale/suggest' | 'assist';
+  | 'deduce' | 'hint' | 'end-day' | 'finale' | 'finale/answer' | 'finale/suggest' | 'assist' | 'rewind';
 
 const v2post = (id: string, path: string, body?: unknown) => {
   const clean = path.replace(/^\/+/, '');
@@ -134,13 +134,16 @@ export const v2 = {
   topic: (id: string, suspectId: string, topicId: string) => v2post(id, 'topic', { suspectId, topicId }),
   press: (id: string, suspectId: string, claimId: string) => v2post(id, 'press', { suspectId, claimId }),
   present: (id: string, suspectId: string, claimId: string, itemId: string) => v2post(id, 'present', { suspectId, claimId, itemId }),
-  ask: (id: string, suspectId: string, text: string) => v2post(id, 'ask', { suspectId, text }),
+  /** W37-A (A3): `tone` = the player's choice (Ask / Press hard / Go gently); absent, the server reads it from the words */
+  ask: (id: string, suspectId: string, text: string, tone?: AskTone) => v2post(id, 'ask', { suspectId, text, ...(tone ? { tone } : {}) }),
   deduce: (id: string, deductionId: string, body: { fills?: Record<string, string>; order?: string[]; outlier?: string }) =>
     v2post(id, 'deduce', { deductionId, ...body }),
   hint: (id: string) => v2post(id, 'hint'),
   endDay: (id: string) => v2post(id, 'end-day'),
   finale: (id: string, accusedId: string) => v2post(id, 'finale', { accusedId }),
   finaleAnswer: (id: string, itemId: string) => v2post(id, 'finale/answer', { itemId }),
+  /** W37-A (A8): after a weak or wrongful close (`result.rewind` set), reopen the file from that morning (once per run) */
+  rewind: (id: string) => v2post(id, 'rewind'),
   /** wave 10: this player's assist level in this session */
   assist: (id: string, level: 'guided' | 'detective') => v2post(id, 'assist', { level }),
 };

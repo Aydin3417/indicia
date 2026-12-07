@@ -42,7 +42,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-sv-livstmt', code: 'S-02', name: L('Statement: Liv Sandberg, volunteer', 'İfade: Liv Sandberg, gönüllü', 'Aussage: Liv Sandberg, Freiwillige'), kind: 'testimony', role: 'supporting', reliability: 'questionable',
+    id: 'ev-sv-livstmt', code: 'S-02', name: L('Statement: Liv Sandberg, volunteer', 'İfade: Liv Sandberg, gönüllü', 'Aussage: Liv Sandberg, Freiwillige'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Taken in the common room, 07:55', 'Ortak salonda alındı, 07:55', 'Aufgenommen im Aufenthaltsraum, 07:55'), relatedPeople: ['liv', 'p-rakel', 'jorunn'],
     description: L('The volunteer who found her, the same morning.', 'Onu bulan gönüllü, aynı sabah.', 'Die Freiwillige, die sie fand, am selben Morgen.'),
     body: [
@@ -116,7 +116,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-sv-tally', code: 'S-06', name: L('Night count sheet, Wednesday', 'Gece sayım kâğıdı, çarşamba', 'Nachtzählbogen, Mittwoch'), kind: 'document', role: 'decisive', reliability: 'questionable', locationId: 'loc-sv-tower',
+    id: 'ev-sv-tally', code: 'S-06', name: L('Night count sheet, Wednesday', 'Gece sayım kâğıdı, çarşamba', 'Nachtzählbogen, Mittwoch'), kind: 'document', role: 'decisive', reliability: 'unverified', locationId: 'loc-sv-tower',
     foundAt: L('The clipboard on the gallery', 'Balkondaki pano', 'Das Klemmbrett auf der Galerie'), relatedPeople: ['p-rakel'],
     description: L('The night’s count, every ten minutes, in pencil, in the station’s printed boxes.', 'Gecenin sayımı; her on dakikada bir, kurşun kalemle, istasyonun basılı kutucuklarında.', 'Die Zählung der Nacht, alle zehn Minuten, mit Bleistift, in den vorgedruckten Kästchen der Station.'),
     body: [
@@ -327,7 +327,7 @@ export const evidence: CaseDefinition['evidence'] = [
   // ── what the night forks bring
   {
     // night 1, the second option: taking the boatman across to his wife
-    id: 'ev-sv-arne2', code: 'S-25', name: L('Arne Rønning, on the crossing', 'Arne Rønning, geçişte', 'Arne Rønning, bei der Überfahrt'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-sv-arne2', code: 'S-25', name: L('Arne Rønning, on the crossing', 'Arne Rønning, geçişte', 'Arne Rønning, bei der Überfahrt'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('The station boat, Thursday night', 'İstasyon teknesi, perşembe gecesi', 'Das Stationsboot, Donnerstagnacht'), relatedPeople: ['arne', 'mats'],
     description: L('What he said in the stern, with both hands on the tiller.', 'Kıçta, iki eli dümen yekesindeyken söyledikleri.', 'Was er im Heck sagte, beide Hände an der Pinne.'),
     body: [
@@ -343,7 +343,7 @@ export const evidence: CaseDefinition['evidence'] = [
   },
   {
     // night 2, the second option: listening to the recording with the volunteer
-    id: 'ev-sv-liv2', code: 'S-26', name: L('Liv Sandberg, with her recording', 'Liv Sandberg, kaydıyla birlikte', 'Liv Sandberg, mit ihrer Aufnahme'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-sv-liv2', code: 'S-26', name: L('Liv Sandberg, with her recording', 'Liv Sandberg, kaydıyla birlikte', 'Liv Sandberg, mit ihrer Aufnahme'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('The common room, Friday night', 'Ortak salon, cuma gecesi', 'Der Aufenthaltsraum, Freitagnacht'), relatedPeople: ['liv', 'jorunn'],
     description: L('The volunteer, the headphones, and the minutes she has played forty times.', 'Gönüllü, kulaklık ve kırk kez dinlediği dakikalar.', 'Die Freiwillige, die Kopfhörer und die Minuten, die sie sich vierzigmal angehört hat.'),
     body: [

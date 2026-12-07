@@ -22,7 +22,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-mt-nils', code: 'N-02', name: L('Statement: Nils Brekke, night guard', 'İfade: Nils Brekke, gece bekçisi', 'Aussage: Nils Brekke, Nachtwächter'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-mt-nils', code: 'N-02', name: L('Statement: Nils Brekke, night guard', 'İfade: Nils Brekke, gece bekçisi', 'Aussage: Nils Brekke, Nachtwächter'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Taken at the guard’s desk, 06:30', 'Bekçi masasında alındı, 06:30', 'Aufgenommen am Wächtertisch, 06:30'), relatedPeople: ['p-nils', 'p-vera'],
     description: L('The guard who found her, in his own slow words.', 'Onu bulan bekçi, kendi ağır sözleriyle.', 'Der Wächter, der sie gefunden hat, in seinen eigenen bedächtigen Worten.'),
     body: [
@@ -112,7 +112,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-mt-oldcard', code: 'N-10', name: L('Catalogue card: No. 412, Brunnsvik', 'Katalog kartı: No. 412, Brunnsvik', 'Karteikarte: Nr. 412, Brunnsvik'), kind: 'document', role: 'supporting', reliability: 'questionable', locationId: 'loc-mt-store',
+    id: 'ev-mt-oldcard', code: 'N-10', name: L('Catalogue card: No. 412, Brunnsvik', 'Katalog kartı: No. 412, Brunnsvik', 'Karteikarte: Nr. 412, Brunnsvik'), kind: 'document', role: 'supporting', reliability: 'unverified', locationId: 'loc-mt-store',
     foundAt: L('Drawer 9, iron dry store', '9 numaralı çekmece, kuru depo', 'Schublade 9, Trockenlager'), relatedPeople: [],
     description: L('The card that lay beside the slice when it was found. Brown ink, a copperplate hand.', 'Dilim bulunduğunda yanında duran kart. Kahverengi mürekkep, eğik ve süslü bir el yazısı.', 'Die Karte, die neben der Scheibe lag, als sie gefunden wurde. Braune Tinte, eine geschwungene Schönschrift.'),
     body: [
@@ -372,7 +372,7 @@ export const evidence: CaseDefinition['evidence'] = [
   },
   {
     // the night fork's long option: walking Nils's 21:35 round with him
-    id: 'ev-mt-nils2', code: 'N-30', name: L('Nils Brekke, on the quay at night', 'Nils Brekke, gece rıhtımda', 'Nils Brekke, nachts am Kai'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-mt-nils2', code: 'N-30', name: L('Nils Brekke, on the quay at night', 'Nils Brekke, gece rıhtımda', 'Nils Brekke, nachts am Kai'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Ostkai, Saturday night, on his round', 'Ostkai, cumartesi gecesi, turunda', 'Ostkai, Samstagnacht, auf seiner Runde'), relatedPeople: ['p-nils', 'konrad'],
     description: L('What he remembered standing where he stood at 21:35.', '21:35’te durduğu yerde yeniden durunca hatırladıkları.', 'Woran er sich erinnert, als er wieder dort steht, wo er um 21:35 stand.'),
     body: [

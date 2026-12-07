@@ -11,7 +11,7 @@ import { L } from '../text.ts';
 export const evidence: CaseDefinition['evidence'] = [
   // ── held from the start
   {
-    id: 'ev-vm-sigrid', code: 'V-01', name: L('Statement: Sigrid Sundby, Elin’s mother', 'İfade: Sigrid Sundby, Elin’in annesi', 'Aussage: Sigrid Sundby, Elins Mutter'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-vm-sigrid', code: 'V-01', name: L('Statement: Sigrid Sundby, Elin’s mother', 'İfade: Sigrid Sundby, Elin’in annesi', 'Aussage: Sigrid Sundby, Elins Mutter'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Taken at Sundby House, 08:50', 'Sundby Konağı’nda alındı, 08:50', 'Aufgenommen im Haus Sundby, 08:50'), relatedPeople: ['p-sigrid', 'p-elin', 'maren', 'aksel', 'ida', 'henrik'],
     description: L('Woken with the news at eight, on her birthday dinner and the message.', 'Haberle sabah sekizde uyandırılmış; doğum günü yemeğini ve mesajı anlatıyor.', 'Um acht mit der Nachricht geweckt; über ihr Geburtstagsessen und die Sprachnachricht.'),
     body: [
@@ -287,7 +287,7 @@ export const evidence: CaseDefinition['evidence'] = [
   },
   {
     // the night fork's long option: an hour in Sigrid's kitchen
-    id: 'ev-vm-sigrid2', code: 'V-22', name: L('Sigrid Sundby, Saturday night', 'Sigrid Sundby, cumartesi gecesi', 'Sigrid Sundby, Samstagnacht'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-vm-sigrid2', code: 'V-22', name: L('Sigrid Sundby, Saturday night', 'Sigrid Sundby, cumartesi gecesi', 'Sigrid Sundby, Samstagnacht'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Her kitchen, past midnight', 'Mutfağında, gece yarısından sonra', 'Ihre Küche, nach Mitternacht'), relatedPeople: ['p-sigrid', 'maren', 'p-elin'],
     description: L('What she said while the message played on the table between you.', 'Mesaj aranızdaki masada çalarken söyledikleri.', 'Was sie sagte, während die Nachricht zwischen Ihnen auf dem Tisch lief.'),
     body: [

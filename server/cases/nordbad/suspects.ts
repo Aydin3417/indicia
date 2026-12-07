@@ -209,7 +209,7 @@ export const viggo: SuspectDef = {
       }],
     },
   ],
-  v2: { patience: 3 },
+  v2: { patience: 4 },
 };
 
 export const henny: SuspectDef = {
@@ -355,7 +355,7 @@ export const henny: SuspectDef = {
       ],
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 3 },
 };
 
 export const marit: SuspectDef = {
@@ -488,4 +488,4 @@ export const marit: SuspectDef = {
   v2: { patience: 4 },
 };
 
-export const suspects: SuspectDef[] = [viggo, henny, marit];
+export const suspects: SuspectDef[] = [henny, marit, viggo];

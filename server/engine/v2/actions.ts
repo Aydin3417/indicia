@@ -1,6 +1,6 @@
 // SERVER-ONLY. v2 player actions: pure and deterministic. Each mutates the session state and returns
 // a V2Event. Time is charged only when an action succeeds; refusals (ActionError) cost nothing.
-import type { CaseResult, CrimeKind, FinaleRoundKind, OffenceKind, V2Event } from '../../../shared/api.ts';
+import type { AskTone, CaseResult, CrimeKind, FinaleRoundKind, OffenceKind, V2Event } from '../../../shared/api.ts';
 import type { CaseDefinition, CaseV2, DeductionDef, Emotion, FinaleRoundDef, Locale, NightEventDef, NightOptionDef, Requirement, SuspectDef, TopicDef, ZoneDef } from '../types.ts';
 import { buildDebrief } from '../evaluate.ts';
 import type { SessionState } from '../state.ts';
@@ -12,9 +12,11 @@ import { COMPOSURE_STEPS, composureOf } from '../interrogation.ts';
 import type { Classification } from '../matcher.ts';
 import {
   absNow, calendarLeft, claimsOf, costsOf, type FinaleRoundState, deductionVisible, elapsedOf, indexOf, isUnlocked, locationOpen, patienceOf, proofNeeds,
-  remainingToday, shapeContains, totalBudget, zoneOpen, assistOf, type AssistLevel, type FactSource, type LineRef, type LogEntry, type V2State,
+  remainingToday, shapeCenter, shapeContains, takeCheckpoint, totalBudget, zoneOpen, assistOf, type AssistLevel, type FactSource, type LineRef, type LogEntry,
+  type PriorClose, type V2State,
 } from './state.ts';
-import { refutersOf } from './refute.ts';
+import { careerFacts } from '../../career.ts';
+import { breaksWith, refutersOf } from './refute.ts';
 import {
   budgetOf, dropFromNotes, ensureNotes, holdsPrivately, membersOf, notesOf, privacyOn, privateEvidence, privateLocation, refreshBudget, syncActive,
 } from './coop.ts';
@@ -254,6 +256,9 @@ export function inspect(ctx: Ctx, zoneId: string): V2Event {
   return { kind: 'inspect', ok: true, cost, zoneId: z.id, ...openZone(ctx, z) };
 }
 
+/** W37-A (A4): a probe miss within this distance (0..1 of the plate) of an unfound trace's centre is `near`. */
+export const PROBE_NEAR = 0.12;
+
 /** Sweep a hidden-trace tool over a point of the scene. Needs tool + close-up minutes available. */
 export function probe(ctx: Ctx, locationId: string, tool: 'uv' | 'dust', x: number, y: number): V2Event {
   const { v2, s } = need(ctx);
@@ -265,6 +270,10 @@ export function probe(ctx: Ctx, locationId: string, tool: 'uv' | 'dust', x: numb
   const z = scene?.zones.find((zz) => zz.reveal === tool && !s.zones.includes(zz.id) && zoneOpen(s, req(ctx), zz) && shapeContains(zz.shape, x, y));
   if (!z) {
     const cost = spend(ctx, v2, s, c.tool);
+    // W37-A (A4): a miss close to an unfound trace of this tool says so ("something faint, close by"); same cost
+    const near = scene?.zones.some((zz) => zz.reveal === tool && !s.zones.includes(zz.id) && zoneOpen(s, req(ctx), zz)
+      && Math.hypot(shapeCenter(zz.shape)[0] - x, shapeCenter(zz.shape)[1] - y) <= PROBE_NEAR);
+    if (near) return { kind: 'probe', ok: true, cost, outcome: 'near', message: sys(tool === 'uv' ? 'probe_near_uv' : 'probe_near_dust', ctx.locale) };
     return { kind: 'probe', ok: true, cost, outcome: 'miss', message: sys(tool === 'uv' ? 'probe_miss_uv' : 'probe_miss_dust', ctx.locale) };
   }
   const cost = spend(ctx, v2, s, c.tool + c.closeUp);
@@ -556,8 +565,23 @@ export function interviewStart(ctx: Ctx, suspectId: string): V2Event {
   log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'start', actorId: ctx.actorId });
   // back in the room after a moment at the notebook: no new greeting, the duel goes on where it stood
   if (resumed) return { kind: 'interview_start', ok: true, cost: 0, outcome: 'resumed', patience: iv.patience };
+  // W37-A (A6): what the suspect has heard (typically a night fork's world fact) changes how they come in: the first
+  // `openingIf` whose requirement holds replaces the greeting, once a day, and moves that day's patience (never below 1)
+  const oi = iv.openingDay === s.day ? -1 : (suspect.v2?.openingIf ?? []).findIndex((o) => meets(o.requires, ctx.st));
+  if (oi >= 0) {
+    const o = suspect.v2!.openingIf![oi];
+    iv.openingDay = s.day;
+    const before = iv.patience;
+    if (o.patience) iv.patience = Math.min(patienceOf(suspect), Math.max(1, iv.patience + o.patience));
+    log(s, { suspectId, from: 'suspect', ref: { k: 'openingIf', i: oi } });
+    return {
+      kind: 'interview_start', ok: true, cost, outcome: 'opening_if', patience: iv.patience,
+      ...(iv.patience !== before ? { patienceDelta: iv.patience - before } : {}),
+      line: spoken(ctx, suspect, tx(o.line, ctx.locale), 'guarded'),
+    };
+  }
   // W26-F (PLAYTEST_V13): a later visit does not replay the first greeting; a short return line instead
-  const visits = s.log.filter((e) => e.suspectId === suspectId && e.from === 'suspect' && (e.ref.k === 'opening' || (e.ref.k === 'sys' && e.ref.key.startsWith('interview_again_')))).length;
+  const visits = s.log.filter((e) => e.suspectId === suspectId && e.from === 'suspect' && (e.ref.k === 'opening' || e.ref.k === 'openingIf' || (e.ref.k === 'sys' && e.ref.key.startsWith('interview_again_')))).length;
   if (visits > 0) {
     const key = `interview_again_${(visits - 1) % 3}` as SysKey;
     log(s, { suspectId, from: 'suspect', ref: { k: 'sys', key } });
@@ -613,9 +637,21 @@ function activeClaim(ctx: Ctx, suspectId: string, claimId: string) {
  */
 export type PressState = 'yes' | 'free' | 'later' | 'none' | 'done';
 
+/** Composure stages in order (W37-A, A3a): a slip at `at` is reachable once the suspect is at that stage or past it. */
+const STAGES = ['composed', 'uneasy', 'strained', 'breaking'] as const;
+export const stageReached = (ss: Parameters<typeof composureOf>[0], at: (typeof STAGES)[number]) => STAGES.indexOf(composureOf(ss)) >= STAGES.indexOf(at);
+
+/** W37-A (A3a): the claim's authored slip is waiting and the suspect is rattled enough to let it out. */
+export function slipReady(ctx: Ctx, suspectId: string, claimId: string): boolean {
+  const slip = indexOf(ctx.def).claims.get(claimId)?.claim.slip;
+  const ss = ctx.st.suspects[suspectId];
+  return !!slip && !!ss && !ctx.st.v2!.claims[claimId]?.slipped && stageReached(ss, slip.at);
+}
+
 export function pressState(ctx: Ctx, suspectId: string, claimId: string): PressState {
   const s = ctx.st.v2!;
   const ref = indexOf(ctx.def).claims.get(claimId);
+  if (ref && slipReady(ctx, suspectId, claimId)) return 'yes';
   const p = ref?.claim.press;
   if (!ref || !p) return 'none';
   if (s.claims[claimId]?.pressed) return 'done';
@@ -639,6 +675,16 @@ export function press(ctx: Ctx, suspectId: string, claimId: string): V2Event {
   const cost = state === 'yes' ? spend(ctx, v2, s, costsOf(v2).press) : 0;
   log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'press', claimId, actorId: ctx.actorId });
   const cs = (s.claims[claimId] ??= {});
+  // W37-A (A3a): pressure pays. At the slip's stage, a press yields the authored slip once (the claim's ordinary press,
+  // if any, stays available afterwards)
+  if (slipReady(ctx, suspectId, claimId)) {
+    const slip = claim.slip!;
+    cs.slipped = true;
+    log(s, { suspectId, from: 'suspect', ref: { k: 'slip', claim: claimId }, claimId, outcome: 'slip' });
+    const newFacts = addFacts(ctx, s, slip.facts, { type: 'press', ref: claimId });
+    const newEvidence = addEvidence(ctx, s, slip.evidence);
+    return { kind: 'press', ok: true, cost, outcome: 'slip', slip: true, claimId, newFacts, newEvidence, line: spoken(ctx, suspect, tx(slip.line, ctx.locale), 'anxious') };
+  }
   const p = claim.press!;
   cs.pressed = true;
   if (state === 'free') {
@@ -676,6 +722,9 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
   // wave 10 (gameplay review §3): being right is never punished. Only a break and a wrong item cost the present
   // minutes; the right item too early (resist) and an item the case says refutes the claim (caught) are free.
   const refutes = !brk && refutersOf(ctx.def, claimId).has(itemId);
+  // W37-A (A1): the right lever for ANOTHER thing this suspect has said (heard, not yet broken): time spent, no
+  // patience lost, and a reaction that says so without naming which claim
+  const misaimed = !brk && !refutes && misaimedAt(ctx, suspectId, claimId, itemId);
   const cost = breaking || (!brk && !refutes) ? spend(ctx, v2, s, costsOf(v2).present) : 0;
   const ss = ctx.st.suspects[suspectId];
   if (itemId in ctx.st.evidence && !ss.presented.includes(itemId)) ss.presented.push(itemId);
@@ -700,7 +749,19 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
     const from = composureOf(ss);
     const r = reachTier(ctx, suspect, topic, target, true);
     s.log[s.log.length - 1].outcome = 'break';
-    return { kind: 'present', ok: true, cost, outcome: 'break', claimId, patience: iv.patience, composure: { from, to: composureOf(ss) }, ...r };
+    // W37-A (A3b): being right buys goodwill: a break gives back one patience pip (never above the day's maximum)
+    const before = iv.patience;
+    iv.patience = Math.min(patienceOf(suspect), iv.patience + 1);
+    return {
+      kind: 'present', ok: true, cost, outcome: 'break', claimId, patience: iv.patience, composure: { from, to: composureOf(ss) },
+      ...(iv.patience > before ? { patienceDelta: iv.patience - before } : {}), ...r,
+    };
+  }
+  if (misaimed) {
+    const n = s.log.filter((e) => e.suspectId === suspectId && e.outcome === 'misaimed').length;
+    const key = `present_misaimed_${n % 3}` as SysKey;
+    log(s, { suspectId, from: 'suspect', ref: { k: 'sys', key }, claimId, outcome: 'misaimed' });
+    return { kind: 'present', ok: true, cost, outcome: 'misaimed', claimId, patience: iv.patience, line: spoken(ctx, suspect, sys(key, ctx.locale), 'guarded') };
   }
   if (brk) {
     // the claim's own resist line (it often says what is missing); without one, the suspect's own words in turn
@@ -726,6 +787,21 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
   return { kind: 'present', ok: true, cost, outcome: 'wrong', claimId, patience: iv.patience, line: spoken(ctx, suspect, text, 'irritated') };
 }
 
+/**
+ * W37-A (A1): the item breaks or refutes another claim of this suspect that the player has heard (any status except
+ * broken). Only heard claims count, so a misaimed reaction never leaks a claim the player has not met yet.
+ */
+export function misaimedAt(ctx: Ctx, suspectId: string, claimId: string, itemId: string): boolean {
+  const s = ctx.st.v2!;
+  for (const [id, cs] of Object.entries(s.claims)) {
+    if (id === claimId || cs.broken) continue;
+    const ref = indexOf(ctx.def).claims.get(id);
+    if (!ref || ref.suspect.id !== suspectId) continue;
+    if (breaksWith(ref, itemId) || refutersOf(ctx.def, id).has(itemId)) return true;
+  }
+  return false;
+}
+
 /** The words of a caught lie: the claim's own `caught` line, else the suspect's rotating resist lines. */
 export function caughtText(def: CaseDefinition, suspect: SuspectDef, ref: { claim: string; n: number }, locale: Locale): string {
   const c = indexOf(def).claims.get(ref.claim)?.claim.caught;
@@ -745,12 +821,26 @@ export function resistText(def: CaseDefinition, suspect: SuspectDef, ref: { clai
   return pool[(ref.b >= 0 ? 0 : -1 - ref.b) % pool.length];
 }
 
-/** A free-text question, already classified (keywords or AI) into topic ids by the caller. */
-export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classification): V2Event {
+/** W37-A (A3c): stress a firm question adds (composure can drop a stage; it never rises). */
+export const FIRM_STRESS = 8;
+
+/** The tone a question is taken in: the player's choice, else what the classifier heard. */
+export function toneOf(tone: AskTone | undefined, cls: Classification): AskTone {
+  if (tone === 'neutral' || tone === 'firm' || tone === 'gentle') return tone;
+  return cls.tone === 'aggressive' ? 'firm' : cls.tone === 'empathetic' ? 'gentle' : 'neutral';
+}
+
+/**
+ * A free-text question, already classified (keywords or AI) into topic ids by the caller. W37-A (A3c): the tone
+ * matters. Firm: +FIRM_STRESS, and a firm question that reaches nothing (or only repeats) costs a patience pip, as a
+ * wrong present does (the last one ends the interview for the day). Gentle: once a day, a pip back when one is
+ * missing; no stress. The minutes are the same, and a tone never opens a locked topic.
+ */
+export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classification, asked?: AskTone): V2Event {
   const { v2, s } = need(ctx);
   assertInvestigating(ctx, s);
   const suspect = suspectOf(ctx, suspectId);
-  interviewOpen(ctx, suspectId);
+  const iv = interviewOpen(ctx, suspectId);
   // wave 10 (gameplay review §8): a question that reaches no topic costs nothing — offline the keyword matcher often
   // misses an on-topic question, and the player must not pay for the engine's deafness. Check first, charge later.
   const ss = ctx.st.suspects[suspectId];
@@ -759,7 +849,31 @@ export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classificati
     return !!topic && ((ss.tiers[topic.id] ?? -1) >= 0 || topicAvailable(ctx, suspect, topic));
   });
   const cost = hits ? spend(ctx, v2, s, costsOf(v2).freeQuestion) : 0;
+  const tone = toneOf(asked, cls);
   log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'ask', text, actorId: ctx.actorId });
+  let patienceDelta = 0;
+  if (tone === 'firm') ss.stress = clamp(ss.stress + FIRM_STRESS);
+  if (tone === 'gentle' && iv.patience < patienceOf(suspect) && iv.gentleDay !== s.day) {
+    iv.patience += 1;
+    iv.gentleDay = s.day;
+    patienceDelta = 1;
+  }
+  const extra = (): Partial<V2Event> => ({ tone, patience: iv.patience, ...(patienceDelta ? { patienceDelta } : {}) });
+  /** a firm question that got nowhere: one pip; the last one shuts the door for today */
+  const firmMiss = (ev: V2Event): V2Event => {
+    if (tone !== 'firm') return { ...ev, ...extra() };
+    iv.patience -= 1;
+    patienceDelta = -1;
+    if (iv.patience <= 0) {
+      iv.patience = 0;
+      iv.open = false;
+      delete iv.by;
+      iv.refusedDay = s.day;
+      log(s, { suspectId, from: 'system', ref: { k: 'sys', key: 'patience_out' }, outcome: 'ended' });
+      return { ...ev, ...extra(), outcome: 'ended', message: sys('patience_out', ctx.locale), line: ev.line ? { ...ev.line, emotion: 'hostile' } : ev.line };
+    }
+    return { ...ev, ...extra() };
+  };
   for (const id of cls.topicIds) {
     const topic = suspect.topics.find((t) => t.id === id);
     if (!topic) continue;
@@ -769,16 +883,16 @@ export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classificati
       const t = topic.tiers[tier];
       log(s, { suspectId, from: 'suspect', ref: { k: 'repeat', topic: topic.id, tier, n }, topicId: topic.id, outcome: 'repeat' });
       const line = t.variants?.length ? tx(t.variants[n % t.variants.length], ctx.locale) : tx(t.line, ctx.locale);
-      return { kind: 'ask', ok: true, cost, outcome: 'repeat', line: spoken(ctx, suspect, line, t.emotion) };
+      return firmMiss({ kind: 'ask', ok: true, cost, outcome: 'repeat', line: spoken(ctx, suspect, line, t.emotion) });
     }
     if (topicAvailable(ctx, suspect, topic)) {
       const r = reachTier(ctx, suspect, topic, 0);
-      return { kind: 'ask', ok: true, cost, outcome: 'opened', ...r };
+      return { kind: 'ask', ok: true, cost, outcome: 'opened', ...r, ...extra() };
     }
   }
   const n = s.log.length;
   log(s, { suspectId, from: 'suspect', ref: { k: 'deflect', n }, outcome: 'deflect' });
-  return { kind: 'ask', ok: true, cost, outcome: 'deflect', message: sys('ask_free', ctx.locale), line: spoken(ctx, suspect, tx(suspect.deflections[n % suspect.deflections.length], ctx.locale), 'guarded') };
+  return firmMiss({ kind: 'ask', ok: true, cost, outcome: 'deflect', message: sys('ask_free', ctx.locale), line: spoken(ctx, suspect, tx(suspect.deflections[n % suspect.deflections.length], ctx.locale), 'guarded') });
 }
 
 // ───────────────────────────────────────────── deductions
@@ -830,6 +944,24 @@ export function applyEffects(ctx: Ctx, effects: { type: string; target?: string;
 /** How many wrong filings per question are allowed after the last day ended (no time is left to charge them). */
 export const LATE_WRONG_LIMIT = 2;
 
+/** W37-A (A5): the blanks a `fill` question needs before a wrong filing says how many of them hold. */
+export const HOLDS_MIN_BLANKS = 3;
+/** W37-A (A5): the first wrong filing of a question costs this when the case sets no `wrongDeductionFirst`. */
+export const WRONG_FIRST_DEFAULT = 15;
+
+/** What the next wrong filing of this question costs (before the cut to what is left of today). */
+export function missCost(v2: CaseV2, rec: { wrong?: number } | undefined): number {
+  const c = costsOf(v2);
+  return (rec?.wrong ?? 0) === 0 ? Math.min(c.wrongDeduction, c.wrongDeductionFirst ?? WRONG_FIRST_DEFAULT) : c.wrongDeduction;
+}
+
+/** How many blanks of a wrong `fill` filing hold (sentences with ≥ HOLDS_MIN_BLANKS blanks only). */
+export function holdsOf(d: DeductionDef, f: DeductionFiling): { right: number; of: number } | undefined {
+  const blanks = d.kind === 'fill' ? d.blanks ?? [] : [];
+  if (blanks.length < HOLDS_MIN_BLANKS) return undefined;
+  return { right: blanks.filter((b) => b.accept.includes(f.fills?.[b.id] ?? ' ')).length, of: blanks.length };
+}
+
 /** Which part of a wrong filing to look at again — a direction, never the answer. */
 function nudgeOf(d: DeductionDef, f: DeductionFiling): NonNullable<V2State['deductions'][string]['nudge']> | undefined {
   if (d.kind === 'timeline') {
@@ -861,7 +993,7 @@ export function deduce(ctx: Ctx, deductionId: string, filing: DeductionFiling): 
   if (late && (rec.late ?? 0) >= LATE_WRONG_LIMIT) fail(ctx, 'late_limit', 'conflict', 'late_limit');
   // wave 6: with less time left today than a wrong filing costs, a question takes only LATE_WRONG_LIMIT cheap misses
   // (refused before the filing is judged, so the refusal says nothing about the answer)
-  const short = !late && !s.sim && remainingToday(v2, s) < costsOf(v2).wrongDeduction;
+  const short = !late && !s.sim && remainingToday(v2, s) < missCost(v2, rec);
   if (short && (rec.short ?? 0) >= LATE_WRONG_LIMIT) fail(ctx, 'no_time', 'conflict', 'no_time');
   if (d.kind === 'timeline') {
     const ids = new Set((d.cards ?? []).map((c) => c.id));
@@ -879,7 +1011,8 @@ export function deduce(ctx: Ctx, deductionId: string, filing: DeductionFiling): 
   }
   rec.attempts += 1;
   if (!solved(d, filing)) {
-    const c = costsOf(v2).wrongDeduction;
+    // W37-A (A5): the first miss on a question is cheaper (`wrongDeductionFirst`, 15 by default), later ones the full price
+    const c = missCost(v2, rec);
     const cost = late ? 0 : spend(ctx, v2, s, s.sim ? c : Math.min(c, remainingToday(v2, s)));
     if (late) rec.late = (rec.late ?? 0) + 1;
     else if (short) rec.short = (rec.short ?? 0) + 1;
@@ -887,11 +1020,19 @@ export function deduce(ctx: Ctx, deductionId: string, filing: DeductionFiling): 
     // from the second wrong filing of the same question: a free nudge (which blank, never the answer). W17: in the
     // tutorial from the first, so a newcomer's first miss says which blank is off instead of "look at them all again"
     if (rec.wrong >= (ctx.def.meta.tutorial ? 1 : 2)) rec.nudge = nudgeOf(d, filing);
+    // W37-A (A5): Golden Idol's partial confirmation: on a sentence with three or more blanks, how many of them hold
+    const holds = holdsOf(d, filing);
+    if (holds) rec.holds = holds;
+    else delete rec.holds;
     const nudge = rec.nudge ? ` ${nudgeText(d, rec.nudge, ctx.locale)}` : '';
-    return { kind: 'deduce', ok: true, cost, outcome: 'wrong', message: `${sys('deduction_wrong', ctx.locale)}${nudge}` };
+    // (a nudge that already says "the rest holds" is not repeated with a count)
+    const single = rec.nudge?.kind === 'blank' && rec.nudge.single;
+    const held = holds && !single ? ` ${sys('deduction_holds', ctx.locale, holds.right, holds.of)}` : '';
+    return { kind: 'deduce', ok: true, cost, outcome: 'wrong', message: `${sys('deduction_wrong', ctx.locale)}${held}${nudge}`, ...(holds ? { holds } : {}) };
   }
   rec.confirmed = true;
   delete rec.nudge;
+  delete rec.holds;
   if (s.team) delete s.team.drafts[d.id];
   rec.day = s.day;
   rec.fills = filing.fills;
@@ -1153,6 +1294,8 @@ export function endDay(ctx: Ctx): V2Event {
   s.reports.push(report);
   if (report.fork) s.pendingFork = s.reports.length - 1;
   s.seq += 1;
+  // W37-A (A8): the new morning (before last night's fork is answered) is where a rewind would start
+  if (s.phase === 'investigating') takeCheckpoint(ctx.st);
   return { kind: 'end_day', ok: true, cost: 0, outcome: s.phase === 'awaiting_finale' ? 'last_day' : 'next_day' };
 }
 
@@ -1250,6 +1393,7 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
   const f = s.finale;
   const accused = suspectOf(ctx, f.accusedId);
   s.seq += 1;
+  let misplaced = false;
   // ── the accused's counter-move (wave 10)
   const cdef = v2.finale.counter;
   if (cdef && f.counter?.status === 'current') {
@@ -1261,10 +1405,16 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
       text = tx(cdef.win, ctx.locale);
     } else if (cs.tries > 1) {
       cs.tries -= 1;
-      return { kind: 'finale_answer', ok: true, cost: 0, outcome: 'retry', message: sys('finale_counter_wrong', ctx.locale), line: spoken(ctx, accused, tx(cdef.defence, ctx.locale), 'guarded') };
+      const mis = misplacedLine(ctx, itemId, -1);
+      return {
+        kind: 'finale_answer', ok: true, cost: 0, outcome: 'retry', message: sys('finale_counter_wrong', ctx.locale),
+        line: spoken(ctx, accused, mis ?? tx(cdef.defence, ctx.locale), 'guarded'), ...(mis ? { misplaced: true as const } : {}),
+      };
     } else {
       cs.status = 'lost';
-      text = tx(cdef.lose, ctx.locale);
+      const mis = misplacedLine(ctx, itemId, -1);
+      text = `${mis ? `${mis} ` : ''}${tx(cdef.lose, ctx.locale)}`;
+      if (mis) misplaced = true;
       // he made it stick: the round his piece answers is overturned
       const ri = v2.finale.rounds.findIndex((r) => r.id === cdef.afterRound);
       const rs = f.rounds[ri];
@@ -1272,7 +1422,7 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
     }
     f.index += 1;
     f.tries = 2;
-    return nextRound(ctx, text, cs.status === 'won' ? 'counter_won' : 'counter_lost');
+    return withMisplaced(nextRound(ctx, text, cs.status === 'won' ? 'counter_won' : 'counter_lost'), misplaced);
   }
   const def = v2.finale.rounds[f.index];
   const rs = f.rounds[f.index];
@@ -1295,17 +1445,21 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
   } else if (f.tries > 1) {
     f.tries -= 1;
     rs.misses = (rs.misses ?? 0) + 1;
+    // W37-A (A2): an item that answers another round (or the counter-move) gets a reaction to what was shown
+    const mis = misplacedLine(ctx, itemId, f.index);
     // wave 10 (gameplay review §2): what to prove is only said after a miss
     return {
       kind: 'finale_answer', ok: true, cost: 0, outcome: 'retry',
       message: `${sys('finale_wrong', ctx.locale)} ${tx(def.prompt, ctx.locale)}`.trim(),
-      line: spoken(ctx, accused, tx(def.defence, ctx.locale), 'guarded'),
+      line: spoken(ctx, accused, mis ?? tx(def.defence, ctx.locale), 'guarded'), ...(mis ? { misplaced: true as const } : {}),
     };
   } else {
     rs.misses = (rs.misses ?? 0) + 1;
     rs.result = 'lost';
     outcome = 'lost';
-    text = tx(def.lose, ctx.locale);
+    const mis = misplacedLine(ctx, itemId, f.index);
+    if (mis) misplaced = true;
+    text = `${mis ? `${mis} ` : ''}${tx(def.lose, ctx.locale)}`;
   }
   // a won round can bring the accused's counter-move
   if (cdef && cdef.afterRound === def.id && rs.result === 'won' && !f.counter) {
@@ -1317,7 +1471,25 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
   }
   f.index += 1;
   f.tries = 2;
-  return nextRound(ctx, text, outcome);
+  return withMisplaced(nextRound(ctx, text, outcome), misplaced);
+}
+
+const withMisplaced = (e: V2Event, on: boolean): V2Event => (on ? { ...e, misplaced: true } : e);
+
+/**
+ * W37-A (A2): the item answers another round of the confrontation, or the counter-move (`round` = the round being
+ * answered; -1 while the counter is up): the accused reacts to that ("you are ahead of yourself") instead of repeating
+ * the defence. Rotates per run. Undefined when the item answers nothing else.
+ */
+function misplacedLine(ctx: Ctx, itemId: string, round: number): string | undefined {
+  const { v2, s } = need(ctx);
+  const elsewhere = v2.finale.rounds.some((r, i) => i !== round && (r.accept.includes(itemId) || !!r.pair?.accept.includes(itemId)))
+    || (round >= 0 && !!v2.finale.counter?.accept.includes(itemId));
+  if (!elsewhere) return undefined;
+  const f = s.finale!;
+  const n = f.misplaced ?? 0;
+  f.misplaced = n + 1;
+  return sys(`finale_misplaced_${n % 3}` as SysKey, ctx.locale);
 }
 
 /** Move to the round at `finale.index`, or close the case when there is none. */
@@ -1350,12 +1522,21 @@ function finish(ctx: Ctx): NonNullable<V2Event['result']> {
   const sticks = f.outcome === 'confession' || f.outcome === 'charged';
   f.stars = {
     truth: f.culprit && wonKind('motive') && wonKind('means'),
-    // wave 10: a charge the prosecutor threw out costs the Proof star
-    proof: f.culprit && first >= needs.firstTry && confirmed >= needs.deductions && !s.thrownOut?.length,
+    // wave 10: a charge the prosecutor threw out costs the Proof star; W37-A (A8): so does a rewound run
+    proof: f.culprit && first >= needs.firstTry && confirmed >= needs.deductions && !s.thrownOut?.length && !s.rewound,
     // wave 10 (gameplay review §6): the Clock star only for a charge that sticks — a quick guess earns nothing
     clock: f.culprit && sticks && left >= totalBudget(v2, s) * (cfg.clockRemaining ?? 0.25),
   };
   if (f.outcome === 'confession' && v2.finale.confession.statementId) hear(ctx.st, [v2.finale.confession.statementId], ctx.now);
+  // W37-A (A7): the Reconstruction's tallies, kept for the career (the session summary has no case definition)
+  const d = buildDebrief(ctx.def, ctx.st, ctx.now, 'en');
+  const clues = (d.beats ?? []).flatMap((b) => b.clues);
+  f.tally = {
+    clues: { found: clues.filter((c) => c.found).length, total: clues.length },
+    lies: { found: d.liesUncovered.length, total: d.liesUncovered.length + d.liesMissed.length },
+  };
+  // W37-A (A8): a close that sticks (or a run already rewound) can never be rewound: drop the morning copies
+  if (sticks || s.rewound) delete s.checkpoints;
   f.status = 'done';
   f.closedAt = ctx.now;
   s.phase = 'closed';
@@ -1438,7 +1619,57 @@ export function resultView(ctx: Ctx, locale: Locale): NonNullable<V2Event['resul
     deductionsTotal: v2.deductions.length,
     minutesLeft: totalBudget(v2, s) - elapsedOf(v2, s),
     debrief: buildDebrief(ctx.def, ctx.st, f.closedAt ?? ctx.now, locale),
+    ...(rewindAvailable(ctx.st) ? { rewind: rewindAvailable(ctx.st)! } : {}),
   };
+}
+
+// ───────────────────────────────────────────── rewind (W37-A, A8)
+
+/**
+ * A weak or wrongful close can be rewound once per run (solo only) to the start of the last day played: the file is
+ * reopened as it stood that morning (last night's fork still to answer), and the run can no longer earn the Proof star.
+ */
+export function rewindAvailable(st: SessionState): { day: number } | undefined {
+  const s = st.v2;
+  const f = s?.finale;
+  if (!s || s.phase !== 'closed' || !f || (f.outcome !== 'weak' && f.outcome !== 'wrongful')) return undefined;
+  if (s.rewound || st.mode === 'coop' || s.team) return undefined;
+  const cp = s.checkpoints?.at(-1);
+  return cp ? { day: cp.day } : undefined;
+}
+
+export function rewind(ctx: Ctx): V2Event {
+  const { s } = need(ctx);
+  assertHost(ctx);
+  const at = rewindAvailable(ctx.st);
+  if (!at) fail(ctx, 'no_rewind', 'conflict', 'phase');
+  const f = s.finale!;
+  const prior: PriorClose = {
+    outcome: f.outcome!, stars: { ...f.stars! }, closedAt: f.closedAt,
+    ...(ctx.st.result ? { result: structuredClone(ctx.st.result) } : {}),
+    ...((() => { const c = careerFacts(ctx.st); return c ? { career: c } : {}; })()),
+  };
+  const cp = structuredClone(s.checkpoints!.at(-1)!);
+  const next = cp.v2 as V2State;
+  // what the player has seen and how they play stay as they are; the sequence never goes back (new marks keep working)
+  next.seq = Math.max(next.seq, s.seq) + 1;
+  next.seen = { ...s.seen };
+  if (s.assist) next.assist = { ...s.assist };
+  if (s.assistRun) next.assistRun = { ...s.assistRun };
+  next.checkpoints = s.checkpoints!.filter((c) => c.day <= cp.day);
+  next.rewound = { day: cp.day, prior };
+  const t = cp.truth;
+  Object.assign(ctx.st, {
+    evidence: t.evidence, hotspots: t.hotspots, analyses: t.analyses, statements: t.statements, contradictions: t.contradictions,
+    failedContradictionTests: t.failedContradictionTests, testedPairs: t.testedPairs, hintsUsed: t.hintsUsed,
+    suspects: t.suspects as SessionState['suspects'],
+  });
+  ctx.st.v2 = next;
+  ctx.st.status = 'active';
+  delete ctx.st.closedAt;
+  delete ctx.st.result;
+  delete ctx.st.accusedBy;
+  return { kind: 'rewind', ok: true, cost: 0, outcome: String(cp.day), message: sys('rewound', ctx.locale) };
 }
 
 function legacyResult(ctx: Ctx): CaseResult {

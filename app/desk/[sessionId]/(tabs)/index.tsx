@@ -13,7 +13,7 @@ import { Button, Card, Eyebrow, Section, T, tap } from '../../../../src/componen
 import { FaceCrop, Textured, useArtReady } from '../../../../src/art/components';
 import { labArt, sceneArt, type Layered } from '../../../../src/art';
 import { PlanThumb } from '../../../../src/art/fallback';
-import { ForkWaiting } from '../../../../src/features/night';
+import { ForkWaiting, MorningAfterCard } from '../../../../src/features/night';
 import { Icon } from '../../../../src/components/Icon';
 import { useDesk } from '../../../../src/state/desk';
 import { fmtCost, fmtMinutes, useT, type Translate } from '../../../../src/i18n';
@@ -72,6 +72,8 @@ function MapTab() {
           }}
         />
       ) : null}
+      {/* W37-D5: the morning after a chased night fork, what it changed and whom */}
+      {view.fork?.pending ? null : <MorningAfterCard view={view} />}
       <StreetPlan view={view} t={t} onPick={toPlace} />
       <Where view={view} t={t} />
       {view.team ? <TeamPanel view={view} /> : null}

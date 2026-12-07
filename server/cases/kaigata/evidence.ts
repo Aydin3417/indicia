@@ -47,7 +47,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-lr-oda1', code: 'K-04', name: L('Statement: Oda Lien, night technician', 'İfade: Oda Lien, gece teknisyeni', 'Aussage: Oda Lien, Nachttechnikerin'), kind: 'testimony', role: 'misleading', reliability: 'questionable',
+    id: 'ev-lr-oda1', code: 'K-04', name: L('Statement: Oda Lien, night technician', 'İfade: Oda Lien, gece teknisyeni', 'Aussage: Oda Lien, Nachttechnikerin'), kind: 'testimony', role: 'misleading', reliability: 'unverified',
     foundAt: L('Taken in the control room, 01:10', 'Reji odasında alındı, 01:10', 'Aufgenommen im Regieraum, 01:10'), relatedPeople: ['oda', 'lise', 'kristoffer', 'p-peder'],
     description: L('The technician who drove the desk behind the glass, on the night she found him.', 'Camın ardında masayı süren teknisyen, onu bulduğu gece.', 'Die Technikerin, die hinter der Scheibe das Pult fuhr, in der Nacht, in der sie ihn fand.'),
     body: [
@@ -260,7 +260,7 @@ export const evidence: CaseDefinition['evidence'] = [
   },
   {
     // the night fork's long option: dawn on Bakkevei, Thursday, bin day
-    id: 'ev-lr-bag', code: 'K-25', name: L('Bin day on Bakkevei', 'Bakkevei’de çöp günü', 'Mülltag in der Bakkevei'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-lr-bag', code: 'K-25', name: L('Bin day on Bakkevei', 'Bakkevei’de çöp günü', 'Mülltag in der Bakkevei'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Bakkevei, Thursday 06:30', 'Bakkevei, perşembe 06:30', 'Bakkevei, Donnerstag 06:30'), relatedPeople: ['torbjorn'],
     description: L('What you saw from an unmarked car at the bottom of the hill, and what the bin men gave you.', 'Yokuşun dibindeki plakasız bir arabadan gördüklerin ve çöpçülerin sana verdikleri.', 'Was Sie aus einem Zivilwagen unten am Hang sahen und was Ihnen die Müllmänner gaben.'),
     body: [

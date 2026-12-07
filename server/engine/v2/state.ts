@@ -4,6 +4,9 @@ import type {
   CaseDefinition, CaseV2, ClaimDef, CostTable, DeductionDef, Locale, Requirement, SuspectDef, TopicDef, ZoneDef, ZoneShape,
 } from '../types.ts';
 import { DEFAULT_COSTS } from '../types.ts';
+import type { CaseResult } from '../../../shared/api.ts';
+import type { SessionCareer } from '../../career.ts';
+import type { SessionState } from '../state.ts';
 import type { SysKey } from '../i18n.ts';
 
 export type FactSource = { type: 'start' | 'document' | 'scene' | 'claim' | 'press' | 'lab' | 'deduction' | 'night'; ref?: string };
@@ -35,6 +38,10 @@ export interface InterviewState {
    * passed since — a look at the notebook, a deduction filed right, a lab job sent — costs nothing (`resumesFree`).
    */
   left?: { at: number; by?: string };
+  /** W37-A (A3c): the day a gentle question last restored a patience pip (once a day) */
+  gentleDay?: number;
+  /** W37-A (A6): the day a conditional opening (`openingIf`) was last used (once a day) */
+  openingDay?: number;
 }
 
 export type LineRef =
@@ -48,6 +55,10 @@ export type LineRef =
   | { k: 'deflect'; n: number }
   | { k: 'repeat'; topic: string; tier: number; n: number }
   | { k: 'sys'; key: SysKey }
+  /** W37-A (A3a): the claim's authored slip, yielded by a press at the right composure stage */
+  | { k: 'slip'; claim: string }
+  /** W37-A (A6): the suspect's conditional opening line `v2.openingIf[i]` */
+  | { k: 'openingIf'; i: number }
   | { k: 'player' };
 
 export interface LogEntry {
@@ -115,6 +126,13 @@ export interface FinaleState {
   closedAt?: number;
   /** wave 17: players who have read the confession (a reopened case replays it until then) */
   confessionSeen?: string[];
+  /** W37-A (A2): wrong answers that answered another round or the counter (rotates the accused's reaction) */
+  misplaced?: number;
+  /**
+   * W37-A (A7): the Reconstruction's tallies at the close (the same counters the debrief shows): clue beats held and
+   * lies uncovered. Kept here so the session summary (which has no case definition) can carry them to the career.
+   */
+  tally?: { clues: { found: number; total: number }; lies: { found: number; total: number } };
 }
 
 export interface V2State {
@@ -132,7 +150,7 @@ export interface V2State {
   lab: LabJob[];
   interviews: Record<string, InterviewState>;
   /** caught (wave 10): a refuting item was put to the claim; it could not break it, the lie is on record */
-  claims: Record<string, { pressed?: boolean; broken?: boolean; caught?: boolean }>;
+  claims: Record<string, { pressed?: boolean; broken?: boolean; caught?: boolean; slipped?: boolean }>;
   deductions: Record<string, {
     confirmed: boolean; attempts: number; day?: number; fills?: Record<string, string>; order?: string[];
     /** wrong filings in a row; from the second one the player gets a directional nudge */
@@ -146,6 +164,8 @@ export interface V2State {
      * left, often nothing). Capped like `late`, so the end of a day is not a window for free guessing.
      */
     short?: number;
+    /** W37-A (A5): a wrong `fill` filing with ≥ 3 blanks: how many blanks of the last wrong filing held */
+    holds?: { right: number; of: number };
   }>;
   unlocked: string[];
   log: LogEntry[];
@@ -174,10 +194,45 @@ export interface V2State {
   pendingFork?: number;
   /** wave 5: co-op team state (per-player clocks, intents, drafts, suggestions, private notes); absent in solo */
   team?: TeamState;
+  /**
+   * W37-A (A8): solo only. The state at the start of each of the last two days played (the morning before last night's
+   * fork is answered), so a weak or wrongful close can be rewound once to "this morning" (`rewind`).
+   */
+  checkpoints?: Checkpoint[];
+  /** W37-A (A8): this run was rewound (once per run; no Proof star). `prior` = the close it replaced, for the career. */
+  rewound?: { day: number; prior: PriorClose };
   /** transient while a co-op player acts or views (never saved): who, their budget and what they used today */
   actingAs?: string;
   budget?: number;
   used?: number;
+}
+
+/** W37-A (A8): the parts of the session state a rewind puts back (the v2 layer and the v1 "truth" it reads). */
+export interface Checkpoint {
+  day: number;
+  v2: Omit<V2State, 'checkpoints' | 'rewound'>;
+  truth: {
+    evidence: Record<string, number>;
+    hotspots: string[];
+    analyses: Record<string, number>;
+    statements: Record<string, number>;
+    contradictions: string[];
+    failedContradictionTests: number;
+    testedPairs: string[];
+    hintsUsed: string[];
+    suspects: Record<string, unknown>;
+  };
+}
+
+/** W37-A (A8): the close a rewind replaced (kept so the career can keep the better of the two). */
+export interface PriorClose {
+  outcome: 'confession' | 'charged' | 'weak' | 'wrongful';
+  stars: { truth: boolean; proof: boolean; clock: boolean };
+  closedAt?: number;
+  /** the v1-compatible result (score, rating) of that close */
+  result?: CaseResult;
+  /** the career facts of that close */
+  career?: SessionCareer;
 }
 
 /**
@@ -337,6 +392,29 @@ export function newV2State(def: CaseDefinition): V2State {
 }
 
 export const patienceOf = (s: SuspectDef) => Math.max(1, s.v2?.patience ?? 4);
+
+/** W37-A (A8): how many day-start checkpoints a run keeps (the last two days played). */
+export const CHECKPOINTS_KEPT = 2;
+
+/**
+ * W37-A (A8): remember the state at the start of today (solo runs only; never in a validator simulation or co-op). A
+ * checkpoint holds no checkpoints of its own, so a run carries at most CHECKPOINTS_KEPT copies of itself.
+ */
+export function takeCheckpoint(st: SessionState): void {
+  const s = st.v2;
+  if (!s || s.sim || s.team || st.mode === 'coop') return;
+  const { checkpoints: _c, rewound: _r, actingAs: _a, budget: _b, used: _u, ...v2 } = s;
+  const cp: Checkpoint = structuredClone({
+    day: s.day,
+    v2,
+    truth: {
+      evidence: st.evidence, hotspots: st.hotspots, analyses: st.analyses, statements: st.statements,
+      contradictions: st.contradictions, failedContradictionTests: st.failedContradictionTests, testedPairs: st.testedPairs,
+      hintsUsed: st.hintsUsed, suspects: st.suspects,
+    },
+  });
+  s.checkpoints = [...(s.checkpoints ?? []).filter((c) => c.day !== s.day), cp].slice(-CHECKPOINTS_KEPT);
+}
 
 // ───────────────────────────────────────────── lookups (cached per frozen definition)
 

@@ -1,7 +1,8 @@
 // SERVER-ONLY. Case 001 — "The Kessler Workshop" / "Kessler Atölyesi". Contains the full truth.
 // All people, places and organisations are fictional. Content lives in ./kessler/*; this file assembles it.
 import type { CaseDefinition } from '../engine/types.ts';
-import { withV2 } from './overlay.ts';
+import { withDynamics, withV2 } from './overlay.ts';
+import { kesslerDynamics } from './kessler/dynamics.ts';
 import { briefing, meta, people, truth } from './kessler/meta.ts';
 import { clara } from './kessler/clara.ts';
 import { jonas } from './kessler/jonas.ts';
@@ -20,7 +21,7 @@ const kesslerBase: CaseDefinition = {
   briefing,
   truth,
   people,
-  suspects: [clara, jonas, miriam, leo],
+  suspects: [jonas, miriam, clara, leo],
   locations,
   evidence,
   analyses,
@@ -31,8 +32,8 @@ const kesslerBase: CaseDefinition = {
 };
 
 /** v1 truth + v2 game layer (final, English + Turkish). */
-export const kessler: CaseDefinition = withV2(kesslerBase, {
+export const kessler: CaseDefinition = withDynamics(withV2(kesslerBase, {
   v2: kesslerV2Layer,
   startingFacts: ['f-fobs', 'f-camera'],
   suspects: suspectsV2,
-});
+}), kesslerDynamics);

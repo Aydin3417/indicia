@@ -765,3 +765,57 @@ running confrontation with the culprit.
   facts (`source`, `about`, `time`), evidence (`relatedPeople`, `analyses`), confirmed deductions' `blanks[].filled`
   (the pieces a proof pins), claims with `status: 'broken'` or `caught` (lies caught, crossed out) and the interview
   log's `present` lines (what caught them). No engine rule changed; no case hash changed.
+
+## 22. W37 — every move talks back (package A, engine). Additive.
+
+All rules are server-side and deterministic; an older client keeps working (new outcomes fall back to generic
+feedback, new fields are optional). No case hash changed in package A.
+
+* **Misaimed present (A1).** `present` outcome `misaimed` when the item does not break or refute this claim but breaks
+  (`breaks[].by`) or refutes (`refutersOf`) **another heard claim of the same suspect** (any status except broken). It
+  costs `present` minutes, patience is unchanged (`event.patience` = before), the line is one of the suspect-neutral
+  sys lines `present_misaimed_0..2` (rotating per suspect) and nothing names the other claim. The log line carries
+  `outcome: 'misaimed'`. An item for a claim not heard yet stays `wrong` (no leak).
+* **Misplaced confrontation answer (A2).** A wrong `finale/answer` whose item is in `accept` / `pair.accept` of another
+  round, or in the counter-move's `accept`: still `retry` / `lost` (tries, `firstTry` and stars unchanged), with
+  `event.misplaced: true` and the accused's line from `finale_misplaced_0..2` instead of the repeated defence (on
+  `lost` it is put before the round's `lose` line). While the counter-move is up, any round's item counts.
+* **Pressure (A3).**
+  * *Slips*: `ClaimDef.slip { at, line, facts?, evidence? }`. While unclaimed and the suspect's composure is at `at` or
+    past it, `pressState` is `yes` and `press` yields the slip once: `outcome: 'slip'`, `event.slip: true`, cost `press`,
+    the slip's facts (source `press`) and evidence. The claim's ordinary press stays available afterwards. The log line
+    has `outcome: 'slip'` and its text is the slip line.
+  * *A break buys goodwill*: a `break` gives back 1 patience (never above the maximum); `event.patienceDelta: 1` when a
+    pip came back.
+  * *Tone*: `POST v2/ask { suspectId, text, tone? }`, `tone ∈ neutral | firm | gentle`; absent, the classifier's tone
+    decides (`aggressive` → firm, `empathetic` → gentle). `event.tone` is always set. **Firm**: +8 stress (composure can
+    drop a stage, never rise); if the question reaches no topic or only repeats, −1 patience (`patienceDelta: -1`), and
+    at 0 the interview ends for the day (`outcome: 'ended'`, as a wrong present). **Gentle**: once a day, when a pip is
+    missing, +1 patience (`patienceDelta: 1`); no stress. Minutes are unchanged (a question that reaches nothing is
+    still free). A tone never opens a locked topic. `event.patience` is set on every ask.
+    `SuspectV2View.interview.gentleUsed: true` once today's gentle pip has been given.
+* **Probe near (A4).** A probe miss within 0.12 (plate units) of the centre of an unfound, open hidden zone **of that
+  tool** → `outcome: 'near'`, message `probe_near_uv` / `probe_near_dust`. Same cost as a miss.
+* **Deduction partial confirmation (A5).** A wrong `fill` filing of a question with ≥ 3 blanks returns
+  `event.holds { right, of }` (from the first miss, tutorial included) and the message adds "{right} of {of} blanks
+  hold" unless the nudge already says "the rest holds". `DeductionView.holds` repeats the last wrong filing's count
+  while open. Cost: the first wrong filing of a question costs `costs.wrongDeductionFirst ?? 15` (never more than
+  `wrongDeduction`), later ones `wrongDeduction`. `DeductionView.nextMissCost` (open questions only) is what the next
+  miss would cost now (cut to today's remaining minutes; 0 after the last day). Timelines and the late/short caps are
+  unchanged. *Moved:* the A0 stub had put `holds` / `nextMissCost` on `FinaleRoundView`; they are on `DeductionView`.
+* **Conditional openings (A6).** `SuspectV2.openingIf[]`: on `interview` (not a free resume), the first entry whose
+  `requires` holds replaces the opening / return line, once per day (`outcome: 'opening_if'`). Its `patience` delta
+  applies to that day's patience, clamped to `1 … maxPatience`; `event.patienceDelta` reports the change. It counts as
+  a visit (later visits get the return lines).
+* **Career replay goals (A7).** At the close the engine keeps the Reconstruction's tallies (`finale.tally`: clue beats
+  held / total, lies uncovered / total, the same counters as the debrief). `SessionCareer.clues` / `liesOf` carry them;
+  `CaseRecordView.clues` / `liesOf` show the **best run's** (most stars). Runs closed before W37 have none.
+* **Rewind (A8).** Solo runs keep a checkpoint at the start of each of the last two days played (day 1 at creation; a
+  morning is taken before last night's fork is answered; never in co-op or a validator simulation; dropped once a
+  charge sticks). After a `weak` or `wrongful` close, `V2Result.rewind: { day }` advertises
+  `POST /sessions/:id/v2/rewind` (event kind `rewind`, free, `outcome` = the day): the v2 layer and the truth state
+  (evidence, statements, analyses, suspects, hints…) go back to that morning, the session is `active` again, `seq`
+  keeps rising and `seen` / assist are kept. Once per run; the rewound run cannot earn the Proof star. The career and
+  the session summary keep the better of the two closes (more stars, then the stronger outcome); while the reopened run
+  is open, the first close does not count in the career. Refusal: 409 `phase` (`no_rewind`).
+* Analytics: `free_question` gains `tone`; new `case_rewound { to_day }`.

@@ -1,8 +1,8 @@
 /**
  * W26-F (PLAYTEST_V13): the lab's "Can be sent" list keeps its order while the player works. The view lists jobs in
  * notebook order, so a job that a confirmation unlocks used to land between the others and push the row under the
- * finger down (a playtester sent the caddy instead of the phone list). Jobs already on screen keep their places; a
- * newly opened job is appended at the foot and marked new.
+ * finger down (a playtester sent the caddy instead of the phone list). Jobs already on screen keep their order; a
+ * newly opened job leads the list, marked new (W37-D3), until it is sent.
  */
 
 export type LabOrder = { order: string[]; fresh: string[] };
@@ -17,7 +17,10 @@ export function stableLabOrder(prev: LabOrder | undefined, ids: readonly string[
   const kept = prev.order.filter((id) => now.has(id));
   const added = ids.filter((id) => !prev.order.includes(id));
   const fresh = [...prev.fresh.filter((id) => now.has(id)), ...added];
-  return { order: [...kept, ...added], fresh };
+  // W37-D3 (V13, L-2): a job opened since the last look leads the list with its NEW mark (newest first), so the one a
+  // confirmation just unlocked is the first row, not one more row among the others; the rest keep their places
+  const lead = [...fresh].reverse();
+  return { order: [...lead, ...kept.filter((id) => !fresh.includes(id))], fresh };
 }
 
 /** Per session, for this app run, so leaving the desk and coming back keeps the same order and the same marks. */
