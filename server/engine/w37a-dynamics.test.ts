@@ -189,7 +189,7 @@ test('A3c: a firm question adds stress; one that reaches nothing costs a pip, an
   const e = A.ask(ctx(), 'jonas', 'Where WERE you?', cls([]), 'firm');
   assert.equal(e.outcome, 'deflect');
   assert.equal(e.tone, 'firm');
-  assert.equal(e.cost, 0);
+  assert.equal(e.cost, 15, 'W38-F: a firm question costs its minutes even when it reaches nothing');
   assert.equal(e.patienceDelta, -1);
   assert.equal(s.interviews.jonas.patience, p - 1);
   assert.equal(st.suspects.jonas.stress, stress + A.FIRM_STRESS);
@@ -227,10 +227,14 @@ test('A3c: composure never rises; a tone never opens a locked topic; without a t
   // no tone: an aggressive classification is taken as firm, an empathetic one as gentle
   const p = s.interviews.jonas.patience;
   const before = st.suspects.jonas.stress;
-  assert.equal(A.ask(ctx(), 'jonas', 'YOU ARE LYING!!!', cls([], 'aggressive')).tone, 'firm');
-  // W37-QA: an older client (no tone in the body) never offered "Press hard": stress yes, but no pip for a miss
+  const shout = A.ask(ctx(), 'jonas', 'YOU ARE LYING!!!', cls([], 'aggressive'));
+  assert.equal(shout.tone, 'firm');
+  // W37-QA: an older client (no tone in the body) never offered "Press hard": no pip for a miss, and no minutes
   assert.equal(s.interviews.jonas.patience, p);
-  assert.equal(st.suspects.jonas.stress, Math.min(100, before + A.FIRM_STRESS));
+  assert.equal(shout.cost, 0);
+  // W38-F: the firm miss on t-clara above already rattled him today, so this one adds no stress (braced)
+  assert.equal(shout.braced, true);
+  assert.equal(st.suspects.jonas.stress, before);
   assert.equal(A.ask(ctx(), 'jonas', 'Sorry for your loss.', cls([], 'empathetic')).tone, 'gentle');
   assert.equal(A.ask(ctx(), 'jonas', 'Hm.', cls([])).tone, 'neutral');
 });

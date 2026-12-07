@@ -68,13 +68,13 @@ test('co-op: each investigator has their own clock, place and budget', async () 
   assert.equal(g.clock.timeLabel, '08:00');
   assert.equal(g.map.current, null, 'the guest is still at the station');
   assert.equal(g.clock.budget?.perPlayer, budgetFor(kessler.v2!, 2));
-  assert.equal(g.clock.remainingToday, 290);
+  assert.equal(g.clock.remainingToday, budgetFor(kessler.v2!, 2));
   assert.ok(g.notebook.evidence.some((e) => e.id === 'ev-body'), 'findings are shared');
   // scene actions need you there
   assert.equal(await reason(s.inspectZone(GUEST, sessionId, 'z-ladder')), 'not_here');
   const h = await s.viewV2(HOST, sessionId);
   assert.equal(h.clock.minute, 50);
-  assert.equal(h.clock.remainingToday, 240);
+  assert.equal(h.clock.remainingToday, budgetFor(kessler.v2!, 2) - 50);
   const me = h.team!.members.find((m) => m.isYou)!;
   assert.equal(me.locationName, 'Workshop');
   assert.equal(h.team!.members.find((m) => m.name === 'Demir')?.locationName, 'Station');
@@ -88,14 +88,14 @@ test('co-op: each investigator has their own clock, place and budget', async () 
 test('co-op: the budget, not the calendar, runs out; waiting is free; three players get less each', () => {
   const st = coopState();
   as(st, 'a', (ctx) => A.travel(ctx, 'loc-workshop'));
-  st.v2!.team!.clocks.a.used = 280; // 10 left of 290
+  st.v2!.team!.clocks.a.used = budgetFor(kessler.v2!, 2) - 10; // 10 left of the day's budget
   assert.equal(refusal(() => as(st, 'a', (ctx) => A.inspect(ctx, 'z-body'))), 'no_time', 'over budget though the calendar says 08:30');
   assert.equal(st.v2!.team!.clocks.a.minute, 30, 'a refusal costs nothing');
   // waiting moves only the calendar
   const e = as(st, 'a', (ctx) => A.wait(ctx, { minutes: 60 }));
   assert.equal(e.cost, 0);
   assert.equal(st.v2!.team!.clocks.a.minute, 90);
-  assert.equal(st.v2!.team!.clocks.a.used, 280);
+  assert.equal(st.v2!.team!.clocks.a.used, budgetFor(kessler.v2!, 2) - 10);
   assert.equal(st.v2!.team!.clocks.b?.minute ?? 0, 0, 'the other clock never moved');
   assert.ok(budgetFor(kessler.v2!, 3) < budgetFor(kessler.v2!, 2) && budgetFor(kessler.v2!, 2) < kessler.v2!.clock.minutesPerDay);
   assert.ok(budgetFor(kessler.v2!, 2) * 2 > kessler.v2!.clock.minutesPerDay, 'a team that splits up has more than one investigator');
@@ -112,7 +112,7 @@ test('co-op: the day ends when the lead ends it, or by itself once everyone is d
   const d2 = await s.doneForToday(GUEST, sessionId, true);
   assert.equal(d2.view.clock.day, 2, 'everyone done → next morning');
   assert.equal(d2.event.dayEnded?.day, 1);
-  assert.ok(d2.event.dayEnded!.unusedMinutes >= 290 + 260 - 1);
+  assert.ok(d2.event.dayEnded!.unusedMinutes >= 2 * budgetFor(kessler.v2!, 2) - 30 - 1);
   assert.equal(d2.view.clock.minute, 0);
   assert.equal(d2.view.team!.members.every((m) => !m.done), true, 'fresh morning');
   // M's request: the night event's id travels with the report
@@ -293,8 +293,8 @@ test('solo: same numbers as before wave 5 — no team, no budget, the ideal path
   const v = (await s.travel(HOST, sessionId, 'loc-workshop')).view;
   assert.equal(v.team, undefined);
   assert.equal(v.clock.budget, undefined);
-  assert.equal(v.clock.remainingToday, 450);
-  assert.equal(v.clock.totalBudget, 1440);
+  assert.equal(v.clock.remainingToday, kessler.v2!.clock.minutesPerDay - 30);
+  assert.equal(v.clock.totalBudget, kessler.v2!.clock.days * kessler.v2!.clock.minutesPerDay);
   assert.ok(v.map.places.every((p) => p.team === undefined && p.private === undefined));
   // waiting still costs time and is the lead's (the player's) own
   const w = await s.wait(HOST, sessionId, { minutes: 30 });

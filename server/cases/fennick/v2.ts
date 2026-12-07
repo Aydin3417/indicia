@@ -10,7 +10,8 @@ export const fennickV2Layer: CaseV2 = {
   clock: {
     // Saturday, Sunday, Monday — the salvage crew comes on Monday morning
     days: 3,
-    minutesPerDay: 420,
+    // W38-F: 460 (09:00-16:40, was 420) puts the ideal path at 59 % of the budget, inside the intermediate band (≤ 60 %)
+    minutesPerDay: 460,
     dayStart: '09:00',
     labSlots: 2,
     // raising a topic is a question too (as in Kessler): keeps "doing everything" above the budget

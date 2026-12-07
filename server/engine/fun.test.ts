@@ -132,7 +132,7 @@ test('the last day ends in full: overnight results arrive, deductions can still 
   assert.equal(s.phase, 'awaiting_finale');
   const v = projectV2(kessler, st, 'x');
   assert.equal(v.clock.remainingToday, 0, 'the prosecutor screen shows no unused minutes as time left');
-  assert.equal(v.clock.elapsed, 1440);
+  assert.equal(v.clock.elapsed, kessler.v2!.clock.days * kessler.v2!.clock.minutesPerDay);
   assert.equal(v.lab.jobs.find((j) => j.analysisId === 'a-rag')?.status, 'ready', 'the overnight result is in');
   assert.deepEqual(A.labCollect(ctx()).newFacts, ['f-rag-blood']);
   // filing is still open, wrong filings cost nothing now but are capped at two per question
@@ -284,7 +284,7 @@ test('the claims of every tier answer are all accounted for (span or loose), in 
 test('clock star: the target is a time to reach the prosecutor by', () => {
   const { ctx, s } = game();
   const v = projectV2(kessler, ctx().st, 'x');
-  assert.equal(v.clock.clockStar.minutesLeftNeeded, 360);
+  assert.equal(v.clock.clockStar.minutesLeftNeeded, 405, 'W38-F: 25.7 % of 1575, still day 3 at 10:00');
   assert.equal(v.clock.clockStar.by.day, 3);
   assert.equal(v.clock.clockStar.by.label, '10:00');
   assert.equal(v.clock.clockStar.state, 'open');

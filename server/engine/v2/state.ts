@@ -40,6 +40,8 @@ export interface InterviewState {
   left?: { at: number; by?: string };
   /** W37-A (A3c): the day a gentle question last restored a patience pip (once a day) */
   gentleDay?: number;
+  /** W38-F: the day a firm question that got nothing new last rattled this suspect (its stress counts once a day) */
+  firmMissDay?: number;
   /** W37-A (A6): the day a conditional opening (`openingIf`) was last used (once a day) */
   openingDay?: number;
 }

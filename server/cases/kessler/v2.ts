@@ -8,7 +8,8 @@ import { deductions } from './deductions.ts';
 export const kesslerV2Layer: CaseV2 = {
   clock: {
     days: 3,
-    minutesPerDay: 480,
+    // W38-F: 525 (08:00-16:45, was 480) puts the ideal path at 59 % of the budget, inside the intermediate band (≤ 60 %)
+    minutesPerDay: 525,
     dayStart: '08:00',
     labSlots: 2,
     // raising a topic is a question too: 5 minutes (PLAYTEST_V3: with colour-only presses now free, this keeps
@@ -143,7 +144,8 @@ export const kesslerV2Layer: CaseV2 = {
       },
     },
     // wave 4: 11 of the 13 questions — the airtight case may skip two (side questions, or an innocent's)
-    stars: { proofDeductions: 0.84 },
+    // W38-F: with 525-minute days, 25.7 % left (405 of 1575 min) keeps the Clock-star deadline at day 3, 10:00, as before
+    stars: { proofDeductions: 0.84, clockRemaining: 0.257 },
   },
 
   // wave 5 — shared investigations: the bank adviser opens the loan file to one investigator, and the pawnbroker turns

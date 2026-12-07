@@ -217,7 +217,7 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
         if (delta < 0) {
           feel('warning');
           if (e.outcome === 'ended') show('bad', e.message ?? say('interview.fx.ended'), say('interview.reason.refused'));
-          else show('warn', say('interview.fx.firmMiss'), lab);
+          else show('warn', say(e.braced ? 'interview.fx.firmMissBraced' : 'interview.fx.firmMiss'), lab);
           break;
         }
         feel('light');
@@ -574,6 +574,8 @@ function ToneRow({ say, tone, onTone, cost, gentleUsed }: { say: Say; tone: AskT
   // today's gentle pip already came back (W37-A `interview.gentleUsed`): going gently still calms them, gives none
   const risk = (k: AskTone) => say(k === 'gentle' && gentleUsed ? 'interview.tone.gentle.used' : `interview.tone.${k}.risk`);
   const tones: AskTone[] = ['neutral', 'firm', 'gentle'];
+  // W38-F: the true price: a plain or gentle question that reaches nothing is free, a firm one is charged regardless
+  const costOf = (k: AskTone) => say(k === 'firm' ? 'interview.tone.cost.always' : 'interview.tone.cost.lands', { m: cost });
   return (
     <View accessibilityRole="radiogroup" accessibilityLabel={say('interview.tone.title')} testID="ask-tones">
       <Text style={s.toneTitle}>{say('interview.tone.title')}</Text>
@@ -583,12 +585,12 @@ function ToneRow({ say, tone, onTone, cost, gentleUsed }: { say: Say; tone: AskT
           return (
             <Pressable
               key={k} onPress={() => onTone(k)} accessibilityRole="radio" accessibilityState={{ checked: on }}
-              accessibilityLabel={`${say(`interview.tone.${k}`)}. ${cost}, ${say(`interview.tone.${k}.effect`)}. ${risk(k)}`}
+              accessibilityLabel={`${say(`interview.tone.${k}`)}. ${costOf(k)}, ${say(`interview.tone.${k}.effect`)}. ${risk(k)}`}
               style={({ pressed }) => [s.tone, on && s.toneOn, k === 'firm' && on && s.toneFirm, pressed && { opacity: 0.85 }]}
               testID={`ask-tone-${k}`}
             >
               <Text style={[s.toneLabel, on && { color: k === 'firm' ? color.burgundyBright : color.amber }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{say(`interview.tone.${k}`)}</Text>
-              <Text style={s.toneNote} numberOfLines={2}>{cost} · {say(`interview.tone.${k}.effect`)}</Text>
+              <Text style={s.toneNote} numberOfLines={3}>{costOf(k)} · {say(`interview.tone.${k}.effect`)}</Text>
               <Text style={[s.toneRisk, k === 'firm' && { color: 'rgba(214,92,98,0.9)' }, k === 'gentle' && !gentleUsed && { color: color.amber }]} numberOfLines={2}>{risk(k)}</Text>
             </Pressable>
           );

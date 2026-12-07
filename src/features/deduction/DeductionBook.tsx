@@ -679,7 +679,7 @@ function OutcomePanel({ view, id, outcome, t, onOpen, onBack }: {
         {outcome.holds ? <HoldsLine holds={outcome.holds} t={t} /> : null}
         {outcome.nudge
           ? <Text style={[s.outcomeBody, { color: color.amber }]}>{outcome.nudge}</Text>
-          : <Text style={s.outcomeBody}>{outcome.holds ? t('deduction.holdsBody') : t(outcome.timeline ? 'deduction.wrongBodyTimeline' : 'deduction.wrongBody')}</Text>}
+          : <Text style={s.outcomeBody}>{outcome.holds ? holdsBody(outcome.holds, t) : t(outcome.timeline ? 'deduction.wrongBodyTimeline' : 'deduction.wrongBody')}</Text>}
         {outcome.next ? <Text style={s.nextMiss} testID="deduction-next-miss">{fmt(t('deduction.nextMiss'), { cost: duration(t, 'deduction', outcome.next) })}</Text> : null}
         <Text style={s.clockNow}>{fmt(t('deduction.clockNow'), { time: view.clock.timeLabel, left: duration(t, 'deduction', view.clock.remainingToday) })}</Text>
       </Rise>
@@ -721,6 +721,13 @@ function OutcomePanel({ view, id, outcome, t, onOpen, onBack }: {
   );
 }
 
+/** W38-F: what the rest of a partly-holding filing means, in the right number (one wrong blank, several, none right). */
+function holdsBody(holds: Holds, t: Translate): string {
+  const wrong = Math.max(0, holds.of - holds.right);
+  if (holds.right <= 0) return t('deduction.holdsBody.none');
+  return wrong === 1 ? t('deduction.holdsBody.one') : fmt(t('deduction.holdsBody'), { n: wrong });
+}
+
 /**
  * W37-D2: "2 of 4 hold" with one ink mark per blank, the holding ones filled. The marks are in no particular order (they
  * never say which blank is wrong), so they are drawn filled first.
@@ -728,7 +735,7 @@ function OutcomePanel({ view, id, outcome, t, onOpen, onBack }: {
 function HoldsLine({ holds, t }: { holds: Holds; t: Translate }) {
   const of = Math.max(1, Math.min(8, holds.of));
   const right = Math.max(0, Math.min(of, holds.right));
-  const label = fmt(t('deduction.holds'), { right, of });
+  const label = fmt(t(right === 1 ? 'deduction.holds.one' : 'deduction.holds'), { right, of });
   return (
     <View style={s.holdsRow} accessible accessibilityLabel={label} testID="deduction-holds">
       <View style={s.holdsMarks}>

@@ -77,7 +77,7 @@ test('a confirmed deduction’s chip (and the finale shelf) shows its conclusion
 
 test('thrown-out cost: an eighth of a day per night the case has run (max 3 h), never more than is left today', () => {
   // [case, day 1, day 2, day 3] in minutes. Wave 15: counted per night, so nothing before the first night.
-  const expect: [CaseDefinition, ...number[]][] = [[kessler, 0, 60, 120], [fennick, 0, 60, 105], [firstWatch, 0]];
+  const expect: [CaseDefinition, ...number[]][] = [[kessler, 0, 60, 135], [fennick, 0, 60, 120], [firstWatch, 0]];
   for (const [def, ...minutes] of expect) {
     const g = game(def);
     minutes.forEach((m, i) => {
@@ -108,8 +108,8 @@ test('the thrown-out sentence names the real cost (EN + TR), never a flat "three
   A.endDay(t.ctx());
   A.endDay(t.ctx());
   const tr = A.finaleStart(t.ctx('tr'), 'bram');
-  assert.equal(tr.cost, 105);
-  assert.match(tr.message!, /1 saat 45 dakika gitti/);
+  assert.equal(tr.cost, 120);
+  assert.match(tr.message!, /2 saat gitti/);
   assert.doesNotMatch(tr.message!, /Üç saat/);
   // after the last day nothing is charged, and the sentence does not mention time
   const late = game(firstWatch);
