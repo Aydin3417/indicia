@@ -25,6 +25,7 @@ const en = {
   'w27b.people.tapHint': 'Tap a file to open it.',
   'w27b.people.patience': 'patience',
 
+  'w27b.strip.lastHour': 'Last hour of the day',
   'w27b.punch.card': 'Time card',
   'w27b.punch.in': 'In',
   'w27b.punch.now': 'Now',
@@ -75,6 +76,7 @@ const tr: typeof en = {
   'w27b.people.tapHint': 'Açmak için bir dosyaya dokun.',
   'w27b.people.patience': 'sabır',
 
+  'w27b.strip.lastHour': 'Günün son saati',
   'w27b.punch.card': 'Mesai kartı',
   'w27b.punch.in': 'Giriş',
   'w27b.punch.now': 'Şimdi',
@@ -125,6 +127,7 @@ const de: typeof en = {
   'w27b.people.tapHint': 'Tippen Sie auf eine Akte, um sie zu öffnen.',
   'w27b.people.patience': 'Geduld',
 
+  'w27b.strip.lastHour': 'Letzte Stunde des Tages',
   'w27b.punch.card': 'Stempelkarte',
   'w27b.punch.in': 'Kommen',
   'w27b.punch.now': 'Jetzt',

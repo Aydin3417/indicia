@@ -735,7 +735,9 @@ const n = StyleSheet.create({
   sortRow: { height: LINE * 2, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: MARGIN_X + 4, paddingBottom: 0, flexWrap: 'nowrap' },
   sortLabel: { flexShrink: 1, fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1, color: sheet.pencil, textTransform: 'uppercase', lineHeight: LINE, marginRight: 2 },
   // W37-D1: the "show all / unused" marks and the pin hint, each on its own ruled line
-  filterRow: { height: LINE, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: MARGIN_X + 4, flexWrap: 'nowrap' },
+  // W38-S: two rules, like the sort row: on one rule its 34 pt marks reached 8 pt up into the sort marks above (two
+  // targets overlapping where the finger lands)
+  filterRow: { height: LINE * 2, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: MARGIN_X + 4, flexWrap: 'nowrap' },
   pinHint: { height: LINE, lineHeight: LINE, paddingLeft: MARGIN_X + 10, paddingRight: 10, fontFamily: font.serifItalic, fontSize: 13.5, color: sheet.pencil },
   groupTitlePinned: { color: color.stamp },
   pin: { position: 'absolute', left: 3, top: 5 },

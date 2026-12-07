@@ -73,8 +73,8 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
               <ComposureMeter value={stage} say={say} />
               <Patience n={interview.patience} max={interview.maxPatience} say={say} bare />
             </View>
-            <LastHour on={lastHour(clock.remainingToday, clock.dayOver)} say={say}>
-              <Text style={[s.clockLeft, lastHour(clock.remainingToday, clock.dayOver) && s.clockLate]} numberOfLines={1}>
+            <LastHour on={lastHour(clock.remainingToday, clock.dayOver)}>
+              <Text style={[s.clockLeft, lastHour(clock.remainingToday, clock.dayOver) && s.clockLate]} numberOfLines={1} accessibilityLabel={lateA11y(clock, say, `${clock.timeLabel}, ${say('interview.left', { time: duration(say, clock.remainingToday) })}`)}>
                 {clock.timeLabel} · {say('interview.left', { time: duration(say, clock.remainingToday) })}
               </Text>
             </LastHour>
@@ -118,8 +118,8 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
         {/* W37-B (B6): in the last hour of the day the chip turns red and its "left" line breathes (reduce motion: still) */}
         <View style={[s.clockChip, lastHour(clock.remainingToday, clock.dayOver) && s.clockChipLate]} pointerEvents="none" testID="interview-clock">
           <Text style={s.clockTime}>{say('interview.day', { d: clock.day, n: clock.days })} · {clock.timeLabel}</Text>
-          <LastHour on={lastHour(clock.remainingToday, clock.dayOver)} say={say}>
-            <Text style={[s.clockLeft, (clock.remainingToday < 60 || lastHour(clock.remainingToday, clock.dayOver)) && s.clockLate]} numberOfLines={1}>
+          <LastHour on={lastHour(clock.remainingToday, clock.dayOver)}>
+            <Text style={[s.clockLeft, (clock.remainingToday < 60 || lastHour(clock.remainingToday, clock.dayOver)) && s.clockLate]} numberOfLines={1} accessibilityLabel={lateA11y(clock, say, say('interview.left', { time: duration(say, clock.remainingToday) }))}>
               {say('interview.left', { time: duration(say, clock.remainingToday) })}
             </Text>
           </LastHour>
@@ -237,7 +237,7 @@ function Bar({ on, tint, lostAt }: { on: boolean; tint: string; lostAt: number }
 
 function Patience({ n, max, say, bare }: { n: number; max: number; say: Say; bare?: boolean }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessibilityLabel={say('interview.patienceA11y', { n, max })}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }} accessible accessibilityLabel={say('interview.patienceA11y', { n, max })}>
       {bare ? null : <Text style={s.meterLabel}>{say('interview.patience')}</Text>}
       <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
         {Array.from({ length: max }, (_, i) => <Pip key={i} on={i < n} />)}
@@ -292,8 +292,13 @@ function Pip({ on }: { on: boolean }) {
   );
 }
 
+/** W38-S: the clock line's spoken form; in the last hour it says so ("45 min left. Last hour of the day"). */
+function lateA11y(clock: ClockView, say: Say, text: string): string | undefined {
+  return lastHour(clock.remainingToday, clock.dayOver) ? `${text}. ${say('interview.lastHourA11y')}` : undefined;
+}
+
 /** W37-B (B6): the last hour's breathing (opacity 1 → 0.5 → 1, 1.6 s). Reduce motion or outside the hour: still. */
-function LastHour({ on, say, children }: { on: boolean; say: Say; children: ReactNode }) {
+function LastHour({ on, children }: { on: boolean; children: ReactNode }) {
   const reduce = useReduceMotion();
   const p = useSharedValue(1);
   useEffect(() => {
@@ -302,7 +307,9 @@ function LastHour({ on, say, children }: { on: boolean; say: Say; children: Reac
     return () => cancelAnimation(p);
   }, [on, reduce, p]);
   const st = useAnimatedStyle(() => ({ opacity: p.value }));
-  return <Animated.View style={st} accessibilityLabel={on ? say('interview.lastHourA11y') : undefined}>{children}</Animated.View>;
+  // W38-S: a label on this wrapper was never read (a plain view is not an accessibility element, and in the folded
+  // header the portrait button's own label covers it); the clock line itself says "last hour" (lateA11y)
+  return <Animated.View style={st}>{children}</Animated.View>;
 }
 
 /** W18-J: the count ticks (bump + brass flash + a light tap) as the flying chip arrives, not when the reply lands. */
