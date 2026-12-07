@@ -6,7 +6,7 @@
 import type { SessionState } from '../engine/state.ts';
 import type { CaseDefinition } from '../engine/types.ts';
 import type { Usage } from '../ai/gateway.ts';
-import { careerFacts, type SessionCareer } from '../career.ts';
+import { careerFacts, priorWins, type SessionCareer } from '../career.ts';
 
 export interface SessionRecord {
   id: string;
@@ -168,7 +168,10 @@ export interface Store {
 /** Light row of a session (both stores derive it the same way). */
 export function summarize(rec: SessionRecord): SessionSummary {
   const st = rec.state;
-  const stars = st.v2?.finale?.stars;
+  // W37-A (A8): a rewound run keeps the better of its two closes in the summary (and so in the career)
+  const prior = priorWins(st) ? st.v2!.rewound!.prior : undefined;
+  const stars = prior ? prior.stars : st.v2?.finale?.stars;
+  const result = prior?.result ?? st.result;
   const asked: Record<string, number> = {};
   for (const e of st.v2?.log ?? []) {
     if (e.from === 'player' && e.action === 'ask') {
@@ -185,7 +188,7 @@ export function summarize(rec: SessionRecord): SessionSummary {
     mode: st.mode ?? 'solo',
     updatedAt: rec.updatedAt,
     ...(st.status === 'closed' && stars ? { stars: Number(stars.truth) + Number(stars.proof) + Number(stars.clock) } : {}),
-    ...(st.result ? { score: st.result.score, rating: st.result.rating, culpritCorrect: st.result.culpritCorrect } : {}),
+    ...(result ? { score: result.score, rating: result.rating, culpritCorrect: result.culpritCorrect } : {}),
     ...(Object.keys(asked).length ? { asked } : {}),
     ...((() => { const c = careerFacts(st); return c ? { career: c } : {}; })()),
   };

@@ -24,7 +24,7 @@ import { logicHash } from './store/editions.ts';
 import { deleteSubscriber, fetchEntitlement, interpretWebhook, safeEqual, webhookSubject, type BillingConfig } from './billing.ts';
 import { CLIENT_EVENTS, NoopAnalytics, type Analytics, type Props } from './analytics.ts';
 import { ColdDesk, ColdError, type AnswerBody } from './cold/desk.ts';
-import type { DailyResponse, DailyView } from '../shared/api.ts';
+import type { AskTone, DailyResponse, DailyView } from '../shared/api.ts';
 import { buildCareer, markAssistRun } from './career.ts';
 import { coldDay } from './cold/calendar.ts';
 
@@ -764,7 +764,7 @@ export class GameService {
   }
 
   /** Free-text question: counts towards the daily question allowance like v1 interrogation. */
-  async ask(userId: string, sessionId: string, suspectId: string, message: string, hint?: Locale) {
+  async ask(userId: string, sessionId: string, suspectId: string, message: string, hint?: Locale, tone?: AskTone) {
     const text = message.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 400);
     if (!text) throw new ServiceError('Ask something.', 'bad_request', 'bad_fill');
     await this.limit(userId, 'ask', 'Slow down — give the suspect a moment.');
@@ -788,8 +788,8 @@ export class GameService {
       const logged: Promise<void>[] = [];
       const cls = await classifyQuestion(ai, suspect, text, (u) => { logged.push(this.store.logUsage(userId, sessionId, u).catch(() => undefined)); });
       await Promise.all(logged);
-      return await this.actV2(userId, sessionId, hint, (ctx) => v2.ask(ctx, suspectId, text, cls),
-        { track: (e) => ['free_question', { suspect: suspectId, outcome: e.outcome }] });
+      return await this.actV2(userId, sessionId, hint, (ctx) => v2.ask(ctx, suspectId, text, cls, tone),
+        { track: (e) => ['free_question', { suspect: suspectId, outcome: e.outcome, tone: e.tone ?? 'neutral' }] });
     } catch (e) {
       // a refused question (interview not open, refused today, …) gives the allowance back
       await this.store.incrementQuestions(userId, day, -1).catch(() => undefined);
@@ -848,6 +848,13 @@ export class GameService {
       track: (e, rec) => (e.result
         ? ['finale_finished', { outcome: e.result.outcome, stars: e.result.starCount, rounds_won: e.result.roundsWon, minutes_left: e.result.minutesLeft, players: rec.members.length }]
         : ['finale_round', { outcome: e.outcome }]),
+    });
+  }
+
+  /** W37-A (A8): after a weak or wrongful close, reopen the file from the start of the last day played (once per run). */
+  rewind(userId: string, sessionId: string, hint?: Locale) {
+    return this.actV2(userId, sessionId, hint, (ctx) => v2.rewind(ctx), {
+      track: (e) => ['case_rewound', { to_day: Number(e.outcome) }],
     });
   }
 

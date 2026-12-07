@@ -32,6 +32,9 @@ export interface SessionCareer {
   thrownOut: number;
   /** players who acted only in Detective assist for the whole run (absent on runs started before W22-M) */
   detective?: string[];
+  /** W37-A (A7): the Reconstruction's clue beats held, and lies uncovered, out of the case's totals (absent before W37) */
+  clues?: { found: number; total: number };
+  liesOf?: { found: number; total: number };
 }
 
 /** The facts of a closed v2 run, or undefined while it is open. Pure; reads the state only. */
@@ -39,6 +42,9 @@ export function careerFacts(st: SessionState): SessionCareer | undefined {
   const s = st.v2;
   const f = s?.finale;
   if (!s || st.status !== 'closed' || !f || f.status !== 'done' || !f.outcome || !f.stars) return undefined;
+  // W37-A (A8): a rewound run that closed worse than the close it replaced keeps the better one in the career
+  const prior = s.rewound?.prior;
+  if (prior?.career && priorWins(st)) return prior.career;
   const claims = Object.values(s.claims ?? {});
   const deds = Object.values(s.deductions ?? {});
   const confirmed = deds.filter((d) => d.confirmed).length;
@@ -54,7 +60,24 @@ export function careerFacts(st: SessionState): SessionCareer | undefined {
     firstTryAll: f.culprit && f.rounds.length > 0 && f.rounds.every((r) => r.firstTry),
     thrownOut: s.thrownOut?.length ?? 0,
     ...(s.assistRun ? { detective } : {}),
+    ...(f.tally ? { clues: { ...f.tally.clues }, liesOf: { ...f.tally.lies } } : {}),
   };
+}
+
+const starCount = (x: { truth: boolean; proof: boolean; clock: boolean }) => Number(x.truth) + Number(x.proof) + Number(x.clock);
+
+/**
+ * W37-A (A8): after a rewind and a second close, whether the first close (`v2.rewound.prior`) was the better one (more
+ * stars, then the stronger outcome). The career and the session summary keep the better; the verdict screen shows the
+ * run as it ended.
+ */
+export function priorWins(st: SessionState): boolean {
+  const f = st.v2?.finale;
+  const p = st.v2?.rewound?.prior;
+  if (!p || st.status !== 'closed' || !f?.stars || !f.outcome) return false;
+  const a = starCount(p.stars);
+  const b = starCount(f.stars);
+  return a > b || (a === b && ORDER[p.outcome] > ORDER[f.outcome]);
 }
 
 /** Record which assist level a player acted under (called after every accepted action except the assist switch). */
@@ -161,6 +184,9 @@ export function buildCareer(inp: CareerInput): Career {
       ...(days.length ? { fewestDays: Math.min(...days) } : {}),
       days: v2?.clock.days ?? 1,
       ...(lies.length ? { lies: Math.max(...lies) } : {}),
+      // W37-A (A7): the replay goals ("Clues x/y · Lies x/y") of the best run, when it was closed after W37
+      ...(best.career?.clues ? { clues: best.career.clues } : {}),
+      ...(best.career?.liesOf ? { liesOf: best.career.liesOf } : {}),
       ...(runs.some((s) => right(s) && s.career?.detective?.includes(userId)) ? { detective: true } : {}),
       sessionId: best.id,
       at: best.updatedAt,

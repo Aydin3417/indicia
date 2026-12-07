@@ -63,7 +63,7 @@ test('every action charges its PLAN_V2 cost; refusals are free', () => {
   assert.equal(s.minute, s.spent);
 });
 
-test('a wrong deduction costs 30; filling with something you do not hold is refused for free', () => {
+test('a wrong deduction costs 15 the first time, 30 after; filling with something you do not hold is refused for free', () => {
   const { s, ctx } = game();
   A.travel(ctx(), 'loc-workshop');
   A.inspect(ctx(), 'z-body');
@@ -72,9 +72,10 @@ test('a wrong deduction costs 30; filling with something you do not hold is refu
   assert.equal(s.minute, before);
   const wrong = A.deduce(ctx(), 'd-not-fall', { fills: { proof: 'f-fobs' } });
   assert.equal(wrong.outcome, 'wrong');
-  assert.equal(wrong.cost, 30);
+  assert.equal(wrong.cost, 15, 'W37-A (A5): the first miss on a question is cheaper');
   assert.equal(s.deductions['d-not-fall'].attempts, 1);
   assert.doesNotMatch(wrong.message!, /proof/i, 'the game never says which blank is wrong');
+  assert.equal(A.deduce(ctx(), 'd-not-fall', { fills: { proof: 'f-fobs' } }).cost, 30, 'later misses cost the full price');
 });
 
 test('the day has a hard limit; ending it forfeits the rest and opens the next morning', () => {

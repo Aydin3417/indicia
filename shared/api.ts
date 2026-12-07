@@ -602,6 +602,8 @@ export interface SuspectV2View {
     heldBy?: { id: string; name: string; you: boolean };
     /** wave 9: closed, but you only just stepped out (no game time since): re-opening costs nothing (`outcome: 'resumed'`) */
     resumeFree?: boolean;
+    /** W37-A (A3c, B2): today's gentle question has already given a pip back (the next gentle one gives none) */
+    gentleUsed?: boolean;
   };
   /** wave 5, co-op: teammates questioning or about to question this person (never you) */
   team?: TeammateMark[];
@@ -647,6 +649,13 @@ export interface DeductionView {
   notYet?: string;
   /** after the last day: wrong filings still allowed for this question */
   triesLeft?: number;
+  /** W37-A (A5, D2): after a wrong `fill` filing with ≥ 3 blanks, how many of the last filing's blanks hold */
+  holds?: { right: number; of: number };
+  /**
+   * W37-A (A5, D2): while open, the minutes the next wrong filing of this question would cost now (15 for the first
+   * miss by default, then the case's `wrongDeduction`; cut to what is left of today; 0 after the last day)
+   */
+  nextMissCost?: number;
   /** wave 5, co-op: the team's pencilled-in answer (not filed) and teammates' suggestions */
   draft?: DeductionDraftView;
 }
@@ -731,10 +740,6 @@ export interface FinaleRoundView {
   placed?: string[];
   /** wave 10: won, then overturned by the accused's counter-move */
   overturned?: boolean;
-  /** W37-A0 (A5, D2): after a wrong `fill` filing with ≥ 3 blanks, how many of the last filing's blanks hold */
-  holds?: { right: number; of: number };
-  /** W37-A0 (A5, D2): while open, the minutes the next wrong filing of this question would cost */
-  nextMissCost?: number;
   /** the accused's reaction once decided */
   reaction?: string;
 }
@@ -894,7 +899,9 @@ export type V2EventKind =
   /** wave 10: POST /v2/assist { level } (free) */
   | 'assist'
   /** wave 17: POST /v2/finale/seen (free) — the viewer has read the confession */
-  | 'confession_seen';
+  | 'confession_seen'
+  /** W37-A (A8): POST /v2/rewind (free) — reopen the file from the start of the last day played (`outcome` = that day) */
+  | 'rewind';
 
 export interface SpokenLine {
   speakerId: string;
