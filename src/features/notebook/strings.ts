@@ -208,7 +208,7 @@ const de: Record<keyof typeof en, string> = {
   'notebook.rel.questionable': 'zweifelhaft',
   'notebook.factCount': '{n} Befunde',
   'notebook.factCount1': '1 Befund',
-  'notebook.sortBy': 'Sortieren nach',
+  'notebook.sortBy': 'Sortierung',
   'notebook.onlyPerson': 'Nur {name}',
   'notebook.showEveryone': 'alle zeigen',
   'notebook.dividerA11y': 'Nur, was Sie über {name} haben',

@@ -157,7 +157,7 @@ export const de: Record<ShellKey, string> = {
   'desk.noTime': 'Heute reicht die Zeit nicht',
 
   'desk.tab.map': 'Karte',
-  'desk.tab.notebook': 'Notizbuch',
+  'desk.tab.notebook': 'Notizen',
   'desk.tab.deductions': 'Schlüsse',
   'desk.tab.people': 'Personen',
 
