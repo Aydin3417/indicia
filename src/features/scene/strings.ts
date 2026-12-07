@@ -48,6 +48,7 @@ const en = {
   'scene.target.powder': 'The dusted patch',
 
   'scene.msg.nothing': 'Nothing here worth a closer look.',
+  'scene.msg.near': 'Something faint, close by. Not quite here.',
   'scene.msg.cameraMain': 'Nothing to photograph from here. Get closer first.',
   'scene.msg.brushMore': 'Brush a little more to cover the surface.',
   'scene.msg.hit': 'Something shows up.',
@@ -132,6 +133,7 @@ const tr: Record<SceneStringKey, string> = {
   'scene.target.powder': 'Tozlanan yer',
 
   'scene.msg.nothing': 'Burada yakından bakmaya değer bir şey yok.',
+  'scene.msg.near': 'Hafif bir iz var, çok yakında. Tam burası değil.',
   'scene.msg.cameraMain': 'Buradan çekilecek bir şey yok. Önce yaklaş.',
   'scene.msg.brushMore': 'Yüzeyi kaplamak için biraz daha sür.',
   'scene.msg.hit': 'Bir şey beliriyor.',
@@ -213,6 +215,7 @@ const de: Record<SceneStringKey, string> = {
   'scene.target.powder': 'Die eingestaubte Stelle',
 
   'scene.msg.nothing': 'Hier lohnt kein zweiter Blick.',
+  'scene.msg.near': 'Etwas Schwaches, ganz in der Nähe. Nicht genau hier.',
   'scene.msg.cameraMain': 'Von hier gibt es nichts zu fotografieren. Gehen Sie erst näher heran.',
   'scene.msg.brushMore': 'Noch etwas mehr Pulver, bis die Fläche bedeckt ist.',
   'scene.msg.hit': 'Da zeigt sich etwas.',

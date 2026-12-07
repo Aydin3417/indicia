@@ -220,5 +220,19 @@ export const LOCATION_ROOM: Record<string, RoomId> = {
   'loc-lr-house': 'cottage',
 };
 
+/**
+ * W37-B (DYNAMICS_AUDIT B6): the interview's tension layer. While the suspect is at composure "breaking", the room tone
+ * steps down to TENSION_DUCK and a slow procedural heartbeat (scripts/sound/build-beds.py `pulse`, -30 LUFS in the
+ * file, 66 bpm, nothing above 330 Hz) loops under it at PULSE_GAIN. Heard levels (`ear`, docs/handoff/W37-B.md): the
+ * interview room -38.2 LUFS → -42.6 ducked; the heartbeat -41.1 LUFS, so it is felt just over the hushed room and sits
+ * 17 LU under every everyday cue (-24). It fades in and out over XFADE_MS and follows the Ambience switch.
+ */
+/* eslint-disable @typescript-eslint/no-require-imports */
+export const PULSE: number = require('../../assets/audio/rooms/pulse.m4a');
+/* eslint-enable @typescript-eslint/no-require-imports */
+export const PULSE_GAIN = 0.28;
+/** The room tone's level under the heartbeat (≈ -4.4 dB). */
+export const TENSION_DUCK = 0.6;
+
 /** The bed for a location nobody mapped yet. */
 export const FALLBACK_ROOM: RoomId = 'quiet';

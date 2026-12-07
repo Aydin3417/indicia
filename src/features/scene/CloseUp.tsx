@@ -114,8 +114,10 @@ function DocInPlace({ doc, tt, busyKey, onCollect }: {
 }
 
 export function CloseUp({
-  zone, scene, caseNumber, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare, onTap, tapAt, docs, onCollect, busyKey, enterDelay = 0,
+  zone, scene, caseNumber, tool, tt, width, selectedDetail, pendingDetail, onDetail, bare, onTap, tapAt, docs, onCollect, busyKey, enterDelay = 0, misses,
 }: {
+  /** W37-B (B4): empty taps on this print during the visit (0..1), drawn as faint chalk rings */
+  misses?: { x: number; y: number }[];
   /** W27-B: the print fades in this late, while the room's camera pushes into the spot under it */
   enterDelay?: number;
   zone: ZoneView;
@@ -202,6 +204,9 @@ export function CloseUp({
               style={{ position: 'absolute', left: 0, top: 0, width: plate, height: plate }}
             />
           ) : null}
+          {(misses ?? []).map((m, i) => (
+            <View key={`${i}-${m.x}-${m.y}`} pointerEvents="none" style={[st.chalk, { left: m.x * plate - 13, top: m.y * plate - 13 }]} testID="closeup-chalk" />
+          ))}
           {tapAt ? <View pointerEvents="none" style={[st.tapMark, { left: tapAt.x * plate - 14, top: tapAt.y * plate - 14 }]} testID="closeup-tap-mark" /> : null}
           {details.map((d) => {
             // stream G may stop sending where an unfound detail is: nothing to draw or tap until it is found
@@ -221,7 +226,8 @@ export function CloseUp({
                 style={[st.detail, { left, top, width: hit, height: hit }]}
               >
                 {hide ? null : (
-                  <Animated.View style={dim ? glow : undefined}>
+                  // W37-B: in Guided the rings come out after a while; they fade in when they do
+                  <Animated.View entering={FadeIn.duration(500)} style={dim ? glow : undefined}>
                     <DetailMark d={d} tool={tool} size={hit} selected={selectedDetail === d.id} pending={pendingDetail === d.id} n={markerOf(d.id)} />
                   </Animated.View>
                 )}
@@ -282,6 +288,7 @@ const st = StyleSheet.create({
   title: { fontFamily: font.serif, fontSize: 17, lineHeight: 21, color: color.ink, marginTop: 1 },
   plate: { borderRadius: 1, borderWidth: 3, borderColor: '#F1ECDF', backgroundColor: '#000', shadowColor: '#000', shadowOpacity: 0.7, shadowRadius: 10, shadowOffset: { width: 0, height: 6 }, elevation: 5 },
   detail: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  chalk: { position: 'absolute', width: 26, height: 26, borderRadius: 13, borderWidth: 1.2, borderColor: 'rgba(236,232,220,0.38)', borderStyle: 'dashed' },
   tapMark: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 2, borderColor: 'rgba(240,200,120,0.9)' },
   text: { fontFamily: font.serifItalic, fontSize: 16, lineHeight: 23, color: color.text, alignSelf: 'stretch', marginTop: 12 },
   hint: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textFaint, alignSelf: 'stretch', marginTop: 6 },

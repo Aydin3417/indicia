@@ -12,6 +12,9 @@ No samples, no third-party material. Owned by the project.
 Original: synthesised by `scripts/sound/build-beds.py` (numpy/scipy — filtered noise, additive tones, a synthetic
 reverb; seeded, so the masters rebuild bit-for-bit). No recordings, no samples, no downloads. Owned by the project.
 
+W37-B: `rooms/pulse.m4a` (the interview's heartbeat at composure "breaking") is built the same way
+(`build-beds.py --only pulse`): additive low partials and filtered noise. Original, owned by the project.
+
 ## Music (W23-A) — `music/*.m4a` (masters `master/music/*.wav`)
 
 Original: the Indicia motif, composed and synthesised by `scripts/sound/build-music.py` (additive piano, cello and

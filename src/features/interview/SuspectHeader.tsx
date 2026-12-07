@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming, Easing } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, Easing } from 'react-native-reanimated';
 import type { ClockView, Composure, Emotion, SuspectV2View } from '../../../shared/api';
 import { Icon } from '../../components/Icon';
 import { PortraitPrint } from '../../art/components';
@@ -10,6 +10,7 @@ import { duration, type Say } from './useStrings';
 import { CardSlam, Flash, InkStamp, TickCount, useJolt, usePushIn, useReduceMotion } from '../../feel/juice';
 import { feel } from './feel';
 import { FlightTo } from '../../feel/flight';
+import { lastHour, pipChange } from '../../feel/kinds';
 
 const STAGES: Composure[] = ['composed', 'uneasy', 'strained', 'breaking'];
 export const composureTint: Record<Composure, string> = {
@@ -72,9 +73,11 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
               <ComposureMeter value={stage} say={say} />
               <Patience n={interview.patience} max={interview.maxPatience} say={say} bare />
             </View>
-            <Text style={s.clockLeft} numberOfLines={1}>
-              {clock.timeLabel} · {say('interview.left', { time: duration(say, clock.remainingToday) })}
-            </Text>
+            <LastHour on={lastHour(clock.remainingToday, clock.dayOver)} say={say}>
+              <Text style={[s.clockLeft, lastHour(clock.remainingToday, clock.dayOver) && s.clockLate]} numberOfLines={1}>
+                {clock.timeLabel} · {say('interview.left', { time: duration(say, clock.remainingToday) })}
+              </Text>
+            </LastHour>
           </View>
         </Pressable>
         <View style={{ position: 'absolute', right: space.md, top: 6 }}><CostFlash flash={costFlash} say={say} /></View>
@@ -112,11 +115,14 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
         <Pressable onPress={onLeave} hitSlop={8} style={s.chipBtn} accessibilityRole="button" accessibilityLabel={say('interview.leave')} testID="interview-leave">
           <Icon name="back" size={20} tint={color.text} />
         </Pressable>
-        <View style={s.clockChip} pointerEvents="none">
+        {/* W37-B (B6): in the last hour of the day the chip turns red and its "left" line breathes (reduce motion: still) */}
+        <View style={[s.clockChip, lastHour(clock.remainingToday, clock.dayOver) && s.clockChipLate]} pointerEvents="none" testID="interview-clock">
           <Text style={s.clockTime}>{say('interview.day', { d: clock.day, n: clock.days })} · {clock.timeLabel}</Text>
-          <Text style={[s.clockLeft, clock.remainingToday < 60 && { color: color.burgundyBright }]} numberOfLines={1}>
-            {say('interview.left', { time: duration(say, clock.remainingToday) })}
-          </Text>
+          <LastHour on={lastHour(clock.remainingToday, clock.dayOver)} say={say}>
+            <Text style={[s.clockLeft, (clock.remainingToday < 60 || lastHour(clock.remainingToday, clock.dayOver)) && s.clockLate]} numberOfLines={1}>
+              {say('interview.left', { time: duration(say, clock.remainingToday) })}
+            </Text>
+          </LastHour>
           <CostFlash flash={costFlash} say={say} />
         </View>
       </View>
@@ -240,15 +246,63 @@ function Patience({ n, max, say, bare }: { n: number; max: number; say: Say; bar
   );
 }
 
+/**
+ * One patience pip. W37-B (B6): a pip that is lost cracks (it flares red, jumps, a hairline crack runs across it and
+ * the ink drains out; a lost pip keeps its crack), and one given back (a break, a gentle question) refills: the ink
+ * wells up from the centre with a warm flash and the crack closes. Reduce motion: the end state at once.
+ */
 function Pip({ on }: { on: boolean }) {
+  const reduce = useReduceMotion();
   const sc = useSharedValue(1);
+  const fill = useSharedValue(on ? 1 : 0);
+  const crack = useSharedValue(on ? 0 : 1);
+  const flash = useSharedValue(0);
   const prev = useRef(on);
+  const [tint, setTint] = useState<string>(color.burgundyBright);
   useEffect(() => {
-    if (prev.current && !on) sc.value = withSequence(withTiming(1.9, { duration: 120 }), withTiming(1, { duration: 260 }));
+    const change = pipChange(prev.current, on);
     prev.current = on;
-  }, [on, sc]);
-  const st = useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
-  return <Animated.View style={[s.pip, on ? s.pipOn : s.pipOff, st]} />;
+    if (!change) return;
+    if (reduce) { fill.value = on ? 1 : 0; crack.value = on ? 0 : 1; return; }
+    if (change === 'crack') {
+      setTint(color.burgundyBright);
+      flash.value = withSequence(withTiming(1, { duration: 70 }), withTiming(0, { duration: 520 }));
+      sc.value = withSequence(withTiming(1.9, { duration: 120 }), withSpring(1, { damping: 10 }));
+      crack.value = withDelay(60, withTiming(1, { duration: 160, easing: Easing.out(Easing.quad) }));
+      fill.value = withDelay(140, withTiming(0, { duration: 320, easing: Easing.in(Easing.quad) }));
+    } else {
+      setTint(color.amber);
+      flash.value = withSequence(withTiming(0.9, { duration: 120 }), withTiming(0, { duration: 700 }));
+      crack.value = withTiming(0, { duration: 200 });
+      fill.value = withTiming(1, { duration: 460, easing: Easing.out(Easing.back(2.4)) });
+      sc.value = withSequence(withTiming(1.35, { duration: 220 }), withSpring(1, { damping: 9 }));
+    }
+  }, [on, reduce, sc, fill, crack, flash]);
+  useEffect(() => () => { cancelAnimation(sc); cancelAnimation(fill); cancelAnimation(crack); cancelAnimation(flash); }, [sc, fill, crack, flash]);
+  const box = useAnimatedStyle(() => ({ transform: [{ scale: sc.value }] }));
+  const ink = useAnimatedStyle(() => ({ opacity: Math.min(1, fill.value * 1.2), transform: [{ scale: Math.max(0, fill.value) }] }));
+  const line = useAnimatedStyle(() => ({ opacity: crack.value * 0.9, transform: [{ rotate: '-52deg' }, { scaleX: crack.value }] }));
+  const glow = useAnimatedStyle(() => ({ opacity: flash.value }));
+  return (
+    <Animated.View style={[s.pip, s.pipOff, box]}>
+      <Animated.View style={[StyleSheet.absoluteFill, s.pipInk, ink]} />
+      <Animated.View style={[s.pipCrack, line]} />
+      <Animated.View pointerEvents="none" style={[s.pipGlow, { backgroundColor: tint }, glow]} />
+    </Animated.View>
+  );
+}
+
+/** W37-B (B6): the last hour's breathing (opacity 1 → 0.5 → 1, 1.6 s). Reduce motion or outside the hour: still. */
+function LastHour({ on, say, children }: { on: boolean; say: Say; children: ReactNode }) {
+  const reduce = useReduceMotion();
+  const p = useSharedValue(1);
+  useEffect(() => {
+    if (on && !reduce) p.value = withRepeat(withSequence(withTiming(0.5, { duration: 800, easing: Easing.inOut(Easing.sin) }), withTiming(1, { duration: 800, easing: Easing.inOut(Easing.sin) })), -1);
+    else { cancelAnimation(p); p.value = 1; }
+    return () => cancelAnimation(p);
+  }, [on, reduce, p]);
+  const st = useAnimatedStyle(() => ({ opacity: p.value }));
+  return <Animated.View style={st} accessibilityLabel={on ? say('interview.lastHourA11y') : undefined}>{children}</Animated.View>;
 }
 
 /** W18-J: the count ticks (bump + brass flash + a light tap) as the flying chip arrives, not when the reply lands. */
@@ -300,6 +354,11 @@ const s = StyleSheet.create({
   pip: { width: 9, height: 9, borderRadius: 5 },
   pipOn: { backgroundColor: color.text },
   pipOff: { borderWidth: 1, borderColor: 'rgba(232,229,222,0.35)', backgroundColor: 'transparent' },
+  pipInk: { borderRadius: 5, backgroundColor: color.text, margin: -1 },
+  pipCrack: { position: 'absolute', left: -1, top: 3, width: 9, height: 1.2, borderRadius: 1, backgroundColor: color.burgundyBright },
+  pipGlow: { position: 'absolute', left: -4, top: -4, width: 15, height: 15, borderRadius: 8 },
+  clockChipLate: { borderWidth: 1, borderColor: 'rgba(214,92,98,0.75)' },
+  clockLate: { color: color.burgundyBright },
   nb: { flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: 'rgba(232,229,222,0.2)', borderRadius: radius.md, paddingHorizontal: 8, height: 28 },
   nbText: { fontFamily: font.monoMedium, fontSize: 13, color: color.text },
 });

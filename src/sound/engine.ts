@@ -14,15 +14,15 @@
 import { AppState, Platform, type AppStateStatus } from 'react-native';
 import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-audio';
 import {
-  BED_TRIM, DUCK, DUCK_ATTACK_MS, DUCK_RELEASE_MS, MAX_VOICES, MUSIC, MUSIC_DUCK, MUSIC_GAIN, MUSIC_UNDER_SFX, ROOMS,
-  ROOM_GAIN, SFX, SFX_GAIN, SFX_TAKES, XFADE_MS, type MusicId, type RoomId, type SfxId,
+  BED_TRIM, DUCK, DUCK_ATTACK_MS, DUCK_RELEASE_MS, MAX_VOICES, MUSIC, MUSIC_DUCK, MUSIC_GAIN, MUSIC_UNDER_SFX, PULSE, PULSE_GAIN,
+  ROOMS, ROOM_GAIN, SFX, SFX_GAIN, SFX_TAKES, TENSION_DUCK, XFADE_MS, type MusicId, type RoomId, type SfxId,
 } from './catalog';
 import { useSoundPrefs } from './prefs';
 
 export interface SoundLogEntry {
   /** ms since the engine started */
   t: number;
-  kind: 'sfx' | 'room' | 'music';
+  kind: 'sfx' | 'room' | 'music' | 'pulse';
   id: string;
   /** what happened: played / or why not */
   result: 'played' | 'set' | 'off' | 'locked' | 'background' | 'not-ready' | 'dropped' | 'error' | 'stop' | 'queued';
@@ -66,6 +66,11 @@ class SoundEngine {
   private musicPlayers: Partial<Record<MusicId, AudioPlayer>> = {};
   private musicOnce = new Set<MusicId>();
   private ticker: ReturnType<typeof setInterval> | null = null;
+  /** W37-B: the tension layer (heartbeat + room duck) is wanted / its fade position 0..1 / its player */
+  private tension = false;
+  private tensionEnv = 0;
+  private pulse: AudioPlayer | null = null;
+  private pulsePlaying = false;
   private readonly entries: SoundLogEntry[] = [];
 
   /** Idempotent: audio mode, prefs, preloading, lifecycle listeners. Safe to call from render paths. */
@@ -228,6 +233,28 @@ class SoundEngine {
 
   get room(): RoomId | null { return this.wanted; }
 
+  /**
+   * W37-B (DYNAMICS_AUDIT B6): the interview's tension layer at composure "breaking": the room tone steps down to
+   * TENSION_DUCK and the heartbeat loops under it, both faded over XFADE_MS. Plays only in the interview room, with the
+   * Ambience switch on and the app in front; the interview screen turns it off when it leaves.
+   */
+  setTension(on: boolean): void {
+    this.start();
+    if (on === this.tension) return;
+    this.tension = on;
+    this.log('pulse', 'heartbeat', on ? 'set' : 'stop');
+    this.ensureTicker();
+  }
+
+  /** The tension layer's state (for the browser check): wanted, and its fade position 0..1. */
+  get tensionState(): { on: boolean; level: number } { return { on: this.tension, level: this.tensionEnv }; }
+
+  /** Whether the heartbeat should be sounding now. */
+  private pulseOn(): boolean {
+    const prefs = useSoundPrefs.getState();
+    return this.tension && prefs.ready && prefs.ambience && !this.suspended && this.unlocked && this.wanted === 'interview';
+  }
+
   /** Recent decisions (newest last): for tests and the browser check (`globalThis.__indiciaSound.log` on web dev). */
   history(): readonly SoundLogEntry[] { return this.entries; }
 
@@ -387,6 +414,13 @@ class SoundEngine {
       ? Math.max(target, this.duck - (span * dt) / DUCK_ATTACK_MS)
       : Math.min(target, this.duck + (span * dt) / DUCK_RELEASE_MS);
     if (this.duck !== target) settled = false;
+    // W37-B: the tension layer fades on its own equal-power envelope; the room steps down under it
+    const tGoal = this.pulseOn() ? 1 : 0;
+    this.tensionEnv = tGoal > this.tensionEnv ? Math.min(1, this.tensionEnv + dt / XFADE_MS) : Math.max(0, this.tensionEnv - dt / XFADE_MS);
+    if (this.tensionEnv !== tGoal) settled = false;
+    const tg = Math.sin((this.tensionEnv * Math.PI) / 2);
+    const roomTension = 1 - (1 - TENSION_DUCK) * tg;
+    this.tickPulse(tg);
     for (const id of ROOM_IDS) {
       const p = this.rooms[id];
       if (!p) continue;
@@ -396,12 +430,31 @@ class SoundEngine {
       if (next !== goal) settled = false;
       this.env[id] = next;
       try {
-        p.volume = Math.max(0, Math.min(1, ROOM_GAIN * (BED_TRIM[id] ?? 1) * Math.sin((next * Math.PI) / 2) * this.duck));
+        p.volume = Math.max(0, Math.min(1, ROOM_GAIN * (BED_TRIM[id] ?? 1) * Math.sin((next * Math.PI) / 2) * this.duck * roomTension));
         if (next === 0 && this.playing[id]) { p.pause(); this.playing[id] = false; }
       } catch { /* player released */ }
     }
     if (t < this.duckUntil) settled = false;
     if (settled && this.ticker) { clearInterval(this.ticker); this.ticker = null; }
+  }
+
+  /** W37-B: the heartbeat's player follows the tension envelope (`g`, equal-power) and ducks under cues like the room. */
+  private tickPulse(g: number) {
+    try {
+      if (g > 0 && !this.pulsePlaying) {
+        if (!this.pulse) {
+          this.pulse = createAudioPlayer(PULSE);
+          this.pulse.loop = true;
+        }
+        this.pulse.volume = 0;
+        this.pulse.play();
+        this.pulsePlaying = true;
+        this.log('pulse', 'heartbeat', 'played');
+      }
+      if (!this.pulse) return;
+      this.pulse.volume = Math.max(0, Math.min(1, PULSE_GAIN * g * this.duck));
+      if (g === 0 && this.pulsePlaying) { this.pulse.pause(); this.pulsePlaying = false; }
+    } catch { /* a heartbeat failing must never break the screen */ }
   }
 
   private stopVoices() {
@@ -425,6 +478,9 @@ class SoundEngine {
       }
       // a cue cut off in the background is not resumed: coming back into a half-finished motif sounds broken
       if (this.music?.player) { try { this.music.player.pause(); } catch { /* gone */ } }
+      if (this.pulse && this.pulsePlaying) { try { this.pulse.pause(); this.pulse.volume = 0; } catch { /* gone */ } }
+      this.pulsePlaying = false;
+      this.tensionEnv = 0;
       this.music = null;
       this.musicEnv = 0;
       if (this.ticker) { clearInterval(this.ticker); this.ticker = null; }

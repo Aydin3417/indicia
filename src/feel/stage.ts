@@ -44,15 +44,22 @@ export const useStage = create<StageStore>((set, get) => ({
   },
 }));
 
-/** True when no big moment is playing (outside React: a toast host deciding whether to show). */
-export function isStageFree(at = Date.now()): boolean {
+/**
+ * True when no big moment is playing (outside React: a toast host deciding whether to show). W37-B: `graceMs` keeps it
+ * busy that much longer after the moment's own claim ends (DYNAMICS_AUDIT D4: the Clock-star explainer waits 3 s after a
+ * stamp, a break or a verdict, so it never lands while the CONFIRMED stamp is still being read).
+ */
+export function isStageFree(at = Date.now(), graceMs = 0): boolean {
   const st = useStage.getState();
-  return st.holds === 0 && st.until <= at;
+  return st.holds === 0 && (st.until ? st.until + graceMs : 0) <= at;
 }
 
-/** True when no big moment is playing; re-renders when the current one ends. */
-export function useStageFree(): boolean {
-  const until = useStage((s) => s.until);
+/** W37-B: the grace an explainer banner leaves after a big moment (D4: "never within 3 s of one"). */
+export const STAGE_GRACE_MS = 3000;
+
+/** True when no big moment is playing (and `graceMs` has passed since it ended); re-renders when that changes. */
+export function useStageFree(graceMs = 0): boolean {
+  const until = useStage((s) => (s.until ? s.until + graceMs : 0));
   const holds = useStage((s) => s.holds);
   const [, bump] = useState(0);
   const left = until - Date.now();

@@ -128,6 +128,24 @@ const en = {
   'interview.w27.tabAsk': 'Ask',
   'interview.w27.tabClose': 'Close',
   'interview.w27.nextClaim': 'Next claim',
+
+  // W37-B (DYNAMICS_AUDIT B1-B3, B7): how a question is asked, a misaimed present, a slip, the present sheet by time
+  'interview.tone.title': 'How do you ask it?',
+  'interview.tone.neutral': 'Ask',
+  'interview.tone.firm': 'Press hard',
+  'interview.tone.gentle': 'Go gently',
+  'interview.tone.neutral.effect': 'a plain question',
+  'interview.tone.firm.effect': 'rattles them',
+  'interview.tone.gentle.effect': 'calms them',
+  'interview.tone.neutral.risk': 'no risk',
+  'interview.tone.firm.risk': 'goes nowhere: patience −1',
+  'interview.tone.gentle.risk': 'once a day: patience +1',
+  'interview.fx.patienceUp': 'Patience +1',
+  'interview.fx.firmMiss': 'Too hard, and it went nowhere. Patience −1.',
+  'interview.misaimed': 'Relevant, but not to this',
+  'interview.slip': 'A slip · {time}',
+  'interview.present.pinned': 'Pinned',
+  'interview.lastHourA11y': 'Last hour of the day',
 } as const;
 
 export type InterviewStringKey = keyof typeof en;
@@ -258,6 +276,23 @@ const tr: Record<InterviewStringKey, string> = {
   'interview.w27.tabAsk': 'Sor',
   'interview.w27.tabClose': 'Kapat',
   'interview.w27.nextClaim': 'Sıradaki söz',
+
+  'interview.tone.title': 'Nasıl soracaksın?',
+  'interview.tone.neutral': 'Sor',
+  'interview.tone.firm': 'Sıkıştır',
+  'interview.tone.gentle': 'Alttan al',
+  'interview.tone.neutral.effect': 'düz bir soru',
+  'interview.tone.firm.effect': 'sarsar',
+  'interview.tone.gentle.effect': 'yatıştırır',
+  'interview.tone.neutral.risk': 'risksiz',
+  'interview.tone.firm.risk': 'boşa giderse sabır −1',
+  'interview.tone.gentle.risk': 'günde bir kez sabır +1',
+  'interview.fx.patienceUp': 'Sabır +1',
+  'interview.fx.firmMiss': 'Fazla üstüne gittin, bir şey de çıkmadı. Sabır −1.',
+  'interview.misaimed': 'Doğru şey, yanlış söz',
+  'interview.slip': 'Ağzından kaçırdı · {time}',
+  'interview.present.pinned': 'İğnelenenler',
+  'interview.lastHourA11y': 'Günün son saati',
 };
 
 const de: Record<InterviewStringKey, string> = {
@@ -386,6 +421,23 @@ const de: Record<InterviewStringKey, string> = {
   'interview.w27.tabAsk': 'Fragen',
   'interview.w27.tabClose': 'Schließen',
   'interview.w27.nextClaim': 'Nächste Behauptung',
+
+  'interview.tone.title': 'Wie fragen Sie?',
+  'interview.tone.neutral': 'Fragen',
+  'interview.tone.firm': 'Hart nachfragen',
+  'interview.tone.gentle': 'Behutsam fragen',
+  'interview.tone.neutral.effect': 'eine schlichte Frage',
+  'interview.tone.firm.effect': 'setzt zu',
+  'interview.tone.gentle.effect': 'beruhigt',
+  'interview.tone.neutral.risk': 'ohne Risiko',
+  'interview.tone.firm.risk': 'ins Leere: Geduld −1',
+  'interview.tone.gentle.risk': 'einmal am Tag: Geduld +1',
+  'interview.fx.patienceUp': 'Geduld +1',
+  'interview.fx.firmMiss': 'Zu hart, und es führte zu nichts. Geduld −1.',
+  'interview.misaimed': 'Treffend, aber nicht hierzu',
+  'interview.slip': 'Versprecher · {time}',
+  'interview.present.pinned': 'Angeheftet',
+  'interview.lastHourA11y': 'Letzte Stunde des Tages',
 };
 
 export const interviewStrings: {

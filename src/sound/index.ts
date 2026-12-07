@@ -17,6 +17,14 @@ export function playSound(id: SfxId, gain?: number): void {
   try { sound.play(id, gain); } catch { /* never break a screen over a sound */ }
 }
 
+/**
+ * W37-B: the interview's tension layer (heartbeat + the room stepping down) on or off. Never throws; silent when the
+ * Ambience switch is off or the room is not the interview.
+ */
+export function setTension(on: boolean): void {
+  try { sound.setTension(on); } catch { /* never break a screen over a sound */ }
+}
+
 /** Room tone for a route inside a case (`/desk/<session>/…`); null = no room tone. */
 export function roomForPath(path: string): RoomId | null {
   const m = /\/desk\/[^/]+\/(scene|interview|finale)(?:\/([^/?#]+))?/.exec(path);
