@@ -69,7 +69,7 @@ export const gunnar: SuspectDef = {
   topics: [
     {
       id: 't-round', label: L('Thursday’s round', 'Perşembe dağıtımı', 'Die Runde am Donnerstag'),
-      keywords: [['round', 'thursday', 'post', 'delivery', 'bike', 'flap', 'eleven', 'dağıtım', 'perşembe', 'posta', 'bisiklet', 'aralık', 'on bir']],
+      keywords: [['round', 'thursday', 'post', 'delivery', 'bike', 'flap', 'eleven', 'dağıtım', 'perşembe', 'posta', 'bisiklet', 'aralık', 'on bir', 'runde', 'zustell', 'donnerstag', 'briefklappe', 'briefschlitz', 'fahrrad', 'elf uhr']],
       description: 'What Gunnar says happened when he reached number 14 on Thursday.',
       tiers: [
         {
@@ -118,7 +118,7 @@ export const gunnar: SuspectDef = {
     },
     {
       id: 't-card', label: L('The card to Gdańsk', 'Gdańsk’a giden kart', 'Die Karte nach Gdańsk'),
-      keywords: [['card', 'gdańsk', 'gdansk', 'jerzy', 'box', 'stamp', 'postmark', 'collection', 'kart', 'kutu', 'damga', 'toplama']],
+      keywords: [['card', 'gdańsk', 'gdansk', 'jerzy', 'box', 'stamp', 'postmark', 'collection', 'kart', 'kutu', 'damga', 'toplama', 'die karte', 'der karte', 'diese karte', 'postkarte', 'karten', 'danzig', 'briefkasten', 'briefmarke', 'poststempel', 'leerung']],
       description: 'Where Gunnar says Halvor’s card came from.',
       tiers: [
         {
@@ -160,7 +160,7 @@ export const gunnar: SuspectDef = {
     },
     {
       id: 't-halvor', label: L('Halvor', 'Halvor', 'Halvor'),
-      keywords: [['halvor', 'teacher', 'school', 'chess', 'pupil', 'solveig', 'wife', 'öğretmen', 'okul', 'satranç', 'öğrenci', 'karısı']],
+      keywords: [['halvor', 'teacher', 'school', 'chess', 'pupil', 'solveig', 'wife', 'öğretmen', 'okul', 'satranç', 'öğrenci', 'karısı', 'lehrer', 'schule', 'schach', 'schüler', 'ehefrau', 'seine frau', 'ihre frau']],
       description: 'Gunnar on his old schoolmaster, and on his wife.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -189,7 +189,7 @@ export const gunnar: SuspectDef = {
     },
     {
       id: 't-money', label: L('Money in the post', 'Postadaki para', 'Geld in der Post'),
-      keywords: [['money', 'cards', 'birthday', 'empty', 'steam', 'mia', 'oslo', 'complaint', 'para', 'kart', 'doğum günü', 'boş', 'buhar', 'şikâyet']],
+      keywords: [['money', 'cards', 'birthday', 'empty', 'steam', 'mia', 'oslo', 'complaint', 'para', 'kart', 'doğum günü', 'boş', 'buhar', 'şikâyet', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen', 'karten', 'geburtstag', 'leere', 'leeren', 'dampf', 'beschwerde']],
       description: 'Gunnar on the cards that arrived empty.',
       v2: { chips: ['f-rp-carbon', 'f-rp-envelopes', 'f-rp-letter-tray', 'f-rp-mia-card'] },
       tiers: [
@@ -276,7 +276,7 @@ export const sindre: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('His Thursday night', 'Onun perşembe gecesi', 'Sein Donnerstagabend'),
-      keywords: [['night', 'thursday', 'evening', 'club', 'house', 'key', 'back door', 'gece', 'perşembe', 'akşam', 'kulüp', 'ev', 'anahtar', 'arka kapı']],
+      keywords: [['night', 'thursday', 'evening', 'club', 'house', 'key', 'back door', 'gece', 'perşembe', 'akşam', 'kulüp', 'ev', 'anahtar', 'arka kapı', 'nacht', 'donnerstag', 'abend', 'klub', 'verein', 'haus', 'schlüssel', 'hintertür']],
       description: 'Where Sindre says he was on Thursday evening.',
       tiers: [
         {
@@ -322,7 +322,7 @@ export const sindre: SuspectDef = {
     },
     {
       id: 't-morning', label: L('Thursday morning', 'Perşembe sabahı', 'Donnerstagvormittag'),
-      keywords: [['morning', 'thursday', 'bed', 'eleven', 'pawn', 'laptop', 'sabah', 'perşembe', 'yatak', 'on bir', 'rehin']],
+      keywords: [['morning', 'thursday', 'bed', 'eleven', 'pawn', 'laptop', 'sabah', 'perşembe', 'yatak', 'on bir', 'rehin', 'morgen', 'donnerstag', 'im bett', 'ins bett', 'elf uhr', 'pfandhaus', 'pfandleih', 'pfandschein', 'verpfändet']],
       description: 'Where Sindre was on Thursday morning.',
       tiers: [
         {
@@ -354,7 +354,7 @@ export const sindre: SuspectDef = {
     },
     {
       id: 't-morfar', label: L('His grandfather', 'Dedesi', 'Sein Großvater'),
-      keywords: [['grandfather', 'morfar', 'halvor', 'sunday', 'quarrel', 'money', 'dede', 'pazar', 'kavga', 'tartış', 'para']],
+      keywords: [['grandfather', 'morfar', 'halvor', 'sunday', 'quarrel', 'money', 'dede', 'pazar', 'kavga', 'tartış', 'para', 'großvater', 'mein opa', 'ihr opa', 'dein opa', 'sonntag', 'streit', 'gestritten', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen']],
       description: 'Sindre on Halvor, and on Sunday.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -383,7 +383,7 @@ export const sindre: SuspectDef = {
     },
     {
       id: 't-card', label: L('The move on the card', 'Karttaki hamle', 'Der Zug auf der Karte'),
-      keywords: [['card', 'move', 'rook', 'knight', 'blunder', 'e1', 'f4', 'kart', 'hamle', 'kale', 'at', 'gaf']],
+      keywords: [['card', 'move', 'rook', 'knight', 'blunder', 'e1', 'f4', 'kart', 'hamle', 'kale', 'at', 'gaf', 'die karte', 'der karte', 'diese karte', 'postkarte', 'karten', 'zug', 'turm', 'springer', 'patzer', 'fehler']],
       description: 'Sindre reads the move on the card against the position.',
       v2: { chips: ['ev-rp-card', 'f-rp-card-re1'] },
       tiers: [{
@@ -453,7 +453,7 @@ export const ingrid: SuspectDef = {
   topics: [
     {
       id: 't-call', label: L('The call at eight', 'Saat sekizdeki telefon', 'Der Anruf um acht'),
-      keywords: [['call', 'phone', 'eight', 'evening', 'thursday', 'rang', 'telefon', 'arama', 'sekiz', 'akşam', 'perşembe', 'aradı']],
+      keywords: [['call', 'phone', 'eight', 'evening', 'thursday', 'rang', 'telefon', 'arama', 'sekiz', 'akşam', 'perşembe', 'aradı', 'anruf', 'angerufen', 'telefoniert', 'das telefon', 'am telefon', 'acht uhr', 'abend', 'donnerstag']],
       description: 'What Ingrid says about her call to her father on Thursday evening.',
       tiers: [
         {
@@ -489,7 +489,7 @@ export const ingrid: SuspectDef = {
     },
     {
       id: 't-father', label: L('Her father', 'Babası', 'Ihr Vater'),
-      keywords: [['father', 'dad', 'halvor', 'habits', 'jerzy', 'letters', 'stove', 'baba', 'alışkanlık', 'mektup', 'soba']],
+      keywords: [['father', 'dad', 'halvor', 'habits', 'jerzy', 'letters', 'stove', 'baba', 'alışkanlık', 'mektup', 'soba', 'vater', 'gewohnheit', 'die briefe', 'seine briefe', 'ofen']],
       description: 'Ingrid on her father’s habits.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -518,7 +518,7 @@ export const ingrid: SuspectDef = {
     },
     {
       id: 't-son', label: L('Sindre', 'Sindre', 'Sindre'),
-      keywords: [['sindre', 'son', 'grandson', 'money', 'debt', 'oğul', 'oğlu', 'torun', 'para', 'borç']],
+      keywords: [['sindre', 'son', 'grandson', 'money', 'debt', 'oğul', 'oğlu', 'torun', 'para', 'borç', 'sohn', 'enkel', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen', 'schulden']],
       description: 'Ingrid on her son.',
       tiers: [{
         stance: 'truth', emotion: 'anxious',
@@ -587,7 +587,7 @@ export const derya: SuspectDef = {
   topics: [
     {
       id: 't-visit', label: L('Thursday’s visit', 'Perşembe ziyareti', 'Der Besuch am Donnerstag'),
-      keywords: [['visit', 'thursday', 'morning', 'nine', 'log', 'time', 'ziyaret', 'perşembe', 'sabah', 'dokuz', 'kayıt', 'saat']],
+      keywords: [['visit', 'thursday', 'morning', 'nine', 'log', 'time', 'ziyaret', 'perşembe', 'sabah', 'dokuz', 'kayıt', 'saat', 'besuch', 'donnerstag', 'morgen', 'neun uhr', 'protokoll', 'uhrzeit']],
       description: 'When Derya says she was at number 14 on Thursday.',
       tiers: [
         {
@@ -643,7 +643,7 @@ export const derya: SuspectDef = {
     },
     {
       id: 't-halvor', label: L('Halvor', 'Halvor', 'Halvor'),
-      keywords: [['halvor', 'chess', 'porridge', 'stove', 'routine', 'satranç', 'yulaf', 'soba', 'alışkanlık']],
+      keywords: [['halvor', 'chess', 'porridge', 'stove', 'routine', 'satranç', 'yulaf', 'soba', 'alışkanlık', 'schach', 'haferbrei', 'brei', 'ofen', 'gewohnheit']],
       description: 'Derya on her client.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -665,7 +665,7 @@ export const derya: SuspectDef = {
     },
     {
       id: 't-letter', label: L('The letter for Oslo', 'Oslo’ya giden mektup', 'Der Brief nach Oslo'),
-      keywords: [['letter', 'oslo', 'envelope', 'post', 'box', 'mektup', 'zarf', 'posta', 'kutu']],
+      keywords: [['letter', 'oslo', 'envelope', 'post', 'box', 'mektup', 'zarf', 'posta', 'kutu', 'den brief', 'der brief', 'dem brief', 'einen brief', 'briefumschlag', 'umschlag', 'briefkasten', 'eingeworfen']],
       description: 'Derya on the letter Halvor gave her.',
       v2: { requires: { facts: ['f-rp-derya-letter'] } },
       tiers: [{

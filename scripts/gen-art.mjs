@@ -15,7 +15,7 @@ const q = (s) => JSON.stringify(s);
 function img(e) {
   if (!e?.file) return null;
   if (!existsSync(path.join(artDir, e.file))) { warnings.push(`missing file: ${e.file}`); return null; }
-  const alt = e.alt ? `{ en: ${q(e.alt.en ?? '')}, tr: ${q(e.alt.tr ?? '')} }` : `{ en: '', tr: '' }`;
+  const alt = e.alt ? `{ en: ${q(e.alt.en ?? '')}, tr: ${q(e.alt.tr ?? '')}, de: ${q(e.alt.de ?? '')} }` : `{ en: '', tr: '', de: '' }`;
   return `{ src: require(${q(`../../assets/art/${e.file}`)}), w: ${e.width ?? 0}, h: ${e.height ?? 0}, alt: ${alt} }`;
 }
 function map(obj, fn, indent = '  ') {

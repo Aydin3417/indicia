@@ -1,11 +1,11 @@
 # Store listing kit
 
-Everything the App Store and Google Play listings need, in English and Turkish, rebuilt from the running game by
+Everything the App Store and Google Play listings need, in English, Turkish and German, rebuilt from the running game by
 script. When the UI changes, rebuild the screenshots; nothing here is hand-edited.
 
 | Path | What |
 |---|---|
-| `copy.en.md`, `copy.tr.md` | Name, subtitle, promotional text, description, keyword field (with the reasoning), Play short description, screenshot headlines |
+| `copy.en.md`, `copy.tr.md`, `copy.de.md` | Name, subtitle, promotional text, description, keyword field (with the reasoning), Play short description, screenshot headlines |
 | `PRIVACY_ANSWERS.md` | App Privacy label, Play Data safety, age rating, export compliance, the iPad decision |
 | `release/splash-preview.jpg` | The launch screen as a phone shows it (review only; `scripts/store/icons.py` writes it) |
 | `shots/<lang>/ios-67/01-…06-*.jpg` | App Store, iPhone 6.9" slot (1290×2796 is one of its accepted sizes). Upload in this order. |
@@ -18,28 +18,28 @@ script. When the UI changes, rebuild the screenshots; nothing here is hand-edite
 | `../../scripts/store/icons.py` | Android adaptive foreground + themed (monochrome) icon and the splash wordmark, from `assets/art/icon/icon-1024.png` |
 | `../../public/privacy.html`, `terms.html`, `support.html` | The legal and support pages the listings link to (EN + TR, owner fills the `[[…]]` fields) |
 
-Last rebuilt: W29 (4 Dec 2026), from the W27–W28 look (paper desk, card slam, drawn line-up, Plus case art).
+Last rebuilt: W35 (7 Dec 2026), all three languages, six shots each (9 cases, 6 in Plus; every case in German).
 
 ## The six screenshots
 
 The first two sell the fantasy; the next three prove there is a real game under it; the last one sells the shelf.
 Shots 1, 3 and 5 are from The Kessler Workshop and 2 and 4 from The Voicemail (both painted); shot 6 is the Plus case
-list on the subscription page (covers, kind, difficulty, length and the catalogue hook line of all five Plus cases).
+list on the subscription page (covers, kind, difficulty, length and the catalogue hook line of the Plus cases).
 
-| # | Screen and state | EN headline | TR headline |
-|---|---|---|---|
-| 1 | Kessler: interview with Leo Brandt (a suspect, not the culprit), the moment his "home all evening" breaks against his bicycle's tracks (the presented card slammed over the portrait with the CRACKED stamp, caught at full ink) | Every lie leaves a mark. | Yalanı yüzüne vur. |
-| 2 | The Voicemail: the cottage in the dark, zoomed in, torch beam held on the stair top (tone lifted by `LIFT` in compose.py so it reads as a thumbnail) | Search the dark. | Karanlıkta iz sür. |
-| 3 | Kessler: the Case Board at the end of day one, panned onto Miriam and Leo, Leo's cracked statement and his said-cards | Pull every thread. | Bütün ipler sende. |
-| 4 | The Voicemail: "the fall" (how it happened, not who) filed from a full draft, the stamp landing | No hunches. Only proof. | Tahmin yok, kanıt var. |
-| 5 | Kessler: the finale's line-up ("Who did it?", all four suspects, nobody picked) | Name the killer. | Katili sen söyle. |
-| 6 | The Plus case shelf on `/premium` as a Plus player (so no price shows), scrolled to "The cases in Plus" | Eight cases. One truth each. | Sekiz dava, tek gerçek. |
+| # | Screen and state | EN headline | TR headline | DE headline |
+|---|---|---|---|---|
+| 1 | Kessler: interview with Leo Brandt (a suspect, not the culprit), the moment his "home all evening" breaks against his bicycle's tracks (the presented card slammed over the portrait with the CRACKED stamp, caught at full ink) | Every lie leaves a mark. | Yalanı yüzüne vur. | Jede Lüge hinterlässt Spuren. |
+| 2 | The Voicemail: the cottage in the dark, zoomed in, torch beam held on the stair top (tone lifted by `LIFT` in compose.py so it reads as a thumbnail) | Search the dark. | Karanlıkta iz sür. | Suchen Sie im Dunkeln. |
+| 3 | Kessler: the Case Board at the end of day one, panned onto Miriam and Leo, Leo's cracked statement and his said-cards | Pull every thread. | Bütün ipler sende. | Ziehen Sie jeden Faden. |
+| 4 | The Voicemail: "the fall" (how it happened, not who) filed from a full draft, the stamp landing | No hunches. Only proof. | Tahmin yok, kanıt var. | Kein Bauchgefühl. Nur Beweise. |
+| 5 | Kessler: the finale's line-up ("Who did it?", all four suspects, nobody picked) | Name the killer. | Katili sen söyle. | Nennen Sie den Täter. |
+| 6 | The Plus case shelf on `/premium` as a Plus player (so no price shows), scrolled to "The cases in Plus" | Nine cases. One truth each. | Dokuz dava, tek gerçek. | Neun Fälle, je eine Wahrheit. |
 
 `dossier` (the career dossier after three closed cases) is still captured but no longer composed; put it back in
 `SHOTS` in compose.py to use it.
 
 Play feature graphic (1024×500): `shots/<lang>/play/feature-1024x500.jpg`, the title key art with the wordmark,
-shot 1's line and "8 cases · 3 free to the end" (`FEATURE`, `FEATURE_SUB`).
+shot 1's line and "9 cases · 3 free to the end" (`FEATURE`, `FEATURE_SUB`).
 
 Headlines and the line under them are in `HEADLINES` in `scripts/store/compose.py`.
 
@@ -54,8 +54,7 @@ Store screenshots must never give a case away. Before uploading, look at every s
 - [ ] Headlines name nobody.
 
 Two automatic checks back this up and fail the build: `capture.ts` has a **spoiler guard**. Before any shot it plays
-**every case in the catalogue** (all eight, the tutorial included, so case 7 `skarvoy-station` / Jorunn and case 8
-`reperbanen-post` / Gunnar too) to the end once per language and collects the confession, the verdict and every
+**every case in the catalogue** (all nine, the tutorial included, through case 9 `kaigata-radio`) to the end once per language and collects the confession, the verdict and every
 confirmed deduction whose answer names the culprit (conclusion, stamp text, and the facts filed in it). After each
 shot is set up, the text in the viewport must contain none of it, for any case, not only the ones the shot plays (a
 shot like the Plus shelf shows every case's title). `--selftest` proves it bites: for every case it opens the closed
@@ -77,7 +76,7 @@ python scripts/store/compose.py             # writes docs/store/shots/
 
 Options for `capture.ts`:
 
-- `--lang=en` or `--lang=tr`: one language only
+- `--lang=en`, `--lang=tr` or `--lang=de`: one language only
 - `--only=lie,scene`: only some shots (names: lie, scene, board, deduction, finale, shelf, dossier)
 - `--metro-ready`: a Metro web server is already running on :8235 with `EXPO_PUBLIC_API_URL=http://localhost:8885`
   (saves the 1–2 min first bundle when iterating)

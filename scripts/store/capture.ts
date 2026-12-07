@@ -339,7 +339,7 @@ const SHOTS: Shot[] = [
     },
   },
   {
-    // the Plus case shelf on the subscription page, scrolled so the five Plus cases fill the screen: cover, kind,
+    // the Plus case shelf on the subscription page, scrolled so the six Plus cases fill the screen: cover, kind,
     // difficulty, length and the catalogue's own hook line (spoiler-free by design). A Plus player, so no price shows.
     name: 'shelf',
     cases: [],
@@ -371,9 +371,6 @@ const SHOTS: Shot[] = [
     },
   },
 ];
-
-/** German store shots for now: only shots whose cases are all free (and not the Plus shelf) */
-const deReady = (shot: Shot) => shot.cases.length > 0 && shot.cases.every((c) => caseById(c).meta.tier === 'free');
 
 // ───────────────────────────── run
 function startMetro(): ChildProcess {
@@ -422,9 +419,6 @@ async function main() {
       mkdirSync(dir, { recursive: true });
       for (const shot of SHOTS) {
         if (only && !only.includes(shot.name)) continue;
-        // W34-P: German covers the free cases only for now (the Plus cases are still being translated): a shot that
-        // plays a Plus case, or shows the Plus shelf, is left for later
-        if (locale === 'de' && !deReady(shot)) { console.log(`  - de/${shot.name}: Plus case not in German yet, skipped`); continue; }
         const t = Date.now();
         try {
           const out = path.join(dir, `${shot.name}.png`);

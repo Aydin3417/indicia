@@ -20,6 +20,7 @@ import type { CaseSummary } from '../shared/api';
 import { useLocale } from '../src/i18n';
 import { useShellT } from '../src/i18n/shell';
 import { TITLE_ART } from '../src/theme/keyArt';
+import { altText } from '../src/art';
 import { color, font, material, space } from '../src/theme/tokens';
 
 /** where the detective's torch is in the title art (fractions of the picture), the centre of the cold open's reveal */
@@ -165,7 +166,7 @@ export default function TitleScreen() {
   return (
     // the whole screen is a tap target (a convenience; the duty slip is the accessible control)
     <Pressable style={s.page} onPress={error ? undefined : begin} accessible={false}>
-      <Image source={TITLE_ART.src} style={[s.art, art]} resizeMode="cover" accessibilityLabel={locale === 'tr' ? TITLE_ART.alt.tr : TITLE_ART.alt.en} />
+      <Image source={TITLE_ART.src} style={[s.art, art]} resizeMode="cover" accessibilityLabel={altText(TITLE_ART.alt, locale)} />
       <LampFlicker base={0.05} style={art} />
       <Fog width={width} height={height} />
       {/* the sky stays the picture's own; only the very top (status bar) and the foot (the slip) are darkened */}

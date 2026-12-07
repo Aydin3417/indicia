@@ -110,8 +110,9 @@ function waxPath(cx: number, cy: number, r: number, seed: number): string {
  * colour). Pressed in at `delay` (from large and faint, a small overshoot, the ink bleeds); `onPress` fires on impact
  * (sound and haptic belong to the caller). Reduce motion: fades in at rest.
  */
-export function WaxSeal({ on, glyph, label, delay, size = 76, seed = 3, onPress, testID }: {
-  on: boolean; glyph: string; label: string; delay: number; size?: number; seed?: number; onPress?: () => void; testID?: string;
+export function WaxSeal({ on, glyph, label, status, delay, size = 76, seed = 3, onPress, testID }: {
+  /** status: the spoken state, "earned" / "not earned" in the UI language (W35; was ★/☆, read as "black star") */
+  on: boolean; glyph: string; label: string; status: string; delay: number; size?: number; seed?: number; onPress?: () => void; testID?: string;
 }) {
   const reduce = useReduceMotion();
   const p = useSharedValue(0);
@@ -134,7 +135,7 @@ export function WaxSeal({ on, glyph, label, delay, size = 76, seed = 3, onPress,
   const gid = `wax${seed}`;
   return (
     // W34-P: one element for screen readers (a plain View's label is skipped): the seal and its name read together
-    <View style={st.sealCol} testID={testID} accessible accessibilityRole="image" accessibilityLabel={`${label}: ${on ? '★' : '☆'}`}>
+    <View style={st.sealCol} testID={testID} accessible accessibilityRole="image" accessibilityLabel={`${label}: ${status}`}>
       <View style={{ width: size, height: size }}>
         {on ? <View style={[StyleSheet.absoluteFill, { borderRadius: r }]}><InkBleed tint={M.wax} delay={delay + (reduce ? 0 : 190)} radius={r} rest={0.12} /></View> : null}
         <Animated.View style={[StyleSheet.absoluteFill, anim]}>

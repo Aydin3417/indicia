@@ -4,7 +4,7 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FaceCrop, PortraitPrint } from '../../art/components';
-import { coverArt, faceCentre, finaleStage, hasStages, portraitArt, preload, STAGES } from '../../art';
+import { altText, coverArt, faceCentre, finaleStage, hasStages, portraitArt, preload, STAGES } from '../../art';
 import { DrawnCover } from '../../art/fallback';
 import Svg, { Defs, LinearGradient as SvgGradient, Rect as SvgRect, Stop } from 'react-native-svg';
 import { FillBar, InkStamp, useBump, usePushIn, useReduceMotion } from '../../feel/juice';
@@ -252,7 +252,7 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
     <LangRoot lang={view.locale} style={s.root}>
       {portrait ? <Backdrop id={accusedId!} stage={shownStage} pushKey={pushKey} dim={dim} /> : null}
       {coverBeat ? <CoverBackdrop caseId={view.case.id} caseNumber={view.case.caseNumber} /> : null}
-      {officeBeat ? <OfficeBackdrop alt={view.locale === 'tr' ? PROSECUTOR_ART.alt.tr : PROSECUTOR_ART.alt.en} /> : null}
+      {officeBeat ? <OfficeBackdrop alt={altText(PROSECUTOR_ART.alt, view.locale)} /> : null}
       <BackdropContext.Provider value={portrait || officeBeat ? 'portrait' : coverBeat ? 'cover' : null}>
         <PanelTop.Provider value={panelTop}>{body}</PanelTop.Provider>
       </BackdropContext.Provider>
@@ -1115,7 +1115,7 @@ function Verdict({ view, t, onNext }: { view: InvestigationView; t: Translate; o
               const name = t(`finale.star.${st.key}`);
               return (
                 <WaxSeal
-                  key={st.key} on={st.on} glyph={name.slice(0, 1).toLocaleUpperCase(view.locale)} label={name} delay={STAR0 + i * STEP} seed={i * 7 + 3}
+                  key={st.key} on={st.on} glyph={name.slice(0, 1).toLocaleUpperCase(view.locale)} label={name} status={t(st.on ? 'finale.star.earned' : 'finale.star.notEarned')} delay={STAR0 + i * STEP} seed={i * 7 + 3}
                   onPress={() => { feel(st.on ? 'medium' : 'light'); playSound(st.on ? 'star' : 'star_dim'); }} testID={`verdict-seal-${st.key}`}
                 />
               );

@@ -22,6 +22,7 @@ import { useLocale } from '../../src/i18n';
 import { useShellT } from '../../src/i18n/shell';
 import { joinRefusal } from '../../src/api/joinRefusal';
 import { DESK_ART, rankInsignia } from '../../src/theme/keyArt';
+import { altText } from '../../src/art';
 import { HqDailyCard, useDaily } from '../../src/features/daily';
 import { PlusShelfCard } from '../../src/features/ftue/PlusShelf';
 import { firstNight, showPlusShelf } from '../../src/features/ftue/ftue';
@@ -100,7 +101,7 @@ export default function Headquarters() {
     <Screen texture="desk" noInset>
       {/* the desk: a picture header the player's name sits on (DESK_ART is swappable in src/theme/keyArt.ts) */}
       <View style={[s.desk, { height: safe.top + Math.round(Math.min(w * 0.62, 280)) }]}>
-        <Image source={DESK_ART.src} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" accessibilityLabel={locale === 'tr' ? DESK_ART.alt.tr : DESK_ART.alt.en} />
+        <Image source={DESK_ART.src} style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} resizeMode="cover" accessibilityLabel={altText(DESK_ART.alt, locale)} />
         {/* W26-L: the foot is darker sooner, so the eyebrow and the name read off the desk's clutter, then melt into the page */}
         <Scrim stops={[[0, 0.72], [0.22, 0.08], [0.42, 0.42], [0.62, 0.86], [0.8, 0.96], [1, 1]]} />
         <View style={[s.deskTop, { paddingTop: safe.top + space.md }]}>

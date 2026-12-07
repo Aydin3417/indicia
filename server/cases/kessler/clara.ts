@@ -84,8 +84,8 @@ export const clara: SuspectDef = {
     {
       id: 't-evening', label: L('Her whereabouts that evening', 'O akşam neredeydi', 'Wo sie an dem Abend war'),
       keywords: [
-        ['where', 'whereabouts', 'alibi', 'home', 'doing', 'went', 'were you', 'drive', 'drove', 'car', 'volvo', 'arrive', 'left', 'leave', 'evening', 'night', 'thursday', 'nerede', 'evdeydi', 'akşam', 'araba', 'gittiniz', 'çıktınız', 'geldiniz'],
-        ['evening', 'night', 'thursday', '13', 'eleven', '23:', 'yesterday', 'last night', 'workshop', 'perşembe', 'dün', 'atölye', 'gece'],
+        ['where', 'whereabouts', 'alibi', 'home', 'doing', 'went', 'were you', 'drive', 'drove', 'car', 'volvo', 'arrive', 'left', 'leave', 'evening', 'night', 'thursday', 'nerede', 'evdeydi', 'akşam', 'araba', 'gittiniz', 'çıktınız', 'geldiniz', 'wo waren', 'wo sind sie', 'aufenthalt', 'zuhause', 'zu hause', 'gefahren', 'fuhren', 'ankunft', 'angekommen', 'gegangen', 'abend', 'nacht', 'donnerstag'],
+        ['evening', 'night', 'thursday', '13', 'eleven', '23:', 'yesterday', 'last night', 'workshop', 'perşembe', 'dün', 'atölye', 'gece', 'abend', 'nacht', 'donnerstag', 'elf uhr', 'gestern', 'werkstatt'],
       ],
       evidence: ['ev-cctv', 'ev-accesslog', 'ev-autopsy', 'ev-neighbour', 'ev-lightbook'],
       description: 'Where Clara was on the evening of 13 March; whether she went to the workshop; when she arrived and left.',
@@ -127,8 +127,8 @@ export const clara: SuspectDef = {
     {
       id: 't-call', label: L('The calls and the text from her father', 'Babasının aramaları ve mesajı', 'Die Anrufe und die SMS ihres Vaters'),
       keywords: [
-        ['call', 'called', 'phone', 'rang', 'ring', 'text', 'message', 'sms', 'spoke', 'speak', 'talk', 'aradı', 'arama', 'telefon', 'mesaj', 'konuştu'],
-        ['22:51', '22:55', '10:51', '10:55', 'father', 'dad', 'he', 'last', 'saturday', 'dinner', 'baba', 'yemek', 'cumartesi'],
+        ['call', 'called', 'phone', 'rang', 'ring', 'text', 'message', 'sms', 'spoke', 'speak', 'talk', 'aradı', 'arama', 'telefon', 'mesaj', 'konuştu', 'anruf', 'angerufen', 'telefoniert', 'das telefon', 'am telefon', 'nachricht', 'gesprochen', 'sprachen', 'geredet'],
+        ['22:51', '22:55', '10:51', '10:55', 'father', 'dad', 'he', 'last', 'saturday', 'dinner', 'baba', 'yemek', 'cumartesi', 'vater', 'vaters', 'letzte', 'samstag'],
       ],
       evidence: ['ev-calllog', 'ev-phone'],
       description: 'Thomas’s 22:51 phone call and 22:55 text message to Clara and what they were about.',
@@ -164,7 +164,7 @@ export const clara: SuspectDef = {
     },
     {
       id: 't-guadagnini', label: L('The Guadagnini', 'Guadagnini', 'Die Guadagnini'),
-      keywords: [['violin', 'guadagnini', 'instrument', 'copy', 'fake', 'forgery', 'replica', 'sold', 'sale', 'sell', 'geneva', 'halberd', 'swap', 'consign', 'vault', 'ck atelier', 'atelier', 'keman', 'kopya', 'sahte', 'sattı', 'satış', 'kasa', 'cenevre', 'emanet', 'konsinye']],
+      keywords: [['violin', 'guadagnini', 'instrument', 'copy', 'fake', 'forgery', 'replica', 'sold', 'sale', 'sell', 'geneva', 'halberd', 'swap', 'consign', 'vault', 'ck atelier', 'atelier', 'keman', 'kopya', 'sahte', 'sattı', 'satış', 'kasa', 'cenevre', 'emanet', 'konsinye', 'geige', 'kopie', 'fälschung', 'gefälscht', 'nachbau', 'verkauf', 'verkauft', 'genf', 'getauscht', 'kommission', 'tresor']],
       evidence: ['ev-violin', 'ev-copyreport', 'ev-geneva', 'ev-note', 'ev-workbook', 'ev-ledger', 'ev-consignment'],
       description: 'The consigned Guadagnini violin, whether the one in the vault is a copy, and what happened to the original.',
       tiers: [
@@ -199,7 +199,7 @@ export const clara: SuspectDef = {
     },
     {
       id: 't-business', label: L('The business and its finances', 'Şirket ve parası', 'Das Geschäft und die Finanzen'),
-      keywords: [['business', 'money', 'finance', 'finances', 'debt', 'loan', 'bank', 'accounts', 'losses', 'profit', 'inherit', 'inheritance', 'will', 'estate', 'insolvent', 'broke', 'parası', 'parayı', 'kredi', 'borç', 'banka', 'zarar', 'miras', 'hesap', 'iflas', 'şirket']],
+      keywords: [['business', 'money', 'finance', 'finances', 'debt', 'loan', 'bank', 'accounts', 'losses', 'profit', 'inherit', 'inheritance', 'will', 'estate', 'insolvent', 'broke', 'parası', 'parayı', 'kredi', 'borç', 'banka', 'zarar', 'miras', 'hesap', 'iflas', 'şirket', 'geschäft', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen', 'finanzen', 'schulden', 'kredit', 'darlehen', 'konten', 'verluste', 'gewinn', 'erbe', 'erbt', 'erbschaft', 'das testament', 'sein testament', 'im testament', 'nachlass', 'pleite', 'insolvenz', 'die firma', 'der firma', 'seine firma', 'ihre firma', 'firmen']],
       evidence: ['ev-accounts'],
       description: 'The financial health of Kessler Strings, loans, and who inherits.',
       tiers: [
@@ -225,7 +225,7 @@ export const clara: SuspectDef = {
     },
     {
       id: 't-death', label: L('How her father died', 'Babası nasıl öldü', 'Wie ihr Vater starb'),
-      keywords: [['ladder', 'fell', 'fall', 'accident', 'mallet', 'hammer', 'weapon', 'wound', 'head', 'blow', 'injur', 'tool', 'naphtha', 'rag', 'wiped', 'staged', 'died', 'death', 'autopsy', 'merdiven', 'düştü', 'düşme', 'kaza', 'tokmak', 'çekiç', 'silah', 'yara', 'darbe', 'neft', 'ölüm', 'otopsi']],
+      keywords: [['ladder', 'fell', 'fall', 'accident', 'mallet', 'hammer', 'weapon', 'wound', 'head', 'blow', 'injur', 'tool', 'naphtha', 'rag', 'wiped', 'staged', 'died', 'death', 'autopsy', 'merdiven', 'düştü', 'düşme', 'kaza', 'tokmak', 'çekiç', 'silah', 'yara', 'darbe', 'neft', 'ölüm', 'otopsi', 'leiter', 'gestürzt', 'sturz', 'unfall', 'klüpfel', 'waffe', 'wunde', 'kopf', 'schlag', 'verletz', 'werkzeug', 'waschbenzin', 'reinigungsbenzin', 'lappen', 'abgewischt', 'inszeniert', 'gestorben', 'starb', 'sein tod', 'der tod', 'den tod', 'todesursache', 'obduktion']],
       evidence: ['ev-ladder', 'ev-mallet', 'ev-serology', 'ev-rag', 'ev-body'],
       description: 'The ladder, the head wound, the mallet and whether the death was an accident.',
       tiers: [
@@ -251,7 +251,7 @@ export const clara: SuspectDef = {
     },
     {
       id: 't-earring', label: L('The earring back', 'Küpe arkalığı', 'Der Ohrringverschluss'),
-      keywords: [['earring', 'clasp', 'butterfly', 'pearl', 'jewel', 'stud', 'küpe', 'arkalık', 'inci', 'mücevher']],
+      keywords: [['earring', 'clasp', 'butterfly', 'pearl', 'jewel', 'stud', 'küpe', 'arkalık', 'inci', 'mücevher', 'ohrring', 'verschluss', 'schmetterling', 'perle', 'schmuck', 'ohrstecker']],
       evidence: ['ev-earring'],
       description: 'The gold earring back found near the body.',
       tiers: [
@@ -278,7 +278,7 @@ export const clara: SuspectDef = {
     },
     {
       id: 't-others', label: L('Who else could have done it', 'Başka kim yapmış olabilir', 'Wer es sonst gewesen sein könnte'),
-      keywords: [['who', 'suspect', 'else', 'enemies', 'anyone', 'think', 'miriam', 'achterberg', 'leo', 'apprentice', 'jonas', 'bow', 'stealing', 'theft', 'kim', 'şüpheli', 'başka', 'düşman', 'çırak', 'hırsız', 'çaldı']],
+      keywords: [['who', 'suspect', 'else', 'enemies', 'anyone', 'think', 'miriam', 'achterberg', 'leo', 'apprentice', 'jonas', 'bow', 'stealing', 'theft', 'kim', 'şüpheli', 'başka', 'düşman', 'çırak', 'hırsız', 'çaldı', 'wer sonst', 'verdächtig', 'feinde', 'jemand', 'lehrling', 'bogen', 'gestohlen', 'diebstahl', 'dieb']],
       description: 'Clara’s view of the others: Miriam, Leo, Jonas.',
       tiers: [
         {
@@ -294,7 +294,7 @@ export const clara: SuspectDef = {
     },
     {
       id: 't-thomas', label: L('Her relationship with her father', 'Babasıyla ilişkisi', 'Ihr Verhältnis zum Vater'),
-      keywords: [['relationship', 'father', 'dad', 'close', 'get along', 'argue', 'love', 'him', 'person', 'like', 'ilişki', 'baban', 'anlaş', 'sever', 'nasıl biri']],
+      keywords: [['relationship', 'father', 'dad', 'close', 'get along', 'argue', 'love', 'him', 'person', 'like', 'ilişki', 'baban', 'anlaş', 'sever', 'nasıl biri', 'verhältnis', 'beziehung', 'vater', 'verstanden', 'gestritten', 'streit', 'geliebt', 'was für ein mensch']],
       description: 'What Thomas was like and how she got along with him.',
       tiers: [
         {
@@ -310,7 +310,7 @@ export const clara: SuspectDef = {
     },
     {
       id: 't-confession', label: L('Did she kill him', 'Babasını o mu öldürdü', 'Hat sie ihn getötet'),
-      keywords: [['kill', 'killed', 'murder', 'murdered', 'hit him', 'struck', 'did you do', 'responsible', 'confess', 'truth', 'öldür', 'cinayet', 'katil', 'itiraf', 'vurdu']],
+      keywords: [['kill', 'killed', 'murder', 'murdered', 'hit him', 'struck', 'did you do', 'responsible', 'confess', 'truth', 'öldür', 'cinayet', 'katil', 'itiraf', 'vurdu', 'getötet', 'ermordet', 'mord', 'umgebracht', 'erschlagen', 'geschlagen', 'waren sie es', 'gestehen', 'geständnis', 'wahrheit']],
       description: 'Direct accusation that Clara killed her father.',
       tiers: [
         {

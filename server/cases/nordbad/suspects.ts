@@ -60,7 +60,7 @@ export const viggo: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('His Thursday night', 'Onun perşembe gecesi', 'Seine Donnerstagnacht'),
-      keywords: [['night', 'thursday', 'home', 'left', 'signed', 'van', 'gece', 'perşembe', 'ev', 'çıkış', 'minibüs']],
+      keywords: [['night', 'thursday', 'home', 'left', 'signed', 'van', 'gece', 'perşembe', 'ev', 'çıkış', 'minibüs', 'nacht', 'donnerstag', 'zuhause', 'zu hause', 'gegangen', 'unterschrieben', 'ausgetragen', 'lieferwagen']],
       description: 'Where Viggo says he was after the late swim.',
       tiers: [
         {
@@ -116,7 +116,7 @@ export const viggo: SuspectDef = {
     },
     {
       id: 't-morning', label: L('Friday morning', 'Cuma sabahı', 'Freitagmorgen'),
-      keywords: [['morning', 'friday', 'six', 'stove', 'light', 'ilse', 'sabah', 'cuma', 'altı', 'soba', 'yak']],
+      keywords: [['morning', 'friday', 'six', 'stove', 'light', 'ilse', 'sabah', 'cuma', 'altı', 'soba', 'yak', 'morgen', 'freitag', 'sechs uhr', 'ofen', 'angezündet', 'anzünden']],
       description: 'Viggo’s story of how he came to be in the sauna when Ilse found Tor.',
       tiers: [{
         // a single tier, kept for the confrontation: the pier gate and the snow answer it there
@@ -144,7 +144,7 @@ export const viggo: SuspectDef = {
     },
     {
       id: 't-2009', label: L('The boy at the ladder', 'Merdivendeki çocuk', 'Der Junge an der Leiter'),
-      keywords: [['elias', '2009', 'boy', 'drowned', 'inquest', 'memorial', 'sunday', 'çocuk', 'boğul', 'soruşturma', 'anma', 'pazar']],
+      keywords: [['elias', '2009', 'boy', 'drowned', 'inquest', 'memorial', 'sunday', 'çocuk', 'boğul', 'soruşturma', 'anma', 'pazar', 'junge', 'ertrunken', 'untersuchung', 'gedenk', 'sonntag']],
       description: 'Who was on the ladder the night Elias Sørli drowned.',
       tiers: [
         {
@@ -180,7 +180,7 @@ export const viggo: SuspectDef = {
     },
     {
       id: 't-tor', label: L('Tor', 'Tor', 'Tor'),
-      keywords: [['tor', 'brenna', 'chairman', 'friend', 'course', 'children', 'başkan', 'dost', 'kurs', 'çocuklar']],
+      keywords: [['tor', 'brenna', 'chairman', 'friend', 'course', 'children', 'başkan', 'dost', 'kurs', 'çocuklar', 'vorsitzend', 'freund', 'kindern', 'die kinder']],
       description: 'Viggo on the man who gave him the stove.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -260,7 +260,7 @@ export const henny: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('Her Thursday night', 'Onun perşembe gecesi', 'Ihre Donnerstagnacht'),
-      keywords: [['night', 'thursday', 'home', 'car', 'left', 'gece', 'perşembe', 'ev', 'araba', 'çıktı']],
+      keywords: [['night', 'thursday', 'home', 'car', 'left', 'gece', 'perşembe', 'ev', 'araba', 'çıktı', 'nacht', 'donnerstag', 'zuhause', 'zu hause', 'das auto', 'dem auto', 'ein auto', 'autos', 'gegangen', 'gefahren']],
       description: 'Where Henny went after the late swim.',
       tiers: [
         {
@@ -301,7 +301,7 @@ export const henny: SuspectDef = {
     },
     {
       id: 't-elias', label: L('Elias', 'Elias', 'Elias'),
-      keywords: [['elias', 'son', 'boy', '2009', 'drowned', 'inquest', 'oğul', 'oğlu', 'çocuk', 'boğul']],
+      keywords: [['elias', 'son', 'boy', '2009', 'drowned', 'inquest', 'oğul', 'oğlu', 'çocuk', 'boğul', 'sohn', 'junge', 'ertrunken', 'untersuchung']],
       description: 'Henny on her son and on Tor.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -324,7 +324,7 @@ export const henny: SuspectDef = {
     },
     {
       id: 't-quarrel', label: L('The office at half past nine', 'Dokuz buçukta ofis', 'Das Büro um halb zehn'),
-      keywords: [['quarrel', 'argue', 'shout', 'office', 'words', 'tartış', 'bağır', 'ofis', 'kavga']],
+      keywords: [['quarrel', 'argue', 'shout', 'office', 'words', 'tartış', 'bağır', 'ofis', 'kavga', 'streit', 'gestritten', 'geschrien', 'im büro', 'ins büro', 'dem büro', 'das büro', 'worte']],
       description: 'What Henny and Tor said to each other on Thursday.',
       tiers: [
         {
@@ -406,7 +406,7 @@ export const marit: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('Her Thursday night', 'Onun perşembe gecesi', 'Ihre Donnerstagnacht'),
-      keywords: [['night', 'thursday', 'home', 'bed', 'bike', 'slipway', 'gece', 'perşembe', 'ev', 'yatak', 'bisiklet', 'kızak']],
+      keywords: [['night', 'thursday', 'home', 'bed', 'bike', 'slipway', 'gece', 'perşembe', 'ev', 'yatak', 'bisiklet', 'kızak', 'nacht', 'donnerstag', 'zuhause', 'zu hause', 'im bett', 'ins bett', 'fahrrad', 'slipanlage', 'rampe']],
       description: 'Where Marit was after the late swim.',
       tiers: [
         {
@@ -447,7 +447,7 @@ export const marit: SuspectDef = {
     },
     {
       id: 't-ban', label: L('The ban', 'Yasak', 'Das Verbot'),
-      keywords: [['ban', 'banned', 'suspended', 'alone', 'selection', 'yasak', 'men', 'tek', 'seçme']],
+      keywords: [['ban', 'banned', 'suspended', 'alone', 'selection', 'yasak', 'men', 'tek', 'seçme', 'verbot', 'verboten', 'gesperrt', 'suspendiert', 'allein', 'auswahl', 'nominier']],
       description: 'Tor’s ban on her night swimming.',
       tiers: [{
         stance: 'truth', emotion: 'calm',
@@ -467,7 +467,7 @@ export const marit: SuspectDef = {
     },
     {
       id: 't-heard', label: L('Half past nine', 'Dokuz buçuk', 'Halb zehn'),
-      keywords: [['heard', 'office', 'henny', 'shout', 'wall', 'duydu', 'ofis', 'bağır', 'duvar']],
+      keywords: [['heard', 'office', 'henny', 'shout', 'wall', 'duydu', 'ofis', 'bağır', 'duvar', 'gehört', 'im büro', 'ins büro', 'dem büro', 'das büro', 'geschrien', 'die wand', 'der wand', 'wände', 'umkleide']],
       description: 'What Marit heard through the changing-room wall.',
       tiers: [{
         stance: 'truth', emotion: 'calm',

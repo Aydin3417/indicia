@@ -64,7 +64,7 @@ export const jorunn: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('Her Wednesday night', 'Onun çarşamba gecesi', 'Ihre Mittwochnacht'),
-      keywords: [['night', 'wednesday', 'hut', 'coffee', 'count', 'cribbage', 'gece', 'çarşamba', 'kulübe', 'kahve', 'sayım', 'krib']],
+      keywords: [['night', 'wednesday', 'hut', 'coffee', 'count', 'cribbage', 'gece', 'çarşamba', 'kulübe', 'kahve', 'sayım', 'krib', 'nacht', 'mittwoch', 'hütte', 'kaffee', 'zählung', 'gezählt']],
       description: 'Where Jorunn says she was on Wednesday evening.',
       tiers: [
         {
@@ -136,7 +136,7 @@ export const jorunn: SuspectDef = {
     },
     {
       id: 't-birds', label: L('Her birds', 'Kuşları', 'Ihre Vögel'),
-      keywords: [['birds', 'notebook', 'cuckoo', 'wryneck', 'names', 'code', 'kuş', 'defter', 'guguk', 'boyunçeviren', 'isim', 'şifre']],
+      keywords: [['birds', 'notebook', 'cuckoo', 'wryneck', 'names', 'code', 'kuş', 'defter', 'guguk', 'boyunçeviren', 'isim', 'şifre', 'vögel', 'vogel', 'notizbuch', 'kuckuck', 'wendehals', 'namen', 'decknamen']],
       description: 'Who the birds in Rakel’s notebook are.',
       v2: { requires: { deductions: ['d-sv-birds'] } },
       tiers: [
@@ -190,7 +190,7 @@ export const jorunn: SuspectDef = {
     },
     {
       id: 't-chicks', label: L('The June chicks', 'Haziran yavruları', 'Die Jungen vom Juni'),
-      keywords: [['falcon', 'peregrine', 'chicks', 'eyrie', 'owl', 'july', 'cliff', 'doğan', 'gökdoğan', 'yavru', 'yuva', 'puhu', 'temmuz', 'yar']],
+      keywords: [['falcon', 'peregrine', 'chicks', 'eyrie', 'owl', 'july', 'cliff', 'doğan', 'gökdoğan', 'yavru', 'yuva', 'puhu', 'temmuz', 'yar', 'falke', 'falken', 'wanderfalke', 'küken', 'horst', 'uhu', 'im juli', 'klippe']],
       description: 'What happened to the peregrine chicks on the north cliff in 2025.',
       v2: { chips: ['f-sv-chicks', 'f-sv-nest-jv', 'f-sv-nb-july', 'f-sv-recovery', 'f-sv-nb-home', 'f-sv-anchors'] },
       tiers: [
@@ -233,7 +233,7 @@ export const jorunn: SuspectDef = {
     },
     {
       id: 't-rakel', label: L('Rakel', 'Rakel', 'Rakel'),
-      keywords: [['rakel', 'warden', 'station', 'job', 'hand over', 'money', 'rakel', 'müdür', 'istasyon', 'iş', 'devir', 'para']],
+      keywords: [['rakel', 'warden', 'station', 'job', 'hand over', 'money', 'rakel', 'müdür', 'istasyon', 'iş', 'devir', 'para', 'leiterin', 'vogelwarte', 'beringungsstation', 'stelle', 'übergabe', 'nachfolge', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen']],
       description: 'Jorunn on Rakel and the station.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -311,7 +311,7 @@ export const mats: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('His Wednesday night', 'Onun çarşamba gecesi', 'Seine Mittwochnacht'),
-      keywords: [['night', 'wednesday', 'sleep', 'bed', 'dormitory', 'office', 'computer', 'copy', 'gece', 'çarşamba', 'uyku', 'yatak', 'yatakhane', 'ofis', 'bilgisayar', 'kopya']],
+      keywords: [['night', 'wednesday', 'sleep', 'bed', 'dormitory', 'office', 'computer', 'copy', 'gece', 'çarşamba', 'uyku', 'yatak', 'yatakhane', 'ofis', 'bilgisayar', 'kopya', 'nacht', 'mittwoch', 'geschlafen', 'im bett', 'ins bett', 'schlafsaal', 'im büro', 'ins büro', 'dem büro', 'das büro', 'kopie', 'kopiert']],
       description: 'Where Mats says he was on Wednesday night.',
       tiers: [
         {
@@ -383,7 +383,7 @@ export const mats: SuspectDef = {
     },
     {
       id: 't-paper', label: L('The paper', 'Makale', 'Der Aufsatz'),
-      keywords: [['paper', 'series', 'data', 'dean', 'letter', 'consent', 'makale', 'seri', 'veri', 'dekan', 'mektup', 'izin']],
+      keywords: [['paper', 'series', 'data', 'dean', 'letter', 'consent', 'makale', 'seri', 'veri', 'dekan', 'mektup', 'izin', 'artikel', 'aufsatz', 'veröffentlich', 'messreihe', 'daten', 'den brief', 'der brief', 'dem brief', 'einen brief', 'briefumschlag', 'zustimmung', 'erlaubnis']],
       description: 'Mats on the station’s series and Rakel’s letter to his dean.',
       tiers: [{
         stance: 'truth', emotion: 'guarded',
@@ -403,7 +403,7 @@ export const mats: SuspectDef = {
     },
     {
       id: 't-birds', label: L('Her birds', 'Kuşları', 'Ihre Vögel'),
-      keywords: [['birds', 'wryneck', 'cuckoo', 'name', 'notebook', 'kuş', 'boyunçeviren', 'guguk', 'isim', 'defter']],
+      keywords: [['birds', 'wryneck', 'cuckoo', 'name', 'notebook', 'kuş', 'boyunçeviren', 'guguk', 'isim', 'defter', 'vögel', 'vogel', 'wendehals', 'kuckuck', 'namen', 'notizbuch']],
       description: 'What Rakel called Mats.',
       v2: { requires: { deductions: ['d-sv-key'] } },
       tiers: [{
@@ -423,7 +423,7 @@ export const mats: SuspectDef = {
     },
     {
       id: 't-people', label: L('The others', 'Ötekiler', 'Die anderen'),
-      keywords: [['jorunn', 'arne', 'liv', 'people', 'others', 'colleagues', 'ring', 'ötekiler', 'insanlar', 'halka']],
+      keywords: [['jorunn', 'arne', 'liv', 'people', 'others', 'colleagues', 'ring', 'ötekiler', 'insanlar', 'halka', 'leute', 'andere', 'kollegen', 'beringung']],
       description: 'Mats on the others on the island.',
       tiers: [{
         stance: 'truth', emotion: 'calm',
@@ -496,7 +496,7 @@ export const arne: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('His Wednesday night', 'Onun çarşamba gecesi', 'Seine Mittwochnacht'),
-      keywords: [['night', 'wednesday', 'boat', 'cabin', 'sleep', 'jetty', 'crossing', 'gece', 'çarşamba', 'tekne', 'kulübe', 'uyku', 'iskele', 'geçiş']],
+      keywords: [['night', 'wednesday', 'boat', 'cabin', 'sleep', 'jetty', 'crossing', 'gece', 'çarşamba', 'tekne', 'kulübe', 'uyku', 'iskele', 'geçiş', 'nacht', 'mittwoch', 'das boot', 'dem boot', 'bootes', 'kajüte', 'hütte', 'geschlafen', 'steg', 'überfahrt']],
       description: 'Where Arne and the boat were on Wednesday night.',
       tiers: [
         {
@@ -555,7 +555,7 @@ export const arne: SuspectDef = {
     },
     {
       id: 't-rakel', label: L('Rakel', 'Rakel', 'Rakel'),
-      keywords: [['rakel', 'warden', 'years', 'cliff', 'falcons', 'rope', 'rakel', 'müdür', 'yıl', 'yar', 'doğan', 'ip']],
+      keywords: [['rakel', 'warden', 'years', 'cliff', 'falcons', 'rope', 'rakel', 'müdür', 'yıl', 'yar', 'doğan', 'ip', 'leiterin', 'jahre', 'klippe', 'falken', 'seil']],
       description: 'Arne on Rakel.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -578,7 +578,7 @@ export const arne: SuspectDef = {
     },
     {
       id: 't-boat', label: L('The new engine', 'Yeni motor', 'Der neue Motor'),
-      keywords: [['engine', 'money', 'donor', 'board', 'boat', 'motor', 'para', 'bağış', 'kurul', 'tekne']],
+      keywords: [['engine', 'money', 'donor', 'board', 'boat', 'motor', 'para', 'bağış', 'kurul', 'tekne', 'bootsmotor', 'der motor', 'neuen motor', 'neue motor', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen', 'spender', 'spende', 'vorstand', 'das boot', 'dem boot', 'bootes']],
       description: 'Where the boat’s new engine came from.',
       v2: { requires: { deductions: ['d-sv-arne'] } },
       tiers: [{
@@ -648,7 +648,7 @@ export const liv: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('Her Wednesday night', 'Onun çarşamba gecesi', 'Ihre Mittwochnacht'),
-      keywords: [['night', 'wednesday', 'sleep', 'wind', 'cribbage', 'heath', 'recorder', 'gece', 'çarşamba', 'uyku', 'rüzgâr', 'krib', 'fundalık', 'kayıt']],
+      keywords: [['night', 'wednesday', 'sleep', 'wind', 'cribbage', 'heath', 'recorder', 'gece', 'çarşamba', 'uyku', 'rüzgâr', 'krib', 'fundalık', 'kayıt', 'nacht', 'mittwoch', 'geschlafen', 'der wind', 'den wind', 'windes', 'heide', 'rekorder', 'aufnahmegerät']],
       description: 'Where Liv was on Wednesday night.',
       tiers: [
         {
@@ -705,7 +705,7 @@ export const liv: SuspectDef = {
     },
     {
       id: 't-found', label: L('Finding her', 'Onu buluşu', 'Der Fund'),
-      keywords: [['found', 'morning', 'rocks', 'nets', 'six', 'torch', 'buldu', 'sabah', 'kayalık', 'ağ', 'altı', 'lamba']],
+      keywords: [['found', 'morning', 'rocks', 'nets', 'six', 'torch', 'buldu', 'sabah', 'kayalık', 'ağ', 'altı', 'lamba', 'gefunden', 'morgen', 'felsen', 'netze', 'sechs uhr', 'taschenlampe']],
       description: 'How Liv found Rakel.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -724,7 +724,7 @@ export const liv: SuspectDef = {
     },
     {
       id: 't-rakel', label: L('Rakel', 'Rakel', 'Rakel'),
-      keywords: [['rakel', 'reference', 'warden', 'course', 'tromsø', 'rakel', 'referans', 'müdür', 'bölüm']],
+      keywords: [['rakel', 'reference', 'warden', 'course', 'tromsø', 'rakel', 'referans', 'müdür', 'bölüm', 'referenz', 'zeugnis', 'empfehlung', 'leiterin', 'studium']],
       description: 'Liv on Rakel.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',

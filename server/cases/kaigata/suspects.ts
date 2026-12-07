@@ -68,7 +68,7 @@ export const torbjorn: SuspectDef = {
   topics: [
     {
       id: 't-evening', label: L('Tuesday evening', 'Salı akşamı', 'Dienstagabend'),
-      keywords: [['evening', 'tuesday', 'lodge', 'collect', 'upstairs', 'studio', 'door', 'stairs', 'akşam', 'salı', 'kulübe', 'almaya', 'yukarı', 'stüdyo', 'kapı', 'merdiven']],
+      keywords: [['evening', 'tuesday', 'lodge', 'collect', 'upstairs', 'studio', 'door', 'stairs', 'akşam', 'salı', 'kulübe', 'almaya', 'yukarı', 'stüdyo', 'kapı', 'merdiven', 'abend', 'dienstag', 'pförtner', 'pforte', 'abholen', 'abgeholt', 'oben', 'die tür', 'der tür', 'zur tür', 'haustür', 'studiotür', 'treppe']],
       description: 'Where Torbjørn says he was when he came to collect Lise.',
       tiers: [
         {
@@ -117,7 +117,7 @@ export const torbjorn: SuspectDef = {
     },
     {
       id: 't-honey', label: L('The honey', 'Bal', 'Der Honig'),
-      keywords: [['honey', 'jar', 'label', 'torget', 'shop', 'receipt', 'bal', 'kavanoz', 'etiket', 'dükkân', 'fiş']],
+      keywords: [['honey', 'jar', 'label', 'torget', 'shop', 'receipt', 'bal', 'kavanoz', 'etiket', 'dükkân', 'fiş', 'honig', 'honigglas', 'das glas', 'das etikett', 'dem etikett', 'etiketts', 'im laden', 'dem laden', 'geschäft', 'kassenbon', 'quittung']],
       description: 'Torbjørn on the honey in his kitchen.',
       v2: { chips: ['f-lr-jar-new', 'f-lr-tag', 'f-lr-new-jar', 'f-lr-receipt', 'ev-lr-jar', 'f-lr-made-1730'] },
       tiers: [
@@ -167,7 +167,7 @@ export const torbjorn: SuspectDef = {
     },
     {
       id: 't-mother', label: L('His mother', 'Annesi', 'Seine Mutter'),
-      keywords: [['mother', 'mor', 'gerd', 'tablets', 'pills', 'chemist', 'august', 'anne', 'hap', 'ilaç', 'eczane', 'ağustos']],
+      keywords: [['mother', 'mor', 'gerd', 'tablets', 'pills', 'chemist', 'august', 'anne', 'hap', 'ilaç', 'eczane', 'ağustos', 'ihre mutter', 'seine mutter', 'meine mutter', 'der mutter', 'die mutter', 'tabletten', 'pillen', 'apotheke', 'medikament']],
       description: 'Torbjørn on his mother and her medicine.',
       v2: { chips: ['f-lr-blue-dye', 'f-lr-gerd-rx', 'f-lr-gerd-bottle', 'f-lr-yellow-tabs', 'p-gerd'] },
       tiers: [{
@@ -199,7 +199,7 @@ export const torbjorn: SuspectDef = {
     },
     {
       id: 't-lise', label: L('His wife', 'Karısı', 'Seine Frau'),
-      keywords: [['lise', 'wife', 'marriage', 'divorce', 'house', 'karı', 'eşi', 'evlilik', 'boşanma', 'ev']],
+      keywords: [['lise', 'wife', 'marriage', 'divorce', 'house', 'karı', 'eşi', 'evlilik', 'boşanma', 'ev', 'ehefrau', 'seine frau', 'ihre frau', 'ehe', 'scheidung', 'haus']],
       description: 'Torbjørn on his marriage.',
       tiers: [{
         stance: 'lie', emotion: 'calm', statements: ['s-lr-tor-happy'],
@@ -223,7 +223,7 @@ export const torbjorn: SuspectDef = {
     },
     {
       id: 't-silence', label: L('The silence', 'Sessizlik', 'Die Stille'),
-      keywords: [['silence', 'radio', 'kitchen', 'listen', 'home', 'midnight', 'sessizlik', 'radyo', 'mutfak', 'dinle', 'ev', 'gece yarısı']],
+      keywords: [['silence', 'radio', 'kitchen', 'listen', 'home', 'midnight', 'sessizlik', 'radyo', 'mutfak', 'dinle', 'ev', 'gece yarısı', 'stille', 'küche', 'zugehört', 'hören', 'zuhause', 'zu hause', 'mitternacht']],
       description: 'Torbjørn on listening to the show at home.',
       tiers: [{
         stance: 'truth', emotion: 'calm',
@@ -292,7 +292,7 @@ export const lise: SuspectDef = {
   topics: [
     {
       id: 't-flask', label: L('Her flask', 'Termosu', 'Ihre Thermoskanne'),
-      keywords: [['flask', 'tea', 'honey', 'tartan', 'thermos', 'termos', 'çay', 'bal', 'ekose']],
+      keywords: [['flask', 'tea', 'honey', 'tartan', 'thermos', 'termos', 'çay', 'bal', 'ekose', 'thermoskanne', 'kanne', 'honig', 'schottenmuster', 'karo']],
       description: 'How Lise’s flask came to be by Peder’s microphone.',
       tiers: [
         {
@@ -347,7 +347,7 @@ export const lise: SuspectDef = {
     },
     {
       id: 't-voice', label: L('Her voice', 'Sesi', 'Ihre Stimme'),
-      keywords: [['voice', 'throat', 'doctor', 'laryngitis', 'whisper', 'ses', 'boğaz', 'hekim', 'doktor', 'larenjit', 'fısılda']],
+      keywords: [['voice', 'throat', 'doctor', 'laryngitis', 'whisper', 'ses', 'boğaz', 'hekim', 'doktor', 'larenjit', 'fısılda', 'stimme', 'halsweh', 'halsschmerz', 'im hals', 'der hals', 'kehlkopf', 'arzt', 'ärztin', 'heiser', 'geflüstert', 'flüster']],
       description: 'Lise on losing her voice.',
       tiers: [{
         stance: 'truth', emotion: 'grieving', revealsEvidence: ['ev-lr-ent'],
@@ -366,7 +366,7 @@ export const lise: SuspectDef = {
     },
     {
       id: 't-memo', label: L('November', 'Kasım', 'November'),
-      keywords: [['november', 'schedule', 'memo', 'weekend', 'canteen', 'show', 'kasım', 'yayın akışı', 'not', 'hafta sonu', 'kantin', 'program']],
+      keywords: [['november', 'schedule', 'memo', 'weekend', 'canteen', 'show', 'kasım', 'yayın akışı', 'not', 'hafta sonu', 'kantin', 'program', 'sendeplan', 'notiz', 'wochenende', 'kantine', 'sendung']],
       description: 'Lise on losing Night Requests to Peder.',
       v2: { chips: ['f-lr-memo', 'ev-lr-memo', 'f-lr-diary', 'f-lr-row'] },
       tiers: [
@@ -403,7 +403,7 @@ export const lise: SuspectDef = {
     },
     {
       id: 't-husband', label: L('Torbjørn', 'Torbjørn', 'Torbjørn'),
-      keywords: [['torbjørn', 'torbjorn', 'husband', 'home', 'kitchen', 'marriage', 'koca', 'ev', 'mutfak', 'evlilik']],
+      keywords: [['torbjørn', 'torbjorn', 'husband', 'home', 'kitchen', 'marriage', 'koca', 'ev', 'mutfak', 'evlilik', 'ehemann', 'mein mann', 'ihr mann', 'zuhause', 'zu hause', 'küche', 'ehe']],
       description: 'Lise on her husband and the drive home.',
       tiers: [{
         stance: 'truth', emotion: 'calm',
@@ -482,7 +482,7 @@ export const oda: SuspectDef = {
   topics: [
     {
       id: 't-desk', label: L('Her desk', 'Masası', 'Ihr Pult'),
-      keywords: [['desk', 'glass', 'silence', 'dead air', 'left', 'masa', 'cam', 'sessizlik', 'ayrıldı', 'kalktı']],
+      keywords: [['desk', 'glass', 'silence', 'dead air', 'left', 'masa', 'cam', 'sessizlik', 'ayrıldı', 'kalktı', 'schreibtisch', 'scheibe', 'stille', 'sendeloch', 'gegangen', 'verlassen']],
       description: 'Where Oda says she was during the show.',
       tiers: [
         {
@@ -523,7 +523,7 @@ export const oda: SuspectDef = {
     },
     {
       id: 't-peder', label: L('Peder', 'Peder', 'Peder'),
-      keywords: [['peder', 'warning', 'complaint', 'canteen', 'row', 'uyarı', 'şikâyet', 'kantin', 'kavga']],
+      keywords: [['peder', 'warning', 'complaint', 'canteen', 'row', 'uyarı', 'şikâyet', 'kantin', 'kavga', 'abmahnung', 'verwarnung', 'beschwerde', 'kantine', 'streit']],
       description: 'Oda on Peder, and on the canteen.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -552,7 +552,7 @@ export const oda: SuspectDef = {
     },
     {
       id: 't-show', label: L('The show', 'Program', 'Die Sendung'),
-      keywords: [['show', 'yellow', 'lights', 'slow', 'midnight', 'program', 'sarı', 'ışık', 'yavaş', 'gece yarısı']],
+      keywords: [['show', 'yellow', 'lights', 'slow', 'midnight', 'program', 'sarı', 'ışık', 'yavaş', 'gece yarısı', 'sendung', 'gelb', 'lampen', 'langsam', 'mitternacht']],
       description: 'Oda on how Peder sounded through the show.',
       tiers: [{
         stance: 'truth', emotion: 'anxious',
@@ -621,7 +621,7 @@ export const kristoffer: SuspectDef = {
   topics: [
     {
       id: 't-studio', label: L('Studio 2', '2 numaralı stüdyo', 'Studio 2'),
-      keywords: [['studio', 'studio 2', 'went in', 'visit', 'long record', 'stüdyo', 'girdi', 'ziyaret', 'uzun plak']],
+      keywords: [['studio', 'studio 2', 'went in', 'visit', 'long record', 'stüdyo', 'girdi', 'ziyaret', 'uzun plak', 'hineingegangen', 'drinnen', 'besuch', 'lange platte', 'langes stück']],
       description: 'Whether Kristoffer went into Studio 2 during the show.',
       tiers: [
         {
@@ -657,7 +657,7 @@ export const kristoffer: SuspectDef = {
     },
     {
       id: 't-midnight', label: L('After the news', 'Haberlerden sonra', 'Nach den Nachrichten'),
-      keywords: [['after', 'news', 'midnight', 'desk', 'bulletin', 'stairs', 'sonra', 'haber', 'gece yarısı', 'masa', 'bülten', 'merdiven']],
+      keywords: [['after', 'news', 'midnight', 'desk', 'bulletin', 'stairs', 'sonra', 'haber', 'gece yarısı', 'masa', 'bülten', 'merdiven', 'danach', 'nachrichten', 'mitternacht', 'schreibtisch', 'treppe']],
       description: 'Where Kristoffer says he was after the midnight news.',
       tiers: [
         {
@@ -693,7 +693,7 @@ export const kristoffer: SuspectDef = {
     },
     {
       id: 't-debt', label: L('Money', 'Para', 'Geld'),
-      keywords: [['money', 'debt', 'owe', 'loan', 'betting', 'trotting', 'para', 'borç', 'bahis', 'koşu']],
+      keywords: [['money', 'debt', 'owe', 'loan', 'betting', 'trotting', 'para', 'borç', 'bahis', 'koşu', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen', 'schulden', 'geliehen', 'darlehen', 'wetten', 'gewettet', 'trabrenn']],
       description: 'Kristoffer on money and Peder.',
       v2: { chips: ['f-lr-iou', 'f-lr-betting', 'p-peder'] },
       tiers: [
@@ -730,7 +730,7 @@ export const kristoffer: SuspectDef = {
     },
     {
       id: 't-evening', label: L('Before the show', 'Programdan önce', 'Vor der Sendung'),
-      keywords: [['before', 'evening', 'weather', 'torbjørn', 'torbjorn', 'door', 'önce', 'akşam', 'hava durumu', 'kapı']],
+      keywords: [['before', 'evening', 'weather', 'torbjørn', 'torbjorn', 'door', 'önce', 'akşam', 'hava durumu', 'kapı', 'vorher', 'abend', 'wetterbericht', 'wetter', 'die tür', 'der tür', 'zur tür', 'haustür', 'studiotür']],
       description: 'What Kristoffer saw before Night Requests went on air.',
       tiers: [{
         stance: 'truth', emotion: 'calm',

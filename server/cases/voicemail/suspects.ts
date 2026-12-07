@@ -57,7 +57,7 @@ export const maren: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('Her night', 'Onun gecesi', 'Ihre Nacht'),
-      keywords: [['night', 'friday', 'office', 'where', 'left', 'harbour', 'gece', 'cuma', 'ofis', 'nerede', 'çıktı', 'liman']],
+      keywords: [['night', 'friday', 'office', 'where', 'left', 'harbour', 'gece', 'cuma', 'ofis', 'nerede', 'çıktı', 'liman', 'nacht', 'freitag', 'im büro', 'ins büro', 'dem büro', 'das büro', 'wo waren', 'gegangen', 'im hafen', 'am hafen', 'den hafen']],
       description: 'Where Maren was on Friday night after the dinner.',
       tiers: [
         {
@@ -118,7 +118,7 @@ export const maren: SuspectDef = {
     },
     {
       id: 't-message', label: L('The message', 'Mesaj', 'Die Nachricht'),
-      keywords: [['message', 'voicemail', 'voice', 'phone', '23:14', 'mesaj', 'sesli', 'ses']],
+      keywords: [['message', 'voicemail', 'voice', 'phone', '23:14', 'mesaj', 'sesli', 'ses', 'nachricht', 'sprachnachricht', 'stimme', 'telefoniert', 'das telefon', 'am telefon', 'das handy', 'ihr handy', 'sein handy', 'ihrem handy', 'elins handy', 'handys']],
       description: 'What Maren says about the 23:14 voice message.',
       tiers: [
         {
@@ -156,7 +156,7 @@ export const maren: SuspectDef = {
     },
     {
       id: 't-phone', label: L('Elin’s phone', 'Elin’in telefonu', 'Elins Handy'),
-      keywords: [['phone', 'code', 'pin', 'unlock', 'telefon', 'şifre', 'kilit']],
+      keywords: [['phone', 'code', 'pin', 'unlock', 'telefon', 'şifre', 'kilit', 'das handy', 'ihr handy', 'sein handy', 'ihrem handy', 'elins handy', 'handys', 'telefoniert', 'das telefon', 'am telefon', 'entsperr', 'zahlencode', 'geheimzahl']],
       description: 'Whether Maren knows the code of Elin’s phone.',
       tiers: [
         {
@@ -188,7 +188,7 @@ export const maren: SuspectDef = {
     },
     {
       id: 't-sale', label: L('Nordvik', 'Nordvik', 'Nordvik'),
-      keywords: [['nordvik', 'sale', 'sell', 'shares', 'lisbon', 'monday', 'satış', 'hisse', 'lizbon', 'pazartesi']],
+      keywords: [['nordvik', 'sale', 'sell', 'shares', 'lisbon', 'monday', 'satış', 'hisse', 'lizbon', 'pazartesi', 'verkauf', 'verkaufen', 'anteile', 'aktien', 'lissabon', 'montag']],
       description: 'What Maren knew of Elin’s sale to Nordvik.',
       tiers: [
         {
@@ -220,7 +220,7 @@ export const maren: SuspectDef = {
     },
     {
       id: 't-elin', label: L('Her sister', 'Kardeşi', 'Ihre Schwester'),
-      keywords: [['elin', 'sister', 'father', 'family', 'kardeş', 'baba', 'aile']],
+      keywords: [['elin', 'sister', 'father', 'family', 'kardeş', 'baba', 'aile', 'schwester', 'vater', 'die familie', 'ihre familie', 'der familie']],
       description: 'Maren on her younger sister and their father.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -289,7 +289,7 @@ export const aksel: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('His night', 'Onun gecesi', 'Seine Nacht'),
-      keywords: [['night', 'home', 'slept', 'drove', 'barrier', 'gece', 'ev', 'uyu', 'araba', 'bariyer']],
+      keywords: [['night', 'home', 'slept', 'drove', 'barrier', 'gece', 'ev', 'uyu', 'araba', 'bariyer', 'nacht', 'zuhause', 'zu hause', 'geschlafen', 'gefahren', 'schranke']],
       description: 'Where Aksel was on Friday night after the dinner.',
       tiers: [
         {
@@ -346,7 +346,7 @@ export const aksel: SuspectDef = {
     },
     {
       id: 't-row', label: L('The row at dinner', 'Yemekteki tartışma', 'Der Streit beim Essen'),
-      keywords: [['row', 'argue', 'argument', 'dinner', 'shout', 'tartış', 'kavga', 'yemek', 'bağır']],
+      keywords: [['row', 'argue', 'argument', 'dinner', 'shout', 'tartış', 'kavga', 'yemek', 'bağır', 'streit', 'gestritten', 'abendessen', 'geschrien', 'geburtstag']],
       description: 'What Aksel and Elin argued about at the dinner.',
       tiers: [
         {
@@ -374,7 +374,7 @@ export const aksel: SuspectDef = {
     },
     {
       id: 't-phone', label: L('Her phone', 'Telefonu', 'Ihr Handy'),
-      keywords: [['phone', 'code', 'pin', 'call', 'telefon', 'şifre', 'ara']],
+      keywords: [['phone', 'code', 'pin', 'call', 'telefon', 'şifre', 'ara', 'das handy', 'ihr handy', 'sein handy', 'ihrem handy', 'elins handy', 'handys', 'telefoniert', 'das telefon', 'am telefon', 'zahlencode', 'geheimzahl', 'eingerichtet']],
       description: 'Who set up Elin’s phone.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -393,7 +393,7 @@ export const aksel: SuspectDef = {
     },
     {
       id: 't-plan', label: L('What she said at the door', 'Kapıda söyledikleri', 'Was sie an der Tür sagte'),
-      keywords: [['door', 'said', 'maren', 'office', 'life', 'kapı', 'söyle', 'hayat']],
+      keywords: [['door', 'said', 'maren', 'office', 'life', 'kapı', 'söyle', 'hayat', 'die tür', 'der tür', 'zur tür', 'haustür', 'studiotür', 'gesagt', 'im büro', 'ins büro', 'dem büro', 'das büro', 'leben']],
       description: 'The last thing Elin said to Aksel at the dinner.',
       tiers: [{
         stance: 'truth', emotion: 'resigned',
@@ -459,7 +459,7 @@ export const ida: SuspectDef = {
   topics: [
     {
       id: 't-elin', label: L('Elin', 'Elin', 'Elin'),
-      keywords: [['elin', 'friend', 'talk', 'money', 'loan', 'arkadaş', 'konuş', 'para', 'borç']],
+      keywords: [['elin', 'friend', 'talk', 'money', 'loan', 'arkadaş', 'konuş', 'para', 'borç', 'freundin', 'freundschaft', 'geredet', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen', 'darlehen', 'geliehen', 'schulden']],
       description: 'Ida on her friendship with Elin, and the loan.',
       tiers: [
         {
@@ -490,7 +490,7 @@ export const ida: SuspectDef = {
     },
     {
       id: 't-night', label: L('Her night', 'Onun gecesi', 'Ihre Nacht'),
-      keywords: [['night', 'radio', 'air', 'studio', 'where', 'gece', 'radyo', 'yayın', 'stüdyo', 'nerede']],
+      keywords: [['night', 'radio', 'air', 'studio', 'where', 'gece', 'radyo', 'yayın', 'stüdyo', 'nerede', 'nacht', 'sendung', 'radiosender', 'wo waren', 'auf sendung']],
       description: 'Where Ida was on Friday night.',
       tiers: [{
         stance: 'truth', emotion: 'calm', statements: ['s-vm-ida-onair'],
@@ -512,7 +512,7 @@ export const ida: SuspectDef = {
     },
     {
       id: 't-message', label: L('The message', 'Mesaj', 'Die Nachricht'),
-      keywords: [['message', 'voice', 'note', 'october', 'mesaj', 'ses', 'not', 'ekim']],
+      keywords: [['message', 'voice', 'note', 'october', 'mesaj', 'ses', 'not', 'ekim', 'nachricht', 'sprachnachricht', 'stimme', 'aufnahme', 'oktober']],
       description: 'Whether Ida ever had the voice note.',
       tiers: [
         {
@@ -547,7 +547,7 @@ export const ida: SuspectDef = {
     },
     {
       id: 't-october', label: L('16 October', '16 Ekim', '16. Oktober'),
-      keywords: [['october', 'board', 'recorded', 'twice', 'maren', 'ekim', 'kurul', 'kaydet', 'iki kez']],
+      keywords: [['october', 'board', 'recorded', 'twice', 'maren', 'ekim', 'kurul', 'kaydet', 'iki kez', 'oktober', 'vorstand', 'aufgenommen', 'zweimal']],
       description: 'Who was with Elin when she recorded the note.',
       tiers: [{
         stance: 'truth', emotion: 'grieving', statements: ['s-vm-ida-october'],
@@ -613,7 +613,7 @@ export const henrik: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('His night', 'Onun gecesi', 'Seine Nacht'),
-      keywords: [['night', 'quay', 'storm', 'harbour', 'skarven', 'gece', 'rıhtım', 'fırtına', 'liman']],
+      keywords: [['night', 'quay', 'storm', 'harbour', 'skarven', 'gece', 'rıhtım', 'fırtına', 'liman', 'nacht', 'am kai', 'den kai', 'kaimauer', 'anleger', 'sturm', 'im hafen', 'am hafen', 'den hafen']],
       description: 'Where Henrik was on Friday night.',
       tiers: [
         {
@@ -649,7 +649,7 @@ export const henrik: SuspectDef = {
     },
     {
       id: 't-sale', label: L('Nordvik', 'Nordvik', 'Nordvik'),
-      keywords: [['nordvik', 'sale', 'route', 'island', 'crew', 'satış', 'hat', 'ada', 'tayfa']],
+      keywords: [['nordvik', 'sale', 'route', 'island', 'crew', 'satış', 'hat', 'ada', 'tayfa', 'verkauf', 'strecke', 'linie', 'insel', 'besatzung', 'mannschaft']],
       description: 'What the sale meant for the Ølund route.',
       tiers: [{
         stance: 'truth', emotion: 'irritated',
@@ -669,7 +669,7 @@ export const henrik: SuspectDef = {
     },
     {
       id: 't-cars', label: L('Company cars', 'Şirket arabaları', 'Firmenwagen'),
-      keywords: [['car', 'estate', 'emblem', 'ship', 'sl-1', 'sl-2', 'araba', 'steyşın', 'amblem', 'gemi']],
+      keywords: [['car', 'estate', 'emblem', 'ship', 'sl-1', 'sl-2', 'araba', 'steyşın', 'amblem', 'gemi', 'das auto', 'dem auto', 'ein auto', 'autos', 'wagen', 'kombi', 'schiff', 'dienstwagen']],
       description: 'Who drives Sundby Line’s estates.',
       tiers: [{
         stance: 'truth', emotion: 'calm',
@@ -689,7 +689,7 @@ export const henrik: SuspectDef = {
     },
     {
       id: 't-october', label: L('16 October', '16 Ekim', '16. Oktober'),
-      keywords: [['october', 'board', 'minutes', 'drove', 'ekim', 'kurul', 'tutanak', 'götür']],
+      keywords: [['october', 'board', 'minutes', 'drove', 'ekim', 'kurul', 'tutanak', 'götür', 'oktober', 'vorstand', 'protokoll', 'gefahren']],
       description: 'What Henrik remembers of the board on 16 October.',
       tiers: [{
         stance: 'truth', emotion: 'resigned', statements: ['s-vm-henrik-october'],

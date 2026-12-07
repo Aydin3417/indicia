@@ -63,7 +63,7 @@ export const simon: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('His Friday night', 'Cuma gecesi', 'Sein Freitagabend'),
-      keywords: [['night', 'friday', 'home', 'where', 'call', 'rang', 'gece', 'cuma', 'ev', 'nerede', 'aradı', 'telefon']],
+      keywords: [['night', 'friday', 'home', 'where', 'call', 'rang', 'gece', 'cuma', 'ev', 'nerede', 'aradı', 'telefon', 'nacht', 'freitag', 'zuhause', 'zu hause', 'wo waren', 'anruf', 'angerufen']],
       description: 'Where Simon was on Friday night, and Vera’s call.',
       tiers: [
         {
@@ -112,7 +112,7 @@ export const simon: SuspectDef = {
     },
     {
       id: 't-recount', label: L('The recount', 'Yeniden sayım', 'Die Nachzählung'),
-      keywords: [['recount', 'count', 'drawer', 'brunnsvik', 'found', 'sayım', 'çekmece', 'bulundu', 'buldu']],
+      keywords: [['recount', 'count', 'drawer', 'brunnsvik', 'found', 'sayım', 'çekmece', 'bulundu', 'buldu', 'nachzählung', 'zählung', 'gezählt', 'schublade', 'gefunden']],
       description: 'How Simon says the Brunnsvik was found.',
       tiers: [
         {
@@ -154,7 +154,7 @@ export const simon: SuspectDef = {
     },
     {
       id: 't-wiik', label: L('Konrad Wiik', 'Konrad Wiik', 'Konrad Wiik'),
-      keywords: [['wiik', 'konrad', 'dealer', 'workshop', 'etch', 'satıcı', 'atölye', 'dağla']],
+      keywords: [['wiik', 'konrad', 'dealer', 'workshop', 'etch', 'satıcı', 'atölye', 'dağla', 'händler', 'werkstatt', 'geätzt', 'ätzen']],
       description: 'Whether Simon has dealt with the dealer.',
       tiers: [
         {
@@ -191,7 +191,7 @@ export const simon: SuspectDef = {
     },
     {
       id: 't-vera', label: L('Vera', 'Vera', 'Vera'),
-      keywords: [['vera', 'keeper', 'lindahl', 'teacher', 'küratör', 'hoca']],
+      keywords: [['vera', 'keeper', 'lindahl', 'teacher', 'küratör', 'hoca', 'kustodin', 'lehrerin', 'ausgebildet']],
       description: 'Simon on the woman who trained him.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -211,7 +211,7 @@ export const simon: SuspectDef = {
     },
     {
       id: 't-gallery', label: L('The vote', 'Oylama', 'Die Abstimmung'),
-      keywords: [['vote', 'committee', 'gallery', 'close', 'thursday', 'oylama', 'komisyon', 'salon', 'kapan', 'perşembe']],
+      keywords: [['vote', 'committee', 'gallery', 'close', 'thursday', 'oylama', 'komisyon', 'salon', 'kapan', 'perşembe', 'abstimmung', 'ausschuss', 'saal', 'schließ', 'donnerstag']],
       description: 'Whether the gallery was in danger.',
       tiers: [
         {
@@ -298,7 +298,7 @@ export const nora: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('Her Friday night', 'Cuma gecesi', 'Ihr Freitagabend'),
-      keywords: [['night', 'friday', 'home', 'studio', 'where', 'gece', 'cuma', 'ev', 'stüdyo', 'nerede']],
+      keywords: [['night', 'friday', 'home', 'studio', 'where', 'gece', 'cuma', 'ev', 'stüdyo', 'nerede', 'nacht', 'freitag', 'zuhause', 'zu hause', 'wo waren']],
       description: 'Where Nora was on Friday evening.',
       tiers: [
         {
@@ -344,7 +344,7 @@ export const nora: SuspectDef = {
     },
     {
       id: 't-key', label: L('Key G-3', 'G-3 anahtarı', 'Schlüssel G-3'),
-      keywords: [['key', 'g-3', 'g3', 'case', 'lock', 'anahtar', 'vitrin', 'kilit']],
+      keywords: [['key', 'g-3', 'g3', 'case', 'lock', 'anahtar', 'vitrin', 'kilit', 'schlüssel', 'schloss']],
       description: 'Whether Nora ever had a gallery key.',
       tiers: [
         {
@@ -385,7 +385,7 @@ export const nora: SuspectDef = {
     },
     {
       id: 't-photos', label: L('The flash', 'Flaş', 'Der Blitz'),
-      keywords: [['flash', 'photo', 'light', 'number', 'paint', 'flaş', 'fotoğraf', 'ışık', 'numara', 'boya']],
+      keywords: [['flash', 'photo', 'light', 'number', 'paint', 'flaş', 'fotoğraf', 'ışık', 'numara', 'boya', 'blitzlicht', 'geblitzt', 'fotos', 'fotografiert', 'das foto', 'licht', 'beleucht', 'nummer', 'farbe']],
       description: 'How Nora lit the recount trays.',
       tiers: [{
         stance: 'truth', emotion: 'calm',
@@ -455,7 +455,7 @@ export const astrid: SuspectDef = {
   topics: [
     {
       id: 't-visit', label: L('Friday', 'Cuma', 'Freitag'),
-      keywords: [['friday', 'visit', 'saw', 'see', 'last', 'cuma', 'ziyaret', 'gördü', 'son']],
+      keywords: [['friday', 'visit', 'saw', 'see', 'last', 'cuma', 'ziyaret', 'gördü', 'son', 'freitag', 'besuch', 'besucht', 'gesehen', 'zuletzt']],
       description: 'When Astrid last saw her mother.',
       tiers: [
         {
@@ -488,7 +488,7 @@ export const astrid: SuspectDef = {
     },
     {
       id: 't-mother', label: L('What her mother said', 'Annesinin söyledikleri', 'Was ihre Mutter sagte'),
-      keywords: [['said', 'count', 'trust', 'door', 'söyledi', 'sayım', 'güven', 'kapı']],
+      keywords: [['said', 'count', 'trust', 'door', 'söyledi', 'sayım', 'güven', 'kapı', 'gesagt', 'zählung', 'vertrau', 'die tür', 'der tür', 'zur tür', 'haustür', 'studiotür', 'ihre mutter', 'seine mutter', 'meine mutter', 'der mutter', 'die mutter']],
       description: 'What Vera told her daughter at the door.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -508,7 +508,7 @@ export const astrid: SuspectDef = {
     },
     {
       id: 't-flat', label: L('The flat', 'Daire', 'Die Wohnung'),
-      keywords: [['flat', 'money', 'inherit', 'will', 'daire', 'para', 'miras', 'vasiyet']],
+      keywords: [['flat', 'money', 'inherit', 'will', 'daire', 'para', 'miras', 'vasiyet', 'wohnung', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen', 'erbe', 'erbt', 'das testament', 'sein testament', 'im testament']],
       description: 'What Astrid inherits.',
       tiers: [{
         stance: 'truth', emotion: 'resigned',
@@ -577,7 +577,7 @@ export const konrad: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('His Friday night', 'Cuma gecesi', 'Sein Freitagabend'),
-      keywords: [['night', 'friday', 'oslo', 'van', 'bay', 'where', 'gece', 'cuma', 'minibüs', 'kapı', 'nerede']],
+      keywords: [['night', 'friday', 'oslo', 'van', 'bay', 'where', 'gece', 'cuma', 'minibüs', 'kapı', 'nerede', 'nacht', 'freitag', 'lieferwagen', 'wo waren']],
       description: 'Where Konrad was on Friday night, and why Vera rang him.',
       tiers: [
         {
@@ -638,7 +638,7 @@ export const konrad: SuspectDef = {
     },
     {
       id: 't-collection', label: L('The collection', 'Koleksiyon', 'Die Sammlung'),
-      keywords: [['collection', 'buy', 'offer', 'sell', 'koleksiyon', 'satın', 'teklif', 'sat']],
+      keywords: [['collection', 'buy', 'offer', 'sell', 'koleksiyon', 'satın', 'teklif', 'sat', 'sammlung', 'kaufen', 'gekauft', 'angebot', 'verkauf']],
       description: 'Konrad’s offer for the museum’s irons.',
       tiers: [{
         stance: 'truth', emotion: 'calm',
@@ -658,7 +658,7 @@ export const konrad: SuspectDef = {
     },
     {
       id: 't-trade', label: L('A real Brunnsvik', 'Gerçek bir Brunnsvik', 'Eine echte Brunnsvik'),
-      keywords: [['brunnsvik', 'price', 'worth', 'value', 'fake', 'fiyat', 'değer', 'sahte']],
+      keywords: [['brunnsvik', 'price', 'worth', 'value', 'fake', 'fiyat', 'değer', 'sahte', 'preis', 'wert', 'fälschung', 'gefälscht']],
       description: 'What a Brunnsvik slice would be worth.',
       tiers: [{
         stance: 'truth', emotion: 'calm',

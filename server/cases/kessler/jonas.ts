@@ -69,7 +69,7 @@ export const jonas: SuspectDef = {
   topics: [
     {
       id: 't-discovery', label: L('Finding the body', 'Cesedin bulunması', 'Der Leichenfund'),
-      keywords: [['found', 'find', 'discover', 'morning', 'body', 'arrive', 'came in', 'scene', '07:', 'ambulance', 'first', 'buldu', 'bulduğ', 'sabah', 'ceset', 'cesed', 'ambulans']],
+      keywords: [['found', 'find', 'discover', 'morning', 'body', 'arrive', 'came in', 'scene', '07:', 'ambulance', 'first', 'buldu', 'bulduğ', 'sabah', 'ceset', 'cesed', 'ambulans', 'gefunden', 'entdeckt', 'morgen', 'leiche', 'toten', 'angekommen', 'krankenwagen', 'notarzt', 'zuerst']],
       evidence: ['ev-body', 'ev-ladder'],
       description: 'How and when Jonas found Thomas on the morning of 14 March.',
       tiers: [
@@ -87,8 +87,8 @@ export const jonas: SuspectDef = {
     {
       id: 't-call', label: L('The 22:43 phone call', '22:43’teki telefon', 'Der Anruf um 22:43'),
       keywords: [
-        ['call', 'called', 'phone', 'rang', 'spoke', 'speak', 'talk', 'missed', 'aradı', 'arama', 'telefon', 'konuştu', 'cevapsız'],
-        ['22:43', '10:43', 'night', 'evening', 'thomas', 'last', 'gece', 'akşam', 'son'],
+        ['call', 'called', 'phone', 'rang', 'spoke', 'speak', 'talk', 'missed', 'aradı', 'arama', 'telefon', 'konuştu', 'cevapsız', 'anruf', 'angerufen', 'telefoniert', 'das telefon', 'am telefon', 'gesprochen', 'geredet', 'verpasst'],
+        ['22:43', '10:43', 'night', 'evening', 'thomas', 'last', 'gece', 'akşam', 'son', 'nacht', 'abend', 'letzte'],
       ],
       evidence: ['ev-calllog', 'ev-phone'],
       description: 'Whether Jonas spoke to Thomas at 22:43 and what was said.',
@@ -116,7 +116,7 @@ export const jonas: SuspectDef = {
     },
     {
       id: 't-copy', label: L('The copy of the Guadagnini', 'Guadagnini’nin kopyası', 'Die Kopie der Guadagnini'),
-      keywords: [['copy', 'replica', 'fake', 'forgery', 'study', 'guadagnini', 'violin', 'brand', 'jf', 'commission', 'made', 'kopya', 'sahte', 'keman', 'damga', 'ısmarla', 'yaptın', 'yaptınız']],
+      keywords: [['copy', 'replica', 'fake', 'forgery', 'study', 'guadagnini', 'violin', 'brand', 'jf', 'commission', 'made', 'kopya', 'sahte', 'keman', 'damga', 'ısmarla', 'yaptın', 'yaptınız', 'kopie', 'nachbau', 'fälschung', 'geige', 'brandzeichen', 'stempel', 'auftrag', 'gebaut', 'gemacht']],
       evidence: ['ev-copyreport', 'ev-note', 'ev-violin', 'ev-workbook'],
       description: 'Whether Jonas made a copy of the Guadagnini, for whom and when.',
       tiers: [
@@ -142,7 +142,7 @@ export const jonas: SuspectDef = {
     },
     {
       id: 't-evening', label: L('His whereabouts that evening', 'O akşam neredeydi', 'Wo er an dem Abend war'),
-      keywords: [['where', 'whereabouts', 'alibi', 'home', 'pub', 'anchor', 'bar', 'drink', 'doing', 'evening', 'night', 'left', 'leave', 'nerede', 'akşam', 'birahane', 'meyhane', 'içki', 'evdeydi']],
+      keywords: [['where', 'whereabouts', 'alibi', 'home', 'pub', 'anchor', 'bar', 'drink', 'doing', 'evening', 'night', 'left', 'leave', 'nerede', 'akşam', 'birahane', 'meyhane', 'içki', 'evdeydi', 'wo waren', 'aufenthalt', 'zuhause', 'zu hause', 'kneipe', 'getrunken', 'trinken', 'abend', 'nacht', 'gegangen']],
       evidence: ['ev-anchor', 'ev-accesslog'],
       description: 'Where Jonas was on the evening of 13 March.',
       tiers: [
@@ -160,7 +160,7 @@ export const jonas: SuspectDef = {
     {
       // wave 10: the 23:27 entry on his spare fob
       id: 't-spare', label: L('His spare fob', 'Yedek kartı', 'Sein Ersatzchip'),
-      keywords: [['spare', 'fob', 'key', 'card', '23:27', 'key box', 'yedek', 'kart', 'anahtar', 'dolap']],
+      keywords: [['spare', 'fob', 'key', 'card', '23:27', 'key box', 'yedek', 'kart', 'anahtar', 'dolap', 'ersatz', 'schlüsselchip', 'transponder', 'schlüssel', 'die karte', 'der karte', 'diese karte', 'postkarte', 'karten', 'schlüsselkasten', 'hintertür']],
       evidence: ['ev-accesslog'],
       description: 'The spare fob registered to Jonas that opened the back door at 23:27.',
       tiers: [
@@ -177,7 +177,7 @@ export const jonas: SuspectDef = {
     },
     {
       id: 't-clara', label: L('Clara', 'Clara', 'Clara'),
-      keywords: [['clara', 'daughter', 'manager', 'kızı', 'müdür']],
+      keywords: [['clara', 'daughter', 'manager', 'kızı', 'müdür', 'tochter', 'geschäftsführerin', 'chefin']],
       description: 'Jonas’s view of Clara.',
       tiers: [
         {
@@ -202,7 +202,7 @@ export const jonas: SuspectDef = {
     },
     {
       id: 't-others', label: L('Miriam and Leo', 'Miriam ve Leo', 'Miriam und Leo'),
-      keywords: [['miriam', 'achterberg', 'owner', 'collector', 'leo', 'apprentice', 'bow', 'stealing', 'missing', 'who', 'else', 'koleksiyon', 'çırak', 'yay', 'kayıp', 'hırsız', 'başka']],
+      keywords: [['miriam', 'achterberg', 'owner', 'collector', 'leo', 'apprentice', 'bow', 'stealing', 'missing', 'who', 'else', 'koleksiyon', 'çırak', 'yay', 'kayıp', 'hırsız', 'başka', 'besitzerin', 'sammlerin', 'lehrling', 'bogen', 'gestohlen', 'diebstahl', 'vermisst', 'fehlt', 'wer sonst']],
       description: 'Jonas’s view of Miriam Achterberg and Leo Brandt.',
       tiers: [
         {
@@ -218,7 +218,7 @@ export const jonas: SuspectDef = {
     },
     {
       id: 't-tools', label: L('The mallet and the tool wall', 'Tokmak ve alet duvarı', 'Der Hammer und die Werkzeugwand'),
-      keywords: [['mallet', 'hammer', 'tool', 'wall', 'lignum', 'heavy', 'weapon', 'naphtha', 'clean', 'rag', 'sink', 'tokmak', 'çekiç', 'alet', 'duvar', 'ağır', 'neft', 'bez', 'lavabo']],
+      keywords: [['mallet', 'hammer', 'tool', 'wall', 'lignum', 'heavy', 'weapon', 'naphtha', 'clean', 'rag', 'sink', 'tokmak', 'çekiç', 'alet', 'duvar', 'ağır', 'neft', 'bez', 'lavabo', 'klüpfel', 'werkzeug', 'lochwand', 'pockholz', 'schwer', 'waffe', 'waschbenzin', 'reinigungsbenzin', 'putzen', 'gereinigt', 'lappen', 'spüle', 'waschbecken']],
       evidence: ['ev-mallet', 'ev-serology', 'ev-rag'],
       description: 'The mallets on the tool wall and the cleaning station.',
       tiers: [
@@ -244,7 +244,7 @@ export const jonas: SuspectDef = {
     },
     {
       id: 't-thomas', label: L('Thomas', 'Thomas', 'Thomas'),
-      keywords: [['thomas', 'boss', 'relationship', 'know him', 'like him', 'person', 'years', 'patron', 'ilişki', 'nasıl biri', 'yıl']],
+      keywords: [['thomas', 'boss', 'relationship', 'know him', 'like him', 'person', 'years', 'patron', 'ilişki', 'nasıl biri', 'yıl', 'meister', 'verhältnis', 'beziehung', 'kannten', 'mochten', 'jahre', 'was für ein mensch']],
       description: 'Jonas’s relationship with Thomas.',
       tiers: [
         {
@@ -260,7 +260,7 @@ export const jonas: SuspectDef = {
     },
     {
       id: 't-confession', label: L('Did he kill Thomas', 'Thomas’ı o mu öldürdü', 'Hat er Thomas getötet'),
-      keywords: [['kill', 'killed', 'murder', 'did you do', 'responsible', 'confess', 'öldür', 'cinayet', 'katil', 'itiraf']],
+      keywords: [['kill', 'killed', 'murder', 'did you do', 'responsible', 'confess', 'öldür', 'cinayet', 'katil', 'itiraf', 'getötet', 'ermordet', 'mord', 'umgebracht', 'waren sie es', 'gestehen', 'geständnis']],
       description: 'Direct accusation.',
       tiers: [
         {

@@ -47,7 +47,7 @@ export const selma: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('Her night', 'Onun gecesi', 'Ihre Nacht'),
-      keywords: [['night', 'home', 'evening', 'left', 'where', 'kiln', 'gece', 'ev', 'akşam', 'çıktı', 'nerede', 'fırın']],
+      keywords: [['night', 'home', 'evening', 'left', 'where', 'kiln', 'gece', 'ev', 'akşam', 'çıktı', 'nerede', 'fırın', 'nacht', 'zuhause', 'zu hause', 'abend', 'gegangen', 'wo waren', 'brennofen', 'ofen']],
       description: 'Where Selma was on Friday night and what she did at the studio.',
       tiers: [
         {
@@ -111,7 +111,7 @@ export const selma: SuspectDef = {
     },
     {
       id: 't-agnes', label: L('Agnes', 'Agnes', 'Agnes'),
-      keywords: [['agnes', 'boss', 'work', 'job', 'patron', 'iş', 'çalış']],
+      keywords: [['agnes', 'boss', 'work', 'job', 'patron', 'iş', 'çalış', 'chefin', 'arbeit', 'gearbeitet', 'stelle']],
       description: 'Selma on working for Agnes Vos.',
       tiers: [{
         stance: 'truth', emotion: 'irritated', revealsEvidence: ['ev-voicemail'],
@@ -129,7 +129,7 @@ export const selma: SuspectDef = {
     },
     {
       id: 't-bram', label: L('Bram', 'Bram', 'Bram'),
-      keywords: [['bram', 'son', 'van', 'oğlu', 'minibüs']],
+      keywords: [['bram', 'son', 'van', 'oğlu', 'minibüs', 'sohn', 'lieferwagen']],
       description: 'Whether Selma saw Bram at the studio that night.',
       tiers: [
         {
@@ -157,7 +157,7 @@ export const selma: SuspectDef = {
     },
     {
       id: 't-prize', label: L('The prize', 'Ödül', 'Der Preis'),
-      keywords: [['prize', 'competition', 'nordic', 'entry', 'form', 'ödül', 'yarışma', 'başvuru', 'form']],
+      keywords: [['prize', 'competition', 'nordic', 'entry', 'form', 'ödül', 'yarışma', 'başvuru', 'form', 'preis', 'wettbewerb', 'bewerbung', 'einreichung', 'formular']],
       description: 'Selma’s entry for the Nordic Young Ceramics prize.',
       tiers: [{
         stance: 'truth', emotion: 'grieving',
@@ -180,7 +180,7 @@ export const selma: SuspectDef = {
     },
     {
       id: 't-friday', label: L('Friday afternoon', 'Cuma öğleden sonra', 'Freitagnachmittag'),
-      keywords: [['friday', 'inspection', 'ladder', 'alarm', 'dahl', 'cuma', 'denetim', 'merdiven']],
+      keywords: [['friday', 'inspection', 'ladder', 'alarm', 'dahl', 'cuma', 'denetim', 'merdiven', 'freitag', 'begehung', 'inspektion', 'kontrolle', 'leiter', 'rauchmelder']],
       description: 'What Selma saw of the landlord’s inspection on Friday.',
       tiers: [{
         stance: 'truth', emotion: 'anxious', statements: ['s-selma-ladder'],
@@ -245,7 +245,7 @@ export const bram: SuspectDef = {
   topics: [
     {
       id: 't-evening', label: L('His evening', 'Onun akşamı', 'Sein Abend'),
-      keywords: [['night', 'evening', 'home', 'where', 'van', 'gece', 'akşam', 'ev', 'nerede', 'minibüs']],
+      keywords: [['night', 'evening', 'home', 'where', 'van', 'gece', 'akşam', 'ev', 'nerede', 'minibüs', 'nacht', 'abend', 'zuhause', 'zu hause', 'wo waren', 'lieferwagen']],
       description: 'Where Bram was on Friday night.',
       tiers: [
         {
@@ -296,7 +296,7 @@ export const bram: SuspectDef = {
     },
     {
       id: 't-insurance', label: L('The insurance', 'Sigorta', 'Die Versicherung'),
-      keywords: [['insurance', 'cover', 'policy', 'august', 'sigorta', 'poliçe', 'ağustos']],
+      keywords: [['insurance', 'cover', 'policy', 'august', 'sigorta', 'poliçe', 'ağustos', 'versicherung', 'versichert', 'deckung']],
       description: 'Why Bram raised the studio’s insurance cover in August.',
       tiers: [
         {
@@ -333,7 +333,7 @@ export const bram: SuspectDef = {
     },
     {
       id: 't-money', label: L('Money', 'Para', 'Geld'),
-      keywords: [['money', 'debt', 'cafe', 'café', 'owe', 'para', 'borç', 'kafe']],
+      keywords: [['money', 'debt', 'cafe', 'café', 'owe', 'para', 'borç', 'kafe', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen', 'schulden', 'kredit']],
       description: 'Bram’s debts.',
       tiers: [
         {
@@ -360,7 +360,7 @@ export const bram: SuspectDef = {
     },
     {
       id: 't-selma', label: L('Selma', 'Selma', 'Selma'),
-      keywords: [['selma', 'assistant', 'kiln', 'asistan', 'fırın']],
+      keywords: [['selma', 'assistant', 'kiln', 'asistan', 'fırın', 'assistentin', 'brennofen', 'ofen']],
       description: 'Whether Bram saw Selma at the studio that night.',
       tiers: [
         {
@@ -399,7 +399,7 @@ export const bram: SuspectDef = {
     },
     {
       id: 't-dahl', label: L('Oskar Dahl', 'Oskar Dahl', 'Oskar Dahl'),
-      keywords: [['dahl', 'oskar', 'landlord', 'lease', 'ev sahibi', 'kira']],
+      keywords: [['dahl', 'oskar', 'landlord', 'lease', 'ev sahibi', 'kira', 'vermieter', 'mietvertrag', 'miete', 'angebot', 'angeboten']],
       description: 'What the landlord offered Bram.',
       tiers: [{
         stance: 'truth', emotion: 'resigned', statements: ['s-bram-fee'],
@@ -465,7 +465,7 @@ export const oskar: SuspectDef = {
   topics: [
     {
       id: 't-night', label: L('His night', 'Onun gecesi', 'Seine Nacht'),
-      keywords: [['night', 'club', 'dinner', 'taxi', 'home', 'gece', 'kulüp', 'yemek', 'taksi', 'ev']],
+      keywords: [['night', 'club', 'dinner', 'taxi', 'home', 'gece', 'kulüp', 'yemek', 'taksi', 'ev', 'nacht', 'klub', 'abendessen', 'zuhause', 'zu hause', 'nach hause']],
       description: 'Where Dahl was on Friday night and how he got home.',
       tiers: [
         {
@@ -536,7 +536,7 @@ export const oskar: SuspectDef = {
     },
     {
       id: 't-unit4', label: L('Unit 4', '4 numara', 'Nr. 4'),
-      keywords: [['unit', 'studio', 'inside', 'inspection', 'alarm', 'atölye', 'içeri', 'denetim']],
+      keywords: [['unit', 'studio', 'inside', 'inspection', 'alarm', 'atölye', 'içeri', 'denetim', 'nummer 4', 'nr. 4', 'werkstatt', 'drinnen', 'betreten', 'begehung', 'inspektion', 'rauchmelder']],
       description: 'When Dahl was last inside Agnes Vos’s studio.',
       tiers: [
         {
@@ -582,7 +582,7 @@ export const oskar: SuspectDef = {
     },
     {
       id: 't-codes', label: L('Gate codes', 'Kapı şifreleri', 'Torcodes'),
-      keywords: [['code', 'gate', 'keypad', 'şifre', 'kapı', 'tuş']],
+      keywords: [['code', 'gate', 'keypad', 'şifre', 'kapı', 'tuş', 'das tor', 'am tor', 'hoftor', 'eingangstor', 'zahlencode', 'tastenfeld', 'zugangscode']],
       description: 'Who knows the tenants’ gate codes.',
       tiers: [
         {
@@ -610,7 +610,7 @@ export const oskar: SuspectDef = {
     },
     {
       id: 't-shed', label: L('The shed', 'Kulübe', 'Der Schuppen'),
-      keywords: [['shed', 'oil', 'lamp', 'padlock', 'kulübe', 'gaz', 'yağ', 'kilit']],
+      keywords: [['shed', 'oil', 'lamp', 'padlock', 'kulübe', 'gaz', 'yağ', 'kilit', 'schuppen', 'lampenöl', 'vorhängeschloss']],
       description: 'Who can open the yard shed and its lamp oil.',
       tiers: [
         {
@@ -639,7 +639,7 @@ export const oskar: SuspectDef = {
     },
     {
       id: 't-fire', label: L('The fire', 'Yangın', 'Das Feuer'),
-      keywords: [['fire', 'heater', 'kiln', 'cause', 'yangın', 'ısıtıcı', 'fırın', 'sebep']],
+      keywords: [['fire', 'heater', 'kiln', 'cause', 'yangın', 'ısıtıcı', 'fırın', 'sebep', 'feuer', 'der brand', 'den brand', 'brandes', 'brandursache', 'gebrannt', 'ölradiator', 'den radiator', 'der radiator', 'heizung', 'brennofen', 'ofen', 'ursache']],
       description: 'What Dahl thinks caused the fire.',
       tiers: [
         {
@@ -685,7 +685,7 @@ export const oskar: SuspectDef = {
     },
     {
       id: 't-deal', label: L('Norrhavn', 'Norrhavn', 'Norrhavn'),
-      keywords: [['norrhavn', 'sale', 'sell', 'developer', 'flats', 'satış', 'müteahhit', 'daire']],
+      keywords: [['norrhavn', 'sale', 'sell', 'developer', 'flats', 'satış', 'müteahhit', 'daire', 'verkauf', 'verkaufen', 'bauträger', 'wohnungen']],
       description: 'Whether Dahl is selling Fennick Yard.',
       tiers: [
         {
@@ -720,7 +720,7 @@ export const oskar: SuspectDef = {
     },
     {
       id: 't-camera', label: L('The yard camera', 'Avlu kamerası', 'Die Hofkamera'),
-      keywords: [['camera', 'recorder', 'video', 'footage', 'kamera', 'kayıt', 'görüntü']],
+      keywords: [['camera', 'recorder', 'video', 'footage', 'kamera', 'kayıt', 'görüntü', 'rekorder', 'aufnahme', 'aufzeichnung', 'aufgezeichnet']],
       description: 'Why the yard camera recorded nothing during the fire.',
       tiers: [
         {
