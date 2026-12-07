@@ -17,6 +17,9 @@ import type { CaseSummary, DailyView, InvestigationView, V2Response } from '../.
 
 const FREE = ALL_CASES.filter((d) => d.meta.tier === 'free');
 const PLUS = ALL_CASES.filter((d) => d.meta.tier === 'plus');
+// W34: Plus cases are translated one by one. A case is German when every string has `de`; the rest fall back.
+const isGerman = (d: (typeof ALL_CASES)[number]) => { const c = germanCoverage(d); return c.de === c.total; };
+const UNTRANSLATED = ALL_CASES.filter((d) => !isGerman(d));
 
 function rig() {
   const store = new FileStore(mkdtempSync(path.join(tmpdir(), 'indicia-w33-')));
@@ -55,7 +58,7 @@ test('every system string has German with the same {n} placeholders', () => {
   assert.equal(sys('day_title', 'de', 3), 'Tag 3');
 });
 
-test('the three free cases are complete in German; the Plus cases are not (yet) and fall back to English', () => {
+test('the three free cases are complete in German; untranslated Plus cases fall back to English', () => {
   assert.equal(FREE.length, 3);
   for (const d of FREE) {
     const c = germanCoverage(d);
@@ -64,11 +67,11 @@ test('the three free cases are complete in German; the Plus cases are not (yet) 
     assert.equal(caseLocale(d, 'de'), 'de');
   }
   for (const d of PLUS) {
-    assert.equal(caseLocale(d, 'de'), 'en', d.id);
+    assert.equal(caseLocale(d, 'de'), isGerman(d) ? 'de' : 'en', d.id);
     assert.equal(caseLocale(d, 'tr'), 'tr', d.id);
   }
   // a partly German case is English as a whole, not a mix
-  const partial = { ...PLUS[0], meta: { ...PLUS[0].meta, title: { en: 'X', tr: 'Y', de: 'Z' } } };
+  const partial = { ...PLUS[0], meta: { ...PLUS[0].meta, title: { en: 'X', tr: 'Y' } } };
   assert.equal(caseLocale(partial, 'de'), 'en');
 });
 
@@ -79,13 +82,13 @@ test('every daily cold case is German', () => {
   }
 });
 
-test('catalogue in German: free cases German, Plus cases English and marked englishOnly', async () => {
+test('catalogue in German: German cases German, untranslated cases English and marked englishOnly', async () => {
   const { call } = rig();
   const list = (await call<CaseSummary[]>('w33-de-list', 'GET', '/cases')).json;
   assert.equal(list.length, ALL_CASES.length);
   for (const c of list) {
     const def = ALL_CASES.find((d) => d.id === c.id)!;
-    if (def.meta.tier === 'free') {
+    if (isGerman(def)) {
       assert.equal(c.englishOnly, undefined, c.id);
       assert.equal(c.title, tx(def.meta.title, 'de'));
       assert.notEqual(c.title, tx(def.meta.title, 'en'), `${c.id}: German title differs from English`);
@@ -102,9 +105,10 @@ test('catalogue in German: free cases German, Plus cases English and marked engl
   }
 });
 
-test('a Plus case without German is playable by a German reader: English view, English action results, no crash', async () => {
+test('a Plus case without German is playable by a German reader: English view, English action results, no crash', async (t) => {
   const { call, plus } = rig();
-  const def = PLUS[0];
+  const def = UNTRANSLATED[0];
+  if (!def) return t.skip('every case is German now (the partial-case fallback is covered above)');
   await plus('w33-de-plus');
   const start = await call<{ sessionId: string }>('w33-de-plus', 'POST', '/sessions', { caseId: def.id });
   assert.equal(start.status, 200);
