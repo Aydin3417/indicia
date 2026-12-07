@@ -13,6 +13,13 @@ const en = {
   'night.fork.toastTitle': 'Decided overnight',
   'night.fork.waiting': 'A decision is waiting from last night',
   'night.fork.open': 'Decide',
+  // W37-D5: the morning after a chased fork
+  'night.after.eyebrow': 'Because of last night',
+  'night.after.noted': 'Noted',
+  'night.after.notedA11y': 'Noted, put the slip away',
+  'night.after.open': 'Read {item}',
+  'night.after.person': 'See {name} today',
+  'night.after.foot': 'Word gets around. Today may not go like yesterday.',
 };
 
 const tr = {
@@ -28,6 +35,12 @@ const tr = {
   'night.fork.toastTitle': 'Gece verilen karar',
   'night.fork.waiting': 'Dün geceden bekleyen bir karar var',
   'night.fork.open': 'Karar ver',
+  'night.after.eyebrow': 'Dün geceki karar yüzünden',
+  'night.after.noted': 'Not aldım',
+  'night.after.notedA11y': 'Not aldım, kâğıdı kaldır',
+  'night.after.open': 'Dosyayı aç: {item}',
+  'night.after.person': 'Bugün {name} ile görüş',
+  'night.after.foot': 'Haber çabuk yayılır. Bugün dünkü gibi geçmeyebilir.',
 };
 
 const de: typeof en = {
@@ -43,6 +56,12 @@ const de: typeof en = {
   'night.fork.toastTitle': 'Über Nacht entschieden',
   'night.fork.waiting': 'Eine Entscheidung von letzter Nacht wartet',
   'night.fork.open': 'Entscheiden',
+  'night.after.eyebrow': 'Wegen letzter Nacht',
+  'night.after.noted': 'Notiert',
+  'night.after.notedA11y': 'Notiert, Zettel weglegen',
+  'night.after.open': '{item} lesen',
+  'night.after.person': '{name} heute aufsuchen',
+  'night.after.foot': 'So etwas spricht sich herum. Heute läuft es vielleicht anders als gestern.',
 };
 
 export const strings = { en, tr, de };

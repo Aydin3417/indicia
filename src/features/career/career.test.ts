@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { CommendationView } from '../../../shared/api';
-import { closingNote, earnedBy, inkFor, inkUnlocked, missingStars, offerDetective, perkFor, perksAt, trophyOrder } from './perks';
+import { closingNote, earnedBy, inkFor, inkUnlocked, missingStars, offerDetective, perkFor, perksAt, replayTally, trophyOrder } from './perks';
 
 test('rank perks: one per promotion, cumulative, cosmetic inks gated by rank', () => {
   assert.deepEqual(perksAt(0), ['graphite']);
@@ -34,4 +34,12 @@ test('trophies: earned newest first, then open, sealed last; medal moment filter
   // W23: the case's secret leads the medal moment (only the first six are pinned; it used to be the one cut)
   const run = [c('m1', { earned: true, sessionId: 's3' }), c('m2', { earned: true, sessionId: 's3' }), c('sec', { earned: true, sessionId: 's3', group: 'secret' })];
   assert.deepEqual(earnedBy(run, 's3').map((x) => x.id), ['sec', 'm1', 'm2']);
+});
+
+test('W37-D6: the best run’s clue and lie tally; absent without the server’s counts', () => {
+  assert.deepEqual(replayTally({ clues: { found: 13, total: 27 }, liesOf: { found: 1, total: 7 } }), { clues: { found: 13, total: 27 }, lies: { found: 1, total: 7 }, complete: false });
+  assert.deepEqual(replayTally({ clues: { found: 27, total: 27 }, liesOf: { found: 7, total: 7 } })?.complete, true);
+  assert.deepEqual(replayTally({ clues: { found: 5, total: 5 } }), { clues: { found: 5, total: 5 }, complete: true });
+  assert.equal(replayTally({}), null);
+  assert.equal(replayTally({ clues: { found: 0, total: 0 } }), null);
 });

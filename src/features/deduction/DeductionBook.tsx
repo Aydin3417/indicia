@@ -22,12 +22,21 @@ import { BrassCounter, HandCard, HandTab, InkLink, QuestionCard } from './Paperw
 import { HoldStamp } from './HoldStamp';
 import { MarginTick } from '../notebook/Paper';
 import { useReduceMotion } from '../../feel/juice';
+import { pinFirst, usePinList, usedItems } from '../../state/notes';
+
+/**
+ * W37-A0 (A5, D2): partial confirmation. The contract stub put `holds` / `nextMissCost` on FinaleRoundView instead of
+ * DeductionView, so they are read here through this local extension; absent until the engine (package A) sends them.
+ */
+type Holds = { right: number; of: number };
+type DeductionExtra = { holds?: Holds; nextMissCost?: number };
+const extra = (d: DeductionView | undefined): DeductionExtra => (d ?? {}) as DeductionExtra;
 
 type ViewRef = ComponentRef<typeof View>;
 
 type Outcome =
   | { kind: 'confirmed'; message?: string; unlocked: NonNullable<V2Event['unlocked']>; newDeductions: string[] }
-  | { kind: 'wrong'; message?: string; cost: number; timeline?: boolean; nudge?: string }
+  | { kind: 'wrong'; message?: string; cost: number; timeline?: boolean; nudge?: string; holds?: Holds; next?: number }
   | { kind: 'error'; message: string };
 
 export function DeductionBook({ view, act, t, initialDeductionId, onEvent, focus }: DeductionBookProps) {
@@ -138,7 +147,11 @@ function Book({ view, t, announced, marked, onOpen }: {
                 fresh={d.isNew || announced.includes(d.id)}
                 freshMark={<View accessibilityLabel={t('deduction.new')}><MarginTick size={14} /></View>}
                 meta={d.kind === 'timeline' ? fmt(t('deduction.cards'), { n: d.cards?.length ?? 0 }) : fmt(t((d.blanks?.length ?? 0) === 1 ? 'deduction.blank1' : 'deduction.blanks'), { n: d.blanks?.length ?? 0 })}
-                attempts={d.attempts ? fmt(t(d.attempts === 1 ? 'deduction.attempt' : 'deduction.attempts'), { n: d.attempts }) : undefined}
+                attempts={d.attempts ? [
+                  fmt(t(d.attempts === 1 ? 'deduction.attempt' : 'deduction.attempts'), { n: d.attempts }),
+                  // W37-D2: the last filing's partial confirmation, so the card says how close it was
+                  ...(extra(d).holds ? [fmt(t('deduction.heldLast'), extra(d).holds!)] : []),
+                ].join(' · ') : undefined}
                 // wave 7 (CONTRACT_V2 §16): the notebook cannot complete this yet — a muted "not yet", filing stays open
                 notYet={d.notYet ? <Text style={s.notYetPaper} numberOfLines={3} testID={`not-yet-${d.id}`}>{d.notYet}</Text> : null}
                 nudge={d.nudge}
@@ -291,7 +304,8 @@ function Question({ view, d, act, t, onBack, onOpen }: {
   const short = !late && d.triesLeft !== undefined;
   const canFile = (view.phase === 'investigating' && (!short || (d.triesLeft ?? 0) > 0)) || (late && (d.triesLeft ?? 0) > 0);
   const triesLine = fmt(t(short ? 'deduction.shortTries' : 'deduction.lateTries'), { n: d.triesLeft ?? 0 });
-  const wrongCost = late ? 0 : Math.min(view.clock.costs.wrongDeduction, view.clock.remainingToday);
+  // W37-D2: the engine says what the next miss of this question costs (the first one is cheaper); else the flat rate
+  const wrongCost = late ? 0 : Math.min(extra(d).nextMissCost ?? view.clock.costs.wrongDeduction, view.clock.remainingToday);
   const complete = d.kind === 'timeline'
     ? order.length > 0 && (!d.hasOutlier || !!outlier)
     : blanks.every((b) => !!fills[b.id]);
@@ -346,8 +360,12 @@ function Question({ view, d, act, t, onBack, onOpen }: {
       feel('warning');
       shake();
       // W17: when the server names the blank (the nudge), say that one thing instead of "look at each blank"
-      const nudge = r.view?.deductions.find((x) => x.id === d.id)?.nudge;
-      setOutcome({ kind: 'wrong', message: nudge ? t('deduction.wrong') : e.message, cost: e.cost, timeline: d.kind === 'timeline', nudge });
+      const after = r.view?.deductions.find((x) => x.id === d.id);
+      const nudge = after?.nudge;
+      // W37-D2: "2 of 4 hold" (from the event, else the refreshed question) and what the next miss will cost
+      const holds = e.holds ?? extra(after).holds;
+      const next = view.phase === 'awaiting_finale' ? undefined : extra(after).nextMissCost;
+      setOutcome({ kind: 'wrong', message: nudge || holds ? t('deduction.wrong') : e.message, cost: e.cost, timeline: d.kind === 'timeline', nudge, holds, next });
       setRefused(attempt);
     }
   };
@@ -379,6 +397,11 @@ function Question({ view, d, act, t, onBack, onOpen }: {
   let tray: AnyChip[] = activeBlank ? chipsForBlank(view, activeBlank, d.id) : [];
   if (activeBlank?.type === 'fact' && personFilter) tray = tray.filter((c) => aboutOf.get(c.id)?.includes(personFilter));
   const used = new Set(Object.values(fills));
+  // W37-D1: the player's pinned findings lead the hand; what already proved a question or broke a claim is marked spent
+  const pinList = usePinList(view.sessionId);
+  const spent = useMemo(() => usedItems(view), [view]);
+  const pinnable = activeBlank?.type === 'fact' || activeBlank?.type === 'evidence';
+  if (pinnable) tray = pinFirst(tray, (c) => c.id, pinList);
 
   return (
     <View style={{ flex: 1 }}>
@@ -510,6 +533,8 @@ function Question({ view, d, act, t, onBack, onOpen }: {
                       chip={c}
                       n={i}
                       used={used.has(c.id)}
+                      pinned={pinnable && pinList.includes(c.id)}
+                      spent={pinnable && spent.has(c.id) ? t('deduction.spent') : undefined}
                       compact={activeBlank.type === 'time' || activeBlank.type === 'person' || activeBlank.type === 'choice'}
                       onTap={() => place(activeBlank.id, c.id)}
                       onStart={async () => { rects.current = await measureSlots(); }}
@@ -596,8 +621,8 @@ function Slot({ refFn, blank: _blank, label, typeLabel, active, hover, locked, g
 }
 
 /** A chip in the tray: tap to place it in the active blank, or drag it onto any blank of its type. */
-function DragChip({ chip, n, used, compact, onTap, onStart, onMove, onDrop }: {
-  chip: AnyChip; n: number; used: boolean; compact?: boolean; onTap: () => void; onStart: () => void; onMove: (x: number, y: number) => void; onDrop: (x: number, y: number) => void;
+function DragChip({ chip, n, used, pinned, spent, compact, onTap, onStart, onMove, onDrop }: {
+  chip: AnyChip; n: number; used: boolean; pinned?: boolean; spent?: string; compact?: boolean; onTap: () => void; onStart: () => void; onMove: (x: number, y: number) => void; onDrop: (x: number, y: number) => void;
 }) {
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
@@ -627,10 +652,10 @@ function DragChip({ chip, n, used, compact, onTap, onStart, onMove, onDrop }: {
         <Pressable
           onPress={() => { if (Date.now() - droppedAt.current > 300) { feel('light'); onTap(); } }}
           accessibilityRole="button"
-          accessibilityLabel={chip.label}
+          accessibilityLabel={spent ? `${spent}. ${chip.label}` : chip.label}
           style={({ pressed }) => ({ transform: [{ translateY: pressed ? -2 : 0 }] })}
         >
-          <HandCard chip={chip} n={n} used={used} compact={compact} lifted={dragging} />
+          <HandCard chip={chip} n={n} used={used} pinned={pinned} spent={spent} compact={compact} lifted={dragging} />
         </Pressable>
       </Animated.View>
     </GestureDetector>
@@ -650,9 +675,12 @@ function OutcomePanel({ view, id, outcome, t, onOpen, onBack }: {
           <Text style={s.wrongTitle}>{outcome.message || t('deduction.wrong')}</Text>
           {outcome.cost ? <Text style={s.penalty}>−{duration(t, 'deduction', outcome.cost)}</Text> : null}
         </View>
+        {/* W37-D2: partial confirmation: how many blanks of this filing hold, never which */}
+        {outcome.holds ? <HoldsLine holds={outcome.holds} t={t} /> : null}
         {outcome.nudge
           ? <Text style={[s.outcomeBody, { color: color.amber }]}>{outcome.nudge}</Text>
-          : <Text style={s.outcomeBody}>{t(outcome.timeline ? 'deduction.wrongBodyTimeline' : 'deduction.wrongBody')}</Text>}
+          : <Text style={s.outcomeBody}>{outcome.holds ? t('deduction.holdsBody') : t(outcome.timeline ? 'deduction.wrongBodyTimeline' : 'deduction.wrongBody')}</Text>}
+        {outcome.next ? <Text style={s.nextMiss} testID="deduction-next-miss">{fmt(t('deduction.nextMiss'), { cost: duration(t, 'deduction', outcome.next) })}</Text> : null}
         <Text style={s.clockNow}>{fmt(t('deduction.clockNow'), { time: view.clock.timeLabel, left: duration(t, 'deduction', view.clock.remainingToday) })}</Text>
       </Rise>
     );
@@ -690,6 +718,24 @@ function OutcomePanel({ view, id, outcome, t, onOpen, onBack }: {
         ) : <InkLink strong label={t('deduction.backToBook')} onPress={onBack} />}
       </Rise>
     </Thump>
+  );
+}
+
+/**
+ * W37-D2: "2 of 4 hold" with one ink mark per blank, the holding ones filled. The marks are in no particular order (they
+ * never say which blank is wrong), so they are drawn filled first.
+ */
+function HoldsLine({ holds, t }: { holds: Holds; t: Translate }) {
+  const of = Math.max(1, Math.min(8, holds.of));
+  const right = Math.max(0, Math.min(of, holds.right));
+  const label = fmt(t('deduction.holds'), { right, of });
+  return (
+    <View style={s.holdsRow} accessible accessibilityLabel={label} testID="deduction-holds">
+      <View style={s.holdsMarks}>
+        {Array.from({ length: of }, (_, i) => <View key={i} style={[s.holdsMark, i < right && s.holdsMarkOn]} />)}
+      </View>
+      <Text style={s.holdsText}>{label}</Text>
+    </View>
   );
 }
 
@@ -763,6 +809,13 @@ const s = StyleSheet.create({
   penalty: { fontFamily: font.monoMedium, fontSize: 14, color: color.burgundyBright },
   outcomeBody: { fontFamily: font.sans, fontSize: 14, lineHeight: 20, color: color.textDim, marginTop: space.sm },
   clockNow: { fontFamily: font.mono, fontSize: 11.5, color: color.textFaint, marginTop: space.sm },
+  // W37-D2
+  holdsRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.md },
+  holdsMarks: { flexDirection: 'row', gap: 5 },
+  holdsMark: { width: 12, height: 12, borderRadius: 2, borderWidth: 1.5, borderColor: color.amber, transform: [{ rotate: '-4deg' }] },
+  holdsMarkOn: { backgroundColor: color.amber },
+  holdsText: { flex: 1, fontFamily: font.serif, fontSize: 18, color: color.amber },
+  nextMiss: { fontFamily: font.monoMedium, fontSize: 12, color: color.burgundyBright, marginTop: space.sm },
   confirmMsg: { fontFamily: font.serif, fontSize: 19, lineHeight: 26, color: color.ink, marginTop: space.lg },
   unlockHead: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 1.4, color: color.inkDim, textTransform: 'uppercase', marginBottom: space.sm },
   unlockRow: { flexDirection: 'row', gap: space.md, paddingVertical: 6, borderTopWidth: 1, borderTopColor: color.paperEdge },

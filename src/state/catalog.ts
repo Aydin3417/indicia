@@ -2,7 +2,7 @@
 // ALL_CASES), so the last entry is the newest release. No React here: node:test covers it (catalog.test.ts).
 import type { CaseSummary } from '../../shared/api';
 
-type Entry = Pick<CaseSummary, 'id' | 'tier' | 'tutorial' | 'session'> & Partial<Pick<CaseSummary, 'locked' | 'bestStars'>>;
+type Entry = Pick<CaseSummary, 'id' | 'tier' | 'tutorial' | 'session'> & Partial<Pick<CaseSummary, 'locked' | 'bestStars' | 'difficulty' | 'durationMinutes'>>;
 
 /**
  * The paywall's hero: the case the player tapped (if it has a cover), else the newest Plus case that has a cover,
@@ -55,7 +55,9 @@ export function keepTogether(title: string): string {
  * * `resume` — an investigation still open (the most recently touched one).
  * * `case` — an unplayed case the player can open. A brand-new player gets the tutorial; after that, a Plus player
  *   gets the newest unplayed Plus case first (what they paid for), then unplayed free cases in catalogue order; a free
- *   player gets the next unplayed free case.
+ *   player gets the next unplayed free case. W37-D6 (audit K-1): while the player has closed fewer than
+ *   `CURVE_CASES` real cases, the gentlest case comes first instead (lowest `difficulty`, then the shortest, then the
+ *   order above), so the step after the tutorial is never the biggest case in the catalogue.
  * * `teaser` — a free player who has played every free case: the newest unplayed Plus case, behind the paywall.
  * * `cold` — nothing new is left and today's cold case is still open.
  * * `replay` — nothing new is left: the case with the fewest best stars under three (catalogue order on a tie).
@@ -64,6 +66,17 @@ export function keepTogether(title: string): string {
  * `after` is the case just closed (never suggested; its catalogue entry may still read "active" until refreshed).
  * Ownership is read from `locked` (the server's entitlement check), with `plus` as the fallback for old entries.
  */
+/** W37-D6: how many closed real cases (the tutorial not counted) the difficulty curve guides. */
+export const CURVE_CASES = 3;
+const RANK: Record<NonNullable<Entry['difficulty']>, number> = { beginner: 0, intermediate: 1, advanced: 2, expert: 3 };
+
+/** Gentlest first: difficulty, then the shorter case, then the order given (stable). Unknown difficulty goes last. */
+export function curveOrder<T extends Entry>(list: readonly T[]): T[] {
+  const rank = (c: T) => (c.difficulty ? RANK[c.difficulty] ?? 9 : 9);
+  const len = (c: T) => c.durationMinutes?.[0] ?? Number.MAX_SAFE_INTEGER;
+  return list.map((c, i) => ({ c, i })).sort((a, b) => rank(a.c) - rank(b.c) || len(a.c) - len(b.c) || a.i - b.i).map((x) => x.c);
+}
+
 export type NextPick =
   | { kind: 'resume' | 'case' | 'teaser' | 'replay'; id: string }
   | { kind: 'cold' };
@@ -81,11 +94,15 @@ export function nextCase(
   if (tutorial && !tutorial.session && !opts.after && !all.some((c) => c.session)) return { kind: 'case', id: tutorial.id };
   const fresh = all.filter((c) => !c.session && !c.tutorial);
   const newestFirst = (list: Entry[]) => [...list].reverse();
-  if (opts.plus) {
-    const plusCase = newestFirst(fresh.filter((c) => c.tier === 'plus' && owned(c)))[0];
-    if (plusCase) return { kind: 'case', id: plusCase.id };
+  // today's order of the unplayed cases the player owns: (Plus: newest Plus first), then catalogue order
+  const plusFirst = opts.plus ? newestFirst(fresh.filter((c) => c.tier === 'plus' && owned(c))) : [];
+  const ownedFresh = [...plusFirst, ...fresh.filter((c) => owned(c) && !plusFirst.includes(c))];
+  const closedReal = all.filter((c) => !c.tutorial && c.session?.status === 'closed').length + (opts.after && !cases?.find((c) => c.id === opts.after)?.tutorial ? 1 : 0);
+  if (closedReal < CURVE_CASES && ownedFresh.some((c) => c.difficulty)) {
+    const gentle = curveOrder(ownedFresh)[0];
+    if (gentle) return { kind: 'case', id: gentle.id };
   }
-  const next = fresh.find(owned);
+  const next = ownedFresh[0];
   if (next) return { kind: 'case', id: next.id };
   const teaser = newestFirst(fresh.filter((c) => !owned(c)))[0];
   if (teaser) return { kind: 'teaser', id: teaser.id };

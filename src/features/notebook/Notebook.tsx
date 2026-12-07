@@ -6,7 +6,7 @@
 // pencil tick for anything new, the source as a reference mark), people are divider tabs down the page's right edge,
 // evidence sits in sealed bags with a printed label, a document opens as the object on its index card over the typed
 // document itself, and the pickers become a drawer of index cards (the picked one lifts).
-import { memo, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { useBackClose } from '../a11y/back';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, FadeOut, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
@@ -21,7 +21,8 @@ import { isOk, type Act, type Translate } from '../deduction/types';
 import { playSound } from '../../sound';
 import { InkStamp, useReduceMotion } from '../../feel/juice';
 import { FlightFrom, FlightTo, flyFrom } from '../../feel/flight';
-import { DividerTab, EvidenceBag, LINE, MARGIN_X, MarginTick, NoteTabs, PencilChoice, RuledPage, TAB_OUT, sheet } from './Paper';
+import { DividerTab, EvidenceBag, LINE, MARGIN_X, MarginTick, NoteTabs, PencilChoice, PinMark, RuledPage, TAB_OUT, UsedMark, sheet } from './Paper';
+import { pinFirst, togglePin, usePinList, usedItems } from '../../state/notes';
 import { upper } from '../../components/paper';
 
 /** an index card's paper: the evidence drawings' own ground colour (median of the 37 evidence, document and lab drawings' top band: 248 / 242 / 230), so the
@@ -77,6 +78,14 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
   const evTabRef = useRef<ComponentRef<typeof View>>(null);
   useCoachAnchor('coach-notebook', evTabRef, !picking && !doc && tab !== 'evidence');
 
+  // W37-D1: the player's pins (per session, in prefs) and what has already done its work (broke a claim, proved a question)
+  const pinList = usePinList(view.sessionId);
+  const pins = useMemo(() => new Set(pinList), [pinList]);
+  const used = useMemo(() => usedItems(view), [view]);
+  const sessionId = view.sessionId;
+  const onPin = useCallback((id: string) => { feel('light'); playSound('rustle'); togglePin(sessionId, id); }, [sessionId]);
+  const marks: Marks = { pins, pinList, used, onPin };
+
   const evidence = doc ? view.notebook.evidence.find((e) => e.id === doc) : undefined;
   // W29-T: Android back closes the document reader, then the person filter, before it leaves the notebook
   useBackClose(!!evidence, () => setDoc(null));
@@ -112,10 +121,10 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
       </View>
       <Scroller embedded={embedded} tab={tab}>
         {tab === 'facts' ? (
-          picking ? <FactDrawer view={view} t={t} picked={picked} onPick={accept.includes('fact') ? pick : undefined} shown={shown} />
-            : <Facts view={view} act={act} t={t} person={person} setPerson={setPerson} />
+          picking ? <FactDrawer view={view} t={t} picked={picked} onPick={accept.includes('fact') ? pick : undefined} shown={shown} marks={marks} />
+            : <Facts view={view} act={act} t={t} person={person} setPerson={setPerson} marks={marks} />
         ) : tab === 'evidence' ? (
-          <EvidenceList view={view} act={act} t={t} onOpen={setDoc} picked={picked} onPick={picking && accept.includes('evidence') ? pick : undefined} shown={picking ? shown : undefined} />
+          <EvidenceList view={view} act={act} t={t} onOpen={setDoc} picked={picked} onPick={picking && accept.includes('evidence') ? pick : undefined} shown={picking ? shown : undefined} marks={marks} />
         ) : (
           <People view={view} t={t} picked={picked} onPick={picking && accept.includes('person') ? pick : undefined} onFilter={(id) => { setPerson(id); setTab('facts'); }} />
         )}
@@ -129,6 +138,9 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
     </LangRoot>
   );
 }
+
+/** W37-D1: the player's own marks, passed down to every list. */
+type Marks = { pins: ReadonlySet<string>; pinList: readonly string[]; used: ReadonlySet<string>; onPin: (id: string) => void };
 
 function Scroller({ embedded, tab, children }: { embedded?: boolean; tab: NotebookTab; children: ReactNode }) {
   // on the desk tab, scrolling down folds the strip (wave 10); harmless in the pickers, where there is no strip
@@ -154,12 +166,17 @@ function refMark(view: InvestigationView, f: FactView, t: Translate): string {
 
 // ─────────────────────────────────────────────────────────── facts (browse): the ruled page
 
-function Facts({ view, act, t, person, setPerson }: {
-  view: InvestigationView; act: Act; t: Translate; person: string | null; setPerson: (p: string | null) => void;
+function Facts({ view, act, t, person, setPerson, marks }: {
+  view: InvestigationView; act: Act; t: Translate; person: string | null; setPerson: (p: string | null) => void; marks: Marks;
 }) {
   const [group, setGroup] = useState<GroupBy>('person');
+  // W37-D1: "Unused" hides what already broke a claim or proved a question
+  const [unusedOnly, setUnusedOnly] = useState(false);
+  const { pins, pinList, used, onPin } = marks;
   const names = useMemo(() => new Map(view.chips.people.map((p) => [p.id, p.label] as const)), [view.chips.people]);
-  const facts = person ? view.notebook.facts.filter((f) => f.about.includes(person)) : view.notebook.facts;
+  const mine = person ? view.notebook.facts.filter((f) => f.about.includes(person)) : view.notebook.facts;
+  const unusedCount = mine.filter((f) => !used.has(f.id)).length;
+  const facts = unusedOnly ? mine.filter((f) => !used.has(f.id)) : mine;
   const order = useMemo(() => new Map(view.chips.people.map((p, i) => [p.id, i] as const)), [view.chips.people]);
 
   const groups = useMemo(() => {
@@ -169,23 +186,27 @@ function Facts({ view, act, t, person, setPerson }: {
       if (!g) { g = { key, title, facts: [] }; out.push(g); }
       g.facts.push(f);
     };
+    // W37-D1: pinned lines lead the page in their own group (in pin order), whatever the sort
+    const rest = facts.filter((f) => !pins.has(f.id));
     if (group === 'time') {
-      const timed = facts.filter((f) => f.time).sort((a, b) => a.time!.localeCompare(b.time!));
+      const timed = rest.filter((f) => f.time).sort((a, b) => a.time!.localeCompare(b.time!));
       for (const f of timed) push('timed', t('notebook.group.timed'), f);
-      for (const f of facts.filter((x) => !x.time)) push('untimed', t('notebook.group.untimed'), f);
+      for (const f of rest.filter((x) => !x.time)) push('untimed', t('notebook.group.untimed'), f);
     } else if (group === 'source') {
-      for (const f of facts) push(`${f.source.type}:${f.source.label}`, f.source.label, f);
+      for (const f of rest) push(`${f.source.type}:${f.source.label}`, f.source.label, f);
     } else {
-      for (const f of facts) {
+      for (const f of rest) {
         const first = person ?? f.about[0];
         push(first ?? '_', first ? names.get(first) ?? first : t('notebook.group.general'), f);
       }
       out.sort((a, b) => (a.key === '_' ? 1 : b.key === '_' ? -1 : 0));
     }
-    // new ones first inside each group (except on the clock, where the order is the point)
-    if (group !== 'time') for (const g of out) g.facts.sort((a, b) => Number(b.isNew) - Number(a.isNew));
+    // new ones first inside each group (except on the clock, where the order is the point); spent ones sink to the foot
+    if (group !== 'time') for (const g of out) g.facts.sort((a, b) => Number(b.isNew) - Number(a.isNew) || Number(used.has(a.id)) - Number(used.has(b.id)));
+    const pinned = pinFirst(facts.filter((f) => pins.has(f.id)), (f) => f.id, pinList);
+    if (pinned.length) out.unshift({ key: PINNED, title: t('notebook.pinned'), facts: pinned });
     return out;
-  }, [facts, group, names, person, t]);
+  }, [facts, group, names, person, t, pins, pinList, used]);
 
   const toggle = (id: string) => { feel('light'); playSound('rustle'); setPerson(person === id ? null : id); };
 
@@ -199,6 +220,13 @@ function Facts({ view, act, t, person, setPerson }: {
           <PencilChoice key={g} label={t(`notebook.group.${g}`)} on={group === g} onPress={() => { feel('light'); setGroup(g); }} />
         ))}
       </View>
+      {/* W37-D1: show everything, or only what has not done its work yet */}
+      <View style={n.filterRow}>
+        <Text style={n.sortLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t('notebook.show')}</Text>
+        <PencilChoice label={t('notebook.filter.all')} on={!unusedOnly} onPress={() => { feel('light'); setUnusedOnly(false); }} />
+        <PencilChoice label={fmt(t('notebook.filter.unused'), { n: unusedCount })} on={unusedOnly} onPress={() => { feel('light'); setUnusedOnly(true); }} />
+      </View>
+      {!pins.size && view.notebook.facts.length ? <Text style={n.pinHint} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{t('notebook.pinHint')}</Text> : null}
       {person ? (
         <View style={n.onlyRow}>
           <Text style={n.onlyText} numberOfLines={1}>{fmt(t('notebook.onlyPerson'), { name: names.get(person) ?? person })}</Text>
@@ -208,13 +236,13 @@ function Facts({ view, act, t, person, setPerson }: {
         </View>
       ) : null}
 
-      {facts.length === 0 ? <Text style={n.emptyLine}>{person ? t('notebook.noFactsPerson') : t('notebook.noFacts')}</Text> : null}
+      {facts.length === 0 ? <Text style={n.emptyLine}>{unusedOnly && mine.length ? t('notebook.noUnused') : person ? t('notebook.noFactsPerson') : t('notebook.noFacts')}</Text> : null}
       {groups.map((g, gi) => {
-        const pid = group === 'person' && g.key !== '_' ? g.key : null;
+        const pid = group === 'person' && g.key !== '_' && g.key !== PINNED ? g.key : null;
         return (
           <View key={g.key}>
             <View style={n.groupHead}>
-              <Text style={[n.groupTitle, pid ? n.groupTitlePerson : null]} numberOfLines={1}>{g.title}</Text>
+              <Text style={[n.groupTitle, pid ? n.groupTitlePerson : null, g.key === PINNED && n.groupTitlePinned]} numberOfLines={1}>{g.title}</Text>
               {pid ? (
                 <DividerTab
                   name={(names.get(pid) ?? pid).split(' ')[0]}
@@ -226,7 +254,10 @@ function Facts({ view, act, t, person, setPerson }: {
                 />
               ) : null}
             </View>
-            {g.facts.map((f, i) => <FactLine key={f.id} f={f} refText={refMark(view, f, t)} t={t} act={act} delay={Math.min(i, 8) * 30} />)}
+            {g.facts.map((f, i) => (
+              <FactLine key={f.id} f={f} refText={refMark(view, f, t)} t={t} act={act} delay={Math.min(i, 8) * 30}
+                pinned={pins.has(f.id)} used={used.has(f.id)} onPin={onPin} />
+            ))}
           </View>
         );
       })}
@@ -243,24 +274,39 @@ function Facts({ view, act, t, person, setPerson }: {
 const sameFact = (a: FactView, b: FactView) =>
   a === b || (a.id === b.id && a.text === b.text && a.isNew === b.isNew && a.private === b.private && a.time === b.time
     && a.source.type === b.source.type && a.source.label === b.source.label && a.found.day === b.found.day && a.found.label === b.found.label);
-const FactLine = memo(function FactLine({ f, refText: ref, t, act, delay }: { f: FactView; refText: string; t: Translate; act: Act; delay: number }) {
+const FactLine = memo(function FactLine({ f, refText: ref, t, act, delay, pinned, used, onPin }: {
+  f: FactView; refText: string; t: Translate; act: Act; delay: number; pinned: boolean; used: boolean; onPin: (id: string) => void;
+}) {
   const meta = `${t(`notebook.source.${f.source.type}`)} · ${f.source.label} · ${fmt(t('notebook.foundAt'), { day: f.found.day, time: f.found.label })}`;
+  const marks = `${pinned ? `${t('notebook.pinnedA11y')}. ` : ''}${used ? `${t('notebook.usedA11y')}. ` : ''}`;
   return (
     <Ink delay={delay}>
-      <View style={n.line} accessible accessibilityLabel={`${f.isNew ? `${t('notebook.new')}. ` : ''}${f.time ? `${f.time}. ` : ''}${f.text} (${meta})`}>
+      {/* W37-D1: hold a line to pin it (or unpin it); a spent line recedes and says so */}
+      <Pressable
+        onLongPress={() => onPin(f.id)}
+        delayLongPress={380}
+        style={[n.line, used && !pinned && n.lineUsed]}
+        accessible
+        accessibilityLabel={`${f.isNew ? `${t('notebook.new')}. ` : ''}${marks}${f.time ? `${f.time}. ` : ''}${f.text} (${meta})`}
+        accessibilityActions={[{ name: 'longpress', label: t(pinned ? 'notebook.unpin' : 'notebook.pin') }]}
+        onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'longpress') onPin(f.id); }}
+        testID={`fact-${f.id}`}
+      >
         <View style={n.marginCol}>
-          {f.isNew ? <View style={n.tick}><MarginTick delay={delay + 200} /></View> : null}
+          {pinned ? <View style={n.pin}><PinMark pop /></View> : f.isNew ? <View style={n.tick}><MarginTick delay={delay + 200} /></View> : used ? <View style={n.tick}><UsedMark /></View> : null}
           {f.time ? <Text style={n.time}>{f.time}</Text> : <Text style={n.dash}>–</Text>}
         </View>
         <Text style={[n.lineText, f.private && n.lineTextPrivate]}>
           {f.text}
           <Text style={n.ref}>{'  '}{ref}</Text>
+          {used ? <Text style={n.usedWord}>{'  '}{t('notebook.used')}</Text> : null}
         </Text>
-      </View>
+      </Pressable>
       {f.private ? <View style={n.privLine}><PrivateMark id={f.id} act={act} t={t} /></View> : null}
     </Ink>
   );
-}, (p, n) => sameFact(p.f, n.f) && p.refText === n.refText && p.t === n.t && p.act === n.act && p.delay === n.delay);
+}, (p, n) => sameFact(p.f, n.f) && p.refText === n.refText && p.t === n.t && p.act === n.act && p.delay === n.delay
+  && p.pinned === n.pinned && p.used === n.used && p.onPin === n.onPin);
 
 /** A line being written: fades in with a tiny settle (none with reduce motion). */
 function Ink({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
@@ -278,33 +324,41 @@ function Ink({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
  * the front. A tap pulls the card up out of the drawer (it lifts and tilts); the sheet around it shows what will be
  * presented and asks to confirm.
  */
-function FactDrawer({ view, t, picked, onPick, shown }: { view: InvestigationView; t: Translate; picked: string | null; onPick?: (c: ChipView) => void; shown?: ReadonlySet<string> }) {
+function FactDrawer({ view, t, picked, onPick, shown, marks }: { view: InvestigationView; t: Translate; picked: string | null; onPick?: (c: ChipView) => void; shown?: ReadonlySet<string>; marks: Marks }) {
   const [person, setPerson] = useState<string | null>(null);
+  const [unusedOnly, setUnusedOnly] = useState(false);
+  const { pins, pinList, used, onPin } = marks;
   const names = useMemo(() => new Map(view.chips.people.map((p) => [p.id, p.label] as const)), [view.chips.people]);
   const withFacts = view.chips.people.filter((p) => view.notebook.facts.some((f) => f.about.includes(p.id) && !f.private));
-  const facts = view.notebook.facts.filter((f) => !f.private && (!person || f.about.includes(person)));
+  const facts = view.notebook.facts.filter((f) => !f.private && (!person || f.about.includes(person)) && (!unusedOnly || !used.has(f.id)));
   const groups = useMemo(() => {
     const out: { key: string; title: string; facts: FactView[] }[] = [];
     for (const f of facts) {
+      if (pins.has(f.id)) continue;
       const k = person ?? f.about[0] ?? '_';
       let g = out.find((x) => x.key === k);
       if (!g) { g = { key: k, title: k === '_' ? t('notebook.group.general') : names.get(k) ?? k, facts: [] }; out.push(g); }
       g.facts.push(f);
     }
     out.sort((a, b) => (a.key === '_' ? 1 : b.key === '_' ? -1 : 0));
+    // W37-D1: spent cards go to the back of each stack; pinned ones are pulled to the front of the drawer
+    for (const g of out) g.facts.sort((a, b) => Number(used.has(a.id)) - Number(used.has(b.id)));
+    const pinned = pinFirst(facts.filter((f) => pins.has(f.id)), (f) => f.id, pinList);
+    if (pinned.length) out.unshift({ key: PINNED, title: t('notebook.pinned'), facts: pinned });
     return out;
-  }, [facts, names, person, t]);
+  }, [facts, names, person, t, pins, pinList, used]);
   return (
     <View>
       <Text style={n.pickHint}>{t('notebook.pickHint')}</Text>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={n.drawerTabs}>
         <DrawerTab label={t('notebook.everyone')} on={!person} onPress={() => setPerson(null)} />
         {withFacts.map((p) => <DrawerTab key={p.id} label={p.label.split(' ')[0]} on={person === p.id} onPress={() => setPerson(person === p.id ? null : p.id)} />)}
+        {used.size ? <DrawerTab label={t('notebook.drawerUnused')} on={unusedOnly} onPress={() => setUnusedOnly(!unusedOnly)} /> : null}
       </ScrollView>
       {facts.length === 0 ? <Text style={n.emptyDark}>{t('notebook.noFacts')}</Text> : null}
       {groups.map((g) => (
         <View key={g.key} style={{ marginTop: space.md }}>
-          <Text style={n.drawerHead}>{g.title}</Text>
+          <Text style={[n.drawerHead, g.key === PINNED && { color: '#E2A29C' }]}>{g.title}</Text>
           <View style={n.drawerStack}>
             {g.facts.map((f, i) => (
               <IndexCard
@@ -317,6 +371,10 @@ function FactDrawer({ view, t, picked, onPick, shown }: { view: InvestigationVie
                 a11yNew={t('notebook.new')}
                 shown={shown?.has(f.id) ? upper(t('w30.iv.shown'), view.locale) : undefined}
                 a11yShown={t('w30.iv.shownA11y')}
+                pinned={pins.has(f.id)}
+                used={used.has(f.id) ? upper(t('notebook.used'), view.locale) : undefined}
+                onPin={() => onPin(f.id)}
+                pinLabel={t(pins.has(f.id) ? 'notebook.unpin' : 'notebook.pin')}
               />
             ))}
           </View>
@@ -335,10 +393,11 @@ function DrawerTab({ label, on, onPress }: { label: string; on: boolean; onPress
 }
 
 /** One finding on an index card in the drawer: a red head rule, the time, the line, its reference. */
-function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew, shown, a11yShown }: {
+function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew, shown, a11yShown, pinned, used, onPin, pinLabel }: {
   f: FactView; n: number; refMark: string; picked: boolean; onPress?: () => void; a11yNew: string; shown?: string; a11yShown?: string;
+  pinned?: boolean; used?: string; onPin?: () => void; pinLabel?: string;
 }) {
-  const fresh = f.isNew && !shown;
+  const fresh = f.isNew && !shown && !used;
   const reduce = useReduceMotion();
   const lift = useSharedValue(picked ? 1 : 0);
   useEffect(() => { lift.value = reduce ? (picked ? 1 : 0) : withSpring(picked ? 1 : 0, { damping: 14, stiffness: 220 }); }, [picked, lift, reduce]);
@@ -348,12 +407,13 @@ function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew, shown, a11
     zIndex: lift.value > 0.01 ? 5 : 0,
   }));
   const body = (
-    <Animated.View style={[n.card, picked && n.cardPicked, st]}>
+    <Animated.View style={[n.card, picked && n.cardPicked, used && !picked && !pinned && n.cardUsed, st]}>
       <View style={n.cardHeadRule} />
       <View style={n.cardTop}>
+        {pinned ? <PinMark size={13} pop /> : null}
         <Text style={n.cardTime}>{f.time ?? ''}</Text>
         {fresh ? <MarginTick size={11} /> : null}
-        {shown ? <Text style={n.cardShown}>{shown}</Text> : null}
+        {shown ? <Text style={n.cardShown}>{shown}</Text> : used ? <Text style={n.cardShown}>{used}</Text> : null}
         <Text style={n.cardRef}>{ref}</Text>
       </View>
       <Text style={n.cardText}>{f.text}</Text>
@@ -363,9 +423,13 @@ function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew, shown, a11
   return (
     <Pressable
       onPress={() => { feel('light'); onPress(); }}
+      onLongPress={onPin}
+      delayLongPress={380}
       accessibilityRole="button"
       accessibilityState={{ selected: picked }}
-      accessibilityLabel={`${fresh ? `${a11yNew}. ` : shown ? `${a11yShown ?? shown}. ` : ''}${f.text}`}
+      accessibilityLabel={`${fresh ? `${a11yNew}. ` : shown ? `${a11yShown ?? shown}. ` : used ? `${used}. ` : ''}${f.text}`}
+      accessibilityActions={onPin && pinLabel ? [{ name: 'longpress', label: pinLabel }] : undefined}
+      onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'longpress') onPin?.(); }}
     >
       {body}
     </Pressable>
@@ -374,10 +438,15 @@ function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew, shown, a11
 
 // ─────────────────────────────────────────────────────────── evidence: sealed bags
 
-function EvidenceList({ view, act, t, onOpen, onPick, picked, shown }: {
-  view: InvestigationView; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; picked: string | null; shown?: ReadonlySet<string>;
+function EvidenceList({ view, act, t, onOpen, onPick, picked, shown, marks }: {
+  view: InvestigationView; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; picked: string | null; shown?: ReadonlySet<string>; marks: Marks;
 }) {
-  const list = [...view.notebook.evidence].sort((a, b) => Number(unread(view, b)) - Number(unread(view, a)));
+  const { pins, pinList, used, onPin } = marks;
+  // W37-D1: pinned bags first, then unread, then the rest; spent bags sink to the end
+  const list = pinFirst(
+    [...view.notebook.evidence].sort((a, b) => Number(unread(view, b)) - Number(unread(view, a)) || Number(used.has(a.id)) - Number(used.has(b.id))),
+    (e) => e.id, pinList,
+  );
   // tutorial coach: the first document with a phrase still to note is what the notebook tip points at
   const coachId = list.find((e) => (e.body ?? []).some((line) => line.some((x) => x.key && !x.collected && x.mark !== 'plain')))?.id;
   if (!list.length) return <Text style={n.emptyDark}>{t('notebook.noEvidence')}</Text>;
@@ -387,7 +456,8 @@ function EvidenceList({ view, act, t, onOpen, onPick, picked, shown }: {
       <View style={n.grid}>
         {list.map((e, i) => (
           <Rise key={e.id} delay={Math.min(i, 8) * 30} style={n.gridCell}>
-            <EvidenceCard view={view} e={e} act={act} t={t} onOpen={onOpen} onPick={onPick} coach={e.id === coachId} picked={picked === `evidence:${e.id}`} shown={shown?.has(e.id)} tilt={i % 2 ? 0.7 : -0.6} />
+            <EvidenceCard view={view} e={e} act={act} t={t} onOpen={onOpen} onPick={onPick} coach={e.id === coachId} picked={picked === `evidence:${e.id}`} shown={shown?.has(e.id)} tilt={i % 2 ? 0.7 : -0.6}
+              pinned={pins.has(e.id)} used={used.has(e.id)} onPin={onPin} />
           </Rise>
         ))}
       </View>
@@ -395,8 +465,9 @@ function EvidenceList({ view, act, t, onOpen, onPick, picked, shown }: {
   );
 }
 
-function EvidenceCard({ view, e, act, t, onOpen, onPick, coach, picked, tilt, shown }: {
+function EvidenceCard({ view, e, act, t, onOpen, onPick, coach, picked, tilt, shown, pinned, used, onPin }: {
   view: InvestigationView; e: EvidenceV2View; act: Act; t: Translate; onOpen: (id: string) => void; onPick?: (c: ChipView) => void; coach?: boolean; picked?: boolean; tilt: number; shown?: boolean;
+  pinned?: boolean; used?: boolean; onPin?: (id: string) => void;
 }) {
   const ref = useRef<ComponentRef<typeof View>>(null);
   useCoachAnchor('coach-notebook', ref, !!coach);
@@ -411,16 +482,21 @@ function EvidenceCard({ view, e, act, t, onOpen, onPick, coach, picked, tilt, sh
     <View ref={ref} collapsable={false} testID={`evidence-${e.id}`} style={{ transform: [{ rotate: `${picked ? tilt * 2.4 : tilt}deg` }, { translateY: picked ? -5 : 0 }] }}>
       <Pressable
         onPress={() => { feel('light'); flyFrom(`ev:${e.id}`); onOpen(e.id); }}
+        onLongPress={onPin ? () => onPin(e.id) : undefined}
+        delayLongPress={380}
         accessibilityRole="button"
-        accessibilityLabel={`${fresh ? `${t('notebook.new')}. ` : ''}${e.code} ${e.name}`}
-        style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.98 : 1 }] })}
+        accessibilityLabel={`${fresh ? `${t('notebook.new')}. ` : ''}${pinned ? `${t('notebook.pinnedA11y')}. ` : ''}${used ? `${t('notebook.usedA11y')}. ` : ''}${e.code} ${e.name}`}
+        accessibilityActions={onPin ? [{ name: 'longpress', label: t(pinned ? 'notebook.unpin' : 'notebook.pin') }] : undefined}
+        onAccessibilityAction={(ev) => { if (ev.nativeEvent.actionName === 'longpress') onPin?.(e.id); }}
+        style={({ pressed }) => ({ transform: [{ scale: pressed ? 0.98 : 1 }], opacity: used && !pinned && !picked ? 0.62 : 1 })}
       >
         <EvidenceBag code={e.code} name={e.name} kind={t(`notebook.kind.${e.kind}`)} art={<FlightFrom id={`ev:${e.id}`} style={n.evFlight}>{art}</FlightFrom>} fresh={fresh} picked={picked} sealed={t('notebook.sealed')}>
           <Text style={n.evMeta} numberOfLines={1}>
-            {shown ? t('w30.iv.shown') : open ? fmt(t('notebook.marked'), { n: open }) : e.body?.length ? t('notebook.document') : e.foundAt}
+            {shown ? t('w30.iv.shown') : used ? `✓ ${t('notebook.used')}` : open ? fmt(t('notebook.marked'), { n: open }) : e.body?.length ? t('notebook.document') : e.foundAt}
           </Text>
           {e.private ? <View style={n.privBag}><PrivateMark id={e.id} act={act} t={t} compact /></View> : null}
         </EvidenceBag>
+        {pinned ? <View style={n.bagPin} pointerEvents="none"><PinMark size={18} pop /></View> : null}
       </Pressable>
       {!e.private && onPick ? (
         <Pressable onPress={() => { feel('light'); onPick({ type: 'evidence', id: e.id, label: `${e.code} ${e.name}` }); }} accessibilityRole="button" accessibilityLabel={`${t('notebook.use')}: ${e.code} ${e.name}`} style={[n.useTag, picked && n.useTagOn]}>
@@ -649,6 +725,8 @@ function People({ view, t, onPick, onFilter, picked }: { view: InvestigationView
 }
 
 const INK = color.ink;
+/** the key of the pinned group at the top of the page and the drawer */
+const PINNED = '__pinned';
 const n = StyleSheet.create({
   tabsRow: { paddingHorizontal: 10, paddingTop: space.md },
   page: { padding: space.lg, paddingTop: space.md, paddingBottom: space.xxxl },
@@ -656,6 +734,15 @@ const n = StyleSheet.create({
   // the sort marks and the "only one person" line each take whole ruled lines
   sortRow: { height: LINE * 2, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: MARGIN_X + 4, paddingBottom: 0, flexWrap: 'nowrap' },
   sortLabel: { flexShrink: 1, fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1, color: sheet.pencil, textTransform: 'uppercase', lineHeight: LINE, marginRight: 2 },
+  // W37-D1: the "show all / unused" marks and the pin hint, each on its own ruled line
+  filterRow: { height: LINE, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: MARGIN_X + 4, flexWrap: 'nowrap' },
+  pinHint: { height: LINE, lineHeight: LINE, paddingLeft: MARGIN_X + 10, paddingRight: 10, fontFamily: font.serifItalic, fontSize: 13.5, color: sheet.pencil },
+  groupTitlePinned: { color: color.stamp },
+  pin: { position: 'absolute', left: 3, top: 5 },
+  lineUsed: { opacity: 0.55 },
+  usedWord: { fontFamily: font.serifItalic, fontSize: 13, color: sheet.pencil },
+  cardUsed: { opacity: 0.6 },
+  bagPin: { position: 'absolute', right: 6, top: -6 },
   onlyRow: { height: LINE, flexDirection: 'row', alignItems: 'center', paddingLeft: MARGIN_X + 10, paddingRight: 10, gap: 10 },
   onlyText: { flex: 1, fontFamily: font.serifItalic, fontSize: 15, lineHeight: LINE, color: color.stamp },
   onlyAll: { minHeight: LINE, justifyContent: 'center' },

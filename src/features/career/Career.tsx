@@ -24,7 +24,7 @@ import { toast } from '../../state/toasts';
 import { fmtMinutes, useLocale, useT, type Translate } from '../../i18n';
 import { color, font, material, radius, space } from '../../theme/tokens';
 import { Folder, PaperButton, PaperSlip, RubberStamp, Studs, Typed } from '../../components/paper';
-import { INK_ORDER, INKS, RANK_PERKS, closingNote, earnedBy, hasPerk, inkUnlocked, missingStars, offerDetective, perkFor, trophyOrder, type InkId } from './perks';
+import { INK_ORDER, INKS, RANK_PERKS, closingNote, earnedBy, hasPerk, inkUnlocked, missingStars, offerDetective, perkFor, replayTally, trophyOrder, type InkId } from './perks';
 import { chooseInk, useInk } from './ink';
 
 /** the green of a CLOSED stamp on paper (paper.tsx RubberStamp `green`) */
@@ -159,12 +159,25 @@ function noteLine(t: Translate, r: CaseRecordView): string {
 
 const starName = (t: Translate, k: StarKey) => t(`career.star.${k}`);
 
+/** W37-D6: "Clues 13/27 · Lies 1/7" of the best run, and whether anything is still out there. */
+export function tallyText(t: Translate, r: CaseRecordView): { line: string; more: boolean } | null {
+  const k = replayTally(r);
+  if (!k) return null;
+  const parts = [
+    ...(k.clues ? [t('career.tally.clues', { found: k.clues.found, total: k.clues.total })] : []),
+    ...(k.lies ? [t('career.tally.lies', { found: k.lies.found, total: k.lies.total })] : []),
+  ];
+  return { line: parts.join(' · '), more: !k.complete };
+}
+
 /** What is left to earn on a closed case, how to earn it, and the way back in. */
 export function ReplayPull({ record, compact, detectiveOnly, paper }: { record: CaseRecordView; compact?: boolean; detectiveOnly?: boolean; paper?: boolean }) {
   const t = useT();
   const [busy, setBusy] = useState<'plain' | 'detective' | null>(null);
   const missing = missingStars(record);
   const left = 3 - record.bestStars;
+  // W37-D6: the replay goal beyond stars (clues found, lies put on record on the best run)
+  const tally = tallyText(t, record);
   const reopen = async (detective: boolean) => {
     if (busy) return;
     setBusy(detective ? 'detective' : 'plain');
@@ -187,6 +200,13 @@ export function ReplayPull({ record, compact, detectiveOnly, paper }: { record: 
   if (paper) {
     return (
       <View style={{ marginTop: space.md, gap: space.sm }} testID={`replay-${record.caseId}`}>
+        {tally ? (
+          <View testID={`tally-${record.caseId}`}>
+            <Typed size={11.5}>
+              {tally.line}{tally.more ? <Text style={s.tallyMore}>{'  '}{t('career.tally.more')}</Text> : null}
+            </Typed>
+          </View>
+        ) : null}
         {left <= 0 ? <Typed size={11.5} style={{ color: STAMP_GREEN }}>{t('career.left.none')}</Typed> : (
           <>
             <Text style={s.pullHead}>
@@ -220,6 +240,13 @@ export function ReplayPull({ record, compact, detectiveOnly, paper }: { record: 
   }
   return (
     <View style={{ marginTop: space.md, gap: space.sm }} testID={`replay-${record.caseId}`}>
+      {tally ? (
+        <View testID={`tally-${record.caseId}`}>
+          <T v="small" style={{ color: color.text }}>
+            {tally.line}{tally.more ? <Text style={{ color: color.amber }}>{'  '}{t('career.tally.more')}</Text> : null}
+          </T>
+        </View>
+      ) : null}
       {left <= 0 ? <T v="small" style={{ color: color.greenBright }}>{t('career.left.none')}</T> : (
         <>
           <T v="heading" style={{ color: color.amber }}>
@@ -533,6 +560,8 @@ export function PerkUnlocked({ rankIndex, delay = 0 }: { rankIndex: number; dela
 }
 
 const s = StyleSheet.create({
+  // W37-D6: the tally's "still out there" in red pencil
+  tallyMore: { fontFamily: font.serifItalic, fontSize: 13, color: color.stamp },
   ledger: {
     flexDirection: 'row', flexWrap: 'wrap', rowGap: space.lg, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: color.border, paddingVertical: space.lg,
