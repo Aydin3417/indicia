@@ -84,6 +84,63 @@ const ROOMS: Record<string, RoomLook> = {
     lamps: [{ x: 0.26, y: 0.2, r: 0.24, warm: true, k: 1 }, { x: 0.7, y: 0.4, r: 0.22, k: 0.5 }],
     objects: { 'z-rp-pmdesk': 'desk', 'z-rp-tray': 'tray', 'z-rp-shelf': 'shelf' },
   },
+  // ── Dead Air (kaigata-radio), W33: a radio station at night (a padded studio with the record shelves, the control
+  // room behind its glass, the porter's lodge, the newsroom with its fire stairs) and two homes (Peder's flat of
+  // records; the Aamodts' kitchen, hall and garage on Bakkevei)
+  'loc-lr-studio': {
+    ground: 'boards', shell: 'walls',
+    lamps: [{ x: 0.37, y: 0.38, r: 0.24, warm: true, k: 1.2 }, { x: 0.64, y: 0.37, r: 0.12, warm: true, k: 0.9 }, { x: 0.83, y: 0.72, r: 0.16, k: 0.5 }],
+    objects: { 'z-lr-flask': 'table', 'z-lr-desk': 'desk', 'z-lr-chair': 'armchair', 'z-lr-basket': 'caddy', '@0.2,0.08': 'window', '@0.74,0.56': 'shelf' },
+    decor: [
+      { kind: 'radiator', x: 0.06, y: 0.2, w: 0.1, h: 0.04, side: 'l' }, { kind: 'poster', x: 0.8, y: 0.2, w: 0.12, h: 0.08 },
+      { kind: 'recorder', x: 0.5, y: 0.76, w: 0.14, h: 0.1 },
+    ],
+  },
+  'loc-lr-control': {
+    ground: 'lino', shell: 'walls',
+    lamps: [{ x: 0.35, y: 0.38, r: 0.26, warm: true, k: 1 }, { x: 0.85, y: 0.24, r: 0.14, warm: true, k: 0.8 }, { x: 0.5, y: 0.72, r: 0.16, k: 0.5 }],
+    objects: { 'z-lr-console': 'panel', 'z-lr-log': 'clipboard', 'z-lr-tape': 'recorder', 'z-lr-glass': 'window' },
+    decor: [
+      { kind: 'filing', x: 0.08, y: 0.6, w: 0.16, h: 0.12 }, { kind: 'plant', x: 0.84, y: 0.8, w: 0.08, h: 0.08 },
+      { kind: 'radiator', x: 0.4, y: 0.86, w: 0.16, h: 0.04, side: 'b' },
+    ],
+  },
+  'loc-lr-lodge': {
+    ground: 'tiles', shell: 'walls',
+    lamps: [{ x: 0.23, y: 0.22, r: 0.22, warm: true, k: 1.1 }, { x: 0.52, y: 0.2, r: 0.14, warm: true, k: 0.8 }, { x: 0.5, y: 0.86, r: 0.14, k: 0.6 }],
+    objects: { 'z-lr-lodgedesk': 'desk', 'z-lr-switch': 'panel', 'z-lr-rota': 'board', 'z-lr-backroom': 'room', '@0.42,0.82': 'entrance' },
+    decor: [
+      { kind: 'pegs', x: 0.7, y: 0.4, w: 0.2, h: 0.06 }, { kind: 'radiator', x: 0.7, y: 0.62, w: 0.16, h: 0.04 },
+      { kind: 'kettle', x: 0.2, y: 0.8, w: 0.08, h: 0.06 },
+    ],
+  },
+  'loc-lr-news': {
+    ground: 'lino', shell: 'walls',
+    lamps: [{ x: 0.25, y: 0.22, r: 0.22, warm: true, k: 1 }, { x: 0.84, y: 0.27, r: 0.16, warm: true, k: 0.9 }, { x: 0.18, y: 0.78, r: 0.14, k: 0.6 }, { x: 0.6, y: 0.67, r: 0.14, warm: true, k: 0.6 }],
+    objects: { 'z-lr-krisdesk': 'desk', 'z-lr-pigeons': 'sorting', 'z-lr-studio1': 'room', 'z-lr-stairs': 'stairs', 'z-lr-canteen': 'board' },
+    decor: [
+      { kind: 'filing', x: 0.3, y: 0.4, w: 0.14, h: 0.1 }, { kind: 'printer', x: 0.5, y: 0.34, w: 0.1, h: 0.08 },
+      { kind: 'plant', x: 0.84, y: 0.84, w: 0.08, h: 0.08 },
+    ],
+  },
+  'loc-lr-flat': {
+    ground: 'boards', shell: 'walls',
+    lamps: [{ x: 0.48, y: 0.38, r: 0.24, warm: true, k: 1 }, { x: 0.79, y: 0.18, r: 0.12, k: 0.6 }, { x: 0.23, y: 0.69, r: 0.18, warm: true, k: 0.8 }],
+    objects: { 'z-lr-cabinet': 'cupboard', 'z-lr-bureau': 'drawers', 'z-lr-radiogram': 'recorder' },
+    decor: [
+      { kind: 'armchair', x: 0.4, y: 0.3, w: 0.16, h: 0.14 }, { kind: 'rug', x: 0.36, y: 0.46, w: 0.3, h: 0.12 },
+      { kind: 'shelf', x: 0.08, y: 0.1, w: 0.3, h: 0.06, side: 't' },
+    ],
+  },
+  'loc-lr-house': {
+    ground: 'lino', shell: 'walls',
+    lamps: [{ x: 0.53, y: 0.38, r: 0.24, warm: true, k: 1.1 }, { x: 0.2, y: 0.16, r: 0.14, warm: true, k: 0.8 }, { x: 0.55, y: 0.8, r: 0.18, k: 0.5 }],
+    objects: { 'z-lr-shelf': 'shelf', 'z-lr-ktable': 'table', 'z-lr-pegs': 'pegs', 'z-lr-lbureau': 'drawers', 'z-lr-bin': 'drums', 'z-lr-garage': 'shed' },
+    decor: [
+      { kind: 'stove', x: 0.08, y: 0.3, w: 0.14, h: 0.12 }, { kind: 'sink', x: 0.4, y: 0.1, w: 0.16, h: 0.1, side: 't' },
+      { kind: 'kettle', x: 0.58, y: 0.12, w: 0.08, h: 0.06 }, { kind: 'plant', x: 0.84, y: 0.84, w: 0.08, h: 0.08 },
+    ],
+  },
   // ── Night Passage (skarvoy-station), W27-E
   'loc-sv-tower': {
     ground: 'stone', shell: 'walls',

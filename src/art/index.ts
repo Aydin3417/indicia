@@ -106,6 +106,15 @@ const EVIDENCE_FALLBACK: Record<string, string> = {
   'ev-rp-pawn': 'doc:pawn-ticket', 'ev-rp-ticket': 'draw:screen', 'ev-rp-fender': 'lab:serology',
   'ev-rp-jletter': 'draw:letter', 'ev-rp-carbon': 'draw:letter', 'ev-rp-complaint': 'draw:letter', 'ev-rp-appt': 'draw:letter',
   'ev-rp-card': 'draw:letter', 'ev-rp-jerzy': 'draw:letter', 'ev-rp-handset': 'draw:screen', 'ev-rp-handheld': 'draw:screen',
+  // W33 — Dead Air (kaigata-radio): papers as the painted generics; the tape and the logs drawn in ink. The flask, the
+  // jars, the tablets and the bottle have no drawing of their own yet: they fall back to the lab sheet that reads them
+  'ev-lr-incident': 'doc:folder', 'ev-lr-doctor': 'doc:folder', 'ev-lr-warrant': 'doc:folder', 'ev-lr-autopsy': 'lab:autopsy',
+  'ev-lr-oda1': 'doc:statement', 'ev-lr-porterbook': 'doc:ledger', 'ev-lr-proglog': 'doc:ledger', 'ev-lr-switchlog': 'doc:phone-records',
+  'ev-lr-reel': 'draw:recorder', 'ev-lr-tapelog': 'draw:recorder', 'ev-lr-pad': 'draw:notebook', 'ev-lr-diary': 'doc:diary',
+  'ev-lr-memo': 'draw:letter', 'ev-lr-warning': 'draw:letter', 'ev-lr-hrnote': 'draw:letter', 'ev-lr-ent': 'draw:letter',
+  'ev-lr-receipt': 'draw:printout', 'ev-lr-pharmacy': 'doc:bank-record', 'ev-lr-bag': 'doc:statement',
+  'ev-lr-flask': 'lab:serology', 'ev-lr-flaskreport': 'lab:serology', 'ev-lr-jar': 'lab:instrument', 'ev-lr-oldjar': 'lab:instrument',
+  'ev-lr-pills': 'lab:instrument', 'ev-lr-bottle': 'lab:instrument',
 };
 /** By evidence kind when the id is unknown (a new case before its art). Physical objects get nothing (icon box). */
 const KIND_FALLBACK: Record<string, string> = {

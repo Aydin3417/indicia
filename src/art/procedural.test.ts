@@ -167,7 +167,7 @@ test('drawn evidence items: every object draws on its own card, deterministic, i
 
 test('W26-F: every drawn-art case gives its evidence its cover accent (case 8 rp included), else the lamp colour', () => {
   const byPrefix: Record<string, string> = {
-    nb: 'nordbad-pier', sv: 'skarvoy-station', mt: 'meteorite-gallery', vm: 'skarnes-point', rp: 'reperbanen-post',
+    nb: 'nordbad-pier', sv: 'skarvoy-station', mt: 'meteorite-gallery', vm: 'skarnes-point', rp: 'reperbanen-post', lr: 'kaigata-radio',
   };
   for (const [p, caseId] of Object.entries(byPrefix)) assert.equal(itemAccent(`ev-${p}-card`), caseLook(caseId).accent, p);
   assert.notEqual(itemAccent('ev-rp-warrant'), itemAccent('ev-zz-warrant'));
