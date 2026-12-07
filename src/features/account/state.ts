@@ -77,6 +77,9 @@ export const useAccount = create<AccountState>((set, get) => ({
   signOut: async () => {
     api.event('keep_file_signed_out', {});
     await auth.signOut();
+    // W33-QA: the blank file replaces the sealed one everywhere at once: HQ's cached profile (name, rank, Plus) and the
+    // store SDK's user (refresh → purchases.configure with the new id) no longer wait for HQ's next focus
+    await useHq.getState().refresh();
     await get().hydrate();
   },
 }));

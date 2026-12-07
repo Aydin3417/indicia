@@ -94,6 +94,7 @@ export default function CaseDetail() {
 
   const active = c.session?.status === 'active';
   const closed = c.session?.status === 'closed';
+  const stampLabel = closed ? t('case.stamp.closed') : active ? t('case.stamp.open') : t('case.stamp.unsolved');
 
   return (
     <Screen texture="desk">
@@ -108,7 +109,8 @@ export default function CaseDetail() {
           title={c.title}
           tagline={c.tagline}
           // the file's state is stamped on 300 ms after it lands, with the weight of a stamp
-          right={<RubberStamp animate delay={300} label={closed ? t('case.stamp.closed') : active ? t('case.stamp.open') : t('case.stamp.unsolved')} rotate={closed ? -4 : 5} tone={closed ? 'sage' : 'bright'} size="md" onLanded={() => haptic('land')} />}
+          // W33-QA: a long stamp ("FAİLİ MEÇHUL") is pressed smaller, so the case number beside it is not cut to "HCID 52-…"
+          right={<RubberStamp animate delay={300} label={stampLabel} rotate={closed ? -4 : 5} tone={closed ? 'sage' : 'bright'} size={stampLabel.length > 9 ? 'sm' : 'md'} onLanded={() => haptic('land')} />}
         />
         </FlightTo>
       </Animated.View>

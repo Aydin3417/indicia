@@ -119,7 +119,7 @@ export function NoteTabs<T extends string>({ tabs, value, onChange, label, count
             testID={`notebook-tab-${tb}`}
             style={[p.tab, on ? p.tabOn : p.tabOff, { zIndex: on ? 3 : 1, marginLeft: i ? -4 : 0, transform: [{ rotate: on ? '0deg' : `${i % 2 ? 0.6 : -0.6}deg` }] }]}
           >
-            <Text style={[p.tabText, on && p.tabTextOn]} numberOfLines={1}>{label(tb)}</Text>
+            <Text style={[p.tabText, on && p.tabTextOn]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{label(tb)}</Text>
             <Text style={[p.tabCount, b ? { color: sheet.tick } : null]}>{b ? `+${b}` : count(tb)}</Text>
           </Pressable>
         );
@@ -206,14 +206,16 @@ const p = StyleSheet.create({
   sheet: { backgroundColor: sheet.paper, borderRadius: 2, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge },
   rule: { position: 'absolute', left: 0, right: 0, height: 1, backgroundColor: sheet.rule },
   marginLine: { position: 'absolute', top: 0, bottom: 0, left: MARGIN_X, width: 1, backgroundColor: sheet.margin },
-  tabs: { flexDirection: 'row', alignItems: 'flex-end', paddingLeft: 10, marginBottom: -1 },
+  // W33-QA: the three tabs share the row (360 pt at 1.35x: "PEOPLE 6" ran off the screen); a label that still does not
+  // fit loses its tail, the count stays
+  tabs: { flexDirection: 'row', alignItems: 'flex-end', paddingLeft: 10, paddingRight: 4, marginBottom: -1 },
   tab: {
-    minHeight: 44, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 6,
+    minHeight: 44, paddingHorizontal: 14, flexShrink: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 6,
     borderTopLeftRadius: 6, borderTopRightRadius: 6, borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 0,
   },
   tabOn: { backgroundColor: sheet.paper, borderColor: color.paperEdge, paddingBottom: 2 },
   tabOff: { backgroundColor: '#B9B09B', borderColor: '#8F8775', minHeight: 40, marginBottom: 1 },
-  tabText: { fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 0.6, color: '#4A463E', textTransform: 'uppercase' },
+  tabText: { flexShrink: 1, fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 0.6, color: '#4A463E', textTransform: 'uppercase' },
   tabTextOn: { color: sheet.ink },
   tabCount: { fontFamily: font.mono, fontSize: 11, color: '#4A463E' },
   divider: {

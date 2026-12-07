@@ -25,6 +25,7 @@ import { Grain, HeightLines, LampPool, M, Ruled, Sheet, TypedRow, WaxSeal } from
 import { playSound } from '../../sound';
 import { useMusic, verdictMusic } from '../../sound/music';
 import { router } from 'expo-router';
+import { goHq } from '../../state/nav';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Scrim } from '../../components/Scrim';
 import { PaperSlip, RubberStamp, upper } from '../../components/paper';
@@ -1434,7 +1435,7 @@ function useNextAction(view: InvestigationView): { next: NextAction | null } {
   if (!pick) return { next: null };
   const leave = (href: string) => {
     useHq.getState().refresh();
-    router.replace('/hq');
+    goHq();
     router.push(href as never);
   };
   if (pick.kind === 'cold') {

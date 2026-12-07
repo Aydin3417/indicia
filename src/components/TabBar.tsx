@@ -47,7 +47,10 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, icons, badg
                 <Icon name={icons[route.name] ?? 'file'} size={21} tint={focused ? color.text : color.textFaint} />
                 {badge > 0 ? <View style={s.badge} /> : null}
               </View>
-              <Text style={[s.label, focused && s.labelOn]}>{label}</Text>
+              {/* W33-QA (RC2-xx): a system tab bar keeps its labels small at large text sizes; on a 360 pt Android phone at
+                  1.35x "HEADQUARTERS" (and five desk tabs) ran past their cells. One line, a lower ceiling, and it shrinks
+                  to fit if a language still runs long */}
+              <Text style={[s.label, focused && s.labelOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}>{label}</Text>
             </Pressable>
           );
         })}
@@ -56,13 +59,16 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, icons, badg
   );
 }
 
+/** tab labels grow less than body text (iOS's own tab bar does not grow them at all) */
+export const TAB_LABEL_MAX_SCALE = 1.15;
+
 const s = StyleSheet.create({
   bar: {
     backgroundColor: '#0E1012', borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: '#3A3F42',
     shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 14, shadowOffset: { width: 0, height: -4 }, elevation: 8,
   },
   inner: { flexDirection: 'row', maxWidth: 760, width: '100%', alignSelf: 'center' },
-  item: { flex: 1, alignItems: 'center', paddingTop: 11, paddingBottom: 4, gap: 5, paddingHorizontal: space.xs },
+  item: { flex: 1, minWidth: 0, alignItems: 'center', paddingTop: 11, paddingBottom: 4, gap: 5, paddingHorizontal: space.xs },
   label: { fontFamily: font.sansMedium, fontSize: 10.5, letterSpacing: 0.9, color: color.textFaint, textTransform: 'uppercase' },
   labelOn: { color: color.text },
   rule: { position: 'absolute', top: 0, left: 0, height: 2, width: 28, borderRadius: 1, backgroundColor: color.burgundyBright },

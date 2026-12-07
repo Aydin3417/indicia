@@ -11,6 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { InvestigationView } from '../../../shared/api';
 import { tap } from '../../components/ui';
 import { fmtMinutes, fmtMinutesCompact, useT } from '../../i18n';
+import { stripFit, type StripFit } from './stripFit';
 import { useFeelCue } from '../../feel';
 import { useStageFree } from '../../feel/stage';
 import { useDesk } from '../../state/desk';
@@ -89,13 +90,17 @@ export function TopStrip({ view }: { view: InvestigationView }) {
   // the time); it comes back once there is room for both. Measured, so it holds for every language and chip.
   const [room, setRoom] = useState(0);
   const [need, setNeed] = useState(0);
-  const [faceOff, setFaceOff] = useState(false);
+  // W33-QA (RC2): then the lab chip's "1 ready" gives way to "1" (./stripFit.ts)
+  const [fit, setFit] = useState<StripFit>({ faceOff: false, labShort: false });
+  const [labW, setLabW] = useState({ full: 0, now: 0 });
   const FACE = 30 + 7;
+  const canShort = lab.ready > 0 && !collapsed;
   useEffect(() => {
-    if (!room || !need) return;
-    if (!faceOff && room < need) setFaceOff(true);
-    else if (faceOff && room - FACE >= need) setFaceOff(false);
-  }, [room, need, faceOff, FACE]);
+    const next = stripFit(fit, { room, need, face: FACE, labDrop: Math.max(0, labW.full - labW.now), canShort });
+    if (next.faceOff !== fit.faceOff || next.labShort !== fit.labShort) setFit(next);
+  }, [room, need, fit, FACE, labW, canShort]);
+  const faceOff = fit.faceOff;
+  const labShort = fit.labShort && canShort;
   const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : fmtMinutesCompact(t, clock.remainingToday);
 
   const nowMin = toMinutes(clock.timeLabel);
@@ -144,8 +149,12 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           testID="strip-lab"
         >
           <Canister fill={lab.ready > 0 ? 1 : lab.slots ? lab.running / lab.slots : 0} ready={lab.ready > 0} small={collapsed} />
-          <Text style={[s.labText, lab.ready > 0 && { color: M.brassHi }]} numberOfLines={1}>
-            {lab.ready > 0 ? (collapsed ? String(lab.ready) : t('desk.strip.labReady', { n: lab.ready }))
+          <Text
+            style={[s.labText, lab.ready > 0 && { color: M.brassHi }]}
+            numberOfLines={1}
+            onLayout={(e) => { const w = Math.ceil(e.nativeEvent.layout.width); setLabW((o) => (labShort ? { ...o, now: w } : { full: w, now: w })); }}
+          >
+            {lab.ready > 0 ? (collapsed || labShort ? String(lab.ready) : t('desk.strip.labReady', { n: lab.ready }))
               : nextLab ? countdown(nextLab.minutesLeft)
               : `${lab.running}/${lab.slots}`}
           </Text>

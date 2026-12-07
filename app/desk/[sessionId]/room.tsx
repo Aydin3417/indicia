@@ -5,6 +5,7 @@ import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTimi
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { Platform, Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Redirect, router } from 'expo-router';
+import { goHq } from '../../../src/state/nav';
 import * as Linking from 'expo-linking';
 import { Button, ErrorState, Screen, Section, TopBar, tap } from '../../../src/components/ui';
 import { useDesk } from '../../../src/state/desk';
@@ -170,7 +171,7 @@ export default function DeskRoom() {
         <Button label={t('desk.room.toDesk')} onPress={() => router.replace(`/desk/${view.sessionId}`)} />
         {(!room.isHost || room.players.length > 1) && active ? (
           <Button label={room.isHost ? t('coop.room.leadLeave') : t('desk.room.leave')} kind="ghost" busy={busy === 'leave'}
-            onPress={() => guard('leave', async () => { await api.leave(view.sessionId); router.replace('/hq'); })} />
+            onPress={() => guard('leave', async () => { await api.leave(view.sessionId); goHq(); })} />
         ) : null}
       </View>
     </Screen>

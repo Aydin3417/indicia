@@ -34,6 +34,9 @@ const dateOf = (ms: number, locale: string) => new Date(ms).toLocaleDateString(l
 
 // ───────────────────────────────────────────────────────────── service record
 
+/** the service record's printed labels: a lower text-size ceiling than body text (see fontScale.ts) */
+export const FORM_LABEL_MAX_SCALE = 1.15;
+
 export function ServiceTotals({ career, paper }: { career: Career; paper?: boolean }) {
   const t = useT();
   const k = career.totals;
@@ -51,7 +54,9 @@ export function ServiceTotals({ career, paper }: { career: Career; paper?: boole
       <View style={s.formGrid} testID="career-totals">
         {cells.map(([label, v], i) => (
           <View key={label} style={[s.formCell, i % 3 > 0 && s.formCellRule, i >= 3 && s.formCellTop]}>
-            <Text style={s.formLabel} numberOfLines={2}>{label}</Text>
+            {/* W33-QA: a printed form label grows less than body text; at 1.35x on a 360 pt phone "COMMENDATIONS" and
+                "CONFESSIONS" broke inside the word. Native also shrinks a still-too-long word to fit */}
+            <Text style={s.formLabel} numberOfLines={2} maxFontSizeMultiplier={FORM_LABEL_MAX_SCALE} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>
             <Text style={s.formValue}>{v}</Text>
           </View>
         ))}
@@ -599,7 +604,7 @@ const s = StyleSheet.create({
   formCell: { width: '33.33%', paddingHorizontal: 8, paddingVertical: 6, minHeight: 64 },
   formCellRule: { borderLeftWidth: 1, borderLeftColor: 'rgba(30,29,27,0.5)' },
   formCellTop: { borderTopWidth: 1, borderTopColor: 'rgba(30,29,27,0.5)' },
-  formLabel: { fontFamily: font.sansMedium, fontSize: 8.5, lineHeight: 11, letterSpacing: 0.3, color: color.stamp, textTransform: 'uppercase' },
+  formLabel: { fontFamily: font.sansMedium, fontSize: 8.5, lineHeight: 11, letterSpacing: 0.2, color: color.stamp, textTransform: 'uppercase' },
   formValue: { fontFamily: font.mono, fontSize: 22, lineHeight: 28, color: '#2B2722', marginTop: 2 },
   box: {
     marginTop: space.md, padding: 5, borderRadius: 3, backgroundColor: material.brass, borderWidth: 1, borderColor: material.brassLo, borderTopColor: material.brassHi,
