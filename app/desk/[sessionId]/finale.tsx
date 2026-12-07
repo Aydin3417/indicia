@@ -2,6 +2,7 @@
 export { Crash as ErrorBoundary } from '../../../src/components/Crash';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { goHq } from '../../../src/state/nav';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useDesk } from '../../../src/state/desk';
 import { useHq } from '../../../src/state/hq';
@@ -25,7 +26,7 @@ export default function FinaleMode() {
     const v = useDesk.getState().view;
     if (v?.phase === 'closed') {
       useHq.getState().refresh();
-      router.replace('/hq');
+      goHq();
     } else if (v?.phase === 'awaiting_finale') {
       // after the last day: back to the desk to collect overnight results and file deductions
       router.replace(`/desk/${sessionId}/deductions`);

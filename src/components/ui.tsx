@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
+import { goHq } from '../state/nav';
 import { color, font, material, radius, space, touch, type } from '../theme/tokens';
 import { Icon, type IconName } from './Icon';
 import { haptic } from '../feel';
@@ -319,7 +320,7 @@ export function ErrorState({ message, onRetry, title, extra, retryLabel, onHome,
   message: string; onRetry?: () => unknown; title?: string; extra?: ReactNode;
   /** W29-T: the crash screen says "Open it again" instead of "Try again" */
   retryLabel?: string;
-  /** W29-T: what "Back to headquarters" does (the crash boundary also resets itself); default router.replace('/hq') */
+  /** W29-T: what "Back to headquarters" does (the crash boundary also resets itself); default goHq() (src/state/nav.ts) */
   onHome?: () => void;
   testID?: string;
 }) {
@@ -352,7 +353,7 @@ export function ErrorState({ message, onRetry, title, extra, retryLabel, onHome,
       </View>
       {extra}
       {onRetry ? <Button label={retryLabel ?? t('common.retry')} kind="secondary" onPress={retry} busy={busy} style={{ marginTop: space.xl, alignSelf: 'stretch', maxWidth: 320, width: '100%' }} testID="error-retry" /> : null}
-      <Button label={t('common.backToHq')} kind="ghost" onPress={onHome ?? (() => router.replace('/hq'))} style={{ marginTop: space.sm }} />
+      <Button label={t('common.backToHq')} kind="ghost" onPress={onHome ?? goHq} style={{ marginTop: space.sm }} />
     </View>
   );
 }

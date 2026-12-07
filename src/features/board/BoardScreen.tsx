@@ -321,7 +321,8 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
         </View>
         <Text style={s.assist} numberOfLines={1}>{t(board.detective ? 'board.detective' : 'board.guided')}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-          <Pressable onPress={() => focusOn(null)} style={[s.chip, !focus && s.chipOn]} accessibilityRole="button" accessibilityState={{ selected: !focus }}>
+          {/* W33-QA: the 32 pt chips get 6 pt of slop above and below (44 pt to the finger), inside the row's padding */}
+          <Pressable onPress={() => focusOn(null)} style={[s.chip, !focus && s.chipOn]} accessibilityRole="button" accessibilityState={{ selected: !focus }} hitSlop={CHIP_SLOP}>
             <Text style={[s.chipText, !focus && s.chipTextOn]}>{t('board.focus.all')}</Text>
           </Pressable>
           {view.suspects.map((p) => (
@@ -332,6 +333,7 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
               accessibilityRole="button"
               accessibilityLabel={t('board.focus.a11y', { name: p.name })}
               accessibilityState={{ selected: focus === p.id }}
+              hitSlop={CHIP_SLOP}
             >
               <FaceCrop id={p.id} size={22} initials={p.initials} tone={p.portraitTone} stage={p.composure} />
               <Text style={[s.chipText, focus === p.id && s.chipTextOn]} numberOfLines={1}>{p.name.split(' ')[0]}</Text>
@@ -471,6 +473,8 @@ function BoardSurface({ board, view, t, animate, twang, dimmed, lit, victimLabel
     </View>
   );
 }
+
+const CHIP_SLOP = { top: 6, bottom: 6, left: 2, right: 2 };
 
 function ZoomButton({ icon, label, onPress, on }: { icon: 'plus' | 'minus' | 'fit'; label: string; onPress: () => void; on?: boolean }) {
   return (
@@ -628,7 +632,7 @@ const s = StyleSheet.create({
   countKnot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#B4492E' },
   count: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 0.6, color: color.ink },
   assist: { fontFamily: font.sans, fontSize: 12, color: color.textFaint, marginTop: 1 },
-  chips: { gap: 6, paddingTop: 8, paddingRight: space.lg },
+  chips: { gap: 6, paddingTop: 8, paddingBottom: 6, paddingRight: space.lg },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, minHeight: 32, borderRadius: 16, borderWidth: 1, borderColor: color.border },
   chipOn: { borderColor: '#B4492E', backgroundColor: '#3A1E1640' },
   chipText: { fontFamily: font.sansMedium, fontSize: 12.5, color: color.textDim },

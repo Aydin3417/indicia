@@ -7,6 +7,7 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useCoachAnchor, useCollapseOnScroll } from '../../../../src/features/desk/chrome';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View, type ScrollViewInstance } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
+import { goHq } from '../../../../src/state/nav';
 import type { InvestigationView, LabOptionView, SceneView } from '../../../../shared/api';
 import { Button, Card, Eyebrow, Section, T, tap } from '../../../../src/components/ui';
 import { FaceCrop, Textured, useArtReady } from '../../../../src/art/components';
@@ -96,7 +97,7 @@ function MapTab() {
         <T v="bodyDim" style={{ flex: 1 }}>{t('desk.map.settings')}</T>
         <Icon name="chevron" size={16} tint={color.textFaint} />
       </Pressable>
-      <Pressable onPress={() => { tap(); router.replace('/hq'); }} style={s.linkRow} accessibilityRole="button">
+      <Pressable onPress={() => { tap(); goHq(); }} style={s.linkRow} accessibilityRole="button">
         <Icon name="hq" size={18} tint={color.textDim} />
         <T v="bodyDim" style={{ flex: 1 }}>{t('common.backToHq')}</T>
         <Icon name="chevron" size={16} tint={color.textFaint} />

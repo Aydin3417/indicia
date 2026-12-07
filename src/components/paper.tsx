@@ -477,7 +477,9 @@ const s = StyleSheet.create({
   drawerOpen: { borderBottomColor: material.brassLo },
   holder: { padding: 3, borderRadius: 2, backgroundColor: material.brass, borderWidth: 1, borderColor: material.brassLo, maxWidth: '72%' },
   holderCard: { backgroundColor: material.index, paddingHorizontal: 10, paddingVertical: 4 },
-  pbtn: { minHeight: touch.min, paddingHorizontal: 14, paddingVertical: 6, justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: 'rgba(30,29,27,0.8)', borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)' },
+  // W33-QA: never wider than its row: in a wrapping row a long label (TR, or EN at 1.35x on a 360 pt phone) ran off the card
+  // instead of taking its second line
+  pbtn: { minHeight: touch.min, maxWidth: '100%', paddingHorizontal: 14, paddingVertical: 6, justifyContent: 'center', alignItems: 'center', borderWidth: 1.5, borderColor: 'rgba(30,29,27,0.8)', borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.18)' },
   pbtnFilled: { backgroundColor: color.burgundy, borderColor: material.pressboardEdge },
   pbtnText: { fontFamily: font.monoMedium, fontSize: 13, lineHeight: 17, letterSpacing: 0.6, color: color.ink, textAlign: 'center' },
   pbtnSub: { fontFamily: font.mono, fontSize: 10.5, color: color.inkDim, marginTop: 1 },

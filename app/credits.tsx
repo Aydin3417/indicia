@@ -20,7 +20,8 @@ export default function Credits() {
   const open = (url: string) => { Linking.openURL(url).catch(() => undefined); };
 
   const Link = ({ label, url }: { label: string; url: string }) => (
-    <Pressable onPress={() => open(url)} accessibilityRole="link" accessibilityHint={c('credits.openLink', { name: label })} hitSlop={6}>
+    // W33-QA: 44 pt to the finger (the two links of a credit sat 27 pt apart, 37 pt with their slop)
+    <Pressable onPress={() => open(url)} accessibilityRole="link" accessibilityHint={c('credits.openLink', { name: label })} hitSlop={{ left: 6, right: 6 }} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
       <Text style={s.link}>{label}</Text>
     </Pressable>
   );

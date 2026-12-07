@@ -193,7 +193,8 @@ function Facts({ view, act, t, person, setPerson }: {
     <RuledPage>
       {/* sort marks: pencilled words at the top of the page, the chosen one ringed */}
       <View style={n.sortRow}>
-        <Text style={n.sortLabel}>{t('notebook.sortBy')}</Text>
+        {/* W33-QA: one line on the ruled line (it wrapped and lost "SORT" above the page at 360 pt / 1.35x); shrinks to fit */}
+        <Text style={n.sortLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t('notebook.sortBy')}</Text>
         {(['person', 'time', 'source'] as GroupBy[]).map((g) => (
           <PencilChoice key={g} label={t(`notebook.group.${g}`)} on={group === g} onPress={() => { feel('light'); setGroup(g); }} />
         ))}
@@ -654,7 +655,7 @@ const n = StyleSheet.create({
   pageFacts: { paddingLeft: 8, paddingRight: 8 + TAB_OUT, paddingTop: 0, paddingBottom: space.xxxl },
   // the sort marks and the "only one person" line each take whole ruled lines
   sortRow: { height: LINE * 2, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: MARGIN_X + 4, paddingBottom: 0, flexWrap: 'nowrap' },
-  sortLabel: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1, color: sheet.pencil, textTransform: 'uppercase', lineHeight: LINE, marginRight: 2 },
+  sortLabel: { flexShrink: 1, fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1, color: sheet.pencil, textTransform: 'uppercase', lineHeight: LINE, marginRight: 2 },
   onlyRow: { height: LINE, flexDirection: 'row', alignItems: 'center', paddingLeft: MARGIN_X + 10, paddingRight: 10, gap: 10 },
   onlyText: { flex: 1, fontFamily: font.serifItalic, fontSize: 15, lineHeight: LINE, color: color.stamp },
   onlyAll: { minHeight: LINE, justifyContent: 'center' },

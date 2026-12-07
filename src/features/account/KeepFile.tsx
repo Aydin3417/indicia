@@ -115,10 +115,13 @@ export function KeepFileCard({ from, signOut, onSignedOut }: { from: 'settings' 
 function FileSlip({ label, file, t }: { label: string; file: FileSummary; t: Translate }) {
   return (
     <PaperSlip tone="manila" style={{ flex: 1, minWidth: 0 }} padded>
-      <Typed size={9.5} caps red numberOfLines={1}>{label}</Typed>
-      <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center', marginTop: space.sm }}>
+      {/* W33-QA: two lines ("ON THIS PHONE" / "BU TELEFONDAKİ" were cut on a 360 pt phone at large text) */}
+      <Typed size={9.5} caps red numberOfLines={2}>{label}</Typed>
+      {/* W33-QA: the insignia above the name, not beside it: half a 360 pt card at large text left one long word
+          ("Yardımcısı", "Lindqvist") no room and it ran past the slip */}
+      <View style={{ gap: space.xs, marginTop: space.sm, alignItems: 'flex-start' }}>
         <Insignia rankIndex={file.rankIndex} size={34} label={file.rank} />
-        <Text style={s.name} numberOfLines={2}>{file.name === 'Investigator' ? file.rank : file.name}</Text>
+        <Text style={s.name} numberOfLines={3}>{file.name === 'Investigator' ? file.rank : file.name}</Text>
       </View>
       {file.name !== 'Investigator' ? <Typed size={10.5} dim style={{ marginTop: space.xs }}>{file.rank}</Typed> : null}
       <Typed size={10.5} style={{ marginTop: space.xs }}>{t('w32s.choice.line', { closed: file.casesClosed, stars: file.stars })}</Typed>
@@ -196,7 +199,7 @@ const s = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   rule: { height: 1, backgroundColor: 'rgba(140,47,51,0.4)', marginTop: space.sm, marginBottom: space.md },
   title: { fontFamily: font.serifBold, fontSize: 18, lineHeight: 23, color: color.ink },
-  name: { flex: 1, fontFamily: font.serifItalic, fontSize: 15, lineHeight: 19, color: '#24324A' },
+  name: { fontFamily: font.serifItalic, fontSize: 15, lineHeight: 19, color: '#24324A' },
   row: { flexDirection: 'row', gap: space.sm, flexWrap: 'wrap', marginTop: space.sm },
   // HIG: at least 44 pt tall, the system's own artwork and wording
   apple: { width: '100%', height: 46 },
