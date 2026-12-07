@@ -21,9 +21,11 @@ export function useReduceMotion(): boolean {
  * An ink stamp (ÇATLADI / CRACKED, TUTTU / HELD, +1 BULGU) that drops from large and tilted onto whatever it sits
  * over, with a small overshoot. `tint` is the ink colour. Reduce motion: fades in at its resting angle.
  */
-export function InkStamp({ label, tint = color.stamp, delay = 0, rotate = -9, size = 22, style, onLanded, testID }: {
+export function InkStamp({ label, tint = color.stamp, delay = 0, rotate = -9, size = 22, style, onLanded, testID, maxFontSizeMultiplier }: {
   label: string; tint?: string; delay?: number; rotate?: number; size?: number; style?: StyleProp<ViewStyle>;
   onLanded?: () => void; testID?: string;
+  /** W34-P: a stamp is a drawn mark of a fixed size, not body text: how far the phone's text size may grow it */
+  maxFontSizeMultiplier?: number;
 }) {
   const reduce = useReduceMotion();
   const p = useSharedValue(0);
@@ -46,7 +48,7 @@ export function InkStamp({ label, tint = color.stamp, delay = 0, rotate = -9, si
     <Animated.View pointerEvents="none" style={[j.stamp, { borderColor: tint, paddingHorizontal: size * 0.6, paddingVertical: size * 0.22, borderWidth: Math.max(2, size / 8) }, st, style]} accessibilityLabel={label} testID={testID}>
       {/* W18-J: the ink takes on the paper as it lands, a faint bleed around the frame */}
       <InkBleed tint={tint} delay={delay + (reduce ? 0 : 200)} radius={Math.max(4, size / 5)} />
-      <Text style={[j.stampText, { color: tint, fontSize: size, letterSpacing: size * 0.16 }]} numberOfLines={1}>{label}</Text>
+      <Text style={[j.stampText, { color: tint, fontSize: size, letterSpacing: size * 0.16 }]} numberOfLines={1} maxFontSizeMultiplier={maxFontSizeMultiplier}>{label}</Text>
     </Animated.View>
   );
 }

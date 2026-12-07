@@ -226,7 +226,8 @@ export const firstWatch: CaseDefinition = {
       topics: [
         {
           id: 't-night', label: L('Her night', 'O gece', 'Ihre Nacht'),
-          keywords: [['where', 'night', 'home', 'came', 'back', 'glasses', 'nerede', 'gece', 'evde', 'geldi', 'gözlük']],
+          keywords: [['where', 'night', 'home', 'came', 'back', 'glasses', 'nerede', 'gece', 'evde', 'geldi', 'gözlük', 'dön', 'gelmiş',
+            'nacht', 'zuhause', 'hause', 'zurück', 'brille', 'gekommen', 'wo waren']],
           description: 'Where Ada was during the night and why she came back.',
           tiers: [
             {
@@ -288,7 +289,8 @@ export const firstWatch: CaseDefinition = {
         },
         {
           id: 't-key', label: L('The case key', 'Vitrin anahtarı', 'Der Vitrinenschlüssel'),
-          keywords: [['key', 'case', 'lock', 'open', 'anahtar', 'vitrin', 'kilit', 'açtı']],
+          keywords: [['key', 'case', 'lock', 'open', 'anahtar', 'vitrin', 'kilit', 'açtı', 'kilid', 'aç',
+            'schlüssel', 'vitrine', 'schloss', 'geöffnet', 'öffne', 'aufgeschlossen', 'aufgesperrt']],
           description: 'Who has keys to the chronometer case.',
           tiers: [
             {
@@ -357,7 +359,8 @@ export const firstWatch: CaseDefinition = {
       topics: [
         {
           id: 't-night', label: L('His night', 'O gece', 'Seine Nacht'),
-          keywords: [['night', 'round', 'visitor', 'came', 'anyone', 'who', 'gece', 'tur', 'ziyaretçi', 'geldi', 'kimse']],
+          keywords: [['night', 'round', 'visitor', 'came', 'anyone', 'who', 'gece', 'tur', 'ziyaretçi', 'geldi', 'kimse', 'ziyaret', 'gelen', 'nöbet',
+            'nacht', 'runde', 'rundgang', 'besuch', 'jemand', 'niemand', 'wer kam', 'gekommen', 'herein']],
           description: 'Nils’s rounds and who came in.',
           tiers: [{
             stance: 'truth', emotion: 'calm', statements: ['s-nils-visitor'],

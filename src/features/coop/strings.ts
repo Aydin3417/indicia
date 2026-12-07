@@ -146,6 +146,7 @@ const tr = {
   'coop.draft.timeline': 'Bu bir zaman çizelgesi: kartları çıkarım defterinde diz.',
   'coop.draft.blank': 'boşluk',
   'coop.draft.waiting': '{n} öneri',
+  'coop.draft.waiting_one': '1 öneri',
   'coop.finale.title': 'Ekipten gelenler',
   'coop.finale.suggests': '{name} öneriyor',
   'coop.finale.use': 'Bununla cevap ver',

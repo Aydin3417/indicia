@@ -133,7 +133,8 @@ export function WaxSeal({ on, glyph, label, delay, size = 76, seed = 3, onPress,
   const d = useMemo(() => waxPath(r, r, r * 0.92, seed), [r, seed]);
   const gid = `wax${seed}`;
   return (
-    <View style={st.sealCol} testID={testID} accessibilityLabel={`${label}: ${on ? '★' : '☆'}`}>
+    // W34-P: one element for screen readers (a plain View's label is skipped): the seal and its name read together
+    <View style={st.sealCol} testID={testID} accessible accessibilityRole="image" accessibilityLabel={`${label}: ${on ? '★' : '☆'}`}>
       <View style={{ width: size, height: size }}>
         {on ? <View style={[StyleSheet.absoluteFill, { borderRadius: r }]}><InkBleed tint={M.wax} delay={delay + (reduce ? 0 : 190)} radius={r} rest={0.12} /></View> : null}
         <Animated.View style={[StyleSheet.absoluteFill, anim]}>

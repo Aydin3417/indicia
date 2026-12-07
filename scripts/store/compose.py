@@ -1,6 +1,6 @@
 """Store-listing kit, step 2: compose the raw captures into store screenshots.
 
-    python scripts/store/compose.py            # every shot, EN + TR
+    python scripts/store/compose.py            # every shot, EN + TR + DE (DE: free-case shots only for now)
     python scripts/store/compose.py --lang tr  # one language
 
 Reads   docs/store/raw/<lang>/<shot>.png   (430x932 @3x captures from scripts/store/capture.ts)
@@ -63,6 +63,16 @@ HEADLINES = {
         "shelf":     {"hl": "Sekiz dava,\n*tek* gerçek.",     "sub": "Üçü baştan sona ücretsiz, beşi Plus'ta"},
         "dossier":   {"hl": "Rütbeni\n*kazan.*",             "sub": "Rütbe, yıldız ve nişanlar"},
     },
+    # W34-P: German (Sie, VOICE_GUIDE §8). No "shelf" yet: the Plus cases are still being translated, and capture.ts
+    # takes German shots of the free cases only (lie, board, finale)
+    "de": {
+        "lie":       {"hl": "Jede Lüge\nhinterlässt *Spuren.*", "sub": "Überführen Sie Lügner mitten im Verhör"},
+        "scene":     {"hl": "Suchen Sie\nim *Dunkeln.*",      "sub": "Taschenlampe, UV-Lampe, Pulver, Kamera"},
+        "board":     {"hl": "Ziehen Sie\njeden *Faden.*",     "sub": "Die Tafel wächst, während Sie ermitteln"},
+        "deduction": {"hl": "Kein Bauchgefühl.\nNur *Beweise.*", "sub": "Der Fall bestätigt, was Sie ablegen"},
+        "finale":    {"hl": "Nennen Sie\nden *Täter.*",       "sub": "Klagen Sie an. Beweisen Sie es, Runde für Runde"},
+        "dossier":   {"hl": "Steigen Sie\nim *Dienstgrad.*",  "sub": "Dienstgrade, Sterne und Belobigungen"},
+    },
 }
 
 
@@ -96,9 +106,9 @@ def check_headlines():
 
 
 # the Play feature graphic (1024x500): key art, wordmark, one line
-FEATURE = {"en": "Every lie leaves a *mark.*", "tr": "Yalanı *yüzüne* vur."}
+FEATURE = {"en": "Every lie leaves a *mark.*", "tr": "Yalanı *yüzüne* vur.", "de": "Jede Lüge hinterlässt *Spuren.*"}
 # one quiet mono line under it: what the game is, in numbers that the catalogue backs (3 free + 5 Plus)
-FEATURE_SUB = {"en": "8 cases · 3 free to the end", "tr": "8 dava · 3'ü baştan sona ücretsiz"}
+FEATURE_SUB = {"en": "8 cases · 3 free to the end", "tr": "8 dava · 3'ü baştan sona ücretsiz", "de": "9 Fälle · 3 bis zum Ende kostenlos"}
 
 
 def feature_graphic(lang: str) -> Image.Image:
@@ -236,7 +246,7 @@ def phone(shot: Image.Image, width: int) -> tuple[Image.Image, Image.Image]:
     return body, shadow
 
 
-def compose(lang: str, shot: str, idx: int, W: int, H: int, layout: dict) -> Image.Image:
+def compose(lang: str, shot: str, idx: int, W: int, H: int, layout: dict, total: int = len(SHOTS)) -> Image.Image:
     raw = Image.open(os.path.join(RAW, lang, f"{shot}.png")).convert("RGB")
     if shot in LIFT:  # a curves lift so a dark room still reads at thumbnail size (tone only, nothing added)
         g = LIFT[shot]
@@ -250,7 +260,7 @@ def compose(lang: str, shot: str, idx: int, W: int, H: int, layout: dict) -> Ima
         y += int(layout["mark"] * 1.6)
     else:
         f = font(F_MONO, layout["eyebrow"])
-        eb = f"{idx + 1:02d} / {len(SHOTS):02d}"
+        eb = f"{idx + 1:02d} / {total:02d}"
         d.text((cx - d.textlength(eb, font=f) / 2, y), eb, font=f, fill=DIM)
         y += int(layout["eyebrow"] * 2.2)
     h = HEADLINES[lang][shot]
@@ -298,10 +308,10 @@ def sheet(paths: list[str], dest: str):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--lang", choices=["en", "tr"])
+    ap.add_argument("--lang", choices=["en", "tr", "de"])
     a = ap.parse_args()
     check_headlines()
-    for lang in [a.lang] if a.lang else ["en", "tr"]:
+    for lang in [a.lang] if a.lang else ["en", "tr", "de"]:
         made = []
         fg = feature_graphic(lang)
         os.makedirs(os.path.join(OUT, lang, "play"), exist_ok=True)
@@ -311,11 +321,14 @@ def main():
         for kind, L in LAYOUTS.items():
             d = os.path.join(OUT, lang, kind)
             os.makedirs(d, exist_ok=True)
-            for i, shot in enumerate(SHOTS):
-                if not os.path.exists(os.path.join(RAW, lang, f"{shot}.png")):
-                    print(f"  skip {lang}/{shot}: no capture, skipped")
-                    continue
-                img = compose(lang, shot, i, *L["size"], L)
+            # numbered (file name and "02 / 03" eyebrow) by the shots this language has, so a language with fewer
+            # captures (DE: free cases only for now) still reads 01, 02, 03 in order
+            present = [x for x in SHOTS if os.path.exists(os.path.join(RAW, lang, f"{x}.png"))]
+            for x in SHOTS:
+                if x not in present:
+                    print(f"  skip {lang}/{x}: no capture, skipped")
+            for i, shot in enumerate(present):
+                img = compose(lang, shot, i, *L["size"], L, total=len(present))
                 # JPEG (both stores take it; RGB, no alpha) keeps the kit small enough to live in git
                 p = os.path.join(d, f"{i + 1:02d}-{shot}.jpg")
                 img.save(p, quality=92, optimize=True, progressive=True, subsampling=0)

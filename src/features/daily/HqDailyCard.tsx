@@ -49,6 +49,8 @@ export function HqDailyCard({ compact, first, daily }: { compact?: boolean; firs
   const view = got.view;
 
   const st = view.play.status;
+  // W25-D: what is new on the desk today, as the date stamp the office put on it
+  const stamped = st === 'unopened' && !compact;
   const label = st === 'solved' ? t('daily.hq.solved') : st === 'failed' ? t('daily.hq.failed')
     : st === 'unopened' ? t('daily.hq.unopened') : t('daily.hq.open');
   // inks that read on manila
@@ -75,7 +77,12 @@ export function HqDailyCard({ compact, first, daily }: { compact?: boolean; firs
       <View style={s.row}>
         <EvidenceTag label={`#${view.number}`} tone="paper" tilt={-8} string={!compact} style={{ marginLeft: 2 }} />
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Typed size={9.5} caps red numberOfLines={1}>{t('daily.hq.title')}</Typed>
+          {/* W34-P: the NEW stamp sits in the eyebrow's row, after it, so a long eyebrow (TR, large text) wraps beside
+              the stamp instead of running under it */}
+          <View style={s.eyebrowRow}>
+            <Typed size={9.5} caps red numberOfLines={stamped ? 2 : 1} style={{ flexShrink: 1 }}>{t('daily.hq.title')}</Typed>
+            {stamped ? <RubberStamp label={t('daily.hq.new')} tone="red" size="sm" rotate={9} style={s.new} /> : null}
+          </View>
           <Text style={s.title} numberOfLines={2}>{view.case.title}</Text>
           <View style={s.meta}>
             <View style={[s.dot, { backgroundColor: tint }]} />
@@ -89,8 +96,6 @@ export function HqDailyCard({ compact, first, daily }: { compact?: boolean; firs
           {!compact && view.week && view.streak.played > 0 ? <View style={{ marginTop: space.sm }}><WeekStrip week={view.week} compact onPaper /></View> : null}
         </View>
       </View>
-      {/* W25-D: what is new on the desk today, as the date stamp the office put on it */}
-      {st === 'unopened' && !compact ? <RubberStamp label={t('daily.hq.new')} tone="red" size="sm" rotate={9} style={s.new} /> : null}
     </PaperSlip>
   );
 }
@@ -100,5 +105,6 @@ const s = StyleSheet.create({
   title: { fontFamily: font.serifBold, fontSize: 19, lineHeight: 23, color: material.typed, marginTop: 1 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3, flexWrap: 'wrap' },
   dot: { width: 6, height: 6, borderRadius: 3 },
-  new: { position: 'absolute', top: 8, right: 10 },
+  eyebrowRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  new: { marginLeft: 'auto', marginTop: -2, marginRight: 2, flexShrink: 0 },
 });

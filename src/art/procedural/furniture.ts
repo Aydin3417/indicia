@@ -3,7 +3,7 @@
 // warm lamp; wall-hung things face-on. Each drawer stays inside its rectangle (plan units 1000 × 820) and keeps its
 // element count small (a plate has a budget, procedural.test.ts).
 import { INK, n } from './svg';
-import { C, O, P, R, chair, f, framed, glow, level, papers, rx, shadow, st, type B, type Ctx } from './objects';
+import { C, O, P, R, chair, f, framed, glow, level, papers, rx, shadow, st, type B, type Ctx } from './kit';
 
 const leather = '#3B2F27';
 const leatherHi = '#5C4838';
