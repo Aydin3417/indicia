@@ -73,7 +73,11 @@ const en = {
   // W37-D1/D2: spent cards in the hand; partial confirmation and the next miss's cost
   'deduction.spent': 'used',
   'deduction.holds': '{right} of {of} hold',
-  'deduction.holdsBody': 'The rest doesn’t. Change what doesn’t hold and file again.',
+  // W38-F: proper number: one wrong blank, several, or none holding
+  'deduction.holds.one': '1 of {of} holds',
+  'deduction.holdsBody': 'The other {n} don’t. Change what doesn’t hold and file again.',
+  'deduction.holdsBody.one': 'One doesn’t. Find it, change it and file again.',
+  'deduction.holdsBody.none': 'Start over: none of them holds.',
   'deduction.heldLast': 'last time {right} of {of} held',
   'deduction.nextMiss': 'Next miss on this question: −{cost}',
 };
@@ -148,7 +152,10 @@ const tr: Record<keyof typeof en, string> = {
   'deduction.tableHint': 'Kartı geri alır, yeniden seçersin',
   'deduction.spent': 'kullanıldı',
   'deduction.holds': '{of} boşluktan {right} tanesi tutuyor',
-  'deduction.holdsBody': 'Gerisi tutmuyor. Tutmayanı değiştir, yeniden dosyala.',
+  'deduction.holds.one': '{of} boşluktan biri tutuyor',
+  'deduction.holdsBody': 'Kalan {n} tanesi tutmuyor. Tutmayanları değiştir, yeniden dosyala.',
+  'deduction.holdsBody.one': 'Biri tutmuyor. Onu bul, değiştir, yeniden dosyala.',
+  'deduction.holdsBody.none': 'Baştan düşün: hiçbiri tutmuyor.',
   'deduction.heldLast': 'son seferde {of} boşluktan {right} tanesi tuttu',
   'deduction.nextMiss': 'Bu soruda bir sonraki yanlış: −{cost}',
 };
@@ -223,7 +230,10 @@ const de: Record<keyof typeof en, string> = {
   'deduction.tableHint': 'Nimmt die Karte zurück, damit Sie neu wählen können',
   'deduction.spent': 'verwendet',
   'deduction.holds': '{right} von {of} halten',
-  'deduction.holdsBody': 'Der Rest nicht. Ändern Sie, was nicht hält, und legen Sie es erneut vor.',
+  'deduction.holds.one': '1 von {of} hält',
+  'deduction.holdsBody': 'Die anderen {n} nicht. Ändern Sie, was nicht hält, und legen Sie es erneut vor.',
+  'deduction.holdsBody.one': 'Eine hält nicht. Finden und ändern Sie sie, dann legen Sie es erneut vor.',
+  'deduction.holdsBody.none': 'Noch einmal von vorn: keine hält.',
   'deduction.heldLast': 'zuletzt hielten {right} von {of}',
   'deduction.nextMiss': 'Nächster Fehlversuch bei dieser Frage: −{cost}',
 };

@@ -834,7 +834,9 @@ export function toneOf(tone: AskTone | undefined, cls: Classification): AskTone 
  * A free-text question, already classified (keywords or AI) into topic ids by the caller. W37-A (A3c): the tone
  * matters. Firm: +FIRM_STRESS, and a firm question that reaches nothing (or only repeats) costs a patience pip, as a
  * wrong present does (the last one ends the interview for the day). Gentle: once a day, a pip back when one is
- * missing; no stress. The minutes are the same, and a tone never opens a locked topic.
+ * missing; no stress. A tone never opens a locked topic. W38-F: a chosen firm question always costs its minutes (a
+ * plain or gentle one that reaches nothing stays free), and the stress of a firm question that gets nothing new counts
+ * once per suspect per day (`braced` after that), so pressure is a choice with a price, not a free way to Breaking.
  */
 export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classification, asked?: AskTone): V2Event {
   const { v2, s } = need(ctx);
@@ -844,21 +846,36 @@ export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classificati
   // wave 10 (gameplay review §8): a question that reaches no topic costs nothing — offline the keyword matcher often
   // misses an on-topic question, and the player must not pay for the engine's deafness. Check first, charge later.
   const ss = ctx.st.suspects[suspectId];
-  const hits = cls.topicIds.some((id) => {
-    const topic = suspect.topics.find((t) => t.id === id);
-    return !!topic && ((ss.tiers[topic.id] ?? -1) >= 0 || topicAvailable(ctx, suspect, topic));
-  });
-  const cost = hits ? spend(ctx, v2, s, costsOf(v2).freeQuestion) : 0;
+  // what the question will reach, in the order the loop below walks it: a new topic, a repeat, or nothing
+  const reach = ((): 'open' | 'repeat' | 'none' => {
+    for (const id of cls.topicIds) {
+      const topic = suspect.topics.find((t) => t.id === id);
+      if (!topic) continue;
+      if ((ss.tiers[topic.id] ?? -1) >= 0) return 'repeat';
+      if (topicAvailable(ctx, suspect, topic)) return 'open';
+    }
+    return 'none';
+  })();
+  // W38-F: pressing hard is a deliberate act, so a firm tone the player chose costs the question's minutes even when
+  // it reaches nothing (before, a firm miss was free and a suspect could be pushed to Breaking for pips alone)
+  const cost = reach !== 'none' || asked === 'firm' ? spend(ctx, v2, s, costsOf(v2).freeQuestion) : 0;
   const tone = toneOf(asked, cls);
   log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'ask', text, actorId: ctx.actorId });
   let patienceDelta = 0;
-  if (tone === 'firm') ss.stress = clamp(ss.stress + FIRM_STRESS);
+  // W38-F: a firm question that gets nothing new (no topic reached, or only a repeat) rattles a suspect once a day;
+  // after that they have braced for it. A firm question that opens a topic always counts.
+  let braced = false;
+  if (tone === 'firm') {
+    if (reach === 'open') ss.stress = clamp(ss.stress + FIRM_STRESS);
+    else if (iv.firmMissDay !== s.day) { ss.stress = clamp(ss.stress + FIRM_STRESS); iv.firmMissDay = s.day; }
+    else braced = true;
+  }
   if (tone === 'gentle' && iv.patience < patienceOf(suspect) && iv.gentleDay !== s.day) {
     iv.patience += 1;
     iv.gentleDay = s.day;
     patienceDelta = 1;
   }
-  const extra = (): Partial<V2Event> => ({ tone, patience: iv.patience, ...(patienceDelta ? { patienceDelta } : {}) });
+  const extra = (): Partial<V2Event> => ({ tone, patience: iv.patience, ...(patienceDelta ? { patienceDelta } : {}), ...(braced ? { braced: true as const } : {}) });
   /** a firm question that got nowhere: one pip; the last one shuts the door for today */
   // W37-QA: only a firm tone the player chose ("Press hard", with its risk spelled out) costs a pip. A client that sends
   // no tone (an older build) never offered that choice, so a shouty question it sends adds stress but no pip loss.
@@ -894,7 +911,7 @@ export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classificati
   }
   const n = s.log.length;
   log(s, { suspectId, from: 'suspect', ref: { k: 'deflect', n }, outcome: 'deflect' });
-  return firmMiss({ kind: 'ask', ok: true, cost, outcome: 'deflect', message: sys('ask_free', ctx.locale), line: spoken(ctx, suspect, tx(suspect.deflections[n % suspect.deflections.length], ctx.locale), 'guarded') });
+  return firmMiss({ kind: 'ask', ok: true, cost, outcome: 'deflect', message: sys(cost > 0 ? 'ask_firm_miss' : 'ask_free', ctx.locale), line: spoken(ctx, suspect, tx(suspect.deflections[n % suspect.deflections.length], ctx.locale), 'guarded') });
 }
 
 // ───────────────────────────────────────────── deductions
@@ -1029,7 +1046,7 @@ export function deduce(ctx: Ctx, deductionId: string, filing: DeductionFiling): 
     const nudge = rec.nudge ? ` ${nudgeText(d, rec.nudge, ctx.locale)}` : '';
     // (a nudge that already says "the rest holds" is not repeated with a count)
     const single = rec.nudge?.kind === 'blank' && rec.nudge.single;
-    const held = holds && !single ? ` ${sys('deduction_holds', ctx.locale, holds.right, holds.of)}` : '';
+    const held = holds && !single ? ` ${sys(holds.right === 1 ? 'deduction_holds_one' : 'deduction_holds', ctx.locale, holds.right, holds.of)}` : '';
     return { kind: 'deduce', ok: true, cost, outcome: 'wrong', message: `${sys('deduction_wrong', ctx.locale)}${held}${nudge}`, ...(holds ? { holds } : {}) };
   }
   rec.confirmed = true;

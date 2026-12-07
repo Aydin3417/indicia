@@ -21,7 +21,9 @@ export const kaigataV2Layer: CaseV2 = {
     dayStart: '09:00',
     labSlots: 2,
     // raising a topic is a question too (as in the other full cases)
-    costs: { openTopic: 5, closeUp: 25 },
+    // W38-F: close-ups at the common 20 (was 25): the ideal path 57 % of the budget, inside the advanced band (≤ 63 %);
+    // the day still ends at half past four, when the prosecutor signs
+    costs: { openTopic: 5 },
     startLocationId: null,
     availability: {
       oda: [

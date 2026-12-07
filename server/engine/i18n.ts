@@ -166,6 +166,7 @@ const S = {
   collect_nothing: { en: 'Nothing useful in that line.', tr: 'O satırda işe yarar bir şey yok.' },
   caught_note: { en: 'Caught in a lie — it is on record for the confrontation. No time lost.', tr: 'Yalanı yakalandı — yüzleşme için kayda geçti. Vakit kaybetmedin.' },
   ask_free: { en: 'Nothing in that question they could take up. It cost no time; raise a topic or ask about something you hold.', tr: 'Bu soruda tutunacakları bir şey yoktu. Vakit harcamadın; bir konu aç ya da elindeki bir şeyi sor.' },
+  ask_firm_miss: { en: 'Nothing in that question they could take up, and pressing it took the time all the same. Raise a topic or put something you hold to them.', tr: 'Bu soruda tutunacakları bir şey yoktu; üstüne gitmek yine de vakit yedi. Bir konu aç ya da elindeki bir şeyi önüne koy.' },
   charge_too_soon: { en: 'The prosecutor will not hear a name with nothing behind it. Confirm at least one deduction first.', tr: 'Savcı arkasında hiçbir şey olmayan bir ismi dinlemez. Önce en az bir çıkarımı doğrula.' },
   charge_repeat: { en: 'The prosecutor has already thrown that charge out.', tr: 'Savcı bu suçlamayı zaten reddetti.' },
   // {1} = the real cost (durationText): "2 hours", "1 hour 45 minutes" / "2 saat", "1 saat 45 dakika"
@@ -193,6 +194,7 @@ const S = {
   probe_near_dust: { en: 'The powder picks up something faint close by. Not quite here.', tr: 'Toz yakınlarda belli belirsiz bir iz yakalıyor. Tam burası değil.' },
   // A5, a wrong filing of a sentence with three or more blanks: how many hold ({0} right of {1})
   deduction_holds: { en: '{0} of {1} blanks hold.', tr: '{1} boşluktan {0} tanesi tutuyor.' },
+  deduction_holds_one: { en: '1 of {1} blanks holds.', tr: '{1} boşluktan biri tutuyor.' },
   // A8, the file reopened from this morning after a weak or wrongful close
   rewound: { en: 'The file is open again, as it stood this morning. The Proof star is out of reach this time.', tr: 'Dosya bu sabahki hâliyle yeniden açık. Bu sefer Kanıt yıldızı yok.' },
   no_rewind: { en: 'This file cannot be reopened.', tr: 'Bu dosya yeniden açılamaz.' },

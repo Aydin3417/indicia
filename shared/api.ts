@@ -972,6 +972,8 @@ export interface V2Event {
   tone?: AskTone;
   /** W37-A0 (A3, B3): press: the press yielded the claim's authored slip (line, facts and evidence as usual) */
   slip?: true;
+  /** W38-F: ask: a firm question that got nothing new added no stress, since this suspect already took one today */
+  braced?: true;
 }
 
 export interface V2Response {

@@ -80,9 +80,9 @@ test('a wrong deduction costs 15 the first time, 30 after; filling with somethin
 
 test('the day has a hard limit; ending it forfeits the rest and opens the next morning', () => {
   const { s, ctx } = game();
-  s.minute = 470;
+  s.minute = kessler.v2!.clock.minutesPerDay - 10;
   assert.equal(reason(() => A.travel(ctx(), 'loc-office')), 'no_time');
-  assert.equal(s.minute, 470);
+  assert.equal(s.minute, kessler.v2!.clock.minutesPerDay - 10);
   A.endDay(ctx());
   assert.equal(s.day, 2);
   assert.equal(s.minute, 0);
@@ -458,7 +458,7 @@ test('validator rejects an ideal path that uses more than 65% of the budget', ()
     path.splice(path.findIndex((x) => x.do === 'finale'), 0, ...pad(13)); // wave 10: day 3 now carries 50 minutes of its own
   });
   assert.deepEqual(errs.filter((e) => !e.startsWith('idealPath uses')), []);
-  assert.ok(errs.some((e) => /idealPath uses \d+ of 1440 minutes \(\d+% > 65%\)/.test(e)), errs.join('\n'));
+  assert.ok(errs.some((e) => /idealPath uses \d+ of \d+ minutes \(\d+% > 65%\)/.test(e)), errs.join('\n'));
 });
 
 test('validator rejects missing translations unless the case is a draft', () => {

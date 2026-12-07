@@ -210,7 +210,7 @@ test('co-op: own clocks, one notebook, version bumps, localised activity, lead-o
   // wave 5: each investigator has their own clock; the team's spend adds up
   assert.equal(hostView.clock.spent, 50, 'the team spent 50 minutes');
   assert.equal(hostView.clock.minute, 0, 'the host has not moved');
-  assert.equal(hostView.clock.budget?.perPlayer, 290, 'two investigators: 290 minutes each');
+  assert.equal(hostView.clock.budget?.perPlayer, 315, 'two investigators: 315 minutes each (W38-F: 525-minute days)');
   assert.equal(hostView.team?.members.find((m) => m.name === 'Demir')?.timeLabel, '08:50');
   assert.ok(hostView.notebook.evidence.some((e) => e.id === 'ev-body'), 'what one finds, all hold');
   assert.ok(hostView.room!.activity.some((a) => a.actor === 'Demir' && a.text.includes('inceledi')), JSON.stringify(hostView.room!.activity));

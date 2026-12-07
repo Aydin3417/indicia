@@ -18,6 +18,8 @@ type Persisted = {
   drafts: Record<string, Draft>;
   /** sessions whose finale introduction (the prosecutor's paragraph) the player has read */
   introRead: string[];
+  /** W38-F: "Because of last night" cards the player set aside (`morningKey`), so a reload does not bring them back */
+  noted?: string[];
 };
 
 interface SessionMemory extends Persisted {
@@ -26,12 +28,15 @@ interface SessionMemory extends Persisted {
   saveDraft: (sessionId: string, deductionId: string, d: Omit<Draft, 'at'>) => void;
   clearDraft: (sessionId: string, deductionId: string) => void;
   markIntroRead: (sessionId: string) => void;
+  markNoted: (key: string) => void;
 }
 
 const KEY = 'indicia.session.v1';
 const MAX_DRAFTS = 40;
 const MAX_SESSIONS = 40;
 export const draftKey = (sessionId: string, deductionId: string) => `${sessionId}/${deductionId}`;
+/** W38-F: one morning card: the session, the night it followed and the fork, so a later night's card still shows */
+export const morningKey = (sessionId: string, day: number, forkId: string) => `${sessionId}/${day}/${forkId}`;
 
 let hydrating: Promise<void> | null = null;
 let timer: ReturnType<typeof setTimeout> | null = null;
@@ -42,14 +47,15 @@ export const useSessionMemory = create<SessionMemory>((set, get) => {
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       timer = null;
-      const { drafts, introRead } = get();
-      AsyncStorage.setItem(KEY, JSON.stringify({ drafts, introRead })).catch(() => undefined);
+      const { drafts, introRead, noted } = get();
+      AsyncStorage.setItem(KEY, JSON.stringify({ drafts, introRead, noted })).catch(() => undefined);
     }, 250);
   };
   return {
     ready: false,
     drafts: {},
     introRead: [],
+    noted: [],
     hydrate: () => {
       hydrating ??= (async () => {
         try {
@@ -60,6 +66,7 @@ export const useSessionMemory = create<SessionMemory>((set, get) => {
             set({
               drafts: { ...(data.drafts && typeof data.drafts === 'object' ? data.drafts : {}), ...get().drafts },
               introRead: [...new Set([...(Array.isArray(data.introRead) ? data.introRead : []), ...get().introRead])],
+              noted: [...new Set([...(Array.isArray(data.noted) ? data.noted : []), ...(get().noted ?? [])])].slice(-MAX_SESSIONS),
             });
           }
         } catch {
@@ -88,6 +95,12 @@ export const useSessionMemory = create<SessionMemory>((set, get) => {
     markIntroRead: (sessionId) => {
       if (get().introRead.includes(sessionId)) return;
       set({ introRead: [...get().introRead.slice(-(MAX_SESSIONS - 1)), sessionId] });
+      save();
+    },
+    markNoted: (key) => {
+      const cur = get().noted ?? [];
+      if (cur.includes(key)) return;
+      set({ noted: [...cur.slice(-(MAX_SESSIONS - 1)), key] });
       save();
     },
   };

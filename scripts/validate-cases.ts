@@ -22,13 +22,20 @@ for (const def of ALL_CASES) {
   if (errs.length) failed = true;
 }
 
-// W37-C (C7): the difficulty curve, a report (not a gate): the ideal path's share of the budget against its band
-console.log('\n■ difficulty bands (report only)');
-for (const def of ALL_CASES) {
-  if (!def.v2) continue;
-  const b = difficultyBand(def);
-  const band = b.band ? [b.band.min !== undefined ? `≥ ${b.band.min * 100}%` : '', b.band.max !== undefined ? `≤ ${b.band.max * 100}%` : ''].filter(Boolean).join(' ') : 'no band';
-  console.log(`  ${b.inBand ? '✓' : '!'} ${def.id.padEnd(20)} ${b.difficulty.padEnd(12)} ideal ${Math.round(b.share * 100)}% (${band})`);
+// W37-C (C7): the difficulty curve: the ideal path's share of the budget against its band. W38-F: a gate (every case
+// was brought inside its band); the share is printed to one decimal so a case on the edge reads as such
+{
+  const out: string[] = [];
+  for (const def of ALL_CASES) {
+    if (!def.v2) continue;
+    const b = difficultyBand(def);
+    const band = b.band ? [b.band.min !== undefined ? `≥ ${b.band.min * 100}%` : '', b.band.max !== undefined ? `≤ ${b.band.max * 100}%` : ''].filter(Boolean).join(' ') : 'no band';
+    out.push(`  ${b.inBand ? '✓' : '✗'} ${def.id.padEnd(20)} ${b.difficulty.padEnd(12)} ideal ${(b.share * 100).toFixed(1)}% (${band})`);
+    if (!b.inBand) failed = true;
+  }
+  const bad = out.some((l) => l.startsWith('  ✗'));
+  console.log(`\n■ difficulty bands — ${bad ? 'INVALID' : 'VALID'}`);
+  for (const l of out) console.log(l);
 }
 
 // wave 11: the daily cold cases (server/cold/)

@@ -133,7 +133,7 @@ function Line({ m, say, itemLabel, animate, open, coop, hooks, result }: {
     <Animated.View entering={answerEntering} style={[s.suspect, { borderLeftColor: tone }]}>
       {m.emotion ? <Text style={s.emotion}>{say(`interview.emotion.${m.emotion}` as never)}</Text> : null}
       {hasClaims ? <Answer m={m} hooks={hooks} say={say} /> : (
-        <Clamp text={m.text} style={s.suspectText} fontSize={17} more={say('interview.more')} less={say('interview.less')} selectable initiallyOpen={animate || open} />
+        <Clamp text={m.text} style={s.suspectText} fontSize={17} more={say('interview.more')} less={say('interview.less')} selectable initiallyOpen={animate || open} toggleAlign={slip ? 'right' : 'left'} />
       )}
       {slip ? <MarginNote label={say('interview.slip', { time: m.at.label })} tint={color.amber} animate={animate} delay={420} align="left" testID="interview-slip" /> : null}
     </Animated.View>

@@ -1,7 +1,7 @@
 // W37-D5: the morning after a chased night fork. A telegram slip on the desk: "Because of last night", the call that
 // was made, what it put in the notebook, and a way to whoever it changed (People, marked) or the item (its reader).
 // The rule is in ./morning.ts; nothing shows when the fork went to the morning team or granted nothing.
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { router } from 'expo-router';
@@ -12,17 +12,20 @@ import { useReduceMotion } from '../../feel/juice';
 import { color, font, space } from '../../theme/tokens';
 import { M, Slip, hand, typed } from '../desk/materials';
 import { morningAfter } from './morning';
+import { hydrateSessionMemory, morningKey, useSessionMemory } from '../../state/session';
 
-/** set aside this app run (per session and night), so "Noted" sticks while the player moves around the desk */
-const noted = new Set<string>();
 
 export function MorningAfterCard({ view }: { view: InvestigationView }) {
   const t = useT();
   const reduce = useReduceMotion();
   const m = morningAfter(view);
-  const key = m ? `${view.sessionId}:${m.forkId}` : '';
-  const [, bump] = useState(0);
-  if (!m || noted.has(key)) return null;
+  // W38-F: "Noted" is kept on the device per session and night (session memory), so a reload does not bring it back;
+  // nothing shows until the stored memory is read, so a set-aside card never flashes in
+  const key = m ? morningKey(view.sessionId, m.day, m.forkId) : '';
+  const ready = useSessionMemory((x) => x.ready);
+  const noted = useSessionMemory((x) => !!key && !!x.noted?.includes(key));
+  useEffect(() => { void hydrateSessionMemory(); }, []);
+  if (!m || !ready || noted) return null;
   const base = `/desk/${view.sessionId}`;
   return (
     <Animated.View entering={reduce ? undefined : FadeInDown.duration(320)} style={{ marginTop: space.lg }} testID="morning-after">
@@ -30,7 +33,7 @@ export function MorningAfterCard({ view }: { view: InvestigationView }) {
         <View style={s.head}>
           <Text style={s.headText}>{t('night.after.eyebrow')}</Text>
           <Pressable
-            onPress={() => { tap(); noted.add(key); bump((n) => n + 1); }}
+            onPress={() => { tap(); useSessionMemory.getState().markNoted(key); }}
             hitSlop={10}
             accessibilityRole="button"
             accessibilityLabel={t('night.after.notedA11y')}
