@@ -3,6 +3,8 @@
 // Contains the full truth. All people, places and companies are fictional. Content lives in ./kaigata/*; this file
 // assembles it.
 import type { CaseDefinition } from '../engine/types.ts';
+import { withDynamics } from './overlay.ts';
+import { kaigataDynamics } from './kaigata/dynamics.ts';
 import { briefing, KAIGATA_ID, meta, people, truth } from './kaigata/meta.ts';
 import { suspects } from './kaigata/suspects.ts';
 import { locations } from './kaigata/places.ts';
@@ -11,7 +13,7 @@ import { kaigataV2Layer } from './kaigata/v2.ts';
 
 export { KAIGATA_ID };
 
-export const kaigata: CaseDefinition = {
+export const kaigata: CaseDefinition = withDynamics({
   id: KAIGATA_ID,
   version: 1,
   meta,
@@ -27,4 +29,4 @@ export const kaigata: CaseDefinition = {
   accusation,
   hints,
   v2: kaigataV2Layer,
-};
+}, kaigataDynamics);

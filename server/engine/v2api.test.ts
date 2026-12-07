@@ -246,7 +246,8 @@ test('v1 endpoints are gone; the case list flags the tutorial and localises rank
     assert.equal((await call(HOST, method, url, method === 'POST' ? {} : undefined)).status, 404, url);
   }
   const cases = (await call<{ id: string; title: string; tutorial?: boolean }[]>(HOST, 'GET', '/cases')).json;
-  assert.equal(cases[0].title, 'The Kessler Workshop');
+  // W37-C (C7): the free path climbs: the tutorial, then First Snow, then the Kessler Workshop (Plus cases after)
+  assert.deepEqual(cases.slice(0, 3).map((c) => c.id), ['first-watch', 'nordbad-pier', 'kessler-workshop']);
   assert.deepEqual(cases.filter((c) => c.tutorial).map((c) => c.id), ['first-watch']);
   const tr = (await call<{ rank: string; nextRank?: { name: string; needed: number } }>(HOST, 'GET', '/me', undefined, 'tr')).json;
   assert.equal(tr.rank, 'Komiser Adayı');

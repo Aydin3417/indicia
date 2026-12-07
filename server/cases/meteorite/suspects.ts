@@ -247,7 +247,7 @@ export const simon: SuspectDef = {
       v2: { chips: ['f-mt-vote', 'f-mt-nosignificance', 'ev-mt-committee'] },
     },
   ],
-  v2: { patience: 3 },
+  v2: { patience: 4 },
 };
 
 export const nora: SuspectDef = {
@@ -404,7 +404,7 @@ export const nora: SuspectDef = {
       v2: { locked: true },
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 5 },
 };
 
 export const astrid: SuspectDef = {
@@ -678,7 +678,7 @@ export const konrad: SuspectDef = {
       v2: { chips: ['f-mt-firstfall', 'f-mt-press', 'ev-mt-slice', 'f-mt-lost-1974'] },
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 3 },
 };
 
-export const suspects: SuspectDef[] = [simon, nora, astrid, konrad];
+export const suspects: SuspectDef[] = [nora, astrid, konrad, simon];

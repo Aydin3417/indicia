@@ -6,7 +6,7 @@ import { L } from '../text.ts';
 export const evidence: CaseDefinition['evidence'] = [
   // ── held from the start
   {
-    id: 'ev-ruth', code: 'F-01', name: L('Statement: Ruth Ekdal, night baker', 'İfade: Ruth Ekdal, gece fırıncısı', 'Aussage: Ruth Ekdal, Nachtbäckerin'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-ruth', code: 'F-01', name: L('Statement: Ruth Ekdal, night baker', 'İfade: Ruth Ekdal, gece fırıncısı', 'Aussage: Ruth Ekdal, Nachtbäckerin'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Taken at the bakery, 03:20', 'Fırında alındı, 03:20', 'Aufgenommen in der Bäckerei, 03:20'), relatedPeople: ['p-ruth', 'oskar'],
     description: L('What the baker across the yard heard and saw.', 'Avlunun karşısındaki fırıncının duyduğu ve gördüğü.', 'Was die Bäckerin auf der anderen Hofseite gehört und gesehen hat.'),
     body: [
@@ -35,7 +35,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-agnes', code: 'F-02', name: L('Statement: Agnes Vos', 'İfade: Agnes Vos', 'Aussage: Agnes Vos'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-agnes', code: 'F-02', name: L('Statement: Agnes Vos', 'İfade: Agnes Vos', 'Aussage: Agnes Vos'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Taken at her flat in Vesterlund, 04:10', 'Vesterlund’daki evinde alındı, 04:10', 'Aufgenommen in ihrer Wohnung in Vesterlund, 04:10'), relatedPeople: ['p-agnes', 'selma', 'bram', 'oskar'],
     description: L('The owner, woken at three, on her studio and the people in it.', 'Saat üçte uyandırılan atölye sahibi; atölyesini ve oradaki insanları anlatıyor.', 'Die Inhaberin, um drei geweckt, über ihre Werkstatt und die Menschen darin.'),
     body: [
@@ -246,7 +246,7 @@ export const evidence: CaseDefinition['evidence'] = [
     ],
   },
   {
-    id: 'ev-teo', code: 'F-23', name: L('Statement: Teo Varela, doorman', 'İfade: Teo Varela, kapı görevlisi', 'Aussage: Teo Varela, Portier'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-teo', code: 'F-23', name: L('Statement: Teo Varela, doorman', 'İfade: Teo Varela, kapı görevlisi', 'Aussage: Teo Varela, Portier'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Taken before his flight', 'Uçuşundan önce alındı', 'Aufgenommen vor seinem Flug'), relatedPeople: ['p-teo', 'oskar'],
     description: L('The Harbour Club’s doorman on the last guests of the night.', 'Harbour Club’ın kapı görevlisi, gecenin son misafirlerini anlatıyor.', 'Der Portier des Harbour Club über die letzten Gäste der Nacht.'),
     body: [
@@ -279,7 +279,7 @@ export const evidence: CaseDefinition['evidence'] = [
     description: L('Kranz Antiques, Ostkai 31. On the back, in pencil: “23 pcs”.', 'Kranz Antika, Ostkai 31. Arkasında kurşun kalemle: “23 parça”.', 'Kranz Antiquitäten, Ostkai 31. Hinten mit Bleistift: „23 Stk.“'),
   },
   {
-    id: 'ev-kranz', code: 'F-26', name: L('Statement: Emil Kranz, dealer', 'İfade: antikacı Emil Kranz', 'Aussage: Emil Kranz, Händler'), kind: 'testimony', role: 'supporting', reliability: 'reliable',
+    id: 'ev-kranz', code: 'F-26', name: L('Statement: Emil Kranz, dealer', 'İfade: antikacı Emil Kranz', 'Aussage: Emil Kranz, Händler'), kind: 'testimony', role: 'supporting', reliability: 'unverified',
     foundAt: L('Kranz Antiques, Ostkai 31', 'Kranz Antika, Ostkai 31', 'Kranz Antiquitäten, Ostkai 31'), relatedPeople: ['p-kranz', 'bram'],
     description: L('The dealer on his late visitor, with his own door camera to back it.', 'Antikacı, gece gelen misafirini anlatıyor; arkasında kendi kapı kamerası var.', 'Der Händler über seinen späten Besuch, gedeckt von seiner eigenen Türkamera.'),
     body: [

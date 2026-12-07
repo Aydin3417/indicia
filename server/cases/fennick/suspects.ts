@@ -201,7 +201,7 @@ export const selma: SuspectDef = {
       v2: { locked: true },
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 3 },
 };
 
 export const bram: SuspectDef = {
@@ -750,7 +750,7 @@ export const oskar: SuspectDef = {
       v2: { chips: ['f-camera-cable', 'ev-dvr'] },
     },
   ],
-  v2: { patience: 3 },
+  v2: { patience: 4 },
 };
 
-export const suspects: SuspectDef[] = [selma, bram, oskar];
+export const suspects: SuspectDef[] = [selma, oskar, bram];

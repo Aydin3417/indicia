@@ -242,7 +242,7 @@ export const maren: SuspectDef = {
       }],
     },
   ],
-  v2: { patience: 3 },
+  v2: { patience: 4 },
 };
 
 export const aksel: SuspectDef = {
@@ -566,7 +566,7 @@ export const ida: SuspectDef = {
       v2: { locked: true },
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 5 },
 };
 
 export const henrik: SuspectDef = {
@@ -708,7 +708,7 @@ export const henrik: SuspectDef = {
       v2: { locked: true },
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 3 },
 };
 
-export const suspects: SuspectDef[] = [maren, aksel, ida, henrik];
+export const suspects: SuspectDef[] = [aksel, maren, ida, henrik];

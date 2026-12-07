@@ -11,6 +11,7 @@ import { runTeamPath } from './teamsim.ts';
 import { asPlayer, budgetFor } from './coop.ts';
 import * as T from './team.ts';
 import { breaksWith, lastTier, refutersOf } from './refute.ts';
+import { COMPOSURE_STEPS } from '../interrogation.ts';
 
 export interface V2Report {
   errors: string[];
@@ -50,6 +51,7 @@ export function contentTexts(def: CaseDefinition): { path: string; value: Text }
     const w = `suspect ${s.id}`;
     add(`${w}.occupation`, s.occupation); add(`${w}.relationship`, s.relationship); add(`${w}.publicProfile`, s.publicProfile);
     add(`${w}.claimedAlibi`, s.claimedAlibi); add(`${w}.opening`, s.opening);
+    s.v2?.openingIf?.forEach((o, i) => add(`${w}.openingIf[${i}]`, o.line));
     addAll(`${w}.deflections`, s.deflections); addAll(`${w}.dismissals`, s.dismissals); addAll(`${w}.resists`, s.resists); addAll(`${w}.pushback`, s.pushback); addAll(`${w}.shutdownLines`, s.shutdownLines);
     for (const t of s.topics) {
       add(`${w}/${t.id}.label`, t.label);
@@ -61,6 +63,7 @@ export function contentTexts(def: CaseDefinition): { path: string; value: Text }
           add(`claim ${c.id}.press.line`, c.press?.line);
           c.breaks?.forEach((br, j) => add(`claim ${c.id}.breaks[${j}].resist`, br.resist));
           add(`claim ${c.id}.caught`, c.caught);
+          add(`claim ${c.id}.slip.line`, c.slip?.line);
         }
       });
     }
@@ -138,7 +141,12 @@ const attempt = (fn: () => unknown): boolean => {
  * `team` (wave 5): a co-op team of that size instead — each scene is worked by a different investigator in turn
  * (so private sources land with different people), and whatever is held privately is read out when nothing else moves.
  */
-export function exhaustive(def: CaseDefinition, team?: number): { st: SessionState; rounds: number; spent: number; unpaidPresses: string[] } {
+export function exhaustive(
+  def: CaseDefinition,
+  team?: number,
+  /** W37-C: take these roads at the night forks (fork id → option id) instead of chasing the costliest */
+  opts?: { forks?: Record<string, string> },
+): { st: SessionState; rounds: number; spent: number; unpaidPresses: string[] } {
   const unpaidPresses: string[] = [];
   const players = team ? Array.from({ length: team }, (_, i) => `p${i + 1}`) : [];
   const st = team ? newSessionState(def, 'sim', 0, { id: 'p1', name: 'P1' }, 'coop') : freshState(def, true);
@@ -209,7 +217,8 @@ export function exhaustive(def: CaseDefinition, team?: number): { st: SessionSta
                   acted = true;
                   // every press that costs time must pay (PLAYTEST_V2 §7.2)
                   const paid = Object.keys(s.facts).length > facts || Object.keys(st.evidence).length > evidence || ss.tiers[t.id] > tier;
-                  if (ev && ev.cost > 0 && !paid) unpaidPresses.push(c.id);
+                  // W37-C: a slip may hand over a fact the player already holds (a second route): it pays in words
+                  if (ev && ev.cost > 0 && !paid && !ev.slip) unpaidPresses.push(c.id);
                   if (ev && ev.cost === 0 && paid) unpaidPresses.push(`${c.id} (paid but was free)`);
                 }
               }
@@ -228,7 +237,7 @@ export function exhaustive(def: CaseDefinition, team?: number): { st: SessionSta
     for (const n of v2.nightEvents ?? []) {
       if (!n.choice || forks.has(n.id) || !req(n.requires)) continue;
       forks.add(n.id);
-      const opt = [...n.choice.options].sort((a, b) => (b.minutes ?? 0) - (a.minutes ?? 0))[0];
+      const opt = n.choice.options.find((o) => o.id === opts?.forks?.[n.id]) ?? [...n.choice.options].sort((a, b) => (b.minutes ?? 0) - (a.minutes ?? 0))[0];
       A.applyForkOption(ctx(), n, opt);
     }
     // deductions
@@ -655,6 +664,8 @@ export function validateV2(def: CaseDefinition): V2Report {
     }
   }
 
+  errors.push(...dynamicsErrors(def));
+
   // finale
   const f = v2.finale;
   if (f.rounds.length < 4 || f.rounds.length > 5) errors.push(`finale: ${f.rounds.length} rounds (4–5 required)`);
@@ -716,7 +727,16 @@ export function validateV2(def: CaseDefinition): V2Report {
   // ── reachability: exhaustive player with unlimited time
   const ex = exhaustive(def);
   const xs = ex.st.v2!;
-  for (const fd of v2.facts) if (!(fd.id in xs.facts)) errors.push(`fact ${fd.id} has no reachable source`);
+  // W37-C: a world fact that only a night fork's other road grants is reached by choosing that road (the exhaustive
+  // player always chases), so it is checked by the fork rules instead
+  const forkOnly = forkOnlyFacts(def);
+  for (const fd of v2.facts) if (!(fd.id in xs.facts) && !forkOnly.has(fd.id)) errors.push(`fact ${fd.id} has no reachable source`);
+  // W37-C: a slip sits on a claim the player can hear
+  for (const [id, ref] of ix.claims) {
+    if (!ref.claim.slip) continue;
+    const cur = ex.st.suspects[ref.suspect.id].tiers[ref.topic.id] ?? -1;
+    if (cur < ref.tier) errors.push(`claim ${id}: its slip sits on a claim that is never heard`);
+  }
   for (const d of v2.deductions) if (!xs.deductions[d.id]?.confirmed) errors.push(`deduction ${d.id} is unsolvable (prerequisites or accepted fills unreachable)`);
   const reach = (a: string) => a in xs.facts || a in ex.st.evidence || !!xs.deductions[a]?.confirmed;
   for (const r of f.rounds) {
@@ -824,4 +844,160 @@ export function validateV2(def: CaseDefinition): V2Report {
       ...(nr?.firstWin ? { newcomerFirstWinMinute: nr.firstWin.minute, newcomerFirstWinReal: nr.firstWin.realMinutes, newcomerDay1Confirmed: nr.day1Confirmed } : {}),
     },
   };
+}
+
+// ───────────────────────────────────────────── W37-C: slips, night consequences, difficulty bands
+
+const STAGES = ['composed', 'uneasy', 'strained', 'breaking'] as const;
+type Stage = (typeof STAGES)[number];
+const stageOf = (stress: number): number => COMPOSURE_STEPS.filter((x) => stress >= x).length;
+
+/** Every place a fact can come from (slips listed as `slip:<claim>`), for the "second route" rule. */
+export function factSources(def: CaseDefinition): Map<string, Set<string>> {
+  const v2 = def.v2!;
+  const sources = new Map<string, Set<string>>();
+  const src = (id: string, from: string) => { const set = sources.get(id) ?? new Set<string>(); set.add(from); sources.set(id, set); };
+  for (const f of def.briefing.startingFacts ?? []) src(f, 'start');
+  for (const sc of v2.scenes) for (const z of sc.zones) {
+    z.facts?.forEach((f) => src(f, `scene:${z.id}`));
+    for (const d of z.details) d.facts?.forEach((f) => src(f, `scene:${z.id}/${d.id}`));
+  }
+  for (const e of def.evidence) e.body?.forEach((line) => markedFacts(tx(line, 'en')).forEach((f) => src(f, `document:${e.id}`)));
+  for (const a of def.analyses) a.v2?.facts?.forEach((f) => src(f, `lab:${a.id}`));
+  for (const d of v2.deductions) for (const e of d.effects ?? []) if (e.type === 'grant') e.facts?.forEach((f) => src(f, `deduction:${d.id}`));
+  for (const n of v2.nightEvents ?? []) {
+    n.grants?.facts?.forEach((f) => src(f, `night:${n.id}`));
+    for (const o of n.choice?.options ?? []) o.grants?.facts?.forEach((f) => src(f, `fork:${n.id}/${o.id}`));
+  }
+  for (const s of def.suspects) for (const t of s.topics) t.tiers.forEach((_tier, i) => {
+    for (const c of claimsOf(s, t, i)) {
+      c.facts?.forEach((f) => src(f, `claim:${c.id}`));
+      c.press?.facts?.forEach((f) => src(f, `press:${c.id}`));
+      c.slip?.facts?.forEach((f) => src(f, `slip:${c.id}`));
+    }
+  });
+  return sources;
+}
+
+/** Facts granted only by night-fork options (the exhaustive player chases one road, so it never sees the other's). */
+export function forkOnlyFacts(def: CaseDefinition): Set<string> {
+  const out = new Set<string>();
+  for (const [id, from] of factSources(def)) if ([...from].every((x) => x.startsWith('fork:'))) out.add(id);
+  return out;
+}
+
+/** The highest composure stage a suspect can reach through breaks that leave the claim at `topicId` tier `tier` heard. */
+export function reachableStage(def: CaseDefinition, suspectId: string, topicId: string, tier: number): Stage {
+  const s = def.suspects.find((x) => x.id === suspectId)!;
+  let breaks = 0;
+  for (const t of s.topics) {
+    if (t.id === 't-confession') continue;
+    t.tiers.forEach((_x, i) => {
+      if (t.id === topicId && i >= tier) return;
+      for (const c of claimsOf(s, t, i)) if (c.breaks?.length) breaks++;
+    });
+  }
+  // every break moves the suspect at least one stage (v2/actions.ts reachTier)
+  return STAGES[Math.min(STAGES.length - 1, stageOf(s.baseline.stress) + breaks)];
+}
+
+/**
+ * W37-C (C4, C5): slips, conditional openings and the night's consequences.
+ *  - A slip names existing facts/evidence; its fact always has another source (a slip is a second route, never the
+ *    only one); its stage is reachable through that suspect's breaks while the claim is still heard; a full case has
+ *    one slip on the culprit (strained or breaking) and one on an innocent (uneasy or strained).
+ *  - An opening references what exists, moves patience by at most 2 and is never empty.
+ *  - Each option of a fork grants a world fact of its own (the options differ in more than minutes and lab), and the
+ *    road that costs the morning changes the world: one of its own facts is read by an opening or a topic.
+ */
+export function dynamicsErrors(def: CaseDefinition): string[] {
+  const v2 = def.v2!;
+  const errors: string[] = [];
+  const factIds = new Set(v2.facts.map((f) => f.id));
+  const evIds = new Set(def.evidence.map((e) => e.id));
+  const sources = factSources(def);
+  const killer = def.truth.killerId;
+  const slips: { suspect: string; at: Stage }[] = [];
+  for (const s of def.suspects) for (const t of s.topics) t.tiers.forEach((_x, i) => {
+    for (const c of claimsOf(s, t, i)) {
+      const sl = c.slip;
+      if (!sl) continue;
+      const w = `claim ${c.id}.slip`;
+      slips.push({ suspect: s.id, at: sl.at });
+      if (!(['uneasy', 'strained', 'breaking'] as string[]).includes(sl.at)) errors.push(`${w}: "at" must be uneasy, strained or breaking`);
+      if (t.id === 't-confession') errors.push(`${w}: a slip cannot sit on the confession`);
+      if ((sl.facts?.length ?? 0) > 1) errors.push(`${w}: at most one fact`);
+      for (const f of sl.facts ?? []) {
+        if (!factIds.has(f)) errors.push(`${w}: unknown fact "${f}"`);
+        else if (![...(sources.get(f) ?? [])].some((x) => !x.startsWith('slip:'))) errors.push(`${w}: fact ${f} has no other source (a slip is a second route, never the only one)`);
+      }
+      for (const e of sl.evidence ?? []) if (!evIds.has(e)) errors.push(`${w}: unknown evidence "${e}"`);
+      if (variants(sl.line).some((x) => !x.trim())) errors.push(`${w}: empty line`);
+      const best = reachableStage(def, s.id, t.id, i);
+      if (STAGES.indexOf(sl.at) > STAGES.indexOf(best)) errors.push(`${w}: needs "${sl.at}", but ${s.id}'s breaks only reach "${best}" while the claim is heard`);
+    }
+  });
+  if (!def.meta.tutorial) {
+    if (!slips.some((x) => x.suspect === killer && (x.at === 'strained' || x.at === 'breaking'))) errors.push(`slips: a full case needs a slip on the culprit (${killer}) at strained or breaking`);
+    if (!slips.some((x) => x.suspect !== killer && (x.at === 'uneasy' || x.at === 'strained'))) errors.push('slips: a full case needs a slip on an innocent at uneasy or strained');
+  }
+  const reqRefs = (r: Requirement, w: string) => {
+    r.facts?.forEach((f) => { if (!factIds.has(f)) errors.push(`${w}: unknown fact "${f}"`); });
+    r.evidence?.forEach((e) => { if (!evIds.has(e)) errors.push(`${w}: unknown evidence "${e}"`); });
+    r.deductions?.forEach((d) => { if (!v2.deductions.some((x) => x.id === d)) errors.push(`${w}: unknown deduction "${d}"`); });
+    r.statements?.forEach((x) => { if (!def.statements.some((st) => st.id === x)) errors.push(`${w}: unknown statement "${x}"`); });
+  };
+  const readers = new Set<string>();
+  for (const s of def.suspects) {
+    s.v2?.openingIf?.forEach((o, i) => {
+      const w = `suspect ${s.id}.openingIf[${i}]`;
+      reqRefs(o.requires, w);
+      const r = o.requires;
+      if (![r.facts, r.evidence, r.deductions, r.statements, r.analyses, r.contradictions].some((x) => x?.length)) errors.push(`${w}: requires nothing (that is the opening)`);
+      if (o.patience !== undefined && (!Number.isInteger(o.patience) || Math.abs(o.patience) > 2)) errors.push(`${w}: patience delta must be an integer in -2..2`);
+      if (variants(o.line).some((x) => !x.trim())) errors.push(`${w}: empty line`);
+      r.facts?.forEach((f) => readers.add(f));
+    });
+    for (const t of s.topics) {
+      t.v2?.chips?.forEach((x) => readers.add(x));
+      t.v2?.requires?.facts?.forEach((x) => readers.add(x));
+      t.tiers.forEach((tier) => tier.requires?.known?.facts?.forEach((x) => readers.add(x)));
+    }
+  }
+  for (const n of v2.nightEvents ?? []) {
+    if (!n.choice) continue;
+    const opts = n.choice.options;
+    const gives = (o: (typeof opts)[number]) => new Set([...(o.grants?.facts ?? []), ...(o.grants?.evidence ?? []), ...(o.unlock ?? [])]);
+    for (const o of opts) {
+      const w = `night ${n.id}/${o.id}`;
+      const own = (o.grants?.facts ?? []).filter((f) => !opts.some((x) => x !== o && x.grants?.facts?.includes(f)));
+      if (!own.length) errors.push(`${w}: every option grants a world fact of its own (what this road changed)`);
+      for (const x of opts) {
+        if (x === o) continue;
+        const a = gives(o);
+        const b = gives(x);
+        if (a.size === b.size && [...a].every((y) => b.has(y))) errors.push(`${w}: gives the same as ${x.id}; a fork must differ in more than minutes and lab`);
+      }
+      if ((o.minutes ?? 0) > 0 && !own.some((f) => readers.has(f))) errors.push(`${w}: the road that costs the morning changes nothing in the world (no opening or topic reads its facts)`);
+    }
+  }
+  return errors;
+}
+
+/**
+ * W37-C (C7): the difficulty curve's target bands for the ideal path's share of the budget. A report, not a gate:
+ * a case keeps its own design until a balance pass moves it.
+ */
+export const DIFFICULTY_BANDS: Partial<Record<CaseDefinition['meta']['difficulty'], { max?: number; min?: number }>> = {
+  intermediate: { max: 0.6 },
+  advanced: { max: 0.63 },
+  expert: { min: 0.6 },
+};
+
+export function difficultyBand(def: CaseDefinition): { difficulty: string; share: number; band?: { max?: number; min?: number }; inBand: boolean } {
+  const v2 = def.v2!;
+  const share = runPath(def, v2.idealPath).spent / totalBudget(v2);
+  const band = DIFFICULTY_BANDS[def.meta.difficulty];
+  const inBand = !band || ((band.max === undefined || share <= band.max) && (band.min === undefined || share >= band.min));
+  return { difficulty: def.meta.difficulty, share, band, inBand };
 }

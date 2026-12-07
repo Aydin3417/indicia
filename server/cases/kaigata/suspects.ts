@@ -241,7 +241,7 @@ export const torbjorn: SuspectDef = {
       }],
     },
   ],
-  v2: { patience: 3 },
+  v2: { patience: 4 },
 };
 
 export const lise: SuspectDef = {
@@ -431,7 +431,7 @@ export const lise: SuspectDef = {
       }],
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 5 },
 };
 
 export const oda: SuspectDef = {
@@ -570,7 +570,7 @@ export const oda: SuspectDef = {
       }],
     },
   ],
-  v2: { patience: 4 },
+  v2: { patience: 3 },
 };
 
 export const kristoffer: SuspectDef = {

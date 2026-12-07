@@ -3,6 +3,8 @@
 // read). Contains the full truth. All people, places and companies are fictional. Content lives in ./reperbanen/*; this
 // file assembles it.
 import type { CaseDefinition } from '../engine/types.ts';
+import { withDynamics } from './overlay.ts';
+import { reperbanenDynamics } from './reperbanen/dynamics.ts';
 import { briefing, meta, people, REPERBANEN_ID, truth } from './reperbanen/meta.ts';
 import { suspects } from './reperbanen/suspects.ts';
 import { locations } from './reperbanen/places.ts';
@@ -11,7 +13,7 @@ import { reperbanenV2Layer } from './reperbanen/v2.ts';
 
 export { REPERBANEN_ID };
 
-export const reperbanen: CaseDefinition = {
+export const reperbanen: CaseDefinition = withDynamics({
   id: REPERBANEN_ID,
   version: 1,
   meta,
@@ -27,4 +29,4 @@ export const reperbanen: CaseDefinition = {
   accusation,
   hints,
   v2: reperbanenV2Layer,
-};
+}, reperbanenDynamics);
