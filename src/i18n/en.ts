@@ -393,7 +393,7 @@ export const en = {
   'premium.loading': 'Opening the records office…',
   'premium.eyebrow': 'Hallstedt CID',
   'premium.titleActive': 'You are on Detective Plus.',
-  'premium.activeUntil': 'Active until {date}. Manage or cancel it in your App Store or Google Play account.',
+  'premium.activeUntil': 'Active until {date}.',
   'premium.quota': 'You have used today’s free questions in your own words. Pressing, presenting and topics stay free. The allowance resets at midnight UTC — or keep going now.',
   'premium.b1.title': '400 questions in your own words a day',
   'premium.b1.text': 'Free investigators get 80. Pressing a claim, presenting evidence and raising topics never count.',

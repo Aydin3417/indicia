@@ -397,7 +397,7 @@ export const de: Record<ShellKey, string> = {
   'premium.loading': 'Archiv wird geöffnet…',
   'premium.eyebrow': 'Kripo Hallstedt',
   'premium.titleActive': 'Sie haben Detective Plus.',
-  'premium.activeUntil': 'Aktiv bis {date}. Verwalten oder kündigen können Sie das Abo in Ihrem App-Store- oder Google-Play-Konto.',
+  'premium.activeUntil': 'Aktiv bis {date}.',
   'premium.quota': 'Ihre kostenlosen eigenen Fragen für heute sind aufgebraucht. Nachhaken, Vorlegen und Themen bleiben kostenlos. Das Kontingent wird um Mitternacht (UTC) erneuert – oder machen Sie jetzt weiter.',
   'premium.b1.title': '400 eigene Fragen am Tag',
   'premium.b1.text': 'Im kostenlosen Tarif sind es 80. Nachhaken, Beweise vorlegen und Themen ansprechen zählen nie mit.',

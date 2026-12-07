@@ -396,7 +396,7 @@ export const tr: Record<ShellKey, string> = {
   'premium.loading': 'Kayıt bürosu açılıyor…',
   'premium.eyebrow': 'Hallstedt Emniyeti',
   'premium.titleActive': 'Dedektif Plus üyesisin.',
-  'premium.activeUntil': '{date} tarihine kadar geçerli. App Store ya da Google Play hesabından yönetebilir veya iptal edebilirsin.',
+  'premium.activeUntil': '{date} tarihine kadar geçerli.',
   'premium.quota': 'Bugünkü ücretsiz serbest soru hakkın bitti. Üstelemek, kanıt göstermek ve konu açmak yine bedava. Hak gece yarısı (UTC) yenilenir — ya da şimdi devam et.',
   'premium.b1.title': 'Günde 400 serbest soru',
   'premium.b1.text': 'Ücretsiz üyelikte hak 80. Üstelemek, kanıt göstermek ve konu açmak bu hakka hiç sayılmaz.',
