@@ -94,6 +94,7 @@ const en = {
   'finale.star.clockWhy': '{left} of the budget left (the star needs at least {need})',
   'finale.star.clockWeak': 'Only a charge that sticks earns the Clock star.',
   'finale.star.proofThrown': 'A charge was thrown out, and the Proof star went with it.',
+  'finale.star.proofRewound': 'You reopened the file from a morning, so this run could not earn the Proof star.',
   'finale.star.void': 'Nothing counts against the wrong name.',
 
   'finale.debrief.eyebrow': 'Debrief',
@@ -246,6 +247,7 @@ const tr: Record<keyof typeof en, string> = {
   'finale.star.clockWhy': 'Bütçeden {left} kaldı (yıldız için en az {need})',
   'finale.star.clockWeak': 'Saat yıldızı yalnızca tutan bir suçlamaya verilir.',
   'finale.star.proofThrown': 'Bir suçlama reddedildi; Kanıt yıldızı da onunla gitti.',
+  'finale.star.proofRewound': 'Dosyayı bir günün sabahından yeniden açtın; bu soruşturma Kanıt yıldızını alamazdı.',
   'finale.star.void': 'Yanlış isimle hiçbir şey sayılmaz.',
 
   'finale.debrief.eyebrow': 'Değerlendirme',
@@ -395,6 +397,7 @@ const de: Record<keyof typeof en, string> = {
   'finale.star.clockWhy': '{left} vom Zeitbudget übrig (der Stern braucht mindestens {need})',
   'finale.star.clockWeak': 'Den Uhr-Stern gibt es nur für eine Anklage, die hält.',
   'finale.star.proofThrown': 'Eine Anklage wurde abgewiesen, und der Beweis-Stern mit ihr.',
+  'finale.star.proofRewound': 'Sie haben die Akte ab einem Morgen wieder geöffnet, deshalb konnte dieser Durchgang den Beweis-Stern nicht erhalten.',
   'finale.star.void': 'Gegen den falschen Namen zählt nichts.',
 
   'finale.debrief.eyebrow': 'Nachbesprechung',

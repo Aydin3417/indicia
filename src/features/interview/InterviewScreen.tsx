@@ -27,7 +27,7 @@ type Tone = 'good' | 'info' | 'warn' | 'bad';
 type Banner = { tone: Tone; text: string; sub?: string; key: number };
 
 /** The interrogation duel (PLAN §3.4). Reads everything from `view`; every action goes through `act`. */
-export function InterviewScreen({ view, suspectId, act, onExit, t }: InterviewScreenProps) {
+export function InterviewScreen({ view, suspectId, act, onExit, t, startEvent }: InterviewScreenProps) {
   const say = useSay(t, view.locale);
   const suspect = view.suspects.find((x) => x.id === suspectId);
   if (!suspect) {
@@ -37,10 +37,10 @@ export function InterviewScreen({ view, suspectId, act, onExit, t }: InterviewSc
       </View>
     );
   }
-  return <Duel view={view} suspect={suspect} act={act} onExit={onExit} say={say} t={t} />;
+  return <Duel view={view} suspect={suspect} act={act} onExit={onExit} say={say} t={t} startEvent={startEvent} />;
 }
 
-function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps, 'suspectId'> & { suspect: SuspectV2View; say: Say }) {
+function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<InterviewScreenProps, 'suspectId'> & { suspect: SuspectV2View; say: Say }) {
   const inset = useSafeAreaInsets();
   const { clock } = view;
   const costs = clock.costs;
@@ -228,6 +228,17 @@ function Duel({ view, suspect, act, onExit, say, t }: Omit<InterviewScreenProps,
         if (lab) show('info', lab);
     }
   };
+
+  // W37-QA: the desk opens the room (POST interview) before coming here, so this screen never saw the greeting's
+  // event. When that greeting was an `openingIf` that moved patience, give its feedback once on arrival.
+  const replayed = useRef(false);
+  useEffect(() => {
+    if (replayed.current || !startEvent || startEvent.kind !== 'interview_start' || startEvent.outcome !== 'opening_if') return;
+    replayed.current = true;
+    const greeting = [...suspect.log].reverse().find((m) => m.from === 'suspect');
+    if (!startEvent.line?.text || greeting?.text !== startEvent.line.text) return;
+    react(startEvent);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (path: string, body: Record<string, unknown>, claimId?: string) => {
     if (busy) return null;

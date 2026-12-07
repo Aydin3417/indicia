@@ -121,7 +121,19 @@ async function main() {
       await pg.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x, y, button: 'left', clickCount: 1 });
       console.log('held', Math.round(x), Math.round(y), ms); await wait(900); break;
     }
-    case 'type': await pg.send('Input.insertText', { text: rest[0] }); await wait(300); break;
+    case 'scrub': {
+      // W37-QA: a brush stroke around X Y (radius R): zig-zag with the button down, for the powder tool
+      const [cx, cy, rr] = [Number(rest[0]), Number(rest[1]), Number(rest[2] ?? 18)];
+      await pg.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: cx - rr, y: cy - rr });
+      await pg.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: cx - rr, y: cy - rr, button: 'left', buttons: 1, clickCount: 1 });
+      for (let i = 0; i <= 24; i++) {
+        const x = cx + (i % 2 ? rr : -rr), y = cy - rr + (2 * rr * i) / 24;
+        await pg.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y, button: 'left', buttons: 1 }); await wait(25);
+      }
+      await pg.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: cx + rr, y: cy + rr, button: 'left', buttons: 0, clickCount: 1 });
+      await wait(900); break;
+    }
+    case 'type':await pg.send('Input.insertText', { text: rest[0] }); await wait(300); break;
     case 'key': {
       const k = rest[0];
       const code = k === 'Enter' ? 13 : k === 'Escape' ? 27 : k === 'Backspace' ? 8 : 0;

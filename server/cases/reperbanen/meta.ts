@@ -44,7 +44,7 @@ export const meta: CaseDefinition['meta'] = {
       'Halvor Tangen seksen bir yaşındaydı; emekli bir öğretmendi ve 1985’ten beri Gdańsk’taki aynı adamla mektupla satranç oynuyordu. ' +
       'Devriye bunu düşme diye kaydetti. Postanede, Gdańsk’a yazdığı cevap seni bekliyor; tarihi perşembe. O karta bakılırsa perşembe gecesi hâlâ yaşıyordu.',
     'Am Freitagmorgen schloss Ingrid Tangen das Haus ihres Vaters am Reperbanen auf und fand ihn im Arbeitszimmer am Boden, neben dem Ofen. ' +
-      'Halvor Tangen war einundachtzig, ein pensionierter Lehrer, der seit 1985 mit demselben Mann in Gdańsk Fernschach spielte.' +
+      'Halvor Tangen war einundachtzig, ein pensionierter Lehrer, der seit 1985 mit demselben Mann in Gdańsk Fernschach spielte. ' +
       'Die Streife nannte es einen Sturz. Im Postamt wartet seine Antwort nach Gdańsk auf Sie, datiert auf Donnerstag: Nach dieser Karte lebte er am Donnerstagabend noch.',
   ),
   // the eighth case (wave 24): a two-day Detective Plus case

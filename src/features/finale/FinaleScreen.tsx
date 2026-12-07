@@ -1095,7 +1095,7 @@ function Verdict({ view, t, onNext, rewind }: {
   const tint = r.outcome === 'weak' ? '#6E5A3C' : color.stamp;
   const stars: { key: 'truth' | 'proof' | 'clock'; on: boolean; why: string }[] = [
     { key: 'truth', on: r.stars.truth, why: r.stars.truth ? t('finale.star.truthYes') : r.culpritCorrect ? t(TRUTH_PART[crimeOf(view)] ?? 'finale.star.truthPart') : t('finale.star.truthNo') },
-    { key: 'proof', on: r.stars.proof, why: !r.culpritCorrect ? t('finale.star.void') : !r.stars.proof && view.prosecutor?.thrownOut?.length ? t('finale.star.proofThrown') : r.proofNeeds
+    { key: 'proof', on: r.stars.proof, why: !r.culpritCorrect ? t('finale.star.void') : !r.stars.proof && view.prosecutor?.thrownOut?.length ? t('finale.star.proofThrown') : !r.stars.proof && r.rewound ? t('finale.star.proofRewound') : r.proofNeeds
       ? fmt(t('finale.star.proofNeed'), { first: r.firstTry, needFirst: r.proofNeeds.firstTry, d: r.deductionsConfirmed, need: r.proofNeeds.deductions, dt: r.deductionsTotal })
       : fmt(t('finale.star.proofWhy'), { first: r.firstTry, rounds: r.roundsTotal, d: r.deductionsConfirmed, dt: r.deductionsTotal }) },
     // the Clock star needs a charge that sticks (engine `finish`): say so instead of "enough time left" next to an empty star
