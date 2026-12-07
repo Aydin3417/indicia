@@ -8,6 +8,7 @@ import { meteorite } from './meteorite.ts';
 import { nordbad } from './nordbad.ts';
 import { skarvoy } from './skarvoy.ts';
 import { reperbanen } from './reperbanen.ts';
+import { kaigata } from './kaigata.ts';
 
 /**
  * Kessler stays first (the case list's default); the tutorial carries meta.tutorial (→ CaseSummary.tutorial).
@@ -20,8 +21,10 @@ import { reperbanen } from './reperbanen.ts';
  *   newest release, and the first case offered to a Plus player.
  * Wave 24: "Return to Sender" (reperbanen-post, murder) — the fifth Plus case, two days, a game of chess by post. Listed
  *   last: the newest release, and the first case offered to a Plus player.
+ * Wave 33: "The Last Request" (kaigata-radio, murder) — the sixth Plus case, two days, a poisoned flask on a live radio
+ *   show. Listed last: the newest release, and the first case offered to a Plus player.
  */
-export const ALL_CASES: CaseDefinition[] = [kessler, firstWatch, fennick, voicemail, meteorite, nordbad, skarvoy, reperbanen];
+export const ALL_CASES: CaseDefinition[] = [kessler, firstWatch, fennick, voicemail, meteorite, nordbad, skarvoy, reperbanen, kaigata];
 
 /** The tutorial ("İlk Nöbet / First Watch"); clients read CaseSummary.tutorial instead of this id. */
 export const TUTORIAL_CASE_ID = FIRST_WATCH_ID;

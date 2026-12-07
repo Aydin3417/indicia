@@ -28,6 +28,9 @@ const CASES: Record<string, CaseLook> = {
   'skarvoy-station': { motif: 'lighthouse', accent: '#8FB3A8', second: 'notebook' },
   // Return to Sender: a postcard under a post-box red rim, and the clock of a game by post (spoiler-free on their own)
   'reperbanen-post': { motif: 'letter', accent: '#C27C64', second: 'clock' },
+  // The Last Request (W33): the studio clock (the hook is a time: twenty-one past midnight) under an on-air red rim,
+  // and the request line's telephone beside it (spoiler-free: both are on the first page of the briefing)
+  'kaigata-radio': { motif: 'clock', accent: '#B8594E', second: 'phone' },
   // the painted cases, for completeness (only used if their poster were ever missing)
   'kessler-workshop': { motif: 'key', accent: '#E7B46A', second: 'letter' },
   'first-watch': { motif: 'clock', accent: '#E7B46A' },
@@ -125,6 +128,19 @@ const PEOPLE: Record<string, BustLook> = {
   'p-halvor': { build: 'slim', hair: 'bald', hat: 'none', collar: 'cardigan', glasses: true, glassStyle: 'half', hairTone: '#DAD6CC', beard: 'short', beardTone: '#DAD6CC', skin: '#E2C4AC', coat: '#5A4030', under: '#D8D0C0', marks: ['pen', 'laugh'] },
   'p-bodil': { build: 'medium', hair: 'bun', hat: 'none', collar: 'coat', glasses: true, glassStyle: 'round', hairTone: '#DAD6CC', skin: '#E6CAB4', coat: '#7A5A6A', under: '#A8A090', marks: ['quilted', 'laugh'] },
   'p-jerzy': { hatTone: '#5E5E5A', build: 'medium', hair: 'short', hat: 'fedora', collar: 'coat', glasses: false, hairTone: '#D6D2C6', skin: '#DDBBA0', coat: '#3A3A36', under: '#6E6A60', marks: ['moustache', 'laugh'] },
+  // Dead Air (W33). Torbjørn 54, marine electrician: broad, cropped greying hair, a work jacket, a roll of black tape
+  // round his knuckle (his tell is the neck); Lise 48, the presenter: an ash-brown bob going grey, a wool scarf wound at her lost
+  // throat, half-moon glasses; Oda 34, the night technician: dark hair scraped into a ponytail, a pencil behind her ear,
+  // a station lanyard, a roll-up; Kristoffer 29, the newsreader: parted fair hair, a shirt and a loosened tie; Peder 62,
+  // the victim: bald, a white beard and round glasses, a cardigan; Ivar, the porter: a peaked cap and a navy coat;
+  // Gerd 89, his mother: a white bun and a cardigan
+  torbjorn: { build: 'broad', hair: 'cropped', hat: 'none', collar: 'coat', glasses: false, hairTone: '#8E8A80', tell: 'neck', skin: '#D3A285', eyes: '#56707E', coat: '#3A4234', under: '#6E6A5E', marks: ['stubble', 'quilted'] },
+  lise: { build: 'medium', hair: 'bob', hat: 'none', collar: 'coat', glasses: true, glassStyle: 'half', hairTone: '#8C7A62', tell: 'mouth', skin: '#E6CBB6', eyes: '#5E7888', coat: '#4A3A44', under: '#8A7A70', scarf: '#8A5A3A', marks: ['earring'] },
+  oda: { build: 'slim', hair: 'ponytail', hat: 'none', collar: 'turtleneck', glasses: false, hairTone: '#2A2420', tell: 'ear', skin: '#E2C6AE', eyes: '#3E3A34', coat: '#2E3440', under: '#22262C', marks: ['pencilear', 'lanyard'] },
+  kristoffer: { build: 'slim', hair: 'parted', hat: 'none', collar: 'shirt', glasses: false, hairTone: '#BFA678', tell: 'hair', skin: '#EBD3BE', eyes: '#56674E', coat: '#5A5E66', under: '#D8D4CA', tie: '#6E2A30', marks: ['laugh'] },
+  'p-peder': { build: 'medium', hair: 'bald', hat: 'none', collar: 'cardigan', glasses: true, glassStyle: 'round', hairTone: '#DAD6CC', beard: 'short', beardTone: '#DAD6CC', skin: '#E0BEA4', coat: '#6A5A3E', under: '#D0C8B8', tie: '#2A3348', marks: ['pen'] },
+  'p-ivar': { hatTone: '#232A3A', build: 'medium', hair: 'short', hat: 'cap', collar: 'coat', glasses: false, hairTone: '#A8A498', skin: '#D8B498', coat: '#252E44', under: '#6E6E68', marks: ['badge', 'moustache'] },
+  'p-gerd': { build: 'slim', hair: 'bun', hat: 'none', collar: 'cardigan', glasses: true, glassStyle: 'round', hairTone: '#E2DED6', skin: '#E8CEBA', coat: '#6A7A8A', under: '#D8D0C0', marks: ['laugh', 'stoop'] },
 };
 
 const pick = <T,>(list: readonly T[], v: number) => list[v % list.length];

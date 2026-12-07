@@ -76,7 +76,8 @@ const finaleStep = path.find((x) => x.do === 'finale') as { do: 'finale'; accuse
 
 test('reperbanen-post is registered last, valid, a murder, a two-day Plus case', () => {
   const ids = ALL_CASES.map((c) => c.id);
-  assert.equal(ids[ids.length - 1], def.id, 'the newest release');
+  // W33: Dead Air (kaigata-radio) is the newest release now; Return to Sender comes right before it
+  assert.equal(ids[ids.indexOf(def.id) + 1], 'kaigata-radio', 'followed by Dead Air');
   assert.equal(ids.indexOf(def.id), ids.indexOf(skarvoy.id) + 1);
   const r = validateCase(def);
   assert.deepEqual(r.errors, []);
@@ -110,14 +111,14 @@ test('reperbanen-post is registered last, valid, a murder, a two-day Plus case',
   for (const x of [...def.suspects, ...def.people]) assert.ok(!names.has(x.name), `${x.name} already exists`);
 });
 
-test('a Plus player is offered Return to Sender first; it wears the "new" badge; a free player gets the teaser', () => {
+test('once Dead Air (W33) is closed, a Plus player is offered Return to Sender next; a free player gets its teaser', () => {
   const cat = ALL_CASES.map((c) => ({ id: c.id, tier: c.meta.tier ?? 'free', tutorial: !!c.meta.tutorial } as { id: string; tier: 'free' | 'plus'; tutorial?: boolean; session?: { id: string; status: 'active' | 'closed' } }));
   const closed = (ids: string[]) => cat.map((c) => (ids.includes(c.id) ? { ...c, session: { id: `s-${c.id}`, status: 'closed' as const } } : c)) as never[];
   const tutorial = ALL_CASES.find((c) => c.meta.tutorial)!.id;
-  assert.deepEqual(nextCase(closed([tutorial]), { plus: true, after: tutorial }), { kind: 'case', id: def.id });
-  assert.equal(newCaseId(cat as never[]), def.id);
+  assert.deepEqual(nextCase(closed([tutorial, 'kaigata-radio']), { plus: true, after: tutorial }), { kind: 'case', id: def.id });
+  assert.equal(newCaseId(cat as never[]), 'kaigata-radio', 'the "new" badge has moved on to Dead Air');
   const free = ALL_CASES.filter((c) => c.meta.tier === 'free' && !c.meta.tutorial).map((c) => c.id);
-  assert.deepEqual(nextCase(closed([tutorial, ...free]), { plus: false, after: free[free.length - 1] }), { kind: 'teaser', id: def.id });
+  assert.deepEqual(nextCase(closed([tutorial, ...free, 'kaigata-radio']), { plus: false, after: free[free.length - 1] }), { kind: 'teaser', id: def.id });
 });
 
 test('the ideal run: a confession with three stars, inside the budget, and doing everything does not fit', () => {
