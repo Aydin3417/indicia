@@ -36,12 +36,13 @@ export function dailyNotice(v: NoticeInput): DailyNotice | null {
 
 const EN_DAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const TR_DAYS = ['Pz', 'Pt', 'Sa', 'Ça', 'Pe', 'Cu', 'Ct'];
+const DE_DAYS = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 
 /** The weekday of a `YYYY-MM-DD` key, short: "M" / "Pt". Calendar arithmetic only, no time zone. */
 export function weekdayShort(day: string, locale: Locale): string {
   const [y, m, d] = day.split('-').map(Number);
   const wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  return (locale === 'tr' ? TR_DAYS : EN_DAYS)[wd] ?? '';
+  return (locale === 'tr' ? TR_DAYS : locale === 'de' ? DE_DAYS : EN_DAYS)[wd] ?? '';
 }
 
 /** The string key of a week-strip cell's spoken status. */

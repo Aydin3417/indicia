@@ -376,7 +376,7 @@ test('locale: the server returns only the requested language', () => {
   // draft content without Turkish falls back to English
   assert.equal(trv.suspects[0].name, 'Clara Kessler');
   assert.equal(localeFromHeader('tr-TR,tr;q=0.9,en;q=0.8'), 'tr');
-  assert.equal(localeFromHeader('de-DE,en;q=0.5'), 'en');
+  assert.equal(localeFromHeader('de-DE,en;q=0.5'), 'de');
   assert.equal(localeFromHeader('en;q=0.4, tr;q=0.8'), 'tr');
   assert.equal(localeFromHeader('fr'), undefined);
   assert.equal(localeFromHeader(undefined), undefined);

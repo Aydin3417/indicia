@@ -10,5 +10,9 @@ const tr: Record<keyof typeof en, string> = {
   'w24p.doc.noted': 'Not alındı',
 };
 
-export const strings = { en, tr };
+const de: Record<keyof typeof en, string> = {
+  'w24p.doc.noted': 'Notiert',
+};
+
+export const strings = { en, tr, de };
 export default strings;

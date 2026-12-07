@@ -31,6 +31,7 @@ import { PaperSlip, RubberStamp, upper } from '../../components/paper';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { RANK_SEEN } from '../../state/rankSeen';
 import { useT } from '../../i18n';
+import { nestQuotes, quoted } from '../../i18n/plural';
 import { useHq } from '../../state/hq';
 import { nextCase } from '../../state/catalog';
 import { HqDailyCard, useDaily } from '../daily/HqDailyCard';
@@ -189,7 +190,7 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
       // W27-D: the strongest writing in the game gets the whole screen, typed line by line over the dimmed print
       body = (
         <ConfessionBeat
-          text={(view.finale?.confession ?? '').replace(/“/g, '‘').replace(/”/g, '’')}
+          text={nestQuotes(view.finale?.confession ?? '', view.locale)} lang={view.locale}
           name={suspect(view.finale?.accusedId)?.name ?? view.finale?.accusedName}
           eyebrow={t('finale.w27.statement')} stamp={t('finale.stamp.statement')} next={t('finale.toVerdict')}
           recordedAt={view.clock.timeLabel}
@@ -1311,7 +1312,7 @@ function Debrief({ view, t, onDone }: { view: InvestigationView; t: Translate; o
             <View style={s.confQuote} testID="debrief-confession">
               <Eyebrow>{t('w17.confession.quote')}</Eyebrow>
               {/* V9: quotes inside the confession become single quotes, so the outer pair never doubles up */}
-              <Text style={s.confText}>“{confession.replace(/“/g, '‘').replace(/”/g, '’')}”</Text>
+              <Text style={s.confText}>{quoted(nestQuotes(confession, view.locale), view.locale)}</Text>
               <Text style={s.confWho}>— {view.finale?.accusedName}</Text>
             </View>
           ) : null}
@@ -1369,7 +1370,7 @@ function DebriefText({ view, t, onDone, next, confession }: { view: Investigatio
       {confession ? (
         <View style={s.confQuote} testID="debrief-confession">
           <Eyebrow>{t('w17.confession.quote')}</Eyebrow>
-          <Text style={s.confText}>“{confession.replace(/“/g, '‘').replace(/”/g, '’')}”</Text>
+          <Text style={s.confText}>{quoted(nestQuotes(confession, view.locale), view.locale)}</Text>
           <Text style={s.confWho}>— {view.finale?.accusedName}</Text>
         </View>
       ) : null}

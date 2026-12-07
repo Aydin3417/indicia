@@ -28,22 +28,26 @@ function flatten(obj: Record<string, unknown>, prefix = '', out: Table = {}): Ta
   return out;
 }
 
-/** Finds `{ en, tr }` in a module: default export, a named export, or the module itself. */
-function pairsIn(mod: unknown): { en?: Record<string, unknown>; tr?: Record<string, unknown> }[] {
+type Pair = { en?: Record<string, unknown>; tr?: Record<string, unknown>; de?: Record<string, unknown> };
+
+/** Finds `{ en, tr, de }` in a module: default export, a named export, or the module itself. */
+function pairsIn(mod: unknown): Pair[] {
   if (!isTable(mod)) return [];
-  const found: { en?: Record<string, unknown>; tr?: Record<string, unknown> }[] = [];
+  const found: Pair[] = [];
   const consider = (x: unknown) => {
-    if (isTable(x) && (isTable(x.en) || isTable(x.tr))) found.push({ en: isTable(x.en) ? x.en : undefined, tr: isTable(x.tr) ? x.tr : undefined });
+    if (isTable(x) && (isTable(x.en) || isTable(x.tr))) {
+      found.push({ en: isTable(x.en) ? x.en : undefined, tr: isTable(x.tr) ? x.tr : undefined, de: isTable(x.de) ? x.de : undefined });
+    }
   };
   consider(mod);
   for (const v of Object.values(mod)) consider(v);
   return found;
 }
 
-export interface FeatureStrings { en: Table; tr: Table; sources: string[] }
+export interface FeatureStrings { en: Table; tr: Table; de: Table; sources: string[] }
 
 export function loadFeatureStrings(): FeatureStrings {
-  const out: FeatureStrings = { en: {}, tr: {}, sources: [] };
+  const out: FeatureStrings = { en: {}, tr: {}, de: {}, sources: [] };
   const ctx = context();
   if (!ctx) return out;
   for (const key of ctx.keys()) {
@@ -52,6 +56,7 @@ export function loadFeatureStrings(): FeatureStrings {
       for (const pair of pairsIn(mod)) {
         if (pair.en) Object.assign(out.en, flatten(pair.en));
         if (pair.tr) Object.assign(out.tr, flatten(pair.tr));
+        if (pair.de) Object.assign(out.de, flatten(pair.de));
       }
       out.sources.push(key);
     } catch {

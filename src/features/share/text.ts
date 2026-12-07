@@ -24,14 +24,14 @@ export function shareT(locale: Locale): ShareT {
 /** What a card prints for the link: no scheme ("indicia.example/daily"). The text share keeps the full URL. */
 export const printable = (url: string) => url.replace(/^https?:\/\//, '');
 
-const upper = (s: string, locale: Locale) => s.toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : 'en-GB');
+const upper = (s: string, locale: Locale) => s.toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : locale === 'de' ? 'de-DE' : 'en-GB');
 
 /** "9 h 40 min" / "9 sa 40 dk" — game minutes spent on the case. */
 export function clockSpent(minutes: number, locale: Locale): string {
   const m = Math.max(0, Math.round(minutes));
   const h = Math.floor(m / 60);
   const r = m % 60;
-  const [H, M] = locale === 'tr' ? ['sa', 'dk'] : ['h', 'min'];
+  const [H, M] = locale === 'tr' ? ['sa', 'dk'] : locale === 'de' ? ['Std.', 'Min.'] : ['h', 'min'];
   if (h === 0) return `${r} ${M}`;
   return r ? `${h} ${H} ${r} ${M}` : `${h} ${H}`;
 }
@@ -40,7 +40,7 @@ export function clockSpent(minutes: number, locale: Locale): string {
 export function minutesShort(seconds: number, locale: Locale): string {
   const m = Math.max(1, Math.round(seconds / 60));
   const n = m > 99 ? '99+' : String(m);
-  return locale === 'tr' ? `${n} dk` : `${n} min`;
+  return locale === 'tr' ? `${n} dk` : locale === 'de' ? `${n} Min.` : `${n} min`;
 }
 
 // ─────────────────────────────────────────────────────────── verdict

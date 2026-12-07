@@ -1,9 +1,10 @@
-// W30-C: a timeline lint over every case (and the daily cold cases), EN and TR.
+// W30-C: a timeline lint over every case (and the daily cold cases), EN and TR; W33: and DE.
 //   npx tsx scripts/check-timeline.ts          → check, exit 1 on a problem
 //   npx tsx scripts/check-timeline.ts --list   → also print every clock time per case, with where it was found
 // It reads clock times in figures ("21:40") and in words, both languages ("ten to ten", "a quarter past eleven",
 // "the eleven-eighteen", "ona on kala", "on biri çeyrek geçe", "on buçukta", "gece yarısını yirmi geçe") and checks:
-//  1. EN/TR parity: every string says the same clock times in both languages (compared on a 12-hour dial).
+//  1. EN/TR(/DE) parity: every string says the same clock times in every language (compared on a 12-hour dial).
+//     German words: "Viertel nach zehn", "zehn vor elf", "halb elf" (= 10:30!), "elf Uhr zwanzig", "um zehn", "Mitternacht".
 //  2. A timed fact (FactDef.time) says its own time, if its text gives a time at all.
 //  3. Every {{factId|…}} span in a document that gives a clock time agrees with that fact's time; a span that says
 //     "N minutes later" is measured from the last time given before it in the same document.
@@ -13,7 +14,8 @@
 import { ALL_CASES } from '../server/cases/index.ts';
 import { COLD_CASES } from '../server/cold/cases/index.ts';
 
-type Pair = { path: string; en: string; tr: string };
+type Pair = { path: string; en: string; tr: string; de?: string };
+type Lang = 'en' | 'tr' | 'de';
 const problems: string[] = [];
 const LIST = process.argv.includes('--list');
 
@@ -31,12 +33,21 @@ const ALLOW: Record<string, string> = {
   'cold#10 cc-coast-path:explanation': '"from twenty to nine to ten to nine" is two times in a row, read as ranges by the parser',
 };
 
+/** W33: deliberate EN/DE differences, each with a reason */
+const ALLOW_DE: Record<string, string> = {
+  'kessler-workshop:suspects[0].topics[0].tiers[1].claims[0].caught': 'EN "twenty-three minutes past" leaves the hour to the printout; German names it (dreiundzwanzig nach elf)',
+  'kessler-workshop:suspects[0].topics[0].tiers[2].claims[0].caught': 'EN reads the log as "twenty-three thirty-eight" (not parsed); DE "Dreiundzwanzig Uhr achtunddreißig" is the same 23:38',
+  'kessler-workshop:v2.nightEvents[0].choice.options[1].text': '"eine Stunde später" = "an hour late": a delay, not a clock time',
+  'cold#21 cc-thursday-market:premise': '"zwischen neun und zwölf" = "between nine and noon" (ranges with zwischen are not read)',
+  'cold#52 cc-drum-kit:records[1].text': '"mittags" = "at lunchtime"',
+};
+
 function walk(x: unknown, path: string, out: Pair[], seen = new Set<unknown>()) {
   if (!x || typeof x !== 'object' || seen.has(x)) return;
   seen.add(x);
   const o = x as Record<string, unknown>;
   if (typeof o.en === 'string' && typeof o.tr === 'string') {
-    out.push({ path, en: o.en, tr: o.tr });
+    out.push({ path, en: o.en, tr: o.tr, ...(typeof o.de === 'string' ? { de: o.de } : {}) });
     return;
   }
   if (Array.isArray(x)) x.forEach((v, i) => walk(v, `${path}[${i}]`, out, seen));
@@ -79,6 +90,24 @@ const TR_NOM: [string, number][] = [['on bir', 11], ['on iki', 12], ['bir', 1], 
 const alt = (xs: [string, number][]) => `(${xs.map((x) => x[0]).join('|')})`;
 const val = (xs: [string, number][], w: string) => xs.find((x) => x[0] === w.toLowerCase())![1];
 
+// German: 1–59 in words ("einundzwanzig", "achtunddreißig"); hours 1–12 (and 0–23 before "Uhr")
+const DE_U = ['', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
+const DE_TEEN: Record<string, number> = { zehn: 10, elf: 11, zwölf: 12, dreizehn: 13, vierzehn: 14, fünfzehn: 15, sechzehn: 16, siebzehn: 17, achtzehn: 18, neunzehn: 19 };
+const DE_T: Record<string, number> = { zwanzig: 20, dreißig: 30, vierzig: 40, fünfzig: 50 };
+function deNum(w: string): number | null {
+  w = w.toLowerCase();
+  if (w === 'eins' || w === 'eine' || w === 'einer') return 1;
+  if (DE_U.indexOf(w) > 0) return DE_U.indexOf(w);
+  if (w in DE_TEEN) return DE_TEEN[w];
+  if (w in DE_T) return DE_T[w];
+  const m = w.match(/^(ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun)und(zwanzig|dreißig|vierzig|fünfzig)$/);
+  return m ? DE_U.indexOf(m[1]) + DE_T[m[2]] : null;
+}
+const DE_HOUR = '(eins|ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)';
+const DE_HOUR24 = '(einundzwanzig|zweiundzwanzig|dreiundzwanzig|dreizehn|vierzehn|fünfzehn|sechzehn|siebzehn|achtzehn|neunzehn|zwanzig|eins|ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|null)';
+const DE_MIN = '((?:(?:ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun)und)?(?:zwanzig|dreißig|vierzig|fünfzig)|zehn|elf|zwölf|dreizehn|vierzehn|fünfzehn|sechzehn|siebzehn|achtzehn|neunzehn|eins|ein|eine|zwei|drei|vier|fünf|sechs|sieben|acht|neun)';
+const DE_MINNC = DE_MIN.replace(/^\(/, '(?:');
+const deHour = (w: string) => (w.toLowerCase() === 'null' ? 0 : deNum(w)!);
 const EN_MINNC = EN_MIN.replace(/^\(/, '(?:');
 const TR_MINNC = TR_MIN.replace(/^\(/, '(?:');
 const L = '(?<![\\p{L}\\d])';
@@ -92,14 +121,14 @@ export interface Hit { min: number; at: number; raw: string; rel?: number; elide
 
 /** Clock times in a string, minutes on a 12-hour dial (0–719); `rel` marks "N minutes later" (no clock). */
 const memo = new Map<string, Hit[]>();
-export function times(text: string, lang: 'en' | 'tr'): Hit[] {
+export function times(text: string, lang: Lang): Hit[] {
   const key = lang + text;
   let hit = memo.get(key);
   if (!hit) memo.set(key, (hit = parse(text, lang)));
   return hit;
 }
 let calls = 0;
-function parse(text: string, lang: 'en' | 'tr'): Hit[] {
+function parse(text: string, lang: Lang): Hit[] {
   calls++;
   // Turkish dotted/dotless capitals do not case-fold in a JS regex; same length, so positions stay put
   if (lang === 'tr') text = text.replace(/İ/g, 'i').replace(/I/g, 'ı');
@@ -148,6 +177,33 @@ function parse(text: string, lang: 'en' | 'tr'): Hit[] {
     runElided(rx(`(a quarter|quarter|half|${EN_MINNC})(?: minutes)? past(?! ${EN_HOUR})`), (m) => (/quarter/i.test(m[1]) ? 15 : /half/i.test(m[1]) ? 30 : enNum(m[1])!));
     runRel(rx(`(ten|five|six|twenty|thirty|fifteen|forty|two|three|twenty-five|forty-five) minutes (later|after that|afterwards)`), (m) => enNum(m[1])!);
     runRel(rx(`(an|half an) hour later`), (m) => (m[1] === 'an' ? 60 : 30));
+  } else if (lang === 'de') {
+    const NOT_CLOCK = String.raw`(?! (?:Stunden?|Jahren?|Jahre|Tagen?|Tage|Wochen?|Monaten?|Minuten|Sekunden|Euro|Kronen|Meter|Metern|Zentimeter|Kilometer|km|Gramm|Kilo|Leute|Leuten|Männer|Frauen|Mal|Prozent|Grad|Knoten|Schritte|Schritten|Gläser|Flaschen|Boote|Namen|Nächte|Nächten|mehr|andere|anderen|Stück|Personen)(?!\p{L}))`;
+    const M = (x: string) => (/^viertel$/i.test(x) ? 15 : deNum(x.replace(/ Minuten$/i, ''))!);
+    // "Viertel nach zehn", "zwanzig vor zwölf", "acht nach elf", "zehn Minuten nach neun"
+    run(rx(`(Viertel|${DE_MINNC}(?: Minuten)?) (nach|vor) ${DE_HOUR}${NOT_CLOCK}`), (m) => {
+      const h = deNum(m[3])!;
+      return m[2].toLowerCase() === 'vor' ? h * 60 - M(m[1]) : h * 60 + M(m[1]);
+    });
+    run(rx(`(Viertel|${DE_MINNC}(?: Minuten)?) (nach|vor) Mitternacht`), (m) => (m[2].toLowerCase() === 'vor' ? -1 : 1) * M(m[1]));
+    run(rx(`[Kk]urz (?:nach|vor) halb ${DE_HOUR}${NOT_CLOCK}`), (m) => (deNum(m[1])! - 1) * 60 + 30);
+    run(rx(`[Hh]alb ${DE_HOUR}${NOT_CLOCK}`), (m) => (deNum(m[1])! - 1) * 60 + 30);
+    run(rx(`(?:[Dd]rei)?[Vv]iertel ${DE_HOUR}${NOT_CLOCK}`), (m) => (deNum(m[1])! - 1) * 60 + (/drei/i.test(m[0]) ? 45 : 15));
+    run(rx(`Mitternacht`), () => 0);
+    // noon: "Mittag", "mittags", "Mittwochmittag" — but "nach dem Mittag" / "zu Mittag" is lunch, not a clock time
+    run(rx(`(?:(?<!(?:dem|zu) )[Mm]ittag|mittags|\\p{L}+(?<![Nn]ach|[Vv]or)mittag)`), () => 720);
+    // "elf Uhr", "Dreiundzwanzig Uhr achtunddreißig", "um zehn Uhr zwanzig", "bis 13 Uhr"
+    run(rx(`${DE_HOUR24} Uhr(?: ${DE_MIN}(?!\\p{L}))?`), (m) => deHour(m[1]) * 60 + (m[2] ? deNum(m[2])! : 0));
+    run(/(?<![\d:.])([01]?\d|2[0-3]) Uhr(?! ?\d)/g, (m) => +m[1] * 60);
+    // "um zehn", "bis etwa elf", "um Punkt sieben" ("ein" is left out: "um ein Familienessen"); not "um fünf nach" (elided)
+    const HOUR_P = '(eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)';
+    const NOT_ELIDED = '(?! (?:nach|vor)(?!\\p{L}))';
+    run(rx(`(?:[Kk]urz )?(?:um|gegen|bis|ab|seit|nach|vor)(?: etwa| ungefähr| gegen| Punkt| kurz nach| kurz vor)? ${HOUR_P}(?! Uhr)${NOT_ELIDED}${NOT_CLOCK}`), (m) => deNum(m[1])! * 60);
+    // ranges "von sechs bis sieben" (EN "from six till seven"); "zwischen … und …" is not read, like EN "between"
+    run(rx(`[Vv]on(?: etwa| ungefähr)? ${HOUR_P}(?= bis )`), (m) => deNum(m[1])! * 60);
+    runElided(rx(`(Viertel|${DE_MINNC}) nach(?! (?:eins|ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|Mitternacht)(?!\\p{L}))`), (m) => M(m[1]));
+    runRel(rx(`(zehn|fünf|sechs|zwanzig|dreißig|fünfzehn|vierzig|zwei|drei|fünfundzwanzig|fünfundvierzig) Minuten (später|danach|darauf)`), (m) => deNum(m[1])!);
+    runRel(rx(`(eine|eine halbe) Stunde (später|danach)`), (m) => (m[1] === 'eine' ? 60 : 30));
   } else {
     const K = (x: string) => { const s = x.toLocaleLowerCase('tr'); return s === 'çeyrek' ? 15 : s === 'yarım' ? 30 : s === 'yarım saat' ? 30 : trNum(s.replace(/ dakika$/, ''))!; };
     run(rx(`gece yarısını (çeyrek|yarım saat|${TR_MINNC}(?: dakika)?) geç${PL}*`), (m) => K(m[1]));
@@ -215,16 +271,25 @@ const MONTHS_EN = ['january', 'february', 'march', 'april', 'may', 'june', 'july
 const MONTHS_TR = ['ocak', 'şubat', 'mart', 'nisan', 'mayıs', 'haziran', 'temmuz', 'ağustos', 'eylül', 'ekim', 'kasım', 'aralık'];
 const DAYS_EN = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const DAYS_TR = ['pazar', 'pazartesi', 'salı', 'çarşamba', 'perşembe', 'cuma', 'cumartesi'];
+const MONTHS_DE = ['januar', 'februar', 'märz', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'dezember'];
+const DAYS_DE = ['sonntag', 'montag', 'dienstag', 'mittwoch', 'donnerstag', 'freitag', 'samstag'];
+const DAYS_DE_SHORT = ['so', 'mo', 'di', 'mi', 'do', 'fr', 'sa'];
 function monthOf(w: string): number {
   const x = w.toLowerCase();
   let i = MONTHS_EN.findIndex((m) => m.startsWith(x.slice(0, 3)) && m.startsWith(x.replace(/\.$/, '')));
   if (i < 0) i = MONTHS_TR.findIndex((m) => x.startsWith(m.slice(0, 3)) && (m.startsWith(x) || x.startsWith(m)));
+  if (i < 0) i = MONTHS_DE.findIndex((m) => x.length >= 3 && m.startsWith(x.replace(/\.$/, '')));
   return i;
 }
 interface DayDate { wd: number; d: number; mo: number; raw: string }
-function dayDates(text: string, lang: 'en' | 'tr'): DayDate[] {
+function dayDates(text: string, lang: Lang): DayDate[] {
   const out: DayDate[] = [];
-  if (lang === 'en') {
+  if (lang === 'de') {
+    const days = '(Montag|Dienstag|Mittwoch|Donnerstag|Freitag|Samstag|Sonntag|Mo|Di|Mi|Do|Fr|Sa|So)';
+    const mons = '(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Jan|Feb|Mär|Apr|Jun|Jul|Aug|Sept|Sep|Okt|Nov|Dez)';
+    const wdOf = (w: string) => { const x = w.toLowerCase(); const i = DAYS_DE.indexOf(x); return i >= 0 ? i : DAYS_DE_SHORT.indexOf(x); };
+    for (const m of text.matchAll(new RegExp(`(?<!\\p{L})${days}\\.?,? (?:(?:den|dem) )?(\\d{1,2})\\. ${mons}(?!\\p{L})`, 'gu'))) out.push({ wd: wdOf(m[1]), d: +m[2], mo: monthOf(m[3]), raw: m[0] });
+  } else if (lang === 'en') {
     const re = /\b(Mon|Tue|Wed|Thu|Fri|Sat|Sun)[a-z]*\.?,? (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\b/g;
     for (const m of text.matchAll(re)) out.push({ wd: DAYS_EN.indexOf(m[1].toLowerCase()), d: +m[2], mo: monthOf(m[3]), raw: m[0] });
   } else {
@@ -239,7 +304,7 @@ function dayDates(text: string, lang: 'en' | 'tr'): DayDate[] {
 }
 
 // ── per case ──
-function checkPairs(id: string, pairs: Pair[], facts: { id: string; time?: string; text: { en: string; tr: string } }[]) {
+function checkPairs(id: string, pairs: Pair[], facts: { id: string; time?: string; text: { en: string; tr: string; de?: string } }[]) {
   const listing: string[] = [];
   // 1. parity
   for (const p of pairs) {
@@ -251,26 +316,36 @@ function checkPairs(id: string, pairs: Pair[], facts: { id: string; time?: strin
     if (a !== b && !allow) problems.push(`${id}:${p.path}: EN times [${clockSet(e).map(fmt)}] ≠ TR times [${clockSet(t).map(fmt)}]\n    EN ${p.en.slice(0, 160)}\n    TR ${p.tr.slice(0, 160)}`);
     const re = e.filter((h) => h.rel !== undefined).map((h) => h.rel).join(','), rt = t.filter((h) => h.rel !== undefined).map((h) => h.rel).join(',');
     if (re !== rt && !allow) problems.push(`${id}:${p.path}: EN "minutes later" [${re}] ≠ TR [${rt}]`);
+    if (p.de !== undefined) {
+      const allowDe = allow || Object.keys(ALLOW_DE).find((k) => `${id}:${p.path}`.includes(k));
+      const d = times(p.de, 'de');
+      if (a !== clockSet(d).join(',') && !allowDe) problems.push(`${id}:${p.path}: EN times [${clockSet(e).map(fmt)}] ≠ DE times [${clockSet(d).map(fmt)}]\n    EN ${p.en.slice(0, 160)}\n    DE ${p.de.slice(0, 160)}`);
+      const rd = d.filter((h) => h.rel !== undefined).map((h) => h.rel).join(',');
+      if (re !== rd && !allowDe) problems.push(`${id}:${p.path}: EN "minutes later" [${re}] ≠ DE [${rd}]`);
+    }
   }
   // 2. timed facts say their own time
   const factTime = new Map<string, number>();
   for (const f of facts) {
     if (!f.time) continue;
     factTime.set(f.id, dial(f.time));
-    for (const lang of ['en', 'tr'] as const) {
-      const all = times(f.text[lang], lang).filter((h) => h.min >= 0);
+    for (const lang of ['en', 'tr', 'de'] as const) {
+      const ft = f.text[lang];
+      if (ft === undefined) continue;
+      const all = times(ft, lang).filter((h) => h.min >= 0);
       const hs = all.map((h) => h.min);
-      if (hs.length && !all.some((h) => agrees(h, dial(f.time!))) && !ALLOW[`${id}:fact ${f.id}`]) problems.push(`${id}:fact ${f.id} (time ${f.time}) [${lang}] says ${hs.map(fmt)}: ${f.text[lang].slice(0, 120)}`);
+      if (hs.length && !all.some((h) => agrees(h, dial(f.time!))) && !ALLOW[`${id}:fact ${f.id}`]) problems.push(`${id}:fact ${f.id} (time ${f.time}) [${lang}] says ${hs.map(fmt)}: ${ft.slice(0, 120)}`);
     }
   }
   // 3. tagged spans agree with the fact's time
   const docs = new Map<string, Pair[]>();
   for (const p of pairs) { const k = p.path.replace(/\[\d+\]$/, ''); if (!docs.has(k)) docs.set(k, []); docs.get(k)!.push(p); }
   for (const [doc, lines] of docs) {
-    for (const lang of ['en', 'tr'] as const) {
+    for (const lang of ['en', 'tr', 'de'] as const) {
       let last: number | null = null;
       for (const p of lines) {
         const s = p[lang];
+        if (s === undefined) continue;
         const spans = [...s.matchAll(/\{\{([\w-]+)\|([^}]*)\}\}/g)].map((m) => ({ id: m[1], at: m.index!, text: m[2] }));
         const said = new Map<(typeof spans)[number], { t: number; spoken: boolean; label: string }[]>();
         for (const h of times(s, lang)) {
@@ -294,7 +369,7 @@ function checkPairs(id: string, pairs: Pair[], facts: { id: string; time?: strin
   }
   // 4. weekday + date
   const seen = new Map<string, Set<number>>();
-  for (const p of pairs) for (const lang of ['en', 'tr'] as const) for (const x of dayDates(p[lang], lang)) {
+  for (const p of pairs) for (const lang of ['en', 'tr', 'de'] as const) for (const x of p[lang] === undefined ? [] : dayDates(p[lang]!, lang)) {
     const k = `${x.d}/${x.mo + 1}`;
     if (!seen.has(k)) seen.set(k, new Set());
     seen.get(k)!.add(x.wd);
@@ -318,7 +393,7 @@ if (/check-timeline\.ts$/.test(process.argv[1] ?? '')) {
   for (const def of ALL_CASES) {
     const pairs: Pair[] = [];
     walk(def, '', pairs);
-    const facts = ((def as unknown as { v2?: { facts: { id: string; time?: string; text: { en: string; tr: string } }[] } }).v2?.facts) ?? [];
+    const facts = ((def as unknown as { v2?: { facts: { id: string; time?: string; text: { en: string; tr: string; de?: string } }[] } }).v2?.facts) ?? [];
     checkPairs(def.id, pairs, facts);
   }
   COLD_CASES.forEach((c, i) => {

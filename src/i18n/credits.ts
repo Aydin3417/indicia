@@ -58,7 +58,33 @@ const tr: Table = {
   'credits.openLink': '{name} tarayıcıda açılır',
 };
 
-export const creditsStrings: Record<Locale, Table> = { en, tr };
+// German (W33): Sie-form, see docs/VOICE_GUIDE.md §8.
+const de: Table = {
+  'credits.open': 'Mitwirkende und Lizenzen',
+  'credits.openNote': 'Tonaufnahmen, Schriften und Bilder',
+  'credits.title': 'Mitwirkende',
+  'credits.intro': 'In Indicia steckt nicht nur unsere eigene Arbeit. Hier steht, wer was gemacht hat und unter welcher Lizenz wir es nutzen.',
+  'credits.sound': 'Ton',
+  'credits.soundUi': 'Alle Klänge der Oberfläche (Klangspiele, Glas- und Glockentöne) wurden für Indicia synthetisiert und gehören zum Spiel.',
+  'credits.soundRooms': 'Der Raumklang unter Tatorten und Verhören ist aus diesen Feldaufnahmen gebaut, alle auf Wikimedia Commons gefunden. Wir haben sie geschnitten, gefiltert, gemischt und zu Schleifen gelegt.',
+  'credits.usedIn': 'Verwendet in: {rooms}',
+  'credits.modified': 'Bearbeitet',
+  'credits.source': 'Quelle',
+  'credits.licence': 'Lizenz',
+  'credits.fonts': 'Schriften',
+  'credits.fontsText': 'Beide Schriften sind frei unter der SIL Open Font License 1.1, die ihre Auslieferung in einer App erlaubt.',
+  'credits.art': 'Bilder',
+  'credits.artText': 'Porträts, Räume, Nahaufnahmen, Dokumente und Aktendeckel wurden für Indicia mit dem Bildmodell in Google Flow nach unseren eigenen schriftlichen Vorgaben erzeugt und von uns fertiggestellt (Zuschnitt, Ausrichtung, Ebenen). Sie enthalten keine Arbeit anderer Künstler. Die Personen und Orte darin sind erfunden.',
+  'credits.software': 'Software',
+  'credits.softwareText': 'Gebaut mit React Native, Expo und weiteren Open-Source-Bibliotheken, jede unter ihrer eigenen Lizenz.',
+  'credits.room.workshop': 'die Werkstatt',
+  'credits.room.interview': 'Verhöre',
+  'credits.room.gallery': 'die Galerie',
+  'credits.room.quiet': 'die stillen Räume',
+  'credits.openLink': 'Öffnet {name} im Browser',
+};
+
+export const creditsStrings: Record<Locale, Table> = { en, tr, de };
 
 const fill = (s: string, vars?: Vars) =>
   vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m)) : s;

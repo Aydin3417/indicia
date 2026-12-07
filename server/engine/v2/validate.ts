@@ -3,7 +3,7 @@
 import type { CaseDefinition, PathStep, Requirement, Text } from '../types.ts';
 import { newSessionState, type SessionState } from '../state.ts';
 import { ActionError } from '../actions.ts';
-import { markedFacts, tx, variants } from '../i18n.ts';
+import { germanCoverage, markedFacts, tx, variants } from '../i18n.ts';
 import * as A from './actions.ts';
 import { claimsOf, costsOf, deductionVisible, elapsedOf, indexOf, locationOpen, shapeCenter, totalBudget, zoneOpen } from './state.ts';
 import { meets } from '../state.ts';
@@ -506,10 +506,11 @@ export function validateV2(def: CaseDefinition): V2Report {
 
   // documents
   for (const e of def.evidence) e.body?.forEach((line, i) => {
-    const vs = typeof line === 'string' ? [line] : [line.en, line.tr].filter((x): x is string => !!x);
-    vs.forEach((v) => markedFacts(v).forEach((f) => fact(f, `evidence ${e.id} line ${i}`)));
-    if (vs.length === 2 && JSON.stringify(markedFacts(vs[0])) !== JSON.stringify(markedFacts(vs[1]))) {
-      errors.push(`evidence ${e.id} line ${i}: en and tr mark different facts (same facts, same order required)`);
+    const ls = typeof line === 'string' ? [['en', line] as const] : (['en', 'tr', 'de'] as const).flatMap((k) => (line[k] ? [[k, line[k]!] as const] : []));
+    ls.forEach(([, v]) => markedFacts(v).forEach((f) => fact(f, `evidence ${e.id} line ${i}`)));
+    const odd = ls.find(([, v]) => JSON.stringify(markedFacts(v)) !== JSON.stringify(markedFacts(ls[0][1])));
+    if (odd) {
+      errors.push(`evidence ${e.id} line ${i}: ${ls[0][0]} and ${odd[0]} mark different facts (same facts, same order required)`);
     }
   });
 
@@ -580,7 +581,7 @@ export function validateV2(def: CaseDefinition): V2Report {
     const concl = d.conclusion as Text | undefined;
     if (!concl || typeof concl === 'string' || !concl.en?.trim() || !concl.tr?.trim()) errors.push(`${w}: needs a short conclusion in EN and TR (the chip label)`);
     else {
-      for (const [lang, text] of [['en', concl.en], ['tr', concl.tr]] as const) {
+      for (const [lang, text] of [['en', concl.en], ['tr', concl.tr], ...(concl.de ? [['de', concl.de] as const] : [])] as const) {
         if (text.length > CONCLUSION_MAX) errors.push(`${w}: conclusion (${lang}) is ${text.length} characters; keep it under ${CONCLUSION_MAX}`);
         if (/[{}]/.test(text)) errors.push(`${w}: conclusion (${lang}) has a blank token`);
       }
@@ -706,6 +707,9 @@ export function validateV2(def: CaseDefinition): V2Report {
     for (const m of missing.slice(0, 40)) errors.push(`i18n ${m}`);
     if (missing.length > 40) errors.push(`i18n: …and ${missing.length - 40} more strings lack en or tr`);
   }
+  // W33: German is all or nothing per case (a partly German case is served in English as a whole)
+  const de = germanCoverage(def);
+  if (de.de > 0 && de.de < de.total) warnings.push(`i18n: German is partial (${de.de}/${de.total}); the case is served in English to German readers until it is complete`);
 
   if (errors.length) return { errors, warnings, stats: {} };
 

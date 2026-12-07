@@ -6,9 +6,11 @@
 export interface Bi {
   en: string;
   tr: string;
+  /** W33: German. Every cold case carries it; a missing side falls back to English. */
+  de?: string;
 }
 
-export const B = (en: string, tr: string): Bi => ({ en, tr });
+export const B = (en: string, tr: string, de?: string): Bi => (de === undefined ? { en, tr } : { en, tr, de });
 
 /** What kind of paper the document is (drives the label and the look of the sheet). */
 export type ColdDocKind = 'log' | 'receipt' | 'statement' | 'timetable' | 'letter' | 'report' | 'ticket' | 'notice';

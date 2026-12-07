@@ -135,11 +135,76 @@ const tr: Table = {
   'privacy.contact': 'Soruların için mağaza sayfasındaki destek adresine yaz.',
 };
 
-export const strings = { en, tr };
+// German (W33): Sie-form, see docs/VOICE_GUIDE.md §8. Durations are nominative/accusative, so every sentence that
+// takes {duration} is built with "für {duration}" or "{duration} kostenlos".
+const de: Table = {
+  'purchases.unit.day': '{n} Tage',
+  'purchases.unit.day_one': '{n} Tag',
+  'purchases.unit.week': '{n} Wochen',
+  'purchases.unit.week_one': '{n} Woche',
+  'purchases.unit.month': '{n} Monate',
+  'purchases.unit.month_one': '{n} Monat',
+  'purchases.unit.year': '{n} Jahre',
+  'purchases.unit.year_one': '{n} Jahr',
+  'purchases.then.year': '{price} pro Jahr',
+  'purchases.then.month': '{price} pro Monat',
+  'purchases.trial': '{duration} kostenlos, danach {then}',
+  'purchases.introEach.day': '{price} pro Tag für {duration}, danach {then}',
+  'purchases.introEach.week': '{price} pro Woche für {duration}, danach {then}',
+  'purchases.introEach.month': '{price} pro Monat für {duration}, danach {then}',
+  'purchases.introEach.year': '{price} pro Jahr für {duration}, danach {then}',
+  'purchases.introOnce': '{price} für {duration}, danach {then}',
+  'purchases.cta.trial': 'Kostenlos testen',
+  'purchases.cta.subscribe': 'Detective Plus starten',
+  'purchases.fail.pending': 'Warte auf Freigabe. Plus schaltet sich von selbst ein, sobald die Zahlung freigegeben ist – spielen Sie so lange weiter.',
+  'purchases.fail.network': 'Der Store ist nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.',
+  'purchases.fail.store': 'Beim Store ist ein Problem aufgetreten. Versuchen Sie es gleich noch einmal.',
+  'purchases.fail.not_allowed': 'Käufe sind auf diesem Gerät gesperrt, etwa durch Bildschirmzeit oder Familieneinstellungen.',
+  'purchases.fail.unavailable': 'Detective Plus ist in diesem Store gerade nicht erhältlich.',
+  'purchases.fail.already_owned': 'Dieses Store-Konto hat Detective Plus bereits. Tippen Sie auf „Käufe wiederherstellen“, um es hierher zu holen.',
+  'purchases.fail.in_progress': 'Ein Kauf läuft bereits. Bitte einen Moment Geduld.',
+  'purchases.fail.unknown': 'Der Kauf wurde nicht abgeschlossen.',
+  'purchases.unconfirmed': 'Zahlung erhalten. Plus schaltet sich ein, sobald der Store sie bestätigt, meist innerhalb einer Minute.',
+  'purchases.restore.none': 'In diesem Store-Konto wurde kein Abo von Detective Plus gefunden.',
+  'purchases.restore.failed': 'Käufe ließen sich nicht wiederherstellen. Versuchen Sie es gleich noch einmal.',
+  'purchases.plans.failed': 'Die Preise ließen sich nicht laden.',
+  'purchases.plans.retry': 'Erneut versuchen',
+  'purchases.lapsed': 'Ihr Plus ist abgelaufen. Bereits geöffnete Fälle bleiben offen, bis Sie sie abschließen; neue Plus-Fälle brauchen Plus.',
+  'purchases.legal': 'Detective Plus ist ein Abonnement, das sich automatisch verlängert: {plans}. Die Zahlung wird mit Bestätigung des Kaufs über Ihr Konto bei {store} abgebucht. Das Abo verlängert sich zum selben Preis, wenn Sie es nicht spätestens 24 Stunden vor Ende des laufenden Zeitraums kündigen; die Verlängerung wird innerhalb der letzten 24 Stunden davor abgebucht. Verwalten oder kündigen können Sie es jederzeit in Ihren Kontoeinstellungen bei {store}. Wird ein kostenloser Testzeitraum angeboten, verfällt dessen ungenutzter Teil mit Abschluss des Abos.',
+  'purchases.legal.plan': '{title} ({price} / {period})',
+  'purchases.store.ios': 'App Store',
+  'purchases.store.android': 'Google Play',
+  'purchases.store.other': 'App Store oder Google Play',
+  'purchases.link.terms': 'Nutzungsbedingungen',
+  'purchases.link.privacy': 'Datenschutzerklärung',
+  'purchases.manage': 'Abo verwalten',
+  'purchases.manageNote': 'Ändern oder kündigen Sie es in Ihrem Konto bei {store}.',
+  'purchases.deleteNote': 'Wenn Sie Ihre Daten löschen, wird Detective Plus nicht gekündigt: Kündigen Sie es zuerst in Ihrem Konto bei {store}, sonst verlängert es sich weiter. Kommen Sie später zurück, holt „Käufe wiederherstellen“ ein laufendes Abo zurück.',
+  'privacy.title': 'Datenschutz',
+  'privacy.open': 'Datenschutz und Ihre Daten',
+  'privacy.openNote': 'Was wir speichern, wer es sieht, wie Sie es abrufen oder löschen',
+  'privacy.intro': 'Indicia braucht keinen Namen, keine E-Mail-Adresse und kein Passwort. Ihr Gerät erhält beim ersten Start eine zufällige, anonyme Kennung; alles Folgende wird unter dieser Kennung gespeichert.',
+  'privacy.sealed': 'Wenn Sie Ihre Akte mit Apple oder Google versiegeln, wird diese Anmeldung mit derselben Kennung verknüpft, damit sich die Akte auch auf einem anderen Telefon öffnet. Supabase speichert dann zusätzlich die Nutzerkennung des Anbieters und die E-Mail-Adresse, die er weitergibt (bei Apple können Sie eine private Weiterleitungsadresse nutzen). Nie ein Passwort, und wir fragen Apple nicht nach Ihrem Namen. Liegt auf einem neuen Telefon schon eine Gastakte und öffnen Sie dort Ihre versiegelte Akte, werden die Fälle und Altfall-Tage des Gasts übernommen und die Gastkennung gelöscht.',
+  'privacy.store.title': 'Was wir speichern',
+  'privacy.store.text': '• Den Namen, mit dem Sie Akten zeichnen, und Ihre Sprache.\n• Ihre Ermittlungen: wo Sie waren, was Sie gefunden haben, Verhörprotokolle einschließlich der Fragen, die Sie eingetippt haben, Schlussfolgerungen, Punkte und Sterne.\n• Antworten zum täglichen Altfall und wie viele Fragen Sie pro Tag gestellt haben.\n• Ihren Tarif: kostenlos oder Plus und wann Plus endet. Nie Ihre Karten- oder Zahlungsdaten – die Zahlung wickeln App Store oder Google Play ab.',
+  'privacy.who.title': 'Wer die Daten verarbeitet',
+  'privacy.who.text': '• Supabase (Server in Frankfurt, EU) speichert die Spieldaten.\n• RevenueCat prüft Ihr Abo beim Store, unter Ihrer anonymen Kennung.\n• Mixpanel (EU) erhält Nutzungsereignisse wie „Fall geöffnet“ – nie, was Sie eintippen. Das können Sie in den Einstellungen abschalten.\n• Wenn ein KI-Modell hilft, eine eingetippte Frage zu verstehen, gehen die Frage und der Fallkontext ohne Ihre Kennung an dessen Anbieter.',
+  'privacy.keep.title': 'Wie lange',
+  'privacy.keep.text': 'Bis Sie sie löschen. Das Entfernen der App löscht sie nicht. Eine unversiegelte Akte ist ohne die App nicht mehr erreichbar; eine versiegelte Akte öffnet sich wieder, wenn Sie sich mit derselben Apple-ID oder demselben Google-Konto anmelden.',
+  'privacy.rights.title': 'Abrufen oder löschen',
+  'privacy.rights.text': 'Mit der Schaltfläche unten erhalten Sie eine Kopie aller Daten, die unter Ihrer Kennung gespeichert sind. Einstellungen → Mein Konto und meine Daten löschen entfernt alles auf einmal: Ermittlungen, Profil, Zähler, die Analyse-Kennung und die Anmeldung selbst, auch eine verknüpfte Anmeldung mit Apple oder Google. Ein gemeinsamer Raum läuft ohne Sie weiter.',
+  'privacy.export': 'Kopie meiner Daten anfordern',
+  'privacy.exportNote': 'Eine JSON-Datei, die Sie speichern oder versenden können.',
+  'privacy.exportFailed': 'Ihre Daten ließen sich nicht abrufen. Versuchen Sie es erneut.',
+  'privacy.exportShown': 'Ihre Daten, wie sie heute gespeichert sind:',
+  'privacy.contact': 'Fragen? Schreiben Sie an die Support-Adresse auf der Store-Seite.',
+};
+
+export const strings = { en, tr, de };
 export default strings;
 
 /** Pure lookup with `{name}` fill and the `_one` English singular (mirrors src/i18n translate). Null = not ours. */
-export function purchaseText(locale: 'en' | 'tr', key: string, vars?: Record<string, string | number>): string | null {
+export function purchaseText(locale: 'en' | 'tr' | 'de', key: string, vars?: Record<string, string | number>): string | null {
   const table = strings[locale];
   const n = vars?.n;
   let s: string | undefined;

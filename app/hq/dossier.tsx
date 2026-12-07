@@ -49,7 +49,7 @@ export default function Dossier() {
       toast({ title: e instanceof ApiFailure ? e.message : t('common.wentWrong'), tone: 'alert' });
     } finally { setSaving(false); }
   };
-  const date = (ms: number) => new Date(ms).toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-GB');
+  const date = (ms: number) => new Date(ms).toLocaleDateString(locale === 'tr' ? 'tr-TR' : locale === 'de' ? 'de-DE' : 'en-GB');
   // W22-M: an older server sends no career; the old ledger and history stay as they were
   const career = profile.career;
   // W23: an investigation left open when the player restarted the case, and then closed in the new run, is not

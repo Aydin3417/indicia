@@ -101,7 +101,7 @@ test('daily cards and texts carry no name, title or line of the file, for every 
         };
         const card = dailyCard(input);
         const out = [...cardStrings(card), dailyText(line, input.link), ...printed(layoutDaily(card, 'story')), ...printed(layoutDaily(card, 'square'))];
-        assertClean(out, banned, `${c.id}/${locale}/${p.solved ? 'solved' : 'failed'}`);
+        assertClean(out, banned.filter((x): x is string => !!x), `${c.id}/${locale}/${p.solved ? 'solved' : 'failed'}`);
         assert.equal(card.cells.length, 3);
       }
     }

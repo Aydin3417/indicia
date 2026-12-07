@@ -43,5 +43,24 @@ const tr = {
   'w17.daily.keep': '{n} günlük seriyi koru',
 };
 
-export const strings = { en, tr };
+const de: typeof en = {
+  'w17.confession.quote': 'In eigenen Worten',
+  'w17.next.eyebrow.case': 'Nächster Fall',
+  'w17.next.eyebrow.resume': 'Noch offen',
+  'w17.next.eyebrow.teaser': 'Mit Plus',
+  'w17.next.eyebrow.replay': 'Noch ein Stern',
+  'w17.next.eyebrow.cold': 'Bevor Sie gehen',
+  'w17.next.open': 'Nächsten Fall öffnen',
+  'w17.next.resume': 'Zurück zu dieser Ermittlung',
+  'w17.next.teaser': 'Sehen, was Plus öffnet',
+  'w17.next.replay': 'Noch einmal spielen',
+  'w17.next.replayWhy': 'Ihr Bestes: {n} von 3 Sternen',
+  'w17.next.cold': 'Altfall des Tages',
+  'w17.next.coldWhy': 'Fünf Minuten, eine Lüge.',
+  'w17.next.home': 'Zurück zum Präsidium',
+  'w17.daily.nextIn': 'Der nächste in {time}',
+  'w17.daily.keep': 'Ihre Serie von {n} Tagen halten',
+};
+
+export const strings = { en, tr, de };
 export default strings;

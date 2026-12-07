@@ -70,5 +70,37 @@ const tr = {
   'w30.order.moved': 'Şimdi {max} kartın {n}. kartı',
 };
 
-export const strings = { en, tr };
+const de: typeof en = {
+  'w30.iv.raise': 'Man erzählt Ihnen seine Version. Jede Behauptung erscheint unterstrichen.',
+  'w30.iv.press': 'Haken Sie bei einer unterstrichenen Behauptung nach, um mehr herauszuholen.',
+  'w30.iv.present': 'Halten Sie einer Behauptung, die nicht stimmt, einen Beweis entgegen.',
+  'w30.iv.shown': 'Gezeigt',
+  'w30.iv.shownA11y': 'Schon gezeigt',
+
+  'w30.verdict.more': 'und {n} weitere',
+  'w30.verdict.more1': 'und 1 weitere',
+
+  'w30.charge.rightK': 'Richtige Person',
+  'w30.charge.right': 'Die Ermittlung endet. Sie stellen die Person mit dem, was in Ihrem Notizbuch steht.',
+  'w30.charge.wrongK': 'Falsche Person',
+  'w30.charge.wrong': 'Die Staatsanwaltschaft verwirft die Anklage, und mit ihr den Beweis-Stern. Nach der ersten Nacht kostet es auch Zeit.',
+  'w30.charge.secondK': 'Zweiter falscher Name',
+  'w30.charge.second': 'Der Fall wird geschlossen.',
+
+  'w30.board.asList': 'Liste',
+  'w30.board.asBoard': 'Pinnwand',
+  'w30.board.list': 'Pinnwand als Liste lesen',
+  'w30.board.listHint': 'Jede Karte an der Pinnwand und die Fäden dazwischen, der Reihe nach.',
+  'w30.board.close': 'Zurück zur Pinnwand',
+  'w30.board.links': 'Verbunden mit {names}',
+  'w30.board.noLinks': 'Noch kein Faden',
+  'w30.board.empty': 'Noch nichts angepinnt.',
+  'w30.order.card': 'Karte {n} von {max}: {text}',
+  'w30.order.hint': 'Nach oben oder unten wischen, um sie früher oder später einzuordnen.',
+  'w30.order.up': 'Früher',
+  'w30.order.down': 'Später',
+  'w30.order.moved': 'Jetzt Karte {n} von {max}',
+};
+
+export const strings = { en, tr, de };
 export default strings;

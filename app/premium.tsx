@@ -232,7 +232,7 @@ export default function Premium() {
         <T v="title" style={{ fontSize: 26, lineHeight: 31 }}>{active ? t(PAYWALL.titleActive) : t(PAYWALL.title)}</T>
         {active && profile.plusUntil ? (
           <T v="bodyDim" style={{ marginTop: space.xs }}>
-            {t('premium.activeUntil', { date: new Date(profile.plusUntil).toLocaleDateString(locale === 'tr' ? 'tr-TR' : 'en-GB') })}
+            {t('premium.activeUntil', { date: new Date(profile.plusUntil).toLocaleDateString(locale === 'tr' ? 'tr-TR' : locale === 'de' ? 'de-DE' : 'en-GB') })}
           </T>
         ) : (
           <T v="bodyDim" style={{ marginTop: space.xs }}>{source === 'quota' ? t('premium.quota') : t(PAYWALL.sub)}</T>

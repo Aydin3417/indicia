@@ -122,6 +122,12 @@ export default function CaseDetail() {
             <Typed size={10} caps red numberOfLines={1}>{c.caseNumber}</Typed>
           </View>
           <View style={s.formRule} />
+          {c.englishOnly ? (
+            <View style={{ marginBottom: space.sm }} testID="english-only-note">
+              <Typed size={10} caps red>{t('w33.englishOnly')}</Typed>
+              <Typed size={12} dim style={{ marginTop: 2 }}>{t('w33.englishOnlyNote')}</Typed>
+            </View>
+          ) : null}
           <Text selectable style={s.synopsis}>{c.synopsis}</Text>
           <MarginLabel label={t('case.setting')} style={{ marginTop: space.lg }}>{c.setting}</MarginLabel>
           <FormStrip

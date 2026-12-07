@@ -10,6 +10,7 @@ import type { Act } from '../act';
 import { Icon } from '../../components/Icon';
 import { color, font, radius, space } from '../../theme/tokens';
 import { minutes, type Say } from './useStrings';
+import { quoted } from '../../i18n/plural';
 
 function Sheet({ visible, onClose, title, children, footer }: { visible: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
   const inset = useSafeAreaInsets();
@@ -67,7 +68,7 @@ export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, co
               {claim ? (
                 <>
                   <Text style={s.drawerTitle}>{say('interview.w27.drawerTitle')}</Text>
-                  <Text style={s.claim} numberOfLines={2}>{say('interview.present.title')} “{claim.text}”</Text>
+                  <Text style={s.claim} numberOfLines={2}>{say('interview.present.title')} {quoted(claim.text, view.locale)}</Text>
                 </>
               ) : <Text style={s.fullHint}>{say('interview.notebook.hint')}</Text>}
             </View>

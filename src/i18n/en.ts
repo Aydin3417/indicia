@@ -118,6 +118,7 @@ export const en = {
   'settings.language': 'Language',
   'settings.lang.en': 'English',
   'settings.lang.tr': 'Türkçe',
+  'settings.lang.de': 'Deutsch',
   'settings.languageDevice': 'Device',
   'settings.languageNote': 'Menus and case files switch at once, mid-case too.',
   'settings.feedback': 'Feedback',

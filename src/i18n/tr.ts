@@ -119,6 +119,7 @@ export const tr: Record<ShellKey, string> = {
   'settings.language': 'Dil',
   'settings.lang.en': 'English',
   'settings.lang.tr': 'Türkçe',
+  'settings.lang.de': 'Deutsch',
   'settings.languageDevice': 'Cihaz',
   'settings.languageNote': 'Menüler ve dosya metinleri hemen değişir, dosyanın ortasında bile.',
   'settings.feedback': 'Geri bildirim',

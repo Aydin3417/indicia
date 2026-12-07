@@ -30,6 +30,8 @@ export interface CaseSummary {
   locked: boolean;
   /** the teaching case the app opens on first launch */
   tutorial?: boolean;
+  /** W33: the player reads German but this case has no German yet: its content comes in English (UI shows a note) */
+  englishOnly?: boolean;
   /** what kind of case this is (wave 4): pick case-fitting words ("thief" vs "killer", "the key" vs "the weapon") */
   crime?: CrimeKind;
   /** wave 7: the exact offence ('arson' etc.); prefer it over `crime` */
@@ -283,7 +285,7 @@ export interface ApiError {
 // Everything below is additive. See docs/CONTRACT_V2.md for endpoint and state-machine details.
 // Every string in these views is already in the requested language (en | tr).
 
-export type Locale = 'en' | 'tr';
+export type Locale = 'en' | 'tr' | 'de';
 export type Tool = 'torch' | 'uv' | 'dust' | 'camera';
 export type ChipType = 'fact' | 'evidence' | 'person' | 'time' | 'place' | 'choice';
 export type FinaleRoundKind = 'opportunity' | 'lie' | 'motive' | 'means' | 'staging';

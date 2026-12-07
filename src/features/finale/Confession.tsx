@@ -11,6 +11,7 @@ import { useStageClaim } from '../../feel/stage';
 import { color, font, space } from '../../theme/tokens';
 import { Btn, Eyebrow, feel } from '../deduction/kit';
 import { Scrim } from '../../components/Scrim';
+import { quoteMarks } from '../../i18n/plural';
 
 /** ms per character while a line types, and the breath between lines */
 const CHAR_MS = 16;
@@ -20,7 +21,7 @@ const LINE_GAP = 420;
 export function statementLines(text: string): string[] {
   const clean = text.replace(/\s+/g, ' ').trim();
   if (!clean) return [];
-  const parts = clean.match(/[^.!?…]+(?:[.!?…]+["”’»)]*|$)\s*/g)?.map((x) => x.trim()).filter(Boolean) ?? [clean];
+  const parts = clean.match(/[^.!?…]+(?:[.!?…]+["”’»)“‘«]*|$)\s*/g)?.map((x) => x.trim()).filter(Boolean) ?? [clean];
   // a very short fragment ("Yes.") rides with the next sentence
   const merged: string[] = [];
   for (const p of parts) {
@@ -31,8 +32,10 @@ export function statementLines(text: string): string[] {
   return merged;
 }
 
-export function ConfessionBeat({ text, name, eyebrow, stamp, next, recordedAt, onNext }: {
+export function ConfessionBeat({ text, name, eyebrow, stamp, next, recordedAt, onNext, lang }: {
   text: string; name?: string; eyebrow: string; stamp: string; next: string; recordedAt?: string; onNext: () => void;
+  /** content language: the outer quotation marks (“…” or „…“) */
+  lang?: string;
 }) {
   const reduce = useReduceMotion();
   const safe = useSafeAreaInsets();
@@ -84,7 +87,7 @@ export function ConfessionBeat({ text, name, eyebrow, stamp, next, recordedAt, o
           <View style={s.rule} />
           {lines.map((line, i) => {
             if (i > pos[0]) return null;
-            const full = `${i === 0 ? '“' : ''}${line}${i === lines.length - 1 ? '”' : ''}`;
+            const full = `${i === 0 ? quoteMarks(lang)[0] : ''}${line}${i === lines.length - 1 ? quoteMarks(lang)[1] : ''}`;
             const n = i < pos[0] ? full.length : Math.min(full.length, pos[1] + (i === 0 ? 1 : 0));
             return (
               <Text key={i} style={s.line}>

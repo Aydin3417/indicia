@@ -1378,7 +1378,7 @@ export const legacyCrime = (o: OffenceKind): CrimeKind => (o === 'theft' ? 'thef
 /** "a, b and c" / "a, b ve c". */
 function listJoin(items: string[], locale: Locale): string {
   if (items.length <= 1) return items.join('');
-  return `${items.slice(0, -1).join(', ')} ${locale === 'tr' ? 've' : 'and'} ${items[items.length - 1]}`;
+  return `${items.slice(0, -1).join(', ')} ${locale === 'tr' ? 've' : locale === 'de' ? 'und' : 'and'} ${items[items.length - 1]}`;
 }
 
 /** The round kinds of a closed finale, in case order, split into held and not held (W26-F). */
@@ -1406,7 +1406,7 @@ export function verdictDetail(
     const held = listJoin(split.held.map(name), locale);
     const lost = listJoin(split.lost.map(name), locale);
     const line = sys(split.lost.length === 1 ? 'verdict_detail_charged_split_1' : 'verdict_detail_charged_split_n', locale, held, lost);
-    return line.charAt(0).toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : 'en-US') + line.slice(1);
+    return line.charAt(0).toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : locale === 'de' ? 'de-DE' : 'en-US') + line.slice(1);
   }
   const crime = crimeOf(def);
   const key = `verdict_detail_${outcome}_${crime}` as SysKey;

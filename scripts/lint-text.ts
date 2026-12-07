@@ -11,16 +11,19 @@ import { ALL_CASES } from '../server/cases/index.ts';
 import { COLD_CASES } from '../server/cold/cases/index.ts';
 import { en as shellEn } from '../src/i18n/en.ts';
 import { tr as shellTr } from '../src/i18n/tr.ts';
+import { de as shellDe } from '../src/i18n/de.ts';
 
-type Pair = { path: string; en: string; tr: string };
+// W33: German (DE) joins EN and TR. Case content may lack German (such a case is served in English as a whole), but
+// German that exists follows the rules; every cold case and every UI table must have it.
+type Pair = { path: string; en: string; tr: string; de?: string };
 const errors: string[] = [];
 
 function walk(x: unknown, path: string, out: Pair[], seen = new Set<unknown>()) {
   if (!x || typeof x !== 'object' || seen.has(x)) return;
   seen.add(x);
   const o = x as Record<string, unknown>;
-  if (typeof o.en === 'string' && typeof o.tr === 'string' && Object.keys(o).length === 2) {
-    out.push({ path, en: o.en, tr: o.tr });
+  if (typeof o.en === 'string' && typeof o.tr === 'string' && Object.keys(o).every((k) => k === 'en' || k === 'tr' || k === 'de')) {
+    out.push({ path, en: o.en, tr: o.tr, ...(typeof o.de === 'string' ? { de: o.de } : {}) });
     return;
   }
   if (Array.isArray(x)) x.forEach((v, i) => walk(v, `${path}[${i}]`, out, seen));
@@ -30,7 +33,7 @@ function walk(x: unknown, path: string, out: Pair[], seen = new Set<unknown>()) 
 const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort().join(',');
 
 /** Text-level checks shared by case content and UI strings. */
-function checkText(where: string, lang: 'en' | 'tr', s: string) {
+function checkText(where: string, lang: 'en' | 'tr' | 'de', s: string) {
   const at = `${where} [${lang}]`;
   if (!s.trim()) { errors.push(`${at}: empty`); return; }
   if (s !== s.trim()) errors.push(`${at}: leading/trailing space`);
@@ -47,6 +50,13 @@ function checkText(where: string, lang: 'en' | 'tr', s: string) {
       if (s.includes(w)) errors.push(`${at}: voice-guide lint word "${w}": ${s.slice(0, 90)}`);
     }
     if (/\bDetective\b/.test(s)) errors.push(`${at}: English "Detective" in Turkish: ${s.slice(0, 90)}`);
+  } else if (lang === 'de') {
+    // VOICE_GUIDE §8: Sie to the player, no vocative title, German quotation marks, no Anglicism shapes
+    for (const w of ['Herr Kommissar', 'Frau Kommissarin', 'macht keinen Sinn', 'Macht keinen Sinn', 'am Ende des Tages', 'Mordkommission', 'Detektiv', 'Komiser', 'Dedektif']) {
+      if (s.includes(w)) errors.push(`${at}: voice-guide lint word "${w}": ${s.slice(0, 90)}`);
+    }
+    if (/\bDetective\b(?![ -]Plus)/.test(s)) errors.push(`${at}: English "Detective" in German: ${s.slice(0, 90)}`);
+    if (s.includes('"')) errors.push(`${at}: straight double quote in German (use „…“): ${s.slice(0, 90)}`);
   } else {
     for (const w of ['glass that isn', 'stops writing', 'Close. Not close enough', 'You\'re guessing.', 'Lawyers who sound bored']) {
       if (s.includes(w)) errors.push(`${at}: retired line "${w}"`);
@@ -54,6 +64,15 @@ function checkText(where: string, lang: 'en' | 'tr', s: string) {
     if (/Komiser/.test(s)) errors.push(`${at}: Turkish in English: ${s.slice(0, 90)}`);
   }
 }
+
+/** German that exists follows the same rules (W33). */
+function checkGerman(where: string, p: Pair) {
+  if (p.de === undefined) return;
+  checkText(where, 'de', p.de);
+  if (p.en.replace(/\{\{\??[\w-]+\||\}\}/g, '').length > 25 && p.en === p.de) errors.push(`${where}: German identical to English (untranslated?)`);
+  if (placeholders(p.en) !== placeholders(p.de)) errors.push(`${where}: German placeholder mismatch {${placeholders(p.en)}} vs {${placeholders(p.de)}}`);
+}
+const dumpPair = (p: Pair) => `## ${p.path}\nEN ${p.en}\nTR ${p.tr}\n${p.de !== undefined ? `DE ${p.de}\n` : ''}`;
 
 // ── cases ──
 const dumpIx = process.argv.indexOf('--dump');
@@ -68,8 +87,9 @@ for (const def of ALL_CASES) {
     checkText(`${def.id}:${p.path}`, 'tr', p.tr);
     if (p.en.length > 25 && p.en === p.tr) errors.push(`${def.id}:${p.path}: Turkish identical to English (untranslated?)`);
     if (placeholders(p.en) !== placeholders(p.tr)) errors.push(`${def.id}:${p.path}: placeholder mismatch {${placeholders(p.en)}} vs {${placeholders(p.tr)}}`);
+    checkGerman(`${def.id}:${p.path}`, p);
   }
-  if (dumpDir) writeFileSync(join(dumpDir, `${def.id}.txt`), pairs.map((p) => `## ${p.path}\nEN ${p.en}\nTR ${p.tr}\n`).join('\n'));
+  if (dumpDir) writeFileSync(join(dumpDir, `${def.id}.txt`), pairs.map(dumpPair).join('\n'));
 }
 
 // ── daily cold cases (W30-C): same checks, one dump file for all of them ──
@@ -83,14 +103,16 @@ COLD_CASES.forEach((c, i) => {
     checkText(`${tag}:${p.path}`, 'tr', p.tr);
     if (p.en.length > 25 && p.en === p.tr) errors.push(`${tag}:${p.path}: Turkish identical to English (untranslated?)`);
     if (placeholders(p.en) !== placeholders(p.tr)) errors.push(`${tag}:${p.path}: placeholder mismatch`);
+    if (p.de === undefined) errors.push(`${tag}:${p.path}: no German`);
+    checkGerman(`${tag}:${p.path}`, p);
   }
-  coldDump.push(`# #${i + 1} ${c.id} (answer ${c.answer}${c.proof ? `, proof ${c.proof.answer}` : ''})\n` + pairs.map((p) => `## ${p.path}\nEN ${p.en}\nTR ${p.tr}\n`).join('\n'));
+  coldDump.push(`# #${i + 1} ${c.id} (answer ${c.answer}${c.proof ? `, proof ${c.proof.answer}` : ''})\n` + pairs.map(dumpPair).join('\n'));
 });
 if (dumpDir) writeFileSync(join(dumpDir, 'cold.txt'), coldDump.join('\n\n'));
 
 // ── UI tables: shell en/tr + every feature strings.ts + shell.ts + credits.ts ──
 type Table = Record<string, string>;
-const tables: { name: string; en: Table; tr: Table }[] = [{ name: 'src/i18n/en|tr.ts', en: shellEn as Table, tr: shellTr as Table }];
+const tables: { name: string; en: Table; tr: Table; de?: Table }[] = [{ name: 'src/i18n/en|tr|de.ts', en: shellEn as Table, tr: shellTr as Table, de: shellDe as Table }];
 
 const isTable = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 function flatten(obj: Record<string, unknown>, prefix = '', out: Table = {}): Table {
@@ -102,8 +124,8 @@ function flatten(obj: Record<string, unknown>, prefix = '', out: Table = {}): Ta
   return out;
 }
 function pairsIn(mod: unknown) {
-  const found: { en: Table; tr: Table }[] = [];
-  const consider = (x: unknown) => { if (isTable(x) && isTable(x.en) && isTable(x.tr)) found.push({ en: flatten(x.en), tr: flatten(x.tr) }); };
+  const found: { en: Table; tr: Table; de?: Table }[] = [];
+  const consider = (x: unknown) => { if (isTable(x) && isTable(x.en) && isTable(x.tr)) found.push({ en: flatten(x.en), tr: flatten(x.tr), ...(isTable(x.de) ? { de: flatten(x.de) } : {}) }); };
   if (isTable(mod)) { consider(mod); for (const v of Object.values(mod)) consider(v); }
   return found;
 }
@@ -115,6 +137,11 @@ for (const dir of readdirSync(featuresDir)) {
   if (!existsSync(file)) continue;
   const mod = await import(pathToFileURL(file).href);
   for (const p of pairsIn(mod)) if (!tables.some((t) => t.en === p.en)) tables.push({ name: `src/features/${dir}/strings.ts`, ...p });
+}
+{
+  // W33: the purchase/privacy strings live outside src/features
+  const mod = await import(pathToFileURL(join(import.meta.dirname, '../src/purchases/strings.ts')).href);
+  for (const p of pairsIn(mod)) if (!tables.some((t) => t.en === p.en)) tables.push({ name: 'src/purchases/strings.ts', ...p });
 }
 for (const extra of ['shell', 'credits']) {
   try {
@@ -139,7 +166,17 @@ for (const t of tables) {
     // Turkish may leave a placeholder out (suffix-proof phrasing), but may never use one English does not fill
     const pe = new Set(placeholders(e).split(','));
     for (const x of placeholders(r).split(',').filter(Boolean)) if (!pe.has(x)) errors.push(`${t.name}:${k}: Turkish uses {${x}}, English does not`);
-    uiDump.push(`## ${k}\nEN ${e}\nTR ${r}\n`);
+    uiDump.push(`## ${k}\nEN ${e}\nTR ${r}\n${t.de?.[k] !== undefined ? `DE ${t.de[k]}\n` : ''}`);
+  }
+  // W33: every UI table carries German with every English key (a missing key would show English mid-screen)
+  if (!t.de) { errors.push(`${t.name}: no German table`); continue; }
+  for (const k of Object.keys(t.en)) if (!(k in t.de)) errors.push(`${t.name}: "${k}" has no German`);
+  for (const k of Object.keys(t.de)) if (!(k in t.en)) errors.push(`${t.name}: "${k}" German key has no English`);
+  for (const k of Object.keys(t.en)) {
+    const d = t.de[k];
+    if (d === undefined) continue;
+    checkText(`${t.name}:${k}`, 'de', d);
+    if (placeholders(t.en[k]) !== placeholders(d)) errors.push(`${t.name}:${k}: German placeholders {${placeholders(d)}} vs English {${placeholders(t.en[k])}}`);
   }
 }
 if (dumpDir) writeFileSync(join(dumpDir, `ui.txt`), uiDump.join('\n'));

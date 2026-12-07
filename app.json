@@ -10,7 +10,8 @@
     "icon": "./assets/art/icon/icon-1024.png",
     "locales": {
       "en": "./locales/en.json",
-      "tr": "./locales/tr.json"
+      "tr": "./locales/tr.json",
+      "de": "./locales/de.json"
     },
     "ios": {
       "supportsTablet": false,
@@ -22,7 +23,7 @@
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "en",
-        "CFBundleLocalizations": ["en", "tr"],
+        "CFBundleLocalizations": ["en", "tr", "de"],
         "CFBundleAllowMixedLocalizations": true
       },
       "privacyManifests": {

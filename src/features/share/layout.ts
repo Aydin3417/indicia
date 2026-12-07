@@ -81,7 +81,7 @@ function stars(ops: Op[], on: boolean[], x: number, cy: number, r: number, gap: 
   });
 }
 
-const up = (s: string, locale: string) => s.toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : 'en-GB');
+const up = (s: string, locale: string) => s.toLocaleUpperCase(locale === 'tr' ? 'tr-TR' : locale === 'de' ? 'de-DE' : 'en-GB');
 
 function stats(ops: Op[], items: { k: string; v: string }[], x: number, y: number, width: number, locale: string, align: 'left' | 'center' = 'left') {
   const col = width / Math.max(1, items.length);

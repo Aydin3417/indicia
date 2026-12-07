@@ -35,9 +35,15 @@ export function validateColdCase(c: ColdCase): { errors: string[]; warnings: str
     for (const bad of TR_LINT) if (b.tr.includes(bad)) errors.push(at(`${where}: Turkish lint "${bad}"`));
     for (const bad of EN_LINT) if (b.en.includes(bad)) errors.push(at(`${where}: retired line "${bad}"`));
     if (/\{\{|\}\}/.test(b.en + b.tr)) errors.push(at(`${where}: no markup in cold cases`));
+    // W33: every cold case carries German, under the same rules
+    if (typeof b.de !== 'string' || !b.de.trim()) { errors.push(at(`${where}: German is required`)); return; }
+    if (maxWords && words(b.de) > maxWords) errors.push(at(`${where}: German longer than ${maxWords} words`));
+    if (/\{\{|\}\}/.test(b.de)) errors.push(at(`${where}: no markup in cold cases`));
+    if (/Detective|Komiser/.test(b.de)) errors.push(at(`${where}: English/Turkish address in German`));
   };
   const sameFigures = (b: Bi, where: string) => {
     if (b && digits(b.en) !== digits(b.tr)) errors.push(at(`${where}: figures differ between languages (${digits(b.en)} / ${digits(b.tr)})`));
+    if (b?.de !== undefined && digits(b.en) !== digits(b.de)) errors.push(at(`${where}: German figures differ (${digits(b.en)} / ${digits(b.de)})`));
   };
 
   if (!/^cc-[a-z0-9-]+$/.test(c.id)) errors.push(`bad cold case id "${c.id}"`);
@@ -60,6 +66,8 @@ export function validateColdCase(c: ColdCase): { errors: string[]; warnings: str
   const docWords = { en: lines.reduce((n, l) => n + words(l.text?.en ?? ''), 0), tr: lines.reduce((n, l) => n + words(l.text?.tr ?? ''), 0) };
   if (docWords.en < 80 || docWords.en > 220) errors.push(at(`document: ${docWords.en} English words (80–220)`));
   if (docWords.tr < 60 || docWords.tr > 220) errors.push(at(`document: ${docWords.tr} Turkish words (60–220)`));
+  const deWords = lines.reduce((n, l) => n + words(l.text?.de ?? ''), 0);
+  if (deWords < 60 || deWords > 220) errors.push(at(`document: ${deWords} German words (60–220)`));
 
   const recs = c.records ?? [];
   if (recs.length < 3 || recs.length > 5) errors.push(at(`${recs.length} records (3–5)`));

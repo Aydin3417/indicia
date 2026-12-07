@@ -75,7 +75,7 @@ async function once(method: string, path: string, body: unknown, timeoutMs: numb
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${bearer}`,
-        'accept-language': requestLocale === 'tr' ? 'tr, en;q=0.5' : 'en, tr;q=0.5',
+        'accept-language': requestLocale === 'tr' ? 'tr, en;q=0.5' : requestLocale === 'de' ? 'de, en;q=0.5' : 'en, tr;q=0.5',
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: ctrl.signal,

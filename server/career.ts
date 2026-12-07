@@ -67,7 +67,7 @@ export function markAssistRun(s: NonNullable<SessionState['v2']>, playerId: stri
 
 // ───────────────────────────────────────────────────────────── commendations
 
-type L = { en: string; tr: string };
+type L = { en: string; tr: string; de?: string };
 interface Def {
   id: string;
   group: CommendationGroup;
@@ -76,33 +76,33 @@ interface Def {
 }
 
 const STR = {
-  sealedName: { en: 'Sealed commendation', tr: 'Mühürlü nişan' },
-  sealedDesc: { en: '{case}: the file holds one more honour for a detective who leaves nothing on the table.', tr: '{case}: dosyada, masada hiçbir şey bırakmayan bir komiser için bir nişan daha var.' },
-  secretName: { en: 'Clean File: {case}', tr: 'Temiz Dosya: {case}' },
-  secretDesc: { en: 'A confession and all three stars, without a hint or a single wrong filing.', tr: 'İtiraf ve üç yıldızın üçü; tek ipucu, tek yanlış tespit olmadan.' },
+  sealedName: { en: 'Sealed commendation', tr: 'Mühürlü nişan', de: 'Versiegelte Belobigung' },
+  sealedDesc: { en: '{case}: the file holds one more honour for a detective who leaves nothing on the table.', tr: '{case}: dosyada, masada hiçbir şey bırakmayan bir komiser için bir nişan daha var.', de: '{case}: Die Akte hält noch eine Ehrung bereit – für alle, die nichts auf dem Tisch liegen lassen.' },
+  secretName: { en: 'Clean File: {case}', tr: 'Temiz Dosya: {case}', de: 'Saubere Akte: {case}' },
+  secretDesc: { en: 'A confession and all three stars, without a hint or a single wrong filing.', tr: 'İtiraf ve üç yıldızın üçü; tek ipucu, tek yanlış tespit olmadan.', de: 'Ein Geständnis und alle drei Sterne, ohne Hinweis und ohne eine einzige falsche Schlussfolgerung.' },
 } satisfies Record<string, L>;
 
 /** The ladder of commendations, in the order the dossier shows them. */
 export const COMMENDATIONS: Def[] = [
-  { id: 'first_close', group: 'case', name: { en: 'Signed and Filed', tr: 'İmzalandı, Dosyalandı' }, desc: { en: 'Close your first case with the right name.', tr: 'İlk dosyanı doğru isimle kapat.' } },
-  { id: 'confession', group: 'case', name: { en: 'It All Came Out', tr: 'Her Şey Döküldü' }, desc: { en: 'Get a full confession across the table.', tr: 'Masanın karşısından tam bir itiraf al.' } },
-  { id: 'three_stars', group: 'case', name: { en: 'Three Stars on the Jacket', tr: 'Kapakta Üç Yıldız' }, desc: { en: 'Earn Truth, Proof and Clock on one case.', tr: 'Tek dosyada Gerçek, Kanıt ve Saat yıldızlarını al.' } },
-  { id: 'day_one', group: 'skill', name: { en: 'Before the Ink Dried', tr: 'Mürekkep Kurumadan' }, desc: { en: 'Close a case with a confession on its first day.', tr: 'Bir dosyayı ilk gününde itirafla kapat.' } },
-  { id: 'detective_clean', group: 'skill', name: { en: 'By Your Own Lamp', tr: 'Kendi Lambanla' }, desc: { en: 'Name the right person in Detective mode, start to finish, without a hint.', tr: 'Baştan sona Dedektif modunda, tek ipucu almadan doğru kişiyi göster.' } },
-  { id: 'five_lies', group: 'skill', name: { en: 'Five Lies on the Record', tr: 'Tutanakta Beş Yalan' }, desc: { en: 'Catch five lies in one case.', tr: 'Tek dosyada beş yalan yakala.' } },
-  { id: 'clean_filings', group: 'skill', name: { en: 'Not One Wrong Filing', tr: 'Tek Yanlış Tespit Yok' }, desc: { en: 'Confirm three or more deductions in a case without a wrong filing.', tr: 'Bir dosyada tek yanlış yapmadan en az üç tespit onaylat.' } },
-  { id: 'first_try_finale', group: 'skill', name: { en: 'No Second Question', tr: 'İkinci Soruya Gerek Yok' }, desc: { en: 'Win every round of a confrontation at the first answer.', tr: 'Bir yüzleşmenin her turunu ilk cevapta kazan.' } },
-  { id: 'comeback', group: 'skill', name: { en: 'Second Wind', tr: 'İkinci Nefes' }, desc: { en: 'Get a confession after the prosecutor threw a charge out.', tr: 'Savcı bir suçlamayı geri çevirdikten sonra itiraf al.' } },
-  { id: 'quiet', group: 'skill', name: { en: 'Few Words Needed', tr: 'Az Söz Yeter' }, desc: { en: 'Get a confession without asking a single free question.', tr: 'Tek serbest soru sormadan itiraf al.' } },
-  { id: 'partners', group: 'skill', name: { en: 'Partners', tr: 'Ortaklar' }, desc: { en: 'Close a case with the right name in a shared investigation.', tr: 'Ortak bir soruşturmada dosyayı doğru isimle kapat.' } },
-  { id: 'improved', group: 'skill', name: { en: 'Reopened, Rewritten', tr: 'Yeniden Açıldı' }, desc: { en: 'Reopen a closed case and beat your best stars on it.', tr: 'Kapanmış bir dosyayı yeniden aç ve en iyi yıldızını geç.' } },
-  { id: 'lies_25', group: 'career', name: { en: "Liar's Ledger", tr: 'Yalancılar Defteri' }, desc: { en: 'Put 25 lies on record over your career.', tr: 'Kariyerin boyunca 25 yalanı tutanağa geçir.' } },
-  { id: 'deductions_25', group: 'career', name: { en: 'Paper Trail', tr: 'Kâğıt İzi' }, desc: { en: 'Have 25 deductions confirmed over your career.', tr: 'Kariyerin boyunca 25 tespit onaylat.' } },
-  { id: 'cabinet', group: 'career', name: { en: 'The Whole Cabinet', tr: 'Bütün Dolap' }, desc: { en: 'Close every case on file with the right name.', tr: 'Arşivdeki her dosyayı doğru isimle kapat.' } },
-  { id: 'cold_first', group: 'cold', name: { en: 'Cold Hands', tr: 'Soğuk Eller' }, desc: { en: 'Solve your first daily cold case.', tr: 'İlk günlük soğuk dosyanı çöz.' } },
-  { id: 'cold_sharp', group: 'cold', name: { en: 'First Look', tr: 'İlk Bakışta' }, desc: { en: 'Solve a cold case with your first pick.', tr: 'Bir soğuk dosyayı ilk seçiminle çöz.' } },
-  { id: 'cold_week', group: 'cold', name: { en: 'Perfect Cold-Case Week', tr: 'Kusursuz Soğuk Hafta' }, desc: { en: 'Seven days in a row, each cold case solved with the first pick.', tr: 'Yedi gün üst üste, her soğuk dosya ilk seçimde çözüldü.' } },
-  { id: 'cold_14', group: 'cold', name: { en: 'Night Shift Regular', tr: 'Gece Vardiyası' }, desc: { en: 'Keep a cold-case streak for 14 days.', tr: 'Soğuk dosya serini 14 gün sürdür.' } },
+  { id: 'first_close', group: 'case', name: { en: 'Signed and Filed', tr: 'İmzalandı, Dosyalandı', de: 'Unterschrieben und abgelegt' }, desc: { en: 'Close your first case with the right name.', tr: 'İlk dosyanı doğru isimle kapat.', de: 'Schließen Sie Ihren ersten Fall mit dem richtigen Namen.' } },
+  { id: 'confession', group: 'case', name: { en: 'It All Came Out', tr: 'Her Şey Döküldü', de: 'Alles kam heraus' }, desc: { en: 'Get a full confession across the table.', tr: 'Masanın karşısından tam bir itiraf al.', de: 'Holen Sie sich ein volles Geständnis über den Tisch.' } },
+  { id: 'three_stars', group: 'case', name: { en: 'Three Stars on the Jacket', tr: 'Kapakta Üç Yıldız', de: 'Drei Sterne auf dem Deckel' }, desc: { en: 'Earn Truth, Proof and Clock on one case.', tr: 'Tek dosyada Gerçek, Kanıt ve Saat yıldızlarını al.', de: 'Holen Sie Wahrheit, Beweis und Uhr in einem Fall.' } },
+  { id: 'day_one', group: 'skill', name: { en: 'Before the Ink Dried', tr: 'Mürekkep Kurumadan', de: 'Bevor die Tinte trocken war' }, desc: { en: 'Close a case with a confession on its first day.', tr: 'Bir dosyayı ilk gününde itirafla kapat.', de: 'Schließen Sie einen Fall am ersten Tag mit einem Geständnis.' } },
+  { id: 'detective_clean', group: 'skill', name: { en: 'By Your Own Lamp', tr: 'Kendi Lambanla', de: 'Beim eigenen Lampenlicht' }, desc: { en: 'Name the right person in Detective mode, start to finish, without a hint.', tr: 'Baştan sona Dedektif modunda, tek ipucu almadan doğru kişiyi göster.', de: 'Nennen Sie im Kommissar-Modus von Anfang bis Ende ohne Hinweis die richtige Person.' } },
+  { id: 'five_lies', group: 'skill', name: { en: 'Five Lies on the Record', tr: 'Tutanakta Beş Yalan', de: 'Fünf Lügen im Protokoll' }, desc: { en: 'Catch five lies in one case.', tr: 'Tek dosyada beş yalan yakala.', de: 'Ertappen Sie in einem Fall fünf Lügen.' } },
+  { id: 'clean_filings', group: 'skill', name: { en: 'Not One Wrong Filing', tr: 'Tek Yanlış Tespit Yok', de: 'Keine einzige Fehlablage' }, desc: { en: 'Confirm three or more deductions in a case without a wrong filing.', tr: 'Bir dosyada tek yanlış yapmadan en az üç tespit onaylat.', de: 'Bestätigen Sie in einem Fall drei oder mehr Schlussfolgerungen ohne Fehlablage.' } },
+  { id: 'first_try_finale', group: 'skill', name: { en: 'No Second Question', tr: 'İkinci Soruya Gerek Yok', de: 'Keine zweite Frage' }, desc: { en: 'Win every round of a confrontation at the first answer.', tr: 'Bir yüzleşmenin her turunu ilk cevapta kazan.', de: 'Gewinnen Sie jede Runde einer Gegenüberstellung mit der ersten Antwort.' } },
+  { id: 'comeback', group: 'skill', name: { en: 'Second Wind', tr: 'İkinci Nefes', de: 'Zweiter Atem' }, desc: { en: 'Get a confession after the prosecutor threw a charge out.', tr: 'Savcı bir suçlamayı geri çevirdikten sonra itiraf al.', de: 'Holen Sie ein Geständnis, nachdem die Staatsanwaltschaft eine Anklage abgewiesen hat.' } },
+  { id: 'quiet', group: 'skill', name: { en: 'Few Words Needed', tr: 'Az Söz Yeter', de: 'Wenige Worte genügen' }, desc: { en: 'Get a confession without asking a single free question.', tr: 'Tek serbest soru sormadan itiraf al.', de: 'Holen Sie ein Geständnis, ohne eine einzige freie Frage zu stellen.' } },
+  { id: 'partners', group: 'skill', name: { en: 'Partners', tr: 'Ortaklar', de: 'Partner' }, desc: { en: 'Close a case with the right name in a shared investigation.', tr: 'Ortak bir soruşturmada dosyayı doğru isimle kapat.', de: 'Schließen Sie einen Fall in einer gemeinsamen Ermittlung mit dem richtigen Namen.' } },
+  { id: 'improved', group: 'skill', name: { en: 'Reopened, Rewritten', tr: 'Yeniden Açıldı', de: 'Neu aufgerollt' }, desc: { en: 'Reopen a closed case and beat your best stars on it.', tr: 'Kapanmış bir dosyayı yeniden aç ve en iyi yıldızını geç.', de: 'Rollen Sie einen geschlossenen Fall neu auf und übertreffen Sie Ihre besten Sterne darin.' } },
+  { id: 'lies_25', group: 'career', name: { en: "Liar's Ledger", tr: 'Yalancılar Defteri', de: 'Das Lügenbuch' }, desc: { en: 'Put 25 lies on record over your career.', tr: 'Kariyerin boyunca 25 yalanı tutanağa geçir.', de: 'Bringen Sie im Lauf Ihrer Laufbahn 25 Lügen zu Protokoll.' } },
+  { id: 'deductions_25', group: 'career', name: { en: 'Paper Trail', tr: 'Kâğıt İzi', de: 'Papierspur' }, desc: { en: 'Have 25 deductions confirmed over your career.', tr: 'Kariyerin boyunca 25 tespit onaylat.', de: 'Lassen Sie im Lauf Ihrer Laufbahn 25 Schlussfolgerungen bestätigen.' } },
+  { id: 'cabinet', group: 'career', name: { en: 'The Whole Cabinet', tr: 'Bütün Dolap', de: 'Der ganze Aktenschrank' }, desc: { en: 'Close every case on file with the right name.', tr: 'Arşivdeki her dosyayı doğru isimle kapat.', de: 'Schließen Sie jeden Fall im Archiv mit dem richtigen Namen.' } },
+  { id: 'cold_first', group: 'cold', name: { en: 'Cold Hands', tr: 'Soğuk Eller', de: 'Kalte Hände' }, desc: { en: 'Solve your first daily cold case.', tr: 'İlk günlük soğuk dosyanı çöz.', de: 'Lösen Sie Ihren ersten Altfall des Tages.' } },
+  { id: 'cold_sharp', group: 'cold', name: { en: 'First Look', tr: 'İlk Bakışta', de: 'Auf den ersten Blick' }, desc: { en: 'Solve a cold case with your first pick.', tr: 'Bir soğuk dosyayı ilk seçiminle çöz.', de: 'Lösen Sie einen Altfall mit der ersten Wahl.' } },
+  { id: 'cold_week', group: 'cold', name: { en: 'Perfect Cold-Case Week', tr: 'Kusursuz Soğuk Hafta', de: 'Die perfekte Altfall-Woche' }, desc: { en: 'Seven days in a row, each cold case solved with the first pick.', tr: 'Yedi gün üst üste, her soğuk dosya ilk seçimde çözüldü.', de: 'Sieben Tage in Folge, jeder Altfall mit der ersten Wahl gelöst.' } },
+  { id: 'cold_14', group: 'cold', name: { en: 'Night Shift Regular', tr: 'Gece Vardiyası', de: 'Stammgast der Nachtschicht' }, desc: { en: 'Keep a cold-case streak for 14 days.', tr: 'Soğuk dosya serini 14 gün sürdür.', de: 'Halten Sie eine Altfall-Serie 14 Tage lang.' } },
 ];
 
 /** Thresholds of the counted ones. */
