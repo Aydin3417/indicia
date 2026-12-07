@@ -17,6 +17,12 @@ import type { CaseSummary, DailyView, InvestigationView, V2Response } from '../.
 
 const FREE = ALL_CASES.filter((d) => d.meta.tier === 'free');
 const PLUS = ALL_CASES.filter((d) => d.meta.tier === 'plus');
+// W34: Plus cases translated in full. Every case listed here must be complete in German; every Plus case not
+// listed must still fall back to English as a whole.
+const GERMAN_PLUS = new Set(['skarvoy-station', 'reperbanen-post', 'kaigata-radio']);
+const PLUS_DE = PLUS.filter((d) => GERMAN_PLUS.has(d.id));
+const PLUS_EN = PLUS.filter((d) => !GERMAN_PLUS.has(d.id));
+const GERMAN = [...FREE, ...PLUS_DE];
 
 function rig() {
   const store = new FileStore(mkdtempSync(path.join(tmpdir(), 'indicia-w33-')));
@@ -55,15 +61,16 @@ test('every system string has German with the same {n} placeholders', () => {
   assert.equal(sys('day_title', 'de', 3), 'Tag 3');
 });
 
-test('the three free cases are complete in German; the Plus cases are not (yet) and fall back to English', () => {
+test('the free cases and the translated Plus cases are complete in German; the other Plus cases fall back to English', () => {
   assert.equal(FREE.length, 3);
-  for (const d of FREE) {
+  assert.equal(PLUS_DE.length, GERMAN_PLUS.size, 'every listed German Plus case exists');
+  for (const d of GERMAN) {
     const c = germanCoverage(d);
     assert.equal(c.de, c.total, `${d.id}: ${c.de}/${c.total} German`);
     assert.deepEqual(caseContentLocales(d), ['en', 'tr', 'de']);
     assert.equal(caseLocale(d, 'de'), 'de');
   }
-  for (const d of PLUS) {
+  for (const d of PLUS_EN) {
     assert.equal(caseLocale(d, 'de'), 'en', d.id);
     assert.equal(caseLocale(d, 'tr'), 'tr', d.id);
   }
@@ -79,13 +86,13 @@ test('every daily cold case is German', () => {
   }
 });
 
-test('catalogue in German: free cases German, Plus cases English and marked englishOnly', async () => {
+test('catalogue in German: German cases German, the rest English and marked englishOnly', async () => {
   const { call } = rig();
   const list = (await call<CaseSummary[]>('w33-de-list', 'GET', '/cases')).json;
   assert.equal(list.length, ALL_CASES.length);
   for (const c of list) {
     const def = ALL_CASES.find((d) => d.id === c.id)!;
-    if (def.meta.tier === 'free') {
+    if (GERMAN.includes(def)) {
       assert.equal(c.englishOnly, undefined, c.id);
       assert.equal(c.title, tx(def.meta.title, 'de'));
       assert.notEqual(c.title, tx(def.meta.title, 'en'), `${c.id}: German title differs from English`);
@@ -102,9 +109,10 @@ test('catalogue in German: free cases German, Plus cases English and marked engl
   }
 });
 
-test('a Plus case without German is playable by a German reader: English view, English action results, no crash', async () => {
+test('a Plus case without German is playable by a German reader: English view, English action results, no crash', async (t) => {
   const { call, plus } = rig();
-  const def = PLUS[0];
+  const def = PLUS_EN[0];
+  if (!def) return t.skip('every Plus case is German now');
   await plus('w33-de-plus');
   const start = await call<{ sessionId: string }>('w33-de-plus', 'POST', '/sessions', { caseId: def.id });
   assert.equal(start.status, 200);
@@ -119,6 +127,25 @@ test('a Plus case without German is playable by a German reader: English view, E
     const r = await call<V2Response>('w33-de-plus', 'POST', `/sessions/${start.json.sessionId}/v2/travel`, { locationId: step.to });
     assert.equal(r.status, 200, JSON.stringify(r.json));
     assert.equal(r.json.view.locale, 'en');
+  }
+});
+
+test('a translated Plus case in German: German view and German action results', async () => {
+  const { call, plus } = rig();
+  for (const def of PLUS_DE) {
+    await plus('w34-de-plus');
+    const start = await call<{ sessionId: string }>('w34-de-plus', 'POST', '/sessions', { caseId: def.id });
+    assert.equal(start.status, 200, def.id);
+    const view = (await call<InvestigationView>('w34-de-plus', 'GET', `/sessions/${start.json.sessionId}/v2`)).json;
+    assert.equal(view.locale, 'de', def.id);
+    assert.equal(view.case.title, tx(def.meta.title, 'de'), def.id);
+    assert.doesNotMatch(JSON.stringify(view), /undefined/, def.id);
+    const step = def.v2!.idealPath.find((s) => s.do === 'travel') as { do: 'travel'; to: string } | undefined;
+    if (step) {
+      const r = await call<V2Response>('w34-de-plus', 'POST', `/sessions/${start.json.sessionId}/v2/travel`, { locationId: step.to });
+      assert.equal(r.status, 200, JSON.stringify(r.json));
+      assert.equal(r.json.view.locale, 'de', def.id);
+    }
   }
 });
 
