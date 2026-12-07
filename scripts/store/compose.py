@@ -1,6 +1,6 @@
 """Store-listing kit, step 2: compose the raw captures into store screenshots.
 
-    python scripts/store/compose.py            # every shot, EN + TR + DE (DE: free-case shots only for now)
+    python scripts/store/compose.py            # every shot, EN + TR + DE
     python scripts/store/compose.py --lang tr  # one language
 
 Reads   docs/store/raw/<lang>/<shot>.png   (430x932 @3x captures from scripts/store/capture.ts)
@@ -51,7 +51,7 @@ HEADLINES = {
         "board":     {"hl": "Pull every\n*thread.*",         "sub": "Your case board builds itself as you work"},
         "deduction": {"hl": "No hunches.\nOnly *proof.*",    "sub": "File deductions. The case stamps them true"},
         "finale":    {"hl": "Name the\n*killer.*",          "sub": "Accuse one. Prove it, round by round"},
-        "shelf":     {"hl": "Eight cases.\n*One truth* each.", "sub": "Three free to the end. Five in Plus"},
+        "shelf":     {"hl": "Nine cases.\n*One truth* each.", "sub": "Three free to the end. Six in Plus"},
         "dossier":   {"hl": "Earn your\n*badge.*",           "sub": "Ranks, stars and commendations"},
     },
     "tr": {
@@ -60,17 +60,17 @@ HEADLINES = {
         "board":     {"hl": "Bütün ipler\n*sende.*",         "sub": "Pano, sen çalıştıkça kendini kurar"},
         "deduction": {"hl": "Tahmin yok,\n*kanıt* var.",     "sub": "Çıkarımını dosyala, dava mühürlesin"},
         "finale":    {"hl": "Katili\n*sen* söyle.",          "sub": "Birini suçla, tur tur kanıtla"},
-        "shelf":     {"hl": "Sekiz dava,\n*tek* gerçek.",     "sub": "Üçü baştan sona ücretsiz, beşi Plus'ta"},
+        "shelf":     {"hl": "Dokuz dava,\n*tek* gerçek.",     "sub": "Üçü baştan sona ücretsiz, altısı Plus'ta"},
         "dossier":   {"hl": "Rütbeni\n*kazan.*",             "sub": "Rütbe, yıldız ve nişanlar"},
     },
-    # W34-P: German (Sie, VOICE_GUIDE §8). No "shelf" yet: the Plus cases are still being translated, and capture.ts
-    # takes German shots of the free cases only (lie, board, finale)
+    # W34-P: German (Sie, VOICE_GUIDE §8). W35: every Plus case is German now, so DE has the full set, shelf included
     "de": {
         "lie":       {"hl": "Jede Lüge\nhinterlässt *Spuren.*", "sub": "Überführen Sie Lügner mitten im Verhör"},
         "scene":     {"hl": "Suchen Sie\nim *Dunkeln.*",      "sub": "Taschenlampe, UV-Lampe, Pulver, Kamera"},
         "board":     {"hl": "Ziehen Sie\njeden *Faden.*",     "sub": "Die Tafel wächst, während Sie ermitteln"},
         "deduction": {"hl": "Kein Bauchgefühl.\nNur *Beweise.*", "sub": "Der Fall bestätigt, was Sie ablegen"},
         "finale":    {"hl": "Nennen Sie\nden *Täter.*",       "sub": "Klagen Sie an. Beweisen Sie es, Runde für Runde"},
+        "shelf":     {"hl": "Neun Fälle,\nje *eine* Wahrheit.", "sub": "Drei kostenlos bis zum Ende, sechs in Plus"},
         "dossier":   {"hl": "Steigen Sie\nim *Dienstgrad.*",  "sub": "Dienstgrade, Sterne und Belobigungen"},
     },
 }
@@ -80,7 +80,7 @@ HEADLINES = {
 LIFT = {"scene": 0.72}
 
 # words a headline or sub-line must never carry: a culprit's or victim's name would give a case away
-# (every case's culprit and victim, all eight cases; whole words, so "ada" does not catch "adada")
+# (every case's culprit and victim, all nine cases; whole words, so "ada" does not catch "adada")
 CHECK_HEADLINES = [
     "clara", "kessler", "miriam", "jonas", "leo", "thomas",          # 1 The Kessler Workshop
     "ada", "hendrik", "saar",                                         # 0 First Watch (tutorial)
@@ -90,7 +90,9 @@ CHECK_HEADLINES = [
     "viggo", "tor", "brenna",                                         # 6 First Snow
     "jorunn", "rakel", "hovde",                                       # 7 Night Passage
     "gunnar", "fjell", "halvor", "tangen",                            # 8 Return to Sender
+    "lise", "aamodt", "torbjørn", "torbjorn",                         # 9 The Last Request
     "confess", "confession", "itiraf", "motive", "sebep", "culprit", "suçlu",
+    "geständnis", "motiv", "schuldige", "schuldiger",
 ]
 
 
@@ -107,8 +109,8 @@ def check_headlines():
 
 # the Play feature graphic (1024x500): key art, wordmark, one line
 FEATURE = {"en": "Every lie leaves a *mark.*", "tr": "Yalanı *yüzüne* vur.", "de": "Jede Lüge hinterlässt *Spuren.*"}
-# one quiet mono line under it: what the game is, in numbers that the catalogue backs (3 free + 5 Plus)
-FEATURE_SUB = {"en": "8 cases · 3 free to the end", "tr": "8 dava · 3'ü baştan sona ücretsiz", "de": "9 Fälle · 3 bis zum Ende kostenlos"}
+# one quiet mono line under it: what the game is, in numbers that the catalogue backs (3 free + 6 Plus)
+FEATURE_SUB = {"en": "9 cases · 3 free to the end", "tr": "9 dava · 3'ü baştan sona ücretsiz", "de": "9 Fälle · 3 bis zum Ende kostenlos"}
 
 
 def feature_graphic(lang: str) -> Image.Image:
@@ -322,7 +324,7 @@ def main():
             d = os.path.join(OUT, lang, kind)
             os.makedirs(d, exist_ok=True)
             # numbered (file name and "02 / 03" eyebrow) by the shots this language has, so a language with fewer
-            # captures (DE: free cases only for now) still reads 01, 02, 03 in order
+            # captures still reads 01, 02, 03 in order
             present = [x for x in SHOTS if os.path.exists(os.path.join(RAW, lang, f"{x}.png"))]
             for x in SHOTS:
                 if x not in present:

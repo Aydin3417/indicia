@@ -15,7 +15,7 @@ import { haptic } from '../src/feel';
 import { playSound } from '../src/sound';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Line } from 'react-native-svg';
-import { coverArt } from '../src/art';
+import { altText, coverArt } from '../src/art';
 import { DrawnCover } from '../src/art/fallback';
 import { api, ApiFailure } from '../src/api/client';
 import { APPLE_EULA, StoreError, store, type Plan, type StoreFailure } from '../src/purchases';
@@ -216,7 +216,7 @@ export default function Premium() {
         {hero ? (
           // a cover's top 30 % is empty title space: frame the poster's subject (≈ 62 % down) in the banner instead
           <Image source={hero.src} style={{ position: 'absolute', left: 0, width: colW, height: colW * (hero.h / hero.w), top: Math.min(0, safe.top + heroH * 0.55 - colW * (hero.h / hero.w) * 0.62) }} resizeMode="cover"
-            accessibilityLabel={locale === 'tr' ? hero.alt.tr : hero.alt.en} />
+            accessibilityLabel={altText(hero.alt, locale)} />
         ) : heroId ? (
           <DrawnCover caseId={heroId} caseNumber={heroCase?.caseNumber} width={colW} height={safe.top + heroH} clearTop={0.18} clearBottom={0.02} style={{ position: 'absolute', left: 0, top: 0 }} />
         ) : null}

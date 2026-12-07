@@ -275,5 +275,7 @@ export function preload(images: (ArtImage | undefined)[]) {
   }
 }
 
-/** Alt text in the UI language. */
-export const altOf = (a: ArtImage | undefined, locale: string) => (a ? (locale === 'tr' ? a.alt.tr : a.alt.en) : undefined);
+/** Alt text in the UI language (W35: German too; an empty translation falls back to English). */
+export const altText = (alt: { en: string; tr: string; de?: string }, locale: string) =>
+  (locale === 'tr' ? alt.tr : locale === 'de' ? alt.de : alt.en) || alt.en;
+export const altOf = (a: ArtImage | undefined, locale: string) => (a ? altText(a.alt, locale) : undefined);

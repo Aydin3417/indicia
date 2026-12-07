@@ -3,9 +3,9 @@
 Character counts include spaces (counted by script, W25-S). Store limits: App Store name 30, subtitle 30, promotional
 text 170, keywords 100; Play title 30, short description 80, full description 4000.
 
-Checked against the build at `29d4d13` (8 cases in `server/cases/index.ts`): free = First Watch (tutorial), The
+Checked against the build at `14c1848` (W35, 9 cases in `server/cases/index.ts`): free = First Watch (tutorial), The
 Kessler Workshop, First Snow (`tier: 'free'`); Detective Plus = Ash and Glaze, The Voicemail, Nothing Was Stolen,
-Night Passage, Return to Sender (`tier: 'plus'`). Daily allowance 80 free / 400 Plus (`DAILY_LIMIT`,
+Night Passage, Return to Sender, The Last Request (`tier: 'plus'`). Every case plays in English, Turkish and German. Daily allowance 80 free / 400 Plus (`DAILY_LIMIT`,
 `server/service.ts`). Co-op: up to six investigators in a room (`case.modeValue`: "shared with up to five friends").
 
 ## App name (30)
@@ -24,16 +24,16 @@ words ("noir", "detective", "interrogation") and less voice.
 
 ## Promotional text (170, App Store, can change without review)
 
-> Detective, eight cases are on your desk. New in Plus: Return to Sender, forty-one years of chess by post and a last
-> card that answers a move he never read. (155)
+> Detective, nine cases are on your desk. New in Plus: The Last Request. Two hours of requests, live from the harbour,
+> and at 00:21 the whole town heard the silence. (163)
 
 When the next case ships, swap the second sentence for its own catalogue tagline (no review needed for this field).
 
 ## Play short description (80)
 
-> Search the dark, catch every lie, make them confess. 8 noir detective cases. (76)
+> Search the dark, catch every lie, make them confess. 9 noir detective cases. (76)
 
-## Description (App Store and Play full description, 3455 of 4000)
+## Description (App Store and Play full description, 3606 of 4000)
 
 The first three lines are what shows before "more". They carry the hook. The case one-liners are the catalogue
 taglines (`meta.tagline`), trimmed: spoiler-free by design, the same lines the in-game case list shows.
@@ -41,7 +41,7 @@ taglines (`meta.tagline`), trimmed: spoiler-free by design, the same lines the i
 ```
 Every suspect lies about something. Your job, Detective, is to prove which lie matters.
 
-Indicia is a noir murder-investigation game: eight cases, one truth each, fixed before you start. No guessing your way to the end. You search, you question, you prove, and then you face the accused.
+Indicia is a noir murder-investigation game: nine cases, one truth each, fixed before you start. No guessing your way to the end. You search, you question, you prove, and then you face the accused.
 
 SEARCH THE DARK
 Walk into crime scenes with only a torch. Sweep the beam, switch to the UV lamp, dust for prints, photograph what matters. Close-ups hide the detail that breaks the case.
@@ -72,16 +72,17 @@ Detective Plus:
 - Nothing Was Stolen (2 days): someone broke into a museum, opened every case and took nothing. Three days later the curator is dead.
 - Night Passage (3 days): she wrote about everyone on the island as a bird. On the night of the thrushes she fell from her own lighthouse.
 - Return to Sender (2 days): for forty-one years he answered every chess move by post the day it came. His last card answers a move he never read.
+- The Last Request (2 days): two hours of requests, live from the harbour. At twenty-one minutes past midnight the whole town heard the silence.
 
 ALSO
 - A short daily cold case, 3 to 5 minutes, free for everyone
 - Investigate with friends: share a case with up to five friends
 - A career dossier: ranks, stars, commendations and the history of every case you closed
-- Fully playable in English and Turkish
+- Fully playable in English, Turkish and German
 
 FREE AND PLUS
 The tutorial, The Kessler Workshop and First Snow are free from start to finish, and so is the daily cold case. No ads, no energy, no waiting.
-Detective Plus is an optional subscription. It opens the five Plus cases and the ones released after them, and raises your daily questions in your own words from 80 to 400. Pressing claims, presenting evidence and raising topics never count against that allowance. Plus never buys game time: the clock is never for sale.
+Detective Plus is an optional subscription. It opens the six Plus cases and the ones released after them, and raises your daily questions in your own words from 80 to 400. Pressing claims, presenting evidence and raising topics never count against that allowance. Plus never buys game time: the clock is never for sale.
 Subscriptions renew automatically until cancelled in your App Store or Google Play account settings, at least 24 hours before the period ends.
 ```
 
@@ -90,8 +91,8 @@ Before you paste: confirm "No ads" still holds in the build you ship (true at `2
 
 ## What's New (version 1.0.0, both stores; Play calls it "Release notes", 500)
 
-> The first edition. Eight cases on the desk, three of them free to the end, and a fresh cold case every day. Bring a
-> torch. (122)
+> The first edition. Nine cases on the desk, three of them free to the end, and a fresh cold case every day. Bring a
+> torch. (121)
 
 Later releases: one line per change a player can see, in the game's voice, never a case's solution. Example for a
 new case: "New in Plus: <title>. <catalogue tagline>"
@@ -105,7 +106,7 @@ reinstall or a new phone. Sign in with Apple is offered wherever Google sign-in 
 Detective Plus (auto-renewing subscription) opens from any locked case in the case list and from the plan badge on the HQ screen. Prices come
 from the App Store. Restore purchases is on the same screen. Use a Sandbox account to test.
 Account deletion: Settings → "Delete my account and data".
-The game is fully playable in English and Turkish (follows the device language; Settings to switch).
+The game is fully playable in English, Turkish and German (follows the device language; Settings to switch).
 Suggested path to see the core loop (about 10 minutes): play "First Watch", the tutorial.
 ```
 
@@ -163,9 +164,9 @@ Category: Games > Puzzle (or Adventure). Tags to pick in Play Console: Detective
 ## What the copy does not claim
 
 - No reviews, ratings, awards, press quotes or download counts (there are none yet).
-- Not "painted": cases 5 to 8 use drawn stand-in art (covers, busts, scene plates), so the copy says "crime scenes",
+- Not "painted": cases 5 to 9 use drawn stand-in art (covers, busts, scene plates), so the copy says "crime scenes",
   not "painted crime scenes".
-- Not "new case every week" or any release schedule: Plus is sold as "the five Plus cases and the ones released after
+- Not "new case every week" or any release schedule: Plus is sold as "the six Plus cases and the ones released after
   them".
 - The daily cold case is described as it plays (3 to 5 minutes, free for everyone).
 
@@ -178,6 +179,6 @@ Category: Games > Puzzle (or Adventure). Tags to pick in Play Console: Detective
 | 3 | Case Board, late on day one | Pull every **thread.** | Your case board builds itself as you work |
 | 4 | A how-it-happened deduction, stamped | No hunches. Only **proof.** | File deductions. The case stamps them true |
 | 5 | Finale, the line-up before anyone is accused | Name the **killer.** | Accuse one. Prove it, round by round |
-| 6 | The Plus case shelf (five Plus cases, covers and hook lines) | Eight cases. **One truth** each. | Three free to the end. Five in Plus |
+| 6 | The Plus case shelf (six Plus cases, covers and hook lines) | Nine cases. **One truth** each. | Three free to the end. Six in Plus |
 
-Play feature graphic: wordmark, "Every lie leaves a **mark.**", and "8 CASES · 3 FREE TO THE END".
+Play feature graphic: wordmark, "Every lie leaves a **mark.**", and "9 CASES · 3 FREE TO THE END".

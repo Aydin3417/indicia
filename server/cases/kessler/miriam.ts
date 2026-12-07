@@ -69,8 +69,8 @@ export const miriam: SuspectDef = {
     {
       id: 't-evening', label: L('Her whereabouts that evening', 'O akşam neredeydi', 'Wo sie an dem Abend war'),
       keywords: [
-        ['where', 'whereabouts', 'alibi', 'home', 'visit', 'went', 'were you', 'there', 'drive', 'car', 'jaguar', 'workshop', 'doing', 'evening', 'night', 'thursday', 'nerede', 'evdeydi', 'ziyaret', 'gittiniz', 'araba', 'atölye', 'akşam'],
-        ['evening', 'night', 'thursday', 'ten', '21:', '22:', 'yesterday', 'last night', 'perşembe', 'dün', 'gece'],
+        ['where', 'whereabouts', 'alibi', 'home', 'visit', 'went', 'were you', 'there', 'drive', 'car', 'jaguar', 'workshop', 'doing', 'evening', 'night', 'thursday', 'nerede', 'evdeydi', 'ziyaret', 'gittiniz', 'araba', 'atölye', 'akşam', 'wo waren', 'aufenthalt', 'zuhause', 'zu hause', 'besuch', 'besucht', 'gefahren', 'werkstatt', 'abend', 'nacht', 'donnerstag'],
+        ['evening', 'night', 'thursday', 'ten', '21:', '22:', 'yesterday', 'last night', 'perşembe', 'dün', 'gece', 'abend', 'nacht', 'donnerstag', 'zehn uhr', 'gestern'],
       ],
       evidence: ['ev-cctv', 'ev-diary', 'ev-frontdoor'],
       description: 'Where Miriam was on the evening of 13 March and whether she visited the workshop.',
@@ -97,7 +97,7 @@ export const miriam: SuspectDef = {
     },
     {
       id: 't-violin', label: L('The consignment and the buyer', 'Emanet ve alıcı', 'Die Kommission und der Käufer'),
-      keywords: [['violin', 'guadagnini', 'consign', 'contract', 'sale', 'sell', 'buyer', 'vienna', 'withdraw', 'back', 'price', 'money', 'argue', 'argument', 'dispute', 'keman', 'emanet', 'konsinye', 'sözleşme', 'satış', 'alıcı', 'viyana', 'fiyat', 'tartış']],
+      keywords: [['violin', 'guadagnini', 'consign', 'contract', 'sale', 'sell', 'buyer', 'vienna', 'withdraw', 'back', 'price', 'money', 'argue', 'argument', 'dispute', 'keman', 'emanet', 'konsinye', 'sözleşme', 'satış', 'alıcı', 'viyana', 'fiyat', 'tartış', 'geige', 'kommission', 'vertrag', 'verkauf', 'verkauft', 'käufer', 'wien', 'zurückziehen', 'zurück', 'preis', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen', 'streit', 'gestritten']],
       evidence: ['ev-consignment', 'ev-diary'],
       description: 'The consignment agreement, the stalled sale, and Miriam’s other buyer.',
       tiers: [
@@ -132,7 +132,7 @@ export const miriam: SuspectDef = {
     },
     {
       id: 't-late-call', label: L('Her 23:24 call', '23:24’teki araması', 'Ihr Anruf um 23:24'),
-      keywords: [['23:24', '11:24', 'later', 'call', 'called', 'phone', 'rang', 'apolog', 'missed', 'answer', 'aradı', 'arama', 'telefon', 'özür', 'açmadı', 'cevapsız']],
+      keywords: [['23:24', '11:24', 'later', 'call', 'called', 'phone', 'rang', 'apolog', 'missed', 'answer', 'aradı', 'arama', 'telefon', 'özür', 'açmadı', 'cevapsız', 'später', 'anruf', 'angerufen', 'telefoniert', 'das telefon', 'am telefon', 'entschuldig', 'verpasst', 'abgenommen', 'nicht ran']],
       evidence: ['ev-calllog'],
       description: 'Miriam’s unanswered call to Thomas at 23:24.',
       tiers: [
@@ -154,7 +154,7 @@ export const miriam: SuspectDef = {
     },
     {
       id: 't-argument', label: L('The shouting', 'Bağırış', 'Das Geschrei'),
-      keywords: [['shout', 'shouting', 'raised', 'voice', 'loud', 'neighbour', 'heard', 'scream', 'yell', 'angry', 'bağır', 'ses', 'komşu', 'duydu', 'kavga', 'öfke']],
+      keywords: [['shout', 'shouting', 'raised', 'voice', 'loud', 'neighbour', 'heard', 'scream', 'yell', 'angry', 'bağır', 'ses', 'komşu', 'duydu', 'kavga', 'öfke', 'geschrien', 'schreien', 'laut', 'stimme', 'nachbarin', 'gehört', 'streit', 'wütend', 'zornig']],
       evidence: ['ev-neighbour'],
       description: 'The raised woman’s voice the neighbour heard around 22:00.',
       tiers: [
@@ -176,7 +176,7 @@ export const miriam: SuspectDef = {
     },
     {
       id: 't-saw', label: L('Who else was there', 'Orada başka kim vardı', 'Wer sonst noch da war'),
-      keywords: [['saw', 'see', 'someone', 'anyone', 'else', 'corridor', 'back', 'apprentice', 'leo', 'boy', 'clara', 'jonas', 'who', 'gördü', 'kimse', 'başka', 'koridor', 'çırak', 'genç']],
+      keywords: [['saw', 'see', 'someone', 'anyone', 'else', 'corridor', 'back', 'apprentice', 'leo', 'boy', 'clara', 'jonas', 'who', 'gördü', 'kimse', 'başka', 'koridor', 'çırak', 'genç', 'gesehen', 'sahen', 'jemand', 'niemand', 'sonst', 'flur', 'lehrling', 'junge']],
       description: 'Whether Miriam saw anyone else at the workshop.',
       tiers: [
         {
@@ -197,7 +197,7 @@ export const miriam: SuspectDef = {
     },
     {
       id: 't-clara', label: L('Clara', 'Clara', 'Clara'),
-      keywords: [['clara', 'daughter', 'manager', 'halberd', 'geneva', 'kızı', 'müdür', 'cenevre']],
+      keywords: [['clara', 'daughter', 'manager', 'halberd', 'geneva', 'kızı', 'müdür', 'cenevre', 'tochter', 'geschäftsführerin', 'genf']],
       evidence: ['ev-geneva'],
       description: 'Miriam’s view of Clara.',
       tiers: [
@@ -224,7 +224,7 @@ export const miriam: SuspectDef = {
     {
       // wave 4 — the false trail: on paper, his death helped her. It did not make her a killer.
       id: 't-clause', label: L('Clause nine', 'Dokuzuncu madde', 'Klausel neun'),
-      keywords: [['clause', 'nine', 'seven days', 'death', 'die', 'brandl', 'lawyer', 'letter', 'madde', 'dokuz', 'yedi gün', 'ölürse', 'avukat', 'mektup']],
+      keywords: [['clause', 'nine', 'seven days', 'death', 'die', 'brandl', 'lawyer', 'letter', 'madde', 'dokuz', 'yedi gün', 'ölürse', 'avukat', 'mektup', 'klausel', 'sieben tage', 'todesfall', 'stirbt', 'anwalt', 'den brief', 'der brief', 'dem brief', 'einen brief', 'briefumschlag']],
       evidence: ['ev-lawyerletter'],
       description: 'The clause that returns the violin to Miriam within seven days of the consignee’s death, and her Vienna buyer.',
       tiers: [
@@ -251,7 +251,7 @@ export const miriam: SuspectDef = {
     },
     {
       id: 't-thomas', label: L('Thomas', 'Thomas', 'Thomas'),
-      keywords: [['thomas', 'kessler', 'relationship', 'know him', 'friend', 'years', 'ilişki', 'arkadaş', 'tanı', 'yıl']],
+      keywords: [['thomas', 'kessler', 'relationship', 'know him', 'friend', 'years', 'ilişki', 'arkadaş', 'tanı', 'yıl', 'verhältnis', 'beziehung', 'kannten', 'freund', 'jahre']],
       description: 'Her relationship with Thomas.',
       tiers: [
         {
@@ -267,7 +267,7 @@ export const miriam: SuspectDef = {
     },
     {
       id: 't-confession', label: L('Did she kill him', 'Thomas’ı o mu öldürdü', 'Hat sie ihn getötet'),
-      keywords: [['kill', 'killed', 'murder', 'did you do', 'responsible', 'confess', 'öldür', 'cinayet', 'katil', 'itiraf']],
+      keywords: [['kill', 'killed', 'murder', 'did you do', 'responsible', 'confess', 'öldür', 'cinayet', 'katil', 'itiraf', 'getötet', 'ermordet', 'mord', 'umgebracht', 'waren sie es', 'gestehen', 'geständnis']],
       description: 'Direct accusation.',
       tiers: [
         {

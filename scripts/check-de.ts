@@ -35,6 +35,20 @@ function walk(x: unknown, path: string, visit: (t: { en: string; tr?: string; de
   for (const [k, v] of Object.entries(x)) walk(v, `${path}.${k}`, visit, seen);
 }
 
+/** `now` with every `keywords` group cut to the length it has in `before` (the cut-off terms go to `added`) */
+function trimKeywords(now: unknown, before: unknown, added: string[]): unknown {
+  if (Array.isArray(now)) return now.map((v, i) => trimKeywords(v, Array.isArray(before) ? before[i] : undefined, added));
+  if (!isObj(now)) return now;
+  const out: Obj = {};
+  for (const [k, v] of Object.entries(now)) {
+    const b = isObj(before) ? (before as Obj)[k] : undefined;
+    if (k === 'keywords' && Array.isArray(v) && Array.isArray(b) && v.length === b.length) {
+      out[k] = (v as string[][]).map((g, i) => { const n = (b[i] as string[]).length; added.push(...g.slice(n)); return g.slice(0, n); });
+    } else out[k] = trimKeywords(v, b, added);
+  }
+  return out;
+}
+
 const key = (file: string) => file.replace(/[\\/:]/g, '_');
 
 async function main() {
@@ -56,6 +70,7 @@ async function main() {
     const cold = /server[\\/]cold[\\/]/.test(file);
     const problems: string[] = [];
     let total = 0;
+    let note = '';
     let withDe = 0;
     walk(exportsOnly, basename(file), (t, path) => {
       total++;
@@ -73,10 +88,22 @@ async function main() {
     if (against) {
       const snap = `${against}/${key(file)}.json`;
       if (!existsSync(snap)) problems.push('no snapshot to compare against');
-      else if (readFileSync(snap, 'utf8') !== JSON.stringify(strip(exportsOnly))) problems.push('CHANGED: something other than `de` differs from the snapshot (ids, logic, en or tr were touched)');
+      else {
+        const before = readFileSync(snap, 'utf8');
+        const now = strip(exportsOnly);
+        if (before !== JSON.stringify(now)) {
+          // W35: German free-question keywords are appended to the end of a topic's keyword groups. Cut every group
+          // back to its snapshot length: if that restores the snapshot, only (appended) keywords were added.
+          const added: string[] = [];
+          const cut = trimKeywords(now, JSON.parse(before), added);
+          if (before !== JSON.stringify(cut)) problems.push('CHANGED: something other than `de` differs from the snapshot (ids, logic, en or tr were touched)');
+          else note = `  ${new Set(added).size} distinct keyword term(s) appended, existing keywords unchanged`;
+        }
+      }
     }
     bad += problems.length;
     console.log(`${file}: ${withDe}/${total} strings in German${problems.length ? `, ${problems.length} problem(s)` : ''}`);
+    if (note) console.log(note);
     for (const p of problems.slice(0, 60)) console.log(`  ${p}`);
     if (problems.length > 60) console.log(`  …and ${problems.length - 60} more`);
   }

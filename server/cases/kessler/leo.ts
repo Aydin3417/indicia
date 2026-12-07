@@ -66,8 +66,8 @@ export const leo: SuspectDef = {
     {
       id: 't-evening', label: L('His whereabouts that evening', 'O akşam neredeydi', 'Wo er an dem Abend war'),
       keywords: [
-        ['where', 'whereabouts', 'alibi', 'home', 'went', 'were you', 'back', 'return', 'bike', 'bicycle', 'cycle', 'charger', 'doing', 'left', 'leave', 'evening', 'night', 'thursday', 'nerede', 'evdeydi', 'döndü', 'bisiklet', 'şarj', 'akşam', 'gittin'],
-        ['evening', 'night', 'thursday', 'ten', '21:', '22:', 'yesterday', 'last night', 'workshop', 'perşembe', 'dün', 'gece', 'atölye'],
+        ['where', 'whereabouts', 'alibi', 'home', 'went', 'were you', 'back', 'return', 'bike', 'bicycle', 'cycle', 'charger', 'doing', 'left', 'leave', 'evening', 'night', 'thursday', 'nerede', 'evdeydi', 'döndü', 'bisiklet', 'şarj', 'akşam', 'gittin', 'wo warst', 'wo waren', 'zuhause', 'zu hause', 'zurück', 'zurückgekommen', 'fahrrad', 'rad gefahren', 'ladekabel', 'abend', 'nacht', 'gegangen'],
+        ['evening', 'night', 'thursday', 'ten', '21:', '22:', 'yesterday', 'last night', 'workshop', 'perşembe', 'dün', 'gece', 'atölye', 'abend', 'nacht', 'donnerstag', 'zehn uhr', 'gestern', 'werkstatt'],
       ],
       evidence: ['ev-accesslog', 'ev-cctv', 'ev-tracks'],
       description: 'Where Leo was on the evening of 13 March and whether he returned to the workshop.',
@@ -94,7 +94,7 @@ export const leo: SuspectDef = {
     },
     {
       id: 't-bow', label: L('The missing Sartory bow', 'Kayıp Sartory yay', 'Der verschwundene Sartory-Bogen'),
-      keywords: [['bow', 'sartory', 'cabinet', 'missing', 'steal', 'stole', 'stolen', 'theft', 'pawn', 'took', 'money', 'debt', 'owe', 'gambl', 'poker', 'yay', 'vitrin', 'kayıp', 'çaldın', 'çalın', 'hırsız', 'rehin', 'borç', 'kumar']],
+      keywords: [['bow', 'sartory', 'cabinet', 'missing', 'steal', 'stole', 'stolen', 'theft', 'pawn', 'took', 'money', 'debt', 'owe', 'gambl', 'poker', 'yay', 'vitrin', 'kayıp', 'çaldın', 'çalın', 'hırsız', 'rehin', 'borç', 'kumar', 'bogen', 'fehlt', 'vermisst', 'gestohlen', 'geklaut', 'diebstahl', 'pfandhaus', 'pfandleih', 'pfandschein', 'verpfändet', 'genommen', 'das geld', 'ihr geld', 'sein geld', 'kein geld', 'um geld', 'viel geld', 'geldes', 'geldsorgen', 'schulden', 'glücksspiel', 'gespielt']],
       evidence: ['ev-bowcabinet', 'ev-pawn'],
       description: 'The Sartory bow missing from the display cabinet, and Leo’s debts.',
       tiers: [
@@ -120,7 +120,7 @@ export const leo: SuspectDef = {
     },
     {
       id: 't-violin', label: L('What Thomas was doing at his bench', 'Thomas tezgâhında ne yapıyordu', 'Was Thomas an der Werkbank tat'),
-      keywords: [['violin', 'guadagnini', 'uv', 'lamp', 'light', 'bench', 'doing', 'saw', 'see', 'look', 'examining', 'muttering', 'said', 'keman', 'lamba', 'ışık', 'tezgâh', 'gördün', 'baktı', 'söyledi']],
+      keywords: [['violin', 'guadagnini', 'uv', 'lamp', 'light', 'bench', 'doing', 'saw', 'see', 'look', 'examining', 'muttering', 'said', 'keman', 'lamba', 'ışık', 'tezgâh', 'gördün', 'baktı', 'söyledi', 'geige', 'lampe', 'licht', 'werkbank', 'gesehen', 'gemacht', 'geschaut', 'untersucht', 'gemurmelt', 'gesagt']],
       evidence: ['ev-uvlamp', 'ev-note', 'ev-violin'],
       description: 'What Leo saw Thomas doing at his bench as he left around 22:15.',
       tiers: [
@@ -146,7 +146,7 @@ export const leo: SuspectDef = {
     },
     {
       id: 't-copy', label: L('Jonas’s copy', 'Jonas’ın kopyası', 'Jonas’ Kopie'),
-      keywords: [['copy', 'replica', 'study', 'jonas', 'made', 'commission', 'fake', 'kopya', 'sahte', 'yaptı', 'ısmarla']],
+      keywords: [['copy', 'replica', 'study', 'jonas', 'made', 'commission', 'fake', 'kopya', 'sahte', 'yaptı', 'ısmarla', 'kopie', 'nachbau', 'gebaut', 'auftrag', 'fälschung']],
       description: 'Whether Leo knows of any copy of the Guadagnini.',
       tiers: [
         {
@@ -162,7 +162,7 @@ export const leo: SuspectDef = {
     },
     {
       id: 't-clara', label: L('Clara', 'Clara', 'Clara'),
-      keywords: [['clara', 'daughter', 'manager', 'boss', 'kızı', 'müdür', 'patron']],
+      keywords: [['clara', 'daughter', 'manager', 'boss', 'kızı', 'müdür', 'patron', 'tochter', 'geschäftsführerin', 'chefin']],
       description: 'Leo’s view of Clara.',
       tiers: [
         {
@@ -178,7 +178,7 @@ export const leo: SuspectDef = {
     },
     {
       id: 't-thomas', label: L('Thomas', 'Thomas', 'Thomas'),
-      keywords: [['thomas', 'relationship', 'teacher', 'like him', 'boss', 'person', 'usta', 'hoca', 'ilişki', 'nasıl biri']],
+      keywords: [['thomas', 'relationship', 'teacher', 'like him', 'boss', 'person', 'usta', 'hoca', 'ilişki', 'nasıl biri', 'verhältnis', 'beziehung', 'lehrer', 'meister', 'mochtest', 'was für ein mensch']],
       description: 'Leo’s relationship with Thomas.',
       tiers: [
         {
@@ -194,7 +194,7 @@ export const leo: SuspectDef = {
     },
     {
       id: 't-confession', label: L('Did he kill Thomas', 'Thomas’ı o mu öldürdü', 'Hat er Thomas getötet'),
-      keywords: [['kill', 'killed', 'murder', 'did you do', 'responsible', 'hurt', 'öldür', 'cinayet', 'katil', 'zarar']],
+      keywords: [['kill', 'killed', 'murder', 'did you do', 'responsible', 'hurt', 'öldür', 'cinayet', 'katil', 'zarar', 'getötet', 'ermordet', 'mord', 'umgebracht', 'warst du es', 'waren sie es', 'verletzt', 'wehgetan']],
       description: 'Direct accusation.',
       tiers: [
         {

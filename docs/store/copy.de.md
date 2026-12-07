@@ -4,14 +4,10 @@ W33. Deutsch geschrieben, nicht aus dem Englischen übertragen. Die Spielerin, d
 (docs/VOICE_GUIDE.md §8). Zeichenzahlen mit Leerzeichen, per Skript gezählt. Grenzen: App Store Name 30, Untertitel 30,
 Werbetext 170, Schlüsselwörter 100; Play Titel 30, Kurzbeschreibung 80, Beschreibung 4000.
 
-Stand des Katalogs (`server/cases/index.ts`, 8 Fälle): kostenlos und **vollständig auf Deutsch** = Erste Wache
-(Tutorial), Die Werkstatt Kessler, Erster Schnee, dazu der tägliche Altfall (60 Fälle). Detective Plus = Ash and Glaze,
-The Voicemail, Nothing Was Stolen, Night Passage, Return to Sender: **noch nicht übersetzt**. Ein deutsches Gerät spielt
-sie auf Englisch (Menüs deutsch, die Akte trägt den Vermerk „Akte nur auf Englisch“). Die Texte unten sagen das offen;
-wer das verschweigt, kassiert Ein-Stern-Bewertungen.
-
-Wenn die Plus-Fälle deutsch sind (spätere Welle): den Satz „Die Plus-Fälle erscheinen derzeit auf Englisch …“ in der
-Beschreibung streichen, die Plus-Titel durch die deutschen ersetzen und den Werbetext auf einen Plus-Fall umstellen.
+Stand des Katalogs (W35, `14c1848`, `server/cases/index.ts`, 9 Fälle), **alle vollständig auf Deutsch**: kostenlos =
+Erste Wache (Tutorial), Die Werkstatt Kessler, Erster Schnee, dazu der tägliche Altfall (60 Fälle); Detective Plus =
+Asche und Glasur, Die Sprachnachricht, Gestohlen wurde nichts, Nachtzug, Zurück an den Absender, Der letzte Wunsch
+(W34 übersetzt; der Vermerk „Akte nur auf Englisch“ erscheint bei keinem Fall mehr).
 
 ## App-Name (30)
 
@@ -29,14 +25,14 @@ A/B-Alternative (Produktseiten-Optimierung): **Noir-Ermittlung mit Verhören** (
 
 ## Werbetext (170, App Store, ohne Prüfung änderbar)
 
-> Drei Fälle, die bis zum letzten Geständnis kostenlos bleiben, und jeden Tag ein neuer Altfall. Die Lampe brennt
-> noch. Der Verdächtige wartet. (142)
+> Neun Fälle liegen auf Ihrem Schreibtisch. Neu in Plus: Der letzte Wunsch. Zwei Stunden Musikwünsche, live vom Hafen –
+> dann hörte die ganze Stadt die Stille. (156)
 
 ## Play-Kurzbeschreibung (80)
 
 > Tatorte durchsuchen, jede Lüge entlarven, ein Geständnis holen. Noir-Krimi. (75)
 
-## Beschreibung (App Store und Play, 3602 von 4000)
+## Beschreibung (App Store und Play, 3999 von 4000)
 
 Die ersten drei Zeilen stehen vor „Mehr“. Sie tragen den Haken. Die Fall-Einzeiler sind die Katalogzeilen
 (`meta.tagline`): ohne Spoiler, dieselben Sätze wie in der Fallliste im Spiel.
@@ -44,7 +40,7 @@ Die ersten drei Zeilen stehen vor „Mehr“. Sie tragen den Haken. Die Fall-Ein
 ```
 Jeder Verdächtige lügt. Ihre Aufgabe: beweisen, welche Lüge zählt.
 
-Indicia ist ein Noir-Krimi über Mordermittlungen: acht Fälle, jeder mit einer einzigen Wahrheit, die feststeht, bevor Sie anfangen. Raten bringt Sie nicht ans Ende. Sie durchsuchen, verhören, beweisen – und dann sitzen Sie dem Täter gegenüber.
+Indicia ist ein Noir-Krimi über Mordermittlungen: neun Fälle, jeder mit einer einzigen Wahrheit, die feststeht, bevor Sie anfangen. Raten bringt Sie nicht ans Ende. Sie durchsuchen, verhören, beweisen – und dann sitzen Sie dem Täter gegenüber.
 
 DURCHSUCHEN SIE DAS DUNKEL
 Gehen Sie mit nichts als einer Taschenlampe an den Tatort. Lassen Sie den Lichtkegel wandern, schalten Sie auf UV, pudern Sie nach Fingerabdrücken, fotografieren Sie, was zählt. In den Nahaufnahmen steckt das Detail, an dem der Fall kippt.
@@ -65,26 +61,27 @@ HOLEN SIE DAS GESTÄNDNIS
 Das Finale ist eine Gegenüberstellung über mehrere Runden. Beantworten Sie jeden Einwand mit dem richtigen Beweis, und Sie bekommen ein Geständnis. Liegen Sie falsch, fällt der Fall in sich zusammen. Jeder Fall wird mit drei Sternen bewertet: Wahrheit, Beweis, Uhr.
 
 DIE AKTEN
-Kostenlos, vollständig auf Deutsch:
+Kostenlos:
 - Erste Wache (Tutorial, 8–15 Min.): Ihre erste Nachtschicht. Eine Uhr, die seit 1851 die Zeit hält, ist verschwunden.
 - Die Werkstatt Kessler (3 Tage): Vierzig Jahre lang horchte Thomas Kessler auf Fehler. In seiner letzten Nacht fand er einen.
 - Erster Schnee (2 Tage): Vierzig Jahre lang schwamm er jede Nacht vom Ende des Stegs hinaus. In der Nacht des ersten Schnees ertrank er am Fuß seiner eigenen Leiter.
-Detective Plus (derzeit auf Englisch):
-- Ash and Glaze (3 Tage): eine Brandstiftung in einer Töpferei
-- The Voicemail (2 Tage): eine Sprachnachricht, die nach dem Tod aufgenommen wurde
-- Nothing Was Stolen (2 Tage): ein Einbruch ins Museum, bei dem nichts fehlt
-- Night Passage (3 Tage): ein Sturz von einem Leuchtturm
-- Return to Sender (2 Tage): einundvierzig Jahre Fernschach per Post
+Detective Plus:
+- Asche und Glasur (3 Tage): Vierzig Stücke einer Töpferin trockneten für die Ausstellung ihres Lebens. Um zwei Uhr nachts waren sie Asche.
+- Die Sprachnachricht (2 Tage): Um 23:14 sprach sie aufs Band: „Alles gut, ich bin zu Hause.“ Gestorben war sie um 22:50.
+- Gestohlen wurde nichts (2 Tage): Jemand bricht in ein Museum ein, öffnet jede Vitrine und nimmt nichts. Drei Tage später ist die Kustodin tot.
+- Nachtzug (3 Tage): Jeden Menschen auf der Insel schrieb sie als Vogel auf. In der Nacht der Drosseln stürzte sie von ihrem eigenen Leuchtturm.
+- Zurück an den Absender (2 Tage): Einundvierzig Jahre lang beantwortete er jeden Zug am Tag, an dem er kam. Seine letzte Karte antwortet auf einen Zug, den er nie las.
+- Der letzte Wunsch (2 Tage): Zwei Stunden Musikwünsche, live vom Hafen. Um einundzwanzig Minuten nach Mitternacht hörte die ganze Stadt die Stille.
 
 AUSSERDEM
 - Jeden Tag ein kurzer Altfall, 3 bis 5 Minuten, kostenlos für alle
 - Gemeinsam ermitteln: einen Fall mit bis zu fünf Freunden teilen
 - Eine Dienstakte: Dienstgrade, Sterne, Belobigungen und jeder Fall, den Sie geschlossen haben
-- Spielbar auf Deutsch, Englisch und Türkisch. Die Plus-Fälle erscheinen derzeit auf Englisch; die deutsche Fassung folgt.
+- Spielbar auf Deutsch, Englisch und Türkisch
 
 KOSTENLOS UND PLUS
 Das Tutorial, Die Werkstatt Kessler und Erster Schnee sind von Anfang bis Ende kostenlos, ebenso der tägliche Altfall. Keine Werbung, keine Energie, kein Warten.
-Detective Plus ist ein freiwilliges Abo. Es öffnet die fünf Plus-Fälle und alle, die danach erscheinen, und hebt die täglichen Fragen in eigenen Worten von 80 auf 400. Nachhaken, Beweise vorlegen und Themen ansprechen zählen nie dagegen. Plus kauft keine Spielzeit: Die Uhr ist nicht zu verkaufen.
+Detective Plus ist ein freiwilliges Abo. Es öffnet die sechs Plus-Fälle und alle, die danach erscheinen, und hebt die täglichen Fragen in eigenen Worten von 80 auf 400. Nachhaken, Beweise vorlegen und Themen ansprechen zählen nie dagegen. Plus kauft keine Spielzeit: Die Uhr ist nicht zu verkaufen.
 Abos verlängern sich automatisch, bis sie mindestens 24 Stunden vor Ablauf in den Einstellungen Ihres App-Store- oder Google-Play-Kontos gekündigt werden.
 ```
 
@@ -93,13 +90,13 @@ Liste kostenlos/Plus stimmt mit dem Live-Katalog.
 
 ## Neuigkeiten (Version mit Deutsch, beide Stores; Play: „Versionshinweise“, 500)
 
-> Indicia spricht jetzt Deutsch. Die drei kostenlosen Fälle und alle sechzig Altfälle sind übersetzt, das Menü sowieso.
-> Bringen Sie eine Taschenlampe mit. (150)
+> Indicia spricht jetzt Deutsch. Alle neun Fälle und alle sechzig Altfälle sind übersetzt, das Menü sowieso. Bringen
+> Sie eine Taschenlampe mit. (141)
 
 ## Hinweise für die App-Prüfung (App Store Connect → App Review Information, auf Englisch lassen)
 
-Die englische Fassung aus `copy.en.md` gilt; ergänzen: „German UI and the three free cases plus the daily cold case are
-fully localised; Plus cases currently play in English with an in-app note (‘Akte nur auf Englisch’).“
+Die englische Fassung aus `copy.en.md` gilt (sie nennt Deutsch bereits: „fully playable in English, Turkish and
+German“). Alle neun Fälle, der tägliche Altfall und die Oberfläche sind vollständig auf Deutsch.
 
 ## Schlüsselwörter (App Store, 100, kommagetrennt, ohne Leerzeichen)
 
@@ -126,23 +123,21 @@ Google liest Titel, Kurz- und Langbeschreibung. Die Beschreibung oben nennt die 
 
 Kategorie: Spiele > Rätsel (oder Abenteuer). Tags: Detektiv, Krimi, Rätsel, Noir, Geschichte.
 
-## Screenshot-Zeilen (für `scripts/store/compose.py`, wenn die deutschen Bilder gebaut werden)
+## Screenshot-Zeilen (`HEADLINES["de"]` in `scripts/store/compose.py`)
 
 | # | Bildschirm | Überschrift | Zeile darunter |
 |---|---|---|---|
-| 1 | Verhör, eine Lüge bricht (Kessler) | Jede Lüge hinterlässt **Spuren.** | Mitten im Verhör ertappt |
-| 2 | Tatort, Taschenlampe | Durchsuchen Sie das **Dunkel.** | Taschenlampe, UV, Pulver, Kamera |
-| 3 | Ermittlungstafel (Kessler) | Ziehen Sie jeden **Faden.** | Die Tafel wächst mit Ihrer Arbeit |
-| 4 | Schlussfolgerung, gestempelt | Keine Ahnungen. Nur **Beweise.** | Der Fall bestätigt, was hält |
-| 5 | Finale, Gegenüberstellung (Kessler) | Nennen Sie den **Täter.** | Anklagen. Runde für Runde beweisen |
-| 6 | Fallregal | Acht Fälle. **Eine Wahrheit.** | Drei kostenlos bis zum Ende |
+| 1 | Verhör, eine Lüge bricht (Kessler) | Jede Lüge hinterlässt **Spuren.** | Überführen Sie Lügner mitten im Verhör |
+| 2 | Tatort, Taschenlampe (Die Sprachnachricht) | Suchen Sie im **Dunkeln.** | Taschenlampe, UV-Lampe, Pulver, Kamera |
+| 3 | Ermittlungstafel (Kessler) | Ziehen Sie jeden **Faden.** | Die Tafel wächst, während Sie ermitteln |
+| 4 | Schlussfolgerung, gestempelt (Die Sprachnachricht) | Kein Bauchgefühl. Nur **Beweise.** | Der Fall bestätigt, was Sie ablegen |
+| 5 | Finale, Gegenüberstellung (Kessler) | Nennen Sie den **Täter.** | Klagen Sie an. Beweisen Sie es, Runde für Runde |
+| 6 | Plus-Fallregal (sechs Plus-Fälle) | Neun Fälle, je **eine** Wahrheit. | Drei kostenlos bis zum Ende, sechs in Plus |
 
-Die deutschen Store-Bilder sind in W33 **nicht** gebaut: Bild 2 und 4 kommen aus The Voicemail (Plus, noch englisch),
-und `scripts/store/capture.ts` kennt nur `en` und `tr`. Für Deutsch: Bild 2 und 4 auf Kessler oder Erster Schnee
-umstellen, `de` in `capture.ts`/`compose.py` aufnehmen, dann beide Schritte laufen lassen (siehe `docs/store/README.md`).
+Die deutschen Store-Bilder sind seit W35 vollständig (sechs Bilder wie EN/TR, dazu die Play-Grafik mit
+„9 FÄLLE · 3 BIS ZUM ENDE KOSTENLOS“): `docs/store/shots/de/`.
 
 ## Was die Texte nicht behaupten
 
 - Keine Bewertungen, Preise, Pressezitate oder Downloadzahlen.
-- Nicht „alles auf Deutsch“: Die Plus-Fälle sind ausdrücklich als englisch markiert.
 - Kein Erscheinungsrhythmus für neue Fälle.

@@ -6,7 +6,7 @@ export interface ArtImage {
   src: ImageSourcePropType;
   w: number;
   h: number;
-  alt: { en: string; tr: string };
+  alt: { en: string; tr: string; de: string };
 }
 
 /** A plate with an optional ultraviolet layer drawn over the same composition. */

@@ -4,8 +4,9 @@ Metinler Türkçe kuruldu, İngilizceden çevrilmedi. Oyuncuya "Komiser" diye se
 (betikle sayıldı, W25-S). Sınırlar: App Store ad 30, alt başlık 30, tanıtım metni 170, anahtar kelime 100; Play
 başlık 30, kısa açıklama 80, tam açıklama 4000.
 
-`29d4d13`'teki katalogla karşılaştırıldı (`server/cases/index.ts`, 8 dava): ücretsiz = İlk Nöbet (eğitim), Kessler
-Atölyesi, İlk Kar; Dedektif Plus = Kül ve Sır, Sesli Mesaj, Hiçbir Şey Çalınmadı, Gece Göçü, Göndericiye İade.
+`14c1848`'teki katalogla karşılaştırıldı (W35, `server/cases/index.ts`, 9 dava): ücretsiz = İlk Nöbet (eğitim),
+Kessler Atölyesi, İlk Kar; Dedektif Plus = Kül ve Sır, Sesli Mesaj, Hiçbir Şey Çalınmadı, Gece Göçü, Göndericiye
+İade, Son İstek. Bütün davalar Türkçe, İngilizce ve Almanca oynanıyor.
 Günlük soru hakkı ücretsiz 80, Plus 400 (`server/service.ts`).
 
 ## Uygulama adı (30)
@@ -24,16 +25,16 @@ Deneme alternatifi: **Polisiye sorgu ve gizem oyunu** (29). Daha çok arama keli
 
 ## Tanıtım metni (170, App Store; incelemesiz değişir)
 
-> Komiser, masanda sekiz dava var. Plus'ta yeni: Göndericiye İade. Kırk bir yıl mektupla oynanan bir satranç ve hiç
-> okunmamış bir hamleye yazılmış son kart. (154)
+> Komiser, masanda dokuz dava var. Plus'ta yeni: Son İstek. Limandan iki saatlik canlı yayın; gece yarısını yirmi bir
+> geçe bütün şehir sessizliği duydu. (150)
 
 Yeni dava çıkınca ikinci cümleyi onun katalog satırıyla değiştir (bu alan incelemeye girmez).
 
 ## Play kısa açıklama (80)
 
-> Karanlıkta iz sür, yalanı yakala, itirafı al. Sekiz dava seni bekliyor. (71)
+> Karanlıkta iz sür, yalanı yakala, itirafı al. Dokuz dava seni bekliyor. (71)
 
-## Açıklama (App Store ve Play tam açıklama, 3245 / 4000)
+## Açıklama (App Store ve Play tam açıklama, 3387 / 4000)
 
 "Devamı"ndan önce görünen ilk üç satır kancayı taşır. Dava satırları kataloğun kendi tanıtım cümleleri
 (`meta.tagline`), kısaltılmış hâli: tasarım gereği sürprizi bozmaz, oyundaki dava listesinde de aynısı yazar.
@@ -41,7 +42,7 @@ Yeni dava çıkınca ikinci cümleyi onun katalog satırıyla değiştir (bu ala
 ```
 Her şüphelinin bir yalanı var. Hangisinin önemli olduğunu kanıtlamak sana düşüyor, Komiser.
 
-Indicia, kara film havasında bir cinayet soruşturması oyunu. Sekiz dava var; her birinin tek bir gerçeği var ve sen başlamadan kilitlenmiş. Tahminle sona varılmaz: ararsın, sorgularsın, kanıtlarsın, sonra zanlıyla yüz yüze gelirsin.
+Indicia, kara film havasında bir cinayet soruşturması oyunu. Dokuz dava var; her birinin tek bir gerçeği var ve sen başlamadan kilitlenmiş. Tahminle sona varılmaz: ararsın, sorgularsın, kanıtlarsın, sonra zanlıyla yüz yüze gelirsin.
 
 KARANLIKTA İZ SÜR
 Olay yerine elinde yalnızca bir fenerle girersin. Işığı gezdir, UV lambasına geç, parmak izi için toz serp, önemli olanın fotoğrafını çek. Davayı çözen ayrıntı yakın planlarda saklı.
@@ -72,16 +73,17 @@ Dedektif Plus:
 - Hiçbir Şey Çalınmadı (2 gün): biri müzeye girip bütün vitrinleri açtı ve hiçbir şey almadı. Üç gün sonra küratör ölü bulundu.
 - Gece Göçü (3 gün): adadaki herkesi defterine bir kuş olarak yazardı. Ardıç kuşlarının geçtiği gece kendi fenerinden düştü.
 - Göndericiye İade (2 gün): kırk bir yıl boyunca mektupla oynadığı satrançta her hamleye geldiği gün cevap verdi. Son kartı, hiç okumadığı bir hamleye cevap veriyor.
+- Son İstek (2 gün): limandan canlı yayın, iki saat dinleyici istekleri. Gece yarısını yirmi bir geçe bütün şehir sessizliği duydu.
 
 AYRICA
 - Her gün yeni, 3-5 dakikalık bir soğuk dosya, herkese ücretsiz
 - Arkadaşlarınla soruştur: bir davayı en fazla beş arkadaşınla paylaş
 - Kariyer dosyası: rütbeler, yıldızlar, nişanlar ve kapattığın her davanın kaydı
-- Baştan sona Türkçe ve İngilizce
+- Baştan sona Türkçe, İngilizce ve Almanca
 
 ÜCRETSİZ VE PLUS
 Eğitim vakası, Kessler Atölyesi ve İlk Kar baştan sona ücretsiz; günlük soğuk dosya da öyle. Reklam yok, enerji yok, bekleme yok.
-Dedektif Plus isteğe bağlı bir abonelik. Beş Plus dosyasını ve sonradan gelecekleri açar, kendi cümlenle sorduğun günlük soru hakkını 80'den 400'e çıkarır. Üstelemek, delil göstermek ve konu açmak bu hakka hiç sayılmaz. Plus oyun süresi satmaz: saat satılık değil.
+Dedektif Plus isteğe bağlı bir abonelik. Altı Plus dosyasını ve sonradan gelecekleri açar, kendi cümlenle sorduğun günlük soru hakkını 80'den 400'e çıkarır. Üstelemek, delil göstermek ve konu açmak bu hakka hiç sayılmaz. Plus oyun süresi satmaz: saat satılık değil.
 Abonelik, dönem bitmeden en az 24 saat önce App Store veya Google Play hesap ayarlarından iptal edilmedikçe kendiliğinden yenilenir.
 ```
 
@@ -91,7 +93,7 @@ eşleştiğini doğrula. Gün sayıları `v2.days`'ten.
 
 ## Yenilikler (1.0.0, iki mağaza; Play'de "Sürüm notları", 500)
 
-> İlk baskı. Masada sekiz dava var, üçü baştan sona ücretsiz; her gün de yeni bir soğuk dosya. Fenerini unutma. (109)
+> İlk baskı. Masada dokuz dava var, üçü baştan sona ücretsiz; her gün de yeni bir soğuk dosya. Fenerini unutma. (109)
 
 Sonraki sürümler: oyuncunun göreceği her değişiklik için oyunun sesiyle bir satır; hiçbir davanın çözümü yazılmaz.
 Yeni dava örneği: "Plus'ta yeni: <ad>. <katalog satırı>"
@@ -145,8 +147,8 @@ Kategori: Oyunlar > Bulmaca (ya da Macera). Play Console etiketleri: Dedektif, G
 ## Metnin iddia etmedikleri
 
 - Yorum, puan, ödül, basın alıntısı ya da indirme sayısı yok (henüz hiçbiri yok).
-- "Elle boyanmış" denmiyor: 5-8. davaların görselleri çizim (kapak, portre, olay yeri planı); metin "olay yeri" diyor.
-- Yayın takvimi sözü yok: Plus "beş Plus dosyası ve sonradan gelecekler" diye anlatılıyor.
+- "Elle boyanmış" denmiyor: 5-9. davaların görselleri çizim (kapak, portre, olay yeri planı); metin "olay yeri" diyor.
+- Yayın takvimi sözü yok: Plus "altı Plus dosyası ve sonradan gelecekler" diye anlatılıyor.
 
 ## Ekran görüntüsü başlıkları (`scripts/store/compose.py` içinde)
 
@@ -157,6 +159,6 @@ Kategori: Oyunlar > Bulmaca (ya da Macera). Play Console etiketleri: Dedektif, G
 | 3 | Pano, ilk günün sonu | Bütün ipler **sende.** | Pano, sen çalıştıkça kendini kurar |
 | 4 | Nasıl olduğuna dair bir çıkarım, mühürlü | Tahmin yok, **kanıt** var. | Çıkarımını dosyala, dava mühürlesin |
 | 5 | Final, kimse suçlanmadan önceki sıra | Katili **sen** söyle. | Birini suçla, tur tur kanıtla |
-| 6 | Plus dosya rafı (beş Plus davası, kapak ve tanıtım satırı) | Sekiz dava, **tek** gerçek. | Üçü baştan sona ücretsiz, beşi Plus'ta |
+| 6 | Plus dosya rafı (altı Plus davası, kapak ve tanıtım satırı) | Dokuz dava, **tek** gerçek. | Üçü baştan sona ücretsiz, altısı Plus'ta |
 
-Play öne çıkan görseli: logo, "Yalanı **yüzüne** vur." ve "8 DAVA · 3'Ü BAŞTAN SONA ÜCRETSİZ".
+Play öne çıkan görseli: logo, "Yalanı **yüzüne** vur." ve "9 DAVA · 3'Ü BAŞTAN SONA ÜCRETSİZ".
