@@ -152,7 +152,7 @@ export function DividerTab({ name, index, on, onPress, a11y, top = 0 }: {
 /** a word written in pencil that can be chosen: the chosen one is ringed in ink */
 export function PencilChoice({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} style={p.choice} hitSlop={{ top: 6, bottom: 6 }}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} style={p.choice} hitSlop={{ top: 6, bottom: 6, left: 5, right: 5 }}>
       {on ? <View style={p.ring} pointerEvents="none" /> : null}
       <Text style={[p.choiceText, on && { color: sheet.ink, fontFamily: font.serifBold }]}>{label}</Text>
     </Pressable>

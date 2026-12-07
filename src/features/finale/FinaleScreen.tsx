@@ -2,7 +2,7 @@
 // chips (2 tries each), wrong-culprit collapse, the verdict with three stars, and the debrief.
 // One beat per screen; the action sits at the bottom, in thumb reach.
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode, type RefObject } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { AccessibilityInfo, Image, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FaceCrop, PortraitPrint } from '../../art/components';
 import { altText, coverArt, faceCentre, finaleStage, hasStages, portraitArt, preload, STAGES } from '../../art';
 import { DrawnCover } from '../../art/fallback';
@@ -821,8 +821,11 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       shake();
       setHalf(null);
       if (r.event.misplaced) {
-        setMisplaced(r.event.line?.text || t('finale.round.misplacedLine'));
+        const said = r.event.line?.text || t('finale.round.misplacedLine');
+        setMisplaced(said);
         setRetry(t('finale.round.misplaced'));
+        // W38-S: the reaction and the note replace the defence in place, with no focus move: say them
+        try { AccessibilityInfo.announceForAccessibility(`${said} ${t('finale.round.misplaced')}`); } catch { /* no reader */ }
         return;
       }
       setMisplaced(null);
@@ -1128,7 +1131,7 @@ function Verdict({ view, t, onNext, rewind }: {
           <View style={{ gap: space.sm }}>
             {rewind.error ? <Text style={s.error}>{rewind.error}</Text> : null}
             <Btn label={t('finale.verdict.next')} onPress={onNext} />
-            <Pressable onPress={rewind.onPress} disabled={rewind.busy} accessibilityRole="button" style={({ pressed }) => [s.rewind, (pressed || rewind.busy) && { opacity: 0.7 }]} testID="verdict-rewind">
+            <Pressable onPress={rewind.onPress} disabled={rewind.busy} accessibilityRole="button" accessibilityState={{ disabled: rewind.busy, busy: rewind.busy }} style={({ pressed }) => [s.rewind, (pressed || rewind.busy) && { opacity: 0.7 }]} testID="verdict-rewind">
               <Text style={s.rewindText}>{fmt(t('finale.rewind.button'), { d: rewind.day })}</Text>
               <Text style={s.rewindNote}>{t('finale.rewind.note')}</Text>
             </Pressable>

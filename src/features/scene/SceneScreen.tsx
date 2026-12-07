@@ -1,6 +1,6 @@
 import { forwardRef, memo, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { useBackClose } from '../a11y/back';
-import { Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { AccessibilityInfo, Image, Pressable, StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
 import type { SharedValue } from 'react-native-reanimated';
 import { altOf, preload, sceneArt, type Layered } from '../../art';
 import { GestureDetector, useHoverGesture, usePanGesture, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
@@ -580,7 +580,11 @@ export function SceneScreen(props: SceneScreenProps) {
     return { x: (x - ox.value) / s / CANVAS_W, y: (y - oy.value) / s / CANVAS_H };
   };
   const toArea = (sx: number, sy: number) => ({ x: ox.value + sx * CANVAS_W * (sc.value || 1), y: oy.value + sy * CANVAS_H * (sc.value || 1) });
-  const say = (text: string, tone: Msg['tone'] = 'info') => setMsg({ text, tone, key: ++seq.current });
+  // W38-S: the line under the plate is also spoken (a near miss, a probe that found nothing): it has no focus of its own
+  const say = (text: string, tone: Msg['tone'] = 'info') => {
+    setMsg({ text, tone, key: ++seq.current });
+    try { AccessibilityInfo.announceForAccessibility(text); } catch { /* no reader */ }
+  };
   const affordable = (m: number) => m <= clock.remainingToday;
   const notebookAt = { x: rootSize.w - 34, y: insets.top + 24 };
 

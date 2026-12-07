@@ -129,7 +129,8 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           onPress={onClock}
           style={({ pressed }) => [s.clock, dayOver && s.clockOver, late && s.clockLate, { opacity: pressed ? 0.8 : 1 }]}
           accessibilityRole="button"
-          accessibilityLabel={t('desk.strip.a11yClock', { d: clock.day, n: clock.days, time: clock.timeLabel, left: fmtMinutes(t, clock.remainingToday) })}
+          // W38-S: the red last hour is said as well as shown
+          accessibilityLabel={`${late ? `${t('w27b.strip.lastHour')}. ` : ''}${t('desk.strip.a11yClock', { d: clock.day, n: clock.days, time: clock.timeLabel, left: fmtMinutes(t, clock.remainingToday) })}`}
           testID="strip-clock"
         >
           {collapsed || faceOff ? null : <ClockFace minutes={nowMin} size={30} arc={{ from: toMinutes(clock.dayStart), to: toMinutes(clock.dayStart) + dayMinutes }} />}

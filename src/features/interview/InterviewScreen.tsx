@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AccessibilityInfo, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { Easing, FadeIn, FadeInDown, FadeOut, useAnimatedStyle, useSharedValue, withTiming, interpolate } from 'react-native-reanimated';
 import type { AskTone, ClaimView, Composure, InvestigationView, SuspectV2View, TopicV2View, V2Event } from '../../../shared/api';
@@ -127,7 +127,10 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
     return () => clearTimeout(h);
   }, [banner]);
 
-  const show = (tone: Tone, text: string, sub?: string) => setBanner({ tone, text, sub, key: ++seq.current });
+  // W38-S: the banner is drawn over the transcript with no focus of its own, so a screen reader is told what it says
+  // (a firm miss's "Patience −1", the opening line's braced/ready greeting, a refill) the moment it shows
+  const speak = (text: string) => { try { AccessibilityInfo.announceForAccessibility(text); } catch { /* no reader */ } };
+  const show = (tone: Tone, text: string, sub?: string) => { setBanner({ tone, text, sub, key: ++seq.current }); speak(sub ? `${text}. ${sub}` : text); };
 
   // W37-B (B6): at "breaking" the room holds its breath: the room tone steps down and a low heartbeat runs under the
   // interview (src/sound: the Ambience switch decides whether it sounds). Off when they recover or the room is left.
@@ -140,7 +143,7 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
     [...(v?.suspects.find((x) => x.id === suspect.id)?.log ?? [])].reverse().find(pick)?.seq;
   const mark = (seqNo: number | undefined, m: LineMark) => { if (seqNo !== undefined) setMarks((cur) => new Map(cur).set(seqNo, m)); };
 
-  const react = (e: V2Event, claimId?: string, next?: InvestigationView) => {
+  const react = (e: V2Event, claimId?: string, next?: InvestigationView, replay = false) => {
     const k = ++seq.current;
     // W37-B: patience that came back (a break, a gentle question) or went (a firm question that reached nothing)
     const before = suspect.interview.patience;
@@ -185,6 +188,7 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
           card('shake'); feel('light');
           mark(lastLine(next, (m) => m.from === 'player' && m.action === 'present'), 'misaimed');
           setBanner(null);
+          speak(say('interview.misaimed'));
         }
         else { card('shake'); feel('warning'); show('warn', say('interview.fx.wrong'), lab); }
         break;
@@ -205,7 +209,8 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
         // W37-B (A6): they came in changed by something they heard overnight: the greeting is new and the day's
         // patience moved (down: braced, with a lawyer; up: ready to talk). The pips crack or refill on their own.
         if (e.outcome === 'opening_if' && delta !== 0) {
-          feel(delta < 0 ? 'warning' : 'light');
+          // W38-S: replayed on arrival, a pip given back already tapped once on the desk (feelEvent's `refill`)
+          if (delta < 0) feel('warning'); else if (!replay) feel('light');
           show(delta < 0 ? 'warn' : 'good', say(delta < 0 ? 'interview.fx.openingBraced' : 'interview.fx.openingOpen'), say('interview.fx.patienceN', { n: delta > 0 ? `+${delta}` : `−${-delta}` }));
           break;
         }
@@ -237,7 +242,7 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
     replayed.current = true;
     const greeting = [...suspect.log].reverse().find((m) => m.from === 'suspect');
     if (!startEvent.line?.text || greeting?.text !== startEvent.line.text) return;
-    react(startEvent);
+    react(startEvent, undefined, undefined, true);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const run = async (path: string, body: Record<string, unknown>, claimId?: string) => {
@@ -582,14 +587,14 @@ function ToneRow({ say, tone, onTone, cost, gentleUsed }: { say: Say; tone: AskT
           const on = tone === k;
           return (
             <Pressable
-              key={k} onPress={() => onTone(k)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+              key={k} onPress={() => onTone(k)} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on}
               accessibilityLabel={`${say(`interview.tone.${k}`)}. ${cost}, ${say(`interview.tone.${k}.effect`)}. ${risk(k)}`}
               style={({ pressed }) => [s.tone, on && s.toneOn, k === 'firm' && on && s.toneFirm, pressed && { opacity: 0.85 }]}
               testID={`ask-tone-${k}`}
             >
-              <Text style={[s.toneLabel, on && { color: k === 'firm' ? color.burgundyBright : color.amber }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>{say(`interview.tone.${k}`)}</Text>
-              <Text style={s.toneNote} numberOfLines={2}>{cost} · {say(`interview.tone.${k}.effect`)}</Text>
-              <Text style={[s.toneRisk, k === 'firm' && { color: 'rgba(214,92,98,0.9)' }, k === 'gentle' && !gentleUsed && { color: color.amber }]} numberOfLines={2}>{risk(k)}</Text>
+              <Text style={[s.toneLabel, on && { color: k === 'firm' ? color.burgundyBright : color.amber }]} numberOfLines={2} adjustsFontSizeToFit minimumFontScale={0.75}>{say(`interview.tone.${k}`)}</Text>
+              <Text style={s.toneNote} numberOfLines={4}>{cost} · {say(`interview.tone.${k}.effect`)}</Text>
+              <Text style={[s.toneRisk, k === 'firm' && { color: 'rgba(214,92,98,0.9)' }, k === 'gentle' && !gentleUsed && { color: color.amber }]} numberOfLines={4}>{risk(k)}</Text>
             </Pressable>
           );
         })}
