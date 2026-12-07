@@ -1,7 +1,7 @@
 // SERVER-ONLY. Mutable per-session investigation state (never sent raw to the client).
 import type { CaseResult } from '../../shared/api.ts';
 import type { CaseDefinition, Requirement } from './types.ts';
-import { newV2State, type V2State } from './v2/state.ts';
+import { newV2State, takeCheckpoint, type V2State } from './v2/state.ts';
 
 export interface SuspectState {
   trust: number;
@@ -123,7 +123,11 @@ export function newSessionState(
       questions: 0,
     };
   }
-  if (def.v2) st.v2 = newV2State(def);
+  if (def.v2) {
+    st.v2 = newV2State(def);
+    // W37-A (A8): the morning of day 1, for a rewind
+    takeCheckpoint(st);
+  }
   return st;
 }
 

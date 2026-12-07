@@ -17,7 +17,7 @@ import {
 } from './state.ts';
 import { asPlayer, isDone, leftFor, membersOf, notesOf, privateLocation, teamOf } from './coop.ts';
 import {
-  caughtText, chargeOpen, crimeOf, detailToken, knownTimes, labMinutes, labStatus, LATE_WRONG_LIMIT, legacyCrime, nudgeText, overnightNight, owns, piecesNeeded, pressState, resistText, resultView, resumesFree,
+  caughtText, chargeOpen, crimeOf, detailToken, knownTimes, labMinutes, labStatus, LATE_WRONG_LIMIT, legacyCrime, missCost, nudgeText, overnightNight, owns, piecesNeeded, pressState, resistText, resultView, resumesFree,
   suspectAvailableNow, topicAvailable, WAIT_MAX, WAIT_MIN, waitMinutes, type Ctx,
 } from './actions.ts';
 import { claimSpans } from './anchors.ts';
@@ -239,6 +239,8 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
       case 'dismiss': return sus.dismissals.length ? L(sus.dismissals[ref.n % sus.dismissals.length]) : sys('wrong_present', locale);
       case 'deflect': return L(sus.deflections[ref.n % sus.deflections.length]);
       case 'sys': return sys(ref.key, locale);
+      case 'slip': return L(indexOf(def).claims.get(ref.claim)?.claim.slip?.line);
+      case 'openingIf': return L(sus.v2?.openingIf?.[ref.i]?.line);
       default: return '';
     }
   };
@@ -304,6 +306,7 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
         maxPatience: patienceOf(sus),
         refusedToday: iv.refusedDay === s.day,
         ...(resumesFree(v2, s, iv, viewerId) ? { resumeFree: true } : {}),
+        ...(iv.gentleDay === s.day ? { gentleUsed: true } : {}),
         ...(team && iv.open && iv.by && iv.by in st.players ? { heldBy: who(iv.by) } : {}),
       },
       ...(team ? {
@@ -386,8 +389,11 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
         triesLeft: confirmed ? undefined
           : s.phase === 'awaiting_finale' ? Math.max(0, LATE_WRONG_LIMIT - (rec?.late ?? 0))
             // wave 6: less time left today than a miss costs → misses are capped per question until tomorrow
-            : s.phase === 'investigating' && remainingToday(v2, s) < costs.wrongDeduction ? Math.max(0, LATE_WRONG_LIMIT - (rec?.short ?? 0))
+            : s.phase === 'investigating' && remainingToday(v2, s) < missCost(v2, rec) ? Math.max(0, LATE_WRONG_LIMIT - (rec?.short ?? 0))
               : undefined,
+        // W37-A (A5): how many blanks of the last wrong filing held, and what the next miss would cost
+        ...(!confirmed && rec?.holds ? { holds: { ...rec.holds } } : {}),
+        ...(!confirmed ? { nextMissCost: s.phase === 'investigating' ? (s.sim ? missCost(v2, rec) : Math.min(missCost(v2, rec), remainingToday(v2, s))) : 0 } : {}),
         ...(team && !confirmed && team.drafts[d.id] ? { draft: draftView(d.id) } : {}),
       };
     });

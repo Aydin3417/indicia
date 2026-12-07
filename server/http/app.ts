@@ -71,7 +71,7 @@ const schemas = {
   topic: z.object({ suspectId: id, topicId: id }),
   press: z.object({ suspectId: id, claimId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_.-]+$/) }),
   present: z.object({ suspectId: id, claimId: z.string().min(1).max(120).regex(/^[a-zA-Z0-9_.-]+$/), itemId: id }),
-  ask: z.object({ suspectId: id, text: z.string().min(1).max(600) }),
+  ask: z.object({ suspectId: id, text: z.string().min(1).max(600), tone: z.enum(['neutral', 'firm', 'gentle']).optional() }),
   deduce: z.object({
     deductionId: id,
     fills: z.record(id, z.string().min(1).max(80)).optional(),
@@ -228,7 +228,7 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
   });
   app.post('/sessions/:id/v2/ask', async (c) => {
     const b = await body(c, schemas.ask);
-    return c.json(await service.ask(uid(c), sid(c), b.suspectId, b.text, loc(c)));
+    return c.json(await service.ask(uid(c), sid(c), b.suspectId, b.text, loc(c), b.tone));
   });
   app.post('/sessions/:id/v2/deduce', async (c) => {
     const b = await body(c, schemas.deduce);
@@ -241,6 +241,7 @@ export function createApp(service: GameService, auth: AuthConfig, basePath = '')
   app.post('/sessions/:id/v2/assist', async (c) => c.json(await service.setAssist(uid(c), sid(c), (await body(c, schemas.assist)).level, loc(c))));
   app.post('/sessions/:id/v2/finale', async (c) => c.json(await service.finaleStart(uid(c), sid(c), (await body(c, schemas.finaleStart)).accusedId, loc(c))));
   app.post('/sessions/:id/v2/finale/seen', async (c) => c.json(await service.confessionSeen(uid(c), sid(c), loc(c))));
+  app.post('/sessions/:id/v2/rewind', async (c) => c.json(await service.rewind(uid(c), sid(c), loc(c))));
   app.post('/sessions/:id/v2/finale/answer', async (c) => c.json(await service.finaleAnswer(uid(c), sid(c), (await body(c, schemas.finaleAnswer)).itemId, loc(c))));
   // ── wave 5: co-op team (CONTRACT_V2 §14)
   app.post('/sessions/:id/v2/intent', async (c) => {

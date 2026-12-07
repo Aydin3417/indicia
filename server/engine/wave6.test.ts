@@ -90,7 +90,7 @@ test('deductions: the end of a day is not a window for free guessing (misses cap
   assert.ok(wrongFact);
   // with time to pay, a miss costs its price and is not capped
   const first = await s.deduce(HOST, sessionId, 'd-not-fall', { fills: { proof: wrongFact } });
-  assert.equal(first.event.cost, 30);
+  assert.equal(first.event.cost, 15, 'W37-A: the first miss on a question costs 15');
   assert.equal(first.view.deductions.find((d) => d.id === 'd-not-fall')?.triesLeft, undefined);
   // burn the day down to 5 minutes
   for (let left = first.view.clock.remainingToday - 5; left > 0; left -= Math.min(240, left)) await s.wait(HOST, sessionId, { minutes: Math.min(240, left) });
