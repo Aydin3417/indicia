@@ -92,8 +92,11 @@ export function TopStrip({ view }: { view: InvestigationView }) {
     const id = setTimeout(() => { if (isStageFree()) setStarShown(true); }, STAR_SETTLE_MS);
     return () => clearTimeout(id);
   }, [starDue, stageFree, starShown]);
-  const teachStar = starDue && starShown;
-  const learnStar = () => { tap(); usePrefs.getState().markCoached('clockStar'); setStarOpen(false); };
+  // W41 (P1#4): a slow tutorial player could reach the verdict before the first deduction held, so the rule never came.
+  // A tap on the chip before the rule has been learnt opens the full explainer (with "got it"), not the bare line.
+  const [asked, setAsked] = useState(false);
+  const teachStar = prefsReady && !starTaught && view.clock.clockStar?.state === 'open' && phase !== 'closed' && ((starDue && starShown) || asked);
+  const learnStar = () => { tap(); usePrefs.getState().markCoached('clockStar'); setStarOpen(false); setAsked(false); };
   useEffect(() => {
     if (!starOpen) return;
     const h = setTimeout(() => setStarOpen(false), 5000);
@@ -165,7 +168,7 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           </View>
         </Pressable>
 
-        {collapsed ? null : <StarChip view={view} open={starOpen || teachStar} onToggle={teachStar ? learnStar : () => { tap(); setStarOpen((o) => !o); }} />}
+        {collapsed ? null : <StarChip view={view} open={starOpen || teachStar} onToggle={teachStar ? learnStar : !starTaught && prefsReady && view.clock.clockStar?.state === 'open' ? () => { tap(); setAsked(true); } : () => { tap(); setStarOpen((o) => !o); }} />}
 
         <Pressable
           onPress={() => { tap(); router.navigate(`${base}?focus=lab&at=${Date.now()}`); }}
@@ -322,8 +325,24 @@ function StarChip({ view, open, onToggle }: { view: InvestigationView; open: boo
   );
 }
 
+/**
+ * W41 (P1#4): the Clock star's rule on the prosecutor's screen, for a player who reaches the charge before the strip
+ * ever taught it (a slow tutorial). Same card and "got it" as the strip's; nothing once learnt or once the star is gone.
+ */
+export function ClockStarTeach({ view }: { view: InvestigationView }) {
+  const ready = usePrefs((p) => p.ready);
+  const taught = usePrefs((p) => p.coached.includes('clockStar'));
+  // only at the prosecutor's desk (before the charge); once the confrontation runs the rule can no longer change a thing
+  if (!ready || taught || (view.phase !== 'investigating' && view.phase !== 'awaiting_finale') || view.clock.clockStar?.state !== 'open') return null;
+  return (
+    <View style={{ paddingHorizontal: space.md }} testID="finale-star-teach">
+      <StarLine view={view} teach here onLearn={() => { tap(); usePrefs.getState().markCoached('clockStar'); }} />
+    </View>
+  );
+}
+
 /** The Clock star made legible (PLAYTEST_V2 §7.10): the latest moment to reach the prosecutor and still earn it. */
-function StarLine({ view, teach, onLearn }: { view: InvestigationView; teach?: boolean; onLearn?: () => void }) {
+function StarLine({ view, teach, here, onLearn }: { view: InvestigationView; teach?: boolean; here?: boolean; onLearn?: () => void }) {
   const t = useT();
   const star = view.clock.clockStar;
   if (!star || view.phase === 'closed') return null;
@@ -338,7 +357,7 @@ function StarLine({ view, teach, onLearn }: { view: InvestigationView; teach?: b
       <Animated.View entering={FadeIn.duration(160)} style={s.teach} testID="strip-star-teach">
         <View style={{ flex: 1, minWidth: 0 }}>
           <Text style={[s.star, { marginTop: 0 }]} testID="strip-star">{text}</Text>
-          <Text style={s.starExplain}>{t(star.work !== undefined ? 'w15.star.explainWork' : 'w15.star.explain')}</Text>
+          <Text style={s.starExplain}>{t(here ? 'w41.star.explainHere' : star.work !== undefined ? 'w15.star.explainWork' : 'w15.star.explain')}</Text>
         </View>
         <Pressable onPress={onLearn} hitSlop={8} style={({ pressed }) => [s.gotIt, { opacity: pressed ? 0.7 : 1 }]} accessibilityRole="button" accessibilityLabel={t('w15.star.gotItA11y')} testID="strip-star-got-it">
           <Text style={s.gotItText}>{t('w15.star.gotIt')}</Text>

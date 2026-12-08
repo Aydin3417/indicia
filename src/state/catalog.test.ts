@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { curveOrder, hqHeading, keepTogether, libraryOrder, newCaseId, nextCase, paywallHero } from './catalog.ts';
+import { curveOrder, hqHeading, keepTogether, libraryOrder, newCaseId, nextCase, paywallHero, returningPlayer } from './catalog.ts';
 
 const cases = [
   { id: 'kessler', tier: 'free' },
@@ -32,12 +32,21 @@ test('HQ heading: a default name gives way to the rank', () => {
   assert.deepEqual(hqHeading('Ayla', ['Investigator', 'Komiser'], 'Komiser', 'Başkomiser'), { title: 'Ayla', rankLine: true });
 });
 
-test('library: the case with the new badge leads; the rest keep catalogue order (V8)', () => {
+test('library: playable first (tutorial, the new case, then gentlest), locked after (V8, W41)', () => {
   const ids = (xs: { id: string }[]) => xs.map((c) => c.id);
-  assert.deepEqual(ids(libraryOrder(cases as { id: string; tier: 'free' | 'plus' }[])), ['meteorite-gallery', 'kessler', 'first-watch', 'fennick-yard', 'skarnes-point']);
+  assert.deepEqual(ids(libraryOrder(cases as { id: string; tier: 'free' | 'plus' }[])), ['first-watch', 'meteorite-gallery', 'kessler', 'fennick-yard', 'skarnes-point']);
   const opened = (cases as { id: string }[]).map((c) => (c.id === 'meteorite-gallery' ? { ...c, session: { status: 'active' } } : c)) as never[];
-  assert.deepEqual(ids(libraryOrder<{ id: string; tier: 'plus' }>(opened)), ['kessler', 'first-watch', 'fennick-yard', 'skarnes-point', 'meteorite-gallery']);
+  assert.deepEqual(ids(libraryOrder<{ id: string; tier: 'plus' }>(opened)), ['first-watch', 'kessler', 'fennick-yard', 'skarnes-point', 'meteorite-gallery']);
   assert.deepEqual(libraryOrder([]), []);
+  // W41 (P1#23): a free player's list no longer opens on a locked Advanced case; difficulty orders each group
+  const free = [
+    { id: 'first-watch', tier: 'free', tutorial: true, difficulty: 'beginner', durationMinutes: [15, 20] },
+    { id: 'kessler', tier: 'free', difficulty: 'advanced', durationMinutes: [60, 90] },
+    { id: 'nordbad', tier: 'free', difficulty: 'intermediate', durationMinutes: [40, 60] },
+    { id: 'fennick', tier: 'plus', locked: true, difficulty: 'intermediate', durationMinutes: [40, 60] },
+    { id: 'kaigata', tier: 'plus', locked: true, difficulty: 'advanced', durationMinutes: [60, 90] },
+  ] as never[];
+  assert.deepEqual(ids(libraryOrder(free)), ['first-watch', 'nordbad', 'kessler', 'kaigata', 'fennick']);
 });
 
 test('paywall list: a title never breaks inside itself (V8)', () => {
@@ -145,4 +154,27 @@ test('curve: never offers a locked case, and an open investigation still comes f
 test('curve order: difficulty, then length, then the order given; unknown difficulty last', () => {
   const xs = [{ id: 'a', tier: 'free' }, { id: 'b', tier: 'free', difficulty: 'advanced' }, { id: 'c', tier: 'free', difficulty: 'intermediate', durationMinutes: [60, 90] }, { id: 'd', tier: 'free', difficulty: 'intermediate', durationMinutes: [30, 40] }] as never[];
   assert.deepEqual(curveOrder(xs).map((x: { id: string }) => x.id), ['d', 'c', 'b', 'a']);
+});
+
+// ── W41 (P2#22): a stale tutorial and a Plus player's next case
+test('next case: an open tutorial never outranks a real case once the player has moved on', () => {
+  const c = real(true, { 'first-watch': active(9), meteorite: closed(3) });
+  const pick = nextCase(c, { plus: true, after: 'meteorite' });
+  assert.notEqual((pick as { id: string }).id, 'first-watch');
+  assert.notEqual(pick?.kind, 'resume');
+  // a player who has only the tutorial open is still sent back to it
+  assert.deepEqual(nextCase(real(false, { 'first-watch': active(3) }), { plus: false }), { kind: 'resume', id: 'first-watch' });
+});
+
+test('next case: a Plus player after a Plus case gets the newest unplayed Plus case, not a free one', () => {
+  const c = real(true, { 'first-watch': closed(), reperbanen: closed(2) });
+  assert.deepEqual(nextCase(c, { plus: true, after: 'reperbanen' }), { kind: 'case', id: 'kaigata' });
+  assert.deepEqual(nextCase(c, { plus: true }), { kind: 'case', id: 'kaigata' });
+});
+
+test('returning player: a server file with a real case or a closed tutorial skips the title (W41)', () => {
+  assert.equal(returningPlayer(real(false) as never[]), false);
+  assert.equal(returningPlayer(real(false, { 'first-watch': active(1) }) as never[]), false);
+  assert.equal(returningPlayer(real(false, { 'first-watch': closed() }) as never[]), true);
+  assert.equal(returningPlayer(real(false, { nordbad: active(1) }) as never[]), true);
 });

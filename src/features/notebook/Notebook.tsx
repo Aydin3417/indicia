@@ -23,8 +23,10 @@ import { InkStamp, useReduceMotion } from '../../feel/juice';
 import { FlightFrom, FlightTo, flyFrom } from '../../feel/flight';
 import { DividerTab, EvidenceBag, LINE, MARGIN_X, MarginTick, NoteTabs, PencilChoice, PinMark, RuledPage, TAB_OUT, UsedMark, sheet } from './Paper';
 import { pinFirst, togglePin, usePinList, usedItems } from '../../state/notes';
+import { isWorldFact } from './used';
 import { upper } from '../../components/paper';
 import { a11yState } from '../a11y/state';
+import { usePrefs } from '../../state/prefs';
 import { useTextWidths } from '../../components/FitText';
 
 /** an index card's paper: the evidence drawings' own ground colour (median of the 37 evidence, document and lab drawings' top band: 248 / 242 / 230), so the
@@ -85,7 +87,11 @@ export function Notebook({ view, act, t, onPick, mode = 'browse', accept = ['fac
   const pins = useMemo(() => new Set(pinList), [pinList]);
   const used = useMemo(() => usedItems(view), [view]);
   const sessionId = view.sessionId;
-  const onPin = useCallback((id: string) => { feel('light'); playSound('rustle'); togglePin(sessionId, id); }, [sessionId]);
+  const onPin = useCallback((id: string) => { feel('light'); playSound('rustle'); togglePin(sessionId, id); usePrefs.getState().markCoached('pin'); }, [sessionId]);
+  // W41 (P1#21): the notebook's how-to lines retire once the player has done the thing, in any case (they stayed on
+  // every page of case 5). "Hold a line to pin it" goes after the first pin; "tap a phrase" after the first noted line.
+  const notedFromDoc = view.notebook.facts.some((f) => f.source.type === 'document');
+  useEffect(() => { if (notedFromDoc) usePrefs.getState().markCoached('readDoc'); }, [notedFromDoc]);
   const marks: Marks = { pins, pinList, used, onPin };
 
   const evidence = doc ? view.notebook.evidence.find((e) => e.id === doc) : undefined;
@@ -175,6 +181,7 @@ function Facts({ view, act, t, person, setPerson, marks }: {
   // W37-D1: "Unused" hides what already broke a claim or proved a question
   const [unusedOnly, setUnusedOnly] = useState(false);
   const { pins, pinList, used, onPin } = marks;
+  const pinTaught = usePrefs((p) => p.coached.includes('pin'));
   const names = useMemo(() => new Map(view.chips.people.map((p) => [p.id, p.label] as const)), [view.chips.people]);
   const mine = person ? view.notebook.facts.filter((f) => f.about.includes(person)) : view.notebook.facts;
   const unusedCount = mine.filter((f) => !used.has(f.id)).length;
@@ -198,13 +205,16 @@ function Facts({ view, act, t, person, setPerson, marks }: {
       for (const f of rest) push(`${f.source.type}:${f.source.label}`, f.source.label, f);
     } else {
       for (const f of rest) {
+        if (isWorldFact(f)) continue;
         const first = person ?? f.about[0];
         push(first ?? '_', first ? names.get(first) ?? first : t('notebook.group.general'), f);
       }
       out.sort((a, b) => (a.key === '_' ? 1 : b.key === '_' ? -1 : 0));
+      // W41 (P1#19): the night's world facts ("By breakfast the whole club knew…") under their own heading, last
+      for (const f of rest) if (isWorldFact(f)) push(WORLD, t('notebook.group.world'), f);
     }
     // new ones first inside each group (except on the clock, where the order is the point); spent ones sink to the foot
-    if (group !== 'time') for (const g of out) g.facts.sort((a, b) => Number(b.isNew) - Number(a.isNew) || Number(used.has(a.id)) - Number(used.has(b.id)));
+    if (group !== 'time') for (const g of out) g.facts.sort((a, b) => Number(b.isNew) - Number(a.isNew));
     const pinned = pinFirst(facts.filter((f) => pins.has(f.id)), (f) => f.id, pinList);
     if (pinned.length) out.unshift({ key: PINNED, title: t('notebook.pinned'), facts: pinned });
     return out;
@@ -227,7 +237,7 @@ function Facts({ view, act, t, person, setPerson, marks }: {
       </MarkRow>
       {/* W40-A: the hint takes the next ruled line when it does not fit one (it was shrunk, and cut on the web, at large
           text) instead of shrinking */}
-      {!pins.size && view.notebook.facts.length ? <Text style={n.pinHint}>{t('notebook.pinHint')}</Text> : null}
+      {!pins.size && view.notebook.facts.length && !pinTaught ? <Text style={n.pinHint}>{t('notebook.pinHint')}</Text> : null}
       {person ? (
         <View style={n.onlyRow}>
           <Text style={n.onlyText} numberOfLines={1}>{fmt(t('notebook.onlyPerson'), { name: names.get(person) ?? person })}</Text>
@@ -239,7 +249,7 @@ function Facts({ view, act, t, person, setPerson, marks }: {
 
       {facts.length === 0 ? <Text style={n.emptyLine}>{unusedOnly && mine.length ? t('notebook.noUnused') : person ? t('notebook.noFactsPerson') : t('notebook.noFacts')}</Text> : null}
       {groups.map((g, gi) => {
-        const pid = group === 'person' && g.key !== '_' && g.key !== PINNED ? g.key : null;
+        const pid = group === 'person' && g.key !== '_' && g.key !== PINNED && g.key !== WORLD ? g.key : null;
         return (
           <View key={g.key}>
             <View style={n.groupHead}>
@@ -353,16 +363,19 @@ function FactDrawer({ view, t, picked, onPick, shown, marks }: { view: Investiga
   const facts = view.notebook.facts.filter((f) => !f.private && (!person || f.about.includes(person)) && (!unusedOnly || !used.has(f.id)));
   const groups = useMemo(() => {
     const out: { key: string; title: string; facts: FactView[] }[] = [];
+    // W41 (P1#19): what the night changed in the world is not evidence; it files behind its own divider at the back
     for (const f of facts) {
-      if (pins.has(f.id)) continue;
+      if (pins.has(f.id) || isWorldFact(f)) continue;
       const k = person ?? f.about[0] ?? '_';
       let g = out.find((x) => x.key === k);
       if (!g) { g = { key: k, title: k === '_' ? t('notebook.group.general') : names.get(k) ?? k, facts: [] }; out.push(g); }
       g.facts.push(f);
     }
     out.sort((a, b) => (a.key === '_' ? 1 : b.key === '_' ? -1 : 0));
-    // W37-D1: spent cards go to the back of each stack; pinned ones are pulled to the front of the drawer
-    for (const g of out) g.facts.sort((a, b) => Number(used.has(a.id)) - Number(used.has(b.id)));
+    const world = facts.filter((f) => !pins.has(f.id) && isWorldFact(f));
+    if (world.length) out.push({ key: WORLD, title: t('notebook.group.world'), facts: world });
+    // W37-D1: pinned ones are pulled to the front of the drawer
+    // W41 (P1#10): shown items no longer sink; a card that broke one claim is often the answer to the next question
     const pinned = pinFirst(facts.filter((f) => pins.has(f.id)), (f) => f.id, pinList);
     if (pinned.length) out.unshift({ key: PINNED, title: t('notebook.pinned'), facts: pinned });
     return out;
@@ -535,6 +548,8 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
   view: InvestigationView; ev: EvidenceV2View; act: Act; t: Translate; onBack: () => void; onPick?: (c: ChipView) => void;
 }) {
   const [busyKey, setBusyKey] = useState<string | null>(null);
+  // W41: read once when the document opens, so the line does not vanish under the finger mid-read
+  const [readTaught] = useState(() => usePrefs.getState().coached.includes('readDoc'));
   const [gained, setGained] = useState<string[]>([]);
   // W24-P: the line just taken gets a small ink stamp where the finger was (the only other sign was a toast at the
   // top and the "collected" block below the fold)
@@ -622,7 +637,7 @@ function DocumentReader({ view, ev, act, t, onBack, onPick }: {
                 </View>
               </View>
               <View style={n.lhRule} /><View style={[n.lhRule, { marginTop: 2, opacity: 0.6 }]} />
-              <Text style={n.readHint}>{t('notebook.readHint')}</Text>
+              {readTaught ? null : <Text style={n.readHint}>{t('notebook.readHint')}</Text>}
               {ev.body.map((line, i) => (
                 <View key={i}>
                   <Text style={n.docLine}>
@@ -747,6 +762,8 @@ function People({ view, t, onPick, onFilter, picked }: { view: InvestigationView
 const INK = color.ink;
 /** the key of the pinned group at the top of the page and the drawer */
 const PINNED = '__pinned';
+/** W41: the group of a night's world facts */
+const WORLD = '__world';
 const n = StyleSheet.create({
   tabsRow: { paddingHorizontal: 10, paddingTop: space.md },
   page: { padding: space.lg, paddingTop: space.md, paddingBottom: space.xxxl },
@@ -764,7 +781,8 @@ const n = StyleSheet.create({
   pinHint: { minHeight: LINE, lineHeight: LINE, paddingLeft: MARGIN_X + 10, paddingRight: 10, fontFamily: font.serifItalic, fontSize: 13.5, color: sheet.pencil },
   groupTitlePinned: { color: color.stamp },
   pin: { position: 'absolute', left: 3, top: 5 },
-  lineUsed: { opacity: 0.55 },
+  // W41 (P1#10): "shown" is a note, not a verdict: the line stays readable (it was 0.55 and read as spent)
+  lineUsed: { opacity: 0.85 },
   usedWord: { fontFamily: font.serifItalic, fontSize: 13, color: sheet.pencil },
   cardUsed: { opacity: 0.6 },
   bagPin: { position: 'absolute', right: 6, top: -6 },

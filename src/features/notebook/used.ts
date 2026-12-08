@@ -4,7 +4,8 @@
 //   · it broke or caught a claim in an interview (the player's present line, answered with outcome `break` / `caught`;
 //     the engine writes that outcome on the suspect's answer, or on the present line itself when nothing follows), or
 //   · it filled a blank of a confirmed deduction (`blanks[].filled` of a fact / evidence blank).
-// Used items stay in the notebook (they can be shown again), they only recede, so the eye goes to what is still unspent.
+// Used items stay in the notebook (they can be shown again). W41 (P1#10): the player sees them as "shown", not "used",
+// and they keep their place: the old fade-and-sink steered players away from the card the next question needed.
 import type { DeductionView, InterviewLineView } from '../../../shared/api';
 
 type Source = {
@@ -42,4 +43,18 @@ export function pinFirst<T>(items: readonly T[], idOf: (x: T) => string, pins: R
   const rank = new Map(order.map((id, i) => [id, i] as const));
   const pinned = items.filter((x) => rank.has(idOf(x))).sort((a, b) => rank.get(idOf(a))! - rank.get(idOf(b))!);
   return [...pinned, ...items.filter((x) => !rank.has(idOf(x)))];
+}
+
+/**
+ * W41 (P1#19): a "world fact": what a night fork changed in the world ("By breakfast the whole club knew…"). It is
+ * not evidence and only cluttered the pickers. Read from an optional `world` flag if the server sends one, else from
+ * the case data's id convention for these facts (`f-w-…`, server/cases/<case>/dynamics.ts).
+ */
+export function isWorldFact(f: { id: string; world?: boolean }): boolean {
+  return f.world ?? /^f-w-/.test(f.id);
+}
+
+/** Evidence first, world facts last, each group in the order given. Stable. */
+export function worldLast<T extends { id: string }>(items: readonly T[]): T[] {
+  return [...items.filter((x) => !isWorldFact(x)), ...items.filter((x) => isWorldFact(x))];
 }

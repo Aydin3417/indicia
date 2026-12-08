@@ -1,7 +1,7 @@
 // W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
 export { Crash as ErrorBoundary } from '../../../../src/components/Crash';
 import { frozenWhenAway } from '../../../../src/components/Freeze';
-import { useEffect, useRef, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useCoachAnchor, useCollapseOnScroll } from '../../../../src/features/desk/chrome';
@@ -317,6 +317,14 @@ const THUMB_H = 63;
 
 function Around({ view, t }: { view: InvestigationView; t: Translate }) {
   const { run, pending } = useAction();
+  // W41 (P1#18): one tap on a chip spent 30 minutes with no confirm (People's door is a second tap). The first tap now
+  // arms the chip ("Tap again to start · 30 min"); the second starts. It disarms by itself after a few seconds.
+  const [armed, setArmed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!armed) return;
+    const id = setTimeout(() => setArmed(null), 4500);
+    return () => clearTimeout(id);
+  }, [armed]);
   const people = (id?: string) => router.navigate(`/desk/${view.sessionId}/people${id ? `?focus=${id}` : ''}` as never);
   return (
     <Section title={t('desk.map.around')} right={<Pressable onPress={() => people()} hitSlop={8} accessibilityRole="button" style={s.headLink}><T v="small" style={{ color: color.textDim }}>{t('desk.map.allPeople')}</T></Pressable>}>
@@ -333,10 +341,13 @@ function Around({ view, t }: { view: InvestigationView; t: Translate }) {
           const go = async () => {
             tap();
             if (move === 'people') { people(p.id); return; }
+            if (move === 'start' && cost > 0 && armed !== p.id) { haptic('select'); setArmed(p.id); return; }
+            setArmed(null);
             if (move === 'start' && !(await run(`chip:${p.id}`, 'interview', { suspectId: p.id }))) return;
             router.push(`/desk/${view.sessionId}/interview/${p.id}` as never);
           };
-          const cta = move === 'start' ? (cost ? t('desk.people.interview', { cost: fmtCost(t, cost) }) : t('desk.people.resume')) : null;
+          const isArmed = armed === p.id && move === 'start' && cost > 0;
+          const cta = move === 'start' ? (isArmed ? t('w41.chip.confirm', { cost: fmtCost(t, cost) }) : cost ? t('desk.people.interview', { cost: fmtCost(t, cost) }) : t('desk.people.resume')) : null;
           return (
             <Pressable key={p.id} style={({ pressed }) => [s.aroundItem, move !== 'people' && s.aroundLive, pressed && { opacity: 0.8 }]} onPress={go} disabled={pending === `chip:${p.id}`} accessibilityRole="button" accessibilityLabel={`${p.name}: ${a.text}${cta ? ` · ${cta}` : ''}`} testID={`around-${p.id}`}>
               <View style={s.aroundHead}>
@@ -344,7 +355,7 @@ function Around({ view, t }: { view: InvestigationView; t: Translate }) {
                 <Text style={s.aroundName} numberOfLines={2}>{p.name.split(' ')[0]}</Text>
               </View>
               <Text style={[s.aroundWhen, a.now && { color: '#3E5A40' }]}>{a.text}</Text>
-              {cta ? <Text style={s.aroundCta}>{cta}</Text> : null}
+              {cta ? <Text style={[s.aroundCta, isArmed && s.aroundCtaArmed]} testID={isArmed ? `around-confirm-${p.id}` : undefined}>{cta}</Text> : null}
             </Pressable>
           );
         })}
@@ -498,8 +509,11 @@ function TubeRack({ filled }: { filled: boolean }) {
 function Sergeant({ view, t }: { view: InvestigationView; t: Translate }) {
   const { run, pending } = useAction();
   const { hints, clock } = view;
+  // W41 (P2#23): asking spent 45 minutes (a tenth of the day) on one tap. The first tap now asks "Spend 45 min?"
+  const [asking, setAsking] = useState(false);
   if (view.phase !== 'investigating' && hints.used.length === 0) return null;
   const affordable = fits(clock, hints.cost);
+  const ask = async () => { setAsking(false); await run('hint', 'hint'); };
   return (
     <Section title={t('desk.hint.title')}>
       <View style={s.sgtRow}>
@@ -513,16 +527,35 @@ function Sergeant({ view, t }: { view: InvestigationView; t: Translate }) {
           ))}
           {view.phase === 'investigating' ? (
             hints.available ? (
-              <PaperButton
-                filled
-                label={affordable ? t('w27b.sgt.ask') : t('desk.noTime')}
-                sub={affordable ? fmtCost(t, hints.cost) : undefined}
-                accessibilityLabel={affordable ? t('desk.hint.ask', { cost: fmtCost(t, hints.cost) }) : t('desk.noTime')}
-                disabled={!affordable}
-                busy={pending === 'hint'}
-                onPress={() => run('hint', 'hint')}
-                style={{ alignSelf: 'flex-start' }}
-              />
+              asking && affordable ? (
+                <View style={{ gap: space.sm }} testID="sgt-confirm">
+                  <Text style={s.sgtSays}>{t('w41.sgt.confirm', { cost: fmtCost(t, hints.cost), left: fmtMinutes(t, clock.remainingToday) })}</Text>
+                  <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+                    <PaperButton
+                      filled
+                      label={t('w41.sgt.yes')}
+                      sub={fmtCost(t, hints.cost)}
+                      accessibilityLabel={t('desk.hint.ask', { cost: fmtCost(t, hints.cost) })}
+                      busy={pending === 'hint'}
+                      onPress={ask}
+                      testID="sgt-confirm-yes"
+                    />
+                    <PaperButton label={t('w41.sgt.no')} onPress={() => { tap(); setAsking(false); }} testID="sgt-confirm-no" />
+                  </View>
+                </View>
+              ) : (
+                <PaperButton
+                  filled
+                  label={affordable ? t('w27b.sgt.ask') : t('desk.noTime')}
+                  sub={affordable ? fmtCost(t, hints.cost) : undefined}
+                  accessibilityLabel={affordable ? t('desk.hint.ask', { cost: fmtCost(t, hints.cost) }) : t('desk.noTime')}
+                  disabled={!affordable}
+                  busy={pending === 'hint'}
+                  onPress={() => { tap(); setAsking(true); }}
+                  style={{ alignSelf: 'flex-start' }}
+                  testID="sgt-ask"
+                />
+              )
             ) : <Text style={s.sgtQuiet}>{t('desk.hint.none')}</Text>
           ) : null}
         </View>
@@ -612,6 +645,7 @@ const s = StyleSheet.create({
   aroundHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
   aroundName: { flex: 1, fontFamily: font.serifBold, fontSize: 15, lineHeight: 18, color: color.ink },
   aroundCta: { fontFamily: font.monoMedium, fontSize: 11, lineHeight: 14, letterSpacing: 0.2, color: color.stamp },
+  aroundCtaArmed: { color: M.pencilRed, textDecorationLine: 'underline' },
   aroundWhen: { fontFamily: font.sans, fontSize: 11.5, lineHeight: 15, color: color.inkDim },
   slots: { flexDirection: 'row', gap: space.sm },
   tray: {

@@ -50,7 +50,7 @@ const tr = {
 };
 
 const de: typeof en = {
-  'w10.star.a11y': 'Frist für den Uhr-Stern',
+  'w10.star.a11y': 'Frist für den Zeitstern',
   'w10.coach.hide': 'Blendet diesen Tipp aus',
   'w10.find.one': 'Ins Notizbuch',
   'w10.find.many': '{n} ins Notizbuch',

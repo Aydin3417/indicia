@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { InterviewLineView } from '../../../shared/api';
-import { pinFirst, usedItems } from './used.ts';
+import { isWorldFact, pinFirst, usedItems, worldLast } from './used.ts';
 
 const at = { day: 1, minute: 0, label: '08:00' } as never;
 let seq = 0;
@@ -64,4 +64,11 @@ test('pins first: pinned items lead in pin order, the rest keep their order', ()
   assert.deepEqual(pinFirst(xs, (x) => x, new Set(['e'])), ['e', 'a', 'b', 'c', 'd']);
   assert.deepEqual(pinFirst(xs, (x) => x, []), xs);
   assert.deepEqual(pinFirst(xs, (x) => x, ['zz']), xs);
+});
+
+test('world facts (W41): told apart by flag or by the f-w- id, and sorted to the end', () => {
+  assert.equal(isWorldFact({ id: 'f-w-nb-walked' }), true);
+  assert.equal(isWorldFact({ id: 'f-walker-seen' }), false);
+  assert.equal(isWorldFact({ id: 'f-x', world: true }), true);
+  assert.deepEqual(worldLast([{ id: 'f-w-a' }, { id: 'f-b' }, { id: 'f-w-c' }, { id: 'f-d' }]).map((x) => x.id), ['f-b', 'f-d', 'f-w-a', 'f-w-c']);
 });

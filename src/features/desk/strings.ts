@@ -51,12 +51,25 @@ const en = {
   'w27b.room.away': 'away',
 
   'w27b.close.tag': 'Exhibit {n}',
+  // W41: confirms before time is spent, the night fork's Clock-star line, the star's first verdict
+  'w41.chip.confirm': 'Tap again to start · {cost}',
+  'w41.sgt.confirm': 'A hint takes {cost} of today. {left} left today.',
+  'w41.sgt.yes': 'Ask him',
+  'w41.sgt.no': 'Not now',
+  'w41.fork.starts': 'Day starts {at}',
+  'w41.fork.starDay': 'day {d}, {time}',
+  'w41.fork.starLeft': '{left} left before ★ {when}',
+  'w41.fork.starRisk': 'Clock star at risk: only {left} left before ★ {when}',
+  'w41.fork.starLost': 'Costs the Clock star: ★ {when} would already be gone',
+  'w41.fork.yields': 'Brings: {what}',
+  'w41.star.newRule': 'New rule.',
+  'w41.star.explainHere': 'Bring the charge here before then and the star is yours. Later still closes the case, only without this star.',
 };
 
 const tr: typeof en = {
   'w27b.plan.title': 'Sokak planı',
   'w27b.plan.station': 'Karakol',
-  'w27b.plan.a11y': 'Dosyanın sokak planı: {n} yer. Şu an {here} konumundasın.',
+  'w27b.plan.a11y': 'Dosyanın sokak planı: {n} yer. Şu an buradasın: {here}.',
   'w27b.plan.north': 'K',
 
   'w27b.sgt.says': 'Nöbetçi amir, çayını karıştırırken:',
@@ -102,6 +115,18 @@ const tr: typeof en = {
   'w27b.room.away': 'yok',
 
   'w27b.close.tag': '{n} numaralı kanıt',
+  'w41.chip.confirm': 'Başlamak için bir daha dokun · {cost}',
+  'w41.sgt.confirm': 'İpucu bugünden {cost} götürür. Bugün {left} kaldı.',
+  'w41.sgt.yes': 'Sor',
+  'w41.sgt.no': 'Vazgeç',
+  'w41.fork.starts': 'Sabah {at}',
+  'w41.fork.starDay': '{d}. gün {time}',
+  'w41.fork.starLeft': '★ {when} için {left} kalır',
+  'w41.fork.starRisk': 'Saat yıldızı tehlikede: ★ {when} için yalnızca {left} kalır',
+  'w41.fork.starLost': 'Saat yıldızı gider: ★ {when} çoktan geçmiş olur',
+  'w41.fork.yields': 'Getireceği: {what}',
+  'w41.star.newRule': 'Yeni kural.',
+  'w41.star.explainHere': 'Suçlamayı o saatten önce burada yaparsan yıldız senin. Sonra da çözersin ama bu yıldız gider.',
 };
 
 const de: typeof en = {
@@ -153,6 +178,18 @@ const de: typeof en = {
   'w27b.room.away': 'abwesend',
 
   'w27b.close.tag': 'Beweisstück {n}',
+  'w41.chip.confirm': 'Zum Beginnen noch einmal tippen · {cost}',
+  'w41.sgt.confirm': 'Ein Hinweis kostet {cost} vom heutigen Tag. Heute bleiben {left}.',
+  'w41.sgt.yes': 'Fragen',
+  'w41.sgt.no': 'Lieber nicht',
+  'w41.fork.starts': 'Beginn {at}',
+  'w41.fork.starDay': 'Tag {d}, {time}',
+  'w41.fork.starLeft': 'Bis ★ {when} bleiben {left}',
+  'w41.fork.starRisk': 'Zeitstern in Gefahr: bis ★ {when} bleiben nur {left}',
+  'w41.fork.starLost': 'Kostet den Zeitstern: ★ {when} wäre schon vorbei',
+  'w41.fork.yields': 'Bringt: {what}',
+  'w41.star.newRule': 'Neue Regel.',
+  'w41.star.explainHere': 'Erheben Sie die Anklage vorher hier, dann gehört der Stern Ihnen. Lösen können Sie den Fall auch danach, nur ohne diesen Stern.',
 };
 
 export const strings = { en, tr, de };
