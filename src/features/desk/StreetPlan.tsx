@@ -91,7 +91,7 @@ export function StreetPlan({ view, t, onPick }: { view: InvestigationView; t: Tr
 
   return (
     <View style={s.pinned} accessible accessibilityLabel={t('w27b.plan.a11y', { n: places.length, here: here?.name ?? t('w27b.plan.station') })} testID="map-plan">
-      <Textured name="paper" opacity={0.7} tint="#E2DBC9" style={[s.sheet, { height: H + 30 }]}>
+      <Textured name="paper" opacity={0.7} tint="#E2DBC9" style={[s.sheet, { minHeight: H + 30 }]}>
         <View style={{ height: H }}>
           <Svg width={W} height={H}>
             {d.water ? (
@@ -197,7 +197,9 @@ const s = StyleSheet.create({
   tagCount: { fontFamily: font.monoMedium, fontSize: 9.5, color: '#F3EEDF', backgroundColor: M.pencilRed, borderRadius: 7, minWidth: 14, textAlign: 'center', paddingHorizontal: 3, overflow: 'hidden' },
   station: { position: 'absolute', flexDirection: 'row', alignItems: 'center', gap: 4 },
   stationText: { fontFamily: font.serifItalic, fontSize: 13, color: '#24324A' },
-  cartouche: { height: 30, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 10, borderTopWidth: 1, borderTopColor: 'rgba(30,29,27,0.6)' },
+  // W39-A: when the case number and the title do not fit one line (360 pt at 1.35x: "The Ke…"), the title takes a
+  // second line of the foot, right-aligned, and the sheet grows with it; one line as before when they fit
+  cartouche: { minHeight: 30, flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', columnGap: 10, rowGap: 2, paddingVertical: 4, paddingHorizontal: 10, borderTopWidth: 1, borderTopColor: 'rgba(30,29,27,0.6)' },
   cartoucheText: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 1.2, color: color.inkDim, textTransform: 'uppercase' },
-  cartoucheTitle: { flex: 1, fontFamily: font.serifItalic, fontSize: 13, color: color.ink, textAlign: 'right' },
+  cartoucheTitle: { flexGrow: 1, fontFamily: font.serifItalic, fontSize: 13, color: color.ink, textAlign: 'right' },
 });

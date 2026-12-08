@@ -25,6 +25,7 @@ import {
   askReminderPermission, cancelDailyReminder, getReminderPermission, reminderSupported, syncDailyReminder,
   type ReminderPermission,
 } from '../src/notify/reminder';
+import { a11yState } from '../src/features/a11y/state';
 
 type LangChoice = Locale | 'device';
 
@@ -103,42 +104,42 @@ export default function Settings() {
       </Section>
       <Section title={t('settings.feedback')}>
         <Plate>
-        <Pressable style={s.row} onPress={() => set({ haptics: !haptics })} accessibilityRole="switch" accessibilityState={{ checked: haptics }}>
+        <Pressable style={s.row} onPress={() => set({ haptics: !haptics })} accessibilityRole="switch" {...a11yState({ checked: haptics })}>
           <T>{t('settings.haptics')}</T>
-          <Toggle value={haptics} onChange={(v) => set({ haptics: v })} />
+          <Toggle inRow value={haptics} onChange={(v) => set({ haptics: v })} />
         </Pressable>
-        <Pressable style={s.row} onPress={() => setSound({ sfx: !sfx })} accessibilityRole="switch" accessibilityState={{ checked: sfx }} testID="settings-sfx">
+        <Pressable style={s.row} onPress={() => setSound({ sfx: !sfx })} accessibilityRole="switch" {...a11yState({ checked: sfx })} testID="settings-sfx">
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.sfx')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.sfxNote')}</T>
           </View>
-          <Toggle value={sfx} onChange={(v) => setSound({ sfx: v })} />
+          <Toggle inRow value={sfx} onChange={(v) => setSound({ sfx: v })} />
         </Pressable>
-        <Pressable style={s.row} onPress={() => setSound({ ambience: !ambience })} accessibilityRole="switch" accessibilityState={{ checked: ambience }} testID="settings-ambience">
+        <Pressable style={s.row} onPress={() => setSound({ ambience: !ambience })} accessibilityRole="switch" {...a11yState({ checked: ambience })} testID="settings-ambience">
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.ambience')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.ambienceNote')}</T>
           </View>
-          <Toggle value={ambience} onChange={(v) => setSound({ ambience: v })} />
+          <Toggle inRow value={ambience} onChange={(v) => setSound({ ambience: v })} />
         </Pressable>
         {/* W23-A: the motif (headquarters, the night report, the verdict) has its own switch */}
-        <Pressable style={s.row} onPress={() => setSound({ music: !music })} accessibilityRole="switch" accessibilityState={{ checked: music }} testID="settings-music">
+        <Pressable style={s.row} onPress={() => setSound({ music: !music })} accessibilityRole="switch" {...a11yState({ checked: music })} testID="settings-music">
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.music')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.musicNote')}</T>
           </View>
-          <Toggle value={music} onChange={(v) => setSound({ music: v })} />
+          <Toggle inRow value={music} onChange={(v) => setSound({ music: v })} />
         </Pressable>
         </Plate>
       </Section>
       {reminderSupported ? (
         <Section title={t('shell.settings.notify')}>
-          <Pressable style={s.row} onPress={() => toggleReminder(!reminderOn)} disabled={notifyPerm === null} accessibilityRole="switch" accessibilityState={{ checked: reminderOn }} testID="settings-daily-reminder">
+          <Pressable style={s.row} onPress={() => toggleReminder(!reminderOn)} disabled={notifyPerm === null} accessibilityRole="switch" {...a11yState({ checked: reminderOn })} testID="settings-daily-reminder">
             <View style={{ flex: 1, paddingRight: space.md }}>
               <T>{t('shell.settings.notify.daily')}</T>
               <T v="small" style={{ marginTop: 2 }}>{t('shell.settings.notify.dailyNote')}</T>
             </View>
-            <Toggle value={reminderOn} disabled={notifyPerm === null} onChange={toggleReminder} />
+            <Toggle inRow value={reminderOn} disabled={notifyPerm === null} onChange={toggleReminder} />
           </Pressable>
           {notifyPerm === 'blocked' ? (
             <View style={{ marginTop: space.xs }}>
@@ -161,23 +162,23 @@ export default function Settings() {
         />
         <T v="small" style={{ marginTop: space.sm }}>{assist === 'guided' ? t('shell.settings.assist.guidedNote') : t('shell.settings.assist.detectiveNote')}</T>
         <Plate style={{ marginTop: space.md }}>
-        <Pressable style={s.row} onPress={() => set({ idleAssist: !idleAssist })} accessibilityRole="switch" accessibilityState={{ checked: idleAssist }}>
+        <Pressable style={s.row} onPress={() => set({ idleAssist: !idleAssist })} accessibilityRole="switch" {...a11yState({ checked: idleAssist })}>
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.idleAssist')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.idleAssistNote')}</T>
           </View>
-          <Toggle value={idleAssist} onChange={(v) => set({ idleAssist: v })} />
+          <Toggle inRow value={idleAssist} onChange={(v) => set({ idleAssist: v })} />
         </Pressable>
         </Plate>
       </Section>
       <Section title={t('settings.privacy')}>
         <Plate>
-        <Pressable style={s.row} onPress={() => profile && toggleAnalytics(profile.analyticsOptOut)} disabled={!profile} accessibilityRole="switch" accessibilityLabel={t('settings.analytics')} accessibilityState={{ checked: profile ? !profile.analyticsOptOut : true, disabled: !profile }}>
+        <Pressable style={s.row} onPress={() => profile && toggleAnalytics(profile.analyticsOptOut)} disabled={!profile} accessibilityRole="switch" accessibilityLabel={t('settings.analytics')} {...a11yState({ checked: profile ? !profile.analyticsOptOut : true, disabled: !profile })}>
           <View style={{ flex: 1, paddingRight: space.md }}>
             <T>{t('settings.analytics')}</T>
             <T v="small" style={{ marginTop: 2 }}>{t('settings.analyticsNote')}</T>
           </View>
-          <Toggle value={profile ? !profile.analyticsOptOut : true} disabled={!profile} onChange={toggleAnalytics} />
+          <Toggle inRow value={profile ? !profile.analyticsOptOut : true} disabled={!profile} onChange={toggleAnalytics} />
         </Pressable>
         </Plate>
         {/* W29-M: what is kept, who handles it, a copy of it (app/privacy.tsx) */}

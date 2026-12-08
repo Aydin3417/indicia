@@ -10,6 +10,7 @@ import { color, font, radius, space } from '../../theme/tokens';
 import type { Translate } from './types';
 import { evidenceArt, portraitArt } from '../../art';
 import { FaceCrop } from '../../art/components';
+import { a11yState } from '../a11y/state';
 
 // ─────────────────────────────────────────────────────────── feel
 
@@ -88,7 +89,7 @@ export function Btn({ label, onPress, kind = 'primary', disabled, busy, style, s
       onPress={() => { feel('light'); onPress(); }}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ disabled: !!(disabled || busy), busy: !!busy }}
+      {...a11yState({ disabled: !!(disabled || busy), busy: !!busy })}
       style={({ pressed }) => [
         k.btn, small && k.btnSmall,
         { backgroundColor: bg, borderColor: border, opacity: disabled ? 0.4 : busy ? 0.7 : pressed ? 0.82 : 1 },

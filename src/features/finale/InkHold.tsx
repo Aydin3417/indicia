@@ -11,6 +11,7 @@ import { font } from '../../theme/tokens';
 import { feel } from '../deduction/kit';
 import { Grain, M } from './material';
 import { t } from '../../i18n';
+import { a11yState } from '../a11y/state';
 
 const HOLD_HINT = () => t('a11y.hold.hint');
 
@@ -70,7 +71,7 @@ export function InkHold({ label, onDone, busy, ms = 1300, testID }: { label: str
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={HOLD_HINT()}
-      accessibilityState={{ disabled: !!busy, busy: !!busy }}
+      {...a11yState({ disabled: !!busy, busy: !!busy })}
       accessibilityActions={[{ name: 'activate' }]}
       // W29-T: a screen reader's double tap commits once (not while the charge is already on its way)
       onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'activate' && !busy && timers.current.length === 0) onDone(); }}

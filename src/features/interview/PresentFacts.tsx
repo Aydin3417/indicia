@@ -5,6 +5,7 @@ import { color, font, space } from '../../theme/tokens';
 import { byTime } from './presentOrder';
 import { feel } from './feel';
 import type { Say } from './useStrings';
+import { a11yState } from '../a11y/state';
 
 /**
  * W37-B (DYNAMICS_AUDIT B7): the present sheet's facts at the Detective assist level, laid out by the clock with no
@@ -32,7 +33,7 @@ export function PresentFacts({ view, t, say, picked, onPick, shown, pins }: {
                   key={f.id}
                   onPress={() => { feel('light'); onPick({ type: 'fact', id: f.id, label: f.text }); }}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: on }}
+                  {...a11yState({ selected: on })}
                   accessibilityLabel={`${f.time ? `${f.time}. ` : ''}${f.text}`}
                   style={[s.card, { transform: [{ rotate: `${i % 3 === 0 ? -0.4 : i % 3 === 1 ? 0.3 : -0.1}deg` }] }, on && s.cardOn]}
                   testID={`present-fact-${f.id}`}

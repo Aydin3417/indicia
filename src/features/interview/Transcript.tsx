@@ -10,6 +10,7 @@ import { InkStrike, MarginNote, STRIKE_RED } from './InkStrike';
 export const BREAK_INK_MS = 420;
 import type { Say } from './useStrings';
 import { quoted } from '../../i18n/plural';
+import { a11yState } from '../a11y/state';
 
 /** W37-B: a transcript line marked by this visit's events (a misaimed present, a slip in the reply). */
 export type LineMark = 'misaimed' | 'slip';
@@ -166,7 +167,7 @@ function Answer({ m, hooks, say }: { m: InterviewLineView; hooks: ClaimHooks; sa
               // inline claim: 'link' keeps it inline on the web ('button' is an inline-block and let the full stop
               // after it wrap alone)
               accessibilityRole={active ? 'link' : undefined}
-              accessibilityState={active ? { selected: on } : undefined}
+              {...a11yState(active ? { selected: on } : undefined)}
               testID={`claim-${c.id}`}
               style={[
                 active ? s.claim : null,

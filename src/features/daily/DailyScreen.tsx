@@ -24,6 +24,7 @@ import { useShellT } from '../../i18n/shell';
 import { askReminderPermission, reminderSupported, syncDailyReminder } from '../../notify/reminder';
 import { DaysOff, WeekStrip } from './WeekStrip';
 import { dailyNotice, dailyStake } from './notice';
+import { a11yState } from '../a11y/state';
 
 type Item = { id: string; text: string; label?: string };
 
@@ -232,7 +233,7 @@ function Line({ item, view, selected, disabled, onPress, paper }: {
         onPress={() => { playSound('press'); onPress(); }}
         disabled={disabled || missed}
         accessibilityRole="button"
-        accessibilityState={{ selected, disabled: disabled || missed }}
+        {...a11yState({ selected, disabled: disabled || missed })}
         style={({ pressed }) => [
           paper ? s.line : s.record,
           selected && (paper ? s.lineSelected : s.recordSelected),
@@ -266,7 +267,7 @@ function Proving({ t, view, busy, onAnswer }: { t: Translate; view: DailyView; b
             onPress={() => { feel('light'); onAnswer(o.id); }}
             accessibilityRole="button"
             accessibilityLabel={o.text}
-            accessibilityState={{ disabled: busy, busy }}
+            {...a11yState({ disabled: busy, busy })}
             style={({ pressed }) => [s.option, pressed && { backgroundColor: color.elevated }, busy && { opacity: 0.6 }]}
           >
             <Text style={s.optionKey}>{'ABC'[i]}</Text>

@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { color, font, space } from '../theme/tokens';
+import { FitText } from './FitText';
 import { Icon, type IconName } from './Icon';
 import { tap } from './ui';
+import { a11yState } from '../features/a11y/state';
 
 /**
  * The headquarters tab bar. W26-L: the burgundy rule slides to the chosen tab (reduce motion: it jumps), the bar sits
@@ -34,7 +36,7 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, icons, badg
             <Pressable
               key={route.key}
               accessibilityRole="tab"
-              accessibilityState={{ selected: focused }}
+              {...a11yState({ selected: focused })}
               accessibilityLabel={label}
               onPress={() => {
                 tap();
@@ -49,8 +51,8 @@ export function TabBar({ state, descriptors, emitter, navigateToTab, icons, badg
               </View>
               {/* W33-QA (RC2-xx): a system tab bar keeps its labels small at large text sizes; on a 360 pt Android phone at
                   1.35x "HEADQUARTERS" (and five desk tabs) ran past their cells. One line, a lower ceiling, and it shrinks
-                  to fit if a language still runs long */}
-              <Text style={[s.label, focused && s.labelOn]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}>{label}</Text>
+                  to fit if a language still runs long. W39-A: FitText, so the web shrinks it too instead of cutting it */}
+              <FitText style={[s.label, focused && s.labelOn]} minScale={0.6} maxFontSizeMultiplier={TAB_LABEL_MAX_SCALE}>{label}</FitText>
             </Pressable>
           );
         })}

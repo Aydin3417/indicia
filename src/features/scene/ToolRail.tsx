@@ -7,6 +7,7 @@ import { useReduceMotion } from '../../feel/juice';
 import { color, font } from '../../theme/tokens';
 import type { SceneTool } from './types';
 import type { SceneStringKey } from './strings';
+import { a11yState } from '../a11y/state';
 
 export const TOOLS: SceneTool[] = ['torch', 'uv', 'dust', 'camera'];
 
@@ -98,7 +99,7 @@ function ToolSpot({ k, on, fresh, onPress, label, disabled }: { k: SceneTool; on
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="tab"
-      accessibilityState={{ selected: on }}
+      {...a11yState({ selected: on })}
       accessibilityLabel={label}
       testID={`tool-${k}`}
       style={({ pressed }) => [st.tool, pressed && { opacity: 0.8 }]}

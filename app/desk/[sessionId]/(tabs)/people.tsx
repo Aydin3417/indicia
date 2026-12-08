@@ -23,6 +23,7 @@ import { useReduceMotion } from '../../../../src/feel/juice';
 import { haptic } from '../../../../src/feel';
 import { playSound } from '../../../../src/sound';
 import { FlightFrom, flyFrom } from '../../../../src/feel/flight';
+import { a11yState } from '../../../../src/features/a11y/state';
 
 /** composure as the pencil word on the file: graphite when calm, red pencil once it frays */
 const composureInk: Record<Composure, string> = {
@@ -130,7 +131,7 @@ function SuspectFile({ p, view, t, open, onOpen, tilt }: { p: SuspectV2View; vie
     <Animated.View style={[s.fileShadow, lifted]}>
       <Textured name="paper" opacity={0.45} tint={M.manila} style={[s.file, open && s.fileOpen]}>
         {/* the folder itself is the press target; the interview door sits below it, not inside (no button in a button) */}
-        <Pressable onPress={onOpen} accessibilityRole="button" accessibilityState={{ expanded: open }} accessibilityLabel={`${p.name}. ${t(`composure.${p.composure}`)}. ${a.text}`} testID={`file-${p.id}`}>
+        <Pressable onPress={onOpen} accessibilityRole="button" {...a11yState({ expanded: open })} accessibilityLabel={`${p.name}. ${t(`composure.${p.composure}`)}. ${a.text}`} testID={`file-${p.id}`}>
           {/* the folder's tab with the case's file word typed on it */}
           <View style={s.fileTab}><Text style={s.fileTabText}>{t('w27b.people.file')} · {p.initials}</Text></View>
           <View style={s.head}>
@@ -212,7 +213,7 @@ function Door({ label, enabled, busy, onPress, testID }: { label: string; enable
       onPress={onPress}
       disabled={!enabled || busy}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !enabled, busy }}
+      {...a11yState({ disabled: !enabled, busy })}
       accessibilityLabel={label}
       testID={testID}
       style={({ pressed }) => [s.door, !enabled && s.doorShut, pressed && { transform: [{ scale: 0.985 }] }]}

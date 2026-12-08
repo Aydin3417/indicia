@@ -197,7 +197,10 @@ async function main() {
         if (window.__qaFont) return 'already ' + window.__qaFont;
         window.__qaFont = k;
         const fix = (st) => { for (const p of ['font-size', 'line-height']) { const v = st.getPropertyValue(p); if (v && v.endsWith('px') && !st.__qa) st.setProperty(p, (parseFloat(v) * k).toFixed(2) + 'px', st.getPropertyPriority(p)); } };
-        const walk = (sheet) => { try { for (const r of sheet.cssRules) { if (r.style && !r.__qa) { fix(r.style); r.__qa = 1; } if (r.cssRules) walk(r); } } catch {} };
+        // W39-A: a sheet is walked again only when its rule count changed (animated screens fire style mutations every
+        // frame; walking every rule each time starved the page and made one command take minutes)
+        const counts = new WeakMap();
+        const walk = (sheet) => { try { if (counts.get(sheet) === sheet.cssRules.length) return; counts.set(sheet, sheet.cssRules.length); for (const r of sheet.cssRules) { if (r.style && !r.__qa) { fix(r.style); r.__qa = 1; } if (r.cssRules) walk(r); } } catch {} };
         for (const sh of document.styleSheets) walk(sh);
         const ins = CSSStyleSheet.prototype.insertRule;
         CSSStyleSheet.prototype.insertRule = function (rule, i) { const n = ins.call(this, rule, i); try { const r = this.cssRules[n]; if (r.style && !r.__qa) { fix(r.style); r.__qa = 1; } } catch {} return n; };

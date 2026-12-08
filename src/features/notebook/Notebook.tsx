@@ -24,6 +24,7 @@ import { FlightFrom, FlightTo, flyFrom } from '../../feel/flight';
 import { DividerTab, EvidenceBag, LINE, MARGIN_X, MarginTick, NoteTabs, PencilChoice, PinMark, RuledPage, TAB_OUT, UsedMark, sheet } from './Paper';
 import { pinFirst, togglePin, usePinList, usedItems } from '../../state/notes';
 import { upper } from '../../components/paper';
+import { a11yState } from '../a11y/state';
 
 /** an index card's paper: the evidence drawings' own ground colour (median of the 37 evidence, document and lab drawings' top band: 248 / 242 / 230), so the
  * drawing and the card read as one sheet with no lighter or darker square around the drawing (ui.md D3) */
@@ -386,7 +387,7 @@ function FactDrawer({ view, t, picked, onPick, shown, marks }: { view: Investiga
 
 function DrawerTab({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={() => { feel('light'); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }} style={[n.dTab, on && n.dTabOn]}>
+    <Pressable onPress={() => { feel('light'); onPress(); }} accessibilityRole="button" {...a11yState({ selected: on })} style={[n.dTab, on && n.dTabOn]}>
       <Text style={[n.dTabText, on && { color: color.ink }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );
@@ -426,7 +427,7 @@ function IndexCard({ f, n: i, refMark: ref, picked, onPress, a11yNew, shown, a11
       onLongPress={onPin}
       delayLongPress={380}
       accessibilityRole="button"
-      accessibilityState={{ selected: picked }}
+      {...a11yState({ selected: picked })}
       accessibilityLabel={`${fresh ? `${a11yNew}. ` : shown ? `${a11yShown ?? shown}. ` : used ? `${used}. ` : ''}${f.text}`}
       accessibilityActions={onPin && pinLabel ? [{ name: 'longpress', label: pinLabel }] : undefined}
       onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'longpress') onPin?.(); }}
@@ -705,7 +706,7 @@ function People({ view, t, onPick, onFilter, picked }: { view: InvestigationView
             onPress={() => { feel('light'); if (onPick) onPick(p); else onFilter(p.id); }}
             accessibilityRole="button"
             accessibilityLabel={p.label}
-            accessibilityState={onPick ? { selected: on } : undefined}
+            {...a11yState(onPick ? { selected: on } : undefined)}
             style={({ pressed }) => [n.person, (pressed || on) && { backgroundColor: 'rgba(140,47,51,0.07)' }]}
           >
             <View style={n.personFace}>
