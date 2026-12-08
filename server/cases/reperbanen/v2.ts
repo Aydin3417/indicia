@@ -39,7 +39,7 @@ export const reperbanenV2Layer: CaseV2 = {
     intro: L(
       'The prosecutor gives you one hour with the accused and a lawyer, in the back room of the police station. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
       'Savcı emniyetin arka odasında sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha ağır basar.',
-      'Die Staatsanwaltschaft gibt Ihnen eine Stunde mit der beschuldigten Person und ihrem Rechtsbeistand, im Hinterzimmer der Wache. Fünf Verteidigungen, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
+      'Die Staatsanwaltschaft gibt Ihnen eine Stunde mit der beschuldigten Person und ihrem Rechtsbeistand, im Hinterzimmer der Wache. Fünf Einwände, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
     ),
     rounds: [
       {

@@ -46,7 +46,7 @@ export const skarvoyV2Layer: CaseV2 = {
     intro: L(
       'The prosecutor gives you an hour in the common room with the accused and her lawyer, before the launch. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
       'Savcı, tekne kalkmadan önce ortak salonda sanık ve avukatıyla sana bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha ağır basar.',
-      'Die Staatsanwaltschaft gibt Ihnen vor der Abfahrt des Polizeiboots eine Stunde im Aufenthaltsraum mit der Beschuldigten und ihrem Anwalt. Fünf Verteidigungen, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
+      'Die Staatsanwaltschaft gibt Ihnen vor der Abfahrt des Polizeiboots eine Stunde im Aufenthaltsraum mit der Beschuldigten und ihrem Anwalt. Fünf Einwände, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
     ),
     rounds: [
       {

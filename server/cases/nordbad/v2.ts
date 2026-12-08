@@ -40,7 +40,7 @@ export const nordbadV2Layer: CaseV2 = {
     intro: L(
       'The prosecutor gives you one hour with the accused and a lawyer. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
       'Savcı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha ağır basar.',
-      'Die Staatsanwaltschaft gibt Ihnen eine Stunde mit der angeklagten Person und ihrem Anwalt. Fünf Verteidigungen, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
+      'Die Staatsanwaltschaft gibt Ihnen eine Stunde mit der angeklagten Person und ihrem Anwalt. Fünf Einwände, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
     ),
     rounds: [
       {
