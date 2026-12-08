@@ -174,6 +174,13 @@ export interface Profile {
   career?: Career;
   /** W32-S: how this file is kept (from the caller's token); absent from older servers */
   account?: AccountInfo;
+  /**
+   * W41-E (P1 #23): where the player stands with the tutorial, from the server (survives a reinstall or a new phone,
+   * unlike a local pref). `done` = the tutorial was closed, or any other case was started or closed; `tutorialCaseId` =
+   * the tutorial's case id; `openTutorialSessionId` = an open tutorial session to resume (absent once done).
+   * A client derives its onboarding gate from `done` (and may keep its local flag as a fallback for older servers).
+   */
+  onboarding?: { done: boolean; tutorialCaseId?: string; openTutorialSessionId?: string };
 }
 
 // ─────────────────────────────────────────────────────────────── W32-S: keeping the file (Sign in with Apple / Google)
@@ -509,6 +516,8 @@ export interface FactView {
   isNew: boolean;
   /** wave 5, co-op: only in your own notes (see EvidenceV2View.private) */
   private?: boolean;
+  /** W41-E: a world fact (night news), not evidence: pickers may leave it out (case data `FactDef.world`) */
+  world?: true;
 }
 
 export interface LabJobView {
@@ -650,7 +659,7 @@ export interface DeductionView {
   /** after the last day: wrong filings still allowed for this question */
   triesLeft?: number;
   /** W37-A (A5, D2): after a wrong `fill` filing with ≥ 3 blanks, how many of the last filing's blanks hold */
-  holds?: { right: number; of: number };
+  holds?: { right: number; of: number; unit?: 'card' };
   /**
    * W37-A (A5, D2): while open, the minutes the next wrong filing of this question would cost now (15 for the first
    * miss by default, then the case's `wrongDeduction`; cut to what is left of today; 0 after the last day)
@@ -712,6 +721,14 @@ export interface NightForkView {
     minutes: number;
     /** a lab job it starts at the beginning of the day (takes one of the two slots until ready) */
     lab?: { analysisId: string; name: string; minutes: number };
+    /**
+     * W41-E (P2 #7, #13): the morning this option leads to — the clock label the day starts at, and the minutes left
+     * before the Clock star's deadline from there (0 = the star is out of reach). Only while the fork is
+     * pending. E.g. "Day 2 starts 11:00 · 2 h 30 left for ★ 13:30".
+     */
+    morning?: { startsAt: string; clockStarLeft?: number };
+    /** W41-E: what this road yields, in the viewer's language (case data `NightOptionDef.yields`; absent if unauthored) */
+    yields?: string;
   }[];
   defaultOption: string;
   /** the option taken, once settled */
@@ -742,6 +759,15 @@ export interface FinaleRoundView {
   overturned?: boolean;
   /** the accused's reaction once decided */
   reaction?: string;
+  /** W41-E (P1 #8): while current, after a wrong answer: the accused's in-character reaction to it (show above "Try again") */
+  missLine?: string;
+  /**
+   * W41-E (P1 #3): the lie this round rests on was already broken (or caught) in an interview. Show the round as
+   * "already on the record" (the claim, and the piece that broke it) with a one-tap answer: POST /v2/finale/answer
+   * { itemId: answer } wins the round (outcome 'won'; a two-piece round is won whole). `used` once the round was won
+   * that way. Only on the current round (and on rounds won from the record).
+   */
+  onRecord?: { claimId: string; claim: string; answer: string; itemId?: string; itemLabel?: string; caught?: true; used?: true };
 }
 
 export interface V2Result {
@@ -772,6 +798,16 @@ export interface V2Result {
   rewind?: { day: number };
   /** W37-QA: this run was reopened from a morning (A8), so it could not earn the Proof star */
   rewound?: true;
+  /**
+   * W41-E (P2 #4): slips this run made (wrong deduction filings + wrong confrontation answers + dismissed presents) and
+   * how many the Proof star allows (2; the tutorial 5). count > allowed explains a missing Proof star.
+   */
+  slips?: { count: number; allowed: number };
+  /**
+   * W41-E (P2 #4, P1 #22): false on a 0–1★ close: if this close brings a promotion, note it quietly ("promotion entered in
+   * your record") instead of the PROMOTED stamp. True from 2★.
+   */
+  stampPromotion?: boolean;
 }
 
 export interface FinaleView {
@@ -784,6 +820,13 @@ export interface FinaleView {
   /** wrong accused: their defence, then the collapse */
   collapse?: { defence: string; text: string };
   confession?: string;
+  /**
+   * W41-E (P1 #3): the accused's composure as the interviews left it. The finale never moves it; a client starts the
+   * portrait at this stage (never back to composed) and may only go further towards breaking as rounds fall.
+   */
+  composure?: Composure;
+  /** W41-E (P1 #3): how many of the rounds rest on a lie the interviews already broke (a number only) */
+  recordedLies?: number;
   /**
    * Wave 17: false while the viewer has not read the confession yet (POST /v2/finale/seen). A client reopening a closed
    * case plays the confession again before the verdict while this is false. Absent when there is no confession.
@@ -824,7 +867,11 @@ export interface InvestigationView {
   /** wave 4: the night fork waiting for an answer (only while pending) */
   fork?: NightForkView;
   /** wave 4: the Proof star made legible — how many deductions and first-try rounds it needs */
-  proofStar?: { deductionsNeeded: number; deductionsConfirmed: number; deductionsTotal: number; firstTryNeeded: number; roundsTotal: number };
+  proofStar?: {
+    deductionsNeeded: number; deductionsConfirmed: number; deductionsTotal: number; firstTryNeeded: number; roundsTotal: number;
+    /** W41-E (P2 #4): slips so far this run and the most the Proof star allows (see V2Result.slips) */
+    slips?: number; slipsAllowed?: number;
+  };
   briefing: BriefingView;
   clock: ClockView;
   map: { current: string | null; currentName: string; places: PlaceView[] };
@@ -937,6 +984,7 @@ export interface V2Event {
   message?: string;
   /**
    * probe: hit | miss Â· press: detail | advance | nothing Â· present: break | resist | wrong | ended Â·
+   * present (W41-E): agrees (the item bears the claim out: free, no patience lost);
    * ask: opened | repeat | deflect Â· deduce: confirmed | wrong Â· finale_answer: won | retry | lost Â·
    * finale_start / finale_answer (last): confession | charged | weak | wrongful
    */
@@ -964,8 +1012,13 @@ export interface V2Event {
   dayEnded?: DayReportView;
   /** W37-A0 (A2, B5): finale_answer: the wrong item answers another round or the counter (still retry/lost) */
   misplaced?: true;
+  /**
+   * W41-E (P1 #8): finale_answer → retry (not misplaced): the accused's in-character reaction to the wrong answer
+   * (engine pool, or the round's authored `miss`). `line` still carries the defence, as before.
+   */
+  missLine?: string;
   /** W37-A0 (A5, D2): deduce → wrong on a fill with ≥ 3 blanks: how many blanks of this filing hold */
-  holds?: { right: number; of: number };
+  holds?: { right: number; of: number; unit?: 'card' };
   /** W37-A0 (A3, B2, B6): patience change this action caused, when it is not a plain loss (e.g. +1 on a break or a gentle question) */
   patienceDelta?: number;
   /** W37-A0 (A3, B2): ask: the tone the question was taken in */

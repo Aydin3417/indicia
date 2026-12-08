@@ -74,7 +74,7 @@ test('the ideal Kessler run does one side question: the Proof star needs 11 of 1
   assert.ok(confirmed.includes('d-clean'), 'the side question it chose');
   assert.equal(r.st.v2!.finale?.stars?.proof, true);
   const v = projectV2(kessler, r.st, 'x');
-  assert.deepEqual(v.proofStar, { deductionsNeeded: 11, deductionsConfirmed: 11, deductionsTotal: 13, firstTryNeeded: 4, roundsTotal: 5 });
+  assert.deepEqual(v.proofStar, { deductionsNeeded: 11, deductionsConfirmed: 11, deductionsTotal: 13, firstTryNeeded: 4, roundsTotal: 5, slips: 0, slipsAllowed: 2 });
   assert.deepEqual(v.result?.proofNeeds, { firstTry: 4, deductions: 11 });
 });
 
