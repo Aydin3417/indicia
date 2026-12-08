@@ -20,6 +20,7 @@ import { Notebook } from '../notebook/Notebook';
 import { PROSECUTOR_ART, rankInsignia } from '../../theme/keyArt';
 import { ConfessionBeat } from './Confession';
 import { InkHold } from './InkHold';
+import { finaleFloor, missLineOf, onRecordOf } from './memory';
 import { Reconstruction, clueTally } from './Reconstruction';
 import { Grain, HeightLines, LampPool, M, Ruled, Sheet, TypedRow, WaxSeal } from './material';
 import { playSound } from '../../sound';
@@ -89,6 +90,14 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
   const [played, setPlayed] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // W41-C1 (P1#8, P2#14): a wrong answer lets the accused collect themselves for a beat: the face goes back one stage
+  // (a flicker of relief) and then returns. Bumped by Round on a miss.
+  const [steady, setSteady] = useState(0);
+  useEffect(() => {
+    if (!steady) return;
+    const h = setTimeout(() => setSteady(0), 1600);
+    return () => clearTimeout(h);
+  }, [steady]);
 
   const run: Act = async (path, body) => {
     setBusy(true);
@@ -167,6 +176,7 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
         <Round
           key={`${view.finale.roundIndex}${view.finale.counter?.status === 'current' ? '-counter' : ''}`}
           view={view} t={t} act={run} busy={busy} error={error} suspect={suspect(view.finale.accusedId)}
+          onMiss={() => setSteady(Date.now())}
           onDecided={(roundId, label) => { setPlayed(label ?? null); setBeat(roundId === COUNTER ? { k: 'counterReaction' } : { k: 'reaction', roundId }); }}
         />
       ) : null;
@@ -238,8 +248,20 @@ export function FinaleScreen({ view, act, onDone, t, onEvent, onReopen }: Finale
   const officeBeat = beat.k === 'intro';
   const won = view.finale?.rounds.filter((r) => r.status === 'won').length ?? 0;
   const wrongful = !!view.finale?.collapse || view.result?.outcome === 'wrongful';
-  const stage = beat.k === 'confirm' || beat.k === 'thrown' || wrongful ? 'composed'
-    : finaleStage(won, view.finale?.rounds.length ?? 0, beat.k === 'confession' || view.result?.outcome === 'confession');
+  const rounds = view.finale?.rounds ?? [];
+  const lastRound = rounds.length > 0 && rounds[rounds.length - 1].status !== 'pending';
+  const fromRounds = finaleStage(won, rounds.length, beat.k === 'confession' || view.result?.outcome === 'confession');
+  // W41-C1 (P1#3): the finale remembers the interview. The accused does not sit down composed again after the
+  // interview broke them: the face starts from how far they slipped there (their composure and the claims broken), held
+  // one short of "breaking" until the last round so the confession still has somewhere to go.
+  // W41-E: the finale view carries the accused's composure as the interviews left it (else the suspect's own)
+  const accusedNow = suspect(accusedId);
+  const fComposure = (view.finale as { composure?: Composure } | undefined)?.composure;
+  const floor = finaleFloor(accusedNow ? { ...accusedNow, composure: fComposure ?? accusedNow.composure } : undefined, lastRound);
+  const base: Composure = beat.k === 'confirm' || beat.k === 'thrown' || wrongful ? 'composed'
+    : STAGES.indexOf(floor) > STAGES.indexOf(fromRounds) ? floor : fromRounds;
+  // a miss: one stage back for the beat (never on the confession or the verdict)
+  const stage: Composure = steady && beat.k === 'round' ? STAGES[Math.max(0, STAGES.indexOf(base) - 1)] : base;
   useEffect(() => {
     if (accusedId && hasStages(accusedId)) preload(STAGES.map((st) => portraitArt(accusedId, st)));
   }, [accusedId]);
@@ -447,7 +469,7 @@ function Quote({ text, t, delay = 0, tint }: { text: string; t: Translate; delay
   return (
     <Rise delay={delay} style={s.quoteBox}>
       <Text style={s.quoteMark}>“</Text>
-      <MoreText style={[s.quote, tint ? { color: tint } : null]} moreLabel={t('finale.more')} lessLabel={t('finale.less')} lines={5}>{text}</MoreText>
+      <MoreText style={[s.quote, tint ? { color: tint } : null]} moreLabel={t('finale.more')} lessLabel={t('finale.less')} lines={8}>{text}</MoreText>
     </Rise>
   );
 }
@@ -491,7 +513,7 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
       <Text style={s.h1}>{t('finale.intro.title')}</Text>
       <Rise delay={120}>
         {read || fold
-          ? <MoreText style={[s.lead, s.leadRead]} lines={2} moreLabel={t('finale.more')} lessLabel={t('finale.less')} tint={color.amber}>{view.finaleIntro}</MoreText>
+          ? <MoreText style={[s.lead, s.leadRead]} lines={fold ? 5 : 2} moreLabel={t('finale.more')} lessLabel={t('finale.less')} tint={color.amber}>{view.finaleIntro}</MoreText>
           : <Text style={s.lead}>{view.finaleIntro}</Text>}
       </Rise>
       <Rise delay={260}>
@@ -510,6 +532,9 @@ function Intro({ view, t, onNext, onLater }: { view: InvestigationView; t: Trans
         <Rise delay={320}>
           <Text style={[s.dim, { marginTop: space.lg, color: color.amber }]} testID="finale-proof-line">
             {fmt(t('finale.intro.proof'), { need: view.proofStar.deductionsNeeded, total: view.proofStar.deductionsTotal, first: view.proofStar.firstTryNeeded, rounds: view.proofStar.roundsTotal, d: view.proofStar.deductionsConfirmed })}
+            {/* W41-E (P2#4): the Proof star also allows only so many slips */}
+            {(view.proofStar as { slipsAllowed?: number }).slipsAllowed != null
+              ? ` ${fmt(t('finale.intro.slips'), { n: (view.proofStar as { slips?: number }).slips ?? 0, allowed: (view.proofStar as { slipsAllowed?: number }).slipsAllowed! })}` : ''}
           </Text>
         </Rise>
       ) : null}
@@ -770,8 +795,9 @@ function Pip({ r, pulse }: { r: FinaleRoundView; pulse: boolean }) {
 /** The id `Round` reports when the accused's counter-move (not a round) was settled. */
 const COUNTER = '__counter__';
 
-function Round({ view, t, act, busy, error, suspect, onDecided }: {
+function Round({ view, t, act, busy, error, suspect, onDecided, onMiss }: {
   view: InvestigationView; t: Translate; act: Act; busy: boolean; error: string | null; suspect?: SuspectV2View; onDecided: (roundId: string, label?: string) => void;
+  onMiss?: () => void;
 }) {
   const win = useWindowDimensions();
   const safe = useSafeAreaInsets();
@@ -786,6 +812,8 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
   // W37-B (B5, F-1): the item answers another round (or the counter): the accused reacts to what was shown instead of
   // repeating the defence, and a note says it belongs elsewhere. Still a used try.
   const [misplaced, setMisplaced] = useState<string | null>(null);
+  // W41-C1 (P1#8): a plain miss is answered in character too (it replaces the defence in place, as a misplaced one does)
+  const [missed, setMissed] = useState<string | null>(null);
   const { style: shakeStyle, shake } = useShake();
   const index = useMemo(() => chipIndex(view), [view]);
 
@@ -801,18 +829,24 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
   // co-op: only the lead answers; everyone else puts an item forward for the lead (POST finale/suggest)
   const lead = view.mode !== 'coop' || !!view.room?.isHost;
   const mine = f.suggestions?.find((x) => x.by.you);
-  const present = async () => {
-    if (!chosen) return;
+  // W41-C1 (P1#3): this round's lie was already struck in the interview (engine field; absent = nothing shown)
+  const record = !counter ? onRecordOf(round) : null;
+  const recordItem: AnyChip | undefined = record && !placed.includes(record.itemId)
+    ? index.get(record.itemId) ?? view.chips.deductions.filter((d) => d.id === record.itemId).map((d) => ({ ...d, type: 'deduction' as const }))[0]
+    : undefined;
+  const present = async (pick?: AnyChip) => {
+    const cur = pick ?? chosen;
+    if (!cur) return;
     if (!lead) {
-      const s2 = await act('/finale/suggest', { itemId: chosen.id });
+      const s2 = await act('/finale/suggest', { itemId: cur.id });
       if (!isOk(s2)) return;
       feel('light');
       setPicking(false);
       setChosen(null);
       return;
     }
-    const playedLabel = chosen.label;
-    const r = await act('/finale/answer', { itemId: chosen.id });
+    const playedLabel = cur.label;
+    const r = await act('/finale/answer', { itemId: cur.id });
     if (!isOk(r)) return;
     const o = r.event.outcome;
     setPicking(false);
@@ -822,6 +856,7 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       shake();
       setHalf(null);
       if (r.event.misplaced) {
+        setMissed(null);
         const said = r.event.line?.text || t('finale.round.misplacedLine');
         setMisplaced(said);
         setRetry(t('finale.round.misplaced'));
@@ -830,9 +865,16 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
         return;
       }
       setMisplaced(null);
+      // W41-C1: the accused answers the miss (the engine's line, or one from the pool) and the face settles a stage
+      const fresh = r.view?.finale?.rounds.find((x) => x.id === round.id) ?? round;
+      const left = counter ? (r.view?.finale?.counter?.triesLeft ?? 1) : fresh.triesLeft;
+      const said = missLineOf(counter ? null : fresh, defence, r.event.line?.text, t('finale.round.missPool').split('\n').filter(Boolean), n, left, (r.event as { missLine?: string }).missLine);
+      setMissed(said || null);
+      onMiss?.();
       // W31 (RC1-07): the server's message is "Not good enough. Try again. <what to prove>", and after a miss what to
       // prove stands in the prompt box right above it (round.prompt): say only the first half here
       setRetry(t('finale.round.retry'));
+      try { AccessibilityInfo.announceForAccessibility(`${said} ${t('finale.round.retry')}`); } catch { /* no reader */ }
       return;
     }
     if (o === 'half') {
@@ -840,6 +882,7 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       feel('medium');
       playSound('star');
       setRetry(null);
+      setMissed(null);
       setHalf({ note: r.event.message ?? '', line: r.event.line?.text });
       return;
     }
@@ -923,8 +966,20 @@ function Round({ view, t, act, busy, error, suspect, onDecided }: {
       <Animated.View style={shakeStyle}>
         {misplaced
           ? <View testID="finale-misplaced-line"><Quote key={`m-${misplaced}`} text={misplaced} t={t} delay={120} /></View>
-          : <Quote key={counter ? 'counter' : round.id} text={defence} t={t} delay={counter ? 500 : 150} />}
+          : missed
+            ? <View testID="finale-miss-line"><Quote key={`x-${triesLeft}`} text={missed} t={t} delay={120} /></View>
+            : <Quote key={counter ? 'counter' : round.id} text={defence} t={t} delay={counter ? 500 : 150} />}
       </Animated.View>
+      {recordItem && record && lead && !half ? (
+        // W41-C1 (P1#3): the lie was already struck in the interview: it stands on the record with the item that broke
+        // it, and one tap puts that item on the table again
+        <Rise delay={300} style={s.record}>
+          <Text style={s.recordEyebrow}>{t('finale.round.onRecord')}</Text>
+          <Text style={s.recordClaim} numberOfLines={3}>{record.claim}</Text>
+          <Text style={s.recordItem} numberOfLines={2}>{fmt(t('finale.round.onRecordBy'), { item: record.label ?? recordItem.label })}</Text>
+          <Btn label={t('finale.round.onRecordUse')} kind="secondary" small busy={busy} onPress={() => { void present(recordItem); }} />
+        </Rise>
+      ) : null}
       <Rise delay={450} style={s.promptBox}>
         <Text style={[s.promptText, !counter && !round.prompt && { color: color.textDim }]} testID="finale-prompt">{prompt}</Text>
         {round.pieces && !counter ? (
@@ -1097,9 +1152,12 @@ function Verdict({ view, t, onNext, rewind }: {
   const stamp = t(`finale.stamp.${r.outcome}`);
   // W27-D: court ink, not a scoreboard colour: red for a confession, a charge or a wrongful one, a dull brown for weak
   const tint = r.outcome === 'weak' ? '#6E5A3C' : color.stamp;
+  const slips = (r as { slips?: { count: number; allowed: number } }).slips;
   const stars: { key: 'truth' | 'proof' | 'clock'; on: boolean; why: string }[] = [
     { key: 'truth', on: r.stars.truth, why: r.stars.truth ? t('finale.star.truthYes') : r.culpritCorrect ? t(TRUTH_PART[crimeOf(view)] ?? 'finale.star.truthPart') : t('finale.star.truthNo') },
-    { key: 'proof', on: r.stars.proof, why: !r.culpritCorrect ? t('finale.star.void') : !r.stars.proof && view.prosecutor?.thrownOut?.length ? t('finale.star.proofThrown') : !r.stars.proof && r.rewound ? t('finale.star.proofRewound') : r.proofNeeds
+    { key: 'proof', on: r.stars.proof, why: !r.culpritCorrect ? t('finale.star.void') : !r.stars.proof && view.prosecutor?.thrownOut?.length ? t('finale.star.proofThrown') : !r.stars.proof && r.rewound ? t('finale.star.proofRewound')
+      // W41-E (P2#4): too many slips explains a missing Proof star
+      : !r.stars.proof && slips && slips.count > slips.allowed ? fmt(t('finale.star.proofSlips'), { n: slips.count, allowed: slips.allowed }) : r.proofNeeds
       ? fmt(t('finale.star.proofNeed'), { first: r.firstTry, needFirst: r.proofNeeds.firstTry, d: r.deductionsConfirmed, need: r.proofNeeds.deductions, dt: r.deductionsTotal })
       : fmt(t('finale.star.proofWhy'), { first: r.firstTry, rounds: r.roundsTotal, d: r.deductionsConfirmed, dt: r.deductionsTotal }) },
     // the Clock star needs a charge that sticks (engine `finish`): say so instead of "enough time left" next to an empty star
@@ -1175,7 +1233,7 @@ function Verdict({ view, t, onNext, rewind }: {
       <Rise delay={after + 120} style={{ marginTop: space.lg }}><VerdictShareButton view={view} small /></Rise>
       {/* W24-F: the tutorial's payoff — what the player just did, said back to them, before the rank and medals */}
       {view.case.tutorial ? <FirstCaseCard view={view} t={t} delay={after + 160} /> : null}
-      <RankBar t={t} delay={after + 200} />
+      <RankBar t={t} delay={after + 200} stamp={(r as { stampPromotion?: boolean }).stampPromotion !== false} />
       <VerdictMedals sessionId={view.sessionId} profile={profile} delay={after + 900} />
       {/* W17: the daily cold case, compact: unsolved → the streak it keeps; settled → tomorrow's countdown */}
       <Rise delay={after + 250}><HqDailyCard compact /></Rise>
@@ -1229,7 +1287,7 @@ function FirstCaseCard({ view, t, delay }: { view: InvestigationView; t: Transla
  * roll and a weighted tap, and the bar starts again from empty at the new rank. Once per promotion. Reduce motion:
  * the stamp fades in, nothing scales.
  */
-function RankBar({ t, delay }: { t: Translate; delay: number }) {
+function RankBar({ t, delay, stamp = true }: { t: Translate; delay: number; stamp?: boolean }) {
   const [p, setP] = useState<{ rank: string; rankIndex: number; stars: number; next?: { name: string; needed: number }; promoted: boolean } | null>(null);
   useEffect(() => {
     let live = true;
@@ -1249,11 +1307,11 @@ function RankBar({ t, delay }: { t: Translate; delay: number }) {
     <Rise delay={delay} style={s.rank} >
       <View style={s.rankHead}>
         <View style={{ flexDirection: 'row', alignItems: 'center', flexShrink: 0 }}>
-          <Seal on={p.promoted} delay={stampAt}>
+          <Seal on={p.promoted && stamp} delay={stampAt}>
             <Image source={rankInsignia(p.rankIndex)} style={s.rankInsignia} accessibilityIgnoresInvertColors />
           </Seal>
           <Text style={s.rankName}>{p.rank}</Text>
-          {p.promoted ? (
+          {p.promoted && stamp ? (
             <InkStamp
               label={t('w18.rank.promoted')} tint={color.amber} size={11} rotate={-6} delay={stampAt}
               style={{ marginLeft: space.sm }} testID="verdict-promoted"
@@ -1261,6 +1319,8 @@ function RankBar({ t, delay }: { t: Translate; delay: number }) {
             />
           ) : null}
         </View>
+        {/* W41-E (P2#4, P1#22): a promotion on a 0–1★ close is noted quietly, without the PROMOTED stamp */}
+        {p.promoted && !stamp ? <Text style={s.rankNext} testID="verdict-promoted-quiet">{t('finale.rank.quiet')}</Text> : null}
         <Text style={s.rankNext}>{p.next ? fmt(t('w10.verdict.rank'), { n: p.next.needed, rank: p.next.name }) : fmt(t('w10.verdict.rankTop'), { rank: p.rank })}</Text>
       </View>
       <FillBar from={p.promoted ? 0 : Math.max(0, frac - 0.15)} to={frac} delay={p.promoted ? stampAt + 240 : delay + 200} style={{ marginTop: 6 }} />
@@ -1691,6 +1751,11 @@ const s = StyleSheet.create({
   tryOn: { backgroundColor: color.amber },
   triesText: { fontFamily: font.mono, fontSize: 11, color: color.textDim, marginLeft: 4 },
   retry: { marginTop: space.md, borderLeftWidth: 2, borderLeftColor: color.burgundyBright, paddingLeft: space.md },
+  // W41-C1 (P1#3): a lie the interview already broke, on the record with the item that broke it
+  record: { marginTop: space.md, padding: space.md, gap: 4, borderWidth: 1, borderColor: color.border, borderLeftWidth: 3, borderLeftColor: color.amber, backgroundColor: 'rgba(12,13,14,0.72)', borderRadius: radius.sm },
+  recordEyebrow: { fontFamily: font.monoMedium, fontSize: 10.5, letterSpacing: 1.4, color: color.amber, textTransform: 'uppercase' },
+  recordClaim: { fontFamily: font.serifItalic, fontSize: 15, lineHeight: 20, color: color.textDim, textDecorationLine: 'line-through', textDecorationColor: color.burgundyBright },
+  recordItem: { fontFamily: font.sans, fontSize: 13, lineHeight: 18, color: color.text, marginBottom: 4 },
   half: { marginTop: space.md, borderLeftWidth: 2, borderLeftColor: color.amber, paddingLeft: space.md },
   halfText: { fontFamily: font.sansMedium, fontSize: 14, color: color.amber },
   piecesText: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.8, color: color.amber, textTransform: 'uppercase' },

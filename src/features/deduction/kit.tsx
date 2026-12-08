@@ -44,11 +44,23 @@ export function MoreText({ children, style, lines = 3, moreLabel, lessLabel, tin
 }) {
   const [open, setOpen] = useState(false);
   const [clamped, setClamped] = useState(false);
-  // a cheap heuristic first (works on web where onTextLayout is unreliable), refined by onTextLayout on native
-  const long = children.length > lines * 46;
+  // W41-C1 (P2#8): the old web heuristic (length > lines × 46 characters) missed a 190-character line at 21 pt italic,
+  // so the counter-move's punchline was cut with no "More". The text is now also laid out unclamped and invisible
+  // under the clamped copy, and its height says whether it overflows (web and native alike); the character count is
+  // only the guess before that first layout.
+  const [full, setFull] = useState<number | null>(null);
+  const flat = StyleSheet.flatten(style) ?? {};
+  const lineH = flat.lineHeight ?? (flat.fontSize ?? 14) * 1.3;
+  const long = full !== null ? full > lineH * lines + 2 : children.length > lines * 46;
   const show = clamped || long;
   return (
     <View>
+      <Text
+        style={[style, k.measure]} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        onLayout={(e) => { const h = Math.round(e.nativeEvent.layout.height); setFull((x) => (x === h ? x : h)); }}
+      >
+        {children}
+      </Text>
       <Text
         style={style}
         numberOfLines={open ? undefined : lines}
@@ -226,6 +238,7 @@ export function Rise({ children, delay = 0, style, distance = 10 }: { children: 
 
 const k = StyleSheet.create({
   more: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 1.2, color: color.amber, marginTop: 4, textTransform: 'uppercase' },
+  measure: { position: 'absolute', left: 0, right: 0, top: 0, opacity: 0, pointerEvents: 'none' },
   btn: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48,
     paddingHorizontal: space.lg, borderRadius: radius.md, borderWidth: 1,

@@ -90,8 +90,13 @@ function DocInPlace({ doc, tt, busyKey, onCollect }: {
     <View style={st.doc} testID={`closeup-doc-${doc.id}`}>
       <Text style={st.docName}>{doc.code} · {doc.name}</Text>
       {open ? <Text style={st.docHint}>{tt('scene.closeup.readHint')}</Text> : null}
-      {(doc.body ?? []).map((line, i) => (
-        <Text key={i} style={st.docLine}>
+      {(doc.body ?? []).map((line, i) => {
+        // W41-C1 (P1#15): a tap in the gap between two wrapped rows of an underlined phrase hit the line, not the
+        // phrase, and did nothing. A line with one phrase still to note takes the tap anywhere on it for that phrase.
+        const live = line.filter((x) => x.key && !x.collected);
+        const only = live.length === 1 ? live[0] : null;
+        return (
+        <Text key={i} style={st.docLine} onPress={only ? () => onCollect(doc, only) : undefined} suppressHighlighting>
           {line.map((seg, j) => {
             if (!seg.key) return <Text key={j}>{seg.text}</Text>;
             const style = seg.collected ? st.segDone : seg.mark === 'underline' ? st.segUnder : undefined;
@@ -108,7 +113,8 @@ function DocInPlace({ doc, tt, busyKey, onCollect }: {
             );
           })}
         </Text>
-      ))}
+        );
+      })}
     </View>
   );
 }

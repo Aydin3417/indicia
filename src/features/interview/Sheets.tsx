@@ -58,7 +58,16 @@ export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, co
   const picking = !!claim;
   // W37-B (B7): at the Detective level the facts lie by the clock, not under each person's name
   const byClock = picking && presentSort(view.assistLevel) === 'time';
-  const [tab, setTab] = useState<'facts' | 'evidence'>('facts');
+  const [tab, setTab] = useState<'facts' | 'evidence' | 'deductions' | 'notebook'>(byClock ? 'facts' : 'notebook');
+  // W41-C1 (P2#21): the confirmed deductions were a second scroll box (~2 rows) stacked over the notebook's own scroll;
+  // a tap on the third did nothing until it was scrolled inside its box. They are now a tab of their own: one scroll.
+  const deds = picking ? view.chips.deductions : [];
+  const tabs: ('facts' | 'evidence' | 'deductions' | 'notebook')[] = byClock ? ['facts', 'evidence', ...(deds.length ? ['deductions' as const] : [])] : deds.length ? ['notebook', 'deductions'] : [];
+  const cur = tabs.length && !tabs.includes(tab) ? tabs[0] : tab;
+  const tabLabel = (k: (typeof tabs)[number]) =>
+    k === 'deductions' ? `${say('interview.present.tabDeductions')} · ${deds.length}`
+      : k === 'notebook' ? say('interview.w27.tabNotebook')
+      : `${t(`notebook.tab.${k}`)} · ${k === 'facts' ? view.notebook.facts.filter((x) => !x.private).length : view.notebook.evidence.length}`;
   // W30-G: whatever was already put on the table in this case (any suspect) is no longer "New" in the picker
   const shown = useMemo(() => new Set(view.suspects.flatMap((x) => x.log.filter((m) => m.action === 'present' && m.itemId).map((m) => m.itemId!))), [view.suspects]);
   // the drawer leaves the face in view: about the top third when picking, a strip when only reading
@@ -83,32 +92,29 @@ export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, co
               ) : <Text style={s.fullHint}>{say('interview.notebook.hint')}</Text>}
             </View>
             {/* wave 10: a confirmed deduction can be presented too (it is the strongest thing on the desk) */}
-            {picking && view.chips.deductions.length ? (
-              <View style={s.dedBlock} testID="present-deductions">
-                <Eyebrow>{say('interview.present.deductions')}</Eyebrow>
-                <ScrollView style={{ maxHeight: 120 }} contentContainerStyle={{ gap: 6, paddingTop: space.sm }}>
-                  {view.chips.deductions.map((d) => (
-                    <Chip key={d.id} chip={{ ...d, type: 'deduction' }} selected={picked?.id === d.id} onPress={() => { tap(); setPicked(d); }} lines={2} />
-                  ))}
-                </ScrollView>
-              </View>
-            ) : null}
-            {byClock ? (
-              <View style={s.clockTabs} testID="present-tabs">
-                {(['facts', 'evidence'] as const).map((k) => (
+            {tabs.length ? (
+              <View style={s.clockTabs} testID="present-tabs" accessibilityRole="tablist">
+                {tabs.map((k) => (
                   <Pressable
-                    key={k} onPress={() => { tap(); setTab(k); }} accessibilityRole="tab" {...a11yState({ selected: tab === k })}
-                    style={[s.clockTab, tab === k && s.clockTabOn]} testID={`present-tab-${k}`}
+                    key={k} onPress={() => { tap(); setTab(k); }} accessibilityRole="tab" {...a11yState({ selected: cur === k })}
+                    style={[s.clockTab, cur === k && s.clockTabOn]} testID={`present-tab-${k}`}
                   >
-                    <Text style={[s.clockTabText, tab === k && { color: color.ink }]} numberOfLines={1}>
-                      {t(`notebook.tab.${k}`)} · {k === 'facts' ? view.notebook.facts.filter((x) => !x.private).length : view.notebook.evidence.length}
+                    <Text style={[s.clockTabText, cur === k && { color: color.ink }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+                      {tabLabel(k)}
                     </Text>
                   </Pressable>
                 ))}
               </View>
             ) : null}
             <View style={{ flex: 1 }}>
-              {byClock && tab === 'facts' ? (
+              {cur === 'deductions' ? (
+                <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg, paddingTop: space.md, paddingBottom: space.lg, gap: 6 }} showsVerticalScrollIndicator={false} testID="present-deductions">
+                  <Eyebrow>{say('interview.present.deductions')}</Eyebrow>
+                  {deds.map((d) => (
+                    <Chip key={d.id} chip={{ ...d, type: 'deduction' }} selected={picked?.id === d.id} onPress={() => { tap(); setPicked(d); }} lines={3} />
+                  ))}
+                </ScrollView>
+              ) : byClock && cur === 'facts' ? (
                 <ScrollView contentContainerStyle={{ paddingHorizontal: space.lg }} showsVerticalScrollIndicator={false}>
                   <PresentFacts
                     view={view} t={t} say={say} picked={picked?.type === 'fact' ? picked.id : null} shown={shown} pins={pins}

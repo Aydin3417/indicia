@@ -63,7 +63,7 @@ export function PlanPlate({ scene, width, height, title, style }: {
   scene: PlanScene; width: number | '100%'; height: number | '100%'; title?: string; style?: StyleProp<ViewStyle>;
 }) {
   const sig = planSig(scene);
-  const locale = useLocale() === 'tr' ? 'tr' : 'en';
+  const l = useLocale(); const locale = l === 'tr' || l === 'de' ? l : 'en';
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const xml = useMemo(() => planSvg(scene, { seedKey: scene.locationId, title, locale }), [sig, title, locale]);
   return <DrawnArt xml={xml} width={width} height={height} style={style} />;
@@ -91,7 +91,7 @@ export function DrawnItem({ id, width, height, style }: { id: string; width: num
 /** The evidence card for a close-up without a painting. */
 export function EvidenceCard({ scene, zoneId, size, index, caseNumber }: { scene: PlanScene; zoneId: string; size: number; index?: number; caseNumber?: string }) {
   const sig = planSig(scene);
-  const locale = useLocale() === 'tr' ? 'tr' : 'en';
+  const l = useLocale(); const locale = l === 'tr' || l === 'de' ? l : 'en';
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const xml = useMemo(() => detailSvg(scene, zoneId, { seedKey: scene.locationId, index, caseNumber, locale }), [sig, zoneId, index, caseNumber, locale]);
   return <DrawnArt xml={xml} width={size} height={size} />;

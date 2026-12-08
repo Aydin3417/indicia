@@ -75,7 +75,7 @@ const en = {
   'scene.closeup.nothingMore': 'Nothing else catches your eye.',
   'scene.closeup.something': 'Something here',
   'scene.closeup.tapHere': 'This spot',
-  'scene.hint.closeupTap': 'Nothing is marked. Tap wherever something looks wrong.',
+  'scene.hint.closeupTap': 'Tap wherever something looks wrong.',
   // W15-U: the plate's own label when the marks are shown (Guided/Standard): it must not say nothing is marked
   'scene.hint.closeupTapMarked': 'The print. Tap a marked spot, or anywhere else that looks wrong.',
   'scene.msg.miss': 'Nothing there.',
@@ -160,7 +160,7 @@ const tr: Record<SceneStringKey, string> = {
   'scene.closeup.nothingMore': 'Başka bir şey gözüne çarpmıyor.',
   'scene.closeup.something': 'Burada bir şey var',
   'scene.closeup.tapHere': 'Bu nokta',
-  'scene.hint.closeupTap': 'Hiçbir yer işaretli değil. Tuhaf duran neresiyse oraya dokun.',
+  'scene.hint.closeupTap': 'Tuhaf duran neresiyse oraya dokun.',
   'scene.hint.closeupTapMarked': 'Fotoğraf. İşaretli bir yere ya da tuhaf duran başka bir yere dokun.',
   'scene.msg.miss': 'Orada bir şey yok.',
 
@@ -242,7 +242,7 @@ const de: Record<SceneStringKey, string> = {
   'scene.closeup.nothingMore': 'Sonst fällt Ihnen nichts auf.',
   'scene.closeup.something': 'Hier ist etwas',
   'scene.closeup.tapHere': 'Diese Stelle',
-  'scene.hint.closeupTap': 'Nichts ist markiert. Tippen Sie dorthin, wo etwas nicht stimmt.',
+  'scene.hint.closeupTap': 'Tippen Sie dorthin, wo etwas nicht stimmt.',
   'scene.hint.closeupTapMarked': 'Das Bild. Tippen Sie auf eine markierte Stelle oder dorthin, wo sonst etwas nicht stimmt.',
   'scene.msg.miss': 'Da ist nichts.',
 

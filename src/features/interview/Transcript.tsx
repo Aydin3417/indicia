@@ -152,9 +152,13 @@ function Answer({ m, hooks, say }: { m: InterviewLineView; hooks: ClaimHooks; sa
   }
   if (at < m.text.length) parts.push({ text: m.text.slice(at) });
   const loose = (m.looseClaims ?? []).map((id) => hooks.claims.get(id)).filter((c): c is ClaimView => !!c);
+  // W41-C1 (P1#15): the gap between two wrapped rows of an underlined claim belonged to the answer, not the claim, and a
+  // tap there did nothing. An answer with one open claim takes a tap anywhere on its words for that claim.
+  const live = parts.filter((p) => p.claim?.status === 'active');
+  const only = live.length === 1 ? live[0].claim! : null;
   return (
     <View>
-      <Text style={s.suspectText}>
+      <Text style={s.suspectText} onPress={only ? () => { if (hooks.selected !== only.id) hooks.onSelect(only.id); } : undefined} suppressHighlighting>
         {parts.map((p, i) => {
           if (!p.claim) return <Text key={i}>{p.text}</Text>;
           const c = p.claim;
