@@ -21,11 +21,38 @@ function clockAfter(start: string | undefined, minutes: number): string | undefi
   return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
 }
 
+/** W41: an optional `yields` line on an option ("Ilse's sauna log", "the postmaster's word"), if the server sends one. */
+function yieldsOf(o: NightForkView['options'][number]): string | undefined {
+  const y = (o as { yields?: unknown }).yields;
+  return typeof y === 'string' && y.trim() ? y : undefined;
+}
+
 function costLine(t: Translate, o: NightForkView['options'][number], dayStart: string | undefined): string[] {
   const out: string[] = [];
   out.push(o.minutes > 0 ? t('night.fork.minutes', { time: fmtMinutes(t, o.minutes) }) : t('night.fork.free'));
   if (o.lab) out.push(t('night.fork.lab', { name: o.lab.name, at: clockAfter(dayStart, o.lab.minutes) ?? fmtMinutes(t, o.lab.minutes) }));
   return out;
+}
+
+/**
+ * W41 (P1#6, P2#7): what an option's morning minutes do to the Clock star. The star's `by` is counted in elapsed case
+ * minutes ((day − 1) × minutesPerDay + minute); the night has already counted yesterday in full, so the morning starts
+ * at `clock.elapsed` and the option adds its minutes. Solo only (co-op counts the star in work time).
+ */
+export type StarAfter = { left: number; risk: boolean; lost: boolean; byLabel: string; byDay: number };
+export const STAR_RISK_MIN = 180;
+export function starAfter(clock: Pick<InvestigationView['clock'], 'clockStar' | 'elapsed' | 'minutesPerDay'>, minutes: number): StarAfter | null {
+  const star = clock.clockStar;
+  if (!star || star.state !== 'open' || star.work !== undefined || !clock.minutesPerDay) return null;
+  const latest = (star.by.day - 1) * clock.minutesPerDay + star.by.minute;
+  const left = latest - (clock.elapsed + minutes);
+  return { left: Math.max(0, left), risk: left < STAR_RISK_MIN, lost: left < 0, byLabel: star.by.label, byDay: star.by.day };
+}
+
+function starLine(t: Translate, st: StarAfter, morningDay: number): string {
+  const when = st.byDay === morningDay ? st.byLabel : t('w41.fork.starDay', { d: st.byDay, time: st.byLabel });
+  if (st.lost) return t('w41.fork.starLost', { when });
+  return t(st.risk ? 'w41.fork.starRisk' : 'w41.fork.starLeft', { when, left: fmtMinutes(t, st.left) });
 }
 
 /**
@@ -38,6 +65,8 @@ export function ForkCard({ fork, view, art, altText }: { fork: NightForkView; vi
   const { run, pending } = useAction();
   const lead = view.mode !== 'coop' || !!view.room?.isHost;
   const open = fork.pending && !fork.chosen;
+  // the morning the fork's minutes come out of: the day after the report that offered it (the clock may already read it)
+  const morningDay = view.clock.minute === 0 ? view.clock.day : view.clock.day + 1;
 
   // the option chosen while this card is on screen gets its AUTHORISED stamp landing; a settled one shows it inked
   const justChose = useRef<string | null>(null);
@@ -49,6 +78,10 @@ export function ForkCard({ fork, view, art, altText }: { fork: NightForkView; vi
     if (r?.event?.message) toast({ title: t('night.fork.toastTitle'), text: r.event.message, tone: 'neutral' });
   };
 
+  // the star line is shown only while the choice is open, and only when the options differ in what they do to it
+  const stars = open ? fork.options.map((o) => starAfter(view.clock, o.minutes)) : [];
+  const differ = stars.some((x, i) => x && stars.some((y, j) => j !== i && y && (y.left !== x.left || y.risk !== x.risk)));
+  const starOf = (o: NightForkView['options'][number]) => (differ ? stars[fork.options.indexOf(o)] : null);
   return (
     <View testID="night-fork">
       {art ? <NightPlate art={art} alt={altText} maxHeight={200} style={{ marginBottom: space.md }} /> : null}
@@ -89,7 +122,14 @@ export function ForkCard({ fork, view, art, altText }: { fork: NightForkView; vi
                   {costLine(t, o, view.clock.dayStart).map((line) => (
                     <Text key={line} style={s.cost}>{line}</Text>
                   ))}
+                  {starOf(o) ? (
+                    <Text style={[s.cost, s.star, starOf(o)!.risk && s.starRisk]} testID={`fork-star-${o.id}`}>
+                      {o.minutes > 0 ? `${t('w41.fork.starts', { at: clockAfter(view.clock.dayStart, o.minutes) ?? '' })} · ` : ''}{starLine(t, starOf(o)!, morningDay)}
+                    </Text>
+                  ) : null}
                   <Text style={s.tgBody}>{o.text}</Text>
+                  {/* W41: what the road yields, when the case data says so (an optional field; older servers omit it) */}
+                  {yieldsOf(o) ? <Text style={s.yields}>{t('w41.fork.yields', { what: yieldsOf(o)! })}</Text> : null}
                   {open && o.id === fork.defaultOption ? <Text style={s.default}>{t('night.fork.default')}</Text> : null}
                   {!open && !chosen ? <Text style={[s.default, { color: color.inkDim }]}>{t('night.fork.notChosen')}</Text> : null}
                   {open && lead ? (
@@ -150,6 +190,9 @@ const s = StyleSheet.create({
   stampAt: { position: 'absolute', right: 14, bottom: 14 },
   optionFaded: { opacity: 0.5 },
   cost: { ...typed, fontSize: 12, lineHeight: 18, marginTop: 3, color: color.stamp },
+  star: { color: '#5A4A2A' },
+  starRisk: { color: M.pencilRed, fontFamily: font.monoMedium },
+  yields: { ...hand, fontSize: 14.5, lineHeight: 19, marginTop: space.sm, color: M.inkBlue },
   default: { ...hand, fontSize: 14, lineHeight: 19, marginTop: space.sm, color: M.pencilRed },
   waiting: {
     flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.lg, padding: space.md,

@@ -49,7 +49,7 @@ const de: typeof en = {
   'night.fork.minutes': 'Kostet morgen früh {time}',
   'night.fork.free': 'Kostet keine Zeit',
   'night.fork.lab': 'Belegt einen Laborplatz: {name}, fertig {at}',
-  'night.fork.choose': 'Das hier',
+  'night.fork.choose': 'Dafür entscheiden',
   'night.fork.default': 'Wenn Sie nicht wählen, geschieht das.',
   'night.fork.notChosen': 'Verworfen',
   'night.fork.leadOnly': 'Das entscheidet die Ermittlungsleitung.',

@@ -15,6 +15,7 @@ import { haptic } from '../src/feel';
 import { playSound } from '../src/sound';
 import { usePrefs } from '../src/state/prefs';
 import { tutorialCase } from '../src/state/hq';
+import { returningPlayer } from '../src/state/catalog';
 import { api, ApiFailure } from '../src/api/client';
 import type { CaseSummary } from '../shared/api';
 import { useLocale } from '../src/i18n';
@@ -118,6 +119,16 @@ export default function TitleScreen() {
     setError(null);
     const p = (async () => {
       const cases = await api.cases();
+      // W41 (P1#23): the onboarded flag lives on this device only. A returning player (a reinstall, a cleared browser,
+      // a second device on the same file) whose server file already holds a real case or a closed tutorial goes to
+      // headquarters: no "Begin", and no fresh tutorial session hiding their next case on HQ.
+      if (returningPlayer(cases)) {
+        left.current = true;
+        setPrefs({ onboarded: true });
+        usePrefs.getState().markCoached('readDoc');
+        router.replace('/hq');
+        return new Promise<string>(() => {});
+      }
       const c = tutorialCase(cases);
       if (!c) throw new Error(t('onboarding.noCase'));
       setFirst(c);
@@ -129,7 +140,7 @@ export default function TitleScreen() {
       setError(e instanceof ApiFailure || e instanceof Error ? e.message : t('common.wentWrong'));
     });
     return p;
-  }, [t]);
+  }, [t, setPrefs]);
 
   useEffect(() => { prepare(); }, [prepare]);
 

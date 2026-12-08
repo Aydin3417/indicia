@@ -57,7 +57,7 @@ const tr = {
   'w24f.title.meta': 'İlk dosyan · {from}–{to} dk',
 
   'w24f.first.eyebrow': 'İlk dosya kapandı',
-  'w24f.first.title': 'Bu işin hepsi bu, Komiser.',
+  'w24f.first.title': 'İşin özü bu, Komiser.',
   'w24f.first.scene': 'Olay yerini aradın, işe yarayanı aldın.',
   'w24f.first.lie': 'Bir yalanı tek bir kanıt satırıyla yakaladın.',
   'w24f.first.deduction': 'Parçaları birleştirdin, çıkarımın tuttu.',

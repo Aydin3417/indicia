@@ -34,13 +34,29 @@ export function hqHeading(displayName: string, defaults: readonly string[], loca
 
 /**
  * The library order (PLAYTEST_V8): the case wearing the "new" badge comes first. It is the newest release, so in
- * catalogue order it sat last, below the fold on a phone, and the badge was the one thing nobody saw. Everything else
- * keeps catalogue order.
+ * catalogue order it sat last, below the fold on a phone, and the badge was the one thing nobody saw.
+ * W41 (P1#23): a free player's list opened on "The Last Request · PLUS · Advanced", a case they cannot play. Now the
+ * cases the player can open come first (the tutorial, then gentlest first: difficulty, then length), the locked ones
+ * after them in the same order. The "new" case leads its own group, so for a Plus player it still tops the list.
  */
 export function libraryOrder<T extends Entry>(cases: readonly T[]): T[] {
   const fresh = newCaseId(cases);
-  if (!fresh) return [...cases];
-  return [...cases.filter((c) => c.id === fresh), ...cases.filter((c) => c.id !== fresh)];
+  const playable = (c: T) => c.locked !== true;
+  const group = (list: T[]) => {
+    const tut = list.filter((c) => c.tutorial);
+    const rest = curveOrder(list.filter((c) => !c.tutorial && c.id !== fresh));
+    const lead = list.filter((c) => c.id === fresh && !c.tutorial);
+    return [...tut, ...lead, ...rest];
+  };
+  return [...group(cases.filter(playable)), ...group(cases.filter((c) => !playable(c)))];
+}
+
+/**
+ * W41 (P1#23): the server's file already has a career (a real case started, or the tutorial closed), so this is a
+ * returning player even when this device has never seen them (the `onboarded` pref is local).
+ */
+export function returningPlayer(cases: readonly Pick<CaseSummary, 'tutorial' | 'session'>[]): boolean {
+  return cases.some((c) => !!c.session && (!c.tutorial || c.session.status === 'closed'));
 }
 
 /** A title that never breaks inside itself in a run-on list ("Kül ve / Sır" on the paywall). */
@@ -87,7 +103,10 @@ export function nextCase(
 ): NextPick | null {
   const all = (cases ?? []).filter((c) => c.id !== opts.after);
   const owned = (c: Entry) => (c.locked !== undefined ? !c.locked : c.tier === 'free' || opts.plus);
-  const open = all.filter((c) => c.session?.status === 'active' && owned(c))
+  // W41 (P2#22): a tutorial left open never outranks a real case. Once the player has started any real case the old
+  // tutorial session is not offered again ("YARIM KALAN DOSYA · İlk Nöbet" after closing a Plus case).
+  const movedOn = all.some((c) => !c.tutorial && c.session) || (!!opts.after && !cases?.find((c) => c.id === opts.after)?.tutorial);
+  const open = all.filter((c) => c.session?.status === 'active' && owned(c) && !(c.tutorial && movedOn))
     .sort((a, b) => (b.session?.updatedAt ?? 0) - (a.session?.updatedAt ?? 0))[0];
   if (open) return { kind: 'resume', id: open.id };
   const tutorial = all.find((c) => c.tutorial);
@@ -98,7 +117,11 @@ export function nextCase(
   const plusFirst = opts.plus ? newestFirst(fresh.filter((c) => c.tier === 'plus' && owned(c))) : [];
   const ownedFresh = [...plusFirst, ...fresh.filter((c) => owned(c) && !plusFirst.includes(c))];
   const closedReal = all.filter((c) => !c.tutorial && c.session?.status === 'closed').length + (opts.after && !cases?.find((c) => c.id === opts.after)?.tutorial ? 1 : 0);
-  if (closedReal < CURVE_CASES && ownedFresh.some((c) => c.difficulty)) {
+  // W41 (P2#22): a Plus player who has closed a Plus case is past the gentle curve: offer the newest unplayed Plus case,
+  // not the next free one ("NÄCHSTER FALL · Erster Schnee" right after Reperbanen)
+  const tierOf = (id?: string) => (id ? cases?.find((c) => c.id === id)?.tier : undefined);
+  const playedPlus = tierOf(opts.after) === 'plus' || all.some((c) => c.tier === 'plus' && c.session?.status === 'closed');
+  if (closedReal < CURVE_CASES && !(opts.plus && playedPlus && plusFirst.length) && ownedFresh.some((c) => c.difficulty)) {
     const gentle = curveOrder(ownedFresh)[0];
     if (gentle) return { kind: 'case', id: gentle.id };
   }

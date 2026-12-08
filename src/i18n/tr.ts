@@ -167,7 +167,7 @@ export const tr: Record<ShellKey, string> = {
   'desk.strip.a11yClock': 'Gün {d}/{n}, saat {time}, bugün {left} kaldı. Günün defterini aç.',
   'desk.strip.a11yLab': 'Laboratuvar: {slots} işten {running} tanesi sürüyor, {ready} hazır',
   'desk.strip.a11yFinale': 'Savcıya git',
-  'desk.strip.star': '★ Saat yıldızı için savcıya en geç: {when}',
+  'desk.strip.star': '★ Saat yıldızı için en geç {when} savcıya git',
   'desk.strip.starToday': 'bugün {time}',
   'desk.strip.starDay': '{d}. gün {time}',
   'desk.strip.starWork': '★ Saat yıldızı: {d}. gün, ilk {time} mesai içinde',

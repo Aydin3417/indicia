@@ -81,7 +81,7 @@ const de: typeof en = {
   'w30.verdict.more1': 'und 1 weitere',
 
   'w30.charge.rightK': 'Richtige Person',
-  'w30.charge.right': 'Die Ermittlung endet. Sie stellen die Person mit dem, was in Ihrem Notizbuch steht.',
+  'w30.charge.right': 'Die Ermittlung endet. Sie konfrontieren die Person mit dem, was in Ihrem Notizbuch steht.',
   'w30.charge.wrongK': 'Falsche Person',
   'w30.charge.wrong': 'Die Staatsanwaltschaft verwirft die Anklage, und mit ihr den Beweis-Stern. Nach der ersten Nacht kostet es auch Zeit.',
   'w30.charge.secondK': 'Zweiter falscher Name',

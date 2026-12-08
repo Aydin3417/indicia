@@ -1,5 +1,6 @@
 // W29-T: a render error here shows the NOT ON FILE card for this screen only (the rest of the app stays up)
 export { Crash as ErrorBoundary } from '../../../src/components/Crash';
+import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { goHq } from '../../../src/state/nav';
@@ -11,6 +12,9 @@ import { useFeatureAct, useFeatureT } from '../../../src/features/desk/FeaturePr
 import { Paper, PaperText } from '../../../src/components/ui';
 import { color, space } from '../../../src/theme/tokens';
 import { FinaleTeam } from '../../../src/features/coop';
+import { ClockStarTeach } from '../../../src/features/desk/TopStrip';
+import { usePrefs } from '../../../src/state/prefs';
+import type { Translate } from '../../../src/i18n';
 
 /**
  * The prosecutor's meeting, the confrontation and the verdict → src/features/finale FinaleScreen({ view, act, onDone, t }).
@@ -19,7 +23,16 @@ import { FinaleTeam } from '../../../src/features/coop';
 export default function FinaleMode() {
   const { sessionId } = useLocalSearchParams<{ sessionId: string }>();
   const view = useDesk((s) => s.view)!;
-  const t = useFeatureT();
+  const baseT = useFeatureT();
+  // W41 (P1#4): the first verdict a player ever sees says the Clock star is a new rule ("why these stars"). Read once
+  // when the screen opens; marked once the verdict is on screen, so every later verdict reads as before.
+  const [firstStarVerdict] = useState(() => !usePrefs.getState().coached.includes('clockVerdict'));
+  const closed = view.phase === 'closed';
+  useEffect(() => { if (closed && firstStarVerdict) usePrefs.getState().markCoached('clockVerdict'); }, [closed, firstStarVerdict]);
+  const t = useCallback<Translate>((key, vars) => {
+    const out = baseT(key, vars);
+    return firstStarVerdict && (key === 'finale.star.clockWhy' || key === 'finale.star.clockWeak') ? `${baseT('w41.star.newRule')} ${out}` : out;
+  }, [baseT, firstStarVerdict]);
   const act = useFeatureAct({ haptics: false, toastFinds: false });
   const inset = useSafeAreaInsets();
   const onDone = () => {
@@ -35,6 +48,8 @@ export default function FinaleMode() {
   };
   return (
     <View style={{ flex: 1, backgroundColor: color.bg, paddingTop: inset.top }}>
+      {/* W41 (P1#4): a player who reaches the prosecutor before the strip ever taught the Clock star learns it here */}
+      <ClockStarTeach view={view} />
       <Feature
         feature="finale"
         exportName="FinaleScreen"
