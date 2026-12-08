@@ -43,7 +43,7 @@ export const meteoriteV2Layer: CaseV2 = {
   finale: {
     intro: L(
       'The prosecutor gives you one hour with the accused and a lawyer. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
-      'Savcı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha gür konuşur.',
+      'Savcı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha ağır basar.',
       'Die Staatsanwaltschaft gibt Ihnen eine Stunde mit dem Beschuldigten und seinem Anwalt. Fünf Verteidigungen, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
     ),
     rounds: [
@@ -79,7 +79,7 @@ export const meteoriteV2Layer: CaseV2 = {
         accept: ['d-mt-twice', 'f-mt-edge-thu', 'ev-mt-photolog', 'f-mt-muonio', 'ev-mt-slicereport'],
         assist: ['d-mt-twice'], refutes: ['s-mt-simon-found'],
         decoys: ['d-mt-staged', 'f-mt-lost-1974', 'f-mt-drawer9-card'],
-        win: L('Three-nine-oh. (He says it like a catalogue number, and then like something else.) Nora’s flash. Vera wanted it that way.', 'Üç-dokuz-sıfır. (Bunu önce bir envanter numarası gibi, sonra başka bir şey gibi söyler.) Nora’nın flaşı. Vera böyle isterdi.', 'Drei-neun-null. (Er sagt es wie eine Inventarnummer und dann wie etwas anderes.) Noras Blitz. Vera wollte es so.'),
+        win: L('Three-nine-oh. (He says it like a catalogue number, and then like something else.) Vera wanted it that way.', 'Üç-dokuz-sıfır. (Bunu önce bir envanter numarası gibi, sonra başka bir şey gibi söyler.) Vera böyle isterdi.', 'Drei-neun-null. (Er sagt es wie eine Inventarnummer und dann wie etwas anderes.) Vera wollte es so.'),
         lose: L('Two photographs, two days, two slices. You are confusing a catalogue with a coincidence.', 'İki fotoğraf, iki gün, iki dilim. Bir envanteri bir rastlantıyla karıştırıyorsunuz.', 'Zwei Fotos, zwei Tage, zwei Scheiben. Sie verwechseln einen Katalog mit einem Zufall.'),
       },
       {
@@ -88,7 +88,7 @@ export const meteoriteV2Layer: CaseV2 = {
         prompt: L('Show who made the Brunnsvik, and who laid it in drawer nine.', 'Brunnsvik’i kimin yaptığını ve dokuz numaralı çekmeceye kimin koyduğunu göster.', 'Zeigen Sie, wer die Brunnsvik gemacht und wer sie in Schublade neun gelegt hat.'),
         accept: ['d-mt-forger'],
         pair: {
-          accept: ['f-mt-job-simon', 'ev-mt-jobbook', 'f-mt-tray9-se', 'f-mt-ink', 'f-mt-offcut'],
+          accept: ['f-mt-job-simon', 'ev-mt-jobbook', 'f-mt-tray9-se', 'f-mt-ink', 'f-mt-offcut', 'f-mt-simon-polish'],
           half: L('(The lawyer, smoothly.) My client took a slice to be polished. Museums do. Show the court whose hands were in that drawer.', '(Avukat, pürüzsüz bir sesle.) Müvekkilim parlatılsın diye bir dilim götürdü. Müzeler bunu yapar. Mahkemeye o çekmecede kimin eli olduğunu gösterin.', '(Der Anwalt, glatt.) Mein Mandant hat eine Scheibe zum Polieren gebracht. Das tun Museen. Zeigen Sie dem Gericht, wessen Hände in dieser Schublade waren.'),
         },
         assist: ['d-mt-forger'], refutes: ['s-mt-simon-nora'],
@@ -123,7 +123,7 @@ export const meteoriteV2Layer: CaseV2 = {
     confession: {
       line: L(
         'She held the two prints under her lamp and said, “We don’t lie about stones, Simon. It’s the one thing we don’t do.” She would ring the committee in the morning. I shut the door and leaned on it. I told myself: only until she agrees. … I was nineteen when she put a lens in my hand. The last thing she looked at through it was my lie.',
-        'İki fotoğrafı lambasının altına tutup “Taşlar konusunda yalan söylemeyiz, Simon. Yapmadığımız tek şey bu,” dedi. Sabah komisyonu arayacaktı. Kapıyı kapadım, sırtımı dayadım. Kendime, razı olana kadar, dedim. … Elime o büyüteci verdiğinde on dokuz yaşındaydım. Onunla baktığı son şey benim yalanımdı.',
+        'İki fotoğrafı lambasının altına tutup “Taşlar konusunda yalan söylemeyiz, Simon. Yapmadığımız tek şey bu,” dedi. Sabah komisyonu arayacaktı. Kapıyı kapadım, sırtımı dayadım. Kendi kendime: yalnızca o razı olana kadar, dedim. … Elime o büyüteci verdiğinde on dokuz yaşındaydım. Onunla baktığı son şey benim yalanımdı.',
         'Sie hielt die beiden Abzüge unter ihre Lampe und sagte: „Bei Steinen lügen wir nicht, Simon. Das ist das Einzige, was wir nicht tun.“ Morgen früh wollte sie den Ausschuss anrufen. Ich habe die Tür zugemacht und mich dagegengestemmt. Ich sagte mir: nur, bis sie einwilligt. … Ich war neunzehn, als sie mir eine Lupe in die Hand gab. Das Letzte, was sie dadurch angesehen hat, war meine Lüge.',
       ),
       statementId: 's-mt-simon-confession',
@@ -166,7 +166,7 @@ export const meteoriteV2Layer: CaseV2 = {
       title: L('Two calls at nine', 'Saat dokuzda iki telefon', 'Zwei Anrufe um neun'),
       text: L(
         'At 21:00 the museum’s IT contractor rings: he can pull the staff Wi-Fi log overnight if someone signs for it. Ten minutes later Nils Brekke rings from his desk on Ostkai. “I wrote down someone at the bay. I keep seeing it. Walk the round with me, Detective, at the same time as last night.”',
-        'Saat 21:00’de müzenin bilgi işlem firması arıyor: biri imza atarsa personel ağının kaydını gece çıkarabilirmiş. On dakika sonra Nils Brekke Ostkai’deki masasından arıyor. “Yükleme kapısında birini yazmıştım. Gözümün önünden gitmiyor. Dün geceki saatte turu benimle yürüyün, Komiser.”',
+        'Saat 21:00’de müzenin bilgi işlem firması arıyor: biri imza atarsa personel ağının kaydını gece çıkarabilirmiş. On dakika sonra Nils Brekke Ostkai’deki masasından arıyor. “Yükleme kapısında birini yazmıştım. Gözümün önünden gitmiyor. Dün geceki saatte devriyeyi benimle bir daha atın, Komiser.”',
         'Um 21:00 Uhr ruft der IT-Dienstleister des Museums an: Er kann das Protokoll des Personal-WLANs über Nacht ziehen, wenn jemand dafür unterschreibt. Zehn Minuten später ruft Nils Brekke von seinem Tisch am Ostkai an. „Ich habe jemanden an der Rampe aufgeschrieben. Das geht mir nicht aus dem Kopf. Gehen Sie die Runde mit mir, zur selben Zeit wie gestern Nacht.“',
       ),
       choice: {
@@ -182,7 +182,7 @@ export const meteoriteV2Layer: CaseV2 = {
             lab: 'a-mt-wifi',
           },
           {
-            id: 'fk-mt-walk', label: L('Walk the round with Nils', 'Nils’le turu yürü', 'Die Runde mit Nils gehen'), minutes: 60,
+            id: 'fk-mt-walk', label: L('Walk the round with Nils', 'Nils’le devriye at', 'Die Runde mit Nils gehen'), minutes: 60,
             text: L(
               'At 21:35 you stand with Nils on the wet quay where he stood last night, and he tells it again, slowly. You start tomorrow an hour late.',
               'Saat 21:35’te Nils’le, onun dün gece durduğu ıslak rıhtımda durursun; o da her şeyi yeniden, ağır ağır anlatır. Yarına bir saat geç başlarsın.',

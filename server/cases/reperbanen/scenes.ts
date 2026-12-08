@@ -19,8 +19,8 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-rp-rug', label: L('The rug', 'Halı', 'Der Teppich'), text: L('The rug lies square to the hearth. Its fringe is combed straight, every tassel; no corner turned up, no ruck in it.', 'Halı ocağın önünde, tam hizasında, dümdüz duruyor. Saçakları tek tek taranmış gibi düzgün; ne bir köşesi kalkmış ne bir yeri buruşmuş.', 'Der Teppich liegt genau im rechten Winkel zum Ofen. Die Fransen sind gerade gekämmt, jede einzelne; keine Ecke umgeschlagen, keine Falte.'), x: 0.3, y: 0.78, facts: ['f-rp-rug-flat'] },
-          { id: 'dt-rp-knife', label: L('By the rail', 'Korkuluğun dibinde', 'An der Stange'), text: L('Half under the rail, a paper knife with a bone handle, the blade worn thin from long use.', 'Korkuluğun yarı altında, kemik saplı bir kâğıt bıçağı; ağzı uzun kullanmaktan incelmiş.', 'Halb unter der Stange ein Brieföffner mit Knochengriff, die Klinge vom langen Gebrauch dünn geschliffen.'), x: 0.62, y: 0.7, facts: ['f-rp-knife-floor'] },
+          { id: 'dt-rp-rug', label: L('The rug', 'Halı', 'Der Teppich'), text: L('The rug lies square to the hearth. Its fringe is combed straight, every tassel; no corner turned up, no ruck in it.', 'Halı ocağın önünde, tam hizasında, dümdüz duruyor. Saçakları tek tek taranmış gibi düzgün; ne bir köşesi kalkmış ne bir yeri buruşmuş.', 'Der Teppich liegt genau im rechten Winkel zum Ofen. Die Fransen sind gerade gekämmt, jede einzelne; keine Ecke umgeschlagen, keine Falte.'), x: 0.3, y: 0.52, facts: ['f-rp-rug-flat'] },
+          { id: 'dt-rp-knife', label: L('By the rail', 'Korkuluğun dibinde', 'An der Stange'), text: L('Half under the rail, a paper knife with a bone handle, the blade worn thin from long use.', 'Korkuluğun yarı altında, kemik saplı bir kâğıt bıçağı; ağzı uzun kullanmaktan incelmiş.', 'Halb unter der Stange ein Brieföffner mit Knochengriff, die Klinge vom langen Gebrauch dünn geschliffen.'), x: 0.58, y: 0.52, facts: ['f-rp-knife-floor'] },
           { id: 'dt-rp-ash', label: L('Behind the glass', 'Camın arkası', 'Hinter dem Glas'), text: L('A single bed of white ash, burnt right through. Beside the stove, the log basket is full to the brim.', 'Tek kat beyaz kül, sonuna kadar yanmış. Sobanın yanında odun sepeti ağzına kadar dolu.', 'Eine einzige Schicht weißer Asche, ganz durchgebrannt. Neben dem Ofen ist der Holzkorb randvoll.'), x: 0.5, y: 0.34, facts: ['f-rp-one-fire'] },
         ],
       },
@@ -35,7 +35,7 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-rp-pad', label: L('The exercise book', 'Okul defteri', 'Das Schulheft'), text: L('Green ink, the top line underlined twice. “If 30… Qd6: 31. Re1! — If 30… Nf4: 31. g3. NOT Re1??” On the inside cover, in a child’s capitals: “Q queen · R rook · N knight · B bishop”.', 'Yeşil mürekkep; üst satırın altı iki kez çizilmiş. “30… Vd6 gelirse: 31. Ke1! — 30… Af4 gelirse: 31. g3. Ke1 DEĞİL??” İç kapakta, bir çocuğun büyük harfleriyle: “V vezir · K kale · A at · F fil”.', 'Grüne Tinte, die oberste Zeile doppelt unterstrichen. „Auf 30… Dd6: 31. Te1! – Auf 30… Sf4: 31. g3. NICHT Te1??“ Innen auf dem Umschlag, in Kinderdruckschrift: „D Dame · T Turm · S Springer · L Läufer“.'), x: 0.78, y: 0.6, facts: ['f-rp-pad-plan'] },
+          { id: 'dt-rp-pad', label: L('The exercise book', 'Okul defteri', 'Das Schulheft'), text: L('Green ink, the top line underlined twice. “If 30… Qd6: 31. Re1! — If 30… Nf4: 31. g3. NOT Re1??” On the inside cover, in a child’s capitals: “Q queen · R rook · N knight · B bishop”.', 'Yeşil mürekkep; üst satırın altı iki kez çizilmiş. “30… Vd6 gelirse: 31. Ke1! — 30… Af4 gelirse: 31. g3. Ke1 DEĞİL??” İç kapakta, bir çocuğun büyük harfleriyle: “V vezir · K kale · A at · F fil”.', 'Grüne Tinte, die oberste Zeile doppelt unterstrichen. „Auf 30… Dd6: 31. Te1! – Auf 30… Sf4: 31. g3. NICHT Te1??“ Innen auf dem Umschlag, in Kinderdruckschrift: „D Dame · T Turm · S Springer · L Läufer“.'), x: 0.66, y: 0.55, facts: ['f-rp-pad-plan'] },
         ],
       },
       {
@@ -63,9 +63,9 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-rp-pentray', label: L('The pen tray', 'Kalem tablası', 'Die Stifteschale'), text: L('A wooden tray worn into the shape of one fat pen. It is empty. The green ink bottle beside it is half full, its cap on.', 'Tek bir kalın kalemin biçimini almış ahşap bir tabla. Boş. Yanındaki yeşil mürekkep şişesi yarı dolu, kapağı kapalı.', 'Eine Holzschale, ausgetreten in die Form eines einzigen dicken Füllers. Sie ist leer. Das Fässchen grüne Tinte daneben ist halb voll, der Deckel drauf.'), x: 0.24, y: 0.38, facts: ['f-rp-pen-missing'] },
+          { id: 'dt-rp-pentray', label: L('The pen tray', 'Kalem tablası', 'Die Stifteschale'), text: L('A wooden tray worn into the shape of one fat pen. It is empty. The green ink bottle beside it is half full, its cap on.', 'Tek bir kalın kalemin biçimini almış ahşap bir tabla. Boş. Yanındaki yeşil mürekkep şişesi yarı dolu, kapağı kapalı.', 'Eine Holzschale, ausgetreten in die Form eines einzigen dicken Füllers. Sie ist leer. Das Fässchen grüne Tinte daneben ist halb voll, der Deckel drauf.'), x: 0.24, y: 0.5, facts: ['f-rp-pen-missing'] },
           { id: 'dt-rp-cardbox', label: L('The box of postcards', 'Kartpostal kutusu', 'Die Schachtel mit Postkarten'), text: L('Plain cards, each already addressed in green to J. Wolski, ul. Mariacka 12, Gdańsk, each already stamped. A gap at the front where one has been taken.', 'Sade kartlar; hepsine önceden yeşille J. Wolski, ul. Mariacka 12, Gdańsk yazılmış, hepsinin pulu yapıştırılmış. Önde, birinin alındığı yerde bir boşluk.', 'Schlichte Karten, jede schon in Grün an J. Wolski, ul. Mariacka 12, Gdańsk adressiert, jede schon frankiert. Vorn eine Lücke, wo eine herausgenommen wurde.'), x: 0.56, y: 0.42, facts: ['f-rp-cards-ready'] },
-          { id: 'dt-rp-typewriter', label: L('The typewriter', 'Daktilo', 'Die Schreibmaschine'), text: L('In the roller, a used sheet of carbon paper, blue and wrinkled, the ghost of a page of typing on it, too faint to read.', 'Silindirde mavi, buruşuk, kullanılmış bir karbon kâğıdı; üstünde okunamayacak kadar soluk, bir sayfalık yazının hayaleti.', 'In der Walze ein benutztes Blatt Kohlepapier, blau und zerknittert, darauf der Schatten einer getippten Seite, zu blass zum Lesen.'), x: 0.82, y: 0.3, facts: ['f-rp-typed'] },
+          { id: 'dt-rp-typewriter', label: L('The typewriter', 'Daktilo', 'Die Schreibmaschine'), text: L('In the roller, a used sheet of carbon paper, blue and wrinkled, the ghost of a page of typing on it, too faint to read.', 'Silindirde mavi, buruşuk, kullanılmış bir karbon kâğıdı; üstünde okunamayacak kadar soluk, bir sayfalık yazının hayaleti.', 'In der Walze ein benutztes Blatt Kohlepapier, blau und zerknittert, darauf der Schatten einer getippten Seite, zu blass zum Lesen.'), x: 0.53, y: 0.55, facts: ['f-rp-typed'] },
         ],
       },
       {
@@ -101,7 +101,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-rp-envelope', label: L('The blue envelope', 'Mavi zarf', 'Der blaue Umschlag'), text: L('Addressed in an old man’s careful hand to H. Tangen, Reperbanen 14. Postmarked Gdańsk, Monday. The flap is stuck down all the way along. Nobody has opened it.', 'Yaşlı bir adamın özenli el yazısıyla H. Tangen, Reperbanen 14’e yazılmış. Gdańsk damgalı, pazartesi. Kapağı baştan sona yapışık. Kimse açmamış.', 'In der sorgfältigen Schrift eines alten Mannes an H. Tangen, Reperbanen 14, adressiert. Poststempel Gdańsk, Montag. Die Lasche klebt auf ganzer Länge. Niemand hat ihn geöffnet.'), x: 0.6, y: 0.5, facts: ['f-rp-unopened'] },
-          { id: 'dt-rp-slit', label: L('Open it', 'Aç', 'Öffnen'), text: L('With the first officer watching, you slit it along the top. One sheet, folded twice, a single line of chess and a few words.', 'İlk gelen polisin gözü önünde üst kenarından kesiyorsun. İki kez katlanmış tek bir yaprak; tek satır satranç ve birkaç kelime.', 'Unter den Augen des ersten Beamten schlitzen Sie ihn oben auf. Ein Blatt, zweimal gefaltet, eine einzige Zeile Schach und ein paar Worte.'), x: 0.8, y: 0.24, evidence: ['ev-rp-jletter'] },
+          { id: 'dt-rp-slit', label: L('Open it', 'Aç', 'Öffnen'), text: L('With the first officer watching, you slit it along the top. One sheet, folded twice, a single line of chess and a few words.', 'İlk gelen polisin gözü önünde üst kenarından kesiyorsun. İki kez katlanmış tek bir yaprak; tek satır satranç ve birkaç kelime.', 'Unter den Augen des ersten Beamten schlitzen Sie ihn oben auf. Ein Blatt, zweimal gefaltet, eine einzige Zeile Schach und ein paar Worte.'), x: 0.48, y: 0.42, evidence: ['ev-rp-jletter'] },
         ],
       },
       {
@@ -116,7 +116,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-rp-screen', label: L('The screen', 'Ekran', 'Das Display'), text: L('“1 MISSED CALL · THU 20:02 · INGRID MOB”', '“1 CEVAPSIZ ARAMA · PER 20:02 · INGRID CEP”', '„1 VERPASSTER ANRUF · DO 20:02 · INGRID MOBIL“'), x: 0.5, y: 0.4, facts: ['f-rp-missed-2002'] },
-          { id: 'dt-rp-redial', label: L('Redial', 'Son arananlar', 'Wahlwiederholung'), text: L('Pressed once, the screen shows the last number dialled: “HOME CARE”.', 'Bir kez basınca ekranda en son aranan numara çıkıyor: “EVDE BAKIM”.', 'Einmal gedrückt, zeigt das Display die zuletzt gewählte Nummer: „PFLEGEDIENST“.'), x: 0.74, y: 0.66, facts: ['f-rp-last-dialled'] },
+          { id: 'dt-rp-redial', label: L('Redial', 'Son arananlar', 'Wahlwiederholung'), text: L('Pressed once, the screen shows the last number dialled: “HOME CARE”.', 'Bir kez basınca ekranda en son aranan numara çıkıyor: “EVDE BAKIM”.', 'Einmal gedrückt, zeigt das Display die zuletzt gewählte Nummer: „PFLEGEDIENST“.'), x: 0.66, y: 0.56, facts: ['f-rp-last-dialled'] },
         ],
       },
       {
@@ -131,7 +131,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-rp-crossword', label: L('Thursday’s paper', 'Perşembe gazetesi', 'Die Donnerstagszeitung'), text: L('The crossword, two-thirds filled in green capitals. Seven across left blank, with a small question mark in the margin.', 'Bulmacanın üçte ikisi yeşil büyük harflerle dolu. Soldan sağa yedi boş bırakılmış; kenarında küçük bir soru işareti.', 'Das Kreuzworträtsel, zu zwei Dritteln in grünen Großbuchstaben ausgefüllt. Sieben waagerecht ist leer geblieben, am Rand ein kleines Fragezeichen.'), x: 0.3, y: 0.5, facts: ['f-rp-crossword'] },
-          { id: 'dt-rp-careplan', label: L('The laminated sheet', 'Lamine kâğıt', 'Das laminierte Blatt'), text: L('“HOME CARE PLAN · H. Tangen · Mon–Fri 09:00–09:45 · D. Kaya · Meals service 12:30, left on the back step if no answer.”', '“EVDE BAKIM PLANI · H. Tangen · Pzt–Cum 09:00–09:45 · D. Kaya · Yemek servisi 12:30, cevap yoksa arka basamağa bırakılır.”', '„PFLEGEPLAN · H. Tangen · Mo–Fr 09:00–09:45 · D. Kaya · Essensdienst 12:30, bei keiner Antwort auf der hinteren Stufe abgestellt.“'), x: 0.8, y: 0.3, facts: ['f-rp-careplan'] },
+          { id: 'dt-rp-careplan', label: L('The laminated sheet', 'Lamine kâğıt', 'Das laminierte Blatt'), text: L('“HOME CARE PLAN · H. Tangen · Mon–Fri 09:00–09:45 · D. Kaya · Meals service 12:30, left on the back step if no answer.”', '“EVDE BAKIM PLANI · H. Tangen · Pzt–Cum 09:00–09:45 · D. Kaya · Yemek servisi 12:30, cevap yoksa arka basamağa bırakılır.”', '„PFLEGEPLAN · H. Tangen · Mo–Fr 09:00–09:45 · D. Kaya · Essensdienst 12:30, bei keiner Antwort auf der hinteren Stufe abgestellt.“'), x: 0.66, y: 0.36, facts: ['f-rp-careplan'] },
         ],
       },
       {
@@ -151,7 +151,7 @@ export const scenes: SceneDef[] = [
           text: L('A half-glazed door to the garden path, a Yale lock on the latch. On the step outside, a brown paper bag.', 'Bahçe yoluna açılan, yarısı camlı bir kapı; Yale kilidi mandalda. Dışarıda basamakta kahverengi bir kâğıt torba.', 'Eine halb verglaste Tür zum Gartenweg, das Schnappschloss auf Falle. Draußen auf der Stufe eine braune Papiertüte.'),
         },
         details: [
-          { id: 'dt-rp-lunch', label: L('The bag on the step', 'Basamaktaki torba', 'Die Tüte auf der Stufe'), text: L('Knotted at the top. A printed label: “H. TANGEN · THU 12.11 · fish soup.” Inside, the box is cold and full.', 'Ağzı düğümlü. Basılı bir etiket: “H. TANGEN · PER 12.11 · balık çorbası.” İçindeki kap soğuk ve dolu.', 'Oben zugeknotet. Ein gedrucktes Etikett: „H. TANGEN · DO 12.11 · Fischsuppe.“ Die Schale darin ist kalt und voll.'), x: 0.5, y: 0.82, facts: ['f-rp-lunch-step'] },
+          { id: 'dt-rp-lunch', label: L('The bag on the step', 'Basamaktaki torba', 'Die Tüte auf der Stufe'), text: L('Knotted at the top. A printed label: “H. TANGEN · THU 12.11 · fish soup.” Inside, the box is cold and full.', 'Ağzı düğümlü. Basılı bir etiket: “H. TANGEN · PER 12.11 · balık çorbası.” İçindeki kap soğuk ve dolu.', 'Oben zugeknotet. Ein gedrucktes Etikett: „H. TANGEN · DO 12.11 · Fischsuppe.“ Die Schale darin ist kalt und voll.'), x: 0.54, y: 0.6, facts: ['f-rp-lunch-step'] },
         ],
       },
     ],
@@ -167,7 +167,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-rp-plate', label: L('The plate', 'Levha', 'Das Schild'), text: L('“R-14 · Collections Monday to Friday 07:30 and 16:00 · Saturday 10:00.”', '“R-14 · Toplama pazartesiden cumaya 07:30 ve 16:00 · cumartesi 10:00.”', '„R-14 · Leerung Montag bis Freitag 07:30 und 16:00 · Samstag 10:00.“'), x: 0.5, y: 0.6, facts: ['f-rp-box-times'] },
-          { id: 'dt-rp-lock', label: L('The lock', 'Kilit', 'Das Schloss'), text: L('A brass lock at the back, stamped POSTEN. Only the post office has its key.', 'Arkada üstüne POSTEN basılmış pirinç bir kilit. Anahtarı yalnızca postanede.', 'Hinten ein Messingschloss mit dem Prägestempel POSTEN. Den Schlüssel hat nur das Postamt.'), x: 0.8, y: 0.3, facts: ['f-rp-box-key'] },
+          { id: 'dt-rp-lock', label: L('The lock', 'Kilit', 'Das Schloss'), text: L('A brass lock at the back, stamped POSTEN. Only the post office has its key.', 'Arkada üstüne POSTEN basılmış pirinç bir kilit. Anahtarı yalnızca postanede.', 'Hinten ein Messingschloss mit dem Prägestempel POSTEN. Den Schlüssel hat nur das Postamt.'), x: 0.66, y: 0.32, facts: ['f-rp-box-key'] },
         ],
       },
       {
@@ -212,7 +212,7 @@ export const scenes: SceneDef[] = [
           text: L('A wooden counter behind glass, a scale, a stamp rack, and a brown envelope propped against the glass: POLICE, in neat capitals.', 'Cam arkasında ahşap bir gişe, bir terazi, bir damga askılığı ve cama dayanmış kahverengi bir zarf: düzgün büyük harflerle POLİS.', 'Ein hölzerner Schalter hinter Glas, eine Waage, ein Stempelständer und ein brauner Umschlag, gegen die Scheibe gelehnt: POLIZEI, in sauberen Großbuchstaben.'),
         },
         details: [
-          { id: 'dt-rp-datestamp', label: L('The date-stamp', 'Tarih damgası', 'Der Tagesstempel'), text: L('A round brass counter stamp on a hook, its little wheels set to today: the date, and the hour and minute.', 'Bir kancada yuvarlak pirinç bir gişe damgası; küçük çarkları bugüne ayarlı: tarih, saat ve dakika.', 'Ein runder Schalterstempel aus Messing an einem Haken, die kleinen Rädchen auf heute gestellt: Datum, Stunde und Minute.'), x: 0.8, y: 0.4, facts: ['f-rp-stamp-own'] },
+          { id: 'dt-rp-datestamp', label: L('The date-stamp', 'Tarih damgası', 'Der Tagesstempel'), text: L('A round brass counter stamp on a hook, its little wheels set to today: the date, and the hour and minute.', 'Bir kancada yuvarlak pirinç bir gişe damgası; küçük çarkları bugüne ayarlı: tarih, saat ve dakika.', 'Ein runder Schalterstempel aus Messing an einem Haken, die kleinen Rädchen auf heute gestellt: Datum, Stunde und Minute.'), x: 0.57, y: 0.24, facts: ['f-rp-stamp-own'] },
         ],
       },
       {
@@ -222,7 +222,7 @@ export const scenes: SceneDef[] = [
           text: L('A long table under pigeonholes, grey sacks on hooks, a cradle with a handheld scanner charging in it.', 'Gözlerin altında uzun bir masa, kancalarda gri çuvallar, şarjdaki bir el terminalinin durduğu bir yuva.', 'Ein langer Tisch unter den Fächern, graue Säcke an Haken, eine Ladestation, in der ein Handscanner lädt.'),
         },
         details: [
-          { id: 'dt-rp-cradle', label: L('The cradle', 'Yuva', 'Die Ladestation'), text: L('A sticker on the cradle: “Every scan is kept by Posten for 90 days. Do not share your login.”', 'Yuvanın üstünde bir etiket: “Her okuma Posten tarafından 90 gün saklanır. Giriş bilgilerinizi paylaşmayın.”', 'Ein Aufkleber auf der Station: „Jeder Scan wird von Posten 90 Tage gespeichert. Geben Sie Ihr Login nicht weiter.“'), x: 0.7, y: 0.6, facts: ['f-rp-scanner-kept'] },
+          { id: 'dt-rp-cradle', label: L('The cradle', 'Yuva', 'Die Ladestation'), text: L('A sticker on the cradle: “Every scan is kept by Posten for 90 days. Do not share your login.”', 'Yuvanın üstünde bir etiket: “Her okuma Posten tarafından 90 gün saklanır. Giriş bilgilerinizi paylaşmayın.”', 'Ein Aufkleber auf der Station: „Jeder Scan wird von Posten 90 Tage gespeichert. Geben Sie Ihr Login nicht weiter.“'), x: 0.52, y: 0.52, facts: ['f-rp-scanner-kept'] },
         ],
       },
       {
@@ -233,7 +233,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-rp-rota', label: L('The rota', 'Çizelge', 'Der Dienstplan'), text: L('“Postmaster G. Fjell 07:00 — sorting, first collection. Counter K. Lund 08:45.”', '“Müdür G. Fjell 07:00 — ayırma, ilk toplama. Gişe K. Lund 08:45.”', '„Postmeister G. Fjell 07:00 – Sortieren, erste Leerung. Schalter K. Lund 08:45.“'), x: 0.3, y: 0.4, facts: ['f-rp-rota'] },
-          { id: 'dt-rp-roundsheet', label: L('The round sheet', 'Dağıtım kâğıdı', 'Das Rundenblatt'), text: L('“THURSDAY: Reperbanen round, G.F. (bike). Out 10:50 · no. 14 approx. 11:15 · back 16:40.”', '“PERŞEMBE: Reperbanen dağıtımı, G.F. (bisiklet). Çıkış 10:50 · 14 no. yakl. 11:15 · dönüş 16:40.”', '„DONNERSTAG: Runde Reperbanen, G.F. (Fahrrad). Ab 10:50 · Nr. 14 ca. 11:15 · zurück 16:40.“'), x: 0.7, y: 0.6, facts: ['f-rp-round-1115'] },
+          { id: 'dt-rp-roundsheet', label: L('The round sheet', 'Dağıtım kâğıdı', 'Das Rundenblatt'), text: L('“THURSDAY: Reperbanen round, G.F. (bike). Out 10:50 · no. 14 approx. 11:15 · back 16:40.”', '“PERŞEMBE: Reperbanen dağıtımı, G.F. (bisiklet). Çıkış 10:50 · 14 no. yakl. 11:15 · dönüş 16:40.”', '„DONNERSTAG: Runde Reperbanen, G.F. (Fahrrad). Ab 10:50 · Nr. 14 ca. 11:15 · zurück 16:40.“'), x: 0.66, y: 0.44, facts: ['f-rp-round-1115'] },
         ],
       },
       {
@@ -243,7 +243,7 @@ export const scenes: SceneDef[] = [
           text: L('A black-and-white class photograph in a cheap frame: thirty children on school steps, a tall teacher with a chessboard under his arm.', 'Ucuz bir çerçevede siyah beyaz bir sınıf fotoğrafı: okul merdivenlerinde otuz çocuk, koltuğunun altında satranç tahtasıyla uzun boylu bir öğretmen.', 'Ein Klassenfoto in Schwarzweiß in einem billigen Rahmen: dreißig Kinder auf einer Schultreppe, ein großer Lehrer mit einem Schachbrett unter dem Arm.'),
         },
         details: [
-          { id: 'dt-rp-class', label: L('Underneath', 'Altında', 'Darunter'), text: L('Typed on a strip of tape: “Bakke school, 1977. Mr Tangen’s class. Third from the left, front row: me. — G.F.”', 'Bir bant şeridine daktiloyla yazılmış: “Bakke okulu, 1977. Tangen Bey’in sınıfı. Ön sıra, soldan üçüncü: ben. — G.F.”', 'Auf einen Klebestreifen getippt: „Bakke-Schule, 1977. Klasse von Herrn Tangen. Vordere Reihe, Dritter von links: ich. – G.F.“'), x: 0.5, y: 0.82, facts: ['f-rp-pupil'] },
+          { id: 'dt-rp-class', label: L('Underneath', 'Altında', 'Darunter'), text: L('Typed on a strip of tape: “Bakke school, 1977. Mr Tangen’s class. Third from the left, front row: me. — G.F.”', 'Bir bant şeridine daktiloyla yazılmış: “Bakke okulu, 1977. Tangen Bey’in sınıfı. Ön sıra, soldan üçüncü: ben. — G.F.”', 'Auf einen Klebestreifen getippt: „Bakke-Schule, 1977. Klasse von Herrn Tangen. Vordere Reihe, Dritter von links: ich. – G.F.“'), x: 0.5, y: 0.58, facts: ['f-rp-pupil'] },
         ],
       },
       {
@@ -268,7 +268,7 @@ export const scenes: SceneDef[] = [
           text: L('Framed scoresheets in two rows. Eight of them in green ink: H. Tangen – J. Wolski, by post, 1985 onwards.', 'İki sıra çerçeveli oyun kâğıdı. Sekizi yeşil mürekkeple: H. Tangen – J. Wolski, mektupla, 1985’ten bu yana.', 'Gerahmte Partieformulare in zwei Reihen. Acht davon in grüner Tinte: H. Tangen – J. Wolski, Fernschach, seit 1985.'),
         },
         details: [
-          { id: 'dt-rp-game9', label: L('The card beneath', 'Altındaki kart', 'Die Karte darunter'), text: L('A typed card: “Tangen–Wolski, 8 games, +4 −3 =1. In 41 years H.T. has never used a single day of his thinking time. Game 9 in progress.”', 'Daktiloyla bir kart: “Tangen–Wolski, 8 oyun, +4 −3 =1. H.T. 41 yılda düşünme süresinden tek bir gün bile kullanmadı. 9. oyun sürüyor.”', 'Eine getippte Karte: „Tangen–Wolski, 8 Partien, +4 −3 =1. In 41 Jahren hat H.T. nicht einen einzigen Tag seiner Bedenkzeit gebraucht. Partie 9 läuft.“'), x: 0.5, y: 0.8, facts: ['f-rp-never-late'] },
+          { id: 'dt-rp-game9', label: L('The card beneath', 'Altındaki kart', 'Die Karte darunter'), text: L('A typed card: “Tangen–Wolski, 8 games, +4 −3 =1. In 41 years H.T. has never used a single day of his thinking time. Game 9 in progress.”', 'Daktiloyla bir kart: “Tangen–Wolski, 8 oyun, +4 −3 =1. H.T. 41 yılda düşünme süresinden tek bir gün bile kullanmadı. 9. oyun sürüyor.”', 'Eine getippte Karte: „Tangen–Wolski, 8 Partien, +4 −3 =1. In 41 Jahren hat H.T. nicht einen einzigen Tag seiner Bedenkzeit gebraucht. Partie 9 läuft.“'), x: 0.5, y: 0.24, facts: ['f-rp-never-late'] },
         ],
       },
       {
@@ -278,7 +278,7 @@ export const scenes: SceneDef[] = [
           text: L('Name cards on hooks, strongest at the top. The top hook is empty; its card lies face down on the shelf beneath.', 'Kancalarda isim kartları, en güçlü en üstte. En üstteki kanca boş; kartı altındaki rafta yüzüstü duruyor.', 'Namenskarten an Haken, die Stärksten oben. Der oberste Haken ist leer; seine Karte liegt umgedreht auf dem Bord darunter.'),
         },
         details: [
-          { id: 'dt-rp-facedown', label: L('The card face down', 'Yüzüstü kart', 'Die umgedrehte Karte'), text: L('“S. TANGEN.” Pinned to the back: “Suspended from September for 8 months’ fees unpaid. — The committee.”', '“S. TANGEN.” Arkasına iğnelenmiş: “Sekiz aylık aidat ödenmediği için eylülden itibaren askıya alındı. — Yönetim.”', '„S. TANGEN.“ Hinten angeheftet: „Ab September gesperrt, 8 Monatsbeiträge offen. – Der Vorstand.“'), x: 0.5, y: 0.7, facts: ['f-rp-suspended'] },
+          { id: 'dt-rp-facedown', label: L('The card face down', 'Yüzüstü kart', 'Die umgedrehte Karte'), text: L('“S. TANGEN.” Pinned to the back: “Suspended from September for 8 months’ fees unpaid. — The committee.”', '“S. TANGEN.” Arkasına iğnelenmiş: “Sekiz aylık aidat ödenmediği için eylülden itibaren askıya alındı. — Yönetim.”', '„S. TANGEN.“ Hinten angeheftet: „Ab September gesperrt, 8 Monatsbeiträge offen. – Der Vorstand.“'), x: 0.5, y: 0.39, facts: ['f-rp-suspended'] },
         ],
       },
       {
@@ -303,7 +303,7 @@ export const scenes: SceneDef[] = [
           text: L('A wire tray labelled RETURN TO SENDER, a dozen envelopes in it, each squared to the others.', 'Üstünde GÖNDERİCİYE İADE yazan tel bir tepsi; içinde birbirine göre hizalanmış bir düzine zarf.', 'Ein Drahtkorb mit der Aufschrift ZURÜCK AN DEN ABSENDER, darin ein Dutzend Umschläge, jeder genau auf den anderen ausgerichtet.'),
         },
         details: [
-          { id: 'dt-rp-longwhite', label: L('The long white one', 'Uzun beyaz zarf', 'Der lange weiße'), text: L('Typed: Posten Norge AS, Group Security, Oslo. A stamp in the corner and no postmark over it. Sealed.', 'Daktiloyla: Posten Norge AS, Güvenlik Birimi, Oslo. Köşede bir pul, üstünde damga yok. Kapalı.', 'Getippt: Posten Norge AS, Group Security, Oslo. Eine Marke in der Ecke, kein Stempel darüber. Verschlossen.'), x: 0.5, y: 0.5, facts: ['f-rp-letter-tray'] },
+          { id: 'dt-rp-longwhite', label: L('The long white one', 'Uzun beyaz zarf', 'Der lange weiße'), text: L('Typed: Posten Norge AS, Group Security, Oslo. A stamp in the corner and no postmark over it. Sealed.', 'Daktiloyla: Posten Norge AS, Güvenlik Birimi, Oslo. Köşede bir pul, üstünde damga yok. Kapalı.', 'Getippt: Posten Norge AS, Group Security, Oslo. Eine Marke in der Ecke, kein Stempel darüber. Verschlossen.'), x: 0.5, y: 0.29, facts: ['f-rp-letter-tray'] },
         ],
       },
       {
@@ -313,7 +313,7 @@ export const scenes: SceneDef[] = [
           text: L('A plain desk, a lamp, a photograph of a woman at a window over a fjord, and one shallow drawer.', 'Sade bir masa, bir lamba, fiyorda bakan bir pencerenin önünde bir kadının fotoğrafı ve tek bir sığ çekmece.', 'Ein schlichter Schreibtisch, eine Lampe, das Foto einer Frau an einem Fenster über einem Fjord und eine flache Schublade.'),
         },
         details: [
-          { id: 'dt-rp-pen', label: L('The drawer', 'Çekmece', 'Die Schublade'), text: L('Rubber bands, a magnifier, and a fat green fountain pen with H.T. scratched into the cap.', 'Lastik bantlar, bir büyüteç ve kapağına H.T. kazınmış kalın, yeşil bir dolmakalem.', 'Gummibänder, eine Lupe und ein dicker grüner Füller, in dessen Kappe H.T. geritzt ist.'), x: 0.5, y: 0.7, facts: ['f-rp-green-pen'] },
+          { id: 'dt-rp-pen', label: L('The drawer', 'Çekmece', 'Die Schublade'), text: L('Rubber bands, a magnifier, and a fat green fountain pen with H.T. scratched into the cap.', 'Lastik bantlar, bir büyüteç ve kapağına H.T. kazınmış kalın, yeşil bir dolmakalem.', 'Gummibänder, eine Lupe und ein dicker grüner Füller, in dessen Kappe H.T. geritzt ist.'), x: 0.5, y: 0.3, facts: ['f-rp-green-pen'] },
         ],
       },
       {
@@ -324,7 +324,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-rp-shoebox', label: L('The shoebox', 'Ayakkabı kutusu', 'Der Schuhkarton'), text: L('A school notebook. Six years of lines in small neat figures: a date, two initials, a sum. “3.3 · M.S. · 500.” At the back, a total, crossed out and written again larger.', 'Bir okul defteri. Altı yıllık satırlar, küçük, düzgün rakamlarla: bir tarih, iki baş harf, bir tutar. “3.3 · M.S. · 500.” En arkada bir toplam; üstü çizilmiş, daha büyük yeniden yazılmış.', 'Ein Schulheft. Sechs Jahre Zeilen in kleinen, sauberen Ziffern: ein Datum, zwei Initialen, ein Betrag. „3.3 · M.S. · 500.“ Hinten eine Summe, durchgestrichen und größer neu geschrieben.'), x: 0.7, y: 0.5, facts: ['f-rp-envelopes'] },
-          { id: 'dt-rp-kettle', label: L('The kettle', 'Su ısıtıcısı', 'Der Wasserkocher'), text: L('A short length of red rubber tube is pushed over the spout, bent into a hook.', 'Ağzına kısa bir parça kırmızı lastik hortum geçirilmiş, kanca gibi bükülmüş.', 'Über die Tülle ist ein kurzes Stück roter Gummischlauch geschoben, zu einem Haken gebogen.'), x: 0.24, y: 0.5, facts: ['f-rp-kettle'] },
+          { id: 'dt-rp-kettle', label: L('The kettle', 'Su ısıtıcısı', 'Der Wasserkocher'), text: L('A short length of red rubber tube is pushed over the spout, bent into a hook.', 'Ağzına kısa bir parça kırmızı lastik hortum geçirilmiş, kanca gibi bükülmüş.', 'Über die Tülle ist ein kurzes Stück roter Gummischlauch geschoben, zu einem Haken gebogen.'), x: 0.37, y: 0.49, facts: ['f-rp-kettle'] },
         ],
       },
     ],

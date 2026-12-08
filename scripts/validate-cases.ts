@@ -3,6 +3,7 @@ import { catalogueTells, validateCase } from '../server/engine/validate.ts';
 import { difficultyBand } from '../server/engine/v2/validate.ts';
 import { COLD_CASES } from '../server/cold/cases/index.ts';
 import { validateColdCases } from '../server/cold/validate.ts';
+import { closeUpReport } from './check-closeups.ts';
 
 let failed = false;
 for (const def of ALL_CASES) {
@@ -36,6 +37,15 @@ for (const def of ALL_CASES) {
   const bad = out.some((l) => l.startsWith('  ✗'));
   console.log(`\n■ difficulty bands — ${bad ? 'INVALID' : 'VALID'}`);
   for (const l of out) console.log(l);
+}
+
+// W41-D: close-up details sit on the object the card draws (P2 #3); painted close-ups are checked by eye
+{
+  const r = closeUpReport();
+  console.log(`
+■ close-up details — ${r.errors.length ? 'INVALID' : 'VALID'} (${r.checked} on drawn cards checked, ${r.byEye.length} on paintings)`);
+  for (const e of r.errors) console.log(`  ✗ ${e}`);
+  if (r.errors.length) failed = true;
 }
 
 // wave 11: the daily cold cases (server/cold/)

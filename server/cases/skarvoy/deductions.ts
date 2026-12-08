@@ -426,7 +426,7 @@ export const deductions: DeductionDef[] = [
       { id: 'k5', text: L('The latch drops again', 'Mandal yeniden düşüyor', 'Der Riegel fällt wieder zu') },
       { id: 'k6', text: L('The station boat leaves the jetty', 'İstasyon teknesi iskeleden ayrılıyor', 'Das Stationsboot legt vom Anleger ab') },
       { id: 'k7', text: L('The rain begins', 'Yağmur başlıyor', 'Der Regen setzt ein') },
-      { id: 'k8', text: L('A game of cribbage ends in the common room', 'Ortak salonda bir krib oyunu bitiyor', 'Eine Partie Cribbage endet im Aufenthaltsraum') },
+      { id: 'k8', text: L('A game of cribbage ends in the common room', 'Ortak salonda bir kâğıt oyunu bitiyor', 'Eine Partie Cribbage endet im Aufenthaltsraum') },
       { id: 'k9', text: L('The last redwings are counted from the gallery', 'Balkondan son kızıl ardıçlar sayılıyor', 'Die letzten Rotdrosseln werden von der Galerie aus gezählt') },
     ],
     order: ['k1', 'k2', 'k3', 'k4', 'k5', 'k6', 'k7', 'k8'],

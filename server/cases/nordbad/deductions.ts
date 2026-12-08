@@ -11,7 +11,7 @@ import { L } from '../text.ts';
 export const deductions: DeductionDef[] = [
   {
     id: 'd-nb-blow', kind: 'fill',
-    title: L('Not the ladder', 'Merdiven değil', 'Nicht die Leiter'),
+    title: L('How he went into the sea', 'Denize nasıl düştü', 'Wie er ins Meer kam'),
     prompt: L(
       'Behind his right ear: {head} The boat hook by the gate: {hook} So he went into the sea {how}.',
       'Sağ kulağının arkasındaki: {head} Kapının yanındaki kanca: {hook} Yani denize düşüşü: {how}.',
@@ -145,9 +145,9 @@ export const deductions: DeductionDef[] = [
     ],
     requires: { deductions: ['d-nb-time'] },
     notYet: L(
-      'Not yet. He never came back up; you need something that shows the bathhouse was not empty after he went in.',
-      'Henüz değil. Bir daha yukarı çıkmadı; denize girdikten sonra sauna evinin boş olmadığını gösteren bir şey hâlâ eksik.',
-      'Noch nicht. Er kam nie wieder herauf; es fehlt etwas, das zeigt, dass das Badehaus danach nicht leer war.',
+      'Not yet. He never came back up; you need something that shows the bathhouse was not empty after he went in. Somebody out on the water that night could have seen its chimney.',
+      'Henüz değil. Bir daha yukarı çıkmadı; denize girdikten sonra sauna evinin boş olmadığını gösteren bir şey hâlâ eksik. O gece denizde olan biri bacayı görmüş olabilir.',
+      'Noch nicht. Er kam nie wieder herauf; es fehlt etwas, das zeigt, dass das Badehaus danach nicht leer war. Wer in jener Nacht draußen auf dem Wasser war, könnte den Schornstein gesehen haben.',
     ),
     effects: [{ type: 'unlock', target: 'analysis:a-nb-sauna' }],
     conclusion: L('Someone stayed in the bathhouse after the snow began and fed the stove.', 'Kar başladıktan sonra biri sauna evinde kalıp sobayı besledi.', 'Jemand blieb nach Schneebeginn im Badehaus und legte im Ofen nach.'),

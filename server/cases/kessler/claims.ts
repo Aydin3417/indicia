@@ -119,7 +119,7 @@ export const suspectsV2: NonNullable<V2Overlay['suspects']> = {
           0: [{
             id: 'c-clara-ladder', text: L('He fell from the ladder. He never held the rail.', 'Merdivenden düştü. Tırabzanı hiç tutmazdı.', 'Er ist von der Leiter gefallen. Er hat sich nie am Handlauf festgehalten.'),
             press: { line: L('Ten times a day, up and down. I told him a hundred times. (The same words she gave the officers, in the same order.)', 'Günde on kere inip çıkardı. Yüz kere söyledim. (Devriyeye söylediği kelimelerin aynısı, aynı sırayla.)', 'Zehnmal am Tag, rauf und runter. Ich habe es ihm hundertmal gesagt. (Dieselben Worte wie bei der Streife, in derselben Reihenfolge.)') },
-            breaks: [{ by: ['f-no-fall', 'f-rungs-clean', 'ev-autopsy', 'd-not-fall'] }],
+            breaks: [{ by: ['f-no-fall', 'f-rungs-clean', 'ev-autopsy', 'd-not-fall', 'f-single-blow'] }],
           }],
           1: [{
             id: 'c-clara-tools', text: L('I know nothing about mallets. I do the accounts.', 'Tokmaklardan anlamam. Ben hesaplara bakarım.', 'Von Hämmern verstehe ich nichts. Ich mache die Buchhaltung.'),

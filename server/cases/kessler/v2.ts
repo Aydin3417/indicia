@@ -43,14 +43,15 @@ export const kesslerV2Layer: CaseV2 = {
   finale: {
     intro: L(
       'The prosecutor gives you one hour with the accused and their lawyer. Five defences, two tries each. Answer every one from your notebook — a confirmed deduction speaks louder than a single fact.',
-      'Savcı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Hepsine defterinden cevap ver — doğrulanmış bir çıkarım, tek bir bulgudan daha gür konuşur.',
+      'Savcı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Hepsine defterinden cevap ver — doğrulanmış bir çıkarım, tek bir bulgudan daha ağır basar.',
       'Die Staatsanwaltschaft gibt Ihnen eine Stunde im Vernehmungsraum, die Verteidigung sitzt mit am Tisch. Fünf Einwände, je zwei Versuche. Antworten Sie auf jeden aus Ihrem Notizbuch – eine bestätigte Schlussfolgerung wiegt mehr als ein einzelner Fakt.',
     ),
     rounds: [
       {
         id: 'r-opportunity', kind: 'opportunity',
         defence: L('I left at twenty past eleven. Your own log has the door opening. He was alive when I walked out.', 'On biri yirmi geçe çıktım. Kapının açıldığı sizin kaydınızda da var. Çıkarken yaşıyordu.', 'Ich bin um zwanzig nach elf gegangen. Ihr eigenes Protokoll zeigt, dass die Tür aufging. Als ich ging, hat er gelebt.'),
-        prompt: L('Show where she was after 23:20.', '23:20’den sonra nerede olduğunu göster.', 'Zeigen Sie, wo sie nach 23:20 war.'),
+        // W41-D (P1 #2): the door log is what she leans on, so say so: the answer is what saw her, not what the door wrote
+        prompt: L('Show where she was after 23:20: not from the door log, which she knows how to work, but from what saw her.', '23:20’den sonra nerede olduğunu göster: kapı kaydıyla değil, onu nasıl işleteceğini biliyor; onu görenle.', 'Zeigen Sie, wo sie nach 23:20 war: nicht mit dem Türprotokoll, das sie zu bedienen weiß, sondern mit dem, was sie gesehen hat.'),
         // wave 10: the 23:23 exit was staged from the doorway, so the log and the car alone no longer answer it —
         // the dark courtyard lamp does (the timeline, the lamp list, the side question)
         accept: ['d-timeline', 'd-courtyard', 'f-light-2339', 'f-light-dark'],
@@ -80,7 +81,7 @@ export const kesslerV2Layer: CaseV2 = {
         defence: L('I don’t use the tools. I do the accounts.', 'Ben aletleri kullanmam. Hesaplara bakarım.', 'Ich fasse die Werkzeuge nicht an. Ich mache die Buchhaltung.'),
         prompt: L('Show the weapon.', 'Cinayet aletini göster.', 'Zeigen Sie die Tatwaffe.'),
         // wave 4: who cleaned the mallet (the night fork or her coat) answers it without waiting for serology
-        accept: ['d-weapon', 'f-mallet-blood', 'ev-serology', 'd-clean'],
+        accept: ['d-weapon', 'f-mallet-blood', 'ev-serology', 'd-clean', 'f-mallet-wiped'],
         assist: ['d-weapon', 'd-clean'],
         win: L('Somebody cleaned it. Somebody who knew where the naphtha was kept.', 'Biri onu temizlemiş. Neftin nerede durduğunu bilen biri.', 'Jemand hat den Hammer abgewischt. Jemand, der wusste, wo das Waschbenzin steht.'),
         lose: L('There are dozens of tools in that room.', 'O odada onlarca alet var.', 'In diesem Raum hängen Dutzende Werkzeuge.'),
@@ -92,7 +93,7 @@ export const kesslerV2Layer: CaseV2 = {
         // wave 10: two pieces — the conclusion and a fact that shows it
         accept: ['d-not-fall'],
         pair: {
-          accept: ['f-no-fall', 'f-rungs-clean', 'ev-autopsy'],
+          accept: ['f-no-fall', 'f-rungs-clean', 'ev-autopsy', 'f-single-blow'],
           half: L('(The lawyer does not look up.) That is your reading, Detective. Show us what in that room says so.', '(Avukat başını kaldırmaz.) Bu sizin yorumunuz, Komiser. O odada bunu söyleyen şeyi gösterin.', '(Der Anwalt sieht nicht auf.) Das ist Ihre Lesart. Zeigen Sie uns, was in diesem Raum dafür spricht.'),
         },
         assist: ['d-not-fall'], refutes: ['s-clara-ladder'],

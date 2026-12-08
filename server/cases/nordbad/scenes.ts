@@ -62,8 +62,8 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-nb-plate', label: L('The brass plate', 'Pirinç levha', 'Das Messingschild'), text: L('“Nordovn 9 kW. From cold to 80 °C in about 60 minutes.”', '“Nordovn 9 kW. Soğuktan 80 °C’ye yaklaşık 60 dakikada.”', '„Nordovn 9 kW. Von kalt auf 80 °C in etwa 60 Minuten.“'), x: 0.74, y: 0.42, facts: ['f-nb-hour-to-heat'] },
-          { id: 'dt-nb-ash', label: L('The ash pan', 'Kül tablası', 'Der Aschekasten'), text: L('Pulled out, the ash pan is heaped to the lip with grey ash and a few red crumbs of ember.', 'Dışarı çekilince kül tablasının ağzına kadar gri külle ve birkaç kırmızı kor parçasıyla dolu olduğu görülüyor.', 'Herausgezogen zeigt sich der Aschekasten bis zum Rand voll grauer Asche, darin ein paar rote Glutkrümel.'), x: 0.4, y: 0.82, facts: ['f-nb-ash-full'] },
+          { id: 'dt-nb-plate', label: L('The brass plate', 'Pirinç levha', 'Das Messingschild'), text: L('“Nordovn 9 kW. From cold to 80 °C in about 60 minutes.”', '“Nordovn 9 kW. Soğuktan 80 °C’ye yaklaşık 60 dakikada.”', '„Nordovn 9 kW. Von kalt auf 80 °C in etwa 60 Minuten.“'), x: 0.62, y: 0.42, facts: ['f-nb-hour-to-heat'] },
+          { id: 'dt-nb-ash', label: L('The ash pan', 'Kül tablası', 'Der Aschekasten'), text: L('Pulled out, the ash pan is heaped to the lip with grey ash and a few red crumbs of ember.', 'Dışarı çekilince kül tablasının ağzına kadar gri külle ve birkaç kırmızı kor parçasıyla dolu olduğu görülüyor.', 'Herausgezogen zeigt sich der Aschekasten bis zum Rand voll grauer Asche, darin ein paar rote Glutkrümel.'), x: 0.4, y: 0.6, facts: ['f-nb-ash-full'] },
         ],
       },
       {
@@ -73,7 +73,7 @@ export const scenes: SceneDef[] = [
           text: L('A small white box on the sauna wall with a probe through the cedar and a green light that blinks.', 'Sauna duvarında, sediri delip geçen bir sondası ve yanıp sönen yeşil bir ışığı olan küçük beyaz bir kutu.', 'Ein kleiner weißer Kasten an der Saunawand, ein Fühler durch das Zedernholz und ein grünes Licht, das blinkt.'),
         },
         details: [
-          { id: 'dt-nb-sticker', label: L('The sticker', 'Etiket', 'Der Aufkleber'), text: L('“Is it warm? A reading every 10 minutes, in the Nordbad app. Login: the treasurer.”', '“Sıcak mı? Her 10 dakikada bir ölçüm, Nordbad uygulamasında. Şifre: saymanda.”', '„Ist sie warm? Alle 10 Minuten ein Messwert, in der Nordbad-App. Zugang: die Kassenwartin.“'), x: 0.5, y: 0.72, facts: ['f-nb-thermo-logs'] },
+          { id: 'dt-nb-sticker', label: L('The sticker', 'Etiket', 'Der Aufkleber'), text: L('“Is it warm? A reading every 10 minutes, in the Nordbad app. Login: the treasurer.”', '“Sıcak mı? Her 10 dakikada bir ölçüm, Nordbad uygulamasında. Şifre: saymanda.”', '„Ist sie warm? Alle 10 Minuten ein Messwert, in der Nordbad-App. Zugang: die Kassenwartin.“'), x: 0.5, y: 0.58, facts: ['f-nb-thermo-logs'] },
         ],
       },
       {
@@ -83,7 +83,7 @@ export const scenes: SceneDef[] = [
           text: L('The sea rail of the deck, trodden snow below it, a strip of police tape tied to a post.', 'Güvertenin denize bakan korkuluğu; altında çiğnenmiş kar, bir direğe bağlanmış bir şerit polis bandı.', 'Das seeseitige Geländer des Decks, darunter zertretener Schnee, an einen Pfosten geknotet ein Streifen Absperrband.'),
         },
         details: [
-          { id: 'dt-nb-bottle', label: L('The bottle', 'Şişe', 'Die Flasche'), text: L('A half bottle of aquavit on the flat of the rail. Nearly full. The cap screwed on tight.', 'Korkuluğun düz yerinde yarımlık bir akvavit şişesi. Neredeyse dolu. Kapağı sıkıca kapatılmış.', 'Eine kleine Flasche Aquavit auf dem flachen Handlauf. Fast voll. Der Deckel fest zugeschraubt.'), x: 0.62, y: 0.4, facts: ['f-nb-aquavit'] },
+          { id: 'dt-nb-bottle', label: L('The bottle', 'Şişe', 'Die Flasche'), text: L('A half bottle of aquavit on the flat of the rail. Nearly full. The cap screwed on tight.', 'Korkuluğun düz yerinde yarımlık bir akvavit şişesi. Neredeyse dolu. Kapağı sıkıca kapatılmış.', 'Eine kleine Flasche Aquavit auf dem flachen Handlauf. Fast voll. Der Deckel fest zugeschraubt.'), x: 0.62, y: 0.65, facts: ['f-nb-aquavit'] },
         ],
       },
     ],
@@ -107,7 +107,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-nb-diary', label: L('The diary', 'Ajanda', 'Der Kalender'), text: L('Sunday’s square, in square capitals: “MEMORIAL 11:00. Tell H. all of it. Speak to him first.”', 'Pazar gününün kutusunda, köşeli büyük harflerle: “ANMA 11:00. H.’ye her şeyi anlat. Önce onunla konuş.”', 'Das Feld für Sonntag, in eckigen Großbuchstaben: „GEDENKEN 11:00. H. alles sagen. Vorher mit ihm reden.“'), x: 0.3, y: 0.4, facts: ['f-nb-tell-h'] },
-          { id: 'dt-nb-envelope', label: L('The envelope', 'Zarf', 'Der Umschlag'), text: L('“Henny”, in ink, in the same hand. The flap is open. There is nothing inside.', 'Aynı el yazısıyla, mürekkeple “Henny”. Kapağı açık. İçinde hiçbir şey yok.', '„Henny“, mit Tinte, in derselben Handschrift. Die Lasche ist offen. Es ist nichts darin.'), x: 0.74, y: 0.36, facts: ['f-nb-envelope-empty'] },
+          { id: 'dt-nb-envelope', label: L('The envelope', 'Zarf', 'Der Umschlag'), text: L('“Henny”, in ink, in the same hand. The flap is open. There is nothing inside.', 'Aynı el yazısıyla, mürekkeple “Henny”. Kapağı açık. İçinde hiçbir şey yok.', '„Henny“, mit Tinte, in derselben Handschrift. Die Lasche ist offen. Es ist nichts darin.'), x: 0.51, y: 0.34, facts: ['f-nb-envelope-empty'] },
         ],
       },
       {
@@ -117,10 +117,10 @@ export const scenes: SceneDef[] = [
           text: L('A cork board in the corridor: a printed notice with a black border, a yellowed newspaper cutting, a typed club notice and the sauna rota.', 'Koridorda bir mantar pano: siyah çerçeveli basılı bir duyuru, sararmış bir gazete kupürü, daktiloyla yazılmış bir kulüp duyurusu ve sauna nöbet çizelgesi.', 'Eine Korkwand im Flur: ein gedruckter Aushang mit schwarzem Rand, ein vergilbter Zeitungsausschnitt, ein getippter Clubaushang und der Saunadienstplan.'),
         },
         details: [
-          { id: 'dt-nb-memorial', label: L('The black border', 'Siyah çerçeve', 'Der schwarze Rand'), text: L('“MEMORIAL SWIM · Sunday 13 December, 11:00, at the ladder · Elias Sørli, 1994–2009 · All members welcome.”', '“ANMA YÜZÜŞÜ · 13 Aralık Pazar, 11:00, merdivende · Elias Sørli, 1994–2009 · Bütün üyeler davetlidir.”', '„GEDENKSCHWIMMEN · Sonntag, 13. Dezember, 11:00, an der Leiter · Elias Sørli, 1994–2009 · Alle Mitglieder willkommen.“'), x: 0.2, y: 0.34, facts: ['f-nb-memorial'] },
-          { id: 'dt-nb-cutting', label: L('The cutting', 'Kupür', 'Der Ausschnitt'), text: L('Hallstedt Posten, December 2009: “Boy, 15, drowns at Nordbad. Chairman: ‘I was on the ladder. I stepped away for ten minutes.’”', 'Hallstedt Posten, Aralık 2009: “Nordbad’da 15 yaşında bir çocuk boğuldu. Kulüp başkanı: ‘Merdivende bendim. On dakikalığına ayrıldım.’”', 'Hallstedt Posten, Dezember 2009: „Junge, 15, ertrinkt im Nordbad. Vorsitzender: ‚Ich hatte die Leiter. Ich war zehn Minuten weg.‘“'), x: 0.5, y: 0.6, facts: ['f-nb-elias-2009'] },
-          { id: 'dt-nb-ban', label: L('The club notice', 'Kulüp duyurusu', 'Der Clubaushang'), text: L('“Solo night swimming is banned. M. Ek is suspended from night swims until further notice. — T.B., November.”', '“Gece tek başına yüzmek yasaktır. M. Ek ikinci bir duyuruya kadar gece yüzüşlerinden men edilmiştir. — T.B., kasım.”', '„Nachtschwimmen allein ist verboten. M. Ek ist bis auf Weiteres vom Nachtschwimmen ausgeschlossen. – T.B., November.“'), x: 0.8, y: 0.3, facts: ['f-nb-marit-banned'] },
-          { id: 'dt-nb-rota', label: L('Sauna rota', 'Sauna çizelgesi', 'Saunadienstplan'), text: L('December. Thursday evening: V.S. Friday morning, 06:00: V.S.', 'Aralık. Perşembe akşamı: V.S. Cuma sabahı, 06:00: V.S.', 'Dezember. Donnerstagabend: V.S. Freitagmorgen, 06:00: V.S.'), x: 0.82, y: 0.76, facts: ['f-nb-rota-thufri'] },
+          { id: 'dt-nb-memorial', label: L('The black border', 'Siyah çerçeve', 'Der schwarze Rand'), text: L('“MEMORIAL SWIM · Sunday 13 December, 11:00, at the ladder · Elias Sørli, 1994–2009 · All members welcome.”', '“ANMA YÜZÜŞÜ · 13 Aralık Pazar, 11:00, merdivende · Elias Sørli, 1994–2009 · Bütün üyeler davetlidir.”', '„GEDENKSCHWIMMEN · Sonntag, 13. Dezember, 11:00, an der Leiter · Elias Sørli, 1994–2009 · Alle Mitglieder willkommen.“'), x: 0.32, y: 0.45, facts: ['f-nb-memorial'] },
+          { id: 'dt-nb-cutting', label: L('The cutting', 'Kupür', 'Der Ausschnitt'), text: L('Hallstedt Posten, December 2009: “Boy, 15, drowns at Nordbad. Chairman: ‘I was on the ladder. I stepped away for ten minutes.’”', 'Hallstedt Posten, Aralık 2009: “Nordbad’da 15 yaşında bir çocuk boğuldu. Kulüp başkanı: ‘Merdivende bendim. On dakikalığına ayrıldım.’”', 'Hallstedt Posten, Dezember 2009: „Junge, 15, ertrinkt im Nordbad. Vorsitzender: ‚Ich hatte die Leiter. Ich war zehn Minuten weg.‘“'), x: 0.44, y: 0.45, facts: ['f-nb-elias-2009'] },
+          { id: 'dt-nb-ban', label: L('The club notice', 'Kulüp duyurusu', 'Der Clubaushang'), text: L('“Solo night swimming is banned. M. Ek is suspended from night swims until further notice. — T.B., November.”', '“Gece tek başına yüzmek yasaktır. M. Ek ikinci bir duyuruya kadar gece yüzüşlerinden men edilmiştir. — T.B., kasım.”', '„Nachtschwimmen allein ist verboten. M. Ek ist bis auf Weiteres vom Nachtschwimmen ausgeschlossen. – T.B., November.“'), x: 0.56, y: 0.45, facts: ['f-nb-marit-banned'] },
+          { id: 'dt-nb-rota', label: L('Sauna rota', 'Sauna çizelgesi', 'Saunadienstplan'), text: L('December. Thursday evening: V.S. Friday morning, 06:00: V.S.', 'Aralık. Perşembe akşamı: V.S. Cuma sabahı, 06:00: V.S.', 'Dezember. Donnerstagabend: V.S. Freitagmorgen, 06:00: V.S.'), x: 0.68, y: 0.45, facts: ['f-nb-rota-thufri'] },
         ],
       },
       {
@@ -141,7 +141,7 @@ export const scenes: SceneDef[] = [
           text: L('Numbered pegs over a long bench. Under peg 1, a pile of folded clothes. On peg 7, a grey work jacket.', 'Uzun bir bankın üstünde numaralı askılar. 1 numaranın altında katlanmış bir yığın giysi. 7 numarada gri bir iş ceketi.', 'Nummerierte Haken über einer langen Bank. Unter Haken 1 ein Stapel gefalteter Kleider. An Haken 7 eine graue Arbeitsjacke.'),
         },
         details: [
-          { id: 'dt-nb-clothes', label: L('Peg 1', '1 numara', 'Haken 1'), text: L('Trousers, a jersey, a pilot’s cap, folded square. Keys and a phone pushed into one shoe.', 'Pantolon, bir kazak, bir kaptan kasketi; köşeli katlanmış. Anahtarlar ve bir telefon bir ayakkabının içine sıkıştırılmış.', 'Hose, Pullover, eine Lotsenmütze, auf Kante gefaltet. Schlüssel und ein Telefon in einen Schuh gesteckt.'), x: 0.24, y: 0.62, facts: ['f-nb-clothes'] },
+          { id: 'dt-nb-clothes', label: L('Peg 1', '1 numara', 'Haken 1'), text: L('Trousers, a jersey, a pilot’s cap, folded square. Keys and a phone pushed into one shoe.', 'Pantolon, bir kazak, bir kaptan kasketi; köşeli katlanmış. Anahtarlar ve bir telefon bir ayakkabının içine sıkıştırılmış.', 'Hose, Pullover, eine Lotsenmütze, auf Kante gefaltet. Schlüssel und ein Telefon in einen Schuh gesteckt.'), x: 0.61, y: 0.6, facts: ['f-nb-clothes'] },
           { id: 'dt-nb-jacket', label: L('Peg 7', '7 numara', 'Haken 7'), text: L('STRAND RØR on the back. In the breast pocket, a bronze coin: “17 years”.', 'Sırtında STRAND RØR. Göğüs cebinde bronz bir jeton: “17 yıl”.', 'STRAND RØR auf dem Rücken. In der Brusttasche eine Bronzemünze: „17 Jahre“.'), x: 0.72, y: 0.3, facts: ['f-nb-sober'] },
         ],
       },
@@ -157,7 +157,7 @@ export const scenes: SceneDef[] = [
           text: L('A tall steel gate at the root of the pier, a push bar on the pier side and a keypad on the shore side, its buttons worn pale.', 'İskelenin dibinde uzun çelik bir kapı; iskele tarafında bir itme kolu, kara tarafında tuşları ağarmış bir tuş takımı.', 'Ein hohes Stahltor am Fuß des Stegs, auf der Stegseite ein Druckbügel, auf der Landseite ein Tastenfeld mit blass gegriffenen Tasten.'),
         },
         details: [
-          { id: 'dt-nb-sticker2', label: L('The sticker', 'Etiket', 'Der Aufkleber'), text: L('“Nordlås. 22:00–07:00 members’ code only. Every code is logged. To go out, push the bar.”', '“Nordlås. 22:00–07:00 arası yalnızca üye şifresi. Her şifre kaydedilir. Çıkmak için kolu itin.”', '„Nordlås. 22:00–07:00 nur mit Mitgliedercode. Jeder Code wird protokolliert. Zum Hinausgehen Bügel drücken.“'), x: 0.5, y: 0.7, facts: ['f-nb-gate-codes'] },
+          { id: 'dt-nb-sticker2', label: L('The sticker', 'Etiket', 'Der Aufkleber'), text: L('“Nordlås. 22:00–07:00 members’ code only. Every code is logged. To go out, push the bar.”', '“Nordlås. 22:00–07:00 arası yalnızca üye şifresi. Her şifre kaydedilir. Çıkmak için kolu itin.”', '„Nordlås. 22:00–07:00 nur mit Mitgliedercode. Jeder Code wird protokolliert. Zum Hinausgehen Bügel drücken.“'), x: 0.5, y: 0.58, facts: ['f-nb-gate-codes'] },
         ],
       },
       {
@@ -167,7 +167,7 @@ export const scenes: SceneDef[] = [
           text: L('A hundred and twenty metres of planks to the bathhouse, the snow along the middle trodden to grey slush by the morning’s boots.', 'Sauna evine uzanan yüz yirmi metre tahta; ortadaki kar sabahki botlarla gri bir kar çamuruna dönmüş.', 'Hundertzwanzig Meter Planken bis zum Badehaus, der Schnee in der Mitte von den Stiefeln des Morgens zu grauem Matsch zertreten.'),
         },
         details: [
-          { id: 'dt-nb-slush', label: L('The planks', 'Tahtalar', 'Die Planken'), text: L('Stretcher wheels, police boots, the doctor’s bag set down twice. Nothing left that one person made.', 'Sedye tekerlekleri, polis botları, iki kez yere konmuş doktor çantası. Tek bir kişinin bıraktığı hiçbir şey kalmamış.', 'Tragenräder, Polizeistiefel, die Tasche des Arztes, zweimal abgestellt. Nichts mehr, was ein einzelner Mensch hinterlassen hat.'), x: 0.5, y: 0.5, facts: ['f-nb-trampled'] },
+          { id: 'dt-nb-slush', label: L('The planks', 'Tahtalar', 'Die Planken'), text: L('Stretcher wheels, police boots, the doctor’s bag set down twice. Nothing left that one person made.', 'Sedye tekerlekleri, polis botları, iki kez yere konmuş doktor çantası. Tek bir kişinin bıraktığı hiçbir şey kalmamış.', 'Tragenräder, Polizeistiefel, die Tasche des Arztes, zweimal abgestellt. Nichts mehr, was ein einzelner Mensch hinterlassen hat.'), x: 0.8, y: 0.5, facts: ['f-nb-trampled'] },
         ],
       },
       {
@@ -218,7 +218,7 @@ export const scenes: SceneDef[] = [
           text: L('The harbourmaster’s logbook open on the desk, and on the wall above it a framed photograph of a pilot boat in heavy sea.', 'Masada açık duran liman başkanının seyir defteri; üstündeki duvarda dalgalı bir denizde bir kılavuz teknesinin çerçeveli fotoğrafı.', 'Das Logbuch des Hafenmeisters, aufgeschlagen auf dem Schreibtisch, darüber an der Wand das gerahmte Foto eines Lotsenboots in schwerer See.'),
         },
         details: [
-          { id: 'dt-nb-hmentry', label: L('Thursday', 'Perşembe', 'Donnerstag'), text: L('“22:30 Nordbad lights on as usual. 23:30 snowing hard, north pier out of sight.”', '“22:30 Nordbad’ın ışıkları her zamanki gibi yanıyor. 23:30 kar çok yoğun, kuzey iskelesi görünmüyor.”', '„22:30 Licht im Nordbad wie üblich. 23:30 starker Schneefall, Nordsteg außer Sicht.“'), x: 0.3, y: 0.5, facts: ['f-nb-hm-lights'] },
+          { id: 'dt-nb-hmentry', label: L('Thursday', 'Perşembe', 'Donnerstag'), text: L('“22:30 Nordbad lights on as usual. 23:30 snowing hard, north pier out of sight.”', '“22:30 Nordbad’ın ışıkları her zamanki gibi yanıyor. 23:30 kar çok yoğun, kuzey iskelesi görünmüyor.”', '„22:30 Licht im Nordbad wie üblich. 23:30 starker Schneefall, Nordsteg außer Sicht.“'), x: 0.34, y: 0.36, facts: ['f-nb-hm-lights'] },
         ],
       },
       {
@@ -243,7 +243,7 @@ export const scenes: SceneDef[] = [
           text: L('The glovebox: a van logbook, a torch, fuel receipts and, under the logbook, a sheet of paper folded twice.', 'Torpido: bir araç defteri, bir el feneri, yakıt fişleri ve defterin altında iki kez katlanmış bir kâğıt.', 'Das Handschuhfach: ein Fahrtenbuch, eine Taschenlampe, Tankquittungen und unter dem Fahrtenbuch ein zweimal gefaltetes Blatt Papier.'),
         },
         details: [
-          { id: 'dt-nb-sheet', label: L('The folded sheet', 'Katlanmış kâğıt', 'Das gefaltete Blatt'), text: L('Blue ink, square capitals, the same hand as the envelope on Tor’s desk. It begins “Henny —”.', 'Mavi mürekkep, köşeli büyük harfler; Tor’un masasındaki zarfla aynı el yazısı. “Henny —” diye başlıyor.', 'Blaue Tinte, eckige Großbuchstaben, dieselbe Handschrift wie auf dem Umschlag auf Tors Schreibtisch. Es beginnt mit „Henny –“.'), x: 0.5, y: 0.7, facts: ['f-nb-letter-found'] },
+          { id: 'dt-nb-sheet', label: L('The folded sheet', 'Katlanmış kâğıt', 'Das gefaltete Blatt'), text: L('Blue ink, square capitals, the same hand as the envelope on Tor’s desk. It begins “Henny —”.', 'Mavi mürekkep, köşeli büyük harfler; Tor’un masasındaki zarfla aynı el yazısı. “Henny —” diye başlıyor.', 'Blaue Tinte, eckige Großbuchstaben, dieselbe Handschrift wie auf dem Umschlag auf Tors Schreibtisch. Es beginnt mit „Henny –“.'), x: 0.5, y: 0.56, facts: ['f-nb-letter-found'] },
         ],
       },
       {

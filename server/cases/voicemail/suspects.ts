@@ -56,7 +56,7 @@ export const maren: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('Her night', 'Onun gecesi', 'Ihre Nacht'),
+      id: 't-night', label: L('Her night', 'O gece', 'Ihre Nacht'),
       keywords: [['night', 'friday', 'office', 'where', 'left', 'harbour', 'gece', 'cuma', 'ofis', 'nerede', 'çıktı', 'liman', 'nacht', 'freitag', 'im büro', 'ins büro', 'dem büro', 'das büro', 'wo waren', 'gegangen', 'im hafen', 'am hafen', 'den hafen']],
       description: 'Where Maren was on Friday night after the dinner.',
       tiers: [
@@ -288,7 +288,7 @@ export const aksel: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('His night', 'Onun gecesi', 'Seine Nacht'),
+      id: 't-night', label: L('His night', 'O gece', 'Seine Nacht'),
       keywords: [['night', 'home', 'slept', 'drove', 'barrier', 'gece', 'ev', 'uyu', 'araba', 'bariyer', 'nacht', 'zuhause', 'zu hause', 'geschlafen', 'gefahren', 'schranke']],
       description: 'Where Aksel was on Friday night after the dinner.',
       tiers: [
@@ -489,7 +489,7 @@ export const ida: SuspectDef = {
       ],
     },
     {
-      id: 't-night', label: L('Her night', 'Onun gecesi', 'Ihre Nacht'),
+      id: 't-night', label: L('Her night', 'O gece', 'Ihre Nacht'),
       keywords: [['night', 'radio', 'air', 'studio', 'where', 'gece', 'radyo', 'yayın', 'stüdyo', 'nerede', 'nacht', 'sendung', 'radiosender', 'wo waren', 'auf sendung']],
       description: 'Where Ida was on Friday night.',
       tiers: [{
@@ -612,7 +612,7 @@ export const henrik: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('His night', 'Onun gecesi', 'Seine Nacht'),
+      id: 't-night', label: L('His night', 'O gece', 'Seine Nacht'),
       keywords: [['night', 'quay', 'storm', 'harbour', 'skarven', 'gece', 'rıhtım', 'fırtına', 'liman', 'nacht', 'am kai', 'den kai', 'kaimauer', 'anleger', 'sturm', 'im hafen', 'am hafen', 'den hafen']],
       description: 'Where Henrik was on Friday night.',
       tiers: [

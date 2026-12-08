@@ -39,7 +39,7 @@ export const nordbadV2Layer: CaseV2 = {
   finale: {
     intro: L(
       'The prosecutor gives you one hour with the accused and a lawyer. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
-      'Savcı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha gür konuşur.',
+      'Savcı sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha ağır basar.',
       'Die Staatsanwaltschaft gibt Ihnen eine Stunde mit der angeklagten Person und ihrem Anwalt. Fünf Verteidigungen, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
     ),
     rounds: [
@@ -72,20 +72,21 @@ export const nordbadV2Layer: CaseV2 = {
         id: 'r-nb-lie', kind: 'lie',
         defence: L('I stayed to talk, and I fell asleep on the top bench. I never saw him go in. That isn’t a crime.', 'Konuşmak için kaldım, üst bankta uyuyakaldım. Denize girdiğini hiç görmedim. Bu suç değil.', 'Ich bin zum Reden geblieben und auf der oberen Bank eingeschlafen. Ich habe nicht gesehen, wie er ins Wasser ging. Das ist kein Verbrechen.'),
         prompt: L('Show that someone was awake in that sauna all night.', 'O saunada bütün gece birinin uyanık olduğunu göster.', 'Zeigen Sie, dass in dieser Sauna die ganze Nacht jemand wach war.'),
-        accept: ['d-nb-fire', 'f-nb-stove-fed', 'f-nb-fed-again', 'ev-nb-saunalog', 'f-nb-sparks-2345'],
+        accept: ['d-nb-fire', 'd-nb-night', 'f-nb-stove-fed', 'f-nb-fed-again', 'ev-nb-saunalog', 'f-nb-sparks-2345'],
         assist: ['d-nb-fire'], refutes: ['s-nb-viggo-slept'],
         decoys: ['d-nb-time', 'f-nb-ash-full', 'f-nb-office-2300'],
-        win: L('Twenty to twelve, ten to two, twenty past four. (He says the times like a rota.) A stove goes out if you sleep.', 'On ikiye yirmi kala, ikiye on kala, dördü yirmi geçe. (Saatleri bir nöbet çizelgesi okur gibi söyler.) Uyursan soba söner.', 'Zwanzig vor zwölf, zehn vor zwei, zwanzig nach vier. (Er sagt die Zeiten auf wie einen Dienstplan.) Wer schläft, dem geht der Ofen aus.'),
-        lose: L('A stove holds its heat for hours, Detective. That thermometer can’t tell wood from embers.', 'Bir soba sıcaklığını saatlerce tutar, Komiser. O termometre odunu kordan ayırt edemez.', 'Ein Ofen hält seine Wärme stundenlang. Dieses Thermometer kann Holz nicht von Glut unterscheiden.'),
+        // W41-D (P1 #7): the answer may be the sparks, the readings or a conclusion: the reply names none of them
+        win: L('(He looks at his hands, black in every crease.) A stove goes out if you sleep. I fed it. All night, I fed it.', '(Her kırışığı kapkara ellerine bakar.) Uyursan soba söner. Ben besledim. Bütün gece besledim.', '(Er sieht auf seine Hände, schwarz in jeder Falte.) Wer schläft, dem geht der Ofen aus. Ich habe nachgelegt. Die ganze Nacht.'),
+        lose: L('A stove holds its heat for hours, Detective. A warm sauna doesn’t mean anyone was awake in it.', 'Bir soba sıcaklığını saatlerce tutar, Komiser. Sauna sıcak diye içinde birinin uyanık olduğu anlaşılmaz.', 'Ein Ofen hält seine Wärme stundenlang. Eine warme Sauna heißt nicht, dass darin jemand wach war.'),
       },
       {
         id: 'r-nb-staging', kind: 'staging',
         defence: L('Henny Sørli sat out there in the dark for an hour with seventeen years of hate. Ask her what she did with it.', 'Henny Sørli on yedi yıllık nefretiyle bir saat orada karanlıkta oturdu. Ona sorun, onunla ne yaptı.', 'Henny Sørli saß eine Stunde da draußen im Dunkeln, mit siebzehn Jahren Hass. Fragen Sie sie, was sie damit gemacht hat.'),
-        prompt: L('Show that she never came back, and what went from his desk with the one who stayed.', 'Onun hiç geri dönmediğini ve kalan kişiyle birlikte masadan neyin gittiğini göster.', 'Zeigen Sie, dass sie nie zurückkam, und was mit dem, der blieb, von seinem Schreibtisch verschwand.'),
+        prompt: L('Show that she never came back, and who went through Tor’s office instead.', 'Henny’nin hiç geri dönmediğini ve Tor’un ofisine onun yerine kimin girdiğini göster.', 'Zeigen Sie, dass sie nie zurückkam, und wer stattdessen in Tors Büro war.'),
         accept: ['d-nb-henny'],
         pair: {
           accept: ['f-nb-letter-found', 'ev-nb-letter', 'f-nb-envelope-empty', 'f-nb-office-2300'],
-          half: L('(The lawyer, smoothly.) So the lady drove home. Somebody still emptied that envelope. Show the court who.', '(Avukat, pürüzsüz bir sesle.) Demek hanımefendi eve gitti. O zarfı yine de biri boşalttı. Mahkemeye kim olduğunu gösterin.', '(Der Anwalt, glatt.) Die Dame ist also nach Hause gefahren. Irgendwer hat diesen Umschlag trotzdem geleert. Zeigen Sie dem Gericht, wer.'),
+          half: L('(The lawyer, smoothly.) So the lady drove home. Then somebody else was in that office. Show the court who.', '(Avukat, pürüzsüz bir sesle.) Demek hanımefendi eve gitti. O hâlde o ofise başka biri girdi. Mahkemeye kim olduğunu gösterin.', '(Der Anwalt, glatt.) Die Dame ist also nach Hause gefahren. Dann war jemand anderes in dem Büro. Zeigen Sie dem Gericht, wer.'),
         },
         assist: ['d-nb-henny'],
         decoys: ['d-nb-car', 'f-nb-tor-2305', 'd-nb-marit'],
@@ -100,7 +101,7 @@ export const nordbadV2Layer: CaseV2 = {
         assist: ['d-nb-why'], refutes: ['s-nb-viggo-2009'],
         decoys: ['d-nb-elias', 'f-nb-marit-banned', 'f-nb-henny-blame'],
         win: L('(He takes the bronze coin out of his pocket and puts it on the table.) Twelve children on Saturdays. They call it Elias’s course. They’d have learned whose ladder it was.', '(Cebinden bronz jetonu çıkarıp masaya koyar.) Cumartesileri on iki çocuk. Ona Elias’ın kursu diyorlar. O gece merdivende kimin olduğunu öğreneceklerdi.', '(Er nimmt die Bronzemünze aus der Tasche und legt sie auf den Tisch.) Zwölf Kinder, jeden Samstag. Sie nennen ihn den Elias-Kurs. Sie hätten erfahren, wer an jener Leiter stand.'),
-        lose: L('A rota from 2009 with my name on it. Names get swapped on rotas every week, Detective.', 'Üstünde benim adım olan 2009’dan kalma bir çizelge. Çizelgelerde isimler her hafta değişir, Komiser.', 'Ein Dienstplan von 2009 mit meinem Namen. Auf Dienstplänen wird jede Woche getauscht.'),
+        lose: L('That was seventeen years ago, Detective. Everyone at Nordbad has a story about that winter.', 'Üstünden on yedi yıl geçti, Komiser. Nordbad’da herkesin o kışa dair anlatacak bir hikâyesi var.', 'Das ist siebzehn Jahre her. Im Nordbad hat jeder eine Geschichte über diesen Winter.'),
       },
     ],
     // the accused's counter-move: the pier was trampled before anyone looked, so the snow "proves nothing"
@@ -164,18 +165,18 @@ export const nordbadV2Layer: CaseV2 = {
           {
             id: 'fk-nb-data', label: L('Sign for the sauna’s readings', 'Saunanın ölçümleri için imza at', 'Saunamesswerte beantragen'),
             text: L(
-              'You sign at the desk and go home to bed. The readings are exported overnight; one of your lab lines is busy until about 11:00.',
-              'Karakolda imzayı atıp eve, yatağına gidersin. Ölçümler gece çıkarılıyor; laboratuvar hatlarından biri saat 11:00’e kadar meşgul.',
-              'Sie unterschreiben auf der Wache und gehen nach Hause ins Bett. Die Messwerte werden über Nacht exportiert; einer Ihrer Laborplätze ist bis etwa 11:00 belegt.',
+              'You sign at the desk and go home to bed. The sauna’s night readings are exported overnight and reach you by about 11:00; until then one of your lab lines is busy. Ilse walks the pier without you.',
+              'Karakolda imzayı atıp eve, yatağına gidersin. Saunanın gece ölçümleri sabaha çıkarılır, saat 11:00 gibi elinde olur; o saate kadar laboratuvar hatlarından biri meşgul. Ilse iskelede sensiz yürür.',
+              'Sie unterschreiben auf der Wache und gehen nach Hause ins Bett. Die Nachtwerte der Sauna werden exportiert und liegen gegen 11:00 bei Ihnen; bis dahin ist einer Ihrer Laborplätze belegt. Ilse geht ohne Sie über den Steg.',
             ),
             lab: 'a-nb-sauna',
           },
           {
             id: 'fk-nb-walk', label: L('Walk the pier with Ilse at dawn', 'Şafakta Ilse’yle iskelede yürü', 'Bei Tagesanbruch mit Ilse auf den Steg'), minutes: 120,
             text: L(
-              'At twenty to seven you key in at the gate behind Ilse Varga and walk the pier at her pace, counting; then she wants it typed and signed at the station, every word. You start the day two hours late.',
-              'Yediye yirmi kala Ilse Varga’nın arkasından kapıya şifreyi girer, iskelede onun adımlarıyla, sayarak yürürsün; sonra o, söylediklerinin karakolda kelimesi kelimesine yazılıp imzalanmasını ister. Güne iki saat geç başlarsın.',
-              'Um zwanzig vor sieben tippen Sie hinter Ilse Varga den Code ins Tor und gehen in ihrem Tempo den Steg entlang, zählend. Danach will sie alles auf der Wache zu Protokoll geben und unterschreiben, jedes Wort. Der Tag beginnt für Sie zwei Stunden später.',
+              'At twenty to seven you key in at the gate behind Ilse Varga and walk the pier at her pace, counting; then she wants it typed and signed at the station, every word. You get what she saw that morning, and you start the day two hours late, with less room for the Clock star. Nobody signs for the sauna’s readings: the treasurer will want a reason first.',
+              'Yediye yirmi kala Ilse Varga’nın arkasından kapıya şifreyi girer, iskelede onun adımlarıyla, sayarak yürürsün; sonra o, söylediklerinin karakolda kelimesi kelimesine yazılıp imzalanmasını ister. O sabah gördüklerini alırsın, ama güne iki saat geç başlarsın, ★ için vaktin daralır. Saunanın ölçümleri için kimse imza atmaz: sayman önce bir sebep isteyecek.',
+              'Um zwanzig vor sieben tippen Sie hinter Ilse Varga den Code ins Tor und gehen in ihrem Tempo den Steg entlang, zählend. Danach will sie alles auf der Wache zu Protokoll geben und unterschreiben, jedes Wort. Sie bekommen, was sie an jenem Morgen gesehen hat, aber Ihr Tag beginnt zwei Stunden später, und die Zeit für den ★ wird knapp. Die Saunamesswerte beantragt niemand: Die Kassenwartin will erst einen Grund.',
             ),
             grants: { evidence: ['ev-nb-ilse2'] },
           },
@@ -203,7 +204,7 @@ export const nordbadV2Layer: CaseV2 = {
   ],
 
   // A sensible first-timer's day 1: goes out on the deck, guesses "slipped" once, looks again, then reads the gate and
-  // the bench. Early win: "Not the ladder" at about 10:00 (~5 real minutes).
+  // the bench. Early win: "How he went into the sea" at about 10:00 (~5 real minutes).
   newcomerPath: {
     firstWinBy: 150,
     firstWinRealMinutes: 10,

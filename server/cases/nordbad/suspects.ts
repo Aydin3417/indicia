@@ -59,7 +59,7 @@ export const viggo: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('His Thursday night', 'Onun perşembe gecesi', 'Seine Donnerstagnacht'),
+      id: 't-night', label: L('His Thursday night', 'Perşembe gecesi', 'Seine Donnerstagnacht'),
       keywords: [['night', 'thursday', 'home', 'left', 'signed', 'van', 'gece', 'perşembe', 'ev', 'çıkış', 'minibüs', 'nacht', 'donnerstag', 'zuhause', 'zu hause', 'gegangen', 'unterschrieben', 'ausgetragen', 'lieferwagen']],
       description: 'Where Viggo says he was after the late swim.',
       tiers: [
@@ -259,7 +259,7 @@ export const henny: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('Her Thursday night', 'Onun perşembe gecesi', 'Ihre Donnerstagnacht'),
+      id: 't-night', label: L('Her Thursday night', 'Perşembe gecesi', 'Ihre Donnerstagnacht'),
       keywords: [['night', 'thursday', 'home', 'car', 'left', 'gece', 'perşembe', 'ev', 'araba', 'çıktı', 'nacht', 'donnerstag', 'zuhause', 'zu hause', 'das auto', 'dem auto', 'ein auto', 'autos', 'gegangen', 'gefahren']],
       description: 'Where Henny went after the late swim.',
       tiers: [
@@ -405,7 +405,7 @@ export const marit: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('Her Thursday night', 'Onun perşembe gecesi', 'Ihre Donnerstagnacht'),
+      id: 't-night', label: L('Her Thursday night', 'Perşembe gecesi', 'Ihre Donnerstagnacht'),
       keywords: [['night', 'thursday', 'home', 'bed', 'bike', 'slipway', 'gece', 'perşembe', 'ev', 'yatak', 'bisiklet', 'kızak', 'nacht', 'donnerstag', 'zuhause', 'zu hause', 'im bett', 'ins bett', 'fahrrad', 'slipanlage', 'rampe']],
       description: 'Where Marit was after the late swim.',
       tiers: [

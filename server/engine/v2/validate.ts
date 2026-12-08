@@ -1001,3 +1001,79 @@ export function difficultyBand(def: CaseDefinition): { difficulty: string; share
   const inBand = !band || ((band.max === undefined || share <= band.max) && (band.min === undefined || share >= band.min));
   return { difficulty: def.meta.difficulty, share, band, inBand };
 }
+
+// ───────────────────────────────────────────── W41-D: near misses (P1 #2)
+// A fact the player holds that plausibly answers a deduction blank or a finale round, but is not accepted, reads as
+// "the game rejected the right answer". This report ranks, per fact blank and per round, the unaccepted facts,
+// evidence and conclusions closest in wording to what IS accepted (and to the round's own prompt and defence), and
+// those about the accused that share the accepted items' hour. It is a review aid, not a gate: a listed item is either
+// widened into `accept`, made a deliberate `decoys` entry, or recorded as reviewed (scripts/near-miss-reviewed.json).
+
+const STOP = new Set(('the a an and or of to in on at by for from with into onto that this these those was were is are be been ' +
+  'his her their its he she they him them it who what when where which not no nor but so than then there here has have had ' +
+  'did does do just only also all any each one two three before after over under about out up off down still never ever ' +
+  'show shows said says say told tell than very more most same own other again night morning evening').split(' '));
+const stem = (w: string) => w.replace(/(ings|ing|edly|ed|es|s|ly)$/, '');
+function tokens(t: string | undefined): Set<string> {
+  const out = new Set<string>();
+  for (const w of (t ?? '').toLowerCase().replace(/[’']/g, '').split(/[^a-z0-9:]+/)) {
+    if (w.length < 4 && !/^\d{2}:\d{2}$/.test(w)) continue;
+    if (STOP.has(w)) continue;
+    out.add(stem(w));
+  }
+  return out;
+}
+
+
+export interface NearMiss { slot: string; item: string; score: number; text: string; reviewed?: string }
+
+const enOf = (t: Text | undefined): string | undefined => (t === undefined ? undefined : typeof t === 'string' ? t : t.en);
+export function nearMisses(def: CaseDefinition, reviewed: Record<string, string> = {}, top = 3, min = 0.34): NearMiss[] {
+  const v2 = def.v2;
+  if (!v2) return [];
+  const facts = new Map(v2.facts.map((f) => [f.id, f] as const));
+  const ev = new Map(def.evidence.map((e) => [e.id, e] as const));
+  const ded = new Map(v2.deductions.map((d) => [d.id, d] as const));
+  const textOf = (id: string): string | undefined => enOf(facts.get(id)?.text) ?? (ev.get(id) ? `${enOf(ev.get(id)!.name)}. ${enOf(ev.get(id)!.description)}` : undefined) ?? enOf(ded.get(id)?.conclusion);
+  const timeOf = (id: string) => facts.get(id)?.time;
+  const aboutOf = (id: string) => facts.get(id)?.about ?? ev.get(id)?.relatedPeople ?? [];
+  const out: NearMiss[] = [];
+  const rank = (slot: string, accept: string[], extra: string[], pool: string[], accused?: string) => {
+    const want = new Set<string>();
+    for (const a of accept) for (const t of tokens(textOf(a))) want.add(t);
+    const ask = new Set<string>();
+    for (const e of extra) for (const t of tokens(e)) ask.add(t);
+    const hours = new Set(accept.map((a) => timeOf(a)?.slice(0, 2)).filter(Boolean));
+    const scored = pool.filter((id) => !accept.includes(id)).map((id) => {
+      const tk = tokens(textOf(id));
+      if (!tk.size) return { id, score: 0 };
+      let hit = 0;
+      for (const t of tk) if (want.has(t)) hit += 1; else if (ask.has(t)) hit += 0.6;
+      let score = hit / Math.sqrt(tk.size * Math.max(1, Math.min(want.size + ask.size, 12)));
+      if (accused && aboutOf(id).includes(accused)) score += 0.08;
+      if (hours.size && hours.has(timeOf(id)?.slice(0, 2))) score += 0.12;
+      return { id, score };
+    }).filter((x) => x.score >= min).sort((a, b) => b.score - a.score).slice(0, top);
+    for (const x of scored) {
+      const key = `${def.id}/${slot}/${x.id}`;
+      out.push({ slot, item: x.id, score: Math.round(x.score * 100) / 100, text: textOf(x.id) ?? '', reviewed: reviewed[key] });
+    }
+  };
+  const factIds = v2.facts.map((f) => f.id);
+  for (const d of v2.deductions) {
+    for (const b of d.blanks ?? []) {
+      if (b.type !== 'fact' && b.type !== 'evidence') continue;
+      const pool = b.type === 'fact' ? factIds : def.evidence.map((e) => e.id);
+      rank(`${d.id}.${b.id}`, b.accept, [(enOf(d.prompt) ?? '').replace(/\{[^}]+\}/g, ' '), enOf(b.label) ?? ''], pool);
+    }
+  }
+  const fin = v2.finale;
+  if (fin) {
+    const pool = [...factIds, ...def.evidence.map((e) => e.id), ...v2.deductions.map((d) => d.id)];
+    for (const r of fin.rounds) {
+      rank(r.id, [...r.accept, ...(r.decoys ?? [])].filter((x) => r.accept.includes(x)), [enOf(r.prompt) ?? '', enOf(r.defence) ?? ''], pool.filter((p) => !(r.decoys ?? []).includes(p) && !(r.pair?.accept ?? []).includes(p)), def.truth.killerId);
+      if (r.pair) rank(`${r.id}.pair`, r.pair.accept, [enOf(r.prompt) ?? '', enOf(r.defence) ?? '', enOf(r.pair.half) ?? ''], pool.filter((p) => !(r.decoys ?? []).includes(p) && !r.accept.includes(p)), def.truth.killerId);
+    }
+  }
+  return out;
+}

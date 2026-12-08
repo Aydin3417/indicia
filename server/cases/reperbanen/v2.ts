@@ -38,7 +38,7 @@ export const reperbanenV2Layer: CaseV2 = {
   finale: {
     intro: L(
       'The prosecutor gives you one hour with the accused and a lawyer, in the back room of the police station. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
-      'Savcı emniyetin arka odasında sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha gür konuşur.',
+      'Savcı emniyetin arka odasında sana sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha ağır basar.',
       'Die Staatsanwaltschaft gibt Ihnen eine Stunde mit der beschuldigten Person und ihrem Rechtsbeistand, im Hinterzimmer der Wache. Fünf Verteidigungen, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
     ),
     rounds: [
@@ -71,7 +71,7 @@ export const reperbanenV2Layer: CaseV2 = {
         id: 'r-rp-lie', kind: 'lie',
         defence: L('His card to Gdańsk was in my box on Friday morning, in his ink. He was alive on Thursday night, whatever you think of me.', 'Gdańsk kartı cuma sabahı kutumdaydı, kendi mürekkebiyle. Benim hakkımda ne düşünürseniz düşünün, perşembe gecesi yaşıyordu.', 'Seine Karte nach Gdańsk lag am Freitagmorgen in meinem Kasten, in seiner Tinte. Er lebte am Donnerstagabend noch, was immer Sie von mir halten.'),
         prompt: L('Show that Halvor never wrote that card.', 'O kartı Halvor’un hiç yazmadığını göster.', 'Zeigen Sie, dass Halvor diese Karte nie geschrieben hat.'),
-        accept: ['d-rp-reply', 'f-rp-nf4', 'f-rp-sindre-blunder', 'f-rp-jerzy-always'],
+        accept: ['d-rp-reply', 'f-rp-nf4', 'f-rp-sindre-blunder', 'f-rp-jerzy-always', 'f-rp-pad-plan'],
         assist: ['d-rp-reply'], refutes: ['s-rp-gunnar-box'],
         decoys: ['d-rp-call', 'f-rp-card-dated', 'f-rp-bodil-2200'],
         win: L('(He looks at the card for a long time.) I copied the line he’d underlined twice. I thought that meant it was the good one.', '(Karta uzun uzun bakar.) Altını iki kez çizdiği satırı kopyaladım. İyi hamle o demek sandım.', '(Er sieht lange auf die Karte.) Ich habe die Zeile abgeschrieben, die er doppelt unterstrichen hatte. Ich dachte, das heißt, sie ist die gute.'),
@@ -95,7 +95,7 @@ export const reperbanenV2Layer: CaseV2 = {
         id: 'r-rp-motive', kind: 'motive',
         defence: L('Why would I hurt Halvor? He taught me my sums. I carried his chess across this town for forty years.', 'Halvor’a neden zarar vereyim? Bana hesabı o öğretti. Kırk yıl satrancını bu şehrin bir ucundan öbürüne taşıdım.', 'Warum sollte ich Halvor etwas tun? Er hat mir das Rechnen beigebracht. Vierzig Jahre habe ich sein Schach durch diese Stadt getragen.'),
         prompt: L('Show what Halvor’s letter to Oslo would have cost him.', 'Halvor’un Oslo’ya mektubunun ona neye mal olacağını göster.', 'Zeigen Sie, was Halvors Brief nach Oslo ihn gekostet hätte.'),
-        accept: ['d-rp-why', 'f-rp-letter-tray', 'f-rp-envelopes'],
+        accept: ['d-rp-why', 'f-rp-letter-tray', 'f-rp-envelopes', 'f-rp-carbon', 'ev-rp-complaint', 'f-rp-gunnar-took'],
         assist: ['d-rp-why'], refutes: ['s-rp-gunnar-money'],
         decoys: ['d-rp-visitor', 'f-rp-caddy-short', 'f-rp-sindre-row'],
         win: L('(He takes a photograph out of his wallet and lays it square on the table: a woman at a window over a fjord.) She still knows the fjord.', '(Cüzdanından bir fotoğraf çıkarıp masaya düzgünce koyar: fiyorda bakan bir pencerenin önünde bir kadın.) Fiyordu hâlâ tanıyor.', '(Er nimmt ein Foto aus der Brieftasche und legt es gerade auf den Tisch: eine Frau an einem Fenster über einem Fjord.) Den Fjord erkennt sie noch.'),
@@ -108,7 +108,7 @@ export const reperbanenV2Layer: CaseV2 = {
       defence: L(
         '(He slides a sheet across the table.) Mrs Sand at number 9, your own statement, Detective. “Gunnar always stops at my gate for a word on Thursdays.” Twenty minutes with Bodil goes by like five.',
         '(Masanın üstünden bir kâğıt iter.) 9 numaradan Sand Hanım, sizin kendi ifade tutanağınız, Komiser. “Gunnar perşembeleri hep kapımda durup iki laf eder.” Bodil’le yirmi dakika beş dakika gibi geçer.',
-        '(Er schiebt ein Blatt über den Tisch.) Frau Sand aus Nummer 9, Ihre eigene Aussage. „Gunnar von der Post hält donnerstags immer an meinem Tor für ein paar Worte.“ Zwanzig Minuten mit Bodil vergehen wie fünf.',
+        '(Er schiebt ein Blatt über den Tisch.) Frau Sands eigene Aussage, Nummer 9: „Gunnar von der Post hält donnerstags immer an meinem Tor für ein paar Worte.“ Zwanzig Minuten mit Bodil vergehen wie fünf.',
       ),
       exhibit: L('Statement, Bodil Sand: “Gunnar from the post always stops at my gate for a word on Thursdays.”', 'İfade, Bodil Sand: “Postaneden Gunnar perşembeleri hep kapımda durup iki laf eder.”', 'Aussage Bodil Sand: „Gunnar von der Post hält donnerstags immer an meinem Tor für ein paar Worte.“'),
       // PLAYTEST_V13: the confirmed "Twenty minutes at number 14" answers it too: its title says where the bike stood
@@ -163,7 +163,7 @@ export const reperbanenV2Layer: CaseV2 = {
       title: L('Two offers after dark', 'Akşam gelen iki teklif', 'Zwei Angebote nach Einbruch der Dunkelheit'),
       text: L(
         'At 20:30 the trace lab rings: they can work on the stove rail through the night if you sign for it now. At 21:10 the postmaster rings the desk himself. “I empty the box at half past seven, Detective. Walk the round with me in the morning, if it helps. Halvor would have liked it done properly.”',
-        'Saat 20:30’da iz laboratuvarı arıyor: şimdi imzalarsan soba korkuluğu üzerinde gece boyunca çalışabilirlermiş. 21:10’da postane müdürü nöbet masasını bizzat arıyor. “Kutuyu yedi buçukta boşaltırım, Komiser. İşinize yarayacaksa sabah dağıtımda benimle yürüyün. Halvor her şeyin usulüyle yapılmasını isterdi.”',
+        'Saat 20:30’da iz laboratuvarı arıyor: şimdi imzalarsan soba korkuluğu üzerinde gece boyunca çalışabilirlermiş. 21:10’da postane müdürü nöbet masasını bizzat arıyor. “Kutuyu yedi buçukta boşaltırım, Komiser. İşinize yarayacaksa sabah dağıtıma benimle çıkın. Halvor her şeyin usulüyle yapılmasını isterdi.”',
         'Um 20:30 Uhr ruft das Spurenlabor an: Sie können die Nacht über an der Ofenstange arbeiten, wenn Sie jetzt unterschreiben. Um 21:10 Uhr ruft der Postmeister selbst auf der Wache an. „Ich leere den Kasten um halb acht. Gehen Sie morgen früh die Runde mit mir, wenn es hilft. Halvor hätte gewollt, dass es ordentlich gemacht wird.“',
       ),
       choice: {
@@ -179,7 +179,7 @@ export const reperbanenV2Layer: CaseV2 = {
             lab: 'a-rp-fender',
           },
           {
-            id: 'fk-rp-round', label: L('Walk the round with the postmaster', 'Dağıtımda müdürle yürü', 'Die Runde mit dem Postmeister gehen'), minutes: 120,
+            id: 'fk-rp-round', label: L('Walk the round with the postmaster', 'Müdürle dağıtıma çık', 'Die Runde mit dem Postmeister gehen'), minutes: 120,
             text: L(
               'At half past seven you meet him at the red box and walk up Reperbanen beside his bike, door by door, while the lane comes out to talk to him. You start the day two hours late.',
               'Yedi buçukta onu kırmızı kutunun başında bulur, Reperbanen’i kapı kapı onun bisikletinin yanında yürürsün; sokak onunla konuşmak için kapılara çıkar. Güne iki saat geç başlarsın.',

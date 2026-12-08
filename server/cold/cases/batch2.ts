@@ -163,7 +163,7 @@ export const twoSeater: ColdCase = {
   },
   explanation: B(
     'Her car has two seats and no back seat. Four people did not ride in it to Lindby and back, so the friends’ story was agreed, not lived. Who really had the red car between nine and one is now an open question.',
-    'Arabası iki kişilik, arka koltuğu yok. Dört kişi onunla Lindby’ye gidip dönemez; arkadaşların anlattığı şey yaşanmış değil, sonradan kararlaştırılmış. Kırmızı arabanın dokuzla bir arasında gerçekte kimde olduğu artık açık bir soru.',
+    'Arabası iki kişilik, arka koltuğu yok. Dört kişi onunla Lindby’ye gidip dönemez; arkadaşlarının anlattığı şey yaşanmış değil, sonradan kararlaştırılmış. Kırmızı arabanın dokuzla bir arasında gerçekte kimde olduğu artık açık bir soru.',
     'Ihr Auto hat zwei Sitze und keine Rückbank. Vier Leute sind darin nicht nach Lindby und zurück gefahren; die Geschichte der Freunde wurde abgesprochen, nicht erlebt. Wer das rote Auto zwischen neun und eins wirklich hatte, ist jetzt eine offene Frage.',
   ),
 };

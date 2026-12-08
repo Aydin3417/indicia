@@ -21,10 +21,10 @@ export const deductions: DeductionDef[] = [
       {
         id: 'how', type: 'choice', label: L('how it started', 'nasıl başladı', 'wie sie anlief'),
         options: [
-          { id: 'o-hand', text: L('was started by hand, outside the door', 'kapının dışından, elle başlatıldı', 'wurde vor der Tür von Hand gestartet') },
-          { id: 'o-timer', text: L('ran on its nightly timer', 'gece zamanlayıcısıyla çalıştı', 'lief über die nächtliche Zeitschaltung') },
-          { id: 'o-inside', text: L('was started from inside by mistake', 'içeriden, yanlışlıkla başlatıldı', 'wurde versehentlich von innen gestartet') },
-          { id: 'o-fault', text: L('came from a fault in the panel', 'paneldeki bir arızadan çıktı', 'kam von einem Defekt im Pult') },
+          { id: 'o-hand', text: L('was set off on purpose, by someone outside', 'dışarıdaki biri tarafından bile bile salındı', 'wurde absichtlich ausgelöst, von jemandem draußen') },
+          { id: 'o-timer', text: L('was the usual nightly cycle', 'her geceki olağan döngüydü', 'war der übliche nächtliche Durchlauf') },
+          { id: 'o-inside', text: L('was a slip by the one trapped inside', 'içerde kalan kişinin kendi hatasıydı', 'war ein Versehen der Person, die drinnen war') },
+          { id: 'o-fault', text: L('was an equipment fault', 'bir cihaz arızasıydı', 'war ein Gerätedefekt') },
         ],
         accept: ['o-hand'],
       },

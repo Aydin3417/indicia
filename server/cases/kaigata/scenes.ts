@@ -51,7 +51,7 @@ export const scenes: SceneDef[] = [
         details: [
           { id: 'dt-lr-pillbox', label: L('Inside pocket', 'İç cep', 'Innentasche'), text: L('A plastic pill box with the days of the week. TUE is open and empty. WED still holds one small yellow tablet.', 'Üstünde haftanın günleri yazan plastik bir ilaç kutusu. SAL gözü açık ve boş. ÇAR gözünde hâlâ küçük, sarı bir hap duruyor.', 'Eine Tablettendose aus Plastik mit den Wochentagen. DI ist offen und leer. Im MI liegt noch eine kleine gelbe Tablette.'), x: 0.3, y: 0.36, facts: ['f-lr-pillbox'] },
           { id: 'dt-lr-leaflet', label: L('Folded paper', 'Katlanmış kâğıt', 'Gefaltetes Papier'), text: L('The leaflet from the box, worn soft at the folds. One paragraph is underlined in biro: “Signs of too much: feeling sick, a very slow pulse, seeing things yellow.”', 'Kutudan çıkan prospektüs; katlarından yumuşamış. Bir paragrafın altı tükenmez kalemle çizilmiş: “Fazlasının belirtileri: bulantı, çok yavaş nabız, her şeyi sarı görmek.”', 'Der Beipackzettel aus der Schachtel, an den Falzen weich gegriffen. Ein Absatz ist mit Kuli unterstrichen: „Anzeichen einer Überdosierung: Übelkeit, sehr langsamer Puls, Gelbsehen.“'), x: 0.62, y: 0.3, facts: ['f-lr-leaflet'] },
-          { id: 'dt-lr-wallet', label: L('The wallet', 'Cüzdan', 'Die Brieftasche'), text: L('Behind the bank card, a slip in Peder’s small capitals: “K.B. — 30 000 — by 1 November.”', 'Banka kartının arkasında, Peder’in küçük büyük harfleriyle bir kâğıt: “K.B. — 30 000 — 1 Kasım’a kadar.”', 'Hinter der Bankkarte ein Zettel in Peders kleinen Druckbuchstaben: „K.B. – 30 000 – bis 1. November.“'), x: 0.5, y: 0.74, facts: ['f-lr-iou'] },
+          { id: 'dt-lr-wallet', label: L('The wallet', 'Cüzdan', 'Die Brieftasche'), text: L('Behind the bank card, a slip in Peder’s small capitals: “K.B. — 30 000 — by 1 November.”', 'Banka kartının arkasında, Peder’in küçük büyük harfleriyle bir kâğıt: “K.B. — 30 000 — 1 Kasım’a kadar.”', 'Hinter der Bankkarte ein Zettel in Peders kleinen Druckbuchstaben: „K.B. – 30 000 – bis 1. November.“'), x: 0.5, y: 0.58, facts: ['f-lr-iou'] },
         ],
       },
       {
@@ -84,7 +84,7 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-lr-talkback', label: L('The taped key', 'Bantlı düğme', 'Die beklebte Taste'), text: L('TALKBACK, held down with yellow tape. On the tape in felt-tip: “O.L. — back in 2”.', 'KONUŞMA düğmesi, sarı bir bantla bastırılmış. Bandın üstünde keçeli kalemle: “O.L. — 2 dk’ya dönerim”.', 'SPRECHTASTE, mit gelbem Klebeband festgeklebt. Auf dem Band in Filzstift: „O.L. – in 2 Min. zurück“.'), x: 0.8, y: 0.44, facts: ['f-lr-talkback'] },
+          { id: 'dt-lr-talkback', label: L('The taped key', 'Bantlı düğme', 'Die beklebte Taste'), text: L('TALKBACK, held down with yellow tape. On the tape in felt-tip: “O.L. — back in 2”.', 'KONUŞMA düğmesi, sarı bir bantla bastırılmış. Bandın üstünde keçeli kalemle: “O.L. — 2 dk’ya dönerim”.', 'SPRECHTASTE, mit gelbem Klebeband festgeklebt. Auf dem Band in Filzstift: „O.L. – in 2 Min. zurück“.'), x: 0.66, y: 0.44, facts: ['f-lr-talkback'] },
         ],
       },
       {
@@ -123,7 +123,7 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-lr-view', label: L('From the back door', 'Arka kapıdan', 'Von der Hintertür'), text: L('You stand at the door to the back corridor and the fire stairs. From here the glass shows only the ceiling of the studio.', 'Arka koridora ve yangın merdivenine açılan kapının önünde duruyorsun. Buradan cam yalnızca stüdyonun tavanını gösteriyor.', 'Sie stehen an der Tür zum hinteren Flur und zur Feuertreppe. Von hier zeigt die Scheibe nur die Decke des Studios.'), x: 0.8, y: 0.6, facts: ['f-lr-desk-view'] },
+          { id: 'dt-lr-view', label: L('From the back door', 'Arka kapıdan', 'Von der Hintertür'), text: L('You stand at the door to the back corridor and the fire stairs. From here the glass shows only the ceiling of the studio.', 'Arka koridora ve yangın merdivenine açılan kapının önünde duruyorsun. Buradan cam yalnızca stüdyonun tavanını gösteriyor.', 'Sie stehen an der Tür zum hinteren Flur und zur Feuertreppe. Von hier zeigt die Scheibe nur die Decke des Studios.'), x: 0.77, y: 0.16, facts: ['f-lr-desk-view'] },
         ],
       },
     ],
@@ -142,7 +142,7 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-lr-pad', label: L('The pad', 'Bloknot', 'Der Block'), text: L('A note in a woman’s quick hand, the pen pressed hard.', 'Bir kadının hızlı el yazısıyla, kalemi sertçe bastırarak yazılmış bir not.', 'Eine Notiz in schneller Frauenschrift, der Stift fest aufgedrückt.'), x: 0.7, y: 0.6, facts: ['f-lr-pad-note'] },
+          { id: 'dt-lr-pad', label: L('The pad', 'Bloknot', 'Der Block'), text: L('A note in a woman’s quick hand, the pen pressed hard.', 'Bir kadının hızlı el yazısıyla, kalemi sertçe bastırarak yazılmış bir not.', 'Eine Notiz in schneller Frauenschrift, der Stift fest aufgedrückt.'), x: 0.54, y: 0.36, facts: ['f-lr-pad-note'] },
         ],
       },
       {
@@ -202,7 +202,7 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-lr-betting', label: L('The drawer', 'Çekmece', 'Die Schublade'), text: L('A month of trotting-track slips held with a rubber band, every one a loser.', 'Lastikle tutturulmuş bir aylık koşu pisti kuponu; hepsi kaybetmiş.', 'Die Wettscheine eines Monats von der Trabrennbahn, mit einem Gummiband zusammengehalten, jeder einzelne ein Verlust.'), x: 0.7, y: 0.7, facts: ['f-lr-betting'] },
+          { id: 'dt-lr-betting', label: L('The drawer', 'Çekmece', 'Die Schublade'), text: L('A month of trotting-track slips held with a rubber band, every one a loser.', 'Lastikle tutturulmuş bir aylık koşu pisti kuponu; hepsi kaybetmiş.', 'Die Wettscheine eines Monats von der Trabrennbahn, mit einem Gummiband zusammengehalten, jeder einzelne ein Verlust.'), x: 0.53, y: 0.34, facts: ['f-lr-betting'] },
         ],
       },
       {
@@ -323,8 +323,8 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-lr-jar', label: L('The jar', 'Kavanoz', 'Das Glas'), text: L('Heather honey, Torget Helsekost, the price sticker still on. A third has gone, two spoonfuls at a time.', 'Funda balı, Torget Helsekost; fiyat etiketi hâlâ üstünde. Üçte biri bitmiş, ikişer kaşık.', 'Heidehonig, Torget Helsekost, das Preisschild klebt noch. Ein Drittel ist weg, immer zwei Löffel auf einmal.'), x: 0.42, y: 0.5, facts: ['f-lr-jar-new'] },
-          { id: 'dt-lr-tag', label: L('The label', 'Etiket', 'Der Anhänger'), text: L('A brown luggage label on string, a man’s heavy capitals: “For the voice. — T.”', 'İpe bağlı kahverengi bir bagaj etiketi; bir erkeğin kalın büyük harfleri: “Ses için. — T.”', 'Ein brauner Kofferanhänger an einer Schnur, schwere Großbuchstaben einer Männerhand: „Für die Stimme. – T.“'), x: 0.7, y: 0.3, facts: ['f-lr-tag'] },
+          { id: 'dt-lr-jar', label: L('The jar', 'Kavanoz', 'Das Glas'), text: L('Heather honey, Torget Helsekost, the price sticker still on. A third has gone, two spoonfuls at a time.', 'Funda balı, Torget Helsekost; fiyat etiketi hâlâ üstünde. Üçte biri bitmiş, ikişer kaşık.', 'Heidehonig, Torget Helsekost, das Preisschild klebt noch. Ein Drittel ist weg, immer zwei Löffel auf einmal.'), x: 0.42, y: 0.31, facts: ['f-lr-jar-new'] },
+          { id: 'dt-lr-tag', label: L('The label', 'Etiket', 'Der Anhänger'), text: L('A brown luggage label on string, a man’s heavy capitals: “For the voice. — T.”', 'İpe bağlı kahverengi bir bagaj etiketi; bir erkeğin kalın büyük harfleri: “Ses için. — T.”', 'Ein brauner Kofferanhänger an einer Schnur, schwere Großbuchstaben einer Männerhand: „Für die Stimme. – T.“'), x: 0.56, y: 0.3, facts: ['f-lr-tag'] },
         ],
       },
       {
@@ -338,7 +338,7 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-lr-radio', label: L('The radio', 'Radyo', 'Das Radio'), text: L('Tuned to Radio Hallstedt. The volume wheel is turned as far as it will go.', 'Radio Hallstedt’e ayarlı. Ses düğmesi gidebildiği yere kadar çevrilmiş.', 'Auf Radio Hallstedt eingestellt. Das Lautstärkerad ist bis zum Anschlag aufgedreht.'), x: 0.8, y: 0.4, facts: ['f-lr-radio-tuned'] },
+          { id: 'dt-lr-radio', label: L('The radio', 'Radyo', 'Das Radio'), text: L('Tuned to Radio Hallstedt. The volume wheel is turned as far as it will go.', 'Radio Hallstedt’e ayarlı. Ses düğmesi gidebildiği yere kadar çevrilmiş.', 'Auf Radio Hallstedt eingestellt. Das Lautstärkerad ist bis zum Anschlag aufgedreht.'), x: 0.66, y: 0.4, facts: ['f-lr-radio-tuned'] },
         ],
       },
       {

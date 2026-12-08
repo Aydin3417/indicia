@@ -103,7 +103,7 @@ export const briefing: CaseDefinition['briefing'] = {
   objectives: [
     L('Find out how Halvor Tangen came to be on the floor of his study.', 'Halvor Tangen’in çalışma odasında neden yerde yattığını bul.', 'Klären Sie, wie Halvor Tangen auf den Boden seines Arbeitszimmers kam.'),
     L('Find out when he died: Thursday morning, or Thursday night.', 'Ne zaman öldüğünü bul: perşembe sabahı mı, perşembe gecesi mi?', 'Klären Sie, wann er starb: am Donnerstagmorgen oder am Donnerstagabend.'),
-    L('If somebody killed him: who, how and why. Prove it before the coroner signs on Saturday.', 'Biri öldürdüyse: kim, nasıl ve neden? Adli tıp cumartesi imzalamadan kanıtla.', 'Falls ihn jemand getötet hat: wer, wie und warum. Beweisen Sie es, bevor die Leichenschau am Samstag abzeichnet.'),
+    L('If somebody killed him: who, how and why. Prove it before the coroner signs on Saturday.', 'Biri öldürdüyse: kim, nasıl ve neden? Adli tıp cumartesi imzalamadan kanıtla.', 'Falls ihn jemand getötet hat: wer, wie und warum. Beweisen Sie es, bevor die Rechtsmedizin am Samstag den Totenschein unterschreibt.'),
   ],
   startingEvidence: ['ev-rp-incident', 'ev-rp-doctor', 'ev-rp-bodil', 'ev-rp-ingrid1'],
   startingStatements: ['s-rp-ingrid-found'],
