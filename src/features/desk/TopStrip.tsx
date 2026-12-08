@@ -117,7 +117,9 @@ export function TopStrip({ view }: { view: InvestigationView }) {
   const faceOff = fit.faceOff;
   const labShort = fit.labShort && canShort;
   // W39-A: the folded strip's row is 34 pt; its three chips reach 44 to the finger (5 pt into the strip's own padding)
-  const rowSlop = collapsed ? { top: 5, bottom: 5 } : undefined;
+  // W39-A gave the folded row's chips 5 pt of hit slop up and down; W40-A: as padding (taken back by a negative margin)
+  // on a see-through pressable round each chip, so the web, which ignores hitSlop, has the 44 pt target too
+  const hit = collapsed ? s.hitFolded : null;
   const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : fmtMinutesCompact(t, clock.remainingToday);
 
   const nowMin = toMinutes(clock.timeLabel);
@@ -131,13 +133,13 @@ export function TopStrip({ view }: { view: InvestigationView }) {
       <View style={[s.row, { height: collapsed ? 34 : 44 }]}>
         <Pressable
           onPress={onClock}
-          style={({ pressed }) => [s.clock, dayOver && s.clockOver, late && s.clockLate, { opacity: pressed ? 0.8 : 1 }]}
+          style={({ pressed }) => [s.clockHit, hit, { opacity: pressed ? 0.8 : 1 }]}
           accessibilityRole="button"
           // W38-S: the red last hour is said as well as shown
           accessibilityLabel={`${late ? `${t('w27b.strip.lastHour')}. ` : ''}${t('desk.strip.a11yClock', { d: clock.day, n: clock.days, time: clock.timeLabel, left: fmtMinutes(t, clock.remainingToday) })}`}
           testID="strip-clock"
-          hitSlop={rowSlop}
         >
+          <View style={[s.clock, dayOver && s.clockOver, late && s.clockLate]}>
           {collapsed || faceOff ? null : <ClockFace minutes={nowMin} size={30} arc={{ from: toMinutes(clock.dayStart), to: toMinutes(clock.dayStart) + dayMinutes }} />}
           <View>
             {collapsed ? null : <Text style={s.day} numberOfLines={1}>{t('desk.strip.day', { d: clock.day, n: clock.days })}</Text>}
@@ -160,18 +162,19 @@ export function TopStrip({ view }: { view: InvestigationView }) {
               {t('desk.strip.spent', { time: fmtMinutes(t, spent.cost) })}
             </Animated.Text>
           ) : null}
+          </View>
         </Pressable>
 
         {collapsed ? null : <StarChip view={view} open={starOpen || teachStar} onToggle={teachStar ? learnStar : () => { tap(); setStarOpen((o) => !o); }} />}
 
         <Pressable
           onPress={() => { tap(); router.navigate(`${base}?focus=lab&at=${Date.now()}`); }}
-          style={({ pressed }) => [s.lab, lab.ready > 0 && s.labReady, { opacity: pressed ? 0.8 : 1 }]}
+          style={({ pressed }) => [hit, { opacity: pressed ? 0.8 : 1 }]}
           accessibilityRole="button"
           accessibilityLabel={t('desk.strip.a11yLab', { running: lab.running, slots: lab.slots, ready: lab.ready })}
           testID="strip-lab"
-          hitSlop={rowSlop}
         >
+          <View style={[s.lab, lab.ready > 0 && s.labReady]}>
           <Canister fill={lab.ready > 0 ? 1 : lab.slots ? lab.running / lab.slots : 0} ready={lab.ready > 0} small={collapsed} />
           <Text
             style={[s.labText, lab.ready > 0 && { color: M.brassHi }]}
@@ -182,17 +185,17 @@ export function TopStrip({ view }: { view: InvestigationView }) {
               : nextLab ? countdown(nextLab.minutesLeft)
               : `${lab.running}/${lab.slots}`}
           </Text>
+          </View>
         </Pressable>
 
         <Pressable
           onPress={() => { tap(); router.push(`${base}/finale`); }}
-          style={({ pressed }) => [s.gavel, waiting && s.gavelHot, { opacity: pressed ? 0.8 : 1 }]}
+          style={({ pressed }) => [hit, { opacity: pressed ? 0.8 : 1 }]}
           accessibilityRole="button"
           accessibilityLabel={t('desk.strip.a11yFinale')}
           testID="strip-finale"
-          hitSlop={rowSlop}
         >
-          <Door hot={waiting} small={collapsed} />
+          <View style={[s.gavel, waiting && s.gavelHot]}><Door hot={waiting} small={collapsed} /></View>
         </Pressable>
       </View>
       {/* W30-G: the first-time explainer is part of the strip: it opens the strip's height smoothly and pushes the page
@@ -354,6 +357,8 @@ const s = StyleSheet.create({
   rail: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, borderTopWidth: 1, borderTopColor: M.brassHi, backgroundColor: M.brassLo, opacity: 0.9 },
   drop: { position: 'absolute', top: '100%', left: space.md, right: space.md, zIndex: 30, elevation: 30 },
   row: { flexDirection: 'row', alignItems: 'stretch', gap: 6, maxWidth: 760, width: '100%', alignSelf: 'center' },
+  clockHit: { flex: 1, minWidth: 0 },
+  hitFolded: { paddingVertical: 5, marginVertical: -5 },
   clock: {
     flex: 1, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 7,
     borderWidth: 1, borderColor: '#3A2E24', borderRadius: radius.md, backgroundColor: M.bakeliteHi, minWidth: 0,
@@ -386,11 +391,11 @@ const s = StyleSheet.create({
   gotItText: { fontFamily: font.sansMedium, fontSize: 12, color: color.text },
   lab: {
     flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 7, borderWidth: 1, borderColor: '#3A2E24',
-    borderRadius: radius.md, backgroundColor: M.bakeliteHi, minWidth: 48, justifyContent: 'center',
+    borderRadius: radius.md, backgroundColor: M.bakeliteHi, minWidth: 48, justifyContent: 'center', flex: 1,
   },
   labReady: { borderColor: M.brassHi, backgroundColor: '#3A2C17' },
   labText: { fontFamily: font.monoMedium, fontSize: 12, color: '#CFC3AE' },
-  gavel: { width: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#3A2E24', borderRadius: radius.md, backgroundColor: M.bakeliteHi },
+  gavel: { flex: 1, width: 44, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: '#3A2E24', borderRadius: radius.md, backgroundColor: M.bakeliteHi },
   gavelHot: { backgroundColor: color.burgundyDeep, borderColor: color.burgundyBright },
   star: { fontFamily: font.sans, fontSize: 12.5, lineHeight: 17, color: color.amber, marginTop: 6, maxWidth: 760, width: '100%', alignSelf: 'center' },
   // the tapped-open line on its own: a small card of the strip's colour, so the page under it does not show through

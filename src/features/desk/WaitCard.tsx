@@ -2,6 +2,7 @@
 // Waiting costs exactly the minutes waited (POST /v2/wait); the server lists what can be waited for in clock.waits.
 // W27-B: the options are a row of clock faces, each showing the stretch of time it would spend (a wedge on the dial
 // from now), instead of a stack of centred ghost buttons.
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { InvestigationView } from '../../../shared/api';
 import { Section, T } from '../../components/ui';
@@ -9,11 +10,12 @@ import { fmtMinutes, useT } from '../../i18n';
 import { haptic } from '../../feel';
 import { color, font, space } from '../../theme/tokens';
 import { useAction } from './useAction';
+import { useWidestWord } from '../../components/FitText';
+import { columnsFor } from '../a11y/words';
 import { ClockFace, M, toMinutes } from './materials';
 
 export function WaitCard({ view, compact }: { view: InvestigationView; compact?: boolean }) {
   const t = useT();
-  const { run, pending } = useAction();
   const w = view.clock.waits;
   const lead = view.mode !== 'coop' || !!view.room?.isHost;
   if (!w || !lead || view.phase !== 'investigating') return null;
@@ -29,7 +31,30 @@ export function WaitCard({ view, compact }: { view: InvestigationView; compact?:
   const now = toMinutes(view.clock.timeLabel);
   return (
     <Section title={t('w27b.wait.title')}>
-      <View style={s.grid}>
+      <WaitFaces options={options} now={now} />
+      <T v="small" style={{ marginTop: space.sm, marginBottom: space.lg, color: color.textFaint }}>{t('desk.wait.note')}</T>
+    </Section>
+  );
+}
+
+/** a face's padding, dial, gap and border beside its words */
+const FACE_INSET = 8 + 38 + 8 + 8 + 2;
+
+/**
+ * W40-A: two faces a row; at large text, when a word of a label would no longer fit beside the dial ("Laborbefu…",
+ * "1 Std. 20…") the faces take a row each, and the label and time wrap instead of being cut.
+ */
+function WaitFaces({ options, now }: { options: { key: string; label: string; minutes: number; body: { minutes?: number; until?: string } }[]; now: number }) {
+  const t = useT();
+  const { run, pending } = useAction();
+  const [gridW, setGridW] = useState(0);
+  const labels = useWidestWord(options.map((o) => o.label), s.label);
+  const times = useWidestWord(options.map((o) => fmtMinutes(t, o.minutes)), s.time);
+  const cols = columnsFor(gridW, Math.max(labels.widest, times.widest), [2, 1], FACE_INSET + space.sm / 2);
+  return (
+      <View style={s.grid} onLayout={(e) => setGridW(e.nativeEvent.layout.width)}>
+        {labels.probe}
+        {times.probe}
         {options.map((o) => {
           const busy = pending === `wait:${o.key}`;
           const fixed = !!o.body.minutes;
@@ -40,20 +65,18 @@ export function WaitCard({ view, compact }: { view: InvestigationView; compact?:
               disabled={!!pending}
               accessibilityRole="button"
               accessibilityLabel={fixed ? o.label : `${o.label} · ${fmtMinutes(t, o.minutes)}`}
-              style={({ pressed }) => [s.face, pressed && { transform: [{ scale: 0.97 }] }, busy && { opacity: 0.6 }]}
+              style={({ pressed }) => [s.face, cols === 1 && { width: '100%' }, pressed && { transform: [{ scale: 0.97 }] }, busy && { opacity: 0.6 }]}
               testID={`wait-${o.key}`}
             >
               <ClockFace minutes={now} size={38} arc={{ from: now, to: now + o.minutes }} />
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={s.label} numberOfLines={3}>{busy ? '…' : o.label}</Text>
-                {fixed ? null : <Text style={s.time} numberOfLines={1}>{fmtMinutes(t, o.minutes)}</Text>}
+                <Text style={s.label}>{busy ? '…' : o.label}</Text>
+                {fixed ? null : <Text style={s.time}>{fmtMinutes(t, o.minutes)}</Text>}
               </View>
             </Pressable>
           );
         })}
       </View>
-      <T v="small" style={{ marginTop: space.sm, marginBottom: space.lg, color: color.textFaint }}>{t('desk.wait.note')}</T>
-    </Section>
   );
 }
 

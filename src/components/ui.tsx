@@ -399,7 +399,8 @@ const s = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, minHeight: 48,
     paddingHorizontal: space.lg, borderRadius: radius.md, borderWidth: 1,
   },
-  buttonCompact: { minHeight: 36, paddingHorizontal: space.md },
+  // W40-A: a compact button is still a 44 pt target (was 36: "Search" on the map measured 37 even at large text)
+  buttonCompact: { minHeight: 44, paddingHorizontal: space.md },
   buttonText: { fontFamily: font.sansMedium, fontSize: 15, letterSpacing: 0.2, textAlign: 'center', flexShrink: 1 },
   buttonCount: {
     position: 'absolute', top: -7, right: -9, minWidth: 15, height: 15, borderRadius: 8, paddingHorizontal: 3,

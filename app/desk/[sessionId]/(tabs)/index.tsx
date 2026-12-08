@@ -179,7 +179,8 @@ function Where({ view, t }: { view: InvestigationView; t: Translate }) {
     <View style={{ marginTop: space.lg }} testID="map-where">
       <View style={s.whereRow}>
         <Icon name="pin" size={20} tint={color.burgundyBright} />
-        <T v="title" style={{ flex: 1 }} numberOfLines={1}>{view.map.currentName}</T>
+        {/* W40-A: a long place name takes a second line ("Das Stegtor und de…" at large text) */}
+        <T v="title" style={{ flex: 1 }}>{view.map.currentName}</T>
       </View>
       {view.map.current ? null : <T v="small" style={{ marginTop: 2 }}>{t('desk.map.atStation')}</T>}
     </View>
@@ -266,7 +267,7 @@ function Places({ view, t, onCardY }: { view: InvestigationView; t: Translate; o
                   </Pressable>
                   <View style={s.hereBody}>
                     <View style={{ flex: 1, minWidth: 0 }}>
-                      <Text style={s.cardTitle} numberOfLines={1}>{p.name}</Text>
+                      <Text style={s.cardTitle}>{p.name}</Text>
                       <Text style={s.cardSummary} numberOfLines={2}>{p.summary}</Text>
                       {view.team ? <TeamMarks marks={p.team} privatePlace={p.private} kind="place" /> : null}
                     </View>
@@ -289,16 +290,18 @@ function Places({ view, t, onCardY }: { view: InvestigationView; t: Translate; o
                     </View>
                   ) : null}
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={s.cardTitle} numberOfLines={2}>{p.name}</Text>
+                    <Text style={s.cardTitle}>{p.name}</Text>
                     <Text style={s.cardSummary} numberOfLines={plate ? 2 : 3}>{p.summary}</Text>
                     {view.team ? <TeamMarks marks={p.team} privatePlace={p.private} kind="place" /> : null}
                   </View>
                 </View>
-                <View style={[s.rowBetween, { marginTop: space.sm }]}>
-                  <Text style={[s.pencilNote, !p.zonesLeft && { color: M.graphite, opacity: 0.7 }]} numberOfLines={1}>
+                {/* W40-A: the pencilled "4 unexamined" keeps its words; when it and the button do not fit one line
+                    (large text, "3 nicht untersucht" beside "HINFAHREN · 40 MIN.") the button moves under it */}
+                <View style={[s.rowBetween, s.rowWrap, { marginTop: space.sm }]}>
+                  <Text style={[s.pencilNote, !p.zonesLeft && { color: M.graphite, opacity: 0.7 }]}>
                     {p.hasScene ? (badge ?? '') : t('desk.map.noScene')}
                   </Text>
-                  {action}
+                  <View style={s.pushRight}>{action}</View>
                 </View>
               </Slip>
             </View>
@@ -316,7 +319,7 @@ function Around({ view, t }: { view: InvestigationView; t: Translate }) {
   const { run, pending } = useAction();
   const people = (id?: string) => router.navigate(`/desk/${view.sessionId}/people${id ? `?focus=${id}` : ''}` as never);
   return (
-    <Section title={t('desk.map.around')} right={<Pressable onPress={() => people()} hitSlop={8} accessibilityRole="button"><T v="small" style={{ color: color.textDim }}>{t('desk.map.allPeople')}</T></Pressable>}>
+    <Section title={t('desk.map.around')} right={<Pressable onPress={() => people()} hitSlop={8} accessibilityRole="button" style={s.headLink}><T v="small" style={{ color: color.textDim }}>{t('desk.map.allPeople')}</T></Pressable>}>
       <View style={s.aroundGrid}>
         {view.suspects.map((p) => {
           const a = availabilityLine(t, p, view.clock);
@@ -340,8 +343,8 @@ function Around({ view, t }: { view: InvestigationView; t: Translate }) {
                 <FaceCrop id={p.id} size={34} stage={p.composure} initials={p.initials} tone={p.portraitTone} ring={a.now ? color.greenBright : undefined} />
                 <Text style={s.aroundName} numberOfLines={2}>{p.name.split(' ')[0]}</Text>
               </View>
-              <Text style={[s.aroundWhen, a.now && { color: '#3E5A40' }]} numberOfLines={2}>{a.text}</Text>
-              {cta ? <Text style={s.aroundCta} numberOfLines={2}>{cta}</Text> : null}
+              <Text style={[s.aroundWhen, a.now && { color: '#3E5A40' }]}>{a.text}</Text>
+              {cta ? <Text style={s.aroundCta}>{cta}</Text> : null}
             </Pressable>
           );
         })}
@@ -393,7 +396,7 @@ function LabBench({ view, t }: { view: InvestigationView; t: Translate }) {
                       <Stopwatch size={26} frac={frac} />
                       <View style={{ flex: 1, minWidth: 0 }}>
                         <Text style={s.countdown}>{fmtMinutes(t, job.minutesLeft)}</Text>
-                        <Text style={s.requestAt} numberOfLines={1}>{t('desk.lab.readyAt', { at: fmtGameTime(t, job.readyAt, clock.day) })}</Text>
+                        <Text style={s.requestAt}>{t('desk.lab.readyAt', { at: fmtGameTime(t, job.readyAt, clock.day) })}</Text>
                       </View>
                     </View>
                   </Slip>
@@ -596,6 +599,10 @@ const s = StyleSheet.create({
   thumbPrint: { borderWidth: 3, borderColor: '#F6F2E8', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 2, shadowOffset: { width: 0, height: 1 }, transform: [{ rotate: '-1.5deg' }] },
   placeRow: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start', marginTop: 4 },
   rowBetween: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md },
+  rowWrap: { flexWrap: 'wrap', rowGap: space.xs },
+  pushRight: { marginLeft: 'auto' },
+  // W40-A: the section's "All" link: a 44 pt target (hitSlop does nothing on the web), the word where it was
+  headLink: { minHeight: 44, minWidth: 44, marginVertical: -12, alignItems: 'flex-end', justifyContent: 'center' },
   aroundGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm },
   aroundItem: {
     width: '48.5%', padding: space.sm, gap: 4, borderRadius: 2, backgroundColor: '#D9C79F',

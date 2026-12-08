@@ -158,12 +158,23 @@ export function DividerTab({ name, index, on, onPress, a11y, top = 0 }: {
   );
 }
 
-/** a word written in pencil that can be chosen: the chosen one is ringed in ink */
+/**
+ * a word written in pencil that can be chosen: the chosen one is ringed in ink. W40-A: the pressable box is 44×44 on
+ * every platform (it was 34 tall with hit slop, which the web ignores): 5 pt more above and below and, for a short word
+ * ("All"), on the sides, each given back by a negative margin, so the word and its ring stay where they were.
+ */
 export function PencilChoice({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
+  const [w, setW] = useState(0);
+  const side = w > 0 && w < 44 ? Math.ceil((44 - w) / 2) : 0;
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" {...a11yState({ selected: on })} style={p.choice} hitSlop={{ top: 6, bottom: 6, left: 5, right: 5 }}>
-      {on ? <View style={p.ring} pointerEvents="none" /> : null}
-      <Text style={[p.choiceText, on && { color: sheet.ink, fontFamily: font.serifBold }]}>{label}</Text>
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      {...a11yState({ selected: on })}
+      style={[p.choice, side ? { paddingHorizontal: 8 + side, marginHorizontal: -side } : null]}
+    >
+      {on ? <View style={[p.ring, { left: side, right: side }]} pointerEvents="none" /> : null}
+      <Text style={[p.choiceText, on && { color: sheet.ink, fontFamily: font.serifBold }]} onLayout={(e) => setW(e.nativeEvent.layout.width + 16)}>{label}</Text>
     </Pressable>
   );
 }
@@ -277,9 +288,9 @@ const p = StyleSheet.create({
     lineHeight: 16,
     fontFamily: font.monoMedium, fontSize: 10.5, letterSpacing: 0.8, color: '#3B3220', textAlign: 'center', textTransform: 'uppercase',
   },
-  choice: { minHeight: 34, paddingHorizontal: 8, justifyContent: 'center' },
+  choice: { minHeight: 44, marginVertical: -5, paddingHorizontal: 8, justifyContent: 'center' },
   ring: {
-    position: 'absolute', left: 0, right: 0, top: 5, bottom: 5, borderWidth: 1.3, borderColor: 'rgba(30,29,27,0.75)',
+    position: 'absolute', left: 0, right: 0, top: 10, bottom: 10, borderWidth: 1.3, borderColor: 'rgba(30,29,27,0.75)',
     borderRadius: 20, transform: [{ rotate: '-3deg' }, { scaleX: 1.04 }],
   },
   choiceText: { fontFamily: font.serifItalic, fontSize: 15, color: sheet.pencil },
