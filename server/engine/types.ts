@@ -441,6 +441,8 @@ export interface FactDef {
   time?: string;
   /** person / suspect ids this fact is about (UI grouping only) */
   about?: string[];
+  /** W41-E (optional): a world fact (news of a night choice, "the whole club knew by breakfast"), not evidence */
+  world?: boolean;
   /**
    * Wave 10 (gameplay review §9): statements this fact puts on record when it reaches the notebook — a second route to
    * a statement that otherwise only one interview window gives (e.g. the lie as written down by someone else).
@@ -457,6 +459,21 @@ export interface SuspectV2 {
    * arrives with a lawyer) applies to that day's patience, never below 1. Typically keyed on a night-fork world fact.
    */
   openingIf?: OpeningIfDef[];
+  /**
+   * W41-E (optional, for case authors): wrong-present lines by what was shown, replacing the engine's default pools.
+   * `grave` = in a murder, anything about the victim or the death; `document` = a document, record or statement on
+   * paper/screen; `finding` = a fact or a deduction; `object` = any other piece of evidence (without an `object` pool
+   * the suspect's own `dismissals` are used, as before). Rotates per suspect like `dismissals`.
+   */
+  dismissalsBy?: Partial<Record<'grave' | 'document' | 'object' | 'finding', Text[]>>;
+  /** W41-E (optional): said when the player shows an item that bears this suspect's claim out (engine default otherwise) */
+  agrees?: Text[];
+  /**
+   * W41-E (optional): a lead-in said before a deflection when a FIRM question reached nothing ("(Arms folded.) No need
+   * to shout."); `softens` the same for a gentle one. Engine defaults otherwise; a plain question gets the deflection alone.
+   */
+  bristles?: Text[];
+  softens?: Text[];
 }
 
 /** W37-A0: one conditional opening line of a suspect (see `SuspectV2.openingIf`). */
@@ -513,6 +530,12 @@ export interface ClaimDef {
   anchor?: Text;
   /** W37-A0: a slip that pressing yields once the suspect is at a given composure stage (see `SlipDef`) */
   slip?: SlipDef;
+  /**
+   * W41-E (optional): items that bear this claim out (e.g. the log line with the visitor's name for "only Ms Lund came
+   * in"). Presenting one gets "That's what I said": free, no patience lost. The claim's own `facts` and anything the
+   * player learned from this suspect's own words count without being listed.
+   */
+  supports?: string[];
 }
 
 export interface PressDef {
@@ -659,6 +682,11 @@ export interface FinaleRoundDef {
   decoys?: string[];
   win: Text;
   lose: Text;
+  /**
+   * W41-E (optional): the accused's in-character reaction to a wrong answer in this round, rotating per miss
+   * ("(The lawyer smiles.) Astrid's taxi is nothing to do with my client."). Engine defaults otherwise.
+   */
+  miss?: Text[];
 }
 
 /**
@@ -674,6 +702,8 @@ export interface FinaleCounterDef {
   accept: string[];
   win: Text;
   lose: Text;
+  /** W41-E (optional): the accused's reaction to a wrong rebuttal of the counter-move (engine defaults otherwise) */
+  miss?: Text[];
 }
 
 export interface FinaleDef {
@@ -724,6 +754,8 @@ export interface NightOptionDef {
   unlock?: string[];
   /** a lab analysis started at the beginning of the next day (it takes a slot until ready) */
   lab?: string;
+  /** W41-E (optional): what this road yields, said before choosing ("the sauna log, by morning") */
+  yields?: Text;
 }
 
 export type PathStep =

@@ -37,7 +37,7 @@ export interface InterviewState {
    * Wave 9: when (absolute game minute) and by whom the interview was last left. Re-opening it while no game time has
    * passed since — a look at the notebook, a deduction filed right, a lab job sent — costs nothing (`resumesFree`).
    */
-  left?: { at: number; by?: string };
+  left?: { at: number; by?: string; travels?: number };
   /** W37-A (A3c): the day a gentle question last restored a patience pip (once a day) */
   gentleDay?: number;
   /** W38-F: the day a firm question that got nothing new last rattled this suspect (its stress counts once a day) */
@@ -46,6 +46,9 @@ export interface InterviewState {
   openingDay?: number;
 }
 
+/** W41-E: the default pool a wrong-present dismissal is drawn from, by what was shown. */
+export type DismissPool = 'grave' | 'document' | 'object' | 'finding';
+
 export type LineRef =
   | { k: 'opening' }
   | { k: 'tier'; topic: string; tier: number }
@@ -53,14 +56,18 @@ export type LineRef =
   | { k: 'resist'; claim: string; b: number }
   /** wave 10: a refuting item met a claim that cannot break on it — noted, free, never dismissed */
   | { k: 'caught'; claim: string; n: number }
-  | { k: 'dismiss'; n: number }
-  | { k: 'deflect'; n: number }
+  /** W41-E: `pool` = which default pool the line came from (absent in older logs: the suspect's own `dismissals`) */
+  | { k: 'dismiss'; n: number; pool?: DismissPool }
+  /** W41-E: `tone` = a firm or gentle miss gets a tone-specific lead-in before the deflection */
+  | { k: 'deflect'; n: number; tone?: 'firm' | 'gentle' }
   | { k: 'repeat'; topic: string; tier: number; n: number }
   | { k: 'sys'; key: SysKey }
   /** W37-A (A3a): the claim's authored slip, yielded by a press at the right composure stage */
   | { k: 'slip'; claim: string }
   /** W37-A (A6): the suspect's conditional opening line `v2.openingIf[i]` */
   | { k: 'openingIf'; i: number }
+  /** W41-E: the suspect's own `v2.agrees[n]` (an item that bears their claim out) */
+  | { k: 'agrees'; n: number }
   | { k: 'player' };
 
 export interface LogEntry {
@@ -105,6 +112,8 @@ export interface FinaleRoundState {
   pieces?: string[];
   /** wave 10: won, then overturned by the accused's counter-move */
   overturned?: boolean;
+  /** W41-E: answered by pointing at the record (the claim broken in the interview), not with a piece */
+  fromRecord?: string;
 }
 
 /** Wave 10: the accused's counter-move (FinaleDef.counter) once it has come up. */
@@ -152,7 +161,7 @@ export interface V2State {
   lab: LabJob[];
   interviews: Record<string, InterviewState>;
   /** caught (wave 10): a refuting item was put to the claim; it could not break it, the lie is on record */
-  claims: Record<string, { pressed?: boolean; broken?: boolean; caught?: boolean; slipped?: boolean }>;
+  claims: Record<string, { pressed?: boolean; broken?: boolean; caught?: boolean; slipped?: boolean; brokenBy?: string; caughtBy?: string }>;
   deductions: Record<string, {
     confirmed: boolean; attempts: number; day?: number; fills?: Record<string, string>; order?: string[];
     /** wrong filings in a row; from the second one the player gets a directional nudge */
@@ -167,7 +176,7 @@ export interface V2State {
      */
     short?: number;
     /** W37-A (A5): a wrong `fill` filing with ≥ 3 blanks: how many blanks of the last wrong filing held */
-    holds?: { right: number; of: number };
+    holds?: { right: number; of: number; unit?: 'card' };
   }>;
   unlocked: string[];
   log: LogEntry[];
@@ -203,6 +212,10 @@ export interface V2State {
   checkpoints?: Checkpoint[];
   /** W37-A (A8): this run was rewound (once per run; no Proof star). `prior` = the close it replaced, for the career. */
   rewound?: { day: number; prior: PriorClose };
+  /** W41-E: wrong presents (dismissed items) this run, for the Proof star's slip count */
+  wrongPresents?: number;
+  /** W41-E: trips taken this run (a same-day return to an interview with no trip since is free) */
+  travels?: number;
   /** transient while a co-op player acts or views (never saved): who, their budget and what they used today */
   actingAs?: string;
   budget?: number;
@@ -510,5 +523,40 @@ export function proofNeeds(v2: CaseV2): { firstTry: number; deductions: number }
   const n = v2.finale.rounds.length;
   return { firstTry: cfg.proofFirstTry ?? n - 1, deductions: Math.ceil(v2.deductions.length * (cfg.proofDeductions ?? 0.6) - 1e-9) };
 }
+
+/**
+ * W41-E (P2 #19, P1 #23): the minutes the Clock star keeps in hand, rounded UP to a quarter hour so its deadline
+ * reads "13:00" / "11:30" instead of "13:07" / "11:22". The projection's deadline and `finish` use the same number.
+ */
+export function clockStarNeed(v2: CaseV2, s: V2State): number {
+  const share = v2.finale.stars?.clockRemaining ?? 0.25;
+  const total = totalBudget(v2, s);
+  const raw = total - Math.ceil(total * share - 1e-9); // the latest elapsed minute that still earns the star
+  // move that deadline back to the quarter hour on the wall clock (days can start at 07:55)
+  const perDay = s.team ? s.team.budget : v2.clock.minutesPerDay;
+  const day = Math.min(v2.clock.days, Math.floor(raw / perDay) + 1);
+  const wall = hm(v2.clock.dayStart) + (raw - (day - 1) * perDay);
+  const latest = Math.max(0, raw - (((wall % 15) + 15) % 15));
+  return total - latest;
+}
+
+/**
+ * W41-E (P2 #4, P1 #22): the Proof star is for clean work. Besides first-try rounds and confirmed deductions, a run
+ * may make at most PROOF_SLIPS slips: wrong deduction filings, wrong confrontation answers (rounds and counter-move)
+ * and dismissed presents (an item that did nothing). A misaimed present, a caught lie, a resist and an ask that
+ * reaches nothing are not slips. The tutorial allows TUTORIAL_SLIPS.
+ */
+export const PROOF_SLIPS = 2;
+export const TUTORIAL_SLIPS = 5;
+
+export function slipsOf(s: V2State): number {
+  const deductions = Object.values(s.deductions).reduce((n, d) => n + (d.wrong ?? 0), 0);
+  const f = s.finale;
+  const rounds = (f?.rounds ?? []).reduce((n, r) => n + (r.misses ?? 0), 0);
+  const counter = f?.counter ? Math.max(0, f.counter.attempts - (f.counter.status === 'won' ? 1 : 0)) : 0;
+  return deductions + rounds + counter + (s.wrongPresents ?? 0);
+}
+
+export const slipsAllowed = (def: { meta: { tutorial?: boolean } }) => (def.meta.tutorial ? TUTORIAL_SLIPS : PROOF_SLIPS);
 
 export const localeOrEn =(l: Locale | undefined): Locale => (l === 'tr' || l === 'de' ? l : 'en');

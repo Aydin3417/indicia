@@ -12,12 +12,12 @@ import { composureOf } from '../interrogation.ts';
 import { briefingView, hintAvailable, nameOf, planView, roomView } from '../projection.ts';
 import { parseMarkup, stripMarkup, sys, tx, txs, type SysKey } from '../i18n.ts';
 import {
-  absNow, calendarLeft, claimsOf, clockLabel, costsOf, deductionVisible, elapsedOf, gameTime, hm, indexOf, locationOpen, patienceOf,
+  absNow, calendarLeft, claimsOf, clockLabel, clockStarNeed, slipsAllowed, slipsOf, costsOf, deductionVisible, elapsedOf, gameTime, hm, indexOf, locationOpen, patienceOf,
   proofNeeds, remainingToday, totalBudget, zoneListed, assistOf, type LogEntry, type V2State,
 } from './state.ts';
 import { asPlayer, isDone, leftFor, membersOf, notesOf, privateLocation, teamOf } from './coop.ts';
 import {
-  caughtText, chargeOpen, crimeOf, detailToken, knownTimes, labMinutes, labStatus, LATE_WRONG_LIMIT, legacyCrime, missCost, nudgeText, overnightNight, owns, piecesNeeded, pressState, resistText, resultView, resumesFree,
+  caughtText, chargeOpen, crimeOf, deflectText, detailToken, dismissText, missLineOf, onRecordOf, RECORD_PREFIX, knownTimes, labMinutes, labStatus, LATE_WRONG_LIMIT, legacyCrime, missCost, nudgeText, overnightNight, owns, piecesNeeded, pressState, resistText, resultView, resumesFree,
   suspectAvailableNow, topicAvailable, WAIT_MAX, WAIT_MIN, waitMinutes, type Ctx,
 } from './actions.ts';
 import { claimSpans } from './anchors.ts';
@@ -64,7 +64,8 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
   // ── the Clock star, made legible: "go to the prosecutor by day D, HH:MM"
   const clockStarView = () => {
     const share = v2.finale.stars?.clockRemaining ?? 0.25;
-    const need = Math.ceil(totalBudget(v2, s) * share);
+    // W41-E: rounded up to a quarter hour, so the deadline reads 13:00, not 13:07 (the same number `finish` uses)
+    const need = clockStarNeed(v2, s);
     const latest = totalBudget(v2, s) - need; // the latest elapsed minute that still earns the star
     // co-op: elapsed is counted in one investigator's budget per day
     const perDay = team ? team.budget : v2.clock.minutesPerDay;
@@ -148,7 +149,7 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     .map(([id, f, priv]) => {
       const d = v2.facts.find((x) => x.id === id)!;
       return {
-        id, text: L(d.text), time: d.time, about: d.about ?? [], source: { type: f.src.type, ref: f.src.ref, label: factLabel(f.src) }, found: at(f.day, f.minute), isNew: f.seq > seen,
+        id, text: L(d.text), time: d.time, about: d.about ?? [], ...(d.world ? { world: true as const } : {}), source: { type: f.src.type, ref: f.src.ref, label: factLabel(f.src) }, found: at(f.day, f.minute), isNew: f.seq > seen,
         ...(priv ? { private: true } : {}),
       };
     });
@@ -236,8 +237,9 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
       case 'press': return L(indexOf(def).claims.get(ref.claim)?.claim.press?.line);
       case 'resist': return resistText(def, sus, ref, locale);
       case 'caught': return caughtText(def, sus, ref, locale);
-      case 'dismiss': return sus.dismissals.length ? L(sus.dismissals[ref.n % sus.dismissals.length]) : sys('wrong_present', locale);
-      case 'deflect': return L(sus.deflections[ref.n % sus.deflections.length]);
+      case 'dismiss': return dismissText(sus, ref, locale);
+      case 'deflect': return deflectText(sus, ref, locale);
+      case 'agrees': { const a = sus.v2?.agrees ?? []; return a.length ? L(a[ref.n % a.length]) : ''; }
       case 'sys': return sys(ref.key, locale);
       case 'slip': return L(indexOf(def).claims.get(ref.claim)?.claim.slip?.line);
       case 'openingIf': return L(sus.v2?.openingIf?.[ref.i]?.line);
@@ -249,7 +251,8 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
       const r = e.ref;
       return def.suspects.find((x) => x.id === e.suspectId)?.topics.find((t) => t.id === r.topic)?.tiers[r.tier]?.emotion;
     }
-    if (e.ref.k === 'dismiss') return 'irritated' as const;
+    if (e.ref.k === 'dismiss') return e.ref.pool === 'grave' ? 'guarded' as const : 'irritated' as const;
+    if (e.ref.k === 'deflect' && e.ref.tone === 'firm') return 'irritated' as const;
     return undefined;
   };
 
@@ -426,9 +429,19 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
       id: ev.id, title: L(ev.title), text: L(ev.text), prompt: L(ev.choice.prompt),
       options: ev.choice.options.map((o) => {
         const a = o.lab ? def.analyses.find((x) => x.id === o.lab) : undefined;
+        // W41-E (P2 #7, #13): where the morning starts with this option, and what is left for the Clock star from there
+        const m = Math.max(0, Math.min(o.minutes ?? 0, s.sim ? (o.minutes ?? 0) : remaining));
+        const latest = totalBudget(v2, s) - clockStarNeed(v2, s);
         return {
           id: o.id, label: L(o.label), text: L(o.text), minutes: o.minutes ?? 0,
+          ...(o.yields !== undefined ? { yields: L(o.yields) } : {}),
           lab: a ? { analysisId: a.id, name: L(a.name), minutes: labMinutes(a) } : undefined,
+          ...(pending ? {
+            morning: {
+              startsAt: clockLabel(hm(v2.clock.dayStart) + s.minute + m),
+              ...(!s.finale ? { clockStarLeft: Math.max(0, latest - (elapsedOf(v2, s) + m)) } : {}),
+            },
+          } : {}),
         };
       }),
       defaultOption: ev.choice.options[0].id, chosen: r.fork.chosen, pending,
@@ -497,32 +510,30 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     const pick = [...c.accept.filter(confirmedDed), ...c.accept.filter((id) => !indexOf(def).deductions.has(id) && heldShared(id))][0];
     return pick ? shelf(`counter:${c.afterRound}`, [pick], c.accept) : [];
   };
-  /** The right piece(s) among same-kind decoys, in an order fixed per session and shelf. */
+  /**
+   * The right piece(s) among decoys, in an order fixed per session and shelf. W41-E (P2 #1): a decoy must look like the
+   * answer, so that only reasoning picks it. "Same kind" alone was not enough: when the answer was the one card naming
+   * the accused ("Simon was in the basement 21:31–22:04" beside other people's sign-outs) the shelf gave it away.
+   * Kaigata's shelf works because all four are conclusions about the same poison, flask and hour. So each candidate is
+   * scored by its likeness to the right piece (see `decoyScore`): same kind first, then the same subject (it names the
+   * accused exactly when the answer does), then the same time window (a clock time within 90 minutes of one of the
+   * answer's). Authored `decoys` get a bonus but no longer jump the queue when they are of another kind or subject.
+   */
   const shelf = (shelfId: string, rights: string[], answers: string[], authored?: string[]): string[] => {
     if (!rights.length) return [];
-    const ix = indexOf(def);
-    const kindOf = (id: string) => (ix.deductions.has(id) ? 'deduction' : ix.facts.has(id) ? 'fact' : 'evidence');
-    const kinds = new Set(rights.map(kindOf));
     const here = new Set(answers);
-    const about = (id: string) => (v2.facts.find((x) => x.id === id)?.about ?? []).includes(s.finale!.accusedId)
-      || (def.evidence.find((x) => x.id === id)?.relatedPeople ?? []).includes(s.finale!.accusedId);
     const key = (id: string) => hash(`${sessionId}|${shelfId}|${id}`);
-    const heldAll = [
+    const held = [
       ...Object.keys(s.deductions).filter(confirmedDed),
       ...Object.keys(s.facts),
       ...Object.keys(st.evidence),
-    ].filter((id) => !here.has(id)).sort((a, b) => key(a) - key(b));
-    const ofKind = heldAll.filter((id) => kinds.has(kindOf(id)));
-    // a small file (the tutorial has one deduction) tops the shelf up with other pieces about the accused
-    const otherKind = heldAll.filter((id) => !kinds.has(kindOf(id)));
-    const pool = [
-      ...(authored ?? []).filter((id) => heldShared(id) && !here.has(id)),
-      ...ofKind.filter(about),
-      ...ofKind,
-      ...otherKind.filter(about),
-      ...otherKind,
-    ];
-    const decoys = [...new Set(pool)].slice(0, FINALE_DECOYS);
+      ...(authored ?? []).filter(heldShared),
+    ].filter((id) => !here.has(id));
+    const authoredSet = new Set(authored ?? []);
+    const scored = [...new Set(held)]
+      .map((id) => ({ id, score: decoyScore(def, id, rights, s.finale!.accusedId, authoredSet.has(id)) }))
+      .sort((a, b) => b.score - a.score || key(a.id) - key(b.id));
+    const decoys = scored.slice(0, FINALE_DECOYS).map((x) => x.id);
     return [...rights, ...decoys].sort((a, b) => hash(`${sessionId}|${shelfId}|order|${a}`) - hash(`${sessionId}|${shelfId}|order|${b}`));
   };
   let finale: FinaleView | undefined;
@@ -545,9 +556,28 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
           // earned help, for rounds linked to a confirmed deduction: a short list of the file's strongest pieces
           suggested: status === 'current' ? shortlist(i) : [],
           reaction: rs.result === 'won' ? L(r.win) : rs.result === 'lost' ? L(r.lose) : undefined,
+          // W41-E (P1 #8): the accused's reaction to the last wrong answer of the current round
+          ...(status === 'current' && (rs.misses ?? 0) > 0 ? { missLine: missLineOf(def, i, (rs.misses ?? 1) - 1, locale) } : {}),
+          // W41-E (P1 #3): the lie this round rests on was already broken in the interview
+          ...(() => {
+            const rec = status === 'current' || rs.fromRecord ? onRecordOf(def, st, i) : undefined;
+            if (!rec || (rs.result && !rs.fromRecord)) return {};
+            const c = indexOf(def).claims.get(rec.claimId)!.claim;
+            return {
+              onRecord: {
+                claimId: rec.claimId, claim: L(c.text), answer: `${RECORD_PREFIX}${rec.claimId}`,
+                ...(rec.itemId ? { itemId: rec.itemId, itemLabel: itemLabel(rec.itemId) } : {}),
+                ...(rec.caught ? { caught: true as const } : {}), ...(rs.fromRecord ? { used: true as const } : {}),
+              },
+            };
+          })(),
         };
       }) : [],
       collapse: !f.culprit && inn ? { defence: L(inn.defence), text: L(inn.collapse) } : undefined,
+      // W41-E (P1 #3): how rattled the accused already is from the interviews (the face never goes back to composed),
+      // and how many of the rounds' lies the interviews already broke
+      composure: composureOf(st.suspects[f.accusedId]),
+      recordedLies: f.culprit ? v2.finale.rounds.filter((_r, i) => !!onRecordOf(def, st, i)).length : 0,
       confession: f.outcome === 'confession' ? L(v2.finale.confession.line) : undefined,
       ...(f.outcome === 'confession' ? { confessionSeen: !!viewerId && (f.confessionSeen ?? []).includes(viewerId) } : {}),
       ...(f.counter && v2.finale.counter ? {
@@ -614,6 +644,8 @@ function project(def: CaseDefinition, st: SessionState, sessionId: string, viewe
     proofStar: {
       deductionsNeeded: needs.deductions, deductionsConfirmed: Object.values(s.deductions).filter((d) => d.confirmed).length,
       deductionsTotal: v2.deductions.length, firstTryNeeded: needs.firstTry, roundsTotal: v2.finale.rounds.length,
+      // W41-E (P2 #4): slips so far (wrong filings, wrong confrontation answers, dismissed presents) and the most allowed
+      slips: slipsOf(s), slipsAllowed: slipsAllowed(def),
     },
     briefing: briefingView(def, locale),
     clock: {
@@ -684,6 +716,63 @@ export function forkRoadClosed(def: CaseDefinition, s: V2State, analysisId: stri
 
 /** How many same-kind decoys stand beside the right piece(s) on a finale round's suggested shelf. */
 export const FINALE_DECOYS = 3;
+
+/** W41-E: a decoy's clock time within this many minutes of one of the answer's counts as "the same hour". */
+export const DECOY_WINDOW = 90;
+
+/** fact / evidence / deduction */
+export function itemKind(def: CaseDefinition, id: string): 'deduction' | 'fact' | 'evidence' {
+  const ix = indexOf(def);
+  return ix.deductions.has(id) ? 'deduction' : ix.facts.has(id) ? 'fact' : 'evidence';
+}
+
+/** The English words of an item as the player sees it (a deduction by its conclusion). */
+function itemWords(def: CaseDefinition, id: string): string {
+  const ix = indexOf(def);
+  const d = ix.deductions.get(id);
+  if (d) return tx(d.conclusion, 'en');
+  const f = def.v2?.facts.find((x) => x.id === id);
+  if (f) return stripMarkup(tx(f.text, 'en'));
+  const e = def.evidence.find((x) => x.id === id);
+  return e ? `${tx(e.name, 'en')} ${stripMarkup(tx(e.description, 'en'))}` : '';
+}
+
+/** W41-E: whether an item is about a person: its `about` / `relatedPeople`, or the person named in its words. */
+export function namesPerson(def: CaseDefinition, id: string, personId: string): boolean {
+  if ((def.v2?.facts.find((x) => x.id === id)?.about ?? []).includes(personId)) return true;
+  if ((def.evidence.find((x) => x.id === id)?.relatedPeople ?? []).includes(personId)) return true;
+  const p = [...def.suspects, ...def.people].find((x) => x.id === personId);
+  if (!p) return false;
+  const words = itemWords(def, id);
+  const parts = p.name.split(/\s+/).filter((w) => w.length >= 3);
+  return parts.some((w) => new RegExp(`(^|[^\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'u').test(words));
+}
+
+/** Clock times an item carries (its `time`, or HH:MM in its words), as minutes after midnight. */
+function itemTimes(def: CaseDefinition, id: string): number[] {
+  const out: number[] = [];
+  const f = def.v2?.facts.find((x) => x.id === id);
+  const add = (h: string, m: string) => out.push(Number(h) * 60 + Number(m));
+  if (f?.time) { const m = /^(\d{1,2}):(\d{2})$/.exec(f.time); if (m) add(m[1], m[2]); }
+  for (const m of itemWords(def, id).matchAll(/\b(\d{1,2}):(\d{2})\b/g)) add(m[1], m[2]);
+  return out;
+}
+
+/**
+ * W41-E (P2 #1): how much a held item looks like the round's right piece(s); higher is a better decoy. Kind (8)
+ * dominates, then subject (3: it names the accused exactly when the answer does), the same hour (2) and an authored
+ * decoy (2). Ties are broken by the shelf's per-session hash.
+ */
+export function decoyScore(def: CaseDefinition, id: string, rights: string[], accusedId: string, authored: boolean): number {
+  const kinds = new Set(rights.map((r) => itemKind(def, r)));
+  const rightNames = rights.some((r) => namesPerson(def, r, accusedId));
+  const rightTimes = rights.flatMap((r) => itemTimes(def, r));
+  const near = itemTimes(def, id).some((t) => rightTimes.some((r) => { const dd = Math.abs(t - r) % 1440; return Math.min(dd, 1440 - dd) <= DECOY_WINDOW; }));
+  return (kinds.has(itemKind(def, id)) ? 8 : 0)
+    + (namesPerson(def, id, accusedId) === rightNames ? 3 : 0)
+    + (near ? 2 : 0)
+    + (authored ? 2 : 0);
+}
 
 /** Small stable string hash (FNV-1a), for orders that must look random but never change between requests. */
 /** W17: the readable documents a zone yields when it is opened (its hotspot's and its own evidence, with a body). */

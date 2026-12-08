@@ -73,7 +73,9 @@ test('co-op: the Clock star is stated in work time; solo keeps the wall clock', 
   const per = budgetFor(kessler.v2!, 2);
   const star = v.clock.clockStar!;
   const total = kessler.v2!.clock.days * per;
-  const latest = total - Math.ceil(total * star.share);
+  // W41-E: the time to keep is rounded so the deadline falls on a quarter hour (minutesLeftNeeded says how much)
+  const latest = total - star.minutesLeftNeeded;
+  assert.ok(star.minutesLeftNeeded >= Math.ceil(total * star.share));
   assert.equal(star.by.day, Math.floor(latest / per) + 1);
   assert.equal(star.work, latest - (star.by.day - 1) * per, 'minutes of work into that day');
   const { sessionId: soloId } = await s.startSession(GUEST, 'kessler-workshop', false, 'solo');

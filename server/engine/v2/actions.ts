@@ -1,7 +1,7 @@
 // SERVER-ONLY. v2 player actions: pure and deterministic. Each mutates the session state and returns
 // a V2Event. Time is charged only when an action succeeds; refusals (ActionError) cost nothing.
 import type { AskTone, CaseResult, CrimeKind, FinaleRoundKind, OffenceKind, V2Event } from '../../../shared/api.ts';
-import type { CaseDefinition, CaseV2, DeductionDef, Emotion, FinaleRoundDef, Locale, NightEventDef, NightOptionDef, Requirement, SuspectDef, TopicDef, ZoneDef } from '../types.ts';
+import type { CaseDefinition, CaseV2, ClaimDef, DeductionDef, Emotion, FinaleRoundDef, Locale, NightEventDef, NightOptionDef, Requirement, SuspectDef, TopicDef, ZoneDef } from '../types.ts';
 import { buildDebrief } from '../evaluate.ts';
 import type { SessionState } from '../state.ts';
 import { clamp, hear, meets } from '../state.ts';
@@ -11,9 +11,9 @@ import { durationText, markedFacts, sys, SYS_KEYS, tx, type SysKey } from '../i1
 import { COMPOSURE_STEPS, composureOf } from '../interrogation.ts';
 import type { Classification } from '../matcher.ts';
 import {
-  absNow, calendarLeft, claimsOf, costsOf, type FinaleRoundState, deductionVisible, elapsedOf, indexOf, isUnlocked, locationOpen, patienceOf, proofNeeds,
+  absNow, calendarLeft, claimsOf, clockStarNeed, slipsAllowed, slipsOf, costsOf, type FinaleRoundState, deductionVisible, elapsedOf, indexOf, isUnlocked, locationOpen, patienceOf, proofNeeds,
   remainingToday, shapeCenter, shapeContains, takeCheckpoint, totalBudget, zoneOpen, assistOf, type AssistLevel, type FactSource, type LineRef, type LogEntry,
-  type PriorClose, type V2State,
+  type DismissPool, type PriorClose, type V2State,
 } from './state.ts';
 import { careerFacts } from '../../career.ts';
 import { breaksWith, refutersOf } from './refute.ts';
@@ -218,6 +218,7 @@ export function travel(ctx: Ctx, locationId: string): V2Event {
   const loc = ctx.def.locations.find((l) => l.id === locationId)!;
   const cost = spend(ctx, v2, s, loc.v2?.travel ?? costsOf(v2).travel);
   s.location = locationId;
+  s.travels = (s.travels ?? 0) + 1;
   clearIntent(ctx, 'go', locationId);
   return { kind: 'travel', ok: true, cost };
 }
@@ -523,10 +524,17 @@ function reachTier(ctx: Ctx, suspect: SuspectDef, topic: TopicDef, target: numbe
  * has passed since you left it (only free moves: reading, collecting, a right filing, the lab bench), the same day,
  * by the same investigator, and the suspect has not shut you out, re-opening it costs nothing.
  */
+/** W41-E (P1 #18): how long (game minutes) after leaving an interview, with no trip since, going back in stays free. */
+export const RESUME_WINDOW = 60;
+
 export function resumesFree(v2: CaseV2, s: V2State, iv: V2State['interviews'][string], actorId: string | undefined): boolean {
   if (iv.open || !iv.left || iv.refusedDay === s.day || iv.patienceDay !== s.day) return false;
-  if (iv.left.at !== absNow(v2, s)) return false;
-  return !s.team || iv.left.by === actorId;
+  if (s.team && iv.left.by !== actorId) return false;
+  if (iv.left.at === absNow(v2, s)) return true;
+  // W41-E (P1 #18): within RESUME_WINDOW minutes, with no trip taken since you left (you never left the building: a
+  // look at a close-up, the lab, a deduction), going back in is free too. A trip away or a long gap makes it a new
+  // interview (the cap keeps "doing everything" out of reach: exhaustive runs still need ≥ 125 % of the budget).
+  return iv.left.travels !== undefined && iv.left.travels === (s.travels ?? 0) && absNow(v2, s) - iv.left.at <= RESUME_WINDOW;
 }
 
 export function interviewStart(ctx: Ctx, suspectId: string): V2Event {
@@ -544,6 +552,8 @@ export function interviewStart(ctx: Ctx, suspectId: string): V2Event {
   if (iv.refusedDay === s.day) fail(ctx, 'refused', 'conflict', 'refused');
   if (!suspectAvailableNow(v2, s, suspectId)) fail(ctx, 'unavailable', 'conflict', 'unavailable');
   const resumed = resumesFree(v2, s, iv, ctx.actorId);
+  // straight back in (no game time passed): the duel goes on silently; back later (W41-E, free too): a return line
+  const instant = resumed && iv.left?.at === absNow(v2, s);
   const cost = resumed ? 0 : spend(ctx, v2, s, costsOf(v2).startInterview);
   delete iv.left;
   if (coop) {
@@ -564,7 +574,7 @@ export function interviewStart(ctx: Ctx, suspectId: string): V2Event {
   iv.open = true;
   log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'start', actorId: ctx.actorId });
   // back in the room after a moment at the notebook: no new greeting, the duel goes on where it stood
-  if (resumed) return { kind: 'interview_start', ok: true, cost: 0, outcome: 'resumed', patience: iv.patience };
+  if (instant) return { kind: 'interview_start', ok: true, cost: 0, outcome: 'resumed', patience: iv.patience };
   // W37-A (A6): what the suspect has heard (typically a night fork's world fact) changes how they come in: the first
   // `openingIf` whose requirement holds replaces the greeting, once a day, and moves that day's patience (never below 1)
   const oi = iv.openingDay === s.day ? -1 : (suspect.v2?.openingIf ?? []).findIndex((o) => meets(o.requires, ctx.st));
@@ -599,7 +609,7 @@ export function interviewLeave(ctx: Ctx, suspectId: string): V2Event {
   if (iv.open) {
     iv.open = false;
     delete iv.by;
-    iv.left = { at: absNow(v2, s), by: ctx.actorId };
+    iv.left = { at: absNow(v2, s), by: ctx.actorId, travels: s.travels ?? 0 };
     log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'leave', actorId: ctx.actorId });
   }
   return { kind: 'interview_leave', ok: true, cost: 0 };
@@ -725,7 +735,10 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
   // W37-A (A1): the right lever for ANOTHER thing this suspect has said (heard, not yet broken): time spent, no
   // patience lost, and a reaction that says so without naming which claim
   const misaimed = !brk && !refutes && misaimedAt(ctx, suspectId, claimId, itemId);
-  const cost = breaking || (!brk && !refutes) ? spend(ctx, v2, s, costsOf(v2).present) : 0;
+  // W41-E (P1 #9): an item that bears the claim out ("Only Ms Lund came in" + the log line with her name) is not a
+  // wrong present: "That's what I said", free, no patience lost
+  const agrees = !brk && !refutes && !misaimed && supportsClaim(ctx, suspectId, claim, itemId);
+  const cost = breaking || (!brk && !refutes && !agrees) ? spend(ctx, v2, s, costsOf(v2).present) : 0;
   const ss = ctx.st.suspects[suspectId];
   if (itemId in ctx.st.evidence && !ss.presented.includes(itemId)) ss.presented.push(itemId);
   log(s, { suspectId, from: 'player', ref: { k: 'player' }, action: 'present', claimId, itemId, actorId: ctx.actorId });
@@ -733,6 +746,7 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
     const cs = (s.claims[claimId] ??= {});
     const first = !cs.caught;
     cs.caught = true;
+    cs.caughtBy ??= itemId;
     // a flinch, not a break: the first time it lands, the pressure shows a little
     if (first) ss.stress = clamp(ss.stress + 5);
     const n = s.log.filter((e) => e.suspectId === suspectId && e.ref.k === 'caught').length;
@@ -744,7 +758,7 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
     };
   }
   if (breaking && brk) {
-    s.claims[claimId] = { ...(s.claims[claimId] ?? {}), broken: true };
+    s.claims[claimId] = { ...(s.claims[claimId] ?? {}), broken: true, brokenBy: itemId };
     const target = brk.toTier ?? tier + 1;
     const from = composureOf(ss);
     const r = reachTier(ctx, suspect, topic, target, true);
@@ -755,6 +769,16 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
     return {
       kind: 'present', ok: true, cost, outcome: 'break', claimId, patience: iv.patience, composure: { from, to: composureOf(ss) },
       ...(iv.patience > before ? { patienceDelta: iv.patience - before } : {}), ...r,
+    };
+  }
+  if (agrees) {
+    const n = s.log.filter((e) => e.suspectId === suspectId && e.outcome === 'agrees').length;
+    const own = suspect.v2?.agrees ?? [];
+    const key = `present_agrees_${n % 3}` as SysKey;
+    log(s, { suspectId, from: 'suspect', ref: own.length ? { k: 'agrees', n } : { k: 'sys', key }, claimId, outcome: 'agrees' });
+    return {
+      kind: 'present', ok: true, cost: 0, outcome: 'agrees', claimId, patience: iv.patience,
+      line: spoken(ctx, suspect, own.length ? tx(own[n % own.length], ctx.locale) : sys(key, ctx.locale), topic.tiers[tier].emotion ?? 'calm'),
     };
   }
   if (misaimed) {
@@ -772,10 +796,14 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
   }
   iv.patience -= 1;
   ss.trust = clamp(ss.trust - 3);
-  // dismissals rotate in order per suspect, so the same line never comes twice in a row
+  s.wrongPresents = (s.wrongPresents ?? 0) + 1;
+  // dismissals rotate in order per suspect, so the same line never comes twice in a row. W41-E (P1 #9, P2 #5): the
+  // line fits what was shown (the victim's death gets a grave line, a document a line about paper; see dismissPool)
   const n = s.log.filter((e) => e.suspectId === suspectId && e.ref.k === 'dismiss').length;
-  log(s, { suspectId, from: 'suspect', ref: { k: 'dismiss', n }, claimId, outcome: 'wrong' });
-  const text = suspect.dismissals.length ? tx(suspect.dismissals[n % suspect.dismissals.length], ctx.locale) : sys('wrong_present', ctx.locale);
+  const pool = dismissPool(ctx.def, itemId);
+  log(s, { suspectId, from: 'suspect', ref: { k: 'dismiss', n, pool }, claimId, outcome: 'wrong' });
+  const text = dismissText(suspect, { n, pool }, ctx.locale);
+  const mood: Emotion = pool === 'grave' ? 'guarded' : 'irritated';
   if (iv.patience <= 0) {
     iv.patience = 0;
     iv.open = false;
@@ -784,7 +812,57 @@ export function present(ctx: Ctx, suspectId: string, claimId: string, itemId: st
     log(s, { suspectId, from: 'system', ref: { k: 'sys', key: 'patience_out' }, outcome: 'ended' });
     return { kind: 'present', ok: true, cost, outcome: 'ended', claimId, patience: 0, line: spoken(ctx, suspect, text, 'hostile'), message: sys('patience_out', ctx.locale) };
   }
-  return { kind: 'present', ok: true, cost, outcome: 'wrong', claimId, patience: iv.patience, line: spoken(ctx, suspect, text, 'irritated') };
+  return { kind: 'present', ok: true, cost, outcome: 'wrong', claimId, patience: iv.patience, line: spoken(ctx, suspect, text, mood) };
+}
+
+/**
+ * W41-E (P1 #9): the item bears the claim out: the claim's authored `supports`, a fact the claim itself put in the
+ * notebook, or something this suspect told you (a fact from one of their own claims, presses or slips).
+ */
+export function supportsClaim(ctx: Ctx, suspectId: string, claim: ClaimDef, itemId: string): boolean {
+  if (claim.supports?.includes(itemId) || claim.facts?.includes(itemId)) return true;
+  const src = ctx.st.v2!.facts[itemId]?.src;
+  if (!src || (src.type !== 'claim' && src.type !== 'press')) return false;
+  return indexOf(ctx.def).claims.get(src.ref ?? '')?.suspect.id === suspectId;
+}
+
+/** W41-E: grave in a case with a death: words about the death, or the victim named. */
+const DEATH_WORDS = /\b(died|dies|death|dead|post-mortem|autopsy|body|killed|drowned|bruis\w*|pushed|struck|poison\w*|digoxin|went over|went into the sea)\b/i;
+
+/** A whole word (any letters, not part of a longer word) in a text. */
+export function hasWord(text: string, word: string): boolean {
+  const w = word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return new RegExp(String.raw`(^|[^\p{L}])${w}(?![\p{L}])`, 'u').test(text);
+}
+
+/**
+ * W41-E (P1 #9, P2 #5): which default pool a dismissal of this item comes from. `grave`: in a murder, anything about
+ * the victim or the death (never a quip). `document`: a document or record. `finding`: a fact or a deduction.
+ * `object`: any other piece of evidence (a suspect's own `dismissals` were written for these).
+ */
+export function dismissPool(def: CaseDefinition, itemId: string): DismissPool {
+  const victim = def.briefing.victim.personId;
+  const ix = indexOf(def);
+  const d = ix.deductions.get(itemId);
+  const f = def.v2?.facts.find((x) => x.id === itemId);
+  const e = def.evidence.find((x) => x.id === itemId);
+  const words = d ? tx(d.conclusion, 'en') : f ? tx(f.text, 'en') : e ? `${tx(e.name, 'en')} ${tx(e.description, 'en')}` : '';
+  if (crimeOf(def) === 'murder') {
+    const vName = [...def.people, ...def.suspects].find((p) => p.id === victim)?.name ?? '';
+    const named = vName.split(/\s+/).filter((w) => w.length >= 3).some((w) => hasWord(words, w));
+    if (DEATH_WORDS.test(words) || named || (f?.about ?? []).includes(victim) || (e?.relatedPeople ?? []).includes(victim)) return 'grave';
+  }
+  if (e) return e.kind === 'document' || e.kind === 'financial' || e.kind === 'digital' ? 'document' : e.kind === 'testimony' ? 'finding' : 'object';
+  return 'finding';
+}
+
+/** The words of a dismissal: the case's pool for that kind, else (objects) the suspect's own lines, else the engine's. */
+export function dismissText(suspect: SuspectDef, ref: { n: number; pool?: DismissPool }, locale: Locale): string {
+  const own = ref.pool ? suspect.v2?.dismissalsBy?.[ref.pool] : undefined;
+  if (own?.length) return tx(own[ref.n % own.length], locale);
+  if ((!ref.pool || ref.pool === 'object') && suspect.dismissals.length) return tx(suspect.dismissals[ref.n % suspect.dismissals.length], locale);
+  if (!ref.pool) return sys('wrong_present', locale);
+  return sys(`dismiss_${ref.pool}_${ref.n % 3}` as SysKey, locale);
 }
 
 /**
@@ -910,8 +988,22 @@ export function ask(ctx: Ctx, suspectId: string, text: string, cls: Classificati
     }
   }
   const n = s.log.length;
-  log(s, { suspectId, from: 'suspect', ref: { k: 'deflect', n }, outcome: 'deflect' });
-  return firmMiss({ kind: 'ask', ok: true, cost, outcome: 'deflect', message: sys(cost > 0 ? 'ask_firm_miss' : 'ask_free', ctx.locale), line: spoken(ctx, suspect, tx(suspect.deflections[n % suspect.deflections.length], ctx.locale), 'guarded') });
+  // W41-E (P1 #14, P2 #20): a firm question into nothing gets bristling, a gentle one softening, before the deflection
+  const lead = tone === 'firm' || tone === 'gentle' ? tone : undefined;
+  log(s, { suspectId, from: 'suspect', ref: { k: 'deflect', n, ...(lead ? { tone: lead } : {}) }, outcome: 'deflect' });
+  return firmMiss({
+    kind: 'ask', ok: true, cost, outcome: 'deflect', message: sys(cost > 0 ? 'ask_firm_miss' : 'ask_free', ctx.locale),
+    line: spoken(ctx, suspect, deflectText(suspect, { n, tone: lead }, ctx.locale), lead === 'firm' ? 'irritated' : 'guarded'),
+  });
+}
+
+/** The words of a deflection: a tone lead-in (firm: `bristles`, gentle: `softens`, engine defaults) and the deflection. */
+export function deflectText(suspect: SuspectDef, ref: { n: number; tone?: 'firm' | 'gentle' }, locale: Locale): string {
+  const base = suspect.deflections.length ? tx(suspect.deflections[ref.n % suspect.deflections.length], locale) : '';
+  if (!ref.tone) return base;
+  const own = ref.tone === 'firm' ? suspect.v2?.bristles : suspect.v2?.softens;
+  const lead = own?.length ? tx(own[ref.n % own.length], locale) : sys(`ask_${ref.tone}_lead_${ref.n % 3}` as SysKey, locale);
+  return `${lead} ${base}`.trim();
 }
 
 // ───────────────────────────────────────────── deductions
@@ -974,9 +1066,18 @@ export function missCost(v2: CaseV2, rec: { wrong?: number } | undefined): numbe
   return (rec?.wrong ?? 0) === 0 ? Math.min(c.wrongDeduction, c.wrongDeductionFirst ?? WRONG_FIRST_DEFAULT) : c.wrongDeduction;
 }
 
-/** How many blanks of a wrong `fill` filing hold (sentences with ≥ HOLDS_MIN_BLANKS blanks only). */
-export function holdsOf(d: DeductionDef, f: DeductionFiling): { right: number; of: number } | undefined {
-  const blanks = d.kind === 'fill' ? d.blanks ?? [] : [];
+/**
+ * How many parts of a wrong filing hold. `fill` (sentences with ≥ HOLDS_MIN_BLANKS blanks only): blanks that hold.
+ * W41-E (P2 #2): `timeline`: cards of the order in their right slot (the set-aside card is judged by the nudge, not
+ * counted here), with `unit: 'card'` so the client says "5 of 8 cards in place", not "blanks".
+ */
+export function holdsOf(d: DeductionDef, f: DeductionFiling): { right: number; of: number; unit?: 'card' } | undefined {
+  if (d.kind === 'timeline') {
+    const order = d.order ?? [];
+    if (order.length < HOLDS_MIN_BLANKS) return undefined;
+    return { right: order.filter((id, i) => f.order?.[i] === id).length, of: order.length, unit: 'card' };
+  }
+  const blanks = d.blanks ?? [];
   if (blanks.length < HOLDS_MIN_BLANKS) return undefined;
   return { right: blanks.filter((b) => b.accept.includes(f.fills?.[b.id] ?? ' ')).length, of: blanks.length };
 }
@@ -1038,7 +1139,8 @@ export function deduce(ctx: Ctx, deductionId: string, filing: DeductionFiling): 
     rec.wrong = (rec.wrong ?? 0) + 1;
     // from the second wrong filing of the same question: a free nudge (which blank, never the answer). W17: in the
     // tutorial from the first, so a newcomer's first miss says which blank is off instead of "look at them all again"
-    if (rec.wrong >= (ctx.def.meta.tutorial ? 1 : 2)) rec.nudge = nudgeOf(d, filing);
+    // W41-E (P2 #2): a timeline from the first miss too (with 8! orders, whether the set-aside card is right matters most)
+    if (rec.wrong >= (ctx.def.meta.tutorial || d.kind === 'timeline' ? 1 : 2)) rec.nudge = nudgeOf(d, filing);
     // W37-A (A5): Golden Idol's partial confirmation: on a sentence with three or more blanks, how many of them hold
     const holds = holdsOf(d, filing);
     if (holds) rec.holds = holds;
@@ -1046,7 +1148,10 @@ export function deduce(ctx: Ctx, deductionId: string, filing: DeductionFiling): 
     const nudge = rec.nudge ? ` ${nudgeText(d, rec.nudge, ctx.locale)}` : '';
     // (a nudge that already says "the rest holds" is not repeated with a count)
     const single = rec.nudge?.kind === 'blank' && rec.nudge.single;
-    const held = holds && !single ? ` ${sys(holds.right === 1 ? 'deduction_holds_one' : 'deduction_holds', ctx.locale, holds.right, holds.of)}` : '';
+    const holdsKey: SysKey = holds?.unit === 'card'
+      ? (holds.right === 1 ? 'deduction_holds_order_one' : 'deduction_holds_order')
+      : holds?.right === 1 ? 'deduction_holds_one' : 'deduction_holds';
+    const held = holds && !single ? ` ${sys(holdsKey, ctx.locale, holds.right, holds.of)}` : '';
     return { kind: 'deduce', ok: true, cost, outcome: 'wrong', message: `${sys('deduction_wrong', ctx.locale)}${held}${nudge}`, ...(holds ? { holds } : {}) };
   }
   rec.confirmed = true;
@@ -1407,8 +1512,14 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
   const { v2, s } = need(ctx);
   if (s.phase !== 'finale' || !s.finale || s.finale.status !== 'running') fail(ctx, 'phase_closed', 'conflict', 'phase');
   assertHost(ctx);
-  assertShared(ctx, itemId);
-  if (!owns(ctx, itemId, true)) fail(ctx, 'not_owned', 'bad_request', 'not_owned');
+  // W41-E (P1 #3): "record:<claimId>" answers a round with a lie the interview already broke (see onRecordOf)
+  const record = itemId.startsWith(RECORD_PREFIX) ? itemId.slice(RECORD_PREFIX.length) : undefined;
+  if (record !== undefined) {
+    if (s.finale.counter?.status === 'current' || onRecordOf(ctx.def, ctx.st, s.finale.index)?.claimId !== record) fail(ctx, 'not_owned', 'bad_request', 'not_owned');
+  } else {
+    assertShared(ctx, itemId);
+    if (!owns(ctx, itemId, true)) fail(ctx, 'not_owned', 'bad_request', 'not_owned');
+  }
   const f = s.finale;
   const accused = suspectOf(ctx, f.accusedId);
   s.seq += 1;
@@ -1428,6 +1539,7 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
       return {
         kind: 'finale_answer', ok: true, cost: 0, outcome: 'retry', message: sys('finale_counter_wrong', ctx.locale),
         line: spoken(ctx, accused, mis ?? tx(cdef.defence, ctx.locale), 'guarded'), ...(mis ? { misplaced: true as const } : {}),
+        ...(mis ? {} : { missLine: missLineOf(ctx.def, -1, cs.attempts - 1, ctx.locale) }),
       };
     } else {
       cs.status = 'lost';
@@ -1447,8 +1559,9 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
   const rs = f.rounds[f.index];
   rs.attempts += 1;
   const open = piecesNeeded(def, rs);
-  const right = (open.a && def.accept.includes(itemId)) || (open.b && !!def.pair?.accept.includes(itemId));
-  if (right && def.pair && open.a && open.b) {
+  const right = record !== undefined || (open.a && def.accept.includes(itemId)) || (open.b && !!def.pair?.accept.includes(itemId));
+  if (record !== undefined) rs.fromRecord = record;
+  if (right && record === undefined && def.pair && open.a && open.b) {
     // the first of two pieces: the round stays open for the second
     rs.pieces = [...(rs.pieces ?? []), itemId];
     return { kind: 'finale_answer', ok: true, cost: 0, outcome: 'half', message: sys('finale_half', ctx.locale), line: spoken(ctx, accused, tx(def.pair.half, ctx.locale), 'anxious') };
@@ -1456,7 +1569,7 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
   let outcome: string;
   let text: string;
   if (right) {
-    if (def.pair) rs.pieces = [...(rs.pieces ?? []), itemId];
+    if (def.pair && record === undefined) rs.pieces = [...(rs.pieces ?? []), itemId];
     rs.result = 'won';
     rs.firstTry = (rs.misses ?? 0) === 0;
     outcome = 'won';
@@ -1471,6 +1584,8 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
       kind: 'finale_answer', ok: true, cost: 0, outcome: 'retry',
       message: `${sys('finale_wrong', ctx.locale)} ${tx(def.prompt, ctx.locale)}`.trim(),
       line: spoken(ctx, accused, mis ?? tx(def.defence, ctx.locale), 'guarded'), ...(mis ? { misplaced: true as const } : {}),
+      // W41-E (P1 #8): the accused's in-character reaction to the miss (not for a misplaced piece, which has its own)
+      ...(mis ? {} : { missLine: missLineOf(ctx.def, f.index, (rs.misses ?? 1) - 1, ctx.locale) }),
     };
   } else {
     rs.misses = (rs.misses ?? 0) + 1;
@@ -1494,6 +1609,45 @@ export function finaleAnswer(ctx: Ctx, itemId: string): V2Event {
 }
 
 const withMisplaced = (e: V2Event, on: boolean): V2Event => (on ? { ...e, misplaced: true } : e);
+
+/** W41-E (P1 #3): the answer a client sends for a round whose lie is already on the record: `record:<claimId>`. */
+export const RECORD_PREFIX = 'record:';
+
+/**
+ * W41-E (P1 #3): the finale remembers the interview. A round is "already on the record" when the accused's claim it
+ * rests on was broken (or caught) in an interview: a claim of a tier carrying one of the round's `refutes` statements,
+ * whose own break / refute items overlap the round's answers (so it is the same lie, not a neighbour on that tier).
+ * The client shows it with a one-tap answer `record:<claimId>`, which wins the round.
+ */
+export function onRecordOf(def: CaseDefinition, st: SessionState, roundIndex: number): { claimId: string; itemId?: string; caught?: true } | undefined {
+  const s = st.v2;
+  const f = s?.finale;
+  const r = def.v2?.finale.rounds[roundIndex];
+  if (!s || !f || !r || !f.culprit) return undefined;
+  const accused = def.suspects.find((x) => x.id === f.accusedId);
+  if (!accused || !r.refutes?.length) return undefined;
+  const answers = new Set([...r.accept, ...(r.pair?.accept ?? [])]);
+  for (const t of accused.topics) {
+    for (let i = 0; i < t.tiers.length; i++) {
+      if (!(t.tiers[i].statements ?? []).some((x) => r.refutes!.includes(x))) continue;
+      for (const c of claimsOf(accused, t, i)) {
+        const cs = s.claims[c.id];
+        if (!cs?.broken && !cs?.caught) continue;
+        const by = [...(c.breaks ?? []).flatMap((b) => b.by), ...(c.refutedBy ?? [])];
+        if (!by.some((x) => answers.has(x))) continue;
+        return { claimId: c.id, ...(cs.brokenBy ?? cs.caughtBy ? { itemId: cs.brokenBy ?? cs.caughtBy } : {}), ...(!cs.broken ? { caught: true as const } : {}) };
+      }
+    }
+  }
+  return undefined;
+}
+
+/** W41-E (P1 #8): the accused's reaction to the n-th wrong answer of a round (`round` -1 = the counter-move). */
+export function missLineOf(def: CaseDefinition, round: number, n: number, locale: Locale): string {
+  const own = round < 0 ? def.v2?.finale.counter?.miss : def.v2?.finale.rounds[round]?.miss;
+  if (own?.length) return tx(own[Math.max(0, n) % own.length], locale);
+  return sys(`finale_miss_${(Math.max(0, n) + Math.max(0, round)) % 3}` as SysKey, locale);
+}
 
 /**
  * W37-A (A2): the item answers another round of the confrontation, or the counter-move (`round` = the round being
@@ -1534,7 +1688,6 @@ function finish(ctx: Ctx): NonNullable<V2Event['result']> {
   const first = f.rounds.filter((r) => r.firstTry).length;
   const confirmed = Object.values(s.deductions).filter((d) => d.confirmed).length;
   const left = totalBudget(v2, s) - elapsedOf(v2, s);
-  const cfg = v2.finale.stars ?? {};
   const needs = proofNeeds(v2);
   const wonKind = (k: string) => v2.finale.rounds.every((r, i) => r.kind !== k || f.rounds[i].result === 'won');
   f.outcome = !f.culprit ? 'wrongful' : won === n ? 'confession' : won >= Math.ceil(n * 0.6) ? 'charged' : 'weak';
@@ -1542,9 +1695,12 @@ function finish(ctx: Ctx): NonNullable<V2Event['result']> {
   f.stars = {
     truth: f.culprit && wonKind('motive') && wonKind('means'),
     // wave 10: a charge the prosecutor threw out costs the Proof star; W37-A (A8): so does a rewound run
-    proof: f.culprit && first >= needs.firstTry && confirmed >= needs.deductions && !s.thrownOut?.length && !s.rewound,
-    // wave 10 (gameplay review §6): the Clock star only for a charge that sticks — a quick guess earns nothing
-    clock: f.culprit && sticks && left >= totalBudget(v2, s) * (cfg.clockRemaining ?? 0.25),
+    // W41-E (P2 #4): and at most PROOF_SLIPS slips (wrong filings, wrong confrontation answers, dismissed presents)
+    proof: f.culprit && first >= needs.firstTry && confirmed >= needs.deductions && !s.thrownOut?.length && !s.rewound
+      && slipsOf(s) <= slipsAllowed(ctx.def),
+    // wave 10 (gameplay review §6): the Clock star only for a charge that sticks — a quick guess earns nothing.
+    // W41-E: the time to keep is rounded up to a quarter hour (clockStarNeed), the same number the deadline shows
+    clock: f.culprit && sticks && left >= clockStarNeed(v2, s),
   };
   if (f.outcome === 'confession' && v2.finale.confession.statementId) hear(ctx.st, [v2.finale.confession.statementId], ctx.now);
   // W37-A (A7): the Reconstruction's tallies, kept for the career (the session summary has no case definition)
@@ -1641,6 +1797,10 @@ export function resultView(ctx: Ctx, locale: Locale): NonNullable<V2Event['resul
     ...(rewindAvailable(ctx.st) ? { rewind: rewindAvailable(ctx.st)! } : {}),
     // W37-QA: say why the Proof star is off when the numbers alone would have earned it
     ...(s.rewound ? { rewound: true as const } : {}),
+    // W41-E (P2 #4): the slips this run made and how many the Proof star allows
+    slips: { count: slipsOf(s), allowed: slipsAllowed(ctx.def) },
+    // W41-E (P2 #4, P1 #22): a promotion this close brings is stamped only on a case of two stars or more
+    stampPromotion: Number(stars.truth) + Number(stars.proof) + Number(stars.clock) >= 2,
   };
 }
 

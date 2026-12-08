@@ -49,8 +49,13 @@ export function isServiceError(e: unknown): e is ServiceError {
   return !!x && x.name === 'ServiceError' && typeof x.code === 'string';
 }
 
-/** Ranks by the sum of the best stars per case (names: sys rank_0 … rank_5). */
-const RANK_STARS = [0, 2, 4, 6, 9, 12];
+/**
+ * Ranks by the sum of the best stars per case (names: sys rank_0 … rank_5). W41-E (P1 #22, P2 #4): the ladder is
+ * stretched over the catalogue (9 cases, 27 stars): a perfect player is promoted after cases 1, 3, 4, 6 and 8 (3, 9,
+ * 12, 18, 24 stars) and reaches Chief near the end; a 2★-a-case player reaches Lead after the ninth case. Was
+ * [0, 2, 4, 6, 9, 12] (Lead after 4 perfect cases).
+ */
+export const RANK_STARS = [0, 3, 7, 12, 17, 23];
 
 /** Stars of a closed v2 session (undefined while open). */
 const starsOf = (s: SessionSummary): number | undefined => (s.status === 'closed' ? s.stars : undefined);
@@ -979,6 +984,14 @@ export class GameService {
       rankIndex: rankIdx,
       nextRank: RANK_STARS[rankIdx + 1] !== undefined ? { name: rankName(rankIdx + 1), needed: RANK_STARS[rankIdx + 1] - stars } : undefined,
       stars,
+      onboarding: (() => {
+        // W41-E (P1 #23): the onboarding gate from the server: done once the tutorial is closed or any other case begun
+        const tutorialIds = new Set([...reg.values()].filter((x) => x.def.meta.tutorial).map((x) => x.def.id));
+        const done = sessions.some((s) => (tutorialIds.has(s.caseId) ? s.status === 'closed' : true));
+        const openTutorial = sessions.filter((s) => tutorialIds.has(s.caseId) && open.has(s.id)).sort((a, b) => b.updatedAt - a.updatedAt)[0];
+        const tutorialCaseId = [...tutorialIds][0];
+        return { done, ...(tutorialCaseId ? { tutorialCaseId } : {}), ...(!done && openTutorial ? { openTutorialSessionId: openTutorial.id } : {}) };
+      })(),
       stats: {
         casesClosed: closed.length,
         correctAccusations: correct.length,

@@ -162,7 +162,7 @@ const S = {
   hint_none: { en: 'No further guidance. Trust the evidence.', tr: 'Başka yol gösteremem. Kanıtlara güven.' },
   lab_ready: { en: 'Lab result ready', tr: 'Laboratuvar sonucu hazır' },
   // wave 10
-  detail_miss: { en: 'Nothing there that tells you anything.', tr: 'Orada sana bir şey anlatan bir şey yok.' },
+  detail_miss: { en: 'Nothing there that tells you anything.', tr: 'Orada dikkatini çeken bir şey yok.' },
   collect_nothing: { en: 'Nothing useful in that line.', tr: 'O satırda işe yarar bir şey yok.' },
   caught_note: { en: 'Caught in a lie — it is on record for the confrontation. No time lost.', tr: 'Yalanı yakalandı — yüzleşme için kayda geçti. Vakit kaybetmedin.' },
   ask_free: { en: 'Nothing in that question they could take up. It cost no time; raise a topic or ask about something you hold.', tr: 'Bu soruda tutunacakları bir şey yoktu. Vakit harcamadın; bir konu aç ya da elindeki bir şeyi sor.' },
@@ -195,6 +195,37 @@ const S = {
   // A5, a wrong filing of a sentence with three or more blanks: how many hold ({0} right of {1})
   deduction_holds: { en: '{0} of {1} blanks hold.', tr: '{1} boşluktan {0} tanesi tutuyor.' },
   deduction_holds_one: { en: '1 of {1} blanks holds.', tr: '{1} boşluktan biri tutuyor.' },
+  // W41-E (P2 #2): a wrong timeline: how many cards of the order sit in their right place ({0} right of {1})
+  deduction_holds_order: { en: '{0} of {1} cards are in their place.', tr: '{1} karttan {0} tanesi yerinde.' },
+  deduction_holds_order_one: { en: '1 of {1} cards is in its place.', tr: '{1} karttan biri yerinde.' },
+  // W41-E (P1 #9): an item that bears the suspect's claim out (free, no patience lost)
+  present_agrees_0: { en: 'That’s what I said, Detective.', tr: 'Ben de onu söylüyorum, Komiser.' },
+  present_agrees_1: { en: 'Yes. That bears me out.', tr: 'Evet. Bu beni doğruluyor.' },
+  present_agrees_2: { en: 'Exactly. I told you so.', tr: 'Aynen öyle. Size söylemiştim.' },
+  // W41-E (P1 #9, P2 #5): wrong-present dismissals by what was shown. grave = the victim or the death (never a quip)
+  dismiss_grave_0: { en: '(A pause.) What has that to do with what I said, Detective?', tr: '(Bir an susar.) Bunun benim söylediğimle ne ilgisi var, Komiser?' },
+  dismiss_grave_1: { en: '(Looks away.) I know how it ended. That isn’t what we were talking about.', tr: '(Gözlerini kaçırır.) Nasıl bittiğini biliyorum. Ama konuştuğumuz bu değildi.' },
+  dismiss_grave_2: { en: 'Don’t use that to score a point. Not that.', tr: 'Bunu laf sokmak için kullanmayın. Bunu değil.' },
+  dismiss_document_0: { en: 'Paper. It doesn’t say what you think it says about me.', tr: 'Kâğıt. Benim hakkımda sandığınız şeyi söylemiyor.' },
+  dismiss_document_1: { en: 'I’ve read it. It doesn’t touch what I told you.', tr: 'Okudum. Size söylediğime dokunmuyor.' },
+  dismiss_document_2: { en: 'Someone else’s page. And?', tr: 'Başkasının yazdığı bir sayfa. Ee?' },
+  dismiss_object_0: { en: 'I’ve no idea what that’s meant to show.', tr: 'Bunun neyi göstermesi gerektiğini anlamadım.' },
+  dismiss_object_1: { en: 'You can put that down, Detective. It’s nothing to do with me.', tr: 'Onu bırakabilirsiniz, Komiser. Benimle bir ilgisi yok.' },
+  dismiss_object_2: { en: 'A thing on a table. Not an answer.', tr: 'Masada bir eşya. Cevap değil.' },
+  dismiss_finding_0: { en: 'That may well be true. It doesn’t change what I said.', tr: 'Doğru olabilir. Söylediğimi değiştirmez.' },
+  dismiss_finding_1: { en: 'And? That proves nothing about me.', tr: 'Ee? Bu benim hakkımda hiçbir şey kanıtlamıyor.' },
+  dismiss_finding_2: { en: 'You heard that somewhere. It doesn’t touch my answer.', tr: 'Bunu bir yerden duymuşsunuz. Benim cevabımla bir ilgisi yok.' },
+  // W41-E (P1 #14, P2 #20): said before the deflection when a firm question reached nothing (bristling) or a gentle one
+  ask_firm_lead_0: { en: '(Arms folded.) There’s no need to raise your voice, Detective.', tr: '(Kollarını kavuşturur.) Sesinizi yükseltmenize gerek yok, Komiser.' },
+  ask_firm_lead_1: { en: '(A hard look.) Shouting won’t get you a different answer.', tr: '(Sert bir bakış.) Bağırınca başka bir cevap alamazsınız.' },
+  ask_firm_lead_2: { en: 'Careful, Detective. I’ve been civil so far.', tr: 'Dikkat edin, Komiser. Şimdiye kadar kibar davrandım.' },
+  ask_gentle_lead_0: { en: '(A small breath.) I’d like to help, I would.', tr: '(Hafifçe iç çeker.) Yardım etmek isterdim, gerçekten.' },
+  ask_gentle_lead_1: { en: '(Softer now.) I don’t know what you want me to say to that.', tr: '(Sesi yumuşar.) Buna ne dememi istediğinizi bilmiyorum.' },
+  ask_gentle_lead_2: { en: 'Kind of you to put it like that.', tr: 'Böyle sormanız incelik.' },
+  // W41-E (P1 #8, P2 #14): the accused's reaction to a wrong answer in the confrontation (rounds without an authored `miss`)
+  finale_miss_0: { en: '(A thin smile.) Is that it? That has nothing to do with me.', tr: '(İnce bir gülümseme.) Bu kadar mı? Bunun benimle bir ilgisi yok.' },
+  finale_miss_1: { en: '(Leans back.) You’ll need better than that, Detective.', tr: '(Arkasına yaslanır.) Bundan iyisini bulmanız lazım, Komiser.' },
+  finale_miss_2: { en: '(Almost relieved.) That proves nothing about me, and you know it.', tr: '(Neredeyse rahatlamış.) Bu benim hakkımda hiçbir şey kanıtlamıyor, siz de biliyorsunuz.' },
   // A8, the file reopened from this morning after a weak or wrongful close
   rewound: { en: 'The file is open again, as it stood this morning. The Proof star is out of reach this time.', tr: 'Dosya bu sabahki hâliyle yeniden açık. Bu sefer Kanıt yıldızı yok.' },
   no_rewind: { en: 'This file cannot be reopened.', tr: 'Bu dosya yeniden açılamaz.' },
