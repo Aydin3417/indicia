@@ -26,6 +26,7 @@ import { color, font, material, radius, space } from '../../theme/tokens';
 import { Folder, PaperButton, PaperSlip, RubberStamp, Studs, Typed } from '../../components/paper';
 import { INK_ORDER, INKS, RANK_PERKS, closingNote, earnedBy, hasPerk, inkUnlocked, missingStars, offerDetective, perkFor, replayTally, trophyOrder, type InkId } from './perks';
 import { chooseInk, useInk } from './ink';
+import { a11yState } from '../a11y/state';
 
 /** the green of a CLOSED stamp on paper (paper.tsx RubberStamp `green`) */
 const STAMP_GREEN = '#4F6B52';
@@ -132,7 +133,7 @@ export function Commendations({ career }: { career: Career }) {
                 style={({ pressed }) => [s.tile, open === c.id && s.tileOn, pressed && { opacity: 0.7 }]}
                 accessibilityRole="button"
                 accessibilityLabel={`${c.name}. ${c.earned ? '' : t('career.medal.locked')}`}
-                accessibilityState={{ selected: open === c.id }}
+                {...a11yState({ selected: open === c.id })}
               >
                 <Medal c={c} size={44} />
                 <Text style={[s.tileName, !c.earned && { color: '#7E817D' }]} numberOfLines={2}>{c.name}</Text>
@@ -368,7 +369,7 @@ export function RankLadder({ career, rankIndex }: { career: Career; rankIndex: n
                 onPress={() => { tap(); chooseInk(id); }}
                 style={({ pressed }) => [s.ink, on && s.inkOn, pressed && { transform: [{ translateY: 1 }] }]}
                 accessibilityRole="button"
-                accessibilityState={{ selected: on, disabled: !ok }}
+                {...a11yState({ selected: on, disabled: !ok })}
                 accessibilityLabel={ok ? t(`career.ink.${id}`) : t('career.ink.locked', { rank: career.ranks[INKS[id].rank]?.name ?? '' })}
                 testID={`ink-${id}`}
               >
@@ -492,7 +493,7 @@ export function VerdictMedals({ sessionId, profile, delay = 0 }: { sessionId: st
           <Appear delay={delay + 200 + SHOWN * STEP}>
             <Pressable
               onPress={() => { tap(); setAll(true); }}
-              accessibilityRole="button" accessibilityState={{ expanded: false }}
+              accessibilityRole="button" {...a11yState({ expanded: false })}
               accessibilityLabel={`${rest === 1 ? t('w30.verdict.more1') : t('w30.verdict.more', { n: rest })}: ${list.slice(SHOWN).map((c) => c.name).join(', ')}`}
               style={({ pressed }) => [s.moreChip, pressed && { opacity: 0.8 }]} testID="verdict-medals-more"
             >

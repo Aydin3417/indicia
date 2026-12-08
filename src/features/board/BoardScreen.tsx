@@ -22,6 +22,7 @@ import {
 import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import { CorkLayer, StringsLayer } from './Cork';
 import { CardShadow, CardView, PinIn, Timeline, upper } from './Cards';
+import { a11yState } from '../a11y/state';
 
 /** Per session, the cards already pinned on this run (new ones pin in) and where the camera was. */
 const seenBy = new Map<string, Set<string>>();
@@ -302,7 +303,7 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
     <View style={s.root} testID="desk-board">
       <View style={s.head}>
         <View style={s.headRow}>
-          <Text style={s.title} numberOfLines={1}>{t('board.title')}</Text>
+          <Text style={s.title} numberOfLines={2}>{t('board.title')}</Text>
           {/* W27-C: the count is a paper tag with a knot of red thread, not an orange readout */}
           <View style={s.headRight}>
             <View style={s.countTag}>
@@ -312,17 +313,17 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
             <Pressable
               onPress={() => { tap(); setSelected(null); setAsList((v) => !v); }}
               style={({ pressed }) => [s.listBtn, asList && s.chipOn, pressed && { opacity: 0.7 }]}
-              accessibilityRole="button" accessibilityLabel={t(asList ? 'w30.board.close' : 'w30.board.list')} accessibilityState={{ selected: asList }}
+              accessibilityRole="button" accessibilityLabel={t(asList ? 'w30.board.close' : 'w30.board.list')} {...a11yState({ selected: asList })}
               accessibilityHint={asList ? undefined : t('w30.board.listHint')} hitSlop={6} testID="board-list-toggle"
             >
               <Text style={[s.chipText, asList && s.chipTextOn]}>{t(asList ? 'w30.board.asBoard' : 'w30.board.asList')}</Text>
             </Pressable>
           </View>
         </View>
-        <Text style={s.assist} numberOfLines={1}>{t(board.detective ? 'board.detective' : 'board.guided')}</Text>
+        <Text style={s.assist} numberOfLines={2}>{t(board.detective ? 'board.detective' : 'board.guided')}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
           {/* W33-QA: the 32 pt chips get 6 pt of slop above and below (44 pt to the finger), inside the row's padding */}
-          <Pressable onPress={() => focusOn(null)} style={[s.chip, !focus && s.chipOn]} accessibilityRole="button" accessibilityState={{ selected: !focus }} hitSlop={CHIP_SLOP}>
+          <Pressable onPress={() => focusOn(null)} style={[s.chip, !focus && s.chipOn]} accessibilityRole="button" {...a11yState({ selected: !focus })} hitSlop={CHIP_SLOP}>
             <Text style={[s.chipText, !focus && s.chipTextOn]}>{t('board.focus.all')}</Text>
           </Pressable>
           {view.suspects.map((p) => (
@@ -332,7 +333,7 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
               style={[s.chip, focus === p.id && s.chipOn]}
               accessibilityRole="button"
               accessibilityLabel={t('board.focus.a11y', { name: p.name })}
-              accessibilityState={{ selected: focus === p.id }}
+              {...a11yState({ selected: focus === p.id })}
               hitSlop={CHIP_SLOP}
             >
               <FaceCrop id={p.id} size={22} initials={p.initials} tone={p.portraitTone} stage={p.composure} />
@@ -483,7 +484,7 @@ function ZoomButton({ icon, label, onPress, on }: { icon: 'plus' | 'minus' | 'fi
       style={({ pressed }) => [s.zoomBtn, pressed && { transform: [{ scale: 0.94 }, { rotate: '18deg' }] }]}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={on === undefined ? undefined : { selected: on }}
+      {...a11yState(on === undefined ? undefined : { selected: on })}
       hitSlop={4}
     >
       {/* W27-C: a brass knob on the board's frame (radial brass, a knurled rim, the glyph engraved dark) */}

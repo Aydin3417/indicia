@@ -9,6 +9,7 @@ import { Stamp } from '../../components/ui';
 import { color, font, radius, space } from '../../theme/tokens';
 import { Clamp } from './Clamp';
 import type { Say } from './useStrings';
+import { a11yState } from '../a11y/state';
 
 export type CardFx = { kind: 'crack' | 'shake' | 'nudge' | 'caught'; key: number };
 
@@ -57,7 +58,7 @@ export function ClaimCard({ claim, selected, onPress, fx, isNew, say }: {
         onPress={onPress}
         disabled={claim.status !== 'active'}
         accessibilityRole="button"
-        accessibilityState={{ selected, disabled: claim.status !== 'active' }}
+        {...a11yState({ selected, disabled: claim.status !== 'active' })}
         style={({ pressed }) => [
           s.card,
           selected && s.selected,

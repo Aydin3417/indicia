@@ -10,7 +10,7 @@
     "server": "tsx watch server/dev.ts",
     "server:once": "tsx server/dev.ts",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test server/engine/*.test.ts server/store/*.test.ts server/http/*.test.ts server/cold/*.test.ts src/api/*.test.ts src/notify/*.test.ts src/i18n/*.test.ts src/state/*.test.ts src/features/desk/*.test.ts src/features/deduction/*.test.ts src/features/share/*.test.ts src/features/career/*.test.ts src/features/ftue/*.test.ts src/features/polish/*.test.ts src/features/board/*.test.ts src/features/daily/*.test.ts src/art/*.test.ts src/purchases/*.test.ts src/features/account/*.test.ts src/features/interview/*.test.ts src/features/finale/*.test.ts src/features/scene/*.test.ts src/features/notebook/*.test.ts src/feel/*.test.ts src/features/night/*.test.ts",
+    "test": "node --import tsx --test server/engine/*.test.ts server/store/*.test.ts server/http/*.test.ts server/cold/*.test.ts src/api/*.test.ts src/notify/*.test.ts src/i18n/*.test.ts src/state/*.test.ts src/features/desk/*.test.ts src/features/deduction/*.test.ts src/features/share/*.test.ts src/features/career/*.test.ts src/features/ftue/*.test.ts src/features/polish/*.test.ts src/features/board/*.test.ts src/features/daily/*.test.ts src/art/*.test.ts src/purchases/*.test.ts src/features/account/*.test.ts src/features/interview/*.test.ts src/features/finale/*.test.ts src/features/scene/*.test.ts src/features/notebook/*.test.ts src/feel/*.test.ts src/features/night/*.test.ts src/features/a11y/*.test.ts",
     "validate:cases": "tsx scripts/validate-cases.ts",
     "lint:text": "tsx scripts/lint-text.ts",
     "check:timeline": "tsx scripts/check-timeline.ts",

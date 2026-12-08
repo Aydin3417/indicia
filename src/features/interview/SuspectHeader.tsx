@@ -57,7 +57,7 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
   if (compact) {
     // folded: the face as a small print beside the name, the exchange gets the screen
     return (
-      <View style={[s.wrap, s.compact, { height }]}>
+      <View style={[s.wrap, s.compact, { minHeight: height }]}>
         <Pressable onPress={onLeave} hitSlop={8} style={s.chipBtn} accessibilityRole="button" accessibilityLabel={say('interview.leave')} testID="interview-leave">
           <Icon name="back" size={20} tint={color.text} />
         </Pressable>
@@ -69,12 +69,12 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.name} numberOfLines={1}>{suspect.name}</Text>
-            <View style={[s.bandRow, { marginTop: 4, gap: space.sm }]}>
+            <View style={[s.bandRow, s.meterRow, { marginTop: 4, gap: space.sm }]}>
               <ComposureMeter value={stage} say={say} />
               <Patience n={interview.patience} max={interview.maxPatience} say={say} bare />
             </View>
             <LastHour on={lastHour(clock.remainingToday, clock.dayOver)}>
-              <Text style={[s.clockLeft, lastHour(clock.remainingToday, clock.dayOver) && s.clockLate]} numberOfLines={1} accessibilityLabel={lateA11y(clock, say, `${clock.timeLabel}, ${say('interview.left', { time: duration(say, clock.remainingToday) })}`)}>
+              <Text style={[s.clockLeft, lastHour(clock.remainingToday, clock.dayOver) && s.clockLate]} numberOfLines={2} accessibilityLabel={lateA11y(clock, say, `${clock.timeLabel}, ${say('interview.left', { time: duration(say, clock.remainingToday) })}`)}>
                 {clock.timeLabel} · {say('interview.left', { time: duration(say, clock.remainingToday) })}
               </Text>
             </LastHour>
@@ -131,13 +131,13 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
         <View style={s.bandRow} pointerEvents="box-none">
           <View style={{ flex: 1, minWidth: 0 }} pointerEvents="none">
             <Text style={s.name} numberOfLines={1}>{suspect.name}</Text>
-            {!compact ? <Text style={s.sub} numberOfLines={1}>{sub}</Text> : null}
+            {!compact ? <Text style={s.sub} numberOfLines={2}>{sub}</Text> : null}
           </View>
-          <Pressable onPress={onNotebook} disabled={!onNotebook} hitSlop={10} accessibilityRole="button" accessibilityLabel={say('interview.notebook.open')} testID="interview-notebook-counter">
+          <Pressable onPress={onNotebook} disabled={!onNotebook} hitSlop={{ top: 2, bottom: 2, left: 10, right: 10 }} style={COUNTER_PAD} accessibilityRole="button" accessibilityLabel={say('interview.notebook.open')} testID="interview-notebook-counter">
             <NotebookCounter count={notebookCount} say={say} />
           </Pressable>
         </View>
-        <View style={[s.bandRow, { marginTop: compact ? 4 : space.sm }]} pointerEvents="none">
+        <View style={[s.bandRow, s.meterRow, { marginTop: compact ? 4 : space.sm }]} pointerEvents="none">
           <ComposureMeter value={stage} say={say} />
           <Patience n={interview.patience} max={interview.maxPatience} say={say} />
         </View>
@@ -203,13 +203,13 @@ function ComposureMeter({ value, say }: { value: Composure; say: Say }) {
   }, [filled]);
   const tint = composureTint[value];
   return (
-    <View style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm }} accessibilityLabel={`${say('interview.composure')}: ${say(`interview.composure.${value}` as never)}`}>
+    <View style={{ flexGrow: 1, flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: space.sm }} accessibilityLabel={`${say('interview.composure')}: ${say(`interview.composure.${value}` as never)}`}>
       <View style={{ flexDirection: 'row', gap: 3 }}>
         {STAGES.map((_, i) => (
           <Bar key={i} on={i < filled} tint={tint} lostAt={i < from && i >= filled ? (from - 1 - i) * 170 : -1} />
         ))}
       </View>
-      <Text style={[s.meterValue, { color: tint }]} numberOfLines={1}>{say(`interview.composure.${value}` as never)}</Text>
+      <Text style={[s.meterValue, { color: tint }]}>{say(`interview.composure.${value}` as never)}</Text>
     </View>
   );
 }
@@ -325,12 +325,15 @@ function NotebookCounter({ count, say }: { count: number; say: Say }) {
 /** InterviewScreen's FlyChip reaches the counter after about this long. */
 const NOTE_LAND_MS = 600;
 
+/** W39-A: the counter is 28 pt tall; its pressable box grows to 44 (8 pt each way, given back by the margin) */
+const COUNTER_PAD = { paddingVertical: 8, marginVertical: -8 } as const;
+
 const BAND = 'rgba(14,15,16,0.86)';
 /** about how tall the name band at the print's foot is (name, occupation, meters) */
 const BAND_H = 92;
 const s = StyleSheet.create({
   wrap: { backgroundColor: color.bg, overflow: 'hidden' },
-  compact: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border },
+  compact: { flexDirection: 'row', alignItems: 'center', gap: space.sm, paddingHorizontal: space.md, paddingVertical: 4, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border },
   compactBody: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 66 },
   mini: { borderRadius: radius.sm, borderWidth: StyleSheet.hairlineWidth, borderColor: color.paperEdge },
   print: {
@@ -353,6 +356,9 @@ const s = StyleSheet.create({
     paddingTop: space.sm, paddingBottom: space.sm + 2, borderBottomLeftRadius: radius.sm, borderBottomRightRadius: radius.sm,
   },
   bandRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  // W39-A: at large text the composure word ("Angespannt") and the patience pips no longer share one cut line: the
+  // pips drop under the word when both do not fit
+  meterRow: { flexWrap: 'wrap', rowGap: 4 },
   name: { fontFamily: font.serif, fontSize: 21, lineHeight: 25, color: color.text },
   sub: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textDim },
   meterLabel: { fontFamily: font.mono, fontSize: 9.5, letterSpacing: 1.2, color: color.textFaint, textTransform: 'uppercase' },

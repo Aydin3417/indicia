@@ -13,6 +13,7 @@ import { color, font } from '../../theme/tokens';
 import { labelFor, tokenize } from './chips';
 import { feel, type AnyChip } from './kit';
 import { PinMark } from '../notebook/Paper';
+import { a11yState } from '../a11y/state';
 
 /** a no-break space: a blank's line never splits from its pencilled hint */
 const NB = ' ';
@@ -127,7 +128,7 @@ export function HandCard({ chip, n, used, compact, lifted, pinned, spent }: { ch
 /** A drawer tab for filtering the hand by person (on the dark table under the paper). */
 export function HandTab({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={() => { feel('light'); onPress(); }} accessibilityRole="button" accessibilityState={{ selected: on }} style={[c.tab, on && c.tabOn]}>
+    <Pressable onPress={() => { feel('light'); onPress(); }} accessibilityRole="button" {...a11yState({ selected: on })} style={[c.tab, on && c.tabOn]}>
       <Text style={[c.tabText, on && { color: color.ink }]} numberOfLines={1}>{label}</Text>
     </Pressable>
   );

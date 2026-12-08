@@ -120,7 +120,7 @@ export default function CaseDetail() {
       <Animated.View entering={FadeIn.delay(reduce ? 0 : 380).duration(320)}>
         <Paper style={{ marginTop: space.xl, paddingTop: space.md }}>
           <View style={s.formHead}>
-            <Typed size={10} caps dim numberOfLines={1} style={{ flex: 1 }}>{st('shell.case.form')}</Typed>
+            <Typed size={10} caps dim numberOfLines={2} style={{ flex: 1 }}>{st('shell.case.form')}</Typed>
             <Typed size={10} caps red numberOfLines={1}>{c.caseNumber}</Typed>
           </View>
           <View style={s.formRule} />

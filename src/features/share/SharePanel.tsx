@@ -13,6 +13,7 @@ import { CardSvg } from './CardSvg';
 import { layoutDaily, layoutVerdict, type CardFormat } from './layout';
 import { cardStrings, type DailyCard, type VerdictCard } from './text';
 import { shareImage, shareText, type Outcome } from './deliver';
+import { a11yState } from '../a11y/state';
 
 export interface SharePanelProps {
   visible: boolean;
@@ -79,7 +80,7 @@ export function SharePanel({ visible, onClose, card, text, cover, name }: ShareP
                   key={f}
                   onPress={() => setFormat(f)}
                   accessibilityRole="tab"
-                  accessibilityState={{ selected: format === f }}
+                  {...a11yState({ selected: format === f })}
                   style={[s.tab, format === f && s.tabOn]}
                   testID={`share-format-${f}`}
                 >

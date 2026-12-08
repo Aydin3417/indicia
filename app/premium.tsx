@@ -31,6 +31,7 @@ import { useLocale } from '../src/i18n';
 import { PAYWALL_HERO_CASE } from '../src/theme/keyArt';
 import { keepTogether, paywallHero } from '../src/state/catalog';
 import { color, font, material, radius, space } from '../src/theme/tokens';
+import { a11yState } from '../src/features/a11y/state';
 
 let configuredFor: string | null = null;
 
@@ -390,7 +391,7 @@ function Coupon({ on, onPress, title, price, per, month, badge, head, stamp, off
     shadowOpacity: 0.25 + 0.3 * k.value,
   }));
   return (
-    <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${title}, ${price} ${per}${offer ? `. ${offer}` : ''}`}>
+    <Pressable onPress={onPress} accessibilityRole="radio" {...a11yState({ checked: on })} accessibilityLabel={`${title}, ${price} ${per}${offer ? `. ${offer}` : ''}`}>
       <Animated.View style={[s.coupon, !on && s.couponOff, st]}>
         <View style={s.couponFrame}>
           <View style={s.stub}>

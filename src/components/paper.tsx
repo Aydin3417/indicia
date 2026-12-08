@@ -30,6 +30,7 @@ import { haptic } from '../feel';
 const tap = () => haptic('light');
 import { Textured } from '../art/components';
 import { useLocale } from '../i18n';
+import { a11yState } from '../features/a11y/state';
 
 /** Capitals the Turkish way in Turkish (i → İ, ı → I): textTransform cannot be trusted with the dotted i everywhere. */
 export function upper(text: string, locale: string): string {
@@ -293,7 +294,7 @@ export function NoteTabs<T extends string>({ value, options, onChange, style }: 
               key={o.value}
               onPress={() => { if (on) return; tap(); playSound('tab'); onChange(o.value); }}
               accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
+              {...a11yState({ selected: on })}
               accessibilityLabel={o.label}
               style={({ pressed }) => [s.tab, on ? s.tabOn : s.tabOff, pressed && !on && { backgroundColor: '#45423B' }]}
             >
@@ -348,7 +349,7 @@ export function DrawerFront({ label, open, onPress, testID }: { label: string; o
     <Pressable
       onPress={() => { tap(); playSound(open ? 'knob' : 'slide'); onPress(); }}
       accessibilityRole="button"
-      accessibilityState={{ expanded: open }}
+      {...a11yState({ expanded: open })}
       accessibilityLabel={label}
       testID={testID}
       style={({ pressed }) => [s.drawer, pressed && { transform: [{ translateY: 1 }] }, open && s.drawerOpen]}
@@ -401,7 +402,7 @@ export function PaperButton({ label, sub, onPress, disabled, busy, filled, style
       onPress={onPress}
       disabled={disabled || busy}
       accessibilityRole="button"
-      accessibilityState={{ disabled: !!disabled, busy: !!busy }}
+      {...a11yState({ disabled: !!disabled, busy: !!busy })}
       accessibilityLabel={accessibilityLabel ?? (sub ? `${label} · ${sub}` : label)}
       testID={testID}
       style={({ pressed }) => [s.pbtn, filled && s.pbtnFilled, pressed && { transform: [{ translateY: 1 }], opacity: 0.85 }, disabled && { opacity: 0.45 }, style]}

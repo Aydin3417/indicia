@@ -9,6 +9,8 @@ import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-nativ
 import { textureArt } from '../../art';
 import { useReduceMotion } from '../../feel/juice';
 import { color, font } from '../../theme/tokens';
+import { a11yState } from '../a11y/state';
+import { FitText } from '../../components/FitText';
 
 /** the page's own colours (local, see the file note) */
 export const sheet = {
@@ -32,6 +34,9 @@ export const LINE = 26;
 export const MARGIN_X = 60;
 /** how far the divider tabs stick out of the right edge */
 export const TAB_OUT = 26;
+/** W39-A: the divider tab's clear hit box reaches this far into the page and past the tab (8 + 26 + 12 = 46 pt) */
+const DIVIDER_SLOP_IN = 8;
+const DIVIDER_SLOP_OUT = 12;
 
 const paperTex = textureArt('paper');
 
@@ -114,12 +119,12 @@ export function NoteTabs<T extends string>({ tabs, value, onChange, label, count
             ref={anchor?.tab === tb ? anchor.ref : undefined}
             onPress={() => onChange(tb)}
             accessibilityRole="tab"
-            accessibilityState={{ selected: on }}
+            {...a11yState({ selected: on })}
             accessibilityLabel={`${label(tb)} ${count(tb)}`}
             testID={`notebook-tab-${tb}`}
             style={[p.tab, on ? p.tabOn : p.tabOff, { zIndex: on ? 3 : 1, marginLeft: i ? -4 : 0, transform: [{ rotate: on ? '0deg' : `${i % 2 ? 0.6 : -0.6}deg` }] }]}
           >
-            <Text style={[p.tabText, on && p.tabTextOn]} numberOfLines={1} maxFontSizeMultiplier={1.2}>{label(tb)}</Text>
+            <View style={p.tabFit}><FitText style={[p.tabText, on && p.tabTextOn]} minScale={0.65} maxFontSizeMultiplier={1.2}>{label(tb)}</FitText></View>
             <Text style={[p.tabCount, b ? { color: sheet.tick } : null]}>{b ? `+${b}` : count(tb)}</Text>
           </Pressable>
         );
@@ -133,17 +138,21 @@ export function DividerTab({ name, index, on, onPress, a11y, top = 0 }: {
   name: string; index: number; on: boolean; onPress: () => void; a11y: string; top?: number;
 }) {
   const H = 92;
+  // W39-A: the tab itself is 26 pt wide; the pressable is a clear box around it that reaches 8 pt into the page and
+  // 12 pt past the tab (what the hit slop gave on a phone), so its target is 46 pt on the web too
   return (
     <Pressable
       onPress={onPress}
-      hitSlop={{ left: 8, right: 12, top: 2, bottom: 2 }}
+      hitSlop={{ top: 2, bottom: 2 }}
       accessibilityRole="button"
       accessibilityLabel={a11y}
-      accessibilityState={{ selected: on }}
-      style={[p.divider, { top, height: H, backgroundColor: sheet.manila[index % sheet.manila.length] }, on && p.dividerOn]}
+      {...a11yState({ selected: on })}
+      style={[p.dividerHit, { top, height: H }]}
     >
-      <View pointerEvents="none" style={[p.dividerLabel, { width: H - 12, left: (TAB_OUT - (H - 12)) / 2, top: (H - 16) / 2 }]}>
-        <Text style={[p.dividerText, on && { color: color.stamp }]}>{name.length > 9 ? `${name.slice(0, 8)}.` : name}</Text>
+      <View style={[p.divider, { height: H, backgroundColor: sheet.manila[index % sheet.manila.length] }, on && p.dividerOn]}>
+        <View pointerEvents="none" style={[p.dividerLabel, { width: H - 12, left: (TAB_OUT - (H - 12)) / 2, top: (H - 16) / 2 }]}>
+          <Text style={[p.dividerText, on && { color: color.stamp }]}>{name.length > 9 ? `${name.slice(0, 8)}.` : name}</Text>
+        </View>
       </View>
     </Pressable>
   );
@@ -152,7 +161,7 @@ export function DividerTab({ name, index, on, onPress, a11y, top = 0 }: {
 /** a word written in pencil that can be chosen: the chosen one is ringed in ink */
 export function PencilChoice({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected: on }} style={p.choice} hitSlop={{ top: 6, bottom: 6, left: 5, right: 5 }}>
+    <Pressable onPress={onPress} accessibilityRole="button" {...a11yState({ selected: on })} style={p.choice} hitSlop={{ top: 6, bottom: 6, left: 5, right: 5 }}>
       {on ? <View style={p.ring} pointerEvents="none" /> : null}
       <Text style={[p.choiceText, on && { color: sheet.ink, fontFamily: font.serifBold }]}>{label}</Text>
     </Pressable>
@@ -248,17 +257,21 @@ const p = StyleSheet.create({
     borderTopLeftRadius: 6, borderTopRightRadius: 6, borderWidth: StyleSheet.hairlineWidth, borderBottomWidth: 0,
   },
   tabOn: { backgroundColor: sheet.paper, borderColor: color.paperEdge, paddingBottom: 2 },
-  tabOff: { backgroundColor: '#B9B09B', borderColor: '#8F8775', minHeight: 40, marginBottom: 1 },
+  // W39-A: 44 like the open tab (was 40: a 41 pt target); the darker paper and the tilt still set it behind
+  tabOff: { backgroundColor: '#B9B09B', borderColor: '#8F8775', minHeight: 44, marginBottom: 1 },
+  // W39-A: the label shrinks to fit (FitText) instead of losing its tail; the box gives it the room left beside the count
+  tabFit: { flexShrink: 1, minWidth: 0 },
   tabText: { flexShrink: 1, fontFamily: font.monoMedium, fontSize: 12, letterSpacing: 0.6, color: '#4A463E', textTransform: 'uppercase' },
   tabTextOn: { color: sheet.ink },
   tabCount: { fontFamily: font.mono, fontSize: 11, color: '#4A463E' },
+  dividerHit: { position: 'absolute', right: -TAB_OUT - DIVIDER_SLOP_OUT, width: DIVIDER_SLOP_IN + TAB_OUT + DIVIDER_SLOP_OUT },
   divider: {
-    position: 'absolute', right: -TAB_OUT, width: TAB_OUT, borderTopRightRadius: 5, borderBottomRightRadius: 5,
+    position: 'absolute', top: 0, left: DIVIDER_SLOP_IN, width: TAB_OUT, borderTopRightRadius: 5, borderBottomRightRadius: 5,
     borderWidth: StyleSheet.hairlineWidth, borderLeftWidth: 0, borderColor: 'rgba(60,46,20,0.5)',
     alignItems: 'center', justifyContent: 'center', overflow: 'visible',
     shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 3, shadowOffset: { width: 2, height: 1 }, elevation: 2,
   },
-  dividerOn: { right: -TAB_OUT - 4, width: TAB_OUT + 4, borderColor: color.stamp, borderWidth: 1, borderLeftWidth: 0 },
+  dividerOn: { width: TAB_OUT + 4, borderColor: color.stamp, borderWidth: 1, borderLeftWidth: 0 },
   dividerLabel: { position: 'absolute', height: 16, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '90deg' }] },
   dividerText: {
     lineHeight: 16,

@@ -16,6 +16,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { NoteTabs } from './paper';
 import { useShellT } from '../i18n/shell';
 import { Atmosphere } from './Atmosphere';
+import { a11yState } from '../features/a11y/state';
 
 /** W28-S: the shell's tap goes through the one haptic vocabulary (src/feel/index.ts): paper is light. */
 export const tap = (kind: 'light' | 'medium' = 'light') => haptic(kind);
@@ -84,9 +85,12 @@ export function T({ v = 'body', children, style, numberOfLines, selectable }: {
  * - disabled: neutral grey fill and faint text for every kind, so it can't be mistaken for an enabled burgundy button
  * - loading (`busy`): keeps its colour and label, with a spinner in front; not pressable, announced as busy
  */
-export function Button({ label, onPress, kind = 'primary', icon, disabled, busy, style, compact, testID }: {
+export function Button({ label, onPress, kind = 'primary', icon, disabled, busy, style, compact, testID, count }: {
   label: string; onPress: () => void; kind?: 'primary' | 'secondary' | 'ghost' | 'danger'; icon?: IconName;
   disabled?: boolean; busy?: boolean; style?: StyleProp<ViewStyle>; compact?: boolean; testID?: string;
+  /** W39-A: a small number on the icon's corner ("4 topics") instead of " · 4" in the label, so a long label
+   *  ("Thema ansprechen") keeps both its lines at large text; the screen reader hears it after the label */
+  count?: number;
 }) {
   const off = !!disabled && !busy;
   const look = off ? BUTTON.disabled : BUTTON[kind];
@@ -104,11 +108,16 @@ export function Button({ label, onPress, kind = 'primary', icon, disabled, busy,
         style,
       ]}
       accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy }}
+      accessibilityLabel={count ? `${label} · ${count}` : label}
+      {...a11yState({ disabled: !!disabled || !!busy, busy: !!busy })}
       testID={testID}
     >
-      {busy ? <ActivityIndicator color={look.fg} size="small" /> : icon ? <Icon name={icon} size={17} tint={look.fg} /> : null}
+      {busy ? <ActivityIndicator color={look.fg} size="small" /> : icon ? (
+        <View style={count ? { marginRight: 6 } : undefined}>
+          <Icon name={icon} size={17} tint={look.fg} />
+          {count ? <View style={s.buttonCount} pointerEvents="none"><Text style={s.buttonCountText} maxFontSizeMultiplier={1.15}>{count}</Text></View> : null}
+        </View>
+      ) : null}
       <Text style={[s.buttonText, { color: look.fg }, compact && { fontSize: 13 }]} numberOfLines={2}>{label}</Text>
     </Pressable>
   );
@@ -175,7 +184,12 @@ export function Card({ children, style, onPress, accent }: { children: ReactNode
  * the platform Switch, which looked like a system settings screen. Slides in 180 ms; reduce motion: it jumps.
  * Put it in a row that is itself the switch (accessibilityRole="switch"); the knob also takes a direct tap.
  */
-export function Toggle({ value, onChange, disabled, testID }: { value: boolean; onChange: (v: boolean) => void; disabled?: boolean; testID?: string }) {
+/**
+ * W39-A: `inRow` when the toggle sits inside a row that is itself the labelled switch (Settings): the knob then stays
+ * out of the accessibility tree, so a screen reader meets one "Sound effects, switch, on" instead of that plus a second,
+ * unlabelled switch. A finger still flips it.
+ */
+export function Toggle({ value, onChange, disabled, testID, inRow }: { value: boolean; onChange: (v: boolean) => void; disabled?: boolean; testID?: string; inRow?: boolean }) {
   const reduce = useReducedMotion();
   const k = useSharedValue(value ? 1 : 0);
   useEffect(() => {
@@ -188,8 +202,9 @@ export function Toggle({ value, onChange, disabled, testID }: { value: boolean; 
       onPress={() => { if (disabled) return; tap(); onChange(!value); }}
       disabled={disabled}
       hitSlop={8}
-      accessibilityRole="switch"
-      accessibilityState={{ checked: value, disabled: !!disabled }}
+      {...(inRow
+        ? { accessible: false, focusable: false, importantForAccessibility: 'no-hide-descendants' as const, 'aria-hidden': true }
+        : { accessibilityRole: 'switch' as const, ...a11yState({ checked: value, disabled: !!disabled }) })}
       testID={testID}
       style={[s.toggle, disabled && { opacity: 0.45 }]}
     >
@@ -386,6 +401,11 @@ const s = StyleSheet.create({
   },
   buttonCompact: { minHeight: 36, paddingHorizontal: space.md },
   buttonText: { fontFamily: font.sansMedium, fontSize: 15, letterSpacing: 0.2, textAlign: 'center', flexShrink: 1 },
+  buttonCount: {
+    position: 'absolute', top: -7, right: -9, minWidth: 15, height: 15, borderRadius: 8, paddingHorizontal: 3,
+    backgroundColor: color.amber, alignItems: 'center', justifyContent: 'center',
+  },
+  buttonCountText: { fontFamily: font.monoMedium, fontSize: 9.5, lineHeight: 12, color: color.ink },
   buttonPressed: { transform: [{ scale: 0.98 }] },
   primaryLift: {
     borderTopColor: '#A2565C', borderBottomColor: '#6C2F34',

@@ -22,6 +22,7 @@ import { quoted } from '../../i18n/plural';
 import { setTension } from '../../sound';
 import { tensionOn } from '../../feel/kinds';
 import type { LineMark } from './Transcript';
+import { a11yState } from '../a11y/state';
 
 type Tone = 'good' | 'info' | 'warn' | 'bad';
 type Banner = { tone: Tone; text: string; sub?: string; key: number };
@@ -504,7 +505,7 @@ function Dock({
     <View style={{ gap: space.sm }}>
       {hasClaims ? (
         <View style={s.openRow}>
-          <Text style={[s.hint, { flex: 1, textAlign: 'left' }]} numberOfLines={2}>
+          <Text style={[s.hint, { flex: 1, textAlign: 'left' }]} numberOfLines={4}>
             {openCount === 1 ? say('interview.claim.open1') : say('interview.claim.open', { n: openCount })} · {say('interview.claim.hint')}
           </Text>
           <Pressable onPress={onCycle} hitSlop={8} style={s.nextBtn} accessibilityRole="button" accessibilityLabel={say('interview.w27.nextClaim')} testID="claim-next">
@@ -536,7 +537,7 @@ function Dock({
       ) : null}
       <View style={s.moves}>
         <Button
-          label={availableTopics ? `${say('interview.raise')} · ${availableTopics}` : say('interview.raise')}
+          label={say('interview.raise')} count={availableTopics || undefined}
           onPress={onRaise} icon="bulb" style={{ flex: 1 }} disabled={busy}
           kind={availableTopics ? 'primary' : 'secondary'}
         />
@@ -562,7 +563,7 @@ function Dock({
         </Pressable>
       </View>
       {!askOpen ? (
-        <Pressable onPress={onAskToggle} hitSlop={6} style={{ alignSelf: 'center' }} accessibilityRole="button">
+        <Pressable onPress={onAskToggle} hitSlop={{ left: 6, right: 6 }} style={s.askLinkBtn} accessibilityRole="button">
           <Text style={s.askLink}>{say('interview.ask')} · {minutes(say, costs.freeQuestion)}</Text>
         </Pressable>
       ) : null}
@@ -589,7 +590,7 @@ function ToneRow({ say, tone, onTone, cost, gentleUsed }: { say: Say; tone: AskT
           const on = tone === k;
           return (
             <Pressable
-              key={k} onPress={() => onTone(k)} accessibilityRole="radio" accessibilityState={{ checked: on }} aria-checked={on}
+              key={k} onPress={() => onTone(k)} accessibilityRole="radio" {...a11yState({ checked: on })}
               accessibilityLabel={`${say(`interview.tone.${k}`)}. ${costOf(k)}, ${say(`interview.tone.${k}.effect`)}. ${risk(k)}`}
               style={({ pressed }) => [s.tone, on && s.toneOn, k === 'firm' && on && s.toneFirm, pressed && { opacity: 0.85 }]}
               testID={`ask-tone-${k}`}
@@ -728,13 +729,16 @@ const s = StyleSheet.create({
   moveCost: { fontFamily: font.mono, fontSize: 11, lineHeight: 14, color: 'rgba(232,229,222,0.7)', textAlign: 'center', alignSelf: 'stretch' },
   // W27-D: two labelled tabs (a notebook, a pencil for your own question) instead of bare icon squares
   askToggle: {
-    width: 64, minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface,
+    // W39-A: a floor, not a fixed width: at large text "Notebook" / "Schließen" widen the tab instead of being cut
+    minWidth: 64, paddingHorizontal: 6, minHeight: 48, borderRadius: radius.md, borderWidth: 1, borderColor: color.border, backgroundColor: color.surface,
     alignItems: 'center', justifyContent: 'center', gap: 2, paddingVertical: 4,
   },
   askToggleOn: { borderColor: color.amber, backgroundColor: 'rgba(184,154,98,0.08)' },
   tabLabel: { fontFamily: font.sansMedium, fontSize: 10.5, color: color.textDim },
   askMargin: { fontFamily: font.serifItalic, fontSize: 20, color: color.burgundyBright, width: 14, textAlign: 'center' },
   sendKey: { fontFamily: font.monoMedium, fontSize: 20, color: color.ink, marginTop: -2 },
+  // W39-A: the line is ~19 pt tall; its box grows to 44 (a little up into the 8 pt gap, the rest into the dock's foot)
+  askLinkBtn: { alignSelf: 'center', paddingTop: 6, marginTop: -6, paddingBottom: 24, marginBottom: -24 },
   askLink: { fontFamily: font.mono, fontSize: 11, letterSpacing: 0.6, color: color.textFaint },
   askRow: { flexDirection: 'row', gap: space.sm, alignItems: 'center' },
   toneTitle: { fontFamily: font.mono, fontSize: 10, letterSpacing: 1.1, color: color.textFaint, textTransform: 'uppercase', marginBottom: 6 },

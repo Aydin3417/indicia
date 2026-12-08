@@ -13,6 +13,7 @@ import { fmtMinutes } from '../i18n';
 import { useShellT } from '../i18n/shell';
 import { useLocale } from '../i18n';
 import { color, font, material, space } from '../theme/tokens';
+import { a11yState } from '../features/a11y/state';
 
 /**
  * The staged case briefing (wave 10, ui.md A1 / product.md F1): one screen, short, in three beats —
@@ -126,7 +127,7 @@ export function CaseBriefing({ view, first, onBegin }: { view: InvestigationView
       </Animated.View>
 
       <Animated.View entering={enter(3)}>
-        <Pressable onPress={() => { tap(); setMore((m) => !m); }} style={s.toggle} accessibilityRole="button" accessibilityState={{ expanded: more }}>
+        <Pressable onPress={() => { tap(); setMore((m) => !m); }} style={s.toggle} accessibilityRole="button" {...a11yState({ expanded: more })}>
           <T v="bodyDim" style={{ flex: 1 }}>{more ? t('shell.briefing.less') : t('shell.briefing.more')}</T>
           <View style={{ transform: [{ rotate: more ? '-90deg' : '90deg' }] }}><Icon name="chevron" size={16} tint={color.textDim} /></View>
         </Pressable>

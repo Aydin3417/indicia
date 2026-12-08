@@ -934,11 +934,6 @@ export function SceneScreen(props: SceneScreenProps) {
             </Text>
           </View>
         </View>
-        {spent ? (
-          <Animated.Text key={spent.key} entering={FadeInDown.duration(200)} style={st.spent} testID="scene-spent">
-            {fmt(tt('scene.spent'), { m: spent.m })}
-          </Animated.Text>
-        ) : null}
         <View style={st.book} accessibilityLabel={tt('scene.notebook')} testID="scene-notebook">
           <Svg width={18} height={18} viewBox="0 0 24 24">
             <Path d="M5 4h14v11l-5 5H5z" stroke={color.textDim} strokeWidth={1.5} fill="none" />
@@ -947,6 +942,13 @@ export function SceneScreen(props: SceneScreenProps) {
           {/* W18-J: the count ticks as the found card arrives (FlyChip lands ~1.3 s after the find) */}
           <TickCount value={view.notebook.facts.length} delay={1300} style={st.bookCount} onTick={feel.light} testID="scene-notebook-count" />
         </View>
+        {/* W39-A: the minutes just spent hang under the notebook count instead of taking room in the row (at 1.35x they
+            pushed the clock and the time left into "0…" / "7 h 25 min l…" while they showed) */}
+        {spent ? (
+          <Animated.Text key={spent.key} entering={FadeInDown.duration(200)} style={[st.spent, st.spentFloat]} testID="scene-spent">
+            {fmt(tt('scene.spent'), { m: spent.m })}
+          </Animated.Text>
+        ) : null}
       </View>
       </ToastGuard>
 
@@ -1027,8 +1029,8 @@ export function SceneScreen(props: SceneScreenProps) {
           <Animated.View key={`chit-${pending.kind}-${'zoneId' in pending ? pending.zoneId : ''}`} entering={reduce ? FadeIn.duration(120) : FadeInDown.duration(220)} style={st.chitWrap}>
             <Textured name="paper" opacity={0.6} tint="#E7E0CE" style={[st.chit, twoMoves && st.barStacked]}>
               <View testID="scene-bar" style={twoMoves ? undefined : { flex: 1, minWidth: 0 }}>
-                <Text style={st.chitLabel} numberOfLines={1}>{pending.label}</Text>
-                <Text style={[st.chitCost, short && { color: color.stamp }]} numberOfLines={2} testID="scene-cost">{costLine}</Text>
+                <Text style={st.chitLabel} numberOfLines={2}>{pending.label}</Text>
+                <Text style={[st.chitCost, short && { color: color.stamp }]} numberOfLines={3} testID="scene-cost">{costLine}</Text>
               </View>
               <View style={[st.barActions, twoMoves && { justifyContent: 'flex-end' }]}>
                 <Pressable onPress={() => setPending(null)} hitSlop={8} style={st.cancel} accessibilityRole="button" accessibilityLabel={tt('scene.do.cancel')} testID="pending-cancel">
@@ -1092,6 +1094,7 @@ const st = StyleSheet.create({
   // wraps instead of cutting both halves at 320 pt ("2 YER KALD…" / "3 sa 5 dk kal…")
   subRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', columnGap: 8, marginTop: 1 },
   spent: { fontFamily: font.monoMedium, fontSize: 12, color: color.amber },
+  spentFloat: { position: 'absolute', right: 14, bottom: -12 },
   book: { flexDirection: 'row', alignItems: 'center', gap: 3, borderWidth: 1, borderColor: color.border, borderRadius: 4, paddingHorizontal: 8, minHeight: 36 },
   bookCount: { fontFamily: font.monoMedium, fontSize: 12, color: color.text },
   area: { flex: 1, overflow: 'hidden', backgroundColor: '#050506' },

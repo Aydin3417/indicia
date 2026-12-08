@@ -9,6 +9,7 @@ import { useReduceMotion } from '../../feel/juice';
 import { playSound } from '../../sound';
 import { color, font } from '../../theme/tokens';
 import { feel } from './kit';
+import { a11yState } from '../a11y/state';
 
 export const HOLD_MS = 500;
 
@@ -65,7 +66,7 @@ export function HoldStamp({ label, hint, onFiled, disabled, busy, testID }: {
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityHint={hint}
-      accessibilityState={{ disabled: !!off, busy: !!busy }}
+      {...a11yState({ disabled: !!off, busy: !!busy })}
       accessibilityActions={[{ name: 'activate' }]}
       onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'activate' && !off) cb.current(); }}
       testID={testID}

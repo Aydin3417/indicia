@@ -12,6 +12,7 @@ import type { InvestigationView } from '../../../shared/api';
 import { tap } from '../../components/ui';
 import { fmtMinutes, fmtMinutesCompact, useT } from '../../i18n';
 import { stripFit, type StripFit } from './stripFit';
+import { FitText } from '../../components/FitText';
 import { haptic, useFeelCue } from '../../feel';
 import { playSound } from '../../sound';
 import { isStageFree, useStageFree } from '../../feel/stage';
@@ -23,6 +24,7 @@ import { usePrefs } from '../../state/prefs';
 import { color, font, radius, space } from '../../theme/tokens';
 import Svg, { Circle, Rect } from 'react-native-svg';
 import { ClockFace, FlipDigits, M, toMinutes } from './materials';
+import { a11yState } from '../a11y/state';
 
 /** Lab countdown in the strip: "3:30" (hours:minutes). */
 const countdown = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
@@ -114,6 +116,8 @@ export function TopStrip({ view }: { view: InvestigationView }) {
   }, [room, need, fit, FACE, labW, canShort]);
   const faceOff = fit.faceOff;
   const labShort = fit.labShort && canShort;
+  // W39-A: the folded strip's row is 34 pt; its three chips reach 44 to the finger (5 pt into the strip's own padding)
+  const rowSlop = collapsed ? { top: 5, bottom: 5 } : undefined;
   const leftText = waiting ? t('desk.strip.investigationOver') : dayOver ? overLabel : fmtMinutesCompact(t, clock.remainingToday);
 
   const nowMin = toMinutes(clock.timeLabel);
@@ -132,6 +136,7 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           // W38-S: the red last hour is said as well as shown
           accessibilityLabel={`${late ? `${t('w27b.strip.lastHour')}. ` : ''}${t('desk.strip.a11yClock', { d: clock.day, n: clock.days, time: clock.timeLabel, left: fmtMinutes(t, clock.remainingToday) })}`}
           testID="strip-clock"
+          hitSlop={rowSlop}
         >
           {collapsed || faceOff ? null : <ClockFace minutes={nowMin} size={30} arc={{ from: toMinutes(clock.dayStart), to: toMinutes(clock.dayStart) + dayMinutes }} />}
           <View>
@@ -141,7 +146,9 @@ export function TopStrip({ view }: { view: InvestigationView }) {
             </Animated.View>
           </View>
           <View style={{ flex: 1, minWidth: 0 }} onLayout={(e) => setRoom(Math.round(e.nativeEvent.layout.width))}>
-            <Text style={[s.left, dayOver && { color: color.text }, late && { color: '#F0A49A' }]} numberOfLines={1}>{leftText}</Text>
+            {/* W39-A: when even without the face and the long lab chip the time left does not fit (360 pt at 1.35x: "1 h …"),
+                it shrinks to fit instead of losing its tail */}
+            <FitText style={[s.left, dayOver && { color: color.text }, late && { color: '#F0A49A' }]} align="left" minScale={0.7}>{leftText}</FitText>
             {/* the text's own width, off-flow and unseen: what the row would need to show it whole */}
             <View style={s.measure} pointerEvents="none" aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
               <Text style={[s.left, { alignSelf: 'flex-start' }]} numberOfLines={1} onLayout={(e) => setNeed(Math.ceil(e.nativeEvent.layout.width))}>{leftText}</Text>
@@ -163,6 +170,7 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           accessibilityRole="button"
           accessibilityLabel={t('desk.strip.a11yLab', { running: lab.running, slots: lab.slots, ready: lab.ready })}
           testID="strip-lab"
+          hitSlop={rowSlop}
         >
           <Canister fill={lab.ready > 0 ? 1 : lab.slots ? lab.running / lab.slots : 0} ready={lab.ready > 0} small={collapsed} />
           <Text
@@ -182,6 +190,7 @@ export function TopStrip({ view }: { view: InvestigationView }) {
           accessibilityRole="button"
           accessibilityLabel={t('desk.strip.a11yFinale')}
           testID="strip-finale"
+          hitSlop={rowSlop}
         >
           <Door hot={waiting} small={collapsed} />
         </Pressable>
@@ -298,7 +307,7 @@ function StarChip({ view, open, onToggle }: { view: InvestigationView; open: boo
       onPress={onToggle}
       style={({ pressed }) => [s.starChip, open && { borderColor: M.brassHi }, { opacity: pressed ? 0.8 : star.state === 'lost' ? 0.6 : 1 }]}
       accessibilityRole="button"
-      accessibilityState={{ expanded: open }}
+      {...a11yState({ expanded: open })}
       accessibilityLabel={[t('w10.star.a11y'), caption, main.replace(/^[★☆]\s*/, '')].filter(Boolean).join(': ')}
       testID="strip-star-chip"
     >
@@ -372,7 +381,8 @@ const s = StyleSheet.create({
     shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 5
   },
   starExplain: { fontFamily: font.sans, fontSize: 12, lineHeight: 16, color: color.textDim, marginTop: 2 },
-  gotIt: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.md, borderWidth: 1, borderColor: color.borderSoft },
+  // W39-A: 44 pt tall (it was 35): the card beside it is four lines high, so the box has the room
+  gotIt: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.md, borderWidth: 1, borderColor: color.borderSoft },
   gotItText: { fontFamily: font.sansMedium, fontSize: 12, color: color.text },
   lab: {
     flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 7, borderWidth: 1, borderColor: '#3A2E24',

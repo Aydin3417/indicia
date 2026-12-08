@@ -14,6 +14,7 @@ import { quoted } from '../../i18n/plural';
 import { PresentFacts } from './PresentFacts';
 import { presentSort } from './presentOrder';
 import { usePinList } from '../../state/notes';
+import { a11yState } from '../a11y/state';
 
 function Sheet({ visible, onClose, title, children, footer }: { visible: boolean; onClose: () => void; title: string; children: ReactNode; footer?: ReactNode }) {
   const inset = useSafeAreaInsets();
@@ -96,7 +97,7 @@ export function NotebookSheet({ visible, onClose, claim, view, act, t, tried, co
               <View style={s.clockTabs} testID="present-tabs">
                 {(['facts', 'evidence'] as const).map((k) => (
                   <Pressable
-                    key={k} onPress={() => { tap(); setTab(k); }} accessibilityRole="tab" accessibilityState={{ selected: tab === k }}
+                    key={k} onPress={() => { tap(); setTab(k); }} accessibilityRole="tab" {...a11yState({ selected: tab === k })}
                     style={[s.clockTab, tab === k && s.clockTabOn]} testID={`present-tab-${k}`}
                   >
                     <Text style={[s.clockTabText, tab === k && { color: color.ink }]} numberOfLines={1}>

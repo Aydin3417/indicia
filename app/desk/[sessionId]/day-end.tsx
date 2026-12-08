@@ -18,6 +18,7 @@ import { Icon } from '../../../src/components/Icon';
 import { haptic } from '../../../src/feel';
 import { useReduceMotion } from '../../../src/feel/juice';
 import { playSound } from '../../../src/sound';
+import { a11yState } from '../../../src/features/a11y/state';
 
 const COST_ROWS: (keyof CostTableView)[] = ['travel', 'closeUp', 'tool', 'startInterview', 'openTopic', 'press', 'present', 'freeQuestion', 'wrongDeduction', 'hint'];
 
@@ -161,7 +162,7 @@ export default function DayEnd() {
       <Pressable
         onPress={() => { tap(); playSound('page'); setCostsOpen((o) => !o); }}
         accessibilityRole="button"
-        accessibilityState={{ expanded: costsOpen }}
+        {...a11yState({ expanded: costsOpen })}
         style={s.fold}
         testID="day-end-costs"
       >

@@ -8,6 +8,7 @@ import { Button, Card, Segmented, T, tap } from '../../components/ui';
 import { useDesk } from '../../state/desk';
 import { fmtMinutes, useT, type Translate } from '../../i18n';
 import { color, radius, space } from '../../theme/tokens';
+import { a11yState } from '../a11y/state';
 
 type Mode = 'pencil' | 'suggest';
 
@@ -30,7 +31,7 @@ export function DraftPanel({ view }: { view: InvestigationView }) {
       {expanded ? (
         <ScrollView style={{ maxHeight: 420 }} nestedScrollEnabled contentContainerStyle={{ gap: space.sm, paddingBottom: space.sm }}>
           <T v="small" style={{ color: color.textDim }}>{t('coop.draft.explain')}</T>
-          <Pressable hitSlop={8} onPress={() => { tap(); setAll((a) => !a); }} accessibilityRole="button" accessibilityState={{ expanded: all }}>
+          <Pressable hitSlop={8} onPress={() => { tap(); setAll((a) => !a); }} accessibilityRole="button" {...a11yState({ expanded: all })}>
             <T v="small" style={{ color: color.burgundyBright }}>{all ? t('coop.draft.hide') : t('coop.draft.show')}</T>
           </Pressable>
           {!shown.length ? <T v="small" style={{ color: color.textFaint }}>{t('coop.draft.nothing')}</T> : null}

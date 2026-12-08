@@ -41,6 +41,7 @@ import { VerdictShareButton } from '../share/ShareButtons';
 import { PerkUnlocked, VerdictMedals } from '../career/Career';
 import { Icon } from '../../components/Icon';
 import { firstCaseSkills, nextCaseMeta } from '../ftue/ftue';
+import { a11yState } from '../a11y/state';
 
 export interface FinaleScreenProps {
   view: InvestigationView;
@@ -661,7 +662,7 @@ function LineupCard({ view, id, name, no, t, width, height, lit, onLight, onPick
     <Pressable
       onPress={pick}
       disabled={!!out}
-      accessibilityState={{ disabled: !!out }}
+      {...a11yState({ disabled: !!out })}
       onPressIn={() => { if (!reduce) sc.value = withTiming(0.97, { duration: 90 }); }}
       onPressOut={() => { if (!reduce && !going) sc.value = withTiming(1, { duration: 140 }); }}
       accessibilityRole="button"
@@ -978,7 +979,7 @@ function FanCard({ chip, i, t, selected, onPress }: { chip: AnyChip; i: number; 
   const st = useAnimatedStyle(() => ({ transform: [{ translateY: -10 * lift.value }, { rotate: `${tilt * (1 - lift.value)}deg` }, { scale: 1 + 0.03 * lift.value }] }));
   const kind = chip.type === 'deduction' ? t('finale.round.deductions') : '';
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityState={{ selected }} accessibilityLabel={chip.label} testID={`fan-${chip.id}`}>
+    <Pressable onPress={onPress} accessibilityRole="button" {...a11yState({ selected })} accessibilityLabel={chip.label} testID={`fan-${chip.id}`}>
       <Animated.View style={[s.fanCard, selected && s.fanCardOn, st]}>
         <View style={s.fanRule} />
         {kind ? <Text style={s.fanKind} numberOfLines={1}>{kind}</Text> : null}
@@ -1131,7 +1132,7 @@ function Verdict({ view, t, onNext, rewind }: {
           <View style={{ gap: space.sm }}>
             {rewind.error ? <Text style={s.error}>{rewind.error}</Text> : null}
             <Btn label={t('finale.verdict.next')} onPress={onNext} />
-            <Pressable onPress={rewind.onPress} disabled={rewind.busy} accessibilityRole="button" accessibilityState={{ disabled: rewind.busy, busy: rewind.busy }} style={({ pressed }) => [s.rewind, (pressed || rewind.busy) && { opacity: 0.7 }]} testID="verdict-rewind">
+            <Pressable onPress={rewind.onPress} disabled={rewind.busy} accessibilityRole="button" {...a11yState({ disabled: rewind.busy, busy: rewind.busy })} style={({ pressed }) => [s.rewind, (pressed || rewind.busy) && { opacity: 0.7 }]} testID="verdict-rewind">
               <Text style={s.rewindText}>{fmt(t('finale.rewind.button'), { d: rewind.day })}</Text>
               <Text style={s.rewindNote}>{t('finale.rewind.note')}</Text>
             </Pressable>
@@ -1180,7 +1181,7 @@ function Verdict({ view, t, onNext, rewind }: {
       <Rise delay={after + 250}><HqDailyCard compact /></Rise>
       {/* the explanations stay one tap away, folded */}
       <Rise delay={after + 300} style={{ marginTop: space.lg }}>
-        <Pressable onPress={() => { feel('light'); setWhy((w) => !w); }} accessibilityRole="button" accessibilityState={{ expanded: why }} hitSlop={8} style={s.whyToggle} testID="verdict-why">
+        <Pressable onPress={() => { feel('light'); setWhy((w) => !w); }} accessibilityRole="button" {...a11yState({ expanded: why })} hitSlop={8} style={s.whyToggle} testID="verdict-why">
           <Text style={s.whyText}>{why ? t('w10.verdict.hide') : t('w10.verdict.details')} {why ? '−' : '+'}</Text>
         </Pressable>
         {why ? (
@@ -1384,7 +1385,7 @@ function Debrief({ view, t, onDone, resumed }: { view: InvestigationView; t: Tra
           </View>
 
           {/* the prose report stays one tap away */}
-          <Pressable onPress={() => { feel('light'); setReport((x) => !x); }} accessibilityRole="button" accessibilityState={{ expanded: report }} hitSlop={8} style={[s.whyToggle, { marginTop: space.lg }]} testID="recon-report">
+          <Pressable onPress={() => { feel('light'); setReport((x) => !x); }} accessibilityRole="button" {...a11yState({ expanded: report })} hitSlop={8} style={[s.whyToggle, { marginTop: space.lg }]} testID="recon-report">
             <Text style={s.whyText}>{report ? t('finale.recon.reportHide') : t('finale.recon.report')} {report ? '−' : '+'}</Text>
           </Pressable>
           {report ? (
