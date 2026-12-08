@@ -28,11 +28,15 @@ import { pinFirst, usePinList, usedItems } from '../../state/notes';
  * W37-A0 (A5, D2): partial confirmation. The contract stub put `holds` / `nextMissCost` on FinaleRoundView instead of
  * DeductionView, so they are read here through this local extension; absent until the engine (package A) sends them.
  */
-type Holds = { right: number; of: number };
+// W41-C1 (P2#2): `unit: 'card'` = a timeline's partial feedback (engine W41-E): cards in their right place
+type Holds = { right: number; of: number; unit?: 'card' };
 type DeductionExtra = { holds?: Holds; nextMissCost?: number };
 const extra = (d: DeductionView | undefined): DeductionExtra => (d ?? {}) as DeductionExtra;
 
 type ViewRef = ComponentRef<typeof View>;
+
+/** W41-C1: a night world fact (mirrors C2's isWorldFact; switch to it once both are merged) */
+const isWorld = (c: { id: string; world?: boolean }) => c.world ?? /^f-w-/.test(c.id);
 
 type Outcome =
   | { kind: 'confirmed'; message?: string; unlocked: NonNullable<V2Event['unlocked']>; newDeductions: string[] }
@@ -116,7 +120,8 @@ function Book({ view, t, announced, marked, onOpen }: {
       {fresh.length ? (
         <Rise style={s.announce}>
           {/* the titles are on the question cards right below (ui.md B4: said once, not twice) */}
-          <MarginTick size={13} />
+          {/* W41-C1 (P1#11): a "+", not a tick: a question that opened is not one that is confirmed */}
+          <Text style={[s.announceText, { color: color.amber }]}>+</Text>
           <Text style={s.announceText}>{fresh.length === 1 ? t('deduction.newOne') : fmt(t('deduction.newMany'), { n: fresh.length })}</Text>
         </Rise>
       ) : null}
@@ -150,7 +155,7 @@ function Book({ view, t, announced, marked, onOpen }: {
                 attempts={d.attempts ? [
                   fmt(t(d.attempts === 1 ? 'deduction.attempt' : 'deduction.attempts'), { n: d.attempts }),
                   // W37-D2: the last filing's partial confirmation, so the card says how close it was
-                  ...(extra(d).holds ? [fmt(t('deduction.heldLast'), extra(d).holds!)] : []),
+                  ...(extra(d).holds ? [fmt(t(extra(d).holds!.unit === 'card' ? 'deduction.heldLastCards' : 'deduction.heldLast'), extra(d).holds!)] : []),
                 ].join(' · ') : undefined}
                 // wave 7 (CONTRACT_V2 §16): the notebook cannot complete this yet — a muted "not yet", filing stays open
                 notYet={d.notYet ? <Text style={s.notYetPaper} testID={`not-yet-${d.id}`}>{d.notYet}</Text> : null}
@@ -401,6 +406,9 @@ function Question({ view, d, act, t, onBack, onOpen }: {
   const pinList = usePinList(view.sessionId);
   const spent = useMemo(() => usedItems(view), [view]);
   const pinnable = activeBlank?.type === 'fact' || activeBlank?.type === 'evidence';
+  // W41-C1: night "world facts" (what the town heard) go to the foot of the hand, after the case's own findings
+  // (C2's isWorldFact in notebook/used.ts: a `world` flag, else an id starting "f-w-")
+  if (activeBlank?.type === 'fact') tray = [...tray.filter((c) => !isWorld(c)), ...tray.filter(isWorld)];
   if (pinnable) tray = pinFirst(tray, (c) => c.id, pinList);
 
   return (
@@ -723,8 +731,9 @@ function OutcomePanel({ view, id, outcome, t, onOpen, onBack }: {
 /** W38-F: what the rest of a partly-holding filing means, in the right number (one wrong blank, several, none right). */
 function holdsBody(holds: Holds, t: Translate): string {
   const wrong = Math.max(0, holds.of - holds.right);
-  if (holds.right <= 0) return t('deduction.holdsBody.none');
-  return wrong === 1 ? t('deduction.holdsBody.one') : fmt(t('deduction.holdsBody'), { n: wrong });
+  const k = holds.unit === 'card' ? 'deduction.holdsCardsBody' : 'deduction.holdsBody';
+  if (holds.right <= 0) return t(`${k}.none`);
+  return wrong === 1 ? t(`${k}.one`) : fmt(t(k), { n: wrong });
 }
 
 /**
@@ -732,9 +741,11 @@ function holdsBody(holds: Holds, t: Translate): string {
  * never say which blank is wrong), so they are drawn filled first.
  */
 function HoldsLine({ holds, t }: { holds: Holds; t: Translate }) {
-  const of = Math.max(1, Math.min(8, holds.of));
+  // W41-C1: a timeline has up to nine cards
+  const of = Math.max(1, Math.min(10, holds.of));
   const right = Math.max(0, Math.min(of, holds.right));
-  const label = fmt(t(right === 1 ? 'deduction.holds.one' : 'deduction.holds'), { right, of });
+  const k = holds.unit === 'card' ? 'deduction.holdsCards' : 'deduction.holds';
+  const label = fmt(t(right === 1 ? `${k}.one` : k), { right, of });
   return (
     <View style={s.holdsRow} accessible accessibilityLabel={label} testID="deduction-holds">
       <View style={s.holdsMarks}>

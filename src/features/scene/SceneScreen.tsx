@@ -22,7 +22,7 @@ import { isDetective } from '../desk/assist';
 
 /** sessions whose first find has had its stamp (once per case on this device run) */
 const firstStamped = new Set<string>();
-import { CANVAS_H, CANVAS_W, UNITS_H, UNITS_W, clampOffset, flatten, zoneCentre, zoneUnderLight, type FlatZone } from './geometry';
+import { CANVAS_H, CANVAS_W, UNITS_H, UNITS_W, clampOffset, flatten, openingFrame, zoneCentre, zoneUnderLight, type FlatZone } from './geometry';
 import { PlanPlate } from '../../art/fallback';
 import { DustLayer, UvTraces, ZoneMarks } from './SceneLayers';
 import { duration, fmt, withFallback, type SceneStringKey } from './strings';
@@ -405,6 +405,17 @@ export function SceneScreen(props: SceneScreenProps) {
   useEffect(() => { flat.value = zones.map((z) => flatten(z.id, z.shape)); }, [zones, flat]);
   useEffect(() => { brushing.value = tool === 'dust' && !openZoneId ? 1 : 0; }, [tool, openZoneId, brushing]);
   useEffect(() => { lastProgress.current = Date.now(); setIdleZone(null); setPending(null); setOpenZoneId(null); setChalk([]); setCuMisses({}); setRingsFor(new Set()); }, [locationId]);
+  // W41-C1 (P1#16): a room entered while the canvas is already laid out (another room before it) is framed on its
+  // own spots too, not left at the last room's camera
+  const framedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (!vw.value || !sc.value || framedFor.current === locationId || !zones.length) return;
+    const cover = Math.max(vw.value / CANVAS_W, vh.value / CANVAS_H);
+    const f = openingFrame(view.case.tutorial ? [] : zones.map((z) => z.shape), { w: vw.value, h: vh.value }, minSc.value, cover);
+    sc.value = f.s; ox.value = f.ox; oy.value = f.oy;
+    framedFor.current = locationId;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [locationId, zones]);
   // W24: arriving from the board on a spot already examined opens its close-up straight away (it costs nothing).
   // Declared after the room reset above, which also runs on mount.
   useEffect(() => {
@@ -427,13 +438,15 @@ export function SceneScreen(props: SceneScreenProps) {
     minSc.value = Math.min(width / CANVAS_W, height / CANVAS_H);
     maxSc.value = cover * MAX_ZOOM;
     if (sc.value === 0) {
-      // W17: the tutorial opens on the whole room, so the guard's desk and the bench are on screen without a pinch
-      const start = view.case.tutorial ? minSc.value : cover;
-      sc.value = start;
-      ox.value = clampOffset((width - CANVAS_W * start) / 2, width, CANVAS_W * start);
-      oy.value = clampOffset((height - CANVAS_H * start) / 2, height, CANVAS_H * start);
+      // W17: the tutorial opens on the whole room, so the guard's desk and the bench are on screen without a pinch.
+      // W41-C1 (P1#16): every room now opens framed on its spots (openingFrame), never with one off-screen
+      const f = openingFrame(view.case.tutorial ? [] : zonesRef.current.map((z) => z.shape), { w: width, h: height }, minSc.value, cover);
+      sc.value = f.s;
+      ox.value = f.ox;
+      oy.value = f.oy;
       tx.value = width / 2;
       ty.value = height / 2;
+      framedFor.current = locationId;
     } else {
       sc.value = Math.min(maxSc.value, Math.max(sc.value, minSc.value));
       ox.value = clampOffset(ox.value, width, CANVAS_W * sc.value);
@@ -969,7 +982,7 @@ export function SceneScreen(props: SceneScreenProps) {
               <View style={StyleSheet.absoluteFill} pointerEvents="none"><ZoneMarks zones={zones} litId={openZone ? null : markId} tool={tool} /></View>
             </Animated.View>
             {tool === 'uv' && plate && area.w > 0 ? <UvWindow plate={plate} zones={zones} tx={tx} ty={ty} ox={ox} oy={oy} sc={sc} /> : null}
-            {area.w > 0 ? <Torch x={tx} y={ty} size={torchSize} tool={tool} ambient /> : null}
+            {area.w > 0 ? <Torch x={tx} y={ty} size={torchSize} tool={tool} ambient drawn={!plate} /> : null}
             <Animated.View style={[st.canvas, canvasStyle]} pointerEvents="none">
               {idle && !openZone ? (() => { const c = zoneCentre(idle.shape); return <Shimmer x={c.x * CANVAS_W} y={c.y * CANVAS_H} />; })() : null}
               {chalk.map((c, i) => <ChalkRing key={c.key} x={c.x * CANVAS_W} y={c.y * CANVAS_H} near={c.near} fresh={i === chalk.length - 1} />)}

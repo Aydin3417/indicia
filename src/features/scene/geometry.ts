@@ -104,3 +104,32 @@ export function hashString(str: string): number {
   for (let i = 0; i < str.length; i++) h = Math.imul(h ^ str.charCodeAt(i), 16777619);
   return h >>> 0;
 }
+
+/**
+ * W41-C1 (P1#16): where the camera opens on a room. It used to open at "cover" (on a phone the height filled, half the
+ * room's width off-screen), so key spots started off-screen or under the vignette. Now it opens framed on the room's
+ * spots: the smallest box holding every zone, with a margin, as large as fits the viewport, never further out than the
+ * whole room (`min`) nor closer than `cover`; centred on that box. Returns the scale and the canvas offsets.
+ */
+export function openingFrame(
+  zones: readonly ZoneShapeView[], view: { w: number; h: number }, min: number, cover: number, margin = 0.08,
+): { s: number; ox: number; oy: number } {
+  let x0 = 1, y0 = 1, x1 = 0, y1 = 0;
+  for (const z of zones) {
+    const b = z.kind === 'rect' ? [z.x, z.y, z.x + z.w, z.y + z.h]
+      : z.kind === 'circle' ? [z.x - z.r, z.y - z.r * (UNITS_W / UNITS_H), z.x + z.r, z.y + z.r * (UNITS_W / UNITS_H)]
+        : [Math.min(...z.points.map((p) => p[0])), Math.min(...z.points.map((p) => p[1])), Math.max(...z.points.map((p) => p[0])), Math.max(...z.points.map((p) => p[1]))];
+    x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]);
+  }
+  if (!zones.length || x1 <= x0 || y1 <= y0) { x0 = 0; y0 = 0; x1 = 1; y1 = 1; }
+  x0 = Math.max(0, x0 - margin); y0 = Math.max(0, y0 - margin); x1 = Math.min(1, x1 + margin); y1 = Math.min(1, y1 + margin);
+  const fit = Math.min(view.w / ((x1 - x0) * CANVAS_W), view.h / ((y1 - y0) * CANVAS_H));
+  const s = Math.max(min, Math.min(cover, fit));
+  const cx = ((x0 + x1) / 2) * CANVAS_W;
+  const cy = ((y0 + y1) / 2) * CANVAS_H;
+  return {
+    s,
+    ox: clampOffset(view.w / 2 - cx * s, view.w, CANVAS_W * s),
+    oy: clampOffset(view.h / 2 - cy * s, view.h, CANVAS_H * s),
+  };
+}

@@ -17,12 +17,19 @@ const LOOK: Record<SceneTool, { dark: string; edge: number; glow: string; glowOp
  * The darkness with a hole: one static SVG (a radial gradient on a big square) moved by a UI-thread transform.
  * Nothing re-renders while the light moves.
  */
-export const Torch = memo(function Torch({ x, y, size, tool, ambient }: {
+export const Torch = memo(function Torch({ x, y, size, tool, ambient, drawn }: {
   x: SharedValue<number>; y: SharedValue<number>; size: number; tool: SceneTool;
   /** over a painted plate the room stays faintly readable outside the beam (the shapes, not the details) */
   ambient?: boolean;
+  /**
+   * W41-C1 (P1#1/#16): a drawn plan (no painting) is ink lines on a dark page; under the full darkness it read as near
+   * black in daylight (First Snow). Its surround stays half lit (the UV lamp keeps its dark).
+   */
+  drawn?: boolean;
 }) {
-  const L = ambient ? { ...LOOK[tool], edge: tool === 'uv' ? 0.9 : 0.84 } : LOOK[tool];
+  const base = ambient ? { ...LOOK[tool], edge: tool === 'uv' ? 0.9 : 0.84 } : LOOK[tool];
+  const L = drawn && tool !== 'uv' ? { ...base, edge: 0.5 } : base;
+  const mid = drawn && tool !== 'uv' ? 0.55 : 1;
   const S = size;
   const c = S / 2;
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value - c }, { translateY: y.value - c }] }));
@@ -33,8 +40,8 @@ export const Torch = memo(function Torch({ x, y, size, tool, ambient }: {
           <RadialGradient id={`dark-${tool}`} cx={c} cy={c} r={L.r} fx={c} fy={c} gradientUnits="userSpaceOnUse">
             <Stop offset="0" stopColor={L.dark} stopOpacity="0" />
             <Stop offset="0.38" stopColor={L.dark} stopOpacity="0.02" />
-            <Stop offset="0.66" stopColor={L.dark} stopOpacity="0.38" />
-            <Stop offset="0.86" stopColor={L.dark} stopOpacity="0.8" />
+            <Stop offset="0.66" stopColor={L.dark} stopOpacity={String(0.38 * mid)} />
+            <Stop offset="0.86" stopColor={L.dark} stopOpacity={String(0.8 * mid)} />
             <Stop offset="1" stopColor={L.dark} stopOpacity={String(L.edge)} />
           </RadialGradient>
           <RadialGradient id={`glow-${tool}`} cx={c} cy={c} r={L.r} fx={c} fy={c} gradientUnits="userSpaceOnUse">

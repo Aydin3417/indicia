@@ -23,6 +23,10 @@ import { setTension } from '../../sound';
 import { tensionOn } from '../../feel/kinds';
 import type { LineMark } from './Transcript';
 import { a11yState } from '../a11y/state';
+import { usePrefs } from '../../state/prefs';
+
+/** W41-C1 (P1#21): the prefs key that retires the interview's teaching (the three-moves card, the claim tip) */
+export const MOVES_TAUGHT = 'iv-moves';
 
 type Tone = 'good' | 'info' | 'warn' | 'bad';
 type Banner = { tone: Tone; text: string; sub?: string; key: number };
@@ -66,6 +70,9 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
   const [costFlash, setCostFlash] = useState<{ n: number; key: number } | null>(null);
   const [fly, setFly] = useState<{ n: number; key: number } | null>(null);
   const [caught, setCaught] = useState<number | null>(null);
+  // W41-C1 (P1#13, P2#6): a miss that cost patience (a wrong present, a firm question into nothing) shows on the face:
+  // the print flinches under a burgundy flare, the way a break or a lie does; the header carries no mood word of its own
+  const [bristle, setBristle] = useState<number | null>(null);
   // wave 10 (ui.md C1): on a break the old expression is held for a beat (the card slams, the stamp lands, then the
   // face changes), and the presented item is the card that slams onto the print
   const [hold, setHold] = useState<Composure | null>(null);
@@ -104,7 +111,6 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
   useEffect(() => { if (selected && !selectedClaim) setSelected(null); }, [selected, selectedClaim]);
 
   const tried = useMemo(() => new Set(suspect.log.filter((m) => m.action === 'present' && m.claimId === selected && m.itemId).map((m) => m.itemId!)), [suspect.log, selected]);
-  const emotion = useMemo(() => [...suspect.log].reverse().find((m) => m.from === 'suspect' && m.emotion)?.emotion, [suspect.log]);
   const notebookCount = view.notebook.facts.length + view.notebook.evidence.length;
   const itemLabel = useCallback((id: string) => {
     const c = view.chips.facts.find((x) => x.id === id) ?? view.chips.evidence.find((x) => x.id === id) ?? view.chips.deductions.find((x) => x.id === id);
@@ -157,6 +163,10 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
     if (e.newClaims?.length) setFresh(new Set(e.newClaims));
     const lab = e.labReady?.length ? say('interview.fx.labReady') : undefined;
     const card = (kind: CardFx['kind']) => claimId && setFx((f) => ({ ...f, [claimId]: { kind, key: k } }));
+    if (delta < 0 || (e.kind === 'present' && e.outcome === 'wrong')) {
+      setBristle(k);
+      setTimeout(() => setBristle((x) => (x === k ? null : x)), 900);
+    }
     switch (e.kind) {
       case 'present':
         if (e.outcome !== 'break') setHold(null);
@@ -185,6 +195,8 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
         else if (e.outcome === 'ended') { card('shake'); feel('warning'); show('bad', e.message ?? say('interview.fx.ended'), say('interview.reason.refused')); }
         // W37-B (B1): the item answers another thing this suspect said: the card shudders like a resist, no patience
         // goes, and the transcript notes under the present line that it was relevant, only not to this claim
+        // W41-E (P1#9): the item bears the claim out: free, no patience lost, not a slip: no red, no penalty
+        else if ((e.outcome as string) === 'agrees') { card('nudge'); feel('light'); show('info', say('interview.fx.agrees'), lab); }
         else if (e.outcome === 'misaimed') {
           card('shake'); feel('light');
           mark(lastLine(next, (m) => m.from === 'player' && m.action === 'present'), 'misaimed');
@@ -311,6 +323,15 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
   // tutorial only: one line on how to break a claim, shown once
   const coach = investigating && iv.open ? <CoachMark view={view} where="interview" /> : null;
   const available: TopicV2View[] = suspect.topics.filter((x) => x.state === 'available');
+  // W41-C1 (P1#21): the three-moves card and the claim tip teach the loop; once the player has broken a claim (in any
+  // case) they have learnt it, and both retire for good (prefs.coached)
+  const taught = usePrefs((p) => p.coached.includes(MOVES_TAUGHT));
+  const markCoached = usePrefs((p) => p.markCoached);
+  const brokeOne = view.suspects.some((x) => x.log.some((m) => m.outcome === 'break'));
+  useEffect(() => { if (brokeOne && !taught) markCoached(MOVES_TAUGHT); }, [brokeOne, taught, markCoached]);
+  // W41-C1 (P1#15): the dock keeps the tallest height it has had in an open interview (outside the ask pad), so picking
+  // a claim (the move pair is taller than the idle row) no longer shrinks the transcript under the finger
+  const [dockMin, setDockMin] = useState(0);
 
   return (
     // W26-N: Android draws edge-to-edge (app.json), so the window no longer shrinks for the keyboard (adjustResize is a
@@ -326,9 +347,9 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
           <SuspectHeader
             suspect={suspect} clock={clock} notebookCount={notebookCount} say={say} onLeave={leave}
             onNotebook={() => { feel('light'); setSheet('notebook'); }}
-            reactKey={reactKey} costFlash={costFlash} emotion={emotion}
+            reactKey={reactKey} costFlash={costFlash}
             width={frame.w} height={heroH} compact={compact} onToggle={() => { feel('light'); setFolded(!compact); }}
-            stage={hold ?? undefined} slam={slam} caught={caught}
+            stage={hold ?? undefined} slam={slam} caught={caught} bristle={bristle}
           />
         </View>
         </ToastGuard>
@@ -340,7 +361,7 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
             hooks={{ claims: claimMap, selected: selectedClaim?.id ?? null, onSelect: pick, fresh, lang: view.locale, marks }}
           />
 
-          {openTopics === 0 && investigating ? <Teach say={say} t={t} /> : null}
+          {openTopics === 0 && investigating && !taught ? <Teach say={say} t={t} onRaise={iv.open && available.length ? () => { feel('light'); setSheet('topic'); } : undefined} /> : null}
           {coach ? <View style={{ marginTop: space.sm }}>{coach}</View> : null}
           {busy ? <Text style={s.thinking}>{say('interview.thinking', { name: suspect.name.split(' ')[0] })}</Text> : null}
         </ScrollView>
@@ -357,8 +378,12 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
         ) : null}
 
         <View
-          style={[s.dock, { paddingBottom: Math.max(inset.bottom, space.md) }]}
-          onLayout={(e) => { const h = e.nativeEvent.layout.height; setFrame((f) => ({ ...f, dock: h })); }}
+          style={[s.dock, { paddingBottom: Math.max(inset.bottom, space.md) }, !askOpen && iv.open && dockMin ? { minHeight: dockMin, justifyContent: 'flex-end' } : null]}
+          onLayout={(e) => {
+            const h = e.nativeEvent.layout.height;
+            setFrame((f) => ({ ...f, dock: h }));
+            if (!askOpen && iv.open) setDockMin((m) => (h > m ? h : m));
+          }}
         >
           <Dock
             view={view} suspect={suspect} say={say} busy={busy} selectedClaim={selectedClaim} hasClaims={activeClaims.length > 0}
@@ -367,6 +392,13 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
             onStart={() => run('interview', {})}
             onRaise={() => setSheet('topic')}
             onPress={press}
+            onPressBlocked={(c) => {
+              // W41-C1 (P1#15): a press that cannot pay still answers the tap: the claim nudges and the reason is said
+              feel('light');
+              setFx((f) => ({ ...f, [c.id]: { kind: 'nudge', key: ++seq.current } }));
+              show('info', pressNote(say, c, minutes(say, c.pressCost || costs.press)));
+            }}
+            taught={taught}
             onPresent={() => setSheet('notebook')}
             onNotebook={() => { feel('light'); setSheet('notebook'); }}
             onDeselect={() => setSelected(null)}
@@ -393,17 +425,29 @@ function Duel({ view, suspect, act, onExit, say, t, startEvent }: Omit<Interview
  * The empty room's card. W30-G: it said "Three moves" over two sentences; it now lists the three, each under the
  * label of the button that makes it (Raise a topic / Press / Present), numbered like a typed checklist.
  */
-function Teach({ say, t }: { say: Say; t: (key: string) => string }) {
+function Teach({ say, t, onRaise }: { say: Say; t: (key: string) => string; onRaise?: () => void }) {
   const moves: [InterviewStringKey, string][] = [['interview.raise', 'w30.iv.raise'], ['interview.press', 'w30.iv.press'], ['interview.present', 'w30.iv.present']];
   return (
     <Animated.View entering={FadeIn.duration(300)} style={s.teach} testID="interview-teach">
       <Eyebrow>{say('interview.empty.title')}</Eyebrow>
-      {moves.map(([label, line], i) => (
-        <View key={label} style={s.teachRow} accessible accessibilityLabel={`${i + 1}. ${say(label)}. ${t(line)}`}>
-          <Text style={s.teachNo}>{i + 1}</Text>
-          <Text style={s.teachLine}><Text style={s.teachMove}>{say(label)}. </Text>{t(line)}</Text>
-        </View>
-      ))}
+      {moves.map(([label, line], i) => {
+        const link = i === 0 && !!onRaise;
+        const row = (
+          <>
+            <Text style={s.teachNo}>{i + 1}</Text>
+            <Text style={s.teachLine}><Text style={[s.teachMove, link && s.teachLink]}>{say(label)}{link ? ' ›' : '.'}</Text> {t(line)}</Text>
+          </>
+        );
+        // W41-C1 (P1#15): the first move's label looked like a button and did nothing; it now is one (it opens the
+        // topic list, as the dock's button does). Press and Present need a claim first, so they stay a typed list.
+        return link ? (
+          <Pressable key={label} onPress={onRaise} style={({ pressed }) => [s.teachRow, s.teachRowTap, pressed && { opacity: 0.7 }]} accessibilityRole="button" accessibilityLabel={`${say(label)}. ${t(line)}`} testID="interview-teach-raise">
+            {row}
+          </Pressable>
+        ) : (
+          <View key={label} style={s.teachRow} accessible accessibilityLabel={`${i + 1}. ${say(label)}. ${t(line)}`}>{row}</View>
+        );
+      })}
     </Animated.View>
   );
 }
@@ -425,11 +469,11 @@ function pressNote(say: Say, c: ClaimView, cost: string): string {
 
 function Dock({
   view, suspect, say, busy, selectedClaim, hasClaims, openCount, availableTopics, askOpen, askText, tone, onTone,
-  onStart, onRaise, onPress, onPresent, onDeselect, onCycle, onAskToggle, onAskText, onAsk, onExit, onNotebook,
+  onStart, onRaise, onPress, onPressBlocked, taught, onPresent, onDeselect, onCycle, onAskToggle, onAskText, onAsk, onExit, onNotebook,
 }: {
   view: InterviewScreenProps['view']; suspect: SuspectV2View; say: Say; busy: boolean; selectedClaim?: ClaimView; hasClaims: boolean;
   openCount: number; availableTopics: number; askOpen: boolean; askText: string; tone: AskTone; onTone: (t: AskTone) => void;
-  onStart: () => void; onRaise: () => void; onPress: () => void; onPresent: () => void; onDeselect: () => void; onCycle: () => void;
+  onStart: () => void; onRaise: () => void; onPress: () => void; onPressBlocked: (c: ClaimView) => void; taught: boolean; onPresent: () => void; onDeselect: () => void; onCycle: () => void;
   onAskToggle: () => void; onAskText: (v: string) => void; onAsk: () => void; onExit: () => void; onNotebook: () => void;
 }) {
   const { clock } = view;
@@ -492,7 +536,7 @@ function Dock({
           {/* the press says beforehand whether it pays (PLAYTEST_V2 §7.2) */}
           <Move
             label={say('interview.press')} cost={minutes(say, selectedClaim.pressCost || costs.press)} icon="search" onPress={onPress}
-            disabled={busy || !selectedClaim.canPress}
+            disabled={busy} blocked={!selectedClaim.canPress} onBlocked={() => onPressBlocked(selectedClaim)}
             note={pressNote(say, selectedClaim, minutes(say, selectedClaim.pressCost || costs.press))}
           />
           <Move label={say('interview.present')} cost={minutes(say, costs.present)} icon="evidence" onPress={onPresent} disabled={busy} primary />
@@ -506,7 +550,7 @@ function Dock({
       {hasClaims ? (
         <View style={s.openRow}>
           <Text style={[s.hint, { flex: 1, textAlign: 'left' }]} numberOfLines={4}>
-            {openCount === 1 ? say('interview.claim.open1') : say('interview.claim.open', { n: openCount })} · {say('interview.claim.hint')}
+            {openCount === 1 ? say('interview.claim.open1') : say('interview.claim.open', { n: openCount })}{taught ? '' : ` · ${say('interview.claim.hint')}`}
           </Text>
           <Pressable onPress={onCycle} hitSlop={8} style={s.nextBtn} accessibilityRole="button" accessibilityLabel={say('interview.w27.nextClaim')} testID="claim-next">
             <Text style={s.nextText}>{say('interview.claim.next')} ›</Text>
@@ -606,16 +650,19 @@ function ToneRow({ say, tone, onTone, cost, gentleUsed }: { say: Say; tone: AskT
   );
 }
 
-function Move({ label, cost, icon, onPress, disabled, primary, note }: {
+function Move({ label, cost, icon, onPress, disabled, blocked, onBlocked, primary, note }: {
   label: string; cost: string; icon: 'search' | 'evidence'; onPress: () => void; disabled?: boolean; primary?: boolean; note?: string;
+  /** W41-C1 (P1#15): the move cannot pay now; it stays dimmed but a tap says why (onBlocked) instead of doing nothing */
+  blocked?: boolean; onBlocked?: () => void;
 }) {
   return (
     <Pressable
-      onPress={onPress}
+      onPress={blocked ? onBlocked : onPress}
       disabled={disabled}
       accessibilityRole="button"
-      accessibilityLabel={`${label}, ${cost}`}
-      style={({ pressed }) => [s.move, primary && s.movePrimary, { opacity: disabled ? 0.4 : pressed ? 0.85 : 1 }]}
+      {...a11yState({ disabled: !!disabled })}
+      accessibilityLabel={`${label}, ${note ?? cost}`}
+      style={({ pressed }) => [s.move, primary && s.movePrimary, { opacity: disabled || blocked ? (pressed ? 0.3 : 0.4) : pressed ? 0.85 : 1 }]}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         <Icon name={icon} size={17} tint={color.text} />
@@ -698,6 +745,8 @@ const s = StyleSheet.create({
   teachRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
   teachNo: { width: 18, fontFamily: font.monoMedium, fontSize: 12, lineHeight: 20, color: color.amber, textAlign: 'right' },
   teachMove: { fontFamily: font.sansMedium, color: color.text },
+  teachLink: { color: color.amber, textDecorationLine: 'underline', textDecorationColor: 'rgba(184,154,98,0.5)' },
+  teachRowTap: { minHeight: 44, alignItems: 'center' },
   banner: {
     position: 'absolute', left: space.lg + 6, right: space.lg + 6, borderLeftWidth: 3, borderRadius: 2, backgroundColor: color.paper,
     paddingHorizontal: space.md, paddingVertical: 9, transform: [{ rotate: '-0.6deg' }],

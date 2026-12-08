@@ -112,11 +112,13 @@ export function HandCard({ chip, n, used, compact, lifted, pinned, spent }: { ch
     : chip.type === 'evidence' && evidenceArt(chip.id) ? <Image source={evidenceArt(chip.id)!.src} style={c.thumb} resizeMode="cover" />
       : null;
   return (
-    <Animated.View style={[c.hand, compact && c.handCompact, spent && !pinned && { opacity: 0.66 }, used && { opacity: 0.42 }, lifted && c.handLifted, st]}>
+    // W41-C1 (P1#10): a card that already did its work elsewhere is not faded (it is often the answer here too); it only
+    // carries a pencilled "shown"
+    <Animated.View style={[c.hand, compact && c.handCompact, used && { opacity: 0.42 }, lifted && c.handLifted, st]}>
       {!compact ? <View style={c.handRule} /> : null}
       {/* W37-D1: the player's pin, and a pencilled "used" on a card that already did its work elsewhere */}
       {pinned ? <View style={c.handPin} pointerEvents="none"><PinMark size={15} /></View> : null}
-      {spent ? <Text style={c.handSpent}>✓ {spent}</Text> : null}
+      {spent ? <Text style={c.handSpent}>{spent}</Text> : null}
       <View style={c.handRow}>
         {face}
         <Text style={[c.handText, compact && c.handTextCompact, chip.type === 'time' && { fontFamily: font.monoMedium, fontSize: 15 }]} numberOfLines={compact ? 1 : 4}>{chip.label}</Text>

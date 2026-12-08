@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withSpring, withTiming, Easing } from 'react-native-reanimated';
-import type { ClockView, Composure, Emotion, SuspectV2View } from '../../../shared/api';
+import type { ClockView, Composure, SuspectV2View } from '../../../shared/api';
 import { Icon } from '../../components/Icon';
 import { PortraitPrint } from '../../art/components';
 import { nextStage, portraitArt, preload } from '../../art';
@@ -22,14 +22,13 @@ export const composureTint: Record<Composure, string> = {
  * expression with their composure. Name, composure and patience sit on a charcoal band across its foot; the clock
  * and the way out sit in its top corners. Tap the print to fold it to a strip (more room for the transcript).
  */
-export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onNotebook, reactKey, costFlash, emotion, width, height, compact, onToggle, stage: stageOverride, slam, caught }: {
+export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onNotebook, reactKey, costFlash, width, height, compact, onToggle, stage: stageOverride, slam, caught, bristle }: {
   suspect: SuspectV2View; clock: ClockView; notebookCount: number; say: Say; onLeave: () => void;
   /** wave 9: the notebook counter opens the notebook inside the room */
   onNotebook?: () => void;
   /** bump to make the portrait react (a break) */
   reactKey: number;
   costFlash: { n: number; key: number } | null;
-  emotion?: Emotion;
   width: number;
   height: number;
   compact: boolean;
@@ -40,17 +39,21 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
   slam?: { key: number; label: string; sub?: string } | null;
   /** W18-J: bumps when the suspect is caught in a lie (the print flinches under a brass flash) */
   caught?: number | null;
+  /** W41-C1: bumps when a miss cost patience (the print flinches under a burgundy flare) */
+  bristle?: number | null;
 }) {
   const { interview } = suspect;
   const stage = stageOverride ?? suspect.composure;
   // the print jolts 4 px as the card lands (reduce motion: no jolt)
   const jolt = useJolt(slam?.key, 4, 200);
   // W18-J: caught in a lie is a smaller, sharper flinch than a break, at once (reduce motion: none)
-  const flinch = useJolt(caught ?? 0, 3, 0);
+  const flinch = useJolt(Math.max(caught ?? 0, bristle ?? 0), 3, 0);
   // W27-D: on a break the camera pushes in on the face (1 -> 1.06 over 500 ms) and stays there while the expression
   // changes, so the tell fills the frame; it settles back once the beat is over. Reduce motion: none.
   const push = usePushIn(slam?.key, 1.06, { inMs: 500, holdMs: 1100, outMs: 900, delay: 120, originY: 0.4, height });
-  const sub = [emotion ? say(`interview.emotion.${emotion}` as never) : null, suspect.occupation].filter(Boolean).join(' · ');
+  // W41-C1 (P1#13, P2#6): one source of truth for how they are holding up: the composure stage drives the face and the
+  // meter; the tone of a single answer stays on that answer in the transcript, never as a standing mood under the name
+  const sub = suspect.occupation;
   // warm the next expression so a break lands without a blank frame
   useEffect(() => { preload([portraitArt(suspect.id, suspect.composure), portraitArt(suspect.id, nextStage(suspect.composure))]); }, [suspect.id, suspect.composure]);
   const printW = Math.max(0, width - space.md * 2);
@@ -66,6 +69,7 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
             <FlightTo id={`face:${suspect.id}`}><PortraitPrint id={suspect.id} stage={stage} width={52} height={66} reactKey={reactKey} initials={suspect.initials} tone={suspect.portraitTone} anchorY={0.45} style={s.mini} /></FlightTo>
             <BreakFlash reactKey={reactKey} />
             <Flash trigger={caught ?? 0} tint={color.amber} peak={0.28} duration={480} />
+            <Flash trigger={bristle ?? 0} tint={color.burgundyBright} peak={0.24} duration={520} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Text style={s.name} numberOfLines={1}>{suspect.name}</Text>
@@ -100,6 +104,7 @@ export function SuspectHeader({ suspect, clock, notebookCount, say, onLeave, onN
           </Animated.View>
           <BreakFlash reactKey={reactKey} />
           <Flash trigger={caught ?? 0} tint={color.amber} peak={0.22} duration={480} />
+          <Flash trigger={bristle ?? 0} tint={color.burgundyBright} peak={0.2} duration={520} />
           {caught ? (
             // W18-J: the contradiction's stamp, smaller and brass (a lie noted, not a break). W27-D: off the face, down
             // on the print's foot just above the name band, where the eye goes next

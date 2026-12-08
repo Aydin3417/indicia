@@ -154,6 +154,8 @@ const en = {
   'interview.slip': 'A slip · {time}',
   'interview.present.pinned': 'Pinned',
   'interview.lastHourA11y': 'Last hour of the day',
+  'interview.present.tabDeductions': 'Deductions',
+  'interview.fx.agrees': 'That bears the claim out. No harm done.',
 } as const;
 
 export type InterviewStringKey = keyof typeof en;
@@ -308,6 +310,8 @@ const tr: Record<InterviewStringKey, string> = {
   'interview.slip': 'Ağzından kaçırdı · {time}',
   'interview.present.pinned': 'İğnelenenler',
   'interview.lastHourA11y': 'Günün son saati',
+  'interview.present.tabDeductions': 'Çıkarımlar',
+  'interview.fx.agrees': 'Bu, iddiayı doğruluyor. Bir şey kaybetmedin.',
 };
 
 const de: Record<InterviewStringKey, string> = {
@@ -460,6 +464,8 @@ const de: Record<InterviewStringKey, string> = {
   'interview.slip': 'Versprecher · {time}',
   'interview.present.pinned': 'Angeheftet',
   'interview.lastHourA11y': 'Letzte Stunde des Tages',
+  'interview.present.tabDeductions': 'Schlüsse',
+  'interview.fx.agrees': 'Das bestätigt die Aussage. Kein Schaden.',
 };
 
 export const interviewStrings: {
