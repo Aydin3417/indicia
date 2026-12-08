@@ -30,7 +30,7 @@ export const selma: SuspectDef = {
   opening: L('I haven’t slept since the fire. Ask quickly.', 'Yangından beri gözümü kırpmadım. Çabuk sorun.', 'Ich habe seit dem Feuer nicht geschlafen. Fragen Sie schnell.'),
   deflections: [L('Say it plainly. I’m tired.', 'Düz söyleyin. Yorgunum.', 'Sagen Sie es geradeheraus. Ich bin müde.'), L('Ask me about the kiln. The kiln I can answer for.', 'Bana fırını sorun. Fırının hesabını veririm.', 'Fragen Sie mich nach dem Ofen. Für den Ofen stehe ich gerade.')],
   dismissals: [
-    L('That’s not mine. Nothing in that studio is mine.', 'O benim değil. O atölyede hiçbir şey benim değil.', 'Das gehört nicht mir. Nichts in dieser Werkstatt gehört mir.'),
+    L('I don’t see what that has to do with me.', 'Bunun benimle ne ilgisi var, anlamadım.', 'Ich sehe nicht, was das mit mir zu tun hat.'),
     L('(She folds her arms.) So?', '(Kollarını kavuşturur.) Yani?', '(Sie verschränkt die Arme.) Und?'),
     L('You’re fishing.', 'Ağzımdan laf almaya çalışıyorsunuz.', 'Sie stochern im Nebel.'),
     L('I mix glazes, Detective. I don’t read minds.', 'Ben sır hazırlarım Komiser, müneccim değilim.', 'Ich mische Glasuren. Gedanken lesen kann ich nicht.'),
@@ -46,7 +46,7 @@ export const selma: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('Her night', 'Onun gecesi', 'Ihre Nacht'),
+      id: 't-night', label: L('Her night', 'O gece', 'Ihre Nacht'),
       keywords: [['night', 'home', 'evening', 'left', 'where', 'kiln', 'gece', 'ev', 'akşam', 'çıktı', 'nerede', 'fırın', 'nacht', 'zuhause', 'zu hause', 'abend', 'gegangen', 'wo waren', 'brennofen', 'ofen']],
       description: 'Where Selma was on Friday night and what she did at the studio.',
       tiers: [
@@ -244,7 +244,7 @@ export const bram: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-evening', label: L('His evening', 'Onun akşamı', 'Sein Abend'),
+      id: 't-evening', label: L('His evening', 'O akşam', 'Sein Abend'),
       keywords: [['night', 'evening', 'home', 'where', 'van', 'gece', 'akşam', 'ev', 'nerede', 'minibüs', 'nacht', 'abend', 'zuhause', 'zu hause', 'wo waren', 'lieferwagen']],
       description: 'Where Bram was on Friday night.',
       tiers: [
@@ -464,7 +464,7 @@ export const oskar: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('His night', 'Onun gecesi', 'Seine Nacht'),
+      id: 't-night', label: L('His night', 'O gece', 'Seine Nacht'),
       keywords: [['night', 'club', 'dinner', 'taxi', 'home', 'gece', 'kulüp', 'yemek', 'taksi', 'ev', 'nacht', 'klub', 'abendessen', 'zuhause', 'zu hause', 'nach hause']],
       description: 'Where Dahl was on Friday night and how he got home.',
       tiers: [
@@ -480,7 +480,7 @@ export const oskar: SuspectDef = {
             id: 'c-oskar-taxi', text: L('I took a taxi home at half past one.', 'Bir buçukta taksiyle eve döndüm.', 'Ich bin um halb zwei mit dem Taxi nach Hause gefahren.'),
             anchor: L('I took a taxi home at half past one and was asleep by two.', 'Bir buçukta taksiyle eve döndüm, ikide uyuyordum.', 'Ich bin um halb zwei mit dem Taxi nach Hause gefahren und habe um zwei geschlafen.'),
             press: { line: L('Ostkai Taxi. They always send the Mercedes. The grey one. Very comfortable.', 'Ostkai Taksi. Hep Mercedes’i gönderirler. Gri olanı. Çok rahattır.', 'Ostkai Taxi. Die schicken immer den Mercedes. Den grauen. Sehr bequem.') },
-            breaks: [{ by: ['f-no-taxi', 'f-teo-foot', 'ev-taxibook', 'ev-teo', 'f-walker-0131', 'f-ash-sole', 'f-oskar-knew', 'f-oskar-passed', 'f-oskar-inside', 'd-timeline', 'd-walk', 'd-shoes'] }],
+            breaks: [{ by: ['f-no-taxi', 'f-teo-foot', 'ev-taxibook', 'ev-teo', 'f-walker-0131', 'f-ash-sole', 'f-oskar-knew', 'f-oskar-passed', 'f-oskar-inside', 'd-timeline', 'd-walk', 'd-shoes', 'f-walker-0149', 'ev-ashes', 'f-coat-figure'] }],
           }],
         },
         {
@@ -550,7 +550,7 @@ export const oskar: SuspectDef = {
           claims: [{
             id: 'c-oskar-notinside', text: L('I haven’t set foot in Agnes’s studio for months.', 'Aylardır Agnes’in atölyesine adım atmadım.', 'Ich habe Agnes’ Werkstatt seit Monaten nicht betreten.'),
             press: { line: L('Her kingdom. (He says “Agnes” the way one says the name of a pet.)', 'Onun krallığı. (“Agnes” derken evdeki kedinin adını söyler gibi söylüyor.)', 'Ihr Königreich. (Er sagt „Agnes“, wie man den Namen eines Haustiers sagt.)') },
-            breaks: [{ by: ['f-inspection', 'ev-notice', 'f-selma-ladder', 'f-prints-oskar', 'd-alarm'] }],
+            breaks: [{ by: ['f-inspection', 'ev-notice', 'f-selma-ladder', 'f-prints-oskar', 'd-alarm', 'f-oskar-battery'] }],
           }],
         },
         {
@@ -699,7 +699,7 @@ export const oskar: SuspectDef = {
           claims: [{
             id: 'c-oskar-notforsale', text: L('Fennick Yard is not for sale while I live.', 'Ben yaşadıkça Fennick Avlusu satılık değil.', 'Fennick Yard ist nicht zu verkaufen, solange ich lebe.'),
             press: { line: L('My family, Detective. You don’t sell your family. (A pause half a second too long.)', 'Ailem, Komiser. İnsan ailesini satmaz. (Yarım saniye fazla süren bir duraklama.)', 'Meine Familie. Die verkauft man nicht. (Eine Pause, eine halbe Sekunde zu lang.)') },
-            breaks: [{ by: ['f-norrhavn', 'ev-contract', 'd-motive', 'f-clause14', 'f-margin', 'f-bridging', 'f-nyberg-monday'] }],
+            breaks: [{ by: ['f-norrhavn', 'ev-contract', 'd-motive', 'f-clause14', 'f-margin', 'f-bridging', 'f-nyberg-monday', 'ev-lease'] }],
           }],
         },
         {

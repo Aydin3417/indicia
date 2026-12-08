@@ -36,7 +36,7 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'd-vm-ring', label: L('Third step', 'Üçüncü basamak', 'Dritte Stufe'), text: L('The chalk ring marks where her phone lay: face down, dry and clean.', 'Tebeşir daire, telefonunun durduğu yeri gösteriyor: yüzüstü, kuru ve tertemiz.', 'Der Kreidekreis markiert, wo ihr Handy lag: Display nach unten, trocken und sauber.'), x: 0.56, y: 0.34, facts: ['f-vm-phone-step'] },
+          { id: 'd-vm-ring', label: L('Third step', 'Üçüncü basamak', 'Dritte Stufe'), text: L('The chalk ring marks where her phone lay: face down, dry and clean.', 'Tebeşir daire, telefonunun durduğu yeri gösteriyor: yüzüstü, kuru ve tertemiz.', 'Der Kreidekreis markiert, wo ihr Handy lag: Display nach unten, trocken und sauber.'), x: 0.82, y: 0.22, facts: ['f-vm-phone-step'] },
           { id: 'd-vm-slipper', label: L('Slipper', 'Terlik', 'Hausschuh'), text: L('One felt slipper on the flagstones. Its pair is still up on the landing.', 'Taşların üstünde tek bir keçe terlik. Eşi hâlâ yukarıda, sahanlıkta.', 'Ein Filzhausschuh auf den Steinplatten. Der andere liegt noch oben auf dem Treppenabsatz.'), x: 0.26, y: 0.76, facts: ['f-vm-slipper'] },
         ],
       },
@@ -87,7 +87,7 @@ export const scenes: SceneDef[] = [
           text: L('A stone sink, a dish rack, a window too small to see the sea from.', 'Taş bir eviye, bir bulaşıklık, denizi göremeyecek kadar küçük bir pencere.', 'Ein steinernes Spülbecken, ein Geschirrständer, ein Fenster, zu klein, um das Meer zu sehen.'),
         },
         details: [
-          { id: 'd-vm-rack', label: L('Dish rack', 'Bulaşıklık', 'Geschirrständer'), text: L('A second mug, washed and turned upside down. Beside it a tea towel, folded in three.', 'İkinci bir kupa: yıkanmış, ters çevrilmiş. Yanında üçe katlanmış bir kurulama bezi.', 'Ein zweiter Becher, gespült und umgedreht. Daneben ein Geschirrtuch, dreifach gefaltet.'), x: 0.52, y: 0.56, facts: ['f-vm-mug-washed'] },
+          { id: 'd-vm-rack', label: L('Dish rack', 'Bulaşıklık', 'Geschirrständer'), text: L('A second mug, washed and turned upside down. Beside it a tea towel, folded in three.', 'İkinci bir kupa: yıkanmış, ters çevrilmiş. Yanında üçe katlanmış bir kurulama bezi.', 'Ein zweiter Becher, gespült und umgedreht. Daneben ein Geschirrtuch, dreifach gefaltet.'), x: 0.66, y: 0.27, facts: ['f-vm-mug-washed'] },
         ],
       },
       {
@@ -98,7 +98,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'd-vm-drip', label: L('Under the hooks', 'Askıların altı', 'Unter den Haken'), text: L('Under the second hook, a dried tide-line on the boards. Elin’s coat hangs on the first hook, dry.', 'İkinci askının altında tahtada kurumuş bir su izi. Elin’in paltosu birinci askıda; kuru.', 'Unter dem zweiten Haken ein eingetrockneter Wasserrand auf den Dielen. Elins Mantel hängt am ersten Haken, trocken.'), x: 0.58, y: 0.7, facts: ['f-vm-drip'] },
-          { id: 'd-vm-latch', label: L('Front door', 'Ön kapı', 'Haustür'), text: L('The door was on the latch. Not a scratch on the lock.', 'Kapı mandaldaymış. Kilitte tek çizik yok.', 'Die Tür war nur zugezogen. Kein Kratzer am Schloss.'), x: 0.2, y: 0.4, facts: ['f-vm-door'] },
+          { id: 'd-vm-latch', label: L('Front door', 'Ön kapı', 'Haustür'), text: L('The door was on the latch. Not a scratch on the lock.', 'Kapı mandaldaymış. Kilitte tek çizik yok.', 'Die Tür war nur zugezogen. Kein Kratzer am Schloss.'), x: 0.84, y: 0.43, facts: ['f-vm-door'] },
         ],
       },
     ],
@@ -121,8 +121,8 @@ export const scenes: SceneDef[] = [
           text: L('A gravel lay-by on the town side of the barrier, puddled, the verge churned up.', 'Bariyerin şehir tarafında, su birikintileriyle dolu çakıllı bir cep; otluk çiğnenmiş.', 'Eine Schotterbucht auf der Stadtseite der Schranke, voller Pfützen, der Grünstreifen aufgewühlt.'),
         },
         details: [
-          { id: 'd-vm-cans', label: L('By the post', 'Direğin dibi', 'Am Pfosten'), text: L('Two empty beer cans and an aquavit miniature in the grass, still beaded with rain.', 'Otların arasında iki boş bira kutusu ve küçük bir akvavit şişesi; üstlerinde hâlâ yağmur damlaları.', 'Zwei leere Bierdosen und ein Aquavit-Fläschchen im Gras, noch voller Regentropfen.'), x: 0.3, y: 0.6, facts: ['f-vm-cans'] },
-          { id: 'd-vm-ruts', label: L('The verge', 'Otluk', 'Der Grünstreifen'), text: L('Deep ruts where something heavy turned in three goes, back and forth.', 'Ağır bir şeyin ileri geri üç manevrada döndüğü derin tekerlek izleri.', 'Tiefe Spurrillen, wo etwas Schweres in drei Zügen gewendet hat, vor und zurück.'), x: 0.7, y: 0.66, facts: ['f-vm-ruts'] },
+          { id: 'd-vm-cans', label: L('By the post', 'Direğin dibi', 'Am Pfosten'), text: L('Two empty beer cans and an aquavit miniature in the grass, still beaded with rain.', 'Otların arasında iki boş bira kutusu ve küçük bir akvavit şişesi; üstlerinde hâlâ yağmur damlaları.', 'Zwei leere Bierdosen und ein Aquavit-Fläschchen im Gras, noch voller Regentropfen.'), x: 0.64, y: 0.56, facts: ['f-vm-cans'] },
+          { id: 'd-vm-ruts', label: L('The verge', 'Otluk', 'Der Grünstreifen'), text: L('Deep ruts where something heavy turned in three goes, back and forth.', 'Ağır bir şeyin ileri geri üç manevrada döndüğü derin tekerlek izleri.', 'Tiefe Spurrillen, wo etwas Schweres in drei Zügen gewendet hat, vor und zurück.'), x: 0.3, y: 0.62, facts: ['f-vm-ruts'] },
         ],
       },
       {
@@ -176,7 +176,7 @@ export const scenes: SceneDef[] = [
           text: L('The island ferry at her berth, doubled lines creaking. A brass plate by the whistle cord; the mess door below it is open.', 'Ada feribotu rıhtımında; çiftlenmiş halatlar gıcırdıyor. Düdük ipinin yanında pirinç bir levha; altındaki mürettebat salonunun kapısı açık.', 'Die Inselfähre an ihrem Liegeplatz, die doppelten Leinen knarren. Eine Messingtafel an der Hornleine; die Tür zur Messe darunter steht offen.'),
         },
         details: [
-          { id: 'd-vm-plate', label: L('Brass plate', 'Pirinç levha', 'Messingtafel'), text: L('“One long blast on leaving Hallstedt. Sundby Line, 1962.”', '“Hallstedt’ten çıkarken tek uzun düdük. Sundby Hattı, 1962.”', '„Ein langer Ton beim Auslaufen aus Hallstedt. Reederei Sundby, 1962.“'), x: 0.3, y: 0.28, facts: ['f-vm-blast-rule'] },
+          { id: 'd-vm-plate', label: L('Brass plate', 'Pirinç levha', 'Messingtafel'), text: L('“One long blast on leaving Hallstedt. Sundby Line, 1962.”', '“Hallstedt’ten çıkarken tek uzun düdük. Sundby Hattı, 1962.”', '„Ein langer Ton beim Auslaufen aus Hallstedt. Reederei Sundby, 1962.“'), x: 0.38, y: 0.3, facts: ['f-vm-blast-rule'] },
           { id: 'd-vm-mess', label: L('The mess', 'Mürettebat salonu', 'Die Messe'), text: L('A blanket balled up on the bench, an empty aquavit bottle, a captain’s cap with H. A. inside the band.', 'Sedirin üstünde buruşmuş bir battaniye, boş bir akvavit şişesi, bandında H. A. yazan bir kaptan kasketi.', 'Eine zusammengeknüllte Decke auf der Bank, eine leere Aquavitflasche, eine Kapitänsmütze mit H. A. im Innenband.'), x: 0.66, y: 0.7, facts: ['f-vm-mess'] },
         ],
       },
@@ -187,7 +187,7 @@ export const scenes: SceneDef[] = [
           text: L('A barrier arm and a glass booth, empty by day. A painted sign on the booth.', 'Bir bariyer kolu ve gündüzleri boş duran camlı bir kulübe. Kulübenin üstünde boyalı bir tabela.', 'Ein Schlagbaum und ein Glashäuschen, tagsüber leer. Am Häuschen ein gemaltes Schild.'),
         },
         details: [
-          { id: 'd-vm-sign', label: L('The sign', 'Tabela', 'Das Schild'), text: L('“All vehicles logged by the port office. Night officer on duty 18:00–06:00.”', '“Bütün araçlar liman ofisince kayda geçirilir. Gece memuru 18:00–06:00 görevde.”', '„Alle Fahrzeuge werden vom Hafenamt erfasst. Nachtaufsicht 18:00–06:00.“'), x: 0.5, y: 0.3, facts: ['f-vm-gate-logged'] },
+          { id: 'd-vm-sign', label: L('The sign', 'Tabela', 'Das Schild'), text: L('“All vehicles logged by the port office. Night officer on duty 18:00–06:00.”', '“Bütün araçlar liman ofisince kayda geçirilir. Gece memuru 18:00–06:00 görevde.”', '„Alle Fahrzeuge werden vom Hafenamt erfasst. Nachtaufsicht 18:00–06:00.“'), x: 0.5, y: 0.52, facts: ['f-vm-gate-logged'] },
         ],
       },
       {
@@ -212,7 +212,7 @@ export const scenes: SceneDef[] = [
           text: L('Seventy candles burnt down to stubs on what is left of a cake. Place cards in a neat hand. One chair pushed far back.', 'Bir pastadan geriye kalanların üstünde dibine kadar yanmış yetmiş mum. Düzgün bir el yazısıyla yer kartları. Bir sandalye çok geriye itilmiş.', 'Siebzig Kerzen, bis auf Stummel heruntergebrannt, auf dem Rest einer Torte. Tischkarten in ordentlicher Schrift. Ein Stuhl weit zurückgeschoben.'),
         },
         details: [
-          { id: 'd-vm-card', label: L('Elin’s place card', 'Elin’in yer kartı', 'Elins Tischkarte'), text: L('On the back, in Elin’s quick hand: “Tonight. Tell them.”', 'Arkasında Elin’in aceleci el yazısıyla: “Bu gece. Söyle onlara.”', 'Auf der Rückseite, in Elins schneller Schrift: „Heute Abend. Sag es ihnen.“'), x: 0.36, y: 0.46, facts: ['f-vm-tell-tonight'] },
+          { id: 'd-vm-card', label: L('Elin’s place card', 'Elin’in yer kartı', 'Elins Tischkarte'), text: L('On the back, in Elin’s quick hand: “Tonight. Tell them.”', 'Arkasında Elin’in aceleci el yazısıyla: “Bu gece. Söyle onlara.”', 'Auf der Rückseite, in Elins schneller Schrift: „Heute Abend. Sag es ihnen.“'), x: 0.36, y: 0.62, facts: ['f-vm-tell-tonight'] },
         ],
       },
       {
@@ -222,7 +222,7 @@ export const scenes: SceneDef[] = [
           text: L('An old woman’s phone on the sideboard, the font set very large. The last message is still open.', 'Büfenin üstünde yaşlı bir kadının telefonu, yazı tipi kocaman ayarlanmış. Son mesaj hâlâ açık.', 'Das Handy einer alten Frau auf der Anrichte, die Schrift sehr groß eingestellt. Die letzte Nachricht ist noch geöffnet.'),
         },
         details: [
-          { id: 'd-vm-label', label: L('Under the message', 'Mesajın altı', 'Unter der Nachricht'), text: L('Under the play button, in small grey letters: “Forwarded”.', 'Oynat düğmesinin altında, küçük gri harflerle: “İletildi”.', 'Unter der Wiedergabetaste, in kleinen grauen Buchstaben: „Weitergeleitet“.'), x: 0.5, y: 0.62, facts: ['f-vm-forwarded'] },
+          { id: 'd-vm-label', label: L('Under the message', 'Mesajın altı', 'Unter der Nachricht'), text: L('Under the play button, in small grey letters: “Forwarded”.', 'Oynat düğmesinin altında, küçük gri harflerle: “İletildi”.', 'Unter der Wiedergabetaste, in kleinen grauen Buchstaben: „Weitergeleitet“.'), x: 0.42, y: 0.5, facts: ['f-vm-forwarded'] },
         ],
       },
       {

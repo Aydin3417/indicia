@@ -257,6 +257,8 @@ export const evidence: CaseDefinition['evidence'] = [
         '{{f-nb-clean-pier|Gestern war der Schnee den ganzen Weg unberührt. Kein einziger Abdruck von der Pforte bis zur Tür. Zertreten habe ich ihn selbst}}.',
       ),
       L('And the chimney was smoking. I thought, Viggo’s early for once.', 'Bir de baca tütüyordu. Viggo bu sefer erkenci, diye düşündüm.', 'Und der Schornstein rauchte. Ich dachte: Viggo ist ausnahmsweise mal früh dran.'),
+      // W41-D (P1 #6): the walk's own road to the fire: who could have seen that chimney in the night
+      L('If you want to know whether it smoked in the night as well, ask the Ek girl. Banned or not, she swims off the slipway after dark, and you see the bathhouse end-on from there.', 'Gece de tütüp tütmediğini öğrenmek istiyorsanız Ek’lerin kızına sorun. Yasak olsun olmasın, karanlıkta kızaktan denize girer; oradan sauna evi tam karşıdan görünür.', 'Wenn Sie wissen wollen, ob er auch in der Nacht geraucht hat, fragen Sie das Ek-Mädchen. Verbot hin oder her, sie schwimmt nach Einbruch der Dunkelheit an der Slipanlage, und von dort sieht man die Stirnseite des Badehauses.'),
       L('(She takes a folded list from her glove and adds a line to it in pencil.) I hadn’t written that down. Now I have.', '(Eldiveninden katlanmış bir liste çıkarıp kurşun kalemle bir satır ekler.) Bunu yazmamıştım. Şimdi yazdım.', '(Sie zieht eine gefaltete Liste aus dem Handschuh und schreibt mit Bleistift eine Zeile dazu.) Das hatte ich nicht aufgeschrieben. Jetzt schon.'),
     ],
   },

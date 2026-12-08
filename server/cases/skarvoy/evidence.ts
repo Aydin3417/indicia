@@ -58,7 +58,7 @@ export const evidence: CaseDefinition['evidence'] = [
       ),
       L(
         '{{?f-sv-liv-said|The wind woke me about half past eleven. I went down; Jorunn was up and we played cribbage till one}}.',
-        '{{?f-sv-liv-said|Rüzgâr beni on bir buçuk gibi uyandırdı. Aşağı indim; Jorunn uyanıktı, bire kadar krib oynadık}}.',
+        '{{?f-sv-liv-said|Rüzgâr beni on bir buçuk gibi uyandırdı. Aşağı indim; Jorunn uyanıktı, bire kadar kâğıt oynadık}}.',
         '{{?f-sv-liv-said|Der Wind hat mich gegen halb zwölf geweckt. Ich bin runter; Jorunn war noch auf, und wir haben bis eins Cribbage gespielt}}.',
       ),
       L('I’m sorry. I keep thinking I should have heard something.', 'Özür dilerim. Bir şey duymam gerekirdi diye düşünüp duruyorum.', 'Es tut mir leid. Ich denke die ganze Zeit, ich hätte etwas hören müssen.'),

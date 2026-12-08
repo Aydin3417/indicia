@@ -18,7 +18,7 @@ import { L } from '../text.ts';
 export const SKARVOY_ID = 'skarvoy-station';
 
 export const meta: CaseDefinition['meta'] = {
-  title: L('Night Passage', 'Gece Göçü', 'Nachtzug'),
+  title: L('Night Passage', 'Gece Göçü', 'Der Zug der Drosseln'),
   caseNumber: 'HCID 52-1008',
   category: L('Homicide', 'Cinayet', 'Tötungsdelikt'),
   difficulty: 'expert',

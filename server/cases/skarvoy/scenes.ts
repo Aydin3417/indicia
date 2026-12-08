@@ -20,7 +20,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-sv-headtorch', label: L('Head torch', 'Kafa lambası', 'Stirnlampe'), text: L('A head torch on its strap among the stones. The switch is at OFF.', 'Taşların arasında kayışıyla bir kafa lambası. Düğmesi KAPALI’da.', 'Eine Stirnlampe am Band zwischen den Steinen. Der Schalter steht auf AUS.'), x: 0.3, y: 0.62, facts: ['f-sv-lamp-off'] },
-          { id: 'dt-sv-pockets', label: L('The pockets', 'Cepler', 'Die Taschen'), text: L('A pencil stub, a tide table folded small, and the tower key on a loop of string. In the breast pocket, an oilcloth notebook.', 'Kısalmış bir kurşun kalem, küçük katlanmış bir gelgit çizelgesi ve bir ip halkasına geçirilmiş kule anahtarı. Göğüs cebinde muşamba kaplı bir defter.', 'Ein Bleistiftstummel, ein klein gefalteter Gezeitenkalender und der Turmschlüssel an einer Schnur. In der Brusttasche ein Notizbuch mit Wachstuchdeckel.'), x: 0.7, y: 0.4, facts: ['f-sv-door-shut'] },
+          { id: 'dt-sv-pockets', label: L('The pockets', 'Cepler', 'Die Taschen'), text: L('A pencil stub, a tide table folded small, and the tower key on a loop of string. In the breast pocket, an oilcloth notebook.', 'Kısalmış bir kurşun kalem, küçük katlanmış bir gelgit çizelgesi ve bir ip halkasına geçirilmiş kule anahtarı. Göğüs cebinde muşamba kaplı bir defter.', 'Ein Bleistiftstummel, ein klein gefalteter Gezeitenkalender und der Turmschlüssel an einer Schnur. In der Brusttasche ein Notizbuch mit Wachstuchdeckel.'), x: 0.51, y: 0.42, facts: ['f-sv-door-shut'] },
         ],
       },
       {
@@ -44,9 +44,9 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'dt-sv-rail', label: L('The rail', 'Korkuluk', 'Das Geländer'), text: L('The doctor’s tape, from the boards to the top of the rail: one hundred and twenty centimetres.', 'Doktorun şerit metresi, tahtalardan korkuluğun tepesine: yüz yirmi santimetre.', 'Das Maßband des Arztes, von den Bohlen bis zur Oberkante des Geländers: hundertzwanzig Zentimeter.'), x: 0.5, y: 0.3, facts: ['f-sv-rail-120'] },
-          { id: 'dt-sv-scuffs', label: L('The boards', 'Tahtalar', 'Die Bohlen'), text: L('Two pale curved scrapes in the wet grey wood, running towards the rail and stopping at its foot.', 'Islak gri tahtada, korkuluğa doğru uzanıp dibinde biten iki soluk, kavisli sürtme izi.', 'Zwei helle, gebogene Schleifspuren im nassen grauen Holz, die zum Geländer führen und an seinem Fuß enden.'), x: 0.4, y: 0.74, facts: ['f-sv-scuffs'] },
-          { id: 'dt-sv-boardring', label: L('Between the boards', 'Tahtaların arası', 'Zwischen den Bohlen'), text: L('In the gap between two boards, something bright: a small aluminium ring, stamped 4A1135.', 'İki tahtanın arasındaki aralıkta parlak bir şey: üstüne 4A1135 basılmış küçük bir alüminyum halka.', 'In der Fuge zwischen zwei Bohlen etwas Helles: ein kleiner Aluminiumring, gestempelt 4A1135.'), x: 0.74, y: 0.8, facts: ['f-sv-ring-found'] },
+          { id: 'dt-sv-rail', label: L('The rail', 'Korkuluk', 'Das Geländer'), text: L('The doctor’s tape, from the boards to the top of the rail: one hundred and twenty centimetres.', 'Doktorun şerit metresi, tahtalardan korkuluğun tepesine: yüz yirmi santimetre.', 'Das Maßband des Arztes, von den Bohlen bis zur Oberkante des Geländers: hundertzwanzig Zentimeter.'), x: 0.5, y: 0.42, facts: ['f-sv-rail-120'] },
+          { id: 'dt-sv-scuffs', label: L('The boards', 'Tahtalar', 'Die Bohlen'), text: L('Two pale curved scrapes in the wet grey wood, running towards the rail and stopping at its foot.', 'Islak gri tahtada, korkuluğa doğru uzanıp dibinde biten iki soluk, kavisli sürtme izi.', 'Zwei helle, gebogene Schleifspuren im nassen grauen Holz, die zum Geländer führen und an seinem Fuß enden.'), x: 0.62, y: 0.48, facts: ['f-sv-scuffs'] },
+          { id: 'dt-sv-boardring', label: L('Between the boards', 'Tahtaların arası', 'Zwischen den Bohlen'), text: L('In the gap between two boards, something bright: a small aluminium ring, stamped 4A1135.', 'İki tahtanın arasındaki aralıkta parlak bir şey: üstüne 4A1135 basılmış küçük bir alüminyum halka.', 'In der Fuge zwischen zwei Bohlen etwas Helles: ein kleiner Aluminiumring, gestempelt 4A1135.'), x: 0.75, y: 0.48, facts: ['f-sv-ring-found'] },
         ],
       },
       {
@@ -66,7 +66,7 @@ export const scenes: SceneDef[] = [
           text: L('Inside the lantern room the great lens turns slowly over a folding stool and a blanket.', 'Fener odasının içinde koca mercek, bir portatif taburenin ve bir battaniyenin üstünde ağır ağır dönüyor.', 'Im Laternenraum dreht sich die große Linse langsam über einem Klapphocker und einer Decke.'),
         },
         details: [
-          { id: 'dt-sv-mug', label: L('By the stool', 'Taburenin yanında', 'Beim Hocker'), text: L('An enamel mug with RAKEL painted on it, a skin of cold coffee in the bottom. No thermos anywhere.', 'Üstüne RAKEL yazılmış emaye bir kupa; dibinde soğumuş bir kat kahve. Hiçbir yerde termos yok.', 'Ein Emaillebecher, RAKEL draufgemalt, am Boden eine Haut aus kaltem Kaffee. Nirgends eine Thermoskanne.'), x: 0.32, y: 0.7, facts: ['f-sv-one-mug'] },
+          { id: 'dt-sv-mug', label: L('By the stool', 'Taburenin yanında', 'Beim Hocker'), text: L('An enamel mug with RAKEL painted on it, a skin of cold coffee in the bottom. No thermos anywhere.', 'Üstüne RAKEL yazılmış emaye bir kupa; dibinde soğumuş bir kat kahve. Hiçbir yerde termos yok.', 'Ein Emaillebecher, RAKEL draufgemalt, am Boden eine Haut aus kaltem Kaffee. Nirgends eine Thermoskanne.'), x: 0.34, y: 0.58, facts: ['f-sv-one-mug'] },
         ],
       },
     ],
@@ -81,7 +81,7 @@ export const scenes: SceneDef[] = [
           text: L('A cluttered desk under the window: binoculars, a bird skull on a saucer, a stack of post, and a typed draft on top.', 'Pencerenin altında dağınık bir masa: bir dürbün, bir tabağın üstünde bir kuş kafatası, bir yığın mektup ve en üstte daktiloyla yazılmış bir taslak.', 'Ein vollgeräumter Schreibtisch unter dem Fenster: ein Fernglas, ein Vogelschädel auf einer Untertasse, ein Stapel Post und obenauf ein getippter Entwurf.'),
         },
         details: [
-          { id: 'dt-sv-envelope', label: L('Under the stapler', 'Zımbanın altında', 'Unter dem Tacker'), text: L('An envelope printed RINGING CENTRE · HALLSTEDT, postmarked 2 October. Slit open. Empty.', 'Üstünde HALKALAMA MERKEZİ · HALLSTEDT yazan, 2 Ekim damgalı bir zarf. Ağzı açılmış. Boş.', 'Ein Umschlag mit dem Aufdruck BERINGUNGSZENTRALE · HALLSTEDT, Poststempel 2. Oktober. Aufgeschlitzt. Leer.'), x: 0.7, y: 0.66, facts: ['f-sv-envelope'], evidence: ['ev-sv-envelope'] },
+          { id: 'dt-sv-envelope', label: L('Under the stapler', 'Zımbanın altında', 'Unter dem Tacker'), text: L('An envelope printed RINGING CENTRE · HALLSTEDT, postmarked 2 October. Slit open. Empty.', 'Üstünde HALKALAMA MERKEZİ · HALLSTEDT yazan, 2 Ekim damgalı bir zarf. Ağzı açılmış. Boş.', 'Ein Umschlag mit dem Aufdruck BERINGUNGSZENTRALE · HALLSTEDT, Poststempel 2. Oktober. Aufgeschlitzt. Leer.'), x: 0.51, y: 0.36, facts: ['f-sv-envelope'], evidence: ['ev-sv-envelope'] },
           { id: 'dt-sv-margin', label: L('The margin', 'Kenar', 'Der Rand'), text: L('Beside the typed lines, in pencil, with Tuesday’s date: “Don’t send. Let him.”', 'Daktilo satırlarının yanında, kurşun kalemle, salı tarihiyle: “Gönderme. Bırak alsın.”', 'Neben den getippten Zeilen, mit Bleistift und dem Datum vom Dienstag: „Nicht abschicken. Lass ihn.“'), x: 0.3, y: 0.3, facts: ['f-sv-dontsend'] },
         ],
       },
@@ -92,7 +92,7 @@ export const scenes: SceneDef[] = [
           text: L('The station computer, an old grey tower under the desk, its screen still awake.', 'İstasyon bilgisayarı: masanın altında eski, gri bir kasa; ekranı hâlâ açık.', 'Der Stationscomputer, ein alter grauer Turm unter dem Schreibtisch, der Bildschirm noch wach.'),
         },
         details: [
-          { id: 'dt-sv-screen', label: L('The screen', 'Ekran', 'Der Bildschirm'), text: L('A small grey window in the corner: “Copy complete 00:10 — 412 000 records, 1992–2026.”', 'Köşede küçük, gri bir pencere: “Kopyalama tamamlandı 00:10 — 412 000 kayıt, 1992–2026.”', 'Ein kleines graues Fenster in der Ecke: „Kopie abgeschlossen 00:10 — 412 000 Datensätze, 1992–2026.“'), x: 0.6, y: 0.4, facts: ['f-sv-copy-screen'] },
+          { id: 'dt-sv-screen', label: L('The screen', 'Ekran', 'Der Bildschirm'), text: L('A small grey window in the corner: “Copy complete 00:10 — 412 000 records, 1992–2026.”', 'Köşede küçük, gri bir pencere: “Kopyalama tamamlandı 00:10 — 412 000 kayıt, 1992–2026.”', 'Ein kleines graues Fenster in der Ecke: „Kopie abgeschlossen 00:10 — 412 000 Datensätze, 1992–2026.“'), x: 0.5, y: 0.32, facts: ['f-sv-copy-screen'] },
         ],
       },
       {
@@ -118,7 +118,7 @@ export const scenes: SceneDef[] = [
         id: 'z-sv-common', label: L('Common room', 'Ortak salon', 'Aufenthaltsraum'), shape: { kind: 'rect', x: 0.06, y: 0.52, w: 0.4, h: 0.3 },
         closeUp: {
           art: 'skarvoy/common',
-          text: L('A long table, a cold stove, two mugs, and a cribbage board with its pegs still in.', 'Uzun bir masa, soğumuş bir soba, iki kupa ve çivileri hâlâ yerinde duran bir krib tahtası.', 'Ein langer Tisch, ein kalter Ofen, zwei Becher und ein Cribbage-Brett, die Stifte noch drin.'),
+          text: L('A long table, a cold stove, two mugs, and a cribbage board with its pegs still in.', 'Uzun bir masa, soğumuş bir soba, iki kupa ve çivileri hâlâ yerinde duran bir puan tahtası.', 'Ein langer Tisch, ein kalter Ofen, zwei Becher und ein Cribbage-Brett, die Stifte noch drin.'),
         },
         details: [
           { id: 'dt-sv-crib', label: L('The score', 'Skor', 'Der Spielstand'), text: L('A pencilled score on the back of a feed bill: “J 121 – L 96, 00:58”.', 'Bir yem faturasının arkasına kurşun kalemle yazılmış skor: “J 121 – L 96, 00:58”.', 'Ein Spielstand mit Bleistift auf der Rückseite einer Futterrechnung: „J 121 – L 96, 00:58“.'), x: 0.6, y: 0.5, facts: ['f-sv-crib'] },
@@ -131,8 +131,8 @@ export const scenes: SceneDef[] = [
           text: L('Six bunks under a sloping ceiling. One is made up, with a canvas bag at its foot.', 'Eğimli bir tavanın altında altı ranza. Biri yapılmış; ayakucunda bir bez çanta.', 'Sechs Stockbetten unter einer Dachschräge. Eines ist gemacht, am Fußende eine Segeltuchtasche.'),
         },
         details: [
-          { id: 'dt-sv-drive', label: L('The bag', 'Çanta', 'Die Tasche'), text: L('A laptop, cables, and an external drive with a strip of tape on it: “SKARVØY 1992–2026”. The tag on the bag reads M. SALTVIK.', 'Bir dizüstü, kablolar ve üstüne bant yapıştırılmış harici bir disk: “SKARVØY 1992–2026”. Çantanın etiketinde M. SALTVIK yazıyor.', 'Ein Laptop, Kabel und eine externe Festplatte mit einem Klebestreifen: „SKARVØY 1992–2026“. Auf dem Anhänger der Tasche steht M. SALTVIK.'), x: 0.7, y: 0.7, facts: ['f-sv-drive'] },
-          { id: 'dt-sv-pillow', label: L('The pillow', 'Yastık', 'Das Kopfkissen'), text: L('A small box of foam earplugs on the pillow, its cellophane still on.', 'Yastığın üstünde küçük bir kutu sünger kulak tıkacı; jelatini hâlâ üstünde.', 'Eine kleine Schachtel Schaumstoff-Ohrstöpsel auf dem Kissen, noch in der Folie.'), x: 0.3, y: 0.3, facts: ['f-sv-earplugs'] },
+          { id: 'dt-sv-drive', label: L('The bag', 'Çanta', 'Die Tasche'), text: L('A laptop, cables, and an external drive with a strip of tape on it: “SKARVØY 1992–2026”. The tag on the bag reads M. SALTVIK.', 'Bir dizüstü, kablolar ve üstüne bant yapıştırılmış harici bir disk: “SKARVØY 1992–2026”. Çantanın etiketinde M. SALTVIK yazıyor.', 'Ein Laptop, Kabel und eine externe Festplatte mit einem Klebestreifen: „SKARVØY 1992–2026“. Auf dem Anhänger der Tasche steht M. SALTVIK.'), x: 0.7, y: 0.52, facts: ['f-sv-drive'] },
+          { id: 'dt-sv-pillow', label: L('The pillow', 'Yastık', 'Das Kopfkissen'), text: L('A small box of foam earplugs on the pillow, its cellophane still on.', 'Yastığın üstünde küçük bir kutu sünger kulak tıkacı; jelatini hâlâ üstünde.', 'Eine kleine Schachtel Schaumstoff-Ohrstöpsel auf dem Kissen, noch in der Folie.'), x: 0.48, y: 0.4, facts: ['f-sv-earplugs'] },
         ],
       },
       {
@@ -142,7 +142,7 @@ export const scenes: SceneDef[] = [
           text: L('A narrow room of hooks and hot pipes: waterproofs, gloves, a row of boots, the air thick and wet.', 'Askılar ve sıcak borularla dolu dar bir oda: yağmurluklar, eldivenler, bir sıra bot; hava ağır ve nemli.', 'Ein schmaler Raum voller Haken und heißer Rohre: Regenzeug, Handschuhe, eine Reihe Stiefel, die Luft dick und feucht.'),
         },
         details: [
-          { id: 'dt-sv-boots', label: L('The boots', 'Botlar', 'Die Stiefel'), text: L('A small pair marked L.S. on the heel tab: soaked through inside, heather seeds caught in the laces.', 'Topuk etiketinde L.S. yazan küçük bir çift: içleri sırılsıklam, bağcıklarına funda tohumları takılmış.', 'Ein kleines Paar, L.S. auf der Fersenlasche: innen durchnässt, Heidesamen in den Schnürsenkeln.'), x: 0.5, y: 0.78, facts: ['f-sv-boots'] },
+          { id: 'dt-sv-boots', label: L('The boots', 'Botlar', 'Die Stiefel'), text: L('A small pair marked L.S. on the heel tab: soaked through inside, heather seeds caught in the laces.', 'Topuk etiketinde L.S. yazan küçük bir çift: içleri sırılsıklam, bağcıklarına funda tohumları takılmış.', 'Ein kleines Paar, L.S. auf der Fersenlasche: innen durchnässt, Heidesamen in den Schnürsenkeln.'), x: 0.5, y: 0.54, facts: ['f-sv-boots'] },
         ],
       },
       {
@@ -153,8 +153,8 @@ export const scenes: SceneDef[] = [
           text: L('A small neat room: a bed, a desk under the window, a cast-iron stove, a photograph of the north cliff pinned over the bed.', 'Küçük, derli toplu bir oda: bir yatak, pencerenin altında bir masa, dökme demir bir soba ve yatağın üstüne iğnelenmiş bir kuzey yar fotoğrafı.', 'Ein kleines, ordentliches Zimmer: ein Bett, ein Schreibtisch unter dem Fenster, ein gusseiserner Ofen, über dem Bett ein Foto der Nordklippe.'),
         },
         details: [
-          { id: 'dt-sv-stove', label: L('The stove', 'Soba', 'Der Ofen'), text: L('In the ash, the corner of a printed letter that did not burn: “…4A1133… falconry… Abu Dhabi…”.', 'Külün içinde yanmamış, basılı bir mektubun köşesi: “…4A1133… şahin terbiyesi… Abu Dabi…”.', 'In der Asche die Ecke eines gedruckten Briefs, die nicht verbrannt ist: „…4A1133… Falknerei… Abu Dhabi…“.'), x: 0.3, y: 0.6, facts: ['f-sv-burned'] },
-          { id: 'dt-sv-drawer', label: L('The desk drawer', 'Masa çekmecesi', 'Die Schreibtischschublade'), text: L('Under a box of rings, a folded note in a round hand: “Bergen — 3 peregrine chicks — 60 000 — paid 18.7.”', 'Bir kutu halkanın altında, yuvarlak bir el yazısıyla katlanmış bir not: “Bergen — 3 gökdoğan yavrusu — 60 000 — ödendi 18.7.”', 'Unter einer Schachtel Ringe ein gefalteter Zettel in runder Handschrift: „Bergen — 3 Wanderfalken-Junge — 60 000 — bezahlt 18.7.“'), x: 0.7, y: 0.4, facts: ['f-sv-buyer'] },
+          { id: 'dt-sv-stove', label: L('The stove', 'Soba', 'Der Ofen'), text: L('In the ash, the corner of a printed letter that did not burn: “…4A1133… falconry… Abu Dhabi…”.', 'Külün içinde yanmamış, basılı bir mektubun köşesi: “…4A1133… şahin terbiyesi… Abu Dabi…”.', 'In der Asche die Ecke eines gedruckten Briefs, die nicht verbrannt ist: „…4A1133… Falknerei… Abu Dhabi…“.'), x: 0.48, y: 0.63, facts: ['f-sv-burned'] },
+          { id: 'dt-sv-drawer', label: L('The desk drawer', 'Masa çekmecesi', 'Die Schreibtischschublade'), text: L('Under a box of rings, a folded note in a round hand: “Bergen — 3 peregrine chicks — 60 000 — paid 18.7.”', 'Bir kutu halkanın altında, yuvarlak bir el yazısıyla katlanmış bir not: “Bergen — 3 gökdoğan yavrusu — 60 000 — ödendi 18.7.”', 'Unter einer Schachtel Ringe ein gefalteter Zettel in runder Handschrift: „Bergen — 3 Wanderfalken-Junge — 60 000 — bezahlt 18.7.“'), x: 0.7, y: 0.63, facts: ['f-sv-buyer'] },
         ],
       },
     ],
@@ -169,7 +169,7 @@ export const scenes: SceneDef[] = [
           text: L('The register open on the long table: columns of dates, species, ring numbers, wing, weight and initials.', 'Uzun masada açık duran halka defteri: tarih, tür, halka numarası, kanat, ağırlık ve baş harf sütunları.', 'Das Buch liegt aufgeschlagen auf dem langen Tisch: Spalten mit Datum, Art, Ringnummer, Flügel, Gewicht und Kürzel.'),
         },
         details: [
-          { id: 'dt-sv-hands', label: L('Two hands', 'İki el yazısı', 'Zwei Handschriften'), text: L('Two hands fill the columns: a small upright one signed R.H., and a rounder one signed J.V. The rounder hand puts a bar through every seven.', 'Sütunları iki el yazısı dolduruyor: R.H. imzalı küçük, dik bir yazı ve J.V. imzalı daha yuvarlak bir yazı. Yuvarlak olanı her yedinin ortasına bir çizgi çekiyor.', 'Zwei Hände füllen die Spalten: eine kleine, aufrechte, gezeichnet R.H., und eine rundere, gezeichnet J.V. Die rundere zieht durch jede Sieben einen Querstrich.'), x: 0.6, y: 0.6, facts: ['f-sv-hand-jv'] },
+          { id: 'dt-sv-hands', label: L('Two hands', 'İki el yazısı', 'Zwei Handschriften'), text: L('Two hands fill the columns: a small upright one signed R.H., and a rounder one signed J.V. The rounder hand puts a bar through every seven.', 'Sütunları iki el yazısı dolduruyor: R.H. imzalı küçük, dik bir yazı ve J.V. imzalı daha yuvarlak bir yazı. Yuvarlak olanı her yedinin ortasına bir çizgi çekiyor.', 'Zwei Hände füllen die Spalten: eine kleine, aufrechte, gezeichnet R.H., und eine rundere, gezeichnet J.V. Die rundere zieht durch jede Sieben einen Querstrich.'), x: 0.5, y: 0.3, facts: ['f-sv-hand-jv'] },
         ],
       },
       {
@@ -179,7 +179,7 @@ export const scenes: SceneDef[] = [
           text: L('A board of hooks, each with a wire of rings by size, the smallest on the left, the falcon size on the right.', 'Çivilerle dolu bir tahta; her çivide boylarına göre dizilmiş bir tel halka, en küçükler solda, doğan boyu sağda.', 'Eine Tafel mit Haken, an jedem ein Draht mit Ringen einer Größe, die kleinsten links, die Falkengröße rechts.'),
         },
         details: [
-          { id: 'dt-sv-string', label: L('Size 4A', '4A boyu', 'Größe 4A'), text: L('The falcon wire, size 4A. The first ring on it is 4A1136.', 'Doğan teli, 4A boyu. Üstündeki ilk halka 4A1136.', 'Der Falkendraht, Größe 4A. Der erste Ring daran ist 4A1136.'), x: 0.8, y: 0.5, facts: ['f-sv-string-gap'] },
+          { id: 'dt-sv-string', label: L('Size 4A', '4A boyu', 'Größe 4A'), text: L('The falcon wire, size 4A. The first ring on it is 4A1136.', 'Doğan teli, 4A boyu. Üstündeki ilk halka 4A1136.', 'Der Falkendraht, Größe 4A. Der erste Ring daran ist 4A1136.'), x: 0.66, y: 0.49, facts: ['f-sv-string-gap'] },
         ],
       },
       {
@@ -189,7 +189,7 @@ export const scenes: SceneDef[] = [
           text: L('A laminated sheet pinned by the door, curling at the corners: NIGHT COUNT — RULES.', 'Kapının yanına iğnelenmiş, köşeleri kıvrılmış plastik kaplı bir kâğıt: GECE SAYIMI — KURALLAR.', 'Ein laminiertes Blatt neben der Tür, an den Ecken eingerollt: NACHTZÄHLUNG — REGELN.'),
         },
         details: [
-          { id: 'dt-sv-rules', label: L('Rule 4', 'Kural 4', 'Regel 4'), text: L('“4. In rain or a headwind the thrushes do not pass. Write RAIN and a nought. Never guess.”', '“4. Yağmurda ya da karşı rüzgârda ardıç kuşları geçmez. YAĞMUR yaz, yanına sıfır koy. Asla tahmin yürütme.”', '„4. Bei Regen oder Gegenwind ziehen keine Drosseln. REGEN und eine Null eintragen. Niemals schätzen.“'), x: 0.5, y: 0.6, facts: ['f-sv-rain-rule'] },
+          { id: 'dt-sv-rules', label: L('Rule 4', 'Kural 4', 'Regel 4'), text: L('“4. In rain or a headwind the thrushes do not pass. Write RAIN and a nought. Never guess.”', '“4. Yağmurda ya da karşı rüzgârda ardıç kuşları geçmez. YAĞMUR yaz, yanına sıfır koy. Asla tahmin yürütme.”', '„4. Bei Regen oder Gegenwind ziehen keine Drosseln. REGEN und eine Null eintragen. Niemals schätzen.“'), x: 0.5, y: 0.27, facts: ['f-sv-rain-rule'] },
         ],
       },
       {
@@ -200,7 +200,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-sv-tuesday', label: L('Tuesday', 'Salı', 'Dienstag'), text: L('Tuesday’s sheet, R.H.: counts every ten minutes until 23:00; then “23:10 RAIN · 0” on every line to the end.', 'Salı kâğıdı, R.H.: 23:00’e kadar her on dakikada bir sayı; sonra sonuna kadar her satırda “23:10 YAĞMUR · 0”.', 'Der Bogen vom Dienstag, R.H.: Zählungen alle zehn Minuten bis 23:00; danach „23:10 REGEN · 0“ in jeder Zeile bis zum Schluss.'), x: 0.4, y: 0.4, facts: ['f-sv-tue-rain'] },
-          { id: 'dt-sv-rhsevens', label: L('Her sevens', 'Yedileri', 'Ihre Siebenen'), text: L('Leaf back through September: R.H.’s sevens, every one of them, a plain hook without a bar.', 'Sayfaları eylül başına kadar geri çevir: R.H.’nin yedileri, istisnasız hepsi, çizgisiz düz birer kanca.', 'Zurückblättern durch den September: R.H.s Siebenen, jede einzelne, ein schlichter Haken ohne Querstrich.'), x: 0.7, y: 0.7, facts: ['f-sv-hand-rh'] },
+          { id: 'dt-sv-rhsevens', label: L('Her sevens', 'Yedileri', 'Ihre Siebenen'), text: L('Leaf back through September: R.H.’s sevens, every one of them, a plain hook without a bar.', 'Sayfaları eylül başına kadar geri çevir: R.H.’nin yedileri, istisnasız hepsi, çizgisiz düz birer kanca.', 'Zurückblättern durch den September: R.H.s Siebenen, jede einzelne, ein schlichter Haken ohne Querstrich.'), x: 0.54, y: 0.52, facts: ['f-sv-hand-rh'] },
         ],
       },
       {
@@ -211,7 +211,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-sv-eyrie', label: L('Peregrine', 'Gökdoğan', 'Wanderfalke'), text: L('North cliff, 2025. “12 June: 3 chicks ringed, R.H./J.V.” Below, in the rounder hand: “2 July: nest empty. Eagle owl suspected. J.V.”', 'Kuzey yar, 2025. “12 Haziran: 3 yavru halkalandı, R.H./J.V.” Altında, yuvarlak el yazısıyla: “2 Temmuz: yuva boş. Puhudan şüpheleniliyor. J.V.”', 'Nordklippe, 2025. „12. Juni: 3 Junge beringt, R.H./J.V.“ Darunter, in der runderen Hand: „2. Juli: Nest leer. Vermutlich Uhu. J.V.“'), x: 0.3, y: 0.5, facts: ['f-sv-nest-jv'] },
-          { id: 'dt-sv-list', label: L('Inside the lid', 'Kapağın içi', 'Innen im Deckel'), text: L('The island list, typed: “… Eagle owl — last recorded 2011 …”', 'Ada listesi, daktiloyla: “… Puhu — en son kayıt 2011 …”', 'Die Inselliste, getippt: „… Uhu — zuletzt nachgewiesen 2011 …“'), x: 0.74, y: 0.2, facts: ['f-sv-no-owl'] },
+          { id: 'dt-sv-list', label: L('Inside the lid', 'Kapağın içi', 'Innen im Deckel'), text: L('The island list, typed: “… Eagle owl — last recorded 2011 …”', 'Ada listesi, daktiloyla: “… Puhu — en son kayıt 2011 …”', 'Die Inselliste, getippt: „… Uhu — zuletzt nachgewiesen 2011 …“'), x: 0.66, y: 0.38, facts: ['f-sv-no-owl'] },
         ],
       },
       {
@@ -266,7 +266,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'dt-sv-card', label: L('By the phone', 'Telefonun yanında', 'Beim Telefon'), text: L('A card propped against the phone: “Long-stay ward, Hallstedt hospital — ring any time, day or night.”', 'Telefona dayanmış bir kart: “Uzun süreli bakım servisi, Hallstedt hastanesi — gece gündüz arayabilirsiniz.”', 'Eine Karte, ans Telefon gelehnt: „Langzeitstation, Krankenhaus Hallstedt — rufen Sie jederzeit an, Tag und Nacht.“'), x: 0.3, y: 0.4, facts: ['f-sv-ward-card'] },
-          { id: 'dt-sv-oilskin', label: L('The oilskin', 'Muşamba', 'Das Ölzeug'), text: L('Still damp to the touch, the sleeves stiff with dried salt.', 'Elle dokununca hâlâ nemli; kolları kurumuş tuzdan kaskatı.', 'Noch feucht, die Ärmel steif von getrocknetem Salz.'), x: 0.75, y: 0.35, facts: ['f-sv-oilskin'] },
+          { id: 'dt-sv-oilskin', label: L('The oilskin', 'Muşamba', 'Das Ölzeug'), text: L('Still damp to the touch, the sleeves stiff with dried salt.', 'Elle dokununca hâlâ nemli; kolları kurumuş tuzdan kaskatı.', 'Noch feucht, die Ärmel steif von getrocknetem Salz.'), x: 0.54, y: 0.38, facts: ['f-sv-oilskin'] },
         ],
       },
       {
@@ -291,8 +291,8 @@ export const scenes: SceneDef[] = [
           text: L('In the heather, a grey box the size of a paperback on a wooden stake, a furry windshield over its microphone, beaded with rain.', 'Fundalıkta, tahta bir kazığa takılmış cep kitabı büyüklüğünde gri bir kutu; mikrofonunun üstünde yağmur damlalarıyla kaplı tüylü bir rüzgârlık.', 'Im Heidekraut ein grauer Kasten, so groß wie ein Taschenbuch, auf einem Holzpfahl, ein Fellwindschutz über dem Mikrofon, voller Regentropfen.'),
         },
         details: [
-          { id: 'dt-sv-label', label: L('The label', 'Etiket', 'Das Etikett'), text: L('A strip of tape on the back, in felt pen: “L. Sandberg — night calls”.', 'Arkasında keçeli kalemle yazılmış bir bant: “L. Sandberg — gece ötüşleri”.', 'Ein Klebestreifen auf der Rückseite, mit Filzstift: „L. Sandberg — Nachtrufe“.'), x: 0.6, y: 0.7, facts: ['f-sv-recorder-ls'] },
-          { id: 'dt-sv-view', label: L('The view', 'Manzara', 'Die Sicht'), text: L('From the stake the tower is a white stub across the heather. The police measure it: four hundred metres.', 'Kazığın yanından kule, fundalığın öbür ucunda beyaz bir kütük gibi görünüyor. Polis ölçüyor: dört yüz metre.', 'Vom Pfahl aus ist der Turm ein weißer Stummel jenseits der Heide. Die Polizei misst nach: vierhundert Meter.'), x: 0.3, y: 0.2, facts: ['f-sv-heath-400'] },
+          { id: 'dt-sv-label', label: L('The label', 'Etiket', 'Das Etikett'), text: L('A strip of tape on the back, in felt pen: “L. Sandberg — night calls”.', 'Arkasında keçeli kalemle yazılmış bir bant: “L. Sandberg — gece ötüşleri”.', 'Ein Klebestreifen auf der Rückseite, mit Filzstift: „L. Sandberg — Nachtrufe“.'), x: 0.6, y: 0.58, facts: ['f-sv-recorder-ls'] },
+          { id: 'dt-sv-view', label: L('The view', 'Manzara', 'Die Sicht'), text: L('From the stake the tower is a white stub across the heather. The police measure it: four hundred metres.', 'Kazığın yanından kule, fundalığın öbür ucunda beyaz bir kütük gibi görünüyor. Polis ölçüyor: dört yüz metre.', 'Vom Pfahl aus ist der Turm ein weißer Stummel jenseits der Heide. Die Polizei misst nach: vierhundert Meter.'), x: 0.34, y: 0.32, facts: ['f-sv-heath-400'] },
         ],
       },
       {
@@ -343,7 +343,7 @@ export const scenes: SceneDef[] = [
           text: L('A bed by the window, a woman asleep under a knitted blanket, the harbour lights below.', 'Pencerenin yanında bir yatak; örgü bir battaniyenin altında uyuyan bir kadın; aşağıda limanın ışıkları.', 'Ein Bett am Fenster, eine Frau schläft unter einer gestrickten Decke, unten die Lichter des Hafens.'),
         },
         details: [
-          { id: 'dt-sv-chair', label: L('The chair', 'Sandalye', 'Der Stuhl'), text: L('A plastic chair pulled right up to the bed. On the floor under it, a ring of salt dried white.', 'Yatağın dibine kadar çekilmiş plastik bir sandalye. Altında, yerde bembeyaz kurumuş bir tuz halkası.', 'Ein Plastikstuhl, ganz ans Bett gerückt. Darunter auf dem Boden ein weiß getrockneter Salzrand.'), x: 0.3, y: 0.7, facts: ['f-sv-chair'] },
+          { id: 'dt-sv-chair', label: L('The chair', 'Sandalye', 'Der Stuhl'), text: L('A plastic chair pulled right up to the bed. On the floor under it, a ring of salt dried white.', 'Yatağın dibine kadar çekilmiş plastik bir sandalye. Altında, yerde bembeyaz kurumuş bir tuz halkası.', 'Ein Plastikstuhl, ganz ans Bett gerückt. Darunter auf dem Boden ein weiß getrockneter Salzrand.'), x: 0.45, y: 0.63, facts: ['f-sv-chair'] },
         ],
       },
       {
@@ -353,7 +353,7 @@ export const scenes: SceneDef[] = [
           text: L('A whiteboard of rooms and names behind the desk, a few postcards pinned round its frame.', 'Masanın arkasında oda ve isimlerin yazılı olduğu bir beyaz tahta; çerçevesine birkaç kartpostal iğnelenmiş.', 'Ein Whiteboard mit Zimmern und Namen hinter dem Schreibtisch, ein paar Postkarten am Rahmen.'),
         },
         details: [
-          { id: 'dt-sv-patient', label: L('Room 6', '6 numara', 'Zimmer 6'), text: L('“6 — Eva Rønning, 59. Admitted March. Husband: Arne, Skarvøy (boat).”', '“6 — Eva Rønning, 59. Yatış: mart. Eşi: Arne, Skarvøy (tekne).”', '„6 — Eva Rønning, 59. Aufgenommen im März. Ehemann: Arne, Skarvøy (Boot).“'), x: 0.7, y: 0.4, facts: ['f-sv-eva'] },
+          { id: 'dt-sv-patient', label: L('Room 6', '6 numara', 'Zimmer 6'), text: L('“6 — Eva Rønning, 59. Admitted March. Husband: Arne, Skarvøy (boat).”', '“6 — Eva Rønning, 59. Yatış: mart. Eşi: Arne, Skarvøy (tekne).”', '„6 — Eva Rønning, 59. Aufgenommen im März. Ehemann: Arne, Skarvøy (Boot).“'), x: 0.51, y: 0.41, facts: ['f-sv-eva'] },
         ],
       },
     ],

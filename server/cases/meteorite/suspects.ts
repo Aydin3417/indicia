@@ -46,7 +46,7 @@ export const simon: SuspectDef = {
     L('Ask me about the collection. I know every drawer.', 'Bana koleksiyonu sorun. Her çekmeceyi bilirim.', 'Fragen Sie mich nach der Sammlung. Ich kenne jede Schublade.'),
   ],
   dismissals: [
-    L('That isn’t a specimen, Detective. That’s gravel.', 'Bu numune değil, Komiser. Bu çakıl.', 'Das ist kein Belegstück. Das ist Kies.'),
+    L('I’m sure that matters to someone, Detective. It tells me nothing.', 'Birileri için önemlidir, eminim Komiser. Bana bir şey anlatmıyor.', 'Das ist sicher für jemanden wichtig. Mir sagt es nichts.'),
     L('(He turns the lens on its cord.) No provenance. Next.', '(Büyüteci ipinde çevirir.) Kökeni yok. Sıradaki.', '(Er dreht die Lupe an ihrer Schnur.) Keine Provenienz. Weiter.'),
     L('That wouldn’t earn a number in my register.', 'Bu benim envanterimde numara almaz.', 'Dafür gäbe es in meinem Inventar keine Nummer.'),
     L('You’re holding it upside down, if I may.', 'Affedersiniz ama tersinden tutuyorsunuz.', 'Sie halten es verkehrt herum, wenn ich das sagen darf.'),
@@ -70,7 +70,7 @@ export const simon: SuspectDef = {
           stance: 'lie', emotion: 'calm', statements: ['s-mt-simon-home'],
           line: L(
             'I left at five past six; the door will tell you. Home by a quarter past: soup, the match, bed at eleven. Vera rang at twenty past nine about Monday, who sits where at the press conference.',
-            'Altıyı beş geçe çıktım; kapı size söyler. Çeyrek geçe evdeydim: çorba, maç, on birde yatak. Vera dokuzu yirmi geçe pazartesi için aradı; basın toplantısında kim nerede oturacak diye.',
+            'Altıyı beş geçe çıktım; kapı kaydına bakın. Çeyrek geçe evdeydim: çorba, maç, on birde yatak. Vera dokuzu yirmi geçe pazartesi için aradı; basın toplantısında kim nerede oturacak diye.',
             'Ich bin um fünf nach sechs gegangen, die Tür wird es Ihnen sagen. Viertel nach war ich zu Hause: Suppe, das Spiel, um elf ins Bett. Vera rief um zwanzig nach neun wegen Montag an, wer bei der Pressekonferenz wo sitzt.',
           ),
           facts: ['Claims he was at home from 18:15', 'Says Vera rang about the press conference'],
@@ -599,7 +599,7 @@ export const konrad: SuspectDef = {
           stance: 'partial', emotion: 'anxious', statements: ['s-mt-wiik-van'], stress: 10,
           line: L(
             'Fine. She rang at ten to nine: be at the bay at half past, bring your loupe. She wanted to sell me a few irons before the vote. I came. I sat in the van. She never opened up. At ten to ten I rang her mobile and drove home.',
-            'Peki. Dokuza on kala aradı: dokuz buçukta yükleme kapısında ol, lupunu getir. Oylamadan önce bana birkaç demir satmak istiyordu. Geldim. Minibüste oturdum. Kapıyı hiç açmadı. Ona on kala cep telefonunu aradım, sonra eve gittim.',
+            'Peki. Dokuza on kala aradı: dokuz buçukta yükleme kapısında ol, lupunu getir. Oylamadan önce bana birkaç demir satmak istiyordu. Geldim. Minibüste oturdum. Kapıyı hiç açmadı. Saat ona on kala cebini aradım, sonra eve gittim.',
             'Na gut. Sie rief um zehn vor neun an: Seien Sie um halb zehn an der Rampe, bringen Sie Ihre Lupe mit. Sie wollte mir vor der Abstimmung ein paar Eisen verkaufen. Ich kam. Ich saß im Wagen. Sie hat nie aufgemacht. Um zehn vor zehn rief ich ihr Handy an und fuhr nach Hause.',
           ),
           facts: ['Now says he waited in his van at the bay and never got out', 'Says Vera wanted to sell him irons'],

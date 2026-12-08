@@ -307,6 +307,8 @@ export const firstWatch: CaseDefinition = {
                 id: 'c-ada-home', text: L('I was home all night.', 'Bütün gece evdeydim.', 'Ich war die ganze Nacht zu Hause.'),
                 press: { line: L('Home. Tea, a report, bed. (She glances at the guard’s desk, then away.)', 'Evdeydim. Çay, bir rapor, yatak. (Gözü bekçi masasına kayar, sonra kaçar.)', 'Zu Hause. Tee, ein Bericht, ins Bett. (Ihr Blick streift den Wachtisch und weicht aus.)') },
                 breaks: [{ by: ['f-lund-0110', 'ev-logbook', 'd-fw-who'] }],
+                // W41-D: Nils's eyewitness facts are right too; she waves them off towards the log, the tutorial's lesson
+                caught: L('(Her eyes flick to the guard’s desk.) Nils sees all sorts of things at one in the morning, Detective. Show me where he wrote it down.', '(Gözü bekçi masasına kayar.) Nils gecenin birinde neler neler görür, Komiser. Nereye yazdığını gösterin.', '(Ihr Blick huscht zum Wachtisch.) Nils sieht um ein Uhr nachts so allerlei. Zeigen Sie mir, wo er es aufgeschrieben hat.'),
               }],
             },
             {
@@ -509,13 +511,13 @@ export const firstWatch: CaseDefinition = {
       startLocationId: 'loc-gallery',
     },
     facts: [
-      { id: 'f-rounds', text: L('At the 00:30 round the chronometer was in its case; at 01:40 it was gone.', '00:30 turunda kronometre vitrinindeydi; 01:40’ta yoktu.', 'Bei der Runde um 00:30 stand der Chronometer in seiner Vitrine; um 01:40 war er weg.') },
+      { id: 'f-rounds', time: '00:30', text: L('At the 00:30 round the chronometer was in its case; at 01:40 it was gone.', '00:30 turunda kronometre vitrinindeydi; 01:40’ta yoktu.', 'Bei der Runde um 00:30 stand der Chronometer in seiner Vitrine; um 01:40 war er weg.') },
       { id: 'f-case-key', text: L('The case was opened with a key and locked again — no scratches.', 'Vitrin anahtarla açılıp yeniden kilitlenmiş — çizik yok.', 'Die Vitrine wurde mit einem Schlüssel geöffnet und wieder verschlossen – keine Kratzer.') },
       { id: 'f-lund-0110', text: L('Ada Lund was signed in at 01:10 and out at 01:25.', 'Ada Lund 01:10’da giriş, 01:25’te çıkış yapmış.', 'Ada Lund wurde um 01:10 ein- und um 01:25 ausgetragen.'), time: '01:10', about: ['ada'] },
       { id: 'f-bag-heavy', text: L('Ada came in with her bag folded flat and left with it heavy on her shoulder.', 'Ada çantası katlanmış geldi, omzunda ağır bir çantayla çıktı.', 'Ada kam mit flach gefalteter Tasche und ging mit der Tasche schwer auf der Schulter.'), about: ['ada'] },
       { id: 'f-key-register', text: L('Key 2, for the chronometer case, was signed out to Ada Lund.', 'Kronometre vitrininin 2 numaralı anahtarını Ada Lund almış.', 'Schlüssel 2 für die Chronometer-Vitrine wurde an Ada Lund ausgegeben.'), about: ['ada'] },
       { id: 'f-glasses-left', text: L('Ada’s reading glasses are still in their case on her bench, dust on the lid.', 'Ada’nın okuma gözlüğü hâlâ tezgâhında, kutusunda; kapağı tozlu.', 'Adas Lesebrille liegt noch im Etui auf ihrer Werkbank, Staub auf dem Deckel.'), about: ['ada'] },
-      { id: 'f-pocket-pat', text: L('Leaving, Ada patted her coat pocket for Nils: “Found them.”', 'Ada çıkarken paltosunun cebine vurup Nils’e “Buldum” dedi.', 'Beim Gehen klopfte Ada für Nils auf ihre Manteltasche: „Gefunden.“'), about: ['ada'] },
+      { id: 'f-pocket-pat', text: L('Leaving, Ada patted her coat pocket for Nils: “Found them.”', 'Ada çıkarken paltosunun cebine vurup Nils’e “Buldum” dedi.', 'Beim Gehen klopfte Ada für Nils auf ihre Manteltasche: „Gefunden.“'), time: '01:25', about: ['ada'] },
       // wave 7 (PLAYTEST_V4 §7.6): no `about` — found on the case, it would file the polish under Ada before she is a
       // suspect; the text already points at the bench, which is enough
       { id: 'f-polish', text: L('A thumbprint of fresh brass polish by the keyhole of the case.', 'Vitrinin anahtar deliğinin yanında taze pirinç cilasından bir başparmak izi.', 'Ein Daumenabdruck aus frischer Messingpolitur am Schlüsselloch der Vitrine.') },
@@ -564,7 +566,8 @@ export const firstWatch: CaseDefinition = {
         blanks: [
           { id: 'who', type: 'person', label: L('who', 'kim', 'wer'), accept: ['ada'] },
           { id: 'time', type: 'time', label: L('when', 'saat', 'wann'), accept: ['01:10'] },
-          { id: 'proof', type: 'fact', label: L('proof', 'kanıt', 'Beweis'), accept: ['f-bag-heavy'] },
+          // W41-D (P1 #2): any of the three things that give her away, not only the bag
+          { id: 'proof', type: 'fact', label: L('proof', 'kanıt', 'Beweis'), accept: ['f-bag-heavy', 'f-glasses-left', 'f-key-register'] },
         ],
         requires: { facts: ['f-lund-0110'] },
         // W17: the newcomer reaches this card with a name and a time but nothing that gives her away; say where to look
@@ -573,12 +576,12 @@ export const firstWatch: CaseDefinition = {
           'Henüz değil. Bir isim ve bir saat var, onu ele veren bir şey yok. Nils bütün gece kapıdaydı: ona gecesini sor, ayrıntı için üstele.',
           'Noch nicht. Sie haben einen Namen und eine Uhrzeit, aber nichts, was sie verrät. Nils saß die ganze Nacht an der Tür: Fragen Sie ihn nach seiner Nacht und haken Sie bei den Einzelheiten nach.',
         ),
-        conclusion: L('Ada opened the case at 01:10; her bag gave her away.', 'Vitrini 01:10’da gelen Ada açtı; çantası onu ele verdi.', 'Ada hat die Vitrine um 01:10 geöffnet; ihre Tasche hat sie verraten.'),
+        conclusion: L('Ada came back at 01:10 and opened the case.', 'Vitrini 01:10’da geri gelen Ada açtı.', 'Ada kam um 01:10 zurück und hat die Vitrine geöffnet.'),
         // W17: the stamp says what comes next (the room first, then the door: W37-C), not only "prove it"
         confirmText: L(
-          'The only visitor, and the bag gave her away. Before you charge her, search what is left of the room. Then the door, top right.',
-          'Tek ziyaretçi o; çanta da onu ele verdi. Suçlamadan önce odada bakmadığın yeri bırakma. Sonra sağ üstteki kapı.',
-          'Die einzige Besucherin, und die Tasche hat sie verraten. Bevor Sie Anklage erheben: Durchsuchen Sie den Rest des Raums. Dann die Tür, oben rechts.',
+          'The only visitor, and she gave herself away. Before you charge her, make sure nothing in the room is left unlooked at. Then the door, top right.',
+          'Tek ziyaretçi o ve kendini ele verdi. Suçlamadan önce odada bakmadığın bir yer kalmasın. Sonra sağ üstteki kapı.',
+          'Die einzige Besucherin, und sie hat sich verraten. Bevor Sie Anklage erheben: Lassen Sie im Raum nichts ungesehen. Dann die Tür, oben rechts.',
         ),
       },
     ],
@@ -595,9 +598,10 @@ export const firstWatch: CaseDefinition = {
           id: 'r-fw-there', kind: 'opportunity',
           defence: L('I wasn’t even here tonight.', 'Bu gece burada bile değildim.', 'Ich war heute Nacht nicht einmal hier.'),
           prompt: L('Show that she was in the building.', 'Binada olduğunu göster.', 'Zeigen Sie, dass sie im Haus war.'),
-          accept: ['d-fw-who', 'f-lund-0110', 'ev-logbook'], assist: ['d-fw-who'], refutes: ['s-ada-home'],
-          win: L('(She looks at Nils’s handwriting.) … Fine. I was here.', '(Nils’in el yazısına bakar.) … Peki. Buradaydım.', '(Sie sieht auf Nils’ Handschrift.) … Schön. Ich war hier.'),
-          lose: L('A line in a tired old man’s notebook.', 'Yorgun bir ihtiyarın defterinde bir satır.', 'Eine Zeile im Heft eines müden alten Mannes.'),
+          // W41-D (P1 #2): Nils saw her come and go, so his bag and pocket facts put her in the building as well as the log
+          accept: ['d-fw-who', 'f-lund-0110', 'ev-logbook', 'f-bag-heavy', 'f-pocket-pat'], assist: ['d-fw-who'], refutes: ['s-ada-home'],
+          win: L('(Her eyes go to the guard’s desk.) … Fine. I was here.', '(Gözü bekçi masasına kayar.) … Peki. Buradaydım.', '(Ihr Blick geht zum Wachtisch.) … Schön. Ich war hier.'),
+          lose: L('A tired old man at a desk at one in the morning. He sees what he wants to see.', 'Gecenin birinde masasında yorgun bir ihtiyar. Ne görmek isterse onu görür.', 'Ein müder alter Mann um ein Uhr nachts am Tisch. Er sieht, was er sehen will.'),
         },
         {
           id: 'r-fw-glasses', kind: 'lie',

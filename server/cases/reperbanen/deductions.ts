@@ -43,7 +43,7 @@ export const deductions: DeductionDef[] = [
     confirmText: L(
       'A man who trips goes forwards. This one went over backwards onto the rail, with a grip on both arms, four fingers outside and a thumb in. The coroner orders a full post-mortem.',
       'Ayağı takılan adam öne düşer. Bu adam sırtüstü korkuluğa devrilmiş; iki kolunda da bir kavrama izi var, dışta dört parmak, içte bir başparmak. Adli tıp tam otopsi istiyor.',
-      'Wer stolpert, fällt nach vorn. Dieser Mann stürzte rückwärts auf die Stange, mit Griffspuren an beiden Armen, außen vier Finger, innen ein Daumen. Die Rechtsmedizin ordnet eine vollständige Obduktion an.',
+      'Wer stolpert, fällt nach vorn. Dieser Mann stürzte rückwärts auf die Stange, mit Griffspuren an beiden Armen, außen vier Finger, innen ein Daumen. Die Staatsanwaltschaft ordnet eine vollständige Obduktion an.',
     ),
   },
   {

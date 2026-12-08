@@ -44,7 +44,7 @@ export const kaigataV2Layer: CaseV2 = {
   finale: {
     intro: L(
       'The prosecutor gives you one hour with the accused and a lawyer, in the interview room at Kaigata police station. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
-      'Savcı sana Kaigata karakolunun sorgu odasında sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha gür konuşur.',
+      'Savcı sana Kaigata karakolunun sorgu odasında sanık ve avukatıyla bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha ağır basar.',
       'Die Staatsanwältin gibt Ihnen eine Stunde mit der angeklagten Person und ihrem Rechtsbeistand, im Vernehmungsraum der Polizeiwache Kaigata. Fünf Einwände, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
     ),
     rounds: [
@@ -65,7 +65,7 @@ export const kaigataV2Layer: CaseV2 = {
         // two pieces: the conclusion, and a thing from the lab, the chemist or the house that bears it out
         accept: ['d-lr-blue'],
         pair: {
-          accept: ['f-lr-blue-dye', 'f-lr-gerd-rx', 'f-lr-gerd-bottle', 'f-lr-yellow-tabs', 'f-lr-mortar'],
+          accept: ['f-lr-blue-dye', 'f-lr-gerd-rx', 'f-lr-gerd-bottle', 'f-lr-yellow-tabs', 'f-lr-mortar', 'ev-lr-pharmacy'],
           half: L('(The lawyer turns a page.) Half a case, Detective. The court wants the conclusion and what you drew it from.', '(Avukat bir sayfa çevirir.) Bu davanın yarısı, Komiser. Mahkeme hem sonucu hem de onu neden çıkardığınızı görmek ister.', '(Der Anwalt blättert um.) Ein halber Fall. Das Gericht will die Schlussfolgerung und das, worauf sie sich stützt.'),
         },
         assist: ['d-lr-blue'], refutes: ['s-lr-tor-returned'],
@@ -77,7 +77,7 @@ export const kaigataV2Layer: CaseV2 = {
         id: 'r-lr-lie', kind: 'lie',
         defence: L('Lise sent me up for her flask. Nineteen years she’s never come home without it. That’s all I was doing at that door.', 'Lise beni termosunu almaya gönderdi. On dokuz yıldır eve onsuz dönmedi. O kapıda yaptığım bundan ibaret.', 'Lise hat mich nach ihrer Thermoskanne geschickt. In neunzehn Jahren ist sie nie ohne die nach Hause gekommen. Mehr hab ich an der Tür nicht gemacht.'),
         prompt: L('Show what Lise really sent him upstairs for.', 'Lise’nin onu yukarı asıl ne için gönderdiğini göster.', 'Zeigen Sie, wofür Lise ihn wirklich nach oben geschickt hat.'),
-        accept: ['d-lr-door', 'f-lr-pad-note'],
+        accept: ['d-lr-door', 'f-lr-pad-note', 'ev-lr-pad'],
         assist: ['d-lr-door'], refutes: ['s-lr-tor-asked'],
         decoys: ['d-lr-flask', 'f-lr-call-2210', 'f-lr-tissues'],
         win: L('(He winds the tape round once, very slowly.) Coat and bag. Office 3. I walked straight past it.', '(Bandı çok yavaş, bir kez sarar.) Palto ve çanta. 3 numaralı oda. Önünden geçip gittim.', '(Er wickelt das Band einmal herum, sehr langsam.) Mantel und Tasche. Büro 3. Ich bin direkt dran vorbeigegangen.'),
@@ -101,7 +101,7 @@ export const kaigataV2Layer: CaseV2 = {
         id: 'r-lr-motive', kind: 'motive',
         defence: L('Why would I hurt my own wife? Twenty-two years I’ve driven her to that door and fetched her home.', 'Kendi karıma neden zarar vereyim? Yirmi iki yıldır onu o kapıya bırakıp eve getiriyorum.', 'Warum sollte ich meiner eigenen Frau etwas tun? Zweiundzwanzig Jahre habe ich sie an diese Tür gefahren und wieder abgeholt.'),
         prompt: L('Show what Lise’s death would have given him.', 'Lise’nin ölümünün ona ne kazandıracağını göster.', 'Zeigen Sie, was Lises Tod ihm eingebracht hätte.'),
-        accept: ['d-lr-why', 'f-lr-hr-enquiry'],
+        accept: ['d-lr-why', 'f-lr-hr-enquiry', 'ev-lr-hrnote', 'f-lr-benefit'],
         assist: ['d-lr-why'], refutes: ['s-lr-tor-happy'],
         decoys: ['f-lr-iou', 'f-lr-warning', 'f-lr-memo'],
         win: L('(He puts the tape on the table and smooths it flat.) Her house. Her father’s workbench. I’d have left with a toolbox.', '(Bandı masaya koyup dümdüz eder.) Onun evi. Babasının tezgâhı. Bir alet çantasıyla çıkıp gidecektim.', '(Er legt das Band auf den Tisch und streicht es glatt.) Ihr Haus. Die Werkbank ihres Vaters. Ich wäre mit einem Werkzeugkasten gegangen.'),
@@ -114,7 +114,7 @@ export const kaigataV2Layer: CaseV2 = {
       defence: L(
         '(He slides a sheet across the table.) Your own statement, Detective. Lise: “I made it at half past five at my own table. Two spoons of honey.” Her kitchen, her spoon, her honey. Not mine.',
         '(Masanın üstünden bir kâğıt iter.) Sizin kendi ifade tutanağınız, Komiser. Lise: “Beş buçukta kendi masamda hazırladım. İki kaşık bal.” Onun mutfağı, onun kaşığı, onun balı. Benim değil.',
-        '(Er schiebt ein Blatt über den Tisch.) Ihre eigene Aussage. Lise: „Ich habe ihn um halb sechs an meinem eigenen Tisch gemacht. Zwei Löffel Honig.“ Ihre Küche, ihr Löffel, ihr Honig. Nicht meiner.',
+        '(Er schiebt ein Blatt über den Tisch.) Lises eigene Aussage: „Ich habe ihn um halb sechs an meinem eigenen Tisch gemacht. Zwei Löffel Honig.“ Ihr Tisch, ihr Löffel, ihr Honig. Nicht meiner.',
       ),
       exhibit: L('Statement, Lise Aamodt: “I made it at half past five at my own table. Two spoons of honey, lemon, then the kettle.”', 'İfade, Lise Aamodt: “Beş buçukta kendi masamda hazırladım. İki kaşık bal, limon, sonra çaydanlık.”', 'Aussage Lise Aamodt: „Ich habe ihn um halb sechs an meinem eigenen Tisch gemacht. Zwei Löffel Honig, Zitrone, dann der Wasserkocher.“'),
       accept: ['d-lr-jar', 'f-lr-receipt', 'f-lr-tag', 'f-lr-new-jar', 'f-lr-old-jar'],

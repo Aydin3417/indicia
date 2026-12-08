@@ -13,13 +13,13 @@ export const scenes: SceneDef[] = [
         closeUp: {
           art: 'fennick/racks',
           text: L(
-            'Three steel racks, buckled. Forty shapes of grey ash where the pieces stood. On the wall behind, the soot climbs in a sharp V.',
-            'Eğrilmiş üç çelik raf. Parçaların durduğu yerde kırk tane gri kül silueti. Arkadaki duvarda is keskin bir V çizerek yükseliyor.',
-            'Drei Stahlregale, verbogen. Vierzig Umrisse aus grauer Asche, wo die Stücke standen. An der Wand dahinter steigt der Ruß in einem scharfen V auf.',
+            'Three steel racks, buckled. The forty pieces still stand on them, grey with ash and cracked through by the heat. On the wall behind, the soot climbs in a sharp V.',
+            'Eğrilmiş üç çelik raf. Kırk parça hâlâ üstlerinde duruyor; külden griye dönmüş, ateşten çatlamış. Arkadaki duvarda is keskin bir V çizerek yükseliyor.',
+            'Drei Stahlregale, verbogen. Die vierzig Stücke stehen noch darauf, grau von Asche, von der Hitze durchgesprungen. An der Wand dahinter steigt der Ruß in einem scharfen V auf.',
           ),
         },
         details: [
-          { id: 'd-fy-vee', label: L('The point of the V', 'V’nin ucu', 'Die Spitze des V'), text: L('The point of the V sits at floor level under the middle rack. The concrete there is charred black and flaking.', 'V’nin ucu yer hizasında, ortadaki rafın altında. Oradaki beton kapkara kömürleşmiş, pul pul dökülüyor.', 'Die Spitze des V liegt auf Bodenhöhe unter dem mittleren Regal. Der Beton ist dort schwarz verkohlt und blättert ab.'), x: 0.47, y: 0.66, facts: ['f-v-pattern'] },
+          { id: 'd-fy-vee', label: L('The point of the V', 'V’nin ucu', 'Die Spitze des V'), text: L('The V narrows behind the middle rack and runs on down to the floor beneath it. The concrete there is charred black and flaking: that is where it started.', 'V, ortadaki rafın arkasında daralıp onun altına, yere kadar iniyor. Oradaki beton kapkara kömürleşmiş, pul pul dökülüyor: ateş orada başlamış.', 'Das V verengt sich hinter dem mittleren Regal und läuft darunter bis zum Boden. Der Beton ist dort schwarz verkohlt und blättert ab: Dort fing es an.'), x: 0.57, y: 0.44, facts: ['f-v-pattern'] },
           { id: 'd-fy-straw', label: L('Under the racks', 'Rafların altı', 'Unter den Regalen'), text: L('Charred straw and the curled black leaves of wrapping paper, burned down to the floor.', 'Kömürleşmiş saman ve kıvrılmış, kapkara ambalaj kâğıtları; yere kadar yanmış.', 'Verkohltes Stroh und die schwarz gerollten Fetzen von Packpapier, bis auf den Boden heruntergebrannt.'), x: 0.2, y: 0.72, facts: ['f-straw'] },
         ],
       },

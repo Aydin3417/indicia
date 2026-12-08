@@ -29,7 +29,7 @@ export const jorunn: SuspectDef = {
   speakingStyle: 'Friendly, teacherly, bird facts offered unasked. Rubs the pale band of skin on her little finger.',
   vulnerabilities: 'Rakel; the station; the chicks.',
   publicProfile: L('Assistant warden. Took the night’s count over from Rakel on other nights; was in the station all Wednesday evening.', 'Müdür yardımcısı. Başka gecelerde sayımı Rakel’den devralırdı; çarşamba akşamı boyunca istasyondaydı.', 'Stellvertretende Leiterin. Übernahm in anderen Nächten die Zählung von Rakel; war den ganzen Mittwochabend auf der Station.'),
-  claimedAlibi: L('In the ringing hut 21:30–23:00; then cribbage with Liv until one.', '21:30–23:00 halkalama kulübesinde; sonra bire kadar Liv’le krib.', '21:30–23:00 in der Beringungshütte; danach bis eins Cribbage mit Liv.'),
+  claimedAlibi: L('In the ringing hut 21:30–23:00; then cribbage with Liv until one.', '21:30–23:00 halkalama kulübesinde; sonra bire kadar Liv’le kâğıt oyunu.', '21:30–23:00 in der Beringungshütte; danach bis eins Cribbage mit Liv.'),
   actualWhereabouts: 'Hut 21:30; coffee to the gallery 21:40–22:02 (Rakel tells her about Thursday); hut; 22:36 back up the tower; 22:46 forces Rakel over the rail; writes the count 22:50–00:30 in advance; 22:52 down, thermos, letter from the desk; common room from 23:00; Liv in at 23:25; cribbage until 00:58.',
   motive: 'On Thursday morning Rakel would have rung the Ringing Centre and the police about the sold peregrine chicks.',
   secrets: ['Sold the peregrine chicks', 'Knew the rule of the notebooks and lied about the Cuckoo', 'Went back up the tower at 22:36', 'Wrote the count after 22:46', 'Told Liv what to say'],
@@ -47,7 +47,7 @@ export const jorunn: SuspectDef = {
     L('Ask me about the birds, or the station. Those I could do in my sleep.', 'Bana kuşları sorun ya da istasyonu. Onları uykumda anlatırım.', 'Fragen Sie mich nach den Vögeln oder nach der Station. Das kann ich im Schlaf.'),
   ],
   dismissals: [
-    L('That’s a goldcrest’s weight of nothing, Detective.', 'Bu bir çalıkuşu ağırlığında hiçbir şey, Komiser.', 'Das wiegt so viel wie ein Goldhähnchen: nichts.'),
+    L('That’s a goldcrest’s weight of nothing, Detective.', 'Bunun bir çalıkuşu kadar bile ağırlığı yok, Komiser.', 'Das wiegt so viel wie ein Goldhähnchen: nichts.'),
     L('(She rubs the pale band on her little finger.) And?', '(Serçe parmağındaki soluk izi ovar.) Ee?', '(Sie reibt über den hellen Streifen an ihrem kleinen Finger.) Und?'),
     L('Wrong net.', 'Yanlış ağ.', 'Falsches Netz.'),
     L('I’d write that down as “unidentified” and move on.', 'Ben onu “tanımlanamadı” diye yazar geçerdim.', 'Das würde ich als „unbestimmt“ eintragen und weitermachen.'),
@@ -63,15 +63,15 @@ export const jorunn: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('Her Wednesday night', 'Onun çarşamba gecesi', 'Ihre Mittwochnacht'),
-      keywords: [['night', 'wednesday', 'hut', 'coffee', 'count', 'cribbage', 'gece', 'çarşamba', 'kulübe', 'kahve', 'sayım', 'krib', 'nacht', 'mittwoch', 'hütte', 'kaffee', 'zählung', 'gezählt']],
+      id: 't-night', label: L('Her Wednesday night', 'Çarşamba gecesi', 'Ihre Mittwochnacht'),
+      keywords: [['night', 'wednesday', 'hut', 'coffee', 'count', 'cribbage', 'gece', 'çarşamba', 'kulübe', 'kahve', 'sayım', 'krib', 'kâğıt', 'iskambil', 'nacht', 'mittwoch', 'hütte', 'kaffee', 'zählung', 'gezählt']],
       description: 'Where Jorunn says she was on Wednesday evening.',
       tiers: [
         {
           stance: 'lie', emotion: 'calm', statements: ['s-sv-jorunn-hut'],
           line: L(
             'In the hut from half nine, writing up the day: forty-one birds. At eleven I went over to the common room; Liv came down at half eleven and we played cribbage till one. Rakel counted until half past twelve. You’ve seen her sheet.',
-            'Dokuz buçuktan itibaren kulübedeydim, günü yazıyordum: kırk bir kuş. On birde ortak salona geçtim; Liv on bir buçukta indi, bire kadar krib oynadık. Rakel gece yarısını yarım saat geçene kadar saydı. Kâğıdını gördünüz.',
+            'Dokuz buçuktan itibaren kulübedeydim, günü yazıyordum: kırk bir kuş. On birde ortak salona geçtim; Liv on bir buçukta indi, bire kadar kâğıt oynadık. Rakel gece yarısını yarım saat geçene kadar saydı. Kâğıdını gördünüz.',
             'In der Hütte ab halb zehn, den Tag eingetragen: einundvierzig Vögel. Um elf bin ich rüber in den Aufenthaltsraum; Liv kam um halb zwölf runter, und wir haben bis eins Cribbage gespielt. Rakel hat bis halb eins gezählt. Sie haben ihren Bogen gesehen.',
           ),
           facts: ['Says she was in the ringing hut 21:30–23:00, then played cribbage with Liv until one'],
@@ -80,11 +80,11 @@ export const jorunn: SuspectDef = {
               id: 'c-sv-jorunn-hut', text: L('I was in the ringing hut from half past nine until eleven.', 'Dokuz buçuktan on bire kadar halkalama kulübesindeydim.', 'Ich war von halb zehn bis elf in der Beringungshütte.'),
               anchor: L('In the hut from half nine, writing up the day', 'Dokuz buçuktan itibaren kulübedeydim, günü yazıyordum', 'In der Hütte ab halb zehn, den Tag eingetragen'),
               press: { line: L('(She rubs the pale band on her little finger.) Forty-one birds: goldcrests mostly, two robins, one late redstart. Done properly, that takes an hour.', '(Serçe parmağındaki soluk izi ovar.) Kırk bir kuş: çoğu çalıkuşu, iki kızılgerdan, bir de geç kalmış bir kızılkuyruk. Doğru dürüst yapınca bir saat sürer.', '(Sie reibt über den hellen Streifen an ihrem kleinen Finger.) Einundvierzig Vögel: meist Goldhähnchen, zwei Rotkehlchen, ein später Gartenrotschwanz. Ordentlich gemacht dauert das eine Stunde.') },
-              breaks: [{ by: ['d-sv-cuckoo', 'f-sv-first-2014', 'f-sv-jorunn-knew', 'f-sv-hut-empty', 'f-sv-hut-torch'] }],
+              breaks: [{ by: ['d-sv-cuckoo', 'f-sv-first-2014', 'ev-sv-archive', 'f-sv-jorunn-knew', 'f-sv-hut-empty', 'f-sv-hut-torch'] }],
             },
             {
-              id: 'c-sv-jorunn-cards', text: L('From eleven I sat in the common room, and Liv and I played cribbage until one.', 'On birden itibaren ortak salondaydım; Liv’le bire kadar krib oynadık.', 'Ab elf saß ich im Aufenthaltsraum, und Liv und ich haben bis eins Cribbage gespielt.'),
-              anchor: L('Liv came down at half eleven and we played cribbage till one', 'Liv on bir buçukta indi, bire kadar krib oynadık', 'Liv kam um halb zwölf runter, und wir haben bis eins Cribbage gespielt'),
+              id: 'c-sv-jorunn-cards', text: L('From eleven I sat in the common room, and Liv and I played cribbage until one.', 'On birden itibaren ortak salondaydım; Liv’le bire kadar kâğıt oynadık.', 'Ab elf saß ich im Aufenthaltsraum, und Liv und ich haben bis eins Cribbage gespielt.'),
+              anchor: L('Liv came down at half eleven and we played cribbage till one', 'Liv on bir buçukta indi, bire kadar kâğıt oynadık', 'Liv kam um halb zwölf runter, und wir haben bis eins Cribbage gespielt'),
               facts: ['f-sv-cards'],
             },
             {
@@ -106,7 +106,7 @@ export const jorunn: SuspectDef = {
           facts: ['Now admits she took the coffee up at 21:40; says she came down at ten and never went up again'],
           claims: [
             {
-              id: 'c-sv-jorunn-coffee', text: L('I took Rakel her coffee on the gallery at twenty to ten and came down at ten.', 'Ona yirmi kala Rakel’in kahvesini balkona götürdüm, onda indim.', 'Ich habe Rakel um zwanzig vor zehn den Kaffee auf die Galerie gebracht und war um zehn wieder unten.'),
+              id: 'c-sv-jorunn-coffee', text: L('I took Rakel her coffee on the gallery at twenty to ten and came down at ten.', 'Saat ona yirmi kala Rakel’in kahvesini balkona götürdüm, onda indim.', 'Ich habe Rakel um zwanzig vor zehn den Kaffee auf die Galerie gebracht und war um zehn wieder unten.'),
               anchor: L('I took Rakel her coffee at twenty to ten', 'ona yirmi kala Rakel’e kahvesini götürdüm', 'Ich habe Rakel um zwanzig vor zehn den Kaffee gebracht'),
               facts: ['f-sv-jorunn-coffee'],
             },
@@ -209,7 +209,7 @@ export const jorunn: SuspectDef = {
             breaks: [
               { by: ['f-sv-recovery', 'ev-sv-recovery', 'f-sv-burned', 'd-sv-rings', 'f-sv-buyer', 'f-sv-jorunn-sold'] },
               {
-                by: ['f-sv-no-owl', 'f-sv-nb-home', 'f-sv-nb-july'], requires: { facts: ['f-sv-recovery'] },
+                by: ['f-sv-no-owl', 'f-sv-nb-home', 'f-sv-nb-july', 'f-sv-nb-tomorrow'], requires: { facts: ['f-sv-recovery'] },
                 resist: L('(The thumb goes round the pale band.) A list is a list. Owls don’t sign the station book, Detective.', '(Başparmağı soluk izin üstünde döner.) Liste liste işte. Puhular istasyon defterini imzalamaz, Komiser.', '(Der Daumen kreist um den hellen Streifen.) Eine Liste ist eine Liste. Uhus tragen sich nicht ins Stationsbuch ein.'),
               },
             ],
@@ -310,7 +310,7 @@ export const mats: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('His Wednesday night', 'Onun çarşamba gecesi', 'Seine Mittwochnacht'),
+      id: 't-night', label: L('His Wednesday night', 'Çarşamba gecesi', 'Seine Mittwochnacht'),
       keywords: [['night', 'wednesday', 'sleep', 'bed', 'dormitory', 'office', 'computer', 'copy', 'gece', 'çarşamba', 'uyku', 'yatak', 'yatakhane', 'ofis', 'bilgisayar', 'kopya', 'nacht', 'mittwoch', 'geschlafen', 'im bett', 'ins bett', 'schlafsaal', 'im büro', 'ins büro', 'dem büro', 'das büro', 'kopie', 'kopiert']],
       description: 'Where Mats says he was on Wednesday night.',
       tiers: [
@@ -495,7 +495,7 @@ export const arne: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('His Wednesday night', 'Onun çarşamba gecesi', 'Seine Mittwochnacht'),
+      id: 't-night', label: L('His Wednesday night', 'Çarşamba gecesi', 'Seine Mittwochnacht'),
       keywords: [['night', 'wednesday', 'boat', 'cabin', 'sleep', 'jetty', 'crossing', 'gece', 'çarşamba', 'tekne', 'kulübe', 'uyku', 'iskele', 'geçiş', 'nacht', 'mittwoch', 'das boot', 'dem boot', 'bootes', 'kajüte', 'hütte', 'geschlafen', 'steg', 'überfahrt']],
       description: 'Where Arne and the boat were on Wednesday night.',
       tiers: [
@@ -613,7 +613,7 @@ export const liv: SuspectDef = {
   speakingStyle: 'Quick, breathless, technical about calls. Chews the toggle of her hood string.',
   vulnerabilities: 'Her reference; Rakel; that she heard it and did nothing.',
   publicProfile: L('Volunteer ringer. Found Rakel at the foot of the tower at 06:10.', 'Gönüllü halkalamacı. Rakel’i 06:10’da kulenin dibinde buldu.', 'Freiwillige Beringerin. Fand Rakel um 06:10 am Fuß des Turms.'),
-  claimedAlibi: L('Asleep until the wind woke her at 23:30; then cribbage with Jorunn until one.', 'Rüzgâr 23:30’da uyandırana kadar uyuyormuş; sonra bire kadar Jorunn’la krib.', 'Schlief, bis der Wind sie um 23:30 weckte; danach bis eins Cribbage mit Jorunn.'),
+  claimedAlibi: L('Asleep until the wind woke her at 23:30; then cribbage with Jorunn until one.', 'Rüzgâr 23:30’da uyandırana kadar uyuyormuş; sonra bire kadar Jorunn’la kâğıt oyunu.', 'Schlief, bis der Wind sie um 23:30 weckte; danach bis eins Cribbage mit Jorunn.'),
   actualWhereabouts: 'On the heath with her recorder 21:50–23:20, four hundred metres from the tower; heard the cry at 22:46; ran in at 23:25 in the rain; Jorunn told her to say the wind woke her; cribbage until 00:58.',
   motive: 'None.',
   secrets: ['Was out on the heath at night with her recorder', 'Heard the cry at 22:46 and did nothing'],
@@ -647,15 +647,15 @@ export const liv: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('Her Wednesday night', 'Onun çarşamba gecesi', 'Ihre Mittwochnacht'),
-      keywords: [['night', 'wednesday', 'sleep', 'wind', 'cribbage', 'heath', 'recorder', 'gece', 'çarşamba', 'uyku', 'rüzgâr', 'krib', 'fundalık', 'kayıt', 'nacht', 'mittwoch', 'geschlafen', 'der wind', 'den wind', 'windes', 'heide', 'rekorder', 'aufnahmegerät']],
+      id: 't-night', label: L('Her Wednesday night', 'Çarşamba gecesi', 'Ihre Mittwochnacht'),
+      keywords: [['night', 'wednesday', 'sleep', 'wind', 'cribbage', 'heath', 'recorder', 'gece', 'çarşamba', 'uyku', 'rüzgâr', 'krib', 'kâğıt', 'iskambil', 'fundalık', 'kayıt', 'nacht', 'mittwoch', 'geschlafen', 'der wind', 'den wind', 'windes', 'heide', 'rekorder', 'aufnahmegerät']],
       description: 'Where Liv was on Wednesday night.',
       tiers: [
         {
           stance: 'lie', emotion: 'anxious', statements: ['s-sv-liv-slept'],
           line: L(
             'I was asleep. The wind woke me about half past eleven and I went down; Jorunn was still up, by the stove. We played cribbage till one. She beat me.',
-            'Uyuyordum. Rüzgâr beni on bir buçuk gibi uyandırdı, aşağı indim; Jorunn hâlâ uyanıktı, sobanın yanındaydı. Bire kadar krib oynadık. Beni yendi.',
+            'Uyuyordum. Rüzgâr beni on bir buçuk gibi uyandırdı, aşağı indim; Jorunn hâlâ uyanıktı, sobanın yanındaydı. Bire kadar kâğıt oynadık. Beni yendi.',
             'Ich habe geschlafen. Gegen halb zwölf hat mich der Wind geweckt, und ich bin runter; Jorunn war noch auf, am Ofen. Wir haben bis eins Cribbage gespielt. Sie hat gewonnen.',
           ),
           facts: ['Says she slept until 23:30, then played cribbage with Jorunn until one'],
@@ -667,8 +667,8 @@ export const liv: SuspectDef = {
               breaks: [{ by: ['ev-sv-recorder', 'f-sv-recorder-ls', 'f-sv-boots', 'ev-sv-recording', 'f-sv-rec-whisper', 'd-sv-liv'] }],
             },
             {
-              id: 'c-sv-liv-cards', text: L('Then I played cribbage with Jorunn until one.', 'Sonra bire kadar Jorunn’la krib oynadım.', 'Danach habe ich bis eins mit Jorunn Cribbage gespielt.'),
-              anchor: L('We played cribbage till one.', 'Bire kadar krib oynadık.', 'Wir haben bis eins Cribbage gespielt.'),
+              id: 'c-sv-liv-cards', text: L('Then I played cribbage with Jorunn until one.', 'Sonra bire kadar Jorunn’la kâğıt oynadım.', 'Danach habe ich bis eins mit Jorunn Cribbage gespielt.'),
+              anchor: L('We played cribbage till one.', 'Bire kadar kâğıt oynadık.', 'Wir haben bis eins Cribbage gespielt.'),
               facts: ['f-sv-cards'],
             },
           ],

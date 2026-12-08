@@ -154,7 +154,7 @@ export const scenes: SceneDef[] = [
       {
         id: 'z-courtyard', label: L('Courtyard', 'Avlu', 'Hof'), hotspotId: 'h-courtyard', shape: { kind: 'rect', x: 0.58, y: 0.12, w: 0.36, h: 0.78 },
         closeUp: { art: 'kessler/courtyard', text: L('Frost on the cobbles. Thin tyre marks to the bike rack and back.', 'Arnavutkaldırımında kırağı. Bisiklet park yerine giden ve dönen ince lastik izleri.', 'Frost auf dem Pflaster. Schmale Reifenspuren zum Fahrradständer und zurück.') },
-        details: [{ id: 'd-tyres', label: L('Tyre marks', 'Lastik izleri', 'Reifenspuren'), text: L('One set, in and out, laid after the frost formed. Only one member of staff cycles.', 'Tek iz, gidiş dönüş; kırağıdan sonra bırakılmış. Çalışanlardan bisiklete binen tek kişi var.', 'Eine einzige Spur, hin und zurück, erst nach dem Frost gezogen. Nur einer aus der Belegschaft fährt Rad.'), x: 0.6, y: 0.7, facts: ['f-bike-tracks'] }],
+        details: [{ id: 'd-tyres', label: L('Tyre marks', 'Lastik izleri', 'Reifenspuren'), text: L('One set, in and out, laid after the frost formed. Only one member of staff cycles.', 'Tek iz, gidiş dönüş; kırağıdan sonra bırakılmış. Çalışanlardan bisiklete binen tek kişi var.', 'Eine einzige Spur, hin und zurück, erst nach dem Frost gezogen. Nur einer aus der Belegschaft fährt Rad.'), x: 0.44, y: 0.66, facts: ['f-bike-tracks'] }],
       },
     ],
   },
@@ -196,7 +196,7 @@ export const scenes: SceneDef[] = [
         id: 'z-cl-coat', label: L('Camel coat in the hall', 'Antredeki deve tüyü palto', 'Kamelhaarmantel im Flur'), shape: { kind: 'rect', x: 0.12, y: 0.66, w: 0.14, h: 0.18 },
         closeUp: { art: 'kessler/clara-coat', text: L('A pale camel coat, brushed and hung straight. The hall smells faintly of something that is not perfume.', 'Açık renk, deve tüyü bir palto; fırçalanmış, düzgünce asılmış. Antrede parfüm olmayan bir şeyin hafif kokusu var.', 'Ein heller Kamelhaarmantel, gebürstet und ordentlich aufgehängt. Im Flur riecht es schwach nach etwas, das kein Parfüm ist.') },
         details: [{
-          id: 'd-cl-cuff', label: L('Left cuff (UV)', 'Sol kol ağzı (UV)', 'Linker Ärmelaufschlag (UV)'), tool: 'uv', x: 0.3, y: 0.7,
+          id: 'd-cl-cuff', label: L('Left cuff (UV)', 'Sol kol ağzı (UV)', 'Linker Ärmelaufschlag (UV)'), tool: 'uv', x: 0.33, y: 0.48,
           text: L('Under UV the left cuff shows a dull, wiped smear. It smells of naphtha.', 'UV altında sol kol ağzında mat, silinmiş bir leke görünüyor. Neft kokuyor.', 'Unter UV zeigt der linke Ärmelaufschlag einen matten, verwischten Fleck. Er riecht nach Waschbenzin.'),
           facts: ['f-coat-naphtha'],
         }],
@@ -205,7 +205,7 @@ export const scenes: SceneDef[] = [
         id: 'z-cl-desk', label: L('Desk by the window', 'Pencere önündeki masa', 'Schreibtisch am Fenster'), shape: { kind: 'rect', x: 0.16, y: 0.2, w: 0.26, h: 0.12 },
         closeUp: { art: 'kessler/clara-desk', text: L('Ring binders labelled CK ATELIER, a laptop, a tray of receipts filed by month.', 'Üzerinde CK ATELIER yazan klasörler, bir dizüstü bilgisayar, aylara göre dizilmiş fişlerle dolu bir kutu.', 'Ordner mit der Aufschrift CK ATELIER, ein Laptop, eine Ablage mit Quittungen, nach Monaten sortiert.') },
         details: [{
-          id: 'd-cl-receipt', label: L('September receipts', 'Eylül fişleri', 'Quittungen September'), x: 0.7, y: 0.55,
+          id: 'd-cl-receipt', label: L('September receipts', 'Eylül fişleri', 'Quittungen September'), x: 0.68, y: 0.7,
           text: L('Hôtel des Bergues, Geneva, two nights, 2–3 September, paid with the CK Atelier company card.', 'Hôtel des Bergues, Cenevre, iki gece, 2–3 Eylül; CK Atelier şirket kartıyla ödenmiş.', 'Hôtel des Bergues, Genf, zwei Nächte, 2.–3. September, bezahlt mit der Firmenkarte von CK Atelier.'),
           facts: ['f-geneva-trip'],
         }],

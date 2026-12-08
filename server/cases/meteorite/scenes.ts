@@ -27,7 +27,7 @@ export const scenes: SceneDef[] = [
         id: 'z-mt-case14', label: L('Case 14', 'Vitrin 14', 'Vitrine 14'), shape: { kind: 'rect', x: 0.72, y: 0.4, w: 0.1, h: 0.14 },
         closeUp: {
           art: 'meteorite/case14',
-          text: L('The last case on the round, next to the fire door: a lid of old glass, a tag where the key was found, and the irons on their stands.', 'Turun son vitrini, yangın kapısının yanında: eski camdan bir kapak, anahtarın bulunduğu yeri gösteren bir etiket ve ayaklıklarının üstündeki demirler.', 'Die letzte Vitrine der Runde, neben der Brandschutztür: ein Deckel aus altem Glas, ein Schildchen, wo der Schlüssel gefunden wurde, und die Eisen auf ihren Ständern.'),
+          text: L('The last case on the round, next to the fire door: a lid of old glass, a tag where the key was found, and the irons on their stands.', 'Turun son vitrini, yangın kapısının yanında: eski camdan bir kapak, anahtarın bulunduğu yeri gösteren bir etiket ve kaidelerinin üstündeki demirler.', 'Die letzte Vitrine der Runde, neben der Brandschutztür: ein Deckel aus altem Glas, ein Schildchen, wo der Schlüssel gefunden wurde, und die Eisen auf ihren Ständern.'),
         },
         details: [
           { id: 'd-mt-dust', label: L('Inside the case', 'Vitrinin içi', 'In der Vitrine'), text: L('A thin grey dust on the velvet, and around every iron an unbroken ring of it.', 'Kadifenin üstünde ince gri bir toz; her demirin çevresinde bozulmamış bir toz halkası.', 'Feiner grauer Staub auf dem Samt, und um jedes Eisen ein unberührter Ring davon.'), x: 0.5, y: 0.56, facts: ['f-mt-dust-rings'] },
@@ -40,7 +40,7 @@ export const scenes: SceneDef[] = [
           text: L('A steel fire door onto the quay, police tape across it. The push bar hangs crooked.', 'Rıhtıma açılan çelik bir yangın kapısı; üstünde polis şeridi. İtme kolu yamuk duruyor.', 'Eine stählerne Brandschutztür zum Kai, quer darüber Polizeiband. Die Druckstange hängt schief.'),
         },
         details: [
-          { id: 'd-mt-bar', label: L('Bar and frame', 'Kol ve kasa', 'Stange und Zarge'), text: L('The bar is bent outwards. The splinters of the frame lie outside, on the quay stones.', 'Kol dışarı doğru eğilmiş. Kasanın kıymıkları dışarıda, rıhtım taşlarının üstünde.', 'Die Stange ist nach außen verbogen. Die Splitter der Zarge liegen draußen, auf den Steinen des Kais.'), x: 0.46, y: 0.5, facts: ['f-mt-pried-inside'] },
+          { id: 'd-mt-bar', label: L('Bar and frame', 'Kol ve kasa', 'Stange und Zarge'), text: L('The bar is bent outwards. The splinters of the frame lie outside, on the quay stones.', 'Kol dışarı doğru eğilmiş. Kasanın kıymıkları dışarıda, rıhtım taşlarının üstünde.', 'Die Stange ist nach außen verbogen. Die Splitter der Zarge liegen draußen, auf den Steinen des Kais.'), x: 0.59, y: 0.5, facts: ['f-mt-pried-inside'] },
         ],
       },
       {
@@ -62,7 +62,7 @@ export const scenes: SceneDef[] = [
           ),
         },
         details: [
-          { id: 'd-mt-newlabel', label: L('The card', 'Kart', 'Die Karte'), text: L('“M-0412 · Brunnsvik, 1879. The first meteorite ever seen to fall on the Hallstedt coast. Lost 1974. Found 26 November.”', '“M-0412 · Brunnsvik, 1879. Hallstedt kıyısında düştüğü görülen ilk göktaşı. 1974’te kayboldu. 26 Kasım’da bulundu.”', '„M-0412 · Brunnsvik, 1879. Der erste Meteorit, dessen Fall man je an der Küste von Hallstedt beobachtet hat. Verloren 1974. Gefunden am 26. November.“'), x: 0.3, y: 0.78, facts: ['f-mt-firstfall'] },
+          { id: 'd-mt-newlabel', label: L('The card', 'Kart', 'Die Karte'), text: L('“M-0412 · Brunnsvik, 1879. The first meteorite ever seen to fall on the Hallstedt coast. Lost 1974. Found 26 November.”', '“M-0412 · Brunnsvik, 1879. Hallstedt kıyısında düştüğü görülen ilk göktaşı. 1974’te kayboldu. 26 Kasım’da bulundu.”', '„M-0412 · Brunnsvik, 1879. Der erste Meteorit, dessen Fall man je an der Küste von Hallstedt beobachtet hat. Verloren 1974. Gefunden am 26. November.“'), x: 0.5, y: 0.5, facts: ['f-mt-firstfall'] },
         ],
       },
       {
@@ -73,7 +73,7 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'd-mt-poster', label: L('The notice', 'Duyuru', 'Der Aushang'), text: L('“This gallery may close. The culture committee decides on Thursday 3 December. Tell them what it means to you.”', '“Bu salon kapanabilir. Kültür komisyonu 3 Aralık Perşembe günü karar veriyor. Sizin için ne ifade ettiğini onlara söyleyin.”', '„Dieser Saal könnte schließen. Der Kulturausschuss entscheidet am Donnerstag, dem 3. Dezember. Sagen Sie ihm, was er Ihnen bedeutet.“'), x: 0.34, y: 0.4, facts: ['f-mt-vote'] },
-          { id: 'd-mt-plaque', label: L('The plaque', 'Levha', 'Das Schild'), text: L('“Meteorite gallery, opened 2009. Designed and built by Simon Ekdahl.”', '“Göktaşı salonu, açılış 2009. Tasarlayan ve kuran: Simon Ekdahl.”', '„Meteoritensaal, eröffnet 2009. Entworfen und aufgebaut von Simon Ekdahl.“'), x: 0.78, y: 0.3, facts: ['f-mt-simon-built'] },
+          { id: 'd-mt-plaque', label: L('The plaque', 'Levha', 'Das Schild'), text: L('“Meteorite gallery, opened 2009. Designed and built by Simon Ekdahl.”', '“Göktaşı salonu, açılış 2009. Tasarlayan ve kuran: Simon Ekdahl.”', '„Meteoritensaal, eröffnet 2009. Entworfen und aufgebaut von Simon Ekdahl.“'), x: 0.57, y: 0.38, facts: ['f-mt-simon-built'] },
         ],
       },
     ],
@@ -104,7 +104,7 @@ export const scenes: SceneDef[] = [
           text: L('A heavy insulated door, open now, a push bar on the inside. A typed notice taped at eye level.', 'Ağır, yalıtımlı bir kapı; şimdi açık, iç yüzünde bir itme kolu. Göz hizasına bantla yapıştırılmış, daktiloyla yazılmış bir not.', 'Eine schwere, gedämmte Tür, jetzt offen, innen eine Druckstange. In Augenhöhe ein getippter Zettel, mit Klebeband befestigt.'),
         },
         details: [
-          { id: 'd-mt-sign', label: L('The notice', 'Not', 'Der Zettel'), text: L('“OXYGEN ALARM OUT OF ORDER — engineer booked. Do not enter during a purge. S.E., 23/11”.', '“OKSİJEN ALARMI ARIZALI — teknisyen çağrıldı. Azot basılırken girmeyin. S.E., 23/11”.', '„SAUERSTOFFALARM AUSSER BETRIEB — Techniker bestellt. Während der Spülung nicht betreten. S.E., 23/11“.'), x: 0.5, y: 0.22, facts: ['f-mt-alarm-off'] },
+          { id: 'd-mt-sign', label: L('The notice', 'Not', 'Der Zettel'), text: L('“OXYGEN ALARM OUT OF ORDER — engineer booked. Do not enter during a purge. S.E., 23/11”.', '“OKSİJEN ALARMI ARIZALI — teknisyen çağrıldı. Azot basılırken girmeyin. S.E., 23/11”.', '„SAUERSTOFFALARM AUSSER BETRIEB — Techniker bestellt. Während der Spülung nicht betreten. S.E., 23/11“.'), x: 0.5, y: 0.34, facts: ['f-mt-alarm-off'] },
           { id: 'd-mt-pushbar', label: L('Inside the door', 'Kapının iç yüzü', 'Die Innenseite der Tür'), text: L('Beside the push bar, at shoulder height: fresh scuffs in the paint and a smear, as from the side of a fist.', 'İtme kolunun yanında, omuz hizasında: boyada taze sürtünmeler ve bir yumruğun yan tarafından kalmış gibi bir leke.', 'Neben der Druckstange, in Schulterhöhe: frische Schrammen im Lack und ein Wischer, wie von der Seite einer Faust.'), x: 0.3, y: 0.6, facts: ['f-mt-scuffs'] },
         ],
       },
@@ -149,7 +149,7 @@ export const scenes: SceneDef[] = [
           text: L('Twelve steel drawers in two banks, each with its own lock and a label holder. A small notice is screwed to the end of the bank.', 'İki sıra hâlinde on iki çelik çekmece; her birinin kendi kilidi ve etiketliği var. Sıranın ucuna küçük bir levha vidalanmış.', 'Zwölf Stahlschubladen in zwei Reihen, jede mit eigenem Schloss und Etikettenhalter. Am Ende der Reihe ist ein kleines Schild angeschraubt.'),
         },
         details: [
-          { id: 'd-mt-drawerkeys', label: L('The notice', 'Levha', 'Das Schild'), text: L('“Drawer keys: Keeper and Deputy Keeper only. Ask, don’t borrow.”', '“Çekmece anahtarları: yalnızca küratör ve küratör yardımcısı. Ödünç almayın, isteyin.”', '„Schubladenschlüssel: nur Kustodin und Stellvertreter. Fragen, nicht ausleihen.“'), x: 0.82, y: 0.4, facts: ['f-mt-drawer-keys'] },
+          { id: 'd-mt-drawerkeys', label: L('The notice', 'Levha', 'Das Schild'), text: L('“Drawer keys: Keeper and Deputy Keeper only. Ask, don’t borrow.”', '“Çekmece anahtarları: yalnızca küratör ve küratör yardımcısı. Ödünç almayın, isteyin.”', '„Schubladenschlüssel: nur Kustodin und Stellvertreter. Fragen, nicht ausleihen.“'), x: 0.55, y: 0.4, facts: ['f-mt-drawer-keys'] },
         ],
       },
       {
@@ -179,7 +179,7 @@ export const scenes: SceneDef[] = [
           text: L('A double door onto the quay with an old mortice lock. A trolley, a stack of crates, a mat. The corridor floor is grey linoleum.', 'Rıhtıma açılan, eski gömme kilitli çift kanatlı bir kapı. Bir el arabası, üst üste sandıklar, bir paspas. Koridorun zemini gri linolyum.', 'Eine Doppeltür zum Kai mit einem alten Einsteckschloss. Ein Rollwagen, ein Stapel Kisten, eine Fußmatte. Der Boden im Gang ist graues Linoleum.'),
         },
         details: [
-          { id: 'd-mt-drips', label: L('The floor', 'Zemin', 'Der Boden'), text: L('Round dried drips, a pace apart, from the mat to the store door; then to the stairs; then back to the mat.', 'Birer adım arayla yuvarlak, kurumuş damlalar: paspastan deponun kapısına, sonra merdivene, sonra yine paspasa.', 'Runde, eingetrocknete Tropfen, einen Schritt voneinander entfernt, von der Matte zur Lagertür; dann zur Treppe; dann zurück zur Matte.'), x: 0.4, y: 0.72, facts: ['f-mt-drips'] },
+          { id: 'd-mt-drips', label: L('The floor', 'Zemin', 'Der Boden'), text: L('Round dried drips, a pace apart, from the mat to the store door; then to the stairs; then back to the mat.', 'Birer adım arayla yuvarlak, kurumuş damlalar: paspastan deponun kapısına, sonra merdivene, sonra yine paspasa.', 'Runde, eingetrocknete Tropfen, einen Schritt voneinander entfernt, von der Matte zur Lagertür; dann zur Treppe; dann zurück zur Matte.'), x: 0.54, y: 0.6, facts: ['f-mt-drips'] },
           { id: 'd-mt-lock', label: L('The lock', 'Kilit', 'Das Schloss'), text: L('A mortice lock, key only. No card reader on this door.', 'Gömme kilit, yalnızca anahtarla açılıyor. Bu kapıda kart okuyucu yok.', 'Ein Einsteckschloss, nur mit Schlüssel. An dieser Tür gibt es kein Kartenlesegerät.'), x: 0.74, y: 0.36, facts: ['f-mt-bay-key'] },
         ],
       },
@@ -196,8 +196,8 @@ export const scenes: SceneDef[] = [
         },
         details: [
           { id: 'd-mt-notebook', label: L('The notebook', 'Defter', 'Das Notizbuch'), text: L('Friday’s page, in her small upright hand: “214 of 214. Too good. 390 — twice?”', 'Cuma sayfası, küçük ve dik el yazısıyla: “214’te 214. Fazla iyi. 390 — iki kez mi?”', 'Die Seite vom Freitag, in ihrer kleinen, aufrechten Schrift: „214 von 214. Zu schön. 390 – zweimal?“'), x: 0.3, y: 0.36, facts: ['f-mt-too-good'] },
-          { id: 'd-mt-cert', label: L('The certificate', 'Belge', 'Das Zertifikat'), text: L('“I certify the identity of M-0412, Brunnsvik…” The signature line is empty. In pencil beside it: “Not yet. V.L.”', '“M-0412 Brunnsvik’in kimliğini tasdik ederim…” İmza satırı boş. Yanında kurşun kalemle: “Henüz değil. V.L.”', '„Ich bestätige die Identität von M-0412, Brunnsvik …“ Die Unterschriftszeile ist leer. Daneben mit Bleistift: „Noch nicht. V.L.“'), x: 0.72, y: 0.42, facts: ['f-mt-unsigned'] },
-          { id: 'd-mt-lens', label: L('The hand lens', 'El büyüteci', 'Die Lupe'), text: L('Her lens lies face down on the blotter. Nothing under it, nothing beside it.', 'Büyüteci sümenin üstünde yüzüstü duruyor. Altında da yanında da bir şey yok.', 'Ihre Lupe liegt mit dem Glas nach unten auf der Schreibunterlage. Nichts darunter, nichts daneben.'), x: 0.5, y: 0.72, facts: ['f-mt-no-prints'] },
+          { id: 'd-mt-cert', label: L('The certificate', 'Belge', 'Das Zertifikat'), text: L('“I certify the identity of M-0412, Brunnsvik…” The signature line is empty. In pencil beside it: “Not yet. V.L.”', '“M-0412 Brunnsvik’in kimliğini tasdik ederim…” İmza satırı boş. Yanında kurşun kalemle: “Henüz değil. V.L.”', '„Ich bestätige die Identität von M-0412, Brunnsvik …“ Die Unterschriftszeile ist leer. Daneben mit Bleistift: „Noch nicht. V.L.“'), x: 0.54, y: 0.36, facts: ['f-mt-unsigned'] },
+          { id: 'd-mt-lens', label: L('The hand lens', 'El büyüteci', 'Die Lupe'), text: L('Her lens lies face down on the blotter. Nothing under it, nothing beside it.', 'Büyüteci sümenin üstünde yüzüstü duruyor. Altında da yanında da bir şey yok.', 'Ihre Lupe liegt mit dem Glas nach unten auf der Schreibunterlage. Nichts darunter, nichts daneben.'), x: 0.42, y: 0.29, facts: ['f-mt-no-prints'] },
         ],
       },
       {
@@ -259,7 +259,7 @@ export const scenes: SceneDef[] = [
           text: L('The recount desk: trays, gloves, a scale, a camera stand. At the far end, a desk with a name plate, an umbrella stand and a shallow drawer.', 'Sayım masası: tablalar, eldivenler, bir terazi, bir fotoğraf sehpası. Uçta isimlikli bir masa, bir şemsiyelik ve sığ bir çekmece.', 'Der Tisch der Nachzählung: Tabletts, Handschuhe, eine Waage, ein Kamerastativ. Ganz hinten ein Schreibtisch mit Namensschild, ein Schirmständer und eine flache Schublade.'),
         },
         details: [
-          { id: 'd-mt-stand', label: L('Umbrella stand', 'Şemsiyelik', 'Schirmständer'), text: L('One umbrella, furled, dry: green and white stripes. The name plate on the desk says S. EKDAHL.', 'Tek bir şemsiye; katlanmış, kuru: yeşil beyaz çizgili. Masadaki isimlik S. EKDAHL diyor.', 'Ein Schirm, zusammengerollt, trocken: grün-weiß gestreift. Auf dem Namensschild am Tisch steht S. EKDAHL.'), x: 0.8, y: 0.3, facts: ['f-mt-umbrella'] },
+          { id: 'd-mt-stand', label: L('Umbrella stand', 'Şemsiyelik', 'Schirmständer'), text: L('One umbrella, furled, dry: green and white stripes. The name plate on the desk says S. EKDAHL.', 'Tek bir şemsiye; katlanmış, kuru: yeşil beyaz çizgili. Masadaki isimlik S. EKDAHL diyor.', 'Ein Schirm, zusammengerollt, trocken: grün-weiß gestreift. Auf dem Namensschild am Tisch steht S. EKDAHL.'), x: 0.57, y: 0.44, facts: ['f-mt-umbrella'] },
           { id: 'd-mt-sdrawer', label: L('The drawer', 'Çekmece', 'Die Schublade'), text: L('Blank catalogue cards, foxed and yellow, of the kind the museum printed in the 1880s; a dip pen; a small bottle of iron-gall ink.', 'Lekelenip sararmış boş katalog kartları, müzenin 1880’lerde bastıklarından; bir divit; küçük bir şişe demir-mazı mürekkebi.', 'Leere Karteikarten, stockfleckig und vergilbt, von der Sorte, die das Museum in den 1880ern drucken ließ; ein Federhalter; ein Fläschchen Eisengallustinte.'), x: 0.56, y: 0.7, facts: ['f-mt-ink'] },
         ],
       },
@@ -293,7 +293,7 @@ export const scenes: SceneDef[] = [
           text: L('The double door of the loading bay seen from the quay, a ramp of wet grit in front of it and a drain gutter along the wall.', 'Rıhtımdan bakınca yükleme kapısının çift kanadı; önünde ıslak kumlu bir rampa, duvar boyunca bir yağmur oluğu.', 'Die Doppeltür der Laderampe vom Kai aus gesehen, davor eine Auffahrt aus nassem Splitt, an der Wand entlang eine Abflussrinne.'),
         },
         details: [
-          { id: 'd-mt-gutter', label: L('The gutter', 'Oluk', 'Die Rinne'), text: L('Four cigarillo ends in the gutter, one barely smoked.', 'Olukta dört puro izmariti; biri neredeyse hiç içilmemiş.', 'Vier Zigarillostummel in der Rinne, einer kaum geraucht.'), x: 0.3, y: 0.76, facts: ['f-mt-cigarillos'] },
+          { id: 'd-mt-gutter', label: L('The gutter', 'Oluk', 'Die Rinne'), text: L('Four cigarillo ends in the gutter, one barely smoked.', 'Olukta dört puro izmariti; biri neredeyse hiç içilmemiş.', 'Vier Zigarillostummel in der Rinne, einer kaum geraucht.'), x: 0.44, y: 0.54, facts: ['f-mt-cigarillos'] },
           { id: 'd-mt-grit', label: L('The grit', 'Kum', 'Der Splitt'), text: L('Wide tyre marks where something heavy stood with its nose to the door.', 'Ağır bir şeyin burnu kapıya dönük durduğu yerde geniş lastik izleri.', 'Breite Reifenspuren, wo etwas Schweres mit der Schnauze zur Tür gestanden hat.'), x: 0.66, y: 0.6, facts: ['f-mt-tyres'] },
         ],
       },
@@ -309,7 +309,7 @@ export const scenes: SceneDef[] = [
           text: L('A diamond saw under a hood, its tray full of grey slurry. Envelopes of offcuts on a shelf, each with a date in pencil.', 'Kapağın altında bir elmas testere; teknesi gri çamurla dolu. Rafta, her birinin üstünde kurşun kalemle tarih yazılı kırpıntı zarfları.', 'Eine Diamantsäge unter einer Haube, die Wanne voll grauem Schlamm. Auf einem Regal Umschläge mit Abschnitten, jeder mit Datum in Bleistift.'),
         },
         details: [
-          { id: 'd-mt-offcuts', label: L('The envelopes', 'Zarflar', 'Die Umschläge'), text: L('One envelope, “14/10”: thin crescents of iron, freshly cut, with the coarse lattice of a Muonionalusta.', 'Bir zarf, “14/10”: taze kesilmiş, Muonionalusta’nın iri kafes desenini taşıyan ince hilal biçimli demir parçaları.', 'Ein Umschlag, „14/10“: dünne Eisensicheln, frisch geschnitten, mit dem groben Gitter einer Muonionalusta.'), x: 0.7, y: 0.3, facts: ['f-mt-offcut'] },
+          { id: 'd-mt-offcuts', label: L('The envelopes', 'Zarflar', 'Die Umschläge'), text: L('One envelope, “14/10”: thin crescents of iron, freshly cut, with the coarse lattice of a Muonionalusta.', 'Bir zarf, “14/10”: taze kesilmiş, Muonionalusta’nın iri kafes desenini taşıyan ince hilal biçimli demir parçaları.', 'Ein Umschlag, „14/10“: dünne Eisensicheln, frisch geschnitten, mit dem groben Gitter einer Muonionalusta.'), x: 0.54, y: 0.3, facts: ['f-mt-offcut'] },
         ],
       },
       {
@@ -319,7 +319,7 @@ export const scenes: SceneDef[] = [
           text: L('A sink, a plastic tray, brown bottles, a fan in the window. Pinned to the wall, a card of small test squares etched to different depths.', 'Bir lavabo, plastik bir tepsi, kahverengi şişeler, pencerede bir aspiratör. Duvara iğnelenmiş, farklı derinliklerde dağlanmış küçük deneme karelerinin dizildiği bir kart.', 'Ein Becken, eine Plastikwanne, braune Flaschen, ein Lüfter im Fenster. An der Wand eine Karte mit kleinen Probequadraten, unterschiedlich tief geätzt.'),
         },
         details: [
-          { id: 'd-mt-testcard', label: L('The test card', 'Deneme kartı', 'Die Probekarte'), text: L('Ferric chloride, trade strength. One square on the card is pencilled “old style, coarse”.', 'Piyasa yoğunluğunda demir klorür. Karttaki karelerden birinin altına kurşun kalemle “eski usul, kaba” yazılmış.', 'Eisenchlorid in Handelsstärke. Unter einem Quadrat auf der Karte steht mit Bleistift „auf alt, grob“.'), x: 0.62, y: 0.3, facts: ['f-mt-etch-bench'] },
+          { id: 'd-mt-testcard', label: L('The test card', 'Deneme kartı', 'Die Probekarte'), text: L('Ferric chloride, trade strength. One square on the card is pencilled “old style, coarse”.', 'Piyasa yoğunluğunda demir klorür. Karttaki karelerden birinin altına kurşun kalemle “eski usul, kaba” yazılmış.', 'Eisenchlorid in Handelsstärke. Unter einem Quadrat auf der Karte steht mit Bleistift „auf alt, grob“.'), x: 0.54, y: 0.42, facts: ['f-mt-etch-bench'] },
         ],
       },
       {

@@ -45,7 +45,7 @@ export const skarvoyV2Layer: CaseV2 = {
   finale: {
     intro: L(
       'The prosecutor gives you an hour in the common room with the accused and her lawyer, before the launch. Five defences, two tries each. A confirmed deduction speaks louder than a single fact.',
-      'Savcı, tekne kalkmadan önce ortak salonda sanık ve avukatıyla sana bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha gür konuşur.',
+      'Savcı, tekne kalkmadan önce ortak salonda sanık ve avukatıyla sana bir saat veriyor. Beş savunma, her birine iki hak. Doğrulanmış bir çıkarım tek bir bulgudan daha ağır basar.',
       'Die Staatsanwaltschaft gibt Ihnen vor der Abfahrt des Polizeiboots eine Stunde im Aufenthaltsraum mit der Beschuldigten und ihrem Anwalt. Fünf Verteidigungen, je zwei Versuche. Eine bestätigte Schlussfolgerung wiegt schwerer als ein einzelner Befund.',
     ),
     rounds: [
@@ -53,11 +53,11 @@ export const skarvoyV2Layer: CaseV2 = {
         id: 'r-sv-opportunity', kind: 'opportunity',
         defence: L('From eleven I sat in the common room with Liv until one. Rakel’s own sheet has her counting until half past twelve.', 'On birden bire kadar Liv’le ortak salonda oturdum. Rakel’in kendi kâğıdına göre gece yarısını yarım saat geçene kadar sayıyordu.', 'Ab elf saß ich mit Liv bis eins im Aufenthaltsraum. Laut Rakels eigenem Bogen hat sie bis halb eins gezählt.'),
         prompt: L('Show when she really went over the rail.', 'Korkuluktan gerçekte ne zaman düştüğünü göster.', 'Zeigen Sie, wann sie wirklich über das Geländer ging.'),
-        accept: ['d-sv-time', 'd-sv-count', 'f-sv-rec-thud', 'ev-sv-recording', 'd-sv-night'],
+        accept: ['d-sv-time', 'd-sv-count', 'f-sv-rec-thud', 'ev-sv-recording', 'd-sv-night', 'f-sv-liv-2246', 'f-sv-rec-whisper'],
         assist: ['d-sv-time'],
         decoys: ['d-sv-arne', 'f-sv-crib', 'f-sv-rain-2315'],
-        win: L('(Her thumb stops on the pale band.) A quarter to eleven. You’ve been listening to Liv’s machine.', '(Başparmağı soluk izin üstünde durur.) On bire çeyrek kala. Liv’in makinesini dinlemişsiniz.', '(Ihr Daumen hält auf dem hellen Streifen inne.) Viertel vor elf. Sie haben sich Livs Maschine angehört.'),
-        lose: L('A recorder in the heather and a girl who was meant to be in bed. That’s your clock?', 'Fundalıkta bir kayıt cihazı ve yatakta olması gereken bir kız. Saatiniz bu mu?', 'Ein Gerät im Heidekraut und ein Mädchen, das eigentlich im Bett sein sollte. Das ist Ihre Uhr?'),
+        win: L('(Her thumb stops on the pale band.) A quarter to eleven. So somebody was out on the heath after all.', '(Başparmağı soluk izin üstünde durur.) On bire çeyrek kala. Demek fundalıkta yine de biri varmış.', '(Ihr Daumen hält auf dem hellen Streifen inne.) Viertel vor elf. Dann war also doch jemand draußen in der Heide.'),
+        lose: L('Rakel counted until half past twelve. It’s on her sheet, in her own hand. That’s your clock.', 'Rakel yarıma kadar saydı. Kendi sayım kâğıdında, kendi el yazısıyla duruyor. Saatiniz o.', 'Rakel hat bis halb eins gezählt. Das steht auf ihrem Blatt, in ihrer eigenen Hand. Das ist Ihre Uhr.'),
       },
       {
         id: 'r-sv-means', kind: 'means',
@@ -78,7 +78,7 @@ export const skarvoyV2Layer: CaseV2 = {
         id: 'r-sv-lie', kind: 'lie',
         defence: L('I was in the hut writing up the day. If you want whoever took her coffee, it’s in her book: the Cuckoo. Ask Mats.', 'Kulübede günü yazıyordum. Kahvesini kimin götürdüğünü arıyorsanız defterinde yazıyor: Guguk Kuşu. Mats’a sorun.', 'Ich war in der Hütte und habe den Tag eingetragen. Wenn Sie suchen, wer ihr den Kaffee gebracht hat: Es steht in ihrem Buch, der Kuckuck. Fragen Sie Mats.'),
         prompt: L('Show who the Cuckoo is.', 'Guguk Kuşu’nun kim olduğunu göster.', 'Zeigen Sie, wer der Kuckuck ist.'),
-        accept: ['d-sv-cuckoo', 'f-sv-jorunn-knew', 'f-sv-first-2014'],
+        accept: ['d-sv-cuckoo', 'f-sv-jorunn-knew', 'f-sv-first-2014', 'ev-sv-archive'],
         assist: ['d-sv-cuckoo'], refutes: ['s-sv-jorunn-key', 's-sv-jorunn-hut'],
         decoys: ['d-sv-wryneck', 'd-sv-key', 'f-sv-nb-boat'],
         win: L('(The thumb starts again on the pale band, very slowly.) The fourteenth of May. A cuckoo in the first net at five in the morning. She laughed about it for a week.', '(Başparmağı soluk izin üstünde yeniden, çok yavaş döner.) On dört mayıs. Sabahın beşinde ilk ağda bir guguk kuşu. Bir hafta güldü buna.', '(Der Daumen beginnt wieder über den hellen Streifen zu reiben, sehr langsam.) Der vierzehnte Mai. Ein Kuckuck im ersten Netz, um fünf Uhr früh. Eine Woche lang hat sie darüber gelacht.'),
@@ -88,7 +88,7 @@ export const skarvoyV2Layer: CaseV2 = {
         id: 'r-sv-staging', kind: 'staging',
         defence: L('So somebody filled in her sheet. Look at the hands in this station: Mats writes numbers all day, and Liv learned to count from her.', 'Demek biri kâğıdını doldurdu. Bu istasyondaki el yazılarına bakın: Mats bütün gün rakam yazar; Liv saymayı ondan öğrendi.', 'Dann hat eben jemand ihren Bogen ausgefüllt. Sehen Sie sich die Handschriften auf dieser Station an: Mats schreibt den ganzen Tag Zahlen, und Liv hat das Zählen von ihr gelernt.'),
         prompt: L('Show whose hand wrote the count after she fell.', 'Düştükten sonraki sayımı kimin elinin yazdığını göster.', 'Zeigen Sie, wessen Hand die Zählung nach ihrem Sturz geschrieben hat.'),
-        accept: ['d-sv-count'],
+        accept: ['d-sv-count', 'd-sv-night'],
         pair: {
           accept: ['f-sv-hand-jv', 'd-sv-ring'],
           half: L('(The lawyer, mildly.) So the sheet was written in advance. By whom, Detective? Show the court the hand.', '(Avukat, yumuşak bir sesle.) Demek kâğıt önceden yazılmış. Kim tarafından, Komiser? Mahkemeye o eli gösterin.', '(Der Anwalt, milde.) Der Bogen wurde also vorab geschrieben. Von wem? Zeigen Sie dem Gericht die Handschrift.'),
@@ -96,17 +96,17 @@ export const skarvoyV2Layer: CaseV2 = {
         assist: ['d-sv-count'], refutes: ['s-sv-jorunn-once'],
         decoys: ['d-sv-copy', 'f-sv-hand-rh', 'f-sv-tue-rain'],
         win: L('Twenty-two fifty, thirty-seven. Twenty-three hundred, forty-one. (She says the numbers softly, as if she were still counting.) She taught me how they fall away after eleven.', 'Yirmi iki elli, otuz yedi. Yirmi üç, kırk bir. (Rakamları hâlâ sayıyormuş gibi alçak sesle söyler.) On birden sonra nasıl azaldıklarını bana o öğretti.', 'Zweiundzwanzig fünfzig, siebenunddreißig. Dreiundzwanzig null null, einundvierzig. (Sie sagt die Zahlen leise, als zählte sie noch.) Sie hat mir beigebracht, wie sie nach elf abfallen.'),
-        lose: L('Sevens. Half of Norway puts a bar through its sevens.', 'Yediler. Norveç’in yarısı yedilerinin ortasına çizgi çeker.', 'Siebenen. Halb Norwegen macht einen Strich durch seine Siebenen.'),
+        lose: L('Handwriting. Half this station learned its numbers from her, Detective.', 'El yazısı. Bu istasyonun yarısı rakam yazmayı ondan öğrendi, Komiser.', 'Handschrift. Die halbe Station hat das Zahlenschreiben bei ihr gelernt.'),
       },
       {
         id: 'r-sv-motive', kind: 'motive',
         defence: L('Why would I hurt her? She was handing me the station this winter. I had everything to lose.', 'Ona neden zarar vereyim? Bu kış istasyonu bana devrediyordu. Kaybedecek her şeyi olan bendim.', 'Warum sollte ich ihr etwas tun? Sie wollte mir in diesem Winter die Station übergeben. Ich hatte alles zu verlieren.'),
         prompt: L('Show what Thursday morning would have cost her.', 'Perşembe sabahının ona neye mal olacağını göster.', 'Zeigen Sie, was der Donnerstagmorgen sie gekostet hätte.'),
-        accept: ['d-sv-rings', 'f-sv-recovery', 'f-sv-burned', 'f-sv-buyer', 'f-sv-jorunn-sold'],
+        accept: ['d-sv-rings', 'f-sv-recovery', 'f-sv-burned', 'f-sv-buyer', 'f-sv-jorunn-sold', 'f-sv-nb-tomorrow'],
         assist: ['d-sv-rings'], refutes: ['s-sv-jorunn-owl'],
         decoys: ['d-sv-copy', 'f-sv-complaint', 'f-sv-heir'],
         win: L('(Her hand goes into her pocket and stays there.) Three chicks. Sixty thousand. An engine, a roof and a winter’s fuel. I kept her island alive.', '(Eli cebine gider ve orada kalır.) Üç yavru. Altmış bin. Bir motor, bir çatı ve bir kışlık yakıt. Onun adasını ben ayakta tuttum.', '(Ihre Hand geht in die Tasche und bleibt dort.) Drei Junge. Sechzigtausend. Ein Motor, ein Dach und Heizöl für einen Winter. Ich habe ihre Insel am Leben gehalten.'),
-        lose: L('An empty ledge and an eagle owl. That’s what the card says, and yes, I wrote the card. Ringers write cards.', 'Boş bir çıkıntı ve bir puhu. Kart bunu söylüyor; evet, kartı ben yazdım. Halkalamacılar kart yazar.', 'Ein leerer Sims und ein Uhu. Das steht auf der Karte, und ja, ich habe die Karte geschrieben. Beringer schreiben Karten.'),
+        lose: L('Everything I did on this island, I did for the station, Detective. Write that down.', 'Bu adada ne yaptıysam istasyon için yaptım, Komiser. Bunu da yazın.', 'Alles, was ich auf dieser Insel getan habe, habe ich für die Station getan. Schreiben Sie das auf.'),
       },
     ],
     // the accused's counter-move: the cry at 22:46 was "a gull and the boathouse door"
@@ -132,7 +132,7 @@ export const skarvoyV2Layer: CaseV2 = {
     },
     innocents: {
       mats: {
-        defence: L('I was at the end of the jetty with my phone in the air. Ask the phone company.', 'İskelenin ucunda telefonum havada duruyordum. Telefon şirketine sorun.', 'Ich war am Ende des Anlegers, das Handy in der Luft. Fragen Sie die Telefongesellschaft.'),
+        defence: L('I was at the end of the jetty with my phone in the air. Ask the phone company.', 'İskelenin ucundaydım, telefonu havaya kaldırmış çekim arıyordum. Telefon şirketine sorun.', 'Ich war am Ende des Anlegers, das Handy in der Luft. Fragen Sie die Telefongesellschaft.'),
         collapse: L(
           'Mats Saltvik’s phone was on a call through the island’s only mast, from the end of the jetty, from 22:43 to 22:58; Rakel fell at 22:46. He copied her data without asking; he never touched her. The charge falls apart, and the one who wrote her last count is still on the island.',
           'Mats Saltvik’in telefonu adanın tek baz istasyonu üzerinden, iskelenin ucundan 22:43’ten 22:58’e kadar görüşmedeydi; Rakel 22:46’da düştü. Verilerini izinsiz kopyaladı; ona dokunmadı bile. Suçlama dağılıyor; son sayımını yazan kişi hâlâ adada.',

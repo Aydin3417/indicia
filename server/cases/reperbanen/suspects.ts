@@ -52,10 +52,10 @@ export const gunnar: SuspectDef = {
     L('Ask me about the round. That I could do asleep.', 'Bana dağıtımı sorun. Onu uykumda yaparım.', 'Fragen Sie mich nach der Runde. Die fahre ich im Schlaf.'),
   ],
   dismissals: [
-    L('Wrong pigeonhole, Detective.', 'Yanlış adres, Komiser.', 'Falsches Fach.'),
+    L('(He looks at it for a long moment.) I’ve nothing to say to that, Detective.', '(Uzun uzun bakar.) Buna söyleyecek bir sözüm yok, Komiser.', '(Er sieht es lange an.) Dazu habe ich nichts zu sagen.'),
     L('(He knocks a paper square against the table.) That one goes back to sender.', '(Bir kâğıdı masaya vurup hizalar.) Bu göndericisine geri döner.', '(Er stößt ein Blatt auf dem Tisch gerade.) Das geht zurück an den Absender.'),
     L('Nothing in that I’d sign for.', 'Bunda imza atacağım bir şey yok.', 'Dafür würde ich nichts quittieren.'),
-    L('Second-class, that. It can wait.', 'Bu ikinci sınıf. Bekleyebilir.', 'Das ist Infopost. Die kann warten.'),
+    L('(He sets it down square to the table edge.) Ask me something I can answer.', '(Masanın kenarına tam hizalayıp bırakır.) Cevap verebileceğim bir şey sorun.', '(Er legt es genau an die Tischkante.) Fragen Sie mich etwas, das ich beantworten kann.'),
     L('Halvor would have marked that in green: see me.', 'Halvor bunun kenarına yeşille yazardı: yanıma gel.', 'Das hätte Halvor grün angestrichen: nach der Stunde zu mir.'),
     L('Address unknown.', 'Adres bilinmiyor.', 'Empfänger unbekannt.'),
   ],
@@ -133,7 +133,7 @@ export const gunnar: SuspectDef = {
             id: 'c-rp-gunnar-box', text: L('Halvor’s card was in the corner box at the 07:30 collection on Friday.', 'Halvor’un kartı cuma 07:30 toplamasında köşedeki kutudaydı.', 'Halvors Karte lag bei der Leerung um 07:30 am Freitag im Eckbriefkasten.'),
             anchor: L('Half past seven Friday, first collection, it was on top in the box.', 'Cuma yedi buçuk, ilk toplama; kutuda en üstteydi.', 'Halb acht am Freitag, erste Leerung, sie lag obenauf im Kasten.'),
             press: { line: L('He walked down with it every night at nine, after his supper. You could set the church by him.', 'Her akşam dokuzda, yemekten sonra, kartını alıp aşağı inerdi. Kilise saatini ona göre ayarlayabilirdiniz.', 'Jeden Abend um neun, nach dem Essen, ist er damit hinuntergegangen. Nach ihm hätte man die Kirchturmuhr stellen können.') },
-            breaks: [{ by: ['d-rp-reply', 'f-rp-nf4', 'ev-rp-jletter', 'f-rp-sindre-blunder', 'f-rp-jerzy-always', 'd-rp-stamp'] }],
+            breaks: [{ by: ['d-rp-reply', 'f-rp-nf4', 'ev-rp-jletter', 'f-rp-sindre-blunder', 'f-rp-jerzy-always', 'd-rp-stamp', 'f-rp-pad-plan'] }],
           }],
         },
         {
@@ -205,7 +205,7 @@ export const gunnar: SuspectDef = {
             id: 'c-rp-gunnar-money', text: L('If money goes missing from cards, it goes missing somewhere else.', 'Kartlardan para eksiliyorsa başka bir yerde eksiliyordur.', 'Wenn aus Karten Geld verschwindet, dann woanders.'),
             anchor: L('Not at my counter.', 'Benim gişemde değil.', 'Nicht an meinem Schalter.'),
             press: { line: L('(He knocks a stack of forms square.) A note shows through an envelope against the light. Anybody on the line could see it.', '(Bir deste formu masaya vurup hizalar.) Işığa tutunca zarfın içinden banknot görünür. Arada eli değen herkes görebilir.', '(Er stößt einen Stapel Formulare gerade.) Gegen das Licht sieht man einen Schein durch den Umschlag. Das kann jeder auf dem Weg sehen.') },
-            breaks: [{ by: ['f-rp-envelopes', 'f-rp-kettle', 'f-rp-letter-tray', 'd-rp-why'] }],
+            breaks: [{ by: ['f-rp-envelopes', 'f-rp-kettle', 'f-rp-letter-tray', 'd-rp-why', 'f-rp-carbon', 'ev-rp-complaint', 'f-rp-gunnar-took'] }],
           }],
         },
         {
@@ -275,7 +275,7 @@ export const sindre: SuspectDef = {
   guarded: [],
   topics: [
     {
-      id: 't-night', label: L('His Thursday night', 'Onun perşembe gecesi', 'Sein Donnerstagabend'),
+      id: 't-night', label: L('His Thursday night', 'Perşembe gecesi', 'Sein Donnerstagabend'),
       keywords: [['night', 'thursday', 'evening', 'club', 'house', 'key', 'back door', 'gece', 'perşembe', 'akşam', 'kulüp', 'ev', 'anahtar', 'arka kapı', 'nacht', 'donnerstag', 'abend', 'klub', 'verein', 'haus', 'schlüssel', 'hintertür']],
       description: 'Where Sindre says he was on Thursday evening.',
       tiers: [
