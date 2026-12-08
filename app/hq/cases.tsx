@@ -91,14 +91,15 @@ function CaseFolder({ c, fresh }: { c: CaseSummary; fresh: boolean }) {
         </View>
         <View style={s.label}>
           <Text style={s.title}>{c.title}</Text>
-          <Typed size={10.5} caps dim numberOfLines={1} style={{ marginTop: 2 }}>{c.category}</Typed>
+          {/* W40-A: category and meta lines take a second line at large text instead of being cut */}
+          <Typed size={10.5} caps dim numberOfLines={2} style={{ marginTop: 2 }}>{c.category}</Typed>
           {/* W33: a German reader, a case not yet in German: it plays in English, and the label says so */}
-          {c.englishOnly ? <Typed size={10} caps red numberOfLines={1} style={{ marginTop: 2 }}>{t('w33.englishOnly')}</Typed> : null}
+          {c.englishOnly ? <Typed size={10} caps red numberOfLines={2} style={{ marginTop: 2 }}>{t('w33.englishOnly')}</Typed> : null}
           <Text style={s.tagline} numberOfLines={3}>{c.tagline}</Text>
         </View>
       </View>
       <View style={s.foot}>
-        <Typed size={10.5} caps style={{ color: footInk, flex: 1 }} numberOfLines={1}>
+        <Typed size={10.5} caps style={{ color: footInk, flex: 1 }} numberOfLines={2}>
           {t('shell.cases.meta', { difficulty: difficultyLabel(c.difficulty), from: c.durationMinutes[0], to: c.durationMinutes[1] })}
         </Typed>
         {c.locked ? <Icon name="lock" size={15} tint={footInk} /> : stars !== undefined ? <Stars count={stars} size={14} /> : null}

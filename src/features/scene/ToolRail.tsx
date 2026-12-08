@@ -8,6 +8,7 @@ import { color, font } from '../../theme/tokens';
 import type { SceneTool } from './types';
 import type { SceneStringKey } from './strings';
 import { a11yState } from '../a11y/state';
+import { FitText } from '../../components/FitText';
 
 export const TOOLS: SceneTool[] = ['torch', 'uv', 'dust', 'camera'];
 
@@ -118,7 +119,8 @@ function ToolSpot({ k, on, fresh, onPress, label, disabled }: { k: SceneTool; on
       </Animated.View>
       <Animated.View style={lift}><ToolObject tool={k} on={on} /></Animated.View>
       {fresh ? <View style={[st.fresh, { backgroundColor: ACCENT[k] }]} testID={`tool-${k}-new`} /> : null}
-      <Text style={[st.label, { color: on ? ACCENT[k] : '#A99F8E' }]} numberOfLines={1}>{label}</Text>
+      {/* W40-A: shrinks to the tool's width instead of being cut at large text (DE "TASCHENL…") */}
+      <FitText style={[st.label, { color: on ? ACCENT[k] : '#A99F8E' }]} minScale={0.6}>{label}</FitText>
     </Pressable>
   );
 }

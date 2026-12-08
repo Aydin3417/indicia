@@ -8,7 +8,8 @@
 //   { "click": TEXT, "exact"?: true }    { "tap": TESTID }                { "wait": ms }
 //   { "hold": TESTID, "ms": 1600 }       { "scrub": [x, y, r] }           { "at": [x, y] }
 //   { "shot": NAME }                     { "scroll": dy }                { "waitFor": CSS, "ms"?: 90000 }
-//   { "check": LABEL }   → prints cut text (ellipsis or clipped box), pressables under 44×44 and the ARIA state of every
+//   { "check": LABEL }   → prints cut text (ellipsis or clipped box), pressables under 44×44, (W40-A) pressables
+//                          pushed past the screen's edge, and the ARIA state of every
 //                          control (aria-checked / -selected / -disabled / -expanded / -busy)
 //   { "assert44": true } → like check's target list, but the run fails (exit 1) when any pressable is under 44×44
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -97,10 +98,11 @@ async function main() {
       await wait(s.after ?? 1200); continue;
     }
     if (s.check || s.assert44) {
-      const r = await ev<{ cut: string[]; small: string[]; aria: string[] }>(CHECK);
+      const r = await ev<{ cut: string[]; small: string[]; aria: string[]; off: string[] }>(CHECK);
       console.log(`== ${s.check ?? 'assert44'}`);
       console.log(`  cut: ${r.cut.length ? '\n    ' + r.cut.join('\n    ') : 'none'}`);
       console.log(`  under 44: ${r.small.length ? '\n    ' + r.small.join('\n    ') : 'none'}`);
+      console.log(`  off screen: ${r.off.length ? '\n    ' + r.off.join('\n    ') : 'none'}`);
       if (s.check) console.log(`  aria state: ${r.aria.length ? '\n    ' + r.aria.join('\n    ') : 'none'}`);
       if (s.assert44 && r.small.length) failed = true;
       continue;
@@ -133,7 +135,7 @@ function fontscale(k: number) {
 }
 
 const CHECK = `(() => {
-  const cut = [], small = [], aria = [];
+  const cut = [], small = [], aria = [], off = [];
   const name = (e) => ((e.getAttribute('data-testid') || '') + ' ' + (e.getAttribute('aria-label') || e.innerText || '')).trim().replace(/\\s+/g, ' ').slice(0, 60);
   for (const e of document.querySelectorAll('div, span')) {
     if (!e.childNodes.length || [...e.childNodes].some((n) => n.nodeType === 1 && n.tagName !== 'SPAN')) continue;
@@ -148,11 +150,16 @@ const CHECK = `(() => {
     const st = getComputedStyle(e); if (st.visibility === 'hidden' || st.pointerEvents === 'none') continue;
     // an inline link inside running text (a claim) follows the line height: WCAG 2.5.8's inline exception
     if (st.display === 'inline') continue;
+    // W40-A: a control pushed past the screen's edge by the layout (more than 8 pt of it lost and less than 44 left on
+    // screen); not one in a sideways-scrolling row or on a scaled / panned canvas (the board), which are meant to run on
+    const vis = Math.min(r.right, innerWidth) - Math.max(r.left, 0);
+    let held = false; for (let a = e.parentElement; a && a !== document.body; a = a.parentElement) { const st = getComputedStyle(a); if (/(auto|scroll)/.test(st.overflowX) || (st.transform !== 'none' && st.transform !== 'matrix(1, 0, 0, 1, 0, 0)')) { held = true; break; } }
+    if (!held && vis < Math.min(44, r.width) && r.width - vis > 8) off.push(Math.round(r.left) + '..' + Math.round(r.right) + ' ' + name(e));
     if (r.width < 44 || r.height < 44) small.push(Math.round(r.width) + 'x' + Math.round(r.height) + ' @' + Math.round(r.left) + ',' + Math.round(r.top) + ' ' + name(e));
     const a = ['checked', 'selected', 'disabled', 'expanded', 'busy'].map((k) => e.hasAttribute('aria-' + k) ? k + '=' + e.getAttribute('aria-' + k) : '').filter(Boolean);
     if (a.length) aria.push((e.getAttribute('role') || e.tagName.toLowerCase()) + ' ' + a.join(' ') + ' | ' + name(e).slice(0, 40));
   }
-  return { cut, small, aria };
+  return { cut, small, aria, off };
 })()`;
 
 main().catch((e) => { console.error(String(e?.message ?? e)); process.exit(1); });

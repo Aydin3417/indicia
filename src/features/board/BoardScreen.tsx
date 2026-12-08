@@ -310,34 +310,42 @@ export function BoardScreen({ view, t }: { view: InvestigationView; t: Translate
               <View style={s.countKnot} />
               <Text style={s.count} numberOfLines={1}>{t('board.strings', { n: ownStrings })}</Text>
             </View>
+            {/* W40-A: the 32 pt pill sits in a 44 pt pressable (6 pt above and below, given back by negative margins):
+                hitSlop did that on a phone only, the web ignores it */}
             <Pressable
               onPress={() => { tap(); setSelected(null); setAsList((v) => !v); }}
-              style={({ pressed }) => [s.listBtn, asList && s.chipOn, pressed && { opacity: 0.7 }]}
+              style={({ pressed }) => [s.pad6, pressed && { opacity: 0.7 }]}
               accessibilityRole="button" accessibilityLabel={t(asList ? 'w30.board.close' : 'w30.board.list')} {...a11yState({ selected: asList })}
-              accessibilityHint={asList ? undefined : t('w30.board.listHint')} hitSlop={6} testID="board-list-toggle"
+              accessibilityHint={asList ? undefined : t('w30.board.listHint')} testID="board-list-toggle"
             >
-              <Text style={[s.chipText, asList && s.chipTextOn]}>{t(asList ? 'w30.board.asBoard' : 'w30.board.asList')}</Text>
+              <View style={[s.listBtn, asList && s.chipOn]}>
+                <Text style={[s.chipText, asList && s.chipTextOn]}>{t(asList ? 'w30.board.asBoard' : 'w30.board.asList')}</Text>
+              </View>
             </Pressable>
           </View>
         </View>
         <Text style={s.assist} numberOfLines={2}>{t(board.detective ? 'board.detective' : 'board.guided')}</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.chips}>
-          {/* W33-QA: the 32 pt chips get 6 pt of slop above and below (44 pt to the finger), inside the row's padding */}
-          <Pressable onPress={() => focusOn(null)} style={[s.chip, !focus && s.chipOn]} accessibilityRole="button" {...a11yState({ selected: !focus })} hitSlop={CHIP_SLOP}>
-            <Text style={[s.chipText, !focus && s.chipTextOn]}>{t('board.focus.all')}</Text>
+          {/* W33-QA: the 32 pt chips get 6 pt more above and below (44 pt to the finger), inside the row's padding.
+              W40-A: as padding on the pressable (negative margins keep the row as it was), so the web has it too */}
+          <Pressable onPress={() => focusOn(null)} style={s.pad6} accessibilityRole="button" {...a11yState({ selected: !focus })}>
+            <View style={[s.chip, !focus && s.chipOn]}>
+              <Text style={[s.chipText, !focus && s.chipTextOn]}>{t('board.focus.all')}</Text>
+            </View>
           </Pressable>
           {view.suspects.map((p) => (
             <Pressable
               key={p.id}
               onPress={() => focusOn(p.id)}
-              style={[s.chip, focus === p.id && s.chipOn]}
+              style={s.pad6}
               accessibilityRole="button"
               accessibilityLabel={t('board.focus.a11y', { name: p.name })}
               {...a11yState({ selected: focus === p.id })}
-              hitSlop={CHIP_SLOP}
             >
-              <FaceCrop id={p.id} size={22} initials={p.initials} tone={p.portraitTone} stage={p.composure} />
-              <Text style={[s.chipText, focus === p.id && s.chipTextOn]} numberOfLines={1}>{p.name.split(' ')[0]}</Text>
+              <View style={[s.chip, focus === p.id && s.chipOn]}>
+                <FaceCrop id={p.id} size={22} initials={p.initials} tone={p.portraitTone} stage={p.composure} />
+                <Text style={[s.chipText, focus === p.id && s.chipTextOn]} numberOfLines={1}>{p.name.split(' ')[0]}</Text>
+              </View>
             </Pressable>
           ))}
         </ScrollView>
@@ -475,8 +483,6 @@ function BoardSurface({ board, view, t, animate, twang, dimmed, lit, victimLabel
   );
 }
 
-const CHIP_SLOP = { top: 6, bottom: 6, left: 2, right: 2 };
-
 function ZoomButton({ icon, label, onPress, on }: { icon: 'plus' | 'minus' | 'fit'; label: string; onPress: () => void; on?: boolean }) {
   return (
     <Pressable
@@ -485,10 +491,10 @@ function ZoomButton({ icon, label, onPress, on }: { icon: 'plus' | 'minus' | 'fi
       accessibilityRole="button"
       accessibilityLabel={label}
       {...a11yState(on === undefined ? undefined : { selected: on })}
-      hitSlop={4}
     >
-      {/* W27-C: a brass knob on the board's frame (radial brass, a knurled rim, the glyph engraved dark) */}
-      <Svg width={40} height={40} style={StyleSheet.absoluteFill} pointerEvents="none">
+      {/* W27-C: a brass knob on the board's frame (radial brass, a knurled rim, the glyph engraved dark). W40-A: the
+          40 pt knob in a 44 pt box (the 4 pt hit slop did nothing on the web); the column moved 2 pt to keep its place */}
+      <Svg width={40} height={40} style={s.knob} pointerEvents="none">
         <Defs>
           <RadialGradient id="knob" cx="38%" cy="32%" rx="70%" ry="70%">
             <Stop offset="0" stopColor="#F4DDA2" />
@@ -614,9 +620,11 @@ function DetailSheet({ card, board, view, t, onClose, victimLabel, onFollow }: {
 const s = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#15110D' },
   head: { paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: 6, backgroundColor: color.bg, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: color.border },
-  headRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm },
+  // W40-A: when the title, the thread count and the list toggle do not fit one line (DE "Ermittlungstafel" at large
+  // text pushed "Liste" off the screen) the count and the toggle go to the next line, still on the right
+  headRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm, flexWrap: 'wrap' },
   title: { fontFamily: font.serif, fontSize: 21, color: color.text, flexShrink: 1 },
-  headRight: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  headRight: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginLeft: 'auto' },
   listBtn: { minHeight: 32, minWidth: 44, paddingHorizontal: 10, borderRadius: 16, borderWidth: 1, borderColor: color.border, alignItems: 'center', justifyContent: 'center' },
   list: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#15110D' },
   listSection: { fontFamily: font.serifItalic, fontSize: 19, color: '#EADCBD', marginTop: space.md },
@@ -634,6 +642,7 @@ const s = StyleSheet.create({
   count: { fontFamily: font.monoMedium, fontSize: 11, letterSpacing: 0.6, color: color.ink },
   assist: { fontFamily: font.sans, fontSize: 12, color: color.textFaint, marginTop: 1 },
   chips: { gap: 6, paddingTop: 8, paddingBottom: 6, paddingRight: space.lg },
+  pad6: { paddingVertical: 6, marginVertical: -6 },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 10, minHeight: 32, borderRadius: 16, borderWidth: 1, borderColor: color.border },
   chipOn: { borderColor: '#B4492E', backgroundColor: '#3A1E1640' },
   chipText: { fontFamily: font.sansMedium, fontSize: 12.5, color: color.textDim },
@@ -644,8 +653,9 @@ const s = StyleSheet.create({
   tape: { position: 'absolute', left: -8, top: -2, width: 38, height: 26, backgroundColor: 'rgba(222,206,160,0.28)', transform: [{ rotate: '-8deg' }] },
   labelText: { fontFamily: font.serifItalic, fontSize: 22, color: '#EADCBD', opacity: 0.9, textShadowColor: 'rgba(0,0,0,0.6)', textShadowRadius: 3, textShadowOffset: { width: 0, height: 1 } },
   emptyText: { position: 'absolute', fontFamily: font.serifItalic, fontSize: 17, lineHeight: 24, color: '#EADCBD', opacity: 0.8 },
-  zoom: { position: 'absolute', right: 12, top: 12, gap: 8 },
-  zoomBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  zoom: { position: 'absolute', right: 10, top: 10, gap: 4 },
+  zoomBtn: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  knob: { position: 'absolute', left: 2, top: 2 },
   sheet: {
     position: 'absolute', left: 10, right: 10, bottom: 10, backgroundColor: color.paper, borderRadius: 3, padding: space.md,
     borderWidth: 1, borderColor: color.paperEdge, maxWidth: 560, alignSelf: 'center',

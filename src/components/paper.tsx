@@ -29,6 +29,7 @@ import { haptic } from '../feel';
 /** the light tap every control here gives (the haptics switch and the web guard live in src/feel) */
 const tap = () => haptic('light');
 import { Textured } from '../art/components';
+import { FitText } from './FitText';
 import { useLocale } from '../i18n';
 import { a11yState } from '../features/a11y/state';
 
@@ -158,7 +159,8 @@ export function FormStrip({ cells, style }: { cells: { label: string; value: str
     <View style={[s.strip, style]}>
       {cells.map((c, i) => (
         <View key={c.label} style={[s.stripCell, { flex: c.wide ? 1.35 : 1 }, i > 0 && s.stripRule]}>
-          <Text style={s.stripLabel} numberOfLines={1}>{c.label}</Text>
+          {/* W40-A: a long printed label shrinks to its box (DE "SCHWIERIGK…" at large text) */}
+          <FitText style={s.stripLabel} align="left" minScale={0.65}>{c.label}</FitText>
           <Typed size={11.5} style={{ marginTop: 3 }}>{c.value}</Typed>
         </View>
       ))}
@@ -365,7 +367,8 @@ export function DrawerFront({ label, open, onPress, testID }: { label: string; o
         <Rect x="0" y="0" width="100%" height="100%" fill="url(#steel)" />
       </Svg>
       <View style={s.holder}>
-        <View style={s.holderCard}><Typed size={11.5} caps numberOfLines={1}>{label}</Typed></View>
+        {/* W40-A: a long label takes the card's second line ("BİR MESLEKTAŞINA KATIL" was cut at large text) */}
+        <View style={s.holderCard}><Typed size={11.5} caps numberOfLines={2}>{label}</Typed></View>
       </View>
       <View style={{ flex: 1 }} />
       {/* the cup handle; it turns down when the drawer is out */}
@@ -444,7 +447,8 @@ const s = StyleSheet.create({
   slip: { borderRadius: 2, borderWidth: StyleSheet.hairlineWidth },
   slipPad: { paddingHorizontal: space.lg, paddingVertical: space.md + 2 },
   margin: { flexDirection: 'row', alignItems: 'stretch', gap: space.sm },
-  marginCol: { width: 74, paddingTop: 2 },
+  // W40-A: at least 74 wide, wider for a long label word (DE "DIENSTGRAD" broke as "DIENSTG/RAD" at large text)
+  marginCol: { minWidth: 74, maxWidth: '45%', flexShrink: 0, paddingTop: 2 },
   marginRule: { width: 1, backgroundColor: 'rgba(140,47,51,0.45)' },
   strip: { flexDirection: 'row', borderWidth: 1, borderColor: 'rgba(30,29,27,0.55)' },
   stripCell: { paddingHorizontal: 8, paddingVertical: 6, minWidth: 0 },

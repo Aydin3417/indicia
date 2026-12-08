@@ -142,8 +142,9 @@ function SuspectFile({ p, view, t, open, onOpen, tilt }: { p: SuspectV2View; vie
             <View style={{ flex: 1, minWidth: 0 }}>
               {/* the name typed on a strip of label tape */}
               <View style={s.nameTape}><Text style={s.name} numberOfLines={2}>{p.name}</Text></View>
-              <Text style={s.meta} numberOfLines={2}>{p.age} · {p.occupation}</Text>
-              <Text style={s.relation} numberOfLines={2}>{p.relationship}</Text>
+              {/* W40-A: the file card is where who they are is read: the lines wrap in full (cut at two at large text) */}
+              <Text style={s.meta}>{p.age} · {p.occupation}</Text>
+              <Text style={s.relation}>{p.relationship}</Text>
               <View style={s.moodRow}>
                 <View>
                   <Text style={[s.mood, { color: composureInk[p.composure] }]}>{t(`composure.${p.composure}`).toLowerCase()}</Text>

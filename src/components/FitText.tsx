@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { Platform, Text, type StyleProp, type TextStyle } from 'react-native';
+import { Platform, Text, View, type StyleProp, type TextStyle } from 'react-native';
+import { breakableWords } from '../features/a11y/words';
 
 /**
  * W39-A: a one-line label that shrinks to fit its box instead of being cut ("NOTEBO…", "SCHLÜSSE" at large text).
@@ -23,6 +24,47 @@ export function FitText({ children, style, minScale = 0.7, maxFontSizeMultiplier
   }
   return <WebFit style={style} minScale={minScale} align={align} testID={testID}>{children}</WebFit>;
 }
+
+/**
+ * W40-A: the natural one-line width of each of `texts` in `style` (with the same font-scale ceiling as the real label),
+ * measured off-screen and re-measured when the text size changes. Render `probe` anywhere inside the component (it is
+ * absolutely placed, hidden from screen readers and from touches).
+ */
+export function useTextWidths(texts: readonly string[], style: StyleProp<TextStyle>, maxFontSizeMultiplier?: number): { widths: number[]; probe: ReactNode } {
+  const [got, setGot] = useState<Record<string, number>>({});
+  const widths = texts.map((w) => got[w] ?? 0);
+  const probe = (
+    <View key={texts.join('|')} pointerEvents="none" style={probeBox} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {[...new Set(texts)].map((w) => (
+        <Text
+          key={w}
+          style={[style, probeWord]}
+          numberOfLines={1}
+          maxFontSizeMultiplier={maxFontSizeMultiplier}
+          onLayout={(e) => {
+            const v = Math.ceil(e.nativeEvent.layout.width);
+            setGot((prev) => (prev[w] === v ? prev : { ...prev, [w]: v }));
+          }}
+        >
+          {w}
+        </Text>
+      ))}
+    </View>
+  );
+  return { widths, probe };
+}
+
+/**
+ * W40-A: the natural width of the widest word of `labels` (see useTextWidths); pair with `columnsFor`
+ * (features/a11y/words) to give long words wider cells instead of breaking them.
+ */
+export function useWidestWord(labels: readonly string[], style: StyleProp<TextStyle>, maxFontSizeMultiplier?: number): { widest: number; probe: ReactNode } {
+  const { widths, probe } = useTextWidths(breakableWords(labels), style, maxFontSizeMultiplier);
+  return { widest: widths.reduce((m, w) => Math.max(m, w), 0), probe };
+}
+
+const probeBox = { position: 'absolute', left: -10000, top: 0, width: 2000, opacity: 0 } as const;
+const probeWord = { alignSelf: 'flex-start', marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0 } as const;
 
 function WebFit({ children, style, minScale, align, testID }: { children: ReactNode; style?: StyleProp<TextStyle>; minScale: number; align: 'center' | 'left' | 'right'; testID?: string }) {
   const ref = useRef<ComponentRef<typeof Text>>(null);

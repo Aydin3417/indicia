@@ -1033,7 +1033,7 @@ export function SceneScreen(props: SceneScreenProps) {
                 <Text style={[st.chitCost, short && { color: color.stamp }]} numberOfLines={3} testID="scene-cost">{costLine}</Text>
               </View>
               <View style={[st.barActions, twoMoves && { justifyContent: 'flex-end' }]}>
-                <Pressable onPress={() => setPending(null)} hitSlop={8} style={st.cancel} accessibilityRole="button" accessibilityLabel={tt('scene.do.cancel')} testID="pending-cancel">
+                <Pressable onPress={() => setPending(null)} style={st.cancel} accessibilityRole="button" accessibilityLabel={tt('scene.do.cancel')} testID="pending-cancel">
                   <Text style={st.cancelText}>×</Text>
                 </Pressable>
                 {pending.kind === 'probe' && pending.zone ? (
@@ -1131,7 +1131,8 @@ const st = StyleSheet.create({
   chitGhostText: { fontFamily: font.sansMedium, fontSize: 13, color: color.ink },
   barActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   barStacked: { flexDirection: 'column', alignItems: 'stretch', gap: 6 },
-  cancel: { width: 36, height: 44, alignItems: 'center', justifyContent: 'center' },
+  // W40-A: 44 wide on the web too (it was 36 + 8 hit slop); the negative margin keeps the × where it was
+  cancel: { width: 44, height: 44, marginHorizontal: -4, alignItems: 'center', justifyContent: 'center' },
   cancelText: { fontFamily: font.sans, fontSize: 22, color: color.inkDim },
   btn: { borderWidth: 1, borderRadius: 3, paddingHorizontal: 12, minHeight: 44, justifyContent: 'center' },
   btnText: { fontFamily: font.sansBold, fontSize: 13 },

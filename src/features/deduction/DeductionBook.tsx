@@ -153,7 +153,7 @@ function Book({ view, t, announced, marked, onOpen }: {
                   ...(extra(d).holds ? [fmt(t('deduction.heldLast'), extra(d).holds!)] : []),
                 ].join(' · ') : undefined}
                 // wave 7 (CONTRACT_V2 §16): the notebook cannot complete this yet — a muted "not yet", filing stays open
-                notYet={d.notYet ? <Text style={s.notYetPaper} numberOfLines={3} testID={`not-yet-${d.id}`}>{d.notYet}</Text> : null}
+                notYet={d.notYet ? <Text style={s.notYetPaper} testID={`not-yet-${d.id}`}>{d.notYet}</Text> : null}
                 nudge={d.nudge}
               />
             </Pressable>
@@ -606,14 +606,13 @@ function Slot({ refFn, blank: _blank, label, typeLabel, active, hover, locked, g
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={label ? `${typeLabel}: ${label}` : typeLabel}
-        style={{ flexShrink: 1, minHeight: 30, justifyContent: 'center' }}
-        hitSlop={{ top: 7, bottom: 7 }}
+        style={s.slotPress}
       >
         {label ? <Text style={s.slotValue}>{label}</Text> : <Text style={[s.slotType, active && { color: color.stamp }]}>{typeLabel}</Text>}
       </Pressable>
       {label && !locked ? (
-        <Pressable onPress={onClear} hitSlop={14} accessibilityRole="button" accessibilityLabel={clearLabel} style={s.slotClear}>
-          <Text style={s.slotClearText}>×</Text>
+        <Pressable onPress={onClear} accessibilityRole="button" accessibilityLabel={clearLabel} style={s.slotClearHit}>
+          <View style={s.slotClear}><Text style={s.slotClearText}>×</Text></View>
         </Pressable>
       ) : null}
     </View>
@@ -789,7 +788,11 @@ const s = StyleSheet.create({
   slotGlow: { position: 'absolute', left: -3, right: -3, top: -2, bottom: -2, borderRadius: 3, backgroundColor: 'rgba(214,170,86,0.55)' },
   slotType: { fontFamily: font.serifItalic, fontSize: 14, color: '#77736A', paddingBottom: 3 },
   slotValue: { fontFamily: font.serifBold, fontSize: 17, lineHeight: 23, color: color.stamp, flexShrink: 1 },
-  slotClear: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', marginBottom: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(30,29,27,0.35)' },
+  // W40-A: the blank and its × are 44 pt pressables on every platform (they reached 44 through hitSlop, which the web
+  // ignores): padding grows the box, the same negative margin keeps the line and the 22 pt × circle where they were
+  slotPress: { flexShrink: 1, flexGrow: 1, minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center', paddingVertical: 7, marginVertical: -7 },
+  slotClearHit: { padding: 11, margin: -11, marginBottom: 4 - 11 },
+  slotClear: { width: 22, height: 22, borderRadius: 11, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(30,29,27,0.35)' },
   slotClearText: { fontFamily: font.sansBold, fontSize: 13, lineHeight: 16, color: color.inkDim },
   trayHint: { fontFamily: font.sans, fontSize: 12, color: color.textFaint, marginTop: 4 },
   filterRow: { gap: 4, paddingTop: space.md, paddingRight: space.lg },
@@ -801,7 +804,8 @@ const s = StyleSheet.create({
   tableSmall: { gap: 4 },
   tableKey: { fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1.2, color: color.textFaint, textTransform: 'uppercase' },
   dragging: { zIndex: 50, elevation: 8, shadowColor: '#000', shadowOpacity: 0.5, shadowRadius: 10, shadowOffset: { width: 0, height: 6 } },
-  back: { paddingVertical: space.sm, marginBottom: space.sm, alignSelf: 'flex-start' },
+  // W40-A: 44 pt tall like the notebook's back tab (35, 41 at large text); the margins keep the page where it was
+  back: { paddingVertical: space.sm, marginTop: -5, marginBottom: space.sm - 4, alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' },
   backText: { fontFamily: font.sansMedium, fontSize: 14, color: color.textDim },
   instruction: { fontFamily: font.sans, fontSize: 15, lineHeight: 22, color: color.textDim, marginTop: space.sm },
   footer: {

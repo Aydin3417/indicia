@@ -107,9 +107,11 @@ export default function Dossier() {
               {/* W22-M: the name in the pen the rank allows */}
               <PaperInkName rankIndex={profile.rankIndex} name={heading.title} style={{ marginTop: 2 }} />
               <View style={s.nameRule} />
-              <MarginLabel label={st('shell.dossier.photo')} style={{ marginTop: space.sm }}>{profile.rank}</MarginLabel>
             </View>
           </View>
+          {/* W40-A: the rank line runs the sheet's full width under the photo (beside it, a long rank such as
+              "Kommissaranwärter" broke inside the word at large text) */}
+          <MarginLabel label={st('shell.dossier.photo')} style={{ marginTop: space.md }}>{profile.rank}</MarginLabel>
           {profile.nextRank ? (
             <Typed size={11.5} dim style={{ marginTop: space.md }}>{t('dossier.nextRank', { n: profile.nextRank.needed, rank: profile.nextRank.name })}</Typed>
           ) : null}

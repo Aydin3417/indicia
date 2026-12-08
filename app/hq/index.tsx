@@ -32,7 +32,8 @@ import { KeepFilePrompt } from '../../src/features/account/KeepFile';
 import { useAccount } from '../../src/features/account/state';
 import { shouldPrompt } from '../../src/features/account/flow';
 import { usePrefs } from '../../src/state/prefs';
-import { color, font, material, radius, space } from '../../src/theme/tokens';
+import { color, font, material, radius, space, type } from '../../src/theme/tokens';
+import { FitText } from '../../src/components/FitText';
 import { useMusic } from '../../src/sound/music';
 import { sound } from '../../src/sound';
 import { Appear } from '../../src/feel/juice';
@@ -113,7 +114,9 @@ export default function Headquarters() {
           ) : null}
         </View>
         <Animated.View entering={FadeIn.duration(400)} style={s.deskFoot}>
-          <Eyebrow tint={color.amber} style={s.shadow} numberOfLines={1}>{t('hq.eyebrow')}</Eyebrow>
+          {/* W40-A: shrinks to the line when it does not fit (TR "… AĞIR SUÇLAR BÜROSU" was cut at large text); a second
+              line would push the name card up into the wordmark */}
+          <View><FitText style={[type.eyebrow, { color: color.amber }, s.shadow]} align="left" minScale={0.7}>{t('hq.eyebrow')}</FitText></View>
           {/* W27-A: the name is a signature on a name card (the brass plate from Senior Detective up) */}
           <View style={{ marginTop: space.sm }}>
             <Signature text={heading.title} label={t('shell.hq.onDuty')} rankIndex={profile.rankIndex} maxWidth={w * 0.78} />

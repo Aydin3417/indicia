@@ -25,6 +25,7 @@ import { DividerTab, EvidenceBag, LINE, MARGIN_X, MarginTick, NoteTabs, PencilCh
 import { pinFirst, togglePin, usePinList, usedItems } from '../../state/notes';
 import { upper } from '../../components/paper';
 import { a11yState } from '../a11y/state';
+import { useTextWidths } from '../../components/FitText';
 
 /** an index card's paper: the evidence drawings' own ground colour (median of the 37 evidence, document and lab drawings' top band: 248 / 242 / 230), so the
  * drawing and the card read as one sheet with no lighter or darker square around the drawing (ui.md D3) */
@@ -214,20 +215,19 @@ function Facts({ view, act, t, person, setPerson, marks }: {
   return (
     <RuledPage>
       {/* sort marks: pencilled words at the top of the page, the chosen one ringed */}
-      <View style={n.sortRow}>
-        {/* W33-QA: one line on the ruled line (it wrapped and lost "SORT" above the page at 360 pt / 1.35x); shrinks to fit */}
-        <Text style={n.sortLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t('notebook.sortBy')}</Text>
+      <MarkRow label={t('notebook.sortBy')}>
         {(['person', 'time', 'source'] as GroupBy[]).map((g) => (
           <PencilChoice key={g} label={t(`notebook.group.${g}`)} on={group === g} onPress={() => { feel('light'); setGroup(g); }} />
         ))}
-      </View>
+      </MarkRow>
       {/* W37-D1: show everything, or only what has not done its work yet */}
-      <View style={n.filterRow}>
-        <Text style={n.sortLabel} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>{t('notebook.show')}</Text>
+      <MarkRow label={t('notebook.show')}>
         <PencilChoice label={t('notebook.filter.all')} on={!unusedOnly} onPress={() => { feel('light'); setUnusedOnly(false); }} />
         <PencilChoice label={fmt(t('notebook.filter.unused'), { n: unusedCount })} on={unusedOnly} onPress={() => { feel('light'); setUnusedOnly(true); }} />
-      </View>
-      {!pins.size && view.notebook.facts.length ? <Text style={n.pinHint} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7}>{t('notebook.pinHint')}</Text> : null}
+      </MarkRow>
+      {/* W40-A: the hint takes the next ruled line when it does not fit one (it was shrunk, and cut on the web, at large
+          text) instead of shrinking */}
+      {!pins.size && view.notebook.facts.length ? <Text style={n.pinHint}>{t('notebook.pinHint')}</Text> : null}
       {person ? (
         <View style={n.onlyRow}>
           <Text style={n.onlyText} numberOfLines={1}>{fmt(t('notebook.onlyPerson'), { name: names.get(person) ?? person })}</Text>
@@ -310,6 +310,25 @@ const FactLine = memo(function FactLine({ f, refText: ref, t, act, delay, pinned
   && p.pinned === n.pinned && p.used === n.used && p.onPin === n.onPin);
 
 /** A line being written: fades in with a tiny settle (none with reduce motion). */
+/**
+ * Two ruled lines: a pencilled label ("SORT BY") and the marks to choose from on the lower one. W33-QA kept the label to
+ * one line by shrinking it; W40-A: when label and marks do not fit the line together (large text, DE "SORTIERUNG"
+ * beside "Person · Uhrzeit · Quelle") the label goes up onto the first line and the marks keep the second, whole.
+ */
+function MarkRow({ label, children }: { label: string; children: ReactNode }) {
+  const [rowW, setRowW] = useState(0);
+  const [marksW, setMarksW] = useState(0);
+  const { widths: [labelW], probe } = useTextWidths([label], n.sortLabel);
+  const stacked = rowW > 0 && marksW > 0 && labelW > 0 && MARGIN_X + 4 + labelW + 2 + marksW > rowW;
+  return (
+    <View style={[n.sortRow, stacked && n.sortRowStacked]} onLayout={(e) => setRowW(e.nativeEvent.layout.width)}>
+      {probe}
+      <Text style={[n.sortLabel, stacked && n.sortLabelUp]} numberOfLines={1}>{label}</Text>
+      <View style={n.marks} onLayout={(e) => setMarksW(e.nativeEvent.layout.width)}>{children}</View>
+    </View>
+  );
+}
+
 function Ink({ children, delay = 0 }: { children: ReactNode; delay?: number }) {
   const reduce = useReduceMotion();
   const p = useSharedValue(reduce ? 1 : 0);
@@ -734,12 +753,15 @@ const n = StyleSheet.create({
   pageFacts: { paddingLeft: 8, paddingRight: 8 + TAB_OUT, paddingTop: 0, paddingBottom: space.xxxl },
   // the sort marks and the "only one person" line each take whole ruled lines
   sortRow: { height: LINE * 2, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: MARGIN_X + 4, paddingBottom: 0, flexWrap: 'nowrap' },
+  // W40-A: label on the upper rule, the marks on the lower one (each still one ruled line)
+  sortRowStacked: { flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'flex-end' },
+  sortLabelUp: { position: 'absolute', top: 5, left: MARGIN_X + 4, lineHeight: 16 },
+  marks: { flexDirection: 'row', alignItems: 'flex-end', flexShrink: 0 },
   sortLabel: { flexShrink: 1, fontFamily: font.mono, fontSize: 10.5, letterSpacing: 1, color: sheet.pencil, textTransform: 'uppercase', lineHeight: LINE, marginRight: 2 },
   // W37-D1: the "show all / unused" marks and the pin hint, each on its own ruled line
   // W38-S: two rules, like the sort row: on one rule its 34 pt marks reached 8 pt up into the sort marks above (two
   // targets overlapping where the finger lands)
-  filterRow: { height: LINE * 2, flexDirection: 'row', alignItems: 'flex-end', paddingLeft: MARGIN_X + 4, flexWrap: 'nowrap' },
-  pinHint: { height: LINE, lineHeight: LINE, paddingLeft: MARGIN_X + 10, paddingRight: 10, fontFamily: font.serifItalic, fontSize: 13.5, color: sheet.pencil },
+  pinHint: { minHeight: LINE, lineHeight: LINE, paddingLeft: MARGIN_X + 10, paddingRight: 10, fontFamily: font.serifItalic, fontSize: 13.5, color: sheet.pencil },
   groupTitlePinned: { color: color.stamp },
   pin: { position: 'absolute', left: 3, top: 5 },
   lineUsed: { opacity: 0.55 },

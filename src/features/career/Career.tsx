@@ -26,6 +26,8 @@ import { color, font, material, radius, space } from '../../theme/tokens';
 import { Folder, PaperButton, PaperSlip, RubberStamp, Studs, Typed } from '../../components/paper';
 import { INK_ORDER, INKS, RANK_PERKS, closingNote, earnedBy, hasPerk, inkUnlocked, missingStars, offerDetective, perkFor, replayTally, trophyOrder, type InkId } from './perks';
 import { chooseInk, useInk } from './ink';
+import { FitText, useWidestWord } from '../../components/FitText';
+import { columnsFor } from '../a11y/words';
 import { a11yState } from '../a11y/state';
 
 /** the green of a CLOSED stamp on paper (paper.tsx RubberStamp `green`) */
@@ -50,20 +52,7 @@ export function ServiceTotals({ career, paper }: { career: Career; paper?: boole
     [t('career.total.medals'), `${k.commendations}/${k.commendationsTotal}`],
   ];
   // W27-A: on the personnel sheet the record is a typed form: six ruled boxes, a printed label and the figure in ink
-  if (paper) {
-    return (
-      <View style={s.formGrid} testID="career-totals">
-        {cells.map(([label, v], i) => (
-          <View key={label} style={[s.formCell, i % 3 > 0 && s.formCellRule, i >= 3 && s.formCellTop]}>
-            {/* W33-QA: a printed form label grows less than body text; at 1.35x on a 360 pt phone "COMMENDATIONS" and
-                "CONFESSIONS" broke inside the word. Native also shrinks a still-too-long word to fit */}
-            <Text style={s.formLabel} numberOfLines={2} maxFontSizeMultiplier={FORM_LABEL_MAX_SCALE} adjustsFontSizeToFit minimumFontScale={0.8}>{label}</Text>
-            <Text style={s.formValue}>{v}</Text>
-          </View>
-        ))}
-      </View>
-    );
-  }
+  if (paper) return <PaperTotals cells={cells} />;
   return (
     <View style={s.ledger} testID="career-totals">
       {cells.map(([label, v]) => (
@@ -73,6 +62,29 @@ export function ServiceTotals({ career, paper }: { career: Career; paper?: boole
           <Eyebrow style={s.cellLabel} numberOfLines={2}>{label}</Eyebrow>
         </View>
       ))}
+    </View>
+  );
+}
+
+/** the form's horizontal padding (8 + 8) and its one rule */
+const FORM_CELL_INSET = 17;
+
+function PaperTotals({ cells }: { cells: [string, string][] }) {
+  // W33-QA: a printed form label grows less than body text. W40-A: at 1.35x on a 360 pt phone a German label still did
+  // not fit a third of the sheet and broke inside the word ("GESTÄNDNISS/E", "BELOBIGUNG/EN"); the form now takes two
+  // columns (three rows) whenever the widest label word would not fit a third of it
+  const [width, setWidth] = useState(0);
+  const { widest, probe } = useWidestWord(cells.map(([l]) => l), s.formLabel, FORM_LABEL_MAX_SCALE);
+  const cols = columnsFor(width, widest, [3, 2], FORM_CELL_INSET);
+  return (
+    <View style={s.formGrid} testID="career-totals" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {cells.map(([label, v], i) => (
+        <View key={label} style={[s.formCell, { width: `${100 / cols}%` }, i % cols > 0 && s.formCellRule, i >= cols && s.formCellTop]}>
+          <Text style={s.formLabel} numberOfLines={3} maxFontSizeMultiplier={FORM_LABEL_MAX_SCALE}>{label}</Text>
+          <Text style={s.formValue}>{v}</Text>
+        </View>
+      ))}
+      {probe}
     </View>
   );
 }
@@ -99,12 +111,20 @@ export function Medal({ c, size = 52 }: { c: CommendationView; size?: number }) 
   );
 }
 
+/** a medal tile's side padding, with a little air so a name never touches the next one */
+const TILE_INSET = 4;
+
 export function Commendations({ career }: { career: Career }) {
   const t = useT();
   const locale = useLocale();
   const list = trophyOrder(career.commendations);
   const [open, setOpen] = useState<string | null>(list.find((c) => c.earned)?.id ?? null);
   const sel = list.find((c) => c.id === open);
+  // W40-A: four medals a row on a 375 pt phone; when a name's longest word would break inside itself ("Unterschri/eben",
+  // "Aktensch…") the box takes three (or two) a row, and a name takes the lines it needs instead of being cut
+  const [gridW, setGridW] = useState(0);
+  const { widest, probe } = useWidestWord(list.map((c) => c.name), s.tileName);
+  const cols = columnsFor(gridW, widest, [4, 3, 2], TILE_INSET);
   return (
     <Section title={t('career.medals')} right={<Hint>{t('career.medals.count', { n: career.totals.commendations, max: career.totals.commendationsTotal })}</Hint>}>
       {/* W27-A: a shadow box: a brass frame round dark felt, the medals pinned in it, the empty slots waiting */}
@@ -125,18 +145,19 @@ export function Commendations({ career }: { career: Career }) {
               </View>
             </View>
           ) : null}
-          <View style={s.grid}>
+          <View style={s.grid} onLayout={(e) => setGridW(e.nativeEvent.layout.width)}>
+            {probe}
             {list.map((c) => (
               <Pressable
                 key={c.id}
                 onPress={() => { tap(); playSound('folder'); setOpen(c.id); }}
-                style={({ pressed }) => [s.tile, open === c.id && s.tileOn, pressed && { opacity: 0.7 }]}
+                style={({ pressed }) => [s.tile, { width: `${100 / cols}%` }, open === c.id && s.tileOn, pressed && { opacity: 0.7 }]}
                 accessibilityRole="button"
                 accessibilityLabel={`${c.name}. ${c.earned ? '' : t('career.medal.locked')}`}
                 {...a11yState({ selected: open === c.id })}
               >
                 <Medal c={c} size={44} />
-                <Text style={[s.tileName, !c.earned && { color: '#7E817D' }]} numberOfLines={2}>{c.name}</Text>
+                <Text style={[s.tileName, !c.earned && { color: '#7E817D' }]}>{c.name}</Text>
               </Pressable>
             ))}
           </View>
@@ -305,7 +326,7 @@ export function CaseFiles({ career, rankIndex, caseNumbers }: { career: Career; 
                 </View>
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={s.fileTitle} numberOfLines={2}>{r.title}</Text>
-                  <Typed size={11} dim style={{ marginTop: 2 }} numberOfLines={2}>{noteLine(t, r)}</Typed>
+                  <Typed size={11} dim style={{ marginTop: 2 }}>{noteLine(t, r)}</Typed>
                   <Typed size={10} caps dim style={{ marginTop: 2 }}>{t('career.files.closedTimes', { n: r.closed })}</Typed>
                 </View>
                 <Studs count={r.bestStars} size={14} label={t('career.rank.stars', { n: r.bestStars })} />
@@ -411,7 +432,16 @@ const PAPER_INK: Record<InkId, string> = { graphite: '#2E2D2A', blueblack: '#233
 /** W27-A: the name in the rank's pen, on paper (the personnel sheet). */
 export function PaperInkName({ name, rankIndex, style }: { name: string; rankIndex: number; style?: object }) {
   const ink = useInk(rankIndex);
-  return <Text style={[s.paperName, style, { color: PAPER_INK[ink.id] }]} numberOfLines={2}>{name}</Text>;
+  // W40-A: one long word (DE "Kommissaranwärter", a rank standing in for the name) shrinks to the line instead of
+  // breaking inside itself at large text; a name of several words wraps between them
+  if (!/\s/.test(name.trim())) {
+    return (
+      <View style={[s.paperNameBox, style]}>
+        <FitText style={[s.paperNameText, { color: PAPER_INK[ink.id] }]} align="left" minScale={0.55}>{name}</FitText>
+      </View>
+    );
+  }
+  return <Text style={[s.paperName, style, { color: PAPER_INK[ink.id] }]} numberOfLines={3}>{name}</Text>;
 }
 
 /** once a session: the signature writes itself the first time HQ shows it, and simply sits there after that */
@@ -437,9 +467,12 @@ export function Signature({ text, label, rankIndex, maxWidth }: { text: string; 
   const plate = hasPerk(rankIndex, 'plate');
   // measured at 30 pt; a long rank (TR "Komiser Yardımcısı") is set smaller to fit the card instead of being cut off
   const [nat, setNat] = useState(0);
+  // W40-A: the name's side padding (SIG_PAD) does not scale with the font: left in the sum it made the card a few points
+  // too narrow for a shrunk name ("Komiser Yardımc…" at large text)
   const avail = (maxWidth ?? 400) - 28;
-  const size = nat > avail ? Math.max(18, Math.floor((30 * avail) / nat)) : 30;
-  useEffect(() => { if (nat) setW(Math.min(Math.ceil((nat * size) / 30) + 2, avail)); }, [nat, size, avail]);
+  const ink0 = Math.max(1, nat - SIG_PAD);
+  const size = nat > avail ? Math.max(18, Math.floor((30 * (avail - SIG_PAD)) / ink0)) : 30;
+  useEffect(() => { if (nat) setW(Math.min(Math.ceil((ink0 * size) / 30) + SIG_PAD + 2, avail)); }, [nat, ink0, size, avail]);
   return (
     <View style={[plate && s.sigPlate, { alignSelf: 'flex-start', maxWidth, transform: [{ rotate: '-1.5deg' }] }]} testID={plate ? 'hq-nameplate' : 'hq-signature'}>
       <View style={s.sigCard}>
@@ -458,6 +491,9 @@ export function Signature({ text, label, rankIndex, maxWidth }: { text: string; 
     </View>
   );
 }
+
+/** sigName's paddingLeft + paddingRight */
+const SIG_PAD = 10;
 
 /** HQ: the brass nameplate under the name (Senior Detective and up). Renders its child bare below that rank. */
 export function NamePlate({ rankIndex, children }: { rankIndex: number; children: React.ReactNode }) {
@@ -630,6 +666,8 @@ const s = StyleSheet.create({
   sigMeasure: { position: 'absolute', opacity: 0, left: 0, bottom: 0, width: 1200, flexDirection: 'row', alignItems: 'flex-end' },
   sigRule: { height: 1, backgroundColor: 'rgba(30,29,27,0.45)', marginTop: -4 },
   paperName: { fontFamily: font.serifItalic, fontSize: 28, lineHeight: 33, transform: [{ rotate: '-1.5deg' }] },
+  paperNameBox: { transform: [{ rotate: '-1.5deg' }], alignItems: 'flex-start' },
+  paperNameText: { fontFamily: font.serifItalic, fontSize: 28, lineHeight: 33 },
   formGrid: { flexDirection: 'row', flexWrap: 'wrap', borderWidth: 1, borderColor: 'rgba(30,29,27,0.5)' },
   formCell: { width: '33.33%', paddingHorizontal: 8, paddingVertical: 6, minHeight: 64 },
   formCellRule: { borderLeftWidth: 1, borderLeftColor: 'rgba(30,29,27,0.5)' },

@@ -137,7 +137,9 @@ export function StreetPlan({ view, t, onPick }: { view: InvestigationView; t: Tr
                 >
                   <View style={s.pin}><Pin size={14} tint={p.here ? '#B8402F' : '#7C2D30'} /></View>
                   <View style={[s.tag, p.here && s.tagHere, { transform: [{ rotate: `${((p.id.length * 37) % 7) - 3}deg` }] }]}>
-                    <Text style={[s.tagText, p.here && { color: color.stamp }]} numberOfLines={3}>{p.name}</Text>
+                    {/* W40-A: a label on the plan grows less than body text (it has a block of town, not a column); a name still too
+                        long ends in "…" here and is read in full on its card below and in the plan's label */}
+                    <Text style={[s.tagText, p.here && { color: color.stamp }]} numberOfLines={3} maxFontSizeMultiplier={1.15}>{p.name}</Text>
                     {typeof p.zonesLeft === 'number' && p.zonesLeft > 0 && p.hasScene ? <Text style={s.tagCount}>{p.zonesLeft}</Text> : null}
                   </View>
                 </Pressable>
